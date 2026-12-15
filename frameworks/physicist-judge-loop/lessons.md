@@ -1,0 +1,2 @@
+# Lessons
+One line each: `- <generalized rule> | <scout/investigator/judge/corrector/reviewer> | <accept/reject/approve> | <case id or fix id>`. The Judge appends one per human verdict (`accept`/`reject`, case id); the Reviewer appends at most one per fix review (`approve`/`reject`, fix id; role `corrector` or `reviewer`). Append only; a contradicted line is struck through (`~~...~~`), never deleted.

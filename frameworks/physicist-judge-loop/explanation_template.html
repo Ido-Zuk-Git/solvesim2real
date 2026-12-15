@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CASE-ID explanation</title>
+<!--
+  TEMPLATE. Everything visible below is a WORKED PLACEHOLDER, an EXAMPLE (a block sliding on an incline).
+  Keep the structure, the section ids and the CSS; replace every figure, equation, number and sentence.
+  Its kind of physics (a contact with friction) and its figures are not required: a claim about anything
+  else (an integrator, an actuator, a sensor, a fluid) states its own governing relations and draws its own
+  system. Only the section ids and the rules below are required.
+  Rules (full list: pjl/formats.md, "explanation.html"):
+  - Each section opens with a display: figure, diagram, equation, table, listing or animation.
+  - At most THREE sentences of prose between two displays; about 600 words (explanation_prose_words in
+    pjl/config.json) of running prose in total
+    (captions, tables and the notation table do not count).
+  - Formal, complete sentences. Every symbol is in the notation table, with its unit, before it is used,
+    and the same symbol is used in diagrams, equations and plot axes.
+  - No file names, paths or commands in running prose: they go in captions and in "Sources".
+  - Nothing is used that is not defined in a diagram: every symbol on the page appears in a diagram with the same
+    spelling and subscripts, or is defined by a numbered relation to symbols that do. Walk the page symbol by
+    symbol against the diagrams before finishing.
+  - A bulleted list counts as prose (each item one sentence at least); use a table for lists.
+  - Every real-world number cites a source [S#] (or says "estimate:" and its basis); evidence is [E#].
+  - Diagrams: inline SVG, drawn to scale from logged numbers; arrowheads drawn as paths (no <marker>, no id references).
+  - Every derivation is explained. No equation stands with only "the geometry gives" or "it follows that". Under each equation
+    one line (class "why") says where it comes from: the law used, or the numbered equations it combines, or the figure it is
+    read from. Logical direction is explicit: what is assumed, what is required, what follows, and where the converse is false.
+  - Geometry is read from a diagram. If an equation uses geometry, a construction figure shows the triangle or path, the right
+    angles, the angle marked where it is used, and each length labelled with the symbol of the equation, so the equation can be
+    checked from the figure alone. If the main diagram would get crowded, use a separate construction figure.
+  - Diagrams are clear: no overlapping labels or arrows; every arrow labelled next to its head; legible at 400 px width and in
+    dark mode; one idea per figure; the positive sense of every angle, moment and axis drawn; the figure or caption shows which
+    way each force turns the body.
+  - A symbol that is not a geometric object (time, a coefficient, a moment of inertia) is still attached to a figure, where it
+    acts or applies (the coefficient at its contact, the inertia at the body's axis, the time on the animation's clock).
+  - Look at the page: render it with pjl/render.py (light, dark, --phone, animations with --at), open the PNGs, fix what is wrong.
+  - Animations: SVG <animate>/<animateTransform> or CSS keyframes with values sampled from the logs, or a short mp4
+    from evidence/. No JavaScript, no external resources. Only where a still figure cannot show the point.
+-->
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.4rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+</style>
+</head>
+<body>
+<!-- example: the worked placeholder; replace all of it, keeping the section ids -->
+<main class="pjl">
+<h1>The simulated block slides three times faster than its materials allow</h1>
+<p class="lede">CASE-ID · SIMULATOR VERSION (pinned commit + accepted fixes) · Derivation of the expected motion, the computed motion, and the difference.</p>
+
+<section id="symbols">
+<h2>Notation</h2>
+<div class="scroll"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene</th></tr></thead>
+<tbody>
+<tr><td><var>x</var>, <var>y</var>, <var>z</var></td><td>axes: <var>x</var> down the slope, <var>y</var> normal to the plane, outward, <var>z</var> = <var>x</var> × <var>y</var> into the page; positive rotation about <var>z</var> is clockwise as drawn; <var>x</var> is also the position of the block along its axis</td><td>m</td><td>Figures 2, 3, 4</td></tr>
+<tr><td><var>t</var></td><td>time since release</td><td>s</td><td>Figures 1, 5, 6; clock in Figure 6</td></tr>
+<tr><td><var>C</var></td><td>centre of mass of the block</td><td>–</td><td>Figure 2</td></tr>
+<tr><td><var>m</var></td><td>mass of the block</td><td>kg</td><td>1.12 [S1]; Figure 2</td></tr>
+<tr><td><var>h</var></td><td>height of the block</td><td>m</td><td>0.080 [S1]; Figure 4</td></tr>
+<tr><td><var>g</var></td><td>gravitational acceleration</td><td>m s<sup>−2</sup></td><td>9.81 [S3]; Figure 2</td></tr>
+<tr><td><var>θ</var></td><td>inclination of the plane</td><td>rad</td><td>0.436 (25°) [E2]</td></tr>
+<tr><td><var>μ</var></td><td>coefficient of sliding friction of the real materials</td><td>1</td><td>0.40 [S2]; at the contact, Figure 2</td></tr>
+<tr><td><var>μ</var><sub>sim</sub></td><td>coefficient of sliding friction the simulator applies: <var>μ</var> in eq. (3) replaced by <var>μ</var><sub>sim</sub></td><td>1</td><td>0.25 [E2]; Figure 6</td></tr>
+<tr><td><var>N</var>, <var>F</var><sub>f</sub></td><td>normal force and friction force on the block</td><td>N</td><td>Figure 2; eqs. (2), (3)</td></tr>
+<tr><td><var>d</var></td><td>distance along <var>x</var> from the foot of the perpendicular from <var>C</var> to the line of action of <var>N</var> (the lever arm of <var>N</var> about <var>C</var>)</td><td>m</td><td>Figure 4; eq. (6)</td></tr>
+<tr><td><var>ω</var>, <math><mover accent="true"><mi>ω</mi><mo>˙</mo></mover></math></td><td>angular velocity and angular acceleration of the block about <var>z</var>, positive clockwise</td><td>rad s<sup>−1</sup>, rad s<sup>−2</sup></td><td>0 at every instant [E1]; Figure 4</td></tr>
+<tr><td><var>I</var><sub>C</sub></td><td>moment of inertia of the block about the axis <var>z</var> through <var>C</var></td><td>kg m<sup>2</sup></td><td>Figure 4; cancels in eq. (6)</td></tr>
+<tr><td><var>v</var>, <var>a</var></td><td>velocity and acceleration of the block along <var>x</var>, real materials</td><td>m s<sup>−1</sup>, m s<sup>−2</sup></td><td>Figure 2; eq. (4)</td></tr>
+<tr><td><var>a</var><sub>sim</sub></td><td>acceleration along <var>x</var> in the simulation</td><td>m s<sup>−2</sup></td><td>1.92 measured [E1]; eq. (7); Figure 6</td></tr>
+<tr><td>Δ<var>a</var></td><td>difference <var>a</var><sub>sim</sub> − <var>a</var></td><td>m s<sup>−2</sup></td><td>eqs. (8), (9)</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="see">
+<h2>1. What is observed</h2>
+<figure><img src="evidence/FIGURE-1.png" alt="Position x of the block against time t, simulation and prediction">
+<figcaption>Figure 1. Position <var>x</var> of the block against time <var>t</var>: simulation (solid) and the prediction of eq. (4) (dashed). Source: [E1].</figcaption></figure>
+<p>Released from rest, the block accelerates at 1.92 m s<sup>−2</sup>. Section 2 shows that the real block would accelerate at 0.59 m s<sup>−2</sup>.</p>
+</section>
+
+<section id="physics">
+<h2>2. The physics, from first principles</h2>
+<figure>
+<svg viewBox="0 0 560 340" role="img" aria-label="Free-body diagram of a block sliding down an incline">
+  <polygon class="ground" points="60,300 495,97.1 495,300"/>
+  <path class="dim" d="M120,300 A60,60 0 0 0 114.4,274.6"/><text x="128" y="292">θ</text>
+  <polygon class="body" points="313.8,181.7 205.0,232.4 171.2,159.9 280.0,109.2"/>
+  <circle cx="242.5" cy="170.8" r="3.5" fill="currentColor"/><text x="237" y="160">C</text>
+  <!-- m at the body, mu at the contact it belongs to, g as an arrow -->
+  <text x="270" y="152">m</text>
+  <line class="guide" x1="300" y1="238" x2="272" y2="207"/>
+  <text x="304" y="252">μ<tspan font-size="13" font-style="normal"> at the contact</tspan></text>
+  <line class="ax" x1="450" y1="232" x2="450" y2="266"/><path class="ax head" d="M450,275 L445.5,266 L454.5,266 Z"/><text x="458" y="258">g</text>
+  <!-- z into the page and the positive sense of rotation and of moments -->
+  <circle class="ax" cx="70.0" cy="60.0" r="9"/><line class="ax" x1="63.7" y1="53.7" x2="76.3" y2="66.3"/><line class="ax" x1="63.7" y1="66.3" x2="76.3" y2="53.7"/>
+  <text x="62.0" y="92.0">z</text>
+  <path class="ax" d="M50.9,49.0 A22,22 0 0 1 91.9,58.1"/><path class="ax head" d="M91.9,58.1 L87.2,50.5 L95.2,49.8 Z"/>
+  <text x="64.0" y="30.0">ω</text>
+  <!-- forces, to scale: 10 px = 1 N -->
+  <line class="f" x1="242.5" y1="170.8" x2="242.5" y2="271.8"/><path class="f head" d="M242.5,280.8 L238.4,271.8 L246.5,271.8 Z"/>
+  <text x="250" y="288">mg</text>
+  <line class="f" x1="244.9" y1="213.8" x2="206.6" y2="131.6"/><path class="f head" d="M202.8,123.4 L210.2,129.9 L202.9,133.3 Z"/>
+  <text x="188" y="114">N</text>
+  <line class="f" x1="259.4" y1="207.0" x2="287.4" y2="194.0"/><path class="f head" d="M295.5,190.2 L289.1,197.6 L285.7,190.3 Z"/>
+  <text x="298" y="212">F<tspan font-size="12" dy="4">f</tspan></text>
+  <!-- direction of motion -->
+  <line class="v" x1="177.2" y1="201.2" x2="140.1" y2="218.5"/><path class="v head" d="M131.9,222.3 L138.4,214.9 L141.8,222.2 Z"/>
+  <text x="140" y="200">v</text>
+  <!-- axes -->
+  <line class="ax" x1="409.8" y1="103.8" x2="372.7" y2="121.1"/><path class="ax head" d="M364.5,124.9 L371.0,117.4 L374.4,124.8 Z"/>
+  <text x="350" y="122">x</text>
+  <line class="ax" x1="409.8" y1="103.8" x2="392.5" y2="66.6"/><path class="ax head" d="M388.7,58.4 L396.2,64.9 L388.8,68.3 Z"/>
+  <text x="396" y="52">y</text>
+  <!-- force scale -->
+  <line class="f" x1="60" y1="326" x2="110" y2="326"/><text class="up" x="118" y="330">5 N</text>
+</svg>
+<figcaption>Figure 2. Free-body diagram of the block while it slides. Forces to scale (bar: 5 N) from the values in the notation table; the coefficient <var>μ</var> belongs to the contact, <var>m</var> to the block, <var>g</var> points down. <var>z</var> points into the page and the arc marks the positive sense of rotation <var>ω</var>. The lever arms of <var>N</var> and <var>F</var><sub>f</sub> about <var>C</var> are drawn in Figure 4.</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 560 300" role="img" aria-label="Construction: components of the weight on the incline">
+  <polygon class="ground" points="40.0,270.0 500.0,55.5 500,270"/>
+  <path class="dim" d="M110,270 A70,70 0 0 0 103.4,240.4"/>
+  <text x="120.0" y="262.0">θ</text>
+  <line class="f" x1="250.0" y1="62.2" x2="250.0" y2="163.2"/><path class="f head" d="M250.0,172.2 L245.5,163.2 L254.5,163.2 Z"/>
+  <line class="f" x1="250.0" y1="62.2" x2="288.3" y2="144.3"/><path class="f head" d="M292.1,152.5 L284.2,146.2 L292.4,142.4 Z"/>
+  <line class="f" x1="292.1" y1="152.5" x2="258.1" y2="168.4"/><path class="f head" d="M250.0,172.2 L256.2,164.3 L260.1,172.5 Z"/>
+  <circle cx="250.0" cy="62.2" r="3.5" fill="currentColor"/>
+  <text x="242.0" y="54.2">C</text>
+  <path class="dim" d="M287.4,142.5 L277.5,147.1 L282.1,157.1"/>
+  <path class="dim" d="M250.0,108.2 A46,46 0 0 0 269.4,103.9"/>
+  <text x="259.0" y="128.2">θ</text>
+  <text x="188.0" y="122.2">mg</text>
+  <text x="292.0" y="92.0">mg cos θ</text>
+  <text x="237.0" y="196.3">mg sin θ</text>
+  <line class="ax" x1="120.0" y1="95.0" x2="88.3" y2="109.8"/><path class="ax head" d="M80.1,113.6 L86.4,105.7 L90.2,113.9 Z"/>
+  <line class="ax" x1="120.0" y1="95.0" x2="105.2" y2="63.3"/><path class="ax head" d="M101.4,55.1 L109.3,61.4 L101.1,65.2 Z"/>
+  <text x="58.1" y="129.6">x</text>
+  <text x="95.4" y="47.1">y</text>
+</svg>
+<figcaption>Figure 3. Construction for eqs. (1) and (2), drawn for <var>θ</var> = 25°. The weight <var>mg</var> at <var>C</var> is the hypotenuse of a right triangle whose right angle lies on the plane; its legs are <var>mg</var> cos <var>θ</var> along −<var>y</var> and <var>mg</var> sin <var>θ</var> along +<var>x</var>. The angle at <var>C</var> equals the incline angle <var>θ</var> at the base, because the sides of the two angles are pairwise perpendicular (vertical and horizontal, plane normal and plane).</figcaption>
+</figure>
+<p>Figure 3 resolves the weight along the axes. Newton's second law along <var>x</var> and along <var>y</var> then gives:</p>
+<div class="eq"><math display="block"><mi>m</mi><mi>a</mi><mo>=</mo><mi>m</mi><mi>g</mi><mi>sin</mi><mo>&#x2061;</mo><mi>θ</mi><mo>−</mo><msub><mi>F</mi><mtext>f</mtext></msub></math><span class="n">(1)</span><span class="why">Newton's second law along <var>x</var>; the weight component along +<var>x</var> is <var>mg</var> sin <var>θ</var>, read from Figure 3.</span></div>
+<div class="eq"><math display="block"><mn>0</mn><mo>=</mo><mi>N</mi><mo>−</mo><mi>m</mi><mi>g</mi><mi>cos</mi><mo>&#x2061;</mo><mi>θ</mi></math><span class="n">(2)</span><span class="why">Newton's second law along <var>y</var>. Assumed: the block stays on the plane, so its acceleration along <var>y</var> is zero; the weight component along −<var>y</var> is <var>mg</var> cos <var>θ</var>, read from Figure 3.</span></div>
+<p>For a sliding contact, Coulomb's law of friction holds [S2]:</p>
+<div class="eq"><math display="block"><msub><mi>F</mi><mtext>f</mtext></msub><mo>=</mo><mi>μ</mi><mi>N</mi></math><span class="n">(3)</span><span class="why">Coulomb's law of sliding friction [S2]. Assumed: the surfaces slide (<var>v</var> ≠ 0); a sticking contact only satisfies <var>F</var><sub>f</sub> ≤ <var>μN</var>, so (3) is not available there.</span></div>
+<p>The acceleration of the real block follows:</p>
+<div class="eq"><math display="block"><mi>a</mi><mo>=</mo><mi>g</mi><mo>(</mo><mi>sin</mi><mo>&#x2061;</mo><mi>θ</mi><mo>−</mo><mi>μ</mi><mi>cos</mi><mo>&#x2061;</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mn>0.59</mn><mtext> m s</mtext><msup><mrow/><mrow><mo>−</mo><mn>2</mn></mrow></msup></math><span class="n">(4)</span><span class="why">Eq. (1) with <var>N</var> eliminated by (2) and <var>F</var><sub>f</sub> by (3); numbers from the notation table.</span></div>
+<figure>
+<svg viewBox="0 0 560 400" role="img" aria-label="Construction: lever arms and turning senses of the forces about the centre of mass">
+  <polygon class="ground" points="20,380.6 540,138.1 540,395 20,395"/>
+  <polygon class="body" points="150.0,320.0 411.0,198.3 329.9,24.3 68.9,146.0"/>
+  <line class="guide" x1="239.9" y1="172.1" x2="280.5" y2="259.1"/>
+  <path class="dim" d="M275.9,249.2 L285.8,244.5 L290.5,254.5"/>
+  <line class="dim" x1="279.8" y1="153.5" x2="320.4" y2="240.5"/>
+  <line class="dim" x1="275.3" y1="155.7" x2="284.3" y2="151.4"/>
+  <line class="dim" x1="315.9" y1="242.7" x2="324.9" y2="238.4"/>
+  <line class="guide" x1="239.9" y1="172.1" x2="285.3" y2="151.0"/>
+  <text x="308.1" y="203.0">h<tspan class="up" font-style="normal">/2</tspan></text>
+  <text x="215.9" y="177.1">C</text>
+  <line class="f" x1="245.7" y1="275.4" x2="224.2" y2="229.1"/><path class="f head" d="M220.3,221.0 L228.2,227.2 L220.1,231.1 Z"/>
+  <text x="198.3" y="217.0">N</text>
+  <line class="f" x1="280.5" y1="259.1" x2="294.1" y2="252.8"/><path class="f head" d="M302.3,249.0 L296.0,256.9 L292.2,248.7 Z"/>
+  <text x="310.3" y="269.0">F<tspan font-size="12" dy="4">f</tspan></text>
+  <line class="dim" x1="255.0" y1="295.3" x2="289.8" y2="279.1"/>
+  <line class="dim" x1="257.1" y1="299.8" x2="252.9" y2="290.8"/>
+  <line class="dim" x1="291.9" y1="283.6" x2="287.7" y2="274.6"/>
+  <line class="guide" x1="245.7" y1="275.4" x2="257.5" y2="300.7"/>
+  <line class="guide" x1="280.5" y1="259.1" x2="292.3" y2="284.5"/>
+  <text x="264.4" y="311.2">d</text>
+  <line class="dim" x1="126.4" y1="331.0" x2="45.3" y2="157.0"/>
+  <line class="dim" x1="131.0" y1="328.9" x2="121.9" y2="333.1"/>
+  <line class="dim" x1="49.8" y1="154.9" x2="40.8" y2="159.1"/>
+  <line class="guide" x1="150.0" y1="320.0" x2="121.0" y2="333.5"/>
+  <line class="guide" x1="68.9" y1="146.0" x2="39.9" y2="159.5"/>
+  <text x="96.4" y="248.0">h</text>
+  <line class="ax" x1="470.0" y1="78.0" x2="432.8" y2="95.3"/><path class="ax head" d="M424.7,99.1 L430.9,91.2 L434.7,99.4 Z"/>
+  <line class="ax" x1="470.0" y1="78.0" x2="452.7" y2="40.8"/><path class="ax head" d="M448.9,32.7 L456.8,38.9 L448.6,42.7 Z"/>
+  <text x="402.7" y="115.1">x</text>
+  <text x="442.9" y="24.7">y</text>
+  <circle class="ax" cx="239.9" cy="172.1" r="6"/><line class="ax" x1="235.7" y1="167.9" x2="244.1" y2="176.3"/><line class="ax" x1="235.7" y1="176.3" x2="244.1" y2="167.9"/>
+  <path class="ax" d="M225.2,163.6 A17,17 0 0 1 256.9,170.7"/><path class="ax head" d="M256.9,170.7 L252.2,163.0 L260.2,162.3 Z"/>
+  <text x="231.9" y="148.1">ω</text>
+  <text x="147.9" y="177.1">z, I<tspan font-size="12" dy="4">C</tspan></text>
+  <path class="f" d="M270.7,345.9 A12,12 0 0 1 294.0,349.0"/><path class="f head" d="M294.0,349.0 L289.3,341.3 L297.2,340.6 Z"/>
+  <text x="304.0" y="356.0">N turns the block clockwise (+)</text>
+  <path class="f" d="M293.3,375.9 A12,12 0 0 0 270.0,379.0"/><path class="f head" d="M270.0,379.0 L266.8,370.6 L274.7,371.3 Z"/>
+  <text x="304.0" y="386.0">F<tspan font-size="12" dy="4">f</tspan><tspan dy="-4"> turns it counter-clockwise (−)</tspan></text>
+</svg>
+<figcaption>Figure 4. Construction for eqs. (5) and (6). Lengths <var>h</var>, <var>h</var>/2 and <var>d</var> at 2.4 px per mm; forces not to scale. <var>C</var> lies <var>h</var>/2 above the plane on a perpendicular (right angle at its foot). The line of action of <var>F</var><sub>f</sub> is the plane itself, so its lever arm about <var>C</var> is <var>h</var>/2; the line of action of <var>N</var> is parallel to the perpendicular at the distance <var>d</var> down the slope, so its lever arm is <var>d</var>; <var>mg</var> acts at <var>C</var> and has no moment. The axis <var>z</var> (into the page) passes through <var>C</var>; <var>I</var><sub>C</sub> is the moment of inertia about it and <var>ω</var> the rotation about it, positive clockwise.</figcaption>
+</figure>
+<p>Assumed: the block does not rotate, <var>ω</var> = 0 at every instant (logged, [E1]). It follows that <math><mover accent="true"><mi>ω</mi><mo>˙</mo></mover></math> = 0 and hence that the moments about <var>C</var> balance. The converse is false: a block turning at a constant rate also has balanced moments, so balance alone would not show that it does not rotate.</p>
+<div class="eq"><math display="block"><msub><mi>I</mi><mtext>C</mtext></msub><mover accent="true"><mi>ω</mi><mo>˙</mo></mover><mo>=</mo><mi>N</mi><mi>d</mi><mo>−</mo><msub><mi>F</mi><mtext>f</mtext></msub><mfrac><mi>h</mi><mn>2</mn></mfrac></math><span class="n">(5)</span><span class="why">Law of rotation about the axis <var>z</var> through <var>C</var>, moments positive clockwise; the lever arms <var>d</var> and <var>h</var>/2 and the turning senses are read from Figure 4; <var>mg</var> acts at <var>C</var> and has no moment.</span></div>
+<p>With <math><mover accent="true"><mi>ω</mi><mo>˙</mo></mover></math> = 0 the unknown <var>I</var><sub>C</sub> drops out, and the normal force acts a distance <var>d</var> ahead of <var>C</var>:</p>
+<div class="eq"><math display="block"><mi>d</mi><mo>=</mo><mfrac><mrow><msub><mi>F</mi><mtext>f</mtext></msub><mi>h</mi></mrow><mrow><mn>2</mn><mi>N</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>μ</mi><mi>h</mi></mrow><mn>2</mn></mfrac><mo>=</mo><mn>16</mn><mtext> mm</mtext></math><span class="n">(6)</span><span class="why">Eq. (5) with <math><mover accent='true'><mi>ω</mi><mo>˙</mo></mover></math> = 0 solved for <var>d</var>; then <var>F</var><sub>f</sub>/<var>N</var> = <var>μ</var> from (3); 0.40 × 80 mm / 2 = 16 mm.</span></div>
+</section>
+
+<section id="algorithm">
+<h2>3. What the simulator computes</h2>
+<figure>
+<pre>friction = DEFAULT_FRICTION   # placeholder: quote the code exactly</pre>
+<figcaption>Listing 1. path/to/file.py:LINE, quoted exactly from the pinned commit.</figcaption>
+</figure>
+<p>In the notation of Section 2, the simulator replaces <var>μ</var> in eq. (3) by its own coefficient <var>μ</var><sub>sim</sub>:</p>
+<div class="eq"><math display="block"><msub><mi>a</mi><mtext>sim</mtext></msub><mo>=</mo><mi>g</mi><mo>(</mo><mi>sin</mi><mo>&#x2061;</mo><mi>θ</mi><mo>−</mo><msub><mi>μ</mi><mtext>sim</mtext></msub><mi>cos</mi><mo>&#x2061;</mo><mi>θ</mi><mo>)</mo></math><span class="n">(7)</span><span class="why">Eq. (4) with <var>μ</var> replaced by <var>μ</var><sub>sim</sub>, as in the sentence above; (1) and (2) are unchanged because they do not involve friction coefficients.</span></div>
+<p>The value of <var>μ</var><sub>sim</sub> is the default in Listing 1; no property of the materials enters it.</p>
+</section>
+
+<section id="gap">
+<h2>4. Where they part ways</h2>
+<div class="eq"><math display="block"><mi>Δ</mi><mi>a</mi><mo>=</mo><msub><mi>a</mi><mtext>sim</mtext></msub><mo>−</mo><mi>a</mi><mo>=</mo><mi>g</mi><mi>cos</mi><mo>&#x2061;</mo><mi>θ</mi><mo>(</mo><mi>μ</mi><mo>−</mo><msub><mi>μ</mi><mtext>sim</mtext></msub><mo>)</mo></math><span class="n">(8)</span><span class="why">Difference of (7) and (4): the <var>g</var> sin <var>θ</var> terms cancel.</span></div>
+<p>With the values of the notation table,</p>
+<div class="eq"><math display="block"><mi>Δ</mi><mi>a</mi><mo>=</mo><mn>9.81</mn><mo>×</mo><mn>0.906</mn><mo>×</mo><mo>(</mo><mn>0.40</mn><mo>−</mo><mn>0.25</mn><mo>)</mo><mo>=</mo><mn>1.33</mn><mtext> m s</mtext><msup><mrow/><mrow><mo>−</mo><mn>2</mn></mrow></msup></math><span class="n">(9)</span><span class="why">Eq. (8) with <var>g</var>, <var>θ</var>, <var>μ</var> and <var>μ</var><sub>sim</sub> from the notation table (cos 25° = 0.906).</span></div>
+<figure><img src="evidence/FIGURE-5.png" alt="Acceleration a against time t: as is, corrected and eq. (4)">
+<figcaption>Figure 5. Acceleration along <var>x</var> against <var>t</var>: as is, with the demonstration correction, and eq. (4). Measured Δ<var>a</var> = 1.33 ± 0.01 m s<sup>−2</sup>. Source: [E1].</figcaption></figure>
+<p>The measured difference agrees with eq. (9). Figure 6 shows its consequence for the position of the block.</p>
+<figure>
+<svg viewBox="0 0 560 250" role="img" aria-label="Animation: simulated block and predicted block sliding down the incline">
+  <polygon class="ground" points="30,50 428.8,236 30,236"/>
+  <g transform="translate(30 50) rotate(25)">
+    <line class="dim" x1="135" y1="0" x2="135" y2="8"/><text class="up" x="122" y="24">0.5 m</text>
+    <line class="dim" x1="260" y1="0" x2="260" y2="8"/><text class="up" x="247" y="24">1.0 m</text>
+    <g><rect class="body" x="10" y="-28" width="40" height="28"/>
+      <animateTransform attributeName="transform" type="translate" dur="3.6s" repeatCount="indefinite"
+        values="0 0;2 0;10 0;22 0;38 0;60 0;87 0;118 0;154 0;195 0;240 0;291 0;346 0;346 0;346 0;346 0;346 0;346 0;346 0"/></g>
+    <g><rect class="ref" x="10" y="-28" width="40" height="28"/>
+      <animateTransform attributeName="transform" type="translate" dur="3.6s" repeatCount="indefinite"
+        values="0 0;1 0;3 0;7 0;12 0;18 0;27 0;36 0;47 0;60 0;74 0;89 0;106 0;106 0;106 0;106 0;106 0;106 0;106 0"/></g>
+  </g>
+  <rect class="body" x="370" y="20" width="22" height="14"/><text class="up" x="400" y="32">simulation: <tspan font-style="italic">μ</tspan><tspan font-size="10" dy="3">sim</tspan><tspan dy="-3" font-style="italic">, a</tspan><tspan font-size="10" dy="3">sim</tspan></text>
+  <rect class="ref" x="370" y="44" width="22" height="14"/><text class="up" x="400" y="56">eq. (4): <tspan font-style="italic">μ, a</tspan></text>
+  <text x="446" y="130">t</text>
+  <rect class="ref" x="446" y="138" width="100" height="8" style="stroke-dasharray:none"/>
+  <rect x="446" y="138" height="8" width="0" style="fill:var(--accent);stroke:none"><animate attributeName="width" dur="3.6s" repeatCount="indefinite" keyTimes="0;0.6667;1" values="0;100;100"/></rect>
+  <text class="up" x="446" y="164">0</text><text class="up" x="520" y="164">1.2 s</text>
+</svg>
+<figcaption>Figure 6. Position of the block from rest to <var>t</var> = 1.2 s, at half speed, with the clock <var>t</var> at the right: simulation (solid, <var>μ</var><sub>sim</sub>, <var>a</var><sub>sim</sub>, logged <var>x</var> every 0.1 s) and eq. (4) (dashed, <var>μ</var>, <var>a</var>). Source: [E1].</figcaption>
+</figure>
+</section>
+
+<section id="alternatives">
+<h2>5. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table>
+<thead><tr><th>Alternative</th><th>If it were true, one would observe</th><th>Observed</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Intended or documented behaviour</td><td>the coefficient documented as a deliberate choice</td><td>documentation silent; upstream issue reports it [S4]</td><td>refuted</td></tr>
+<tr><td>An artefact of this scene, controller or recording</td><td>Δ<var>a</var> changes with the scene's own settings</td><td>Δ<var>a</var> = 1.33 ± 0.01 m s<sup>−2</sup> for 10 seeds [E3]</td><td>refuted</td></tr>
+<tr><td>The real system would do the same</td><td><var>μ</var> of the real materials near 0.25</td><td><var>μ</var> = 0.40 (range 0.35–0.45) [S2]</td><td>refuted</td></tr>
+<tr><td>Numerical error of the integrator</td><td>Δ<var>a</var> shrinks with the time step</td><td>Δ<var>a</var> unchanged at half the time step, Figure 5 [E4]</td><td>refuted</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="fix">
+<h2>6. The correction and why it works</h2>
+<div class="eq"><math display="block"><msub><mi>μ</mi><mtext>sim</mtext></msub><mo>→</mo><mi>μ</mi><mspace width="1em"/><mo>⇒</mo><mspace width="1em"/><mi>Δ</mi><mi>a</mi><mo>=</mo><mn>0</mn></math><span class="n">(10)</span><span class="why">Replacing <var>μ</var><sub>sim</sub> by <var>μ</var> turns (7) into (4), so the right-hand side of (8) vanishes.</span></div>
+<p>Hence using the coefficient of the real materials removes the difference. With the demonstration correction the measured acceleration is 0.59 m s<sup>−2</sup> (Figure 5).</p>
+</section>
+
+<section id="open">
+<h2>7. What remains open</h2>
+<div class="scroll"><table>
+<thead><tr><th>Open point</th><th>Bearing on the result</th></tr></thead>
+<tbody>
+<tr><td>The coefficient <var>μ</var> varies by about ±0.05 with surface finish [S2]</td><td>Δ<var>a</var> remains above 0.8 m s<sup>−2</sup> across that range</td></tr>
+<tr><td>Rolling and static friction were not examined</td><td>not covered by this result</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="sources">
+<h2>Sources</h2>
+<p><b>References</b></p>
+<ul class="src">
+<li>[S1] Manufacturer datasheet, URL — table 2, p. 4: mass and dimensions.</li>
+<li>[S2] Handbook or paper on the materials, URL — table 5.1, row "material A on material B": sliding coefficient.</li>
+<li>[S3] Standard reference for <var>g</var>, URL — section 2.</li>
+<li>[S4] Upstream issue or documentation page, URL — what it states.</li>
+</ul>
+<p><b>Evidence</b> (in the case directory)</p>
+<ul class="src">
+<li>[E1] evidence/FILE: logged position and acceleration, as is and corrected, seed N.</li>
+<li>[E2] code path/to/file.py:LINE and the compiled model of the run.</li>
+<li>[E3] evidence/FILE: Δ<var>a</var> over seeds 0–9.</li>
+<li>[E4] evidence/FILE: run at half the time step.</li>
+</ul>
+</section>
+</main>
+<!-- /example -->
+</body>
+</html>

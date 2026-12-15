@@ -1,0 +1,34 @@
+# Checks every pull request: registry records, results folders, framework manifests, unit tests, a site build, and
+# that the PR does not change or remove another contributor's run (tools/check_ownership.py; a maintainer can allow it
+# with the label "maintainer-override").
+name: validate
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Registry, results folders and frameworks
+        run: python3 tools/validate.py
+      - name: Other contributors' runs are left alone
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+          AUTHOR: ${{ github.event.pull_request.user.login }}
+          OVERRIDE: ${{ contains(github.event.pull_request.labels.*.name, 'maintainer-override') && '--override' || '' }}
+        run: python3 tools/check_ownership.py --base "$BASE" --author "$AUTHOR" $OVERRIDE
+      - name: Unit tests (no agents, no simulations, no network)
+        run: python3 -m unittest discover -s tests -v
+      - name: Site builds
+        run: python3 site/build.py --no-cname --out /tmp/site

@@ -1,0 +1,339 @@
+{
+ "args": {
+  "robots": "Panda",
+  "gripper": "Robotiq85Gripper",
+  "seed": 5,
+  "offset": 0.0,
+  "depth": -0.01,
+  "t": 11.67,
+  "settings": [
+   "impratio=3000",
+   "impratio=3000,tolerance=1e-12",
+   "impratio=3000,tolerance=1e-15,iterations=1000",
+   "impratio=3000,nowarm",
+   "impratio=20",
+   "impratio=10000",
+   "impratio=300"
+  ],
+  "out": "pjl/fixes/cube_lifting-F01/evidence/slide_onset/r85_s5_replay_11670.json"
+ },
+ "saved_time": 11.670000000000567,
+ "impratio_in_step": 3000.0,
+ "rows": [
+  {
+   "setting": "impratio=3000",
+   "impratio": 3000.0,
+   "niter": 9,
+   "contacts": [
+    [
+     "gripper0_right_left_fingertip_collision",
+     0.538,
+     1.0
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     0.0,
+     null
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     0.544,
+     0.289
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     0.0,
+     null
+    ]
+   ],
+   "gripper_qvel": [
+    -0.2317,
+    -6.2099,
+    -0.0607,
+    0.0436,
+    1.1471,
+    0.0135
+   ],
+   "last_stats": [
+    {
+     "improvement": 2.7182767801178744e-05,
+     "gradient": 3.532740879203287e-07
+    },
+    {
+     "improvement": 0.0,
+     "gradient": 1.0670890484835218e-12
+    }
+   ]
+  },
+  {
+   "setting": "impratio=3000,tolerance=1e-12",
+   "impratio": 3000.0,
+   "niter": 9,
+   "contacts": [
+    [
+     "gripper0_right_left_fingertip_collision",
+     0.538,
+     1.0
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     0.0,
+     null
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     0.544,
+     0.289
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     0.0,
+     null
+    ]
+   ],
+   "gripper_qvel": [
+    -0.2317,
+    -6.2099,
+    -0.0607,
+    0.0436,
+    1.1471,
+    0.0135
+   ],
+   "last_stats": [
+    {
+     "improvement": 2.718277318055066e-05,
+     "gradient": 3.532740912582141e-07
+    },
+    {
+     "improvement": 5.379371912678361e-12,
+     "gradient": 4.700114745642728e-13
+    }
+   ]
+  },
+  {
+   "setting": "impratio=3000,tolerance=1e-15,iterations=1000",
+   "impratio": 3000.0,
+   "niter": 10,
+   "contacts": [
+    [
+     "gripper0_right_left_fingertip_collision",
+     0.538,
+     1.0
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     0.0,
+     null
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     0.544,
+     0.289
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     0.0,
+     null
+    ]
+   ],
+   "gripper_qvel": [
+    -0.2317,
+    -6.2099,
+    -0.0607,
+    0.0436,
+    1.1471,
+    0.0135
+   ],
+   "last_stats": [
+    {
+     "improvement": 5.379371912678361e-12,
+     "gradient": 4.701547948622817e-13
+    },
+    {
+     "improvement": -5.379371912678361e-12,
+     "gradient": 1.6571339319327187e-15
+    }
+   ]
+  },
+  {
+   "setting": "impratio=3000,nowarm",
+   "impratio": 3000.0,
+   "niter": 18,
+   "contacts": [
+    [
+     "gripper0_right_left_fingertip_collision",
+     0.538,
+     1.0
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     0.0,
+     null
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     0.544,
+     0.289
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     0.0,
+     null
+    ]
+   ],
+   "gripper_qvel": [
+    -0.2317,
+    -6.2099,
+    -0.0607,
+    0.0436,
+    1.1471,
+    0.0135
+   ],
+   "last_stats": [
+    {
+     "improvement": 7.728557075374783e-05,
+     "gradient": 7.894386866975594e-05
+    },
+    {
+     "improvement": 2.2722466959153394e-08,
+     "gradient": 5.51814791163173e-09
+    }
+   ]
+  },
+  {
+   "setting": "impratio=20",
+   "impratio": 20.0,
+   "niter": 6,
+   "contacts": [
+    [
+     "gripper0_right_left_fingertip_collision",
+     0.348,
+     1.0
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     0.0,
+     null
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     0.826,
+     0.087
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     0.0,
+     null
+    ]
+   ],
+   "gripper_qvel": [
+    -0.4272,
+    -5.9829,
+    -0.2234,
+    0.1779,
+    1.0583,
+    0.1721
+   ],
+   "last_stats": [
+    {
+     "improvement": 0.16235981683493433,
+     "gradient": 5.3082399647747065e-06
+    },
+    {
+     "improvement": 7.332083916980605e-09,
+     "gradient": 1.3720326218685751e-08
+    }
+   ]
+  },
+  {
+   "setting": "impratio=10000",
+   "impratio": 10000.0,
+   "niter": 10,
+   "contacts": [
+    [
+     "gripper0_right_left_fingertip_collision",
+     0.539,
+     1.0
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     0.0,
+     null
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     0.543,
+     0.291
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     0.0,
+     null
+    ]
+   ],
+   "gripper_qvel": [
+    -0.2307,
+    -6.2111,
+    -0.0599,
+    0.0429,
+    1.1476,
+    0.0127
+   ],
+   "last_stats": [
+    {
+     "improvement": 4.4366676474013804e-05,
+     "gradient": 2.2128477639544607e-05
+    },
+    {
+     "improvement": 7.423533239496137e-10,
+     "gradient": 4.838585469510868e-10
+    }
+   ]
+  },
+  {
+   "setting": "impratio=300",
+   "impratio": 300.0,
+   "niter": 8,
+   "contacts": [
+    [
+     "gripper0_right_left_fingertip_collision",
+     0.525,
+     1.0
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     0.0,
+     null
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     0.563,
+     0.269
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     0.0,
+     null
+    ]
+   ],
+   "gripper_qvel": [
+    -0.2449,
+    -6.1946,
+    -0.0718,
+    0.0524,
+    1.1412,
+    0.0238
+   ],
+   "last_stats": [
+    {
+     "improvement": 9.41777399496426e-07,
+     "gradient": 2.0980012033726695e-08
+    },
+    {
+     "improvement": -5.379371912678361e-12,
+     "gradient": 9.497378255238057e-16
+    }
+   ]
+  }
+ ]
+}

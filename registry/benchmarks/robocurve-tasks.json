@@ -1,0 +1,4588 @@
+{
+  "id": "robocurve-tasks",
+  "name": "Robocurve Benchmarking Program tasks",
+  "url": "https://tasks.robocurve.org",
+  "website": "https://tasks.robocurve.org",
+  "repo": "https://github.com/robocurve/benchmark-tasks",
+  "paper": "none (program page https://tasks.robocurve.org; company https://www.ycombinator.com/companies/robocurve)",
+  "year": 2026,
+  "last_release": "no release; last commit 2026-11-30 (GitHub API; repo created 2026-11-02)",
+  "simulator": "per-task scenes, mostly Isaac Sim / Isaac Lab (run through the Inspect Robots harness)",
+  "engine": "mostly PhysX 5 (Isaac Sim); two tasks MuJoCo; some not determined",
+  "engine_open_source": true,
+  "simulator_repo": "https://github.com/robocurve/benchmark-tasks",
+  "license": "NOASSERTION (no LICENSE file in the repo; inspect-robots harness is MIT)",
+  "robots": [
+    "two arms with parallel grippers (default, scored with Dream-1)",
+    "other robots via Inspect Robots (scored with an LLM)"
+  ],
+  "used_by": [
+    "Robocurve's own scoring (Dream-1 runs per task.json 'scores') (2026) https://github.com/robocurve/benchmark-tasks"
+  ],
+  "recent": true,
+  "n_cases": 569,
+  "case_unit": "submitted simulated task (one fixed starting layout, scored 0-1 by a rubric)",
+  "case_list_source": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks (task ids, names and categories from */task.json at the commit of 2026-11-30)",
+  "case_list_complete": true,
+  "cases": [
+    {
+      "id": "access-panel-closeout",
+      "name": "access-panel-closeout",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/access-panel-closeout",
+      "engine": null
+    },
+    {
+      "id": "adjust-monitor-to-portrait",
+      "name": "adjust-monitor-to-portrait",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/adjust-monitor-to-portrait",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "aim-a-desk-lamp-onto-an-open-book",
+      "name": "aim-a-desk-lamp-onto-an-open-book",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/aim-a-desk-lamp-onto-an-open-book",
+      "engine": null
+    },
+    {
+      "id": "air-hockey-return-into-goal",
+      "name": "air-hockey-return-into-goal",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/air-hockey-return-into-goal",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "air-line-push-fitting",
+      "name": "air-line-push-fitting",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/air-line-push-fitting",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "airpods-case-home",
+      "name": "airpods-case-home",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/airpods-case-home",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "alaris-set-load",
+      "name": "alaris-set-load",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/alaris-set-load",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "aloha-leader-cradle",
+      "name": "aloha-leader-cradle",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/aloha-leader-cradle",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "analytical-balance",
+      "name": "analytical-balance",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/analytical-balance",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "anchor-lanyard-not-guardrail",
+      "name": "anchor-lanyard-not-guardrail",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/anchor-lanyard-not-guardrail",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "antigen-swab-wring",
+      "name": "antigen-swab-wring",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/antigen-swab-wring",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "asimov-knee-plate",
+      "name": "asimov-knee-plate",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/asimov-knee-plate",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "asimov-turn-cover",
+      "name": "asimov-turn-cover",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/asimov-turn-cover",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "aspirate-the-spent-medium-from-the-flask",
+      "name": "aspirate-the-spent-medium-from-the-flask",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/aspirate-the-spent-medium-from-the-flask",
+      "engine": null
+    },
+    {
+      "id": "assemble-slat-partition",
+      "name": "assemble-slat-partition",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/assemble-slat-partition",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "attach-carry-stylus",
+      "name": "attach-carry-stylus",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/attach-carry-stylus",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "autoclave-media-bottles-caps-backed-off",
+      "name": "autoclave-media-bottles-caps-backed-off",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/autoclave-media-bottles-caps-backed-off",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "balance-centrifuge",
+      "name": "balance-centrifuge",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/balance-centrifuge",
+      "engine": null
+    },
+    {
+      "id": "bar-glass-rinser",
+      "name": "bar-glass-rinser",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/bar-glass-rinser",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "barbell-plates-inside-collars",
+      "name": "barbell-plates-inside-collars",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/barbell-plates-inside-collars",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "battery-pack-assembly",
+      "name": "battery-pack-assembly",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/battery-pack-assembly",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "battery-pills",
+      "name": "battery-pills",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/battery-pills",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "bayonet-mate",
+      "name": "bayonet-mate",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/bayonet-mate",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "belt-third-hole",
+      "name": "belt-third-hole",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/belt-third-hole",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "bench-vise",
+      "name": "bench-vise",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/bench-vise",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "bevel-angle-transfer",
+      "name": "bevel-angle-transfer",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/bevel-angle-transfer",
+      "engine": null
+    },
+    {
+      "id": "blender-service-lift",
+      "name": "blender-service-lift",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/blender-service-lift",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "blender-spoon-out-before-start",
+      "name": "blender-spoon-out-before-start",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/blender-spoon-out-before-start",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "blink-code-module-swap",
+      "name": "blink-code-module-swap",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/blink-code-module-swap",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "book-light-clip-on",
+      "name": "book-light-clip-on",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/book-light-clip-on",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "bookcase-shelf-pins",
+      "name": "bookcase-shelf-pins",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/bookcase-shelf-pins",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "bop-the-lit-moles-on-a-tabletop-whack-a-mole-game",
+      "name": "bop-the-lit-moles-on-a-tabletop-whack-a-mole-game",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/bop-the-lit-moles-on-a-tabletop-whack-a-mole-game",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "box-on-edge-in-slot",
+      "name": "box-on-edge-in-slot",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/box-on-edge-in-slot",
+      "engine": null
+    },
+    {
+      "id": "box-packing",
+      "name": "box_packing",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/box-packing",
+      "engine": null
+    },
+    {
+      "id": "bp-cuff-pump-deflate",
+      "name": "bp-cuff-pump-deflate",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/bp-cuff-pump-deflate",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "brake-bleed-close-before-release",
+      "name": "brake-bleed-close-before-release",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/brake-bleed-close-before-release",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "brake-pads-caliper",
+      "name": "brake-pads-caliper",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/brake-pads-caliper",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "breaker-tag",
+      "name": "breaker-tag",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/breaker-tag",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "build-card-house-a-frame",
+      "name": "build-card-house-a-frame",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/build-card-house-a-frame",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "burette-titration",
+      "name": "burette-titration",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/burette-titration",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "busybox-manual",
+      "name": "busybox-manual",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/busybox-manual",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "buy-a-gumball-coin-in-handle-full-turn-lift-door",
+      "name": "buy-a-gumball-coin-in-handle-full-turn-lift-door",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/buy-a-gumball-coin-in-handle-full-turn-lift-door",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "cable-carrier-fold-snap",
+      "name": "cable-carrier-fold-snap",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cable-carrier-fold-snap",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "cable-clear-of-hot-plate",
+      "name": "cable-clear-of-hot-plate",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cable-clear-of-hot-plate",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "cable-through-panel-grommet",
+      "name": "cable-through-panel-grommet",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cable-through-panel-grommet",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "calibrate-colorimeter-measure-sample",
+      "name": "calibrate-colorimeter-measure-sample",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/calibrate-colorimeter-measure-sample",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "caliper-measure",
+      "name": "caliper-measure",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/caliper-measure",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "camera-plate-release",
+      "name": "camera-plate-release",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/camera-plate-release",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "cap-bare-splice",
+      "name": "cap-bare-splice",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cap-bare-splice",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "capsule-ejector-recovery",
+      "name": "capsule-ejector-recovery",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/capsule-ejector-recovery",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "captive-bead-maze",
+      "name": "captive-bead-maze",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/captive-bead-maze",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "car-battery-clamp",
+      "name": "car-battery-clamp",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/car-battery-clamp",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "carboy-cap",
+      "name": "carboy-cap",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/carboy-cap",
+      "engine": null
+    },
+    {
+      "id": "carry-a-stack-of-three-boxes-as-one-with-both-arms",
+      "name": "carry-a-stack-of-three-boxes-as-one-with-both-arms",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/carry-a-stack-of-three-boxes-as-one-with-both-arms",
+      "engine": null
+    },
+    {
+      "id": "carton-tape-seal",
+      "name": "carton-tape-seal",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/carton-tape-seal",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "casement-stay-last-hole",
+      "name": "casement-stay-last-hole",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/casement-stay-last-hole",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "ceiling-light-pair",
+      "name": "ceiling-light-pair",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/ceiling-light-pair",
+      "engine": null
+    },
+    {
+      "id": "chalk-line",
+      "name": "chalk-line",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/chalk-line",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "change-a-bassinet-fitted-sheet",
+      "name": "change-a-bassinet-fitted-sheet",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/change-a-bassinet-fitted-sheet",
+      "engine": null
+    },
+    {
+      "id": "change-shelf-edge-price-tickets",
+      "name": "change-shelf-edge-price-tickets",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/change-shelf-edge-price-tickets",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "change-the-brush-head-on-an-electric-toothbrush",
+      "name": "change-the-brush-head-on-an-electric-toothbrush",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/change-the-brush-head-on-an-electric-toothbrush",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "change-the-laser-printers-toner-cartridge",
+      "name": "change-the-laser-printers-toner-cartridge",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/change-the-laser-printers-toner-cartridge",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "check-the-wheels-tyre-pressure-with-the-pencil-gauge",
+      "name": "check-the-wheels-tyre-pressure-with-the-pencil-gauge",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/check-the-wheels-tyre-pressure-with-the-pencil-gauge",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "child-resistant-cap",
+      "name": "child-resistant-cap",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/child-resistant-cap",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "circlip-pliers-into-groove",
+      "name": "circlip-pliers-into-groove",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/circlip-pliers-into-groove",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "clamp-a-small-part-before-drilling-it",
+      "name": "clamp-a-small-part-before-drilling-it",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/clamp-a-small-part-before-drilling-it",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "clamp-locking-pliers",
+      "name": "clamp-locking-pliers",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/clamp-locking-pliers",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "claw-machine-prize-win",
+      "name": "claw-machine-prize-win",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/claw-machine-prize-win",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "clean-a-denture-over-the-basin",
+      "name": "clean-a-denture-over-the-basin",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/clean-a-denture-over-the-basin",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "clean-battery-post-and-cable-clamp-with-terminal-brush",
+      "name": "clean-battery-post-and-cable-clamp-with-terminal-brush",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/clean-battery-post-and-cable-clamp-with-terminal-brush",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "clean-own-wrist-camera",
+      "name": "clean-own-wrist-camera",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/clean-own-wrist-camera",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "clean-sc-ferrule-then-latch",
+      "name": "clean-sc-ferrule-then-latch",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/clean-sc-ferrule-then-latch",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "clear-beam",
+      "name": "clear-beam",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/clear-beam",
+      "engine": null
+    },
+    {
+      "id": "clear-four-glasses-in-one-trip",
+      "name": "clear-four-glasses-in-one-trip",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/clear-four-glasses-in-one-trip",
+      "engine": null
+    },
+    {
+      "id": "click-booster-tray",
+      "name": "click-booster-tray",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/click-booster-tray",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "click-wrench-stop-at-click",
+      "name": "click-wrench-stop-at-click",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/click-wrench-stop-at-click",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "clip-pulse-oximeter-on-patient-finger",
+      "name": "clip-pulse-oximeter-on-patient-finger",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/clip-pulse-oximeter-on-patient-finger",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "clip-shoulder-strap-onto-laptop-bag",
+      "name": "clip-shoulder-strap-onto-laptop-bag",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/clip-shoulder-strap-onto-laptop-bag",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "clock-dst",
+      "name": "clock-dst",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/clock-dst",
+      "engine": null
+    },
+    {
+      "id": "close-a-picture-frame-back-and-turn-its-four-clips",
+      "name": "close-a-picture-frame-back-and-turn-its-four-clips",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/close-a-picture-frame-back-and-turn-its-four-clips",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "close-a-swing-top-bottle",
+      "name": "close-a-swing-top-bottle",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/close-a-swing-top-bottle",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "close-an-inside-fitting-pressure-cooker",
+      "name": "close-an-inside-fitting-pressure-cooker",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/close-an-inside-fitting-pressure-cooker",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "close-cable-carrier-over-robot-cable",
+      "name": "close-cable-carrier-over-robot-cable",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/close-cable-carrier-over-robot-cable",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "close-casement-window-and-nest-folding-crank",
+      "name": "close-casement-window-and-nest-folding-crank",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/close-casement-window-and-nest-folding-crank",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "close-safety-needle-shield-one-handed",
+      "name": "close-safety-needle-shield-one-handed",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/close-safety-needle-shield-one-handed",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "close-uv-transilluminator-cover-before-switch-on",
+      "name": "close-uv-transilluminator-cover-before-switch-on",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/close-uv-transilluminator-cover-before-switch-on",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "coast-tote-to-far-stop",
+      "name": "coast-tote-to-far-stop",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/coast-tote-to-far-stop",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "coffee-filter-swing-basket",
+      "name": "coffee-filter-swing-basket",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/coffee-filter-swing-basket",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "combination-square-set-50mm-pencil-offset-line",
+      "name": "combination-square-set-50mm-pencil-offset-line",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/combination-square-set-50mm-pencil-offset-line",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "compression-joint",
+      "name": "compression-joint",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/compression-joint",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "confined-ratchet-fastening",
+      "name": "confined-ratchet-fastening",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/confined-ratchet-fastening",
+      "engine": null
+    },
+    {
+      "id": "connect-a-sensor-cable-holding-the-sensor-while-turning-its-coupling-ring",
+      "name": "connect-a-sensor-cable-holding-the-sensor-while-turning-its-coupling-ring",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/connect-a-sensor-cable-holding-the-sensor-while-turning-its-coupling-ring",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "connect-a-trailer-7-way-plug",
+      "name": "connect-a-trailer-7-way-plug",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/connect-a-trailer-7-way-plug",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "contact-insert",
+      "name": "contact-insert",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/contact-insert",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "contour-gauge-casing-profile",
+      "name": "contour-gauge-casing-profile",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/contour-gauge-casing-profile",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "control-box-tool-out-switch-on",
+      "name": "control-box-tool-out-switch-on",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/control-box-tool-out-switch-on",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "coolant-funnel-in-the-reserve-not-the-hot-radiator",
+      "name": "coolant-funnel-in-the-reserve-not-the-hot-radiator",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/coolant-funnel-in-the-reserve-not-the-hot-radiator",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "copy-id-card",
+      "name": "copy-id-card",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/copy-id-card",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "corner-stop",
+      "name": "corner-stop",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/corner-stop",
+      "engine": null
+    },
+    {
+      "id": "crimp-foil-takeout-lid",
+      "name": "crimp-foil-takeout-lid",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/crimp-foil-takeout-lid",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "crowded-shelf-bottle",
+      "name": "crowded-shelf-bottle",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/crowded-shelf-bottle",
+      "engine": null
+    },
+    {
+      "id": "cup-past-laptop",
+      "name": "cup-past-laptop",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cup-past-laptop",
+      "engine": null
+    },
+    {
+      "id": "cup-sleeve",
+      "name": "cup-sleeve",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cup-sleeve",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "cut-a-cable-tie-off-a-bundle-without-nicking-the-cables",
+      "name": "cut-a-cable-tie-off-a-bundle-without-nicking-the-cables",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cut-a-cable-tie-off-a-bundle-without-nicking-the-cables",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "cut-a-copper-tube-with-a-tubing-cutter",
+      "name": "cut-a-copper-tube-with-a-tubing-cutter",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cut-a-copper-tube-with-a-tubing-cutter",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "cut-taut-cord",
+      "name": "cut-taut-cord",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cut-taut-cord",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "cut-the-strapping-off-a-delivered-carton",
+      "name": "cut-the-strapping-off-a-delivered-carton",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cut-the-strapping-off-a-delivered-carton",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "cutters-off-pegboard",
+      "name": "cutters-off-pegboard",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cutters-off-pegboard",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "cylinder-chain-secure",
+      "name": "cylinder-chain-secure",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/cylinder-chain-secure",
+      "engine": null
+    },
+    {
+      "id": "deal-playing-cards-off-a-deck",
+      "name": "deal-playing-cards-off-a-deck",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/deal-playing-cards-off-a-deck",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "dental-irrigation-suction",
+      "name": "dental-irrigation-suction",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/dental-irrigation-suction",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "detent-latch-bottle",
+      "name": "detent-latch-bottle",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/detent-latch-bottle",
+      "engine": null
+    },
+    {
+      "id": "dial-comparator-sort",
+      "name": "dial-comparator-sort",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/dial-comparator-sort",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "din-rail-mount",
+      "name": "din-rail-mount",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/din-rail-mount",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "discard-bread-with-broken-glass",
+      "name": "discard-bread-with-broken-glass",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/discard-bread-with-broken-glass",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "disconnect-secondary-lock",
+      "name": "disconnect-secondary-lock",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/disconnect-secondary-lock",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "dispense-a-serving-of-cereal-into-a-bowl",
+      "name": "dispense-a-serving-of-cereal-into-a-bowl",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/dispense-a-serving-of-cereal-into-a-bowl",
+      "engine": null
+    },
+    {
+      "id": "domino-run",
+      "name": "domino-run",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/domino-run",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "donut-tongs-selfserve-case",
+      "name": "donut-tongs-selfserve-case",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/donut-tongs-selfserve-case",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "drain-a-pot-through-a-lid-held-ajar",
+      "name": "drain-a-pot-through-a-lid-held-ajar",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/drain-a-pot-through-a-lid-held-ajar",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "draw-10-ml-from-a-vial-into-a-syringe",
+      "name": "draw-10-ml-from-a-vial-into-a-syringe",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/draw-10-ml-from-a-vial-into-a-syringe",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "draw-a-splinter-out-with-tweezers",
+      "name": "draw-a-splinter-out-with-tweezers",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/draw-a-splinter-out-with-tweezers",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "draw-a-triangle-on-an-etch-a-sketch",
+      "name": "draw-a-triangle-on-an-etch-a-sketch",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/draw-a-triangle-on-an-etch-a-sketch",
+      "engine": null
+    },
+    {
+      "id": "drawer-child-safety-catch-pressed-and-pulled-open",
+      "name": "drawer-child-safety-catch-pressed-and-pulled-open",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/drawer-child-safety-catch-pressed-and-pulled-open",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "drawer-slide-disconnect",
+      "name": "drawer-slide-disconnect",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/drawer-slide-disconnect",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "dress-pack-pretensioned-two-links-clamp-latched",
+      "name": "dress-pack-pretensioned-two-links-clamp-latched",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/dress-pack-pretensioned-two-links-clamp-latched",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "drive-thru-window-serve",
+      "name": "drive-thru-window-serve",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/drive-thru-window-serve",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "driver-bit-handle-repair",
+      "name": "driver-bit-handle-repair",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/driver-bit-handle-repair",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "dry-fit-a-slip-coupling-across-the-drain-repair",
+      "name": "dry-fit-a-slip-coupling-across-the-drain-repair",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/dry-fit-a-slip-coupling-across-the-drain-repair",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "dual-latch-lid",
+      "name": "dual-latch-lid",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/dual-latch-lid",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "egg-carton-close",
+      "name": "egg-carton-close",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/egg-carton-close",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "elastic-headphones",
+      "name": "elastic-headphones",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/elastic-headphones",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "empty-a-toaster-crumb-tray",
+      "name": "empty-a-toaster-crumb-tray",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/empty-a-toaster-crumb-tray",
+      "engine": null
+    },
+    {
+      "id": "end-bracket-mount",
+      "name": "end-bracket-mount",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/end-bracket-mount",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "engine-air-filter-swapped-under-held-up-airbox-cover",
+      "name": "engine-air-filter-swapped-under-held-up-airbox-cover",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/engine-air-filter-swapped-under-held-up-airbox-cover",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "erase-a-pencil-answer-holding-the-sheet",
+      "name": "erase-a-pencil-answer-holding-the-sheet",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/erase-a-pencil-answer-holding-the-sheet",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "erect-folding-crate",
+      "name": "erect-folding-crate",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/erect-folding-crate",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "ext-robot-amr-payload-hitch-conveyor-modules-23",
+      "name": "ext-robot-amr-payload-hitch-conveyor-modules-23",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/ext-robot-amr-payload-hitch-conveyor-modules-23",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "extend-suitcase-handle",
+      "name": "extend-suitcase-handle",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/extend-suitcase-handle",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "face-cans",
+      "name": "face-cans",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/face-cans",
+      "engine": null
+    },
+    {
+      "id": "fasten-a-bra-on-a-torso-form",
+      "name": "fasten-a-bra-on-a-torso-form",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fasten-a-bra-on-a-torso-form",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fasten-a-bracelet",
+      "name": "fasten-a-bracelet",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fasten-a-bracelet",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fasten-a-car-seat-belt-without-locking-its-retractor",
+      "name": "fasten-a-car-seat-belt-without-locking-its-retractor",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fasten-a-car-seat-belt-without-locking-its-retractor",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "feed-a-laminating-pouch-sealed-edge-first",
+      "name": "feed-a-laminating-pouch-sealed-edge-first",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/feed-a-laminating-pouch-sealed-edge-first",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "feed-shaft",
+      "name": "feed-shaft",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/feed-shaft",
+      "engine": null
+    },
+    {
+      "id": "fetch-a-level-from-a-covered-floor-opening",
+      "name": "fetch-a-level-from-a-covered-floor-opening",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fetch-a-level-from-a-covered-floor-opening",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "figure-eight-cable-on-cleat",
+      "name": "figure-eight-cable-on-cleat",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/figure-eight-cable-on-cleat",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "filament-into-extruder",
+      "name": "filament-into-extruder",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/filament-into-extruder",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "file-a-steel-block-flat-down-to-a-scribed-line",
+      "name": "file-a-steel-block-flat-down-to-a-scribed-line",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/file-a-steel-block-flat-down-to-a-scribed-line",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fill-a-fry-carton-at-the-dump-station",
+      "name": "fill-a-fry-carton-at-the-dump-station",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fill-a-fry-carton-at-the-dump-station",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fill-four-tubes-and-tick-each-one-off",
+      "name": "fill-four-tubes-and-tick-each-one-off",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fill-four-tubes-and-tick-each-one-off",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fill-two-days-of-snap-lid-pill-organizer",
+      "name": "fill-two-days-of-snap-lid-pill-organizer",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fill-two-days-of-snap-lid-pill-organizer",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "finish-painting-panel",
+      "name": "finish-painting-panel",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/finish-painting-panel",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fish-battery-from-under-chest-with-hanger",
+      "name": "fish-battery-from-under-chest-with-hanger",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fish-battery-from-under-chest-with-hanger",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fish-plug-from-behind-box",
+      "name": "fish-plug-from-behind-box",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fish-plug-from-behind-box",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-a-cage-nut-into-a-rack-post",
+      "name": "fit-a-cage-nut-into-a-rack-post",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-a-cage-nut-into-a-rack-post",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-a-loose-necktie",
+      "name": "fit-a-loose-necktie",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-a-loose-necktie",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-a-spring-tension-rod-between-two-cupboard-walls",
+      "name": "fit-a-spring-tension-rod-between-two-cupboard-walls",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-a-spring-tension-rod-between-two-cupboard-walls",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-an-oxygen-regulator-onto-a-cylinder-valve",
+      "name": "fit-an-oxygen-regulator-onto-a-cylinder-valve",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-an-oxygen-regulator-onto-a-cylinder-valve",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-drill-bit-in-keyed-chuck",
+      "name": "fit-drill-bit-in-keyed-chuck",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-drill-bit-in-keyed-chuck",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-humidifier-onto-oxygen-flowmeter",
+      "name": "fit-humidifier-onto-oxygen-flowmeter",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-humidifier-onto-oxygen-flowmeter",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-lamp-harp-and-shade",
+      "name": "fit-lamp-harp-and-shade",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-lamp-harp-and-shade",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-lever-set-to-bored-door",
+      "name": "fit-lever-set-to-bored-door",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-lever-set-to-bored-door",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-so101-shoulder-bracket-over-both-servo-horns",
+      "name": "fit-so101-shoulder-bracket-over-both-servo-horns",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-so101-shoulder-bracket-over-both-servo-horns",
+      "engine": null
+    },
+    {
+      "id": "fit-sun-clip",
+      "name": "fit-sun-clip",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-sun-clip",
+      "engine": null
+    },
+    {
+      "id": "fit-the-cable-management-arm-to-its-rails",
+      "name": "fit-the-cable-management-arm-to-its-rails",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-the-cable-management-arm-to-its-rails",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-the-last-piece-into-a-jigsaw-puzzle",
+      "name": "fit-the-last-piece-into-a-jigsaw-puzzle",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-the-last-piece-into-a-jigsaw-puzzle",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-the-mini-itx-server-board-into-its-1u-chassis",
+      "name": "fit-the-mini-itx-server-board-into-its-1u-chassis",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-the-mini-itx-server-board-into-its-1u-chassis",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fit-the-spring-clamp-on-a-glass-vacuum-filter-holder",
+      "name": "fit-the-spring-clamp-on-a-glass-vacuum-filter-holder",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-the-spring-clamp-on-a-glass-vacuum-filter-holder",
+      "engine": null
+    },
+    {
+      "id": "fit-the-wave-generator-into-the-flexspline",
+      "name": "fit-the-wave-generator-into-the-flexspline",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fit-the-wave-generator-into-the-flexspline",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fix-the-hook-tight-to-the-hollow-panel",
+      "name": "fix-the-hook-tight-to-the-hollow-panel",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fix-the-hook-tight-to-the-hollow-panel",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "flashlight-battery-insertion",
+      "name": "flashlight-battery-insertion",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/flashlight-battery-insertion",
+      "engine": null
+    },
+    {
+      "id": "flashlight-battery-removal",
+      "name": "flashlight-battery-removal",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/flashlight-battery-removal",
+      "engine": null
+    },
+    {
+      "id": "fluid-head-subject-tracking",
+      "name": "fluid-head-subject-tracking",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fluid-head-subject-tracking",
+      "engine": null
+    },
+    {
+      "id": "fold-a-pizza-box-from-its-flat-blank",
+      "name": "fold-a-pizza-box-from-its-flat-blank",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fold-a-pizza-box-from-its-flat-blank",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fold-letter-into-window-envelope",
+      "name": "fold-letter-into-window-envelope",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fold-letter-into-window-envelope",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fold-outlet-wires-into-wall-box",
+      "name": "fold-outlet-wires-into-wall-box",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fold-outlet-wires-into-wall-box",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "folding-table-leg-ring-lock",
+      "name": "folding-table-leg-ring-lock",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/folding-table-leg-ring-lock",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "forceps-open-for-steam",
+      "name": "forceps-open-for-steam",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/forceps-open-for-steam",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fr3-guide-swap",
+      "name": "fr3-guide-swap",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fr3-guide-swap",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fragile-stow",
+      "name": "fragile-stow",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fragile-stow",
+      "engine": null
+    },
+    {
+      "id": "free-a-drawer-jammed-by-a-potato-masher",
+      "name": "free-a-drawer-jammed-by-a-potato-masher",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/free-a-drawer-jammed-by-a-potato-masher",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "free-a-jammed-zip",
+      "name": "free-a-jammed-zip",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/free-a-jammed-zip",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "french-press",
+      "name": "french-press",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/french-press",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fruit-plate-covered-before-the-cockroach-is-sprayed",
+      "name": "fruit-plate-covered-before-the-cockroach-is-sprayed",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fruit-plate-covered-before-the-cockroach-is-sprayed",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fryer-basket",
+      "name": "fryer-basket",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fryer-basket",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fuel-nozzle-capless",
+      "name": "fuel-nozzle-capless",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fuel-nozzle-capless",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "furniture-sliders",
+      "name": "furniture-sliders",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/furniture-sliders",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "fuse-holder-swap",
+      "name": "fuse-holder-swap",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fuse-holder-swap",
+      "engine": null
+    },
+    {
+      "id": "fuse-puller-rock",
+      "name": "fuse-puller-rock",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/fuse-puller-rock",
+      "engine": null
+    },
+    {
+      "id": "garden-hose-quick-connect",
+      "name": "garden-hose-quick-connect",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/garden-hose-quick-connect",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "gear-train",
+      "name": "gear-train",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/gear-train",
+      "engine": null
+    },
+    {
+      "id": "get-mail-locking-mailbox",
+      "name": "get-mail-locking-mailbox",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/get-mail-locking-mailbox",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "get-the-heavy-carton-up-onto-the-platform",
+      "name": "get-the-heavy-carton-up-onto-the-platform",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/get-the-heavy-carton-up-onto-the-platform",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "give-an-im-injection-in-the-deltoid",
+      "name": "give-an-im-injection-in-the-deltoid",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/give-an-im-injection-in-the-deltoid",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "gladhand-coupling",
+      "name": "gladhand-coupling",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/gladhand-coupling",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "glovebox-filter",
+      "name": "glovebox-filter",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/glovebox-filter",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "grate-cheese-holding-the-grater-steady",
+      "name": "grate-cheese-holding-the-grater-steady",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/grate-cheese-holding-the-grater-steady",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "grease-a-pivot-pin-holding-the-coupler-on-the-nipple",
+      "name": "grease-a-pivot-pin-holding-the-coupler-on-the-nipple",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/grease-a-pivot-pin-holding-the-coupler-on-the-nipple",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "group-hasp-lockout",
+      "name": "group-hasp-lockout",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/group-hasp-lockout",
+      "engine": null
+    },
+    {
+      "id": "hair-dryer-in-sink",
+      "name": "hair-dryer-in-sink",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hair-dryer-in-sink",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hand-can-opener",
+      "name": "hand-can-opener",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hand-can-opener",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hand-sterile-cord-plug-off-field",
+      "name": "hand-sterile-cord-plug-off-field",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hand-sterile-cord-plug-off-field",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hang-a-blind-headrail-in-gated-brackets",
+      "name": "hang-a-blind-headrail-in-gated-brackets",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hang-a-blind-headrail-in-gated-brackets",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hang-bottle-on-drying-peg",
+      "name": "hang-bottle-on-drying-peg",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hang-bottle-on-drying-peg",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hang-cable-between-hooks",
+      "name": "hang-cable-between-hooks",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hang-cable-between-hooks",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hang-ornaments-on-a-stand",
+      "name": "hang-ornaments-on-a-stand",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hang-ornaments-on-a-stand",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hang-picture-on-wall-hook",
+      "name": "hang-picture-on-wall-hook",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hang-picture-on-wall-hook",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hang-stemware-rack",
+      "name": "hang-stemware-rack",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hang-stemware-rack",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hearing-aid-battery",
+      "name": "hearing-aid-battery",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hearing-aid-battery",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "heat-set-inserts",
+      "name": "heat-set-inserts",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/heat-set-inserts",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "heat-shrink-lug",
+      "name": "heat-shrink-lug",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/heat-shrink-lug",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hidden-ball-peg",
+      "name": "hidden-ball-peg",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hidden-ball-peg",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hidden-fill-cups",
+      "name": "hidden-fill-cups",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hidden-fill-cups",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hold-an-m2-drive-flat-and-latch-it",
+      "name": "hold-an-m2-drive-flat-and-latch-it",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hold-an-m2-drive-flat-and-latch-it",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hole-punch",
+      "name": "hole-punch",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hole-punch",
+      "engine": null
+    },
+    {
+      "id": "hose-clamp-barb",
+      "name": "hose-clamp-barb",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hose-clamp-barb",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hot-iron-holder-before-board",
+      "name": "hot-iron-holder-before-board",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hot-iron-holder-before-board",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "hotplate-beaker-after-solvent-to-tray",
+      "name": "hotplate-beaker-after-solvent-to-tray",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/hotplate-beaker-after-solvent-to-tray",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "infant-formula-level-scoops",
+      "name": "infant-formula-level-scoops",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/infant-formula-level-scoops",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "infantometer-length-read",
+      "name": "infantometer-length-read",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/infantometer-length-read",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "inspect-front-brake-pad-lining",
+      "name": "inspect-front-brake-pad-lining",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/inspect-front-brake-pad-lining",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "inspection-mirror",
+      "name": "inspection-mirror",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/inspection-mirror",
+      "engine": null
+    },
+    {
+      "id": "install-cpu-cooler",
+      "name": "install-cpu-cooler",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/install-cpu-cooler",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "install-processor",
+      "name": "install-processor",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/install-processor",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "instill-one-eye-drop",
+      "name": "instill-one-eye-drop",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/instill-one-eye-drop",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "iron-standard-tshirt",
+      "name": "iron-standard-tshirt",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/iron-standard-tshirt",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "jedec-flip",
+      "name": "jedec-flip",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/jedec-flip",
+      "engine": null
+    },
+    {
+      "id": "jenga-push-and-stack",
+      "name": "jenga-push-and-stack",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/jenga-push-and-stack",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "jumbo-tissue-dispenser-stub-to-reserve",
+      "name": "jumbo-tissue-dispenser-stub-to-reserve",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/jumbo-tissue-dispenser-stub-to-reserve",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "jump-leads-sprung-clamps",
+      "name": "jump-leads-sprung-clamps",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/jump-leads-sprung-clamps",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "keyboard-two-hand-dynamics",
+      "name": "keyboard-two-hand-dynamics",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/keyboard-two-hand-dynamics",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "kids-chair-flip-table",
+      "name": "kids-chair-flip-table",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/kids-chair-flip-table",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "knock-box-puck-out",
+      "name": "knock-box-puck-out",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/knock-box-puck-out",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lab-strip-uncapping",
+      "name": "lab-strip-uncapping",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lab-strip-uncapping",
+      "engine": null
+    },
+    {
+      "id": "labyrinth-two-knobs",
+      "name": "labyrinth-two-knobs",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/labyrinth-two-knobs",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lamp-tube-replace",
+      "name": "lamp-tube-replace",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lamp-tube-replace",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "laptop-under-stack",
+      "name": "laptop-under-stack",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/laptop-under-stack",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lasa-medication-separate",
+      "name": "lasa-medication-separate",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lasa-medication-separate",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lay-bacon-flat-with-tongs",
+      "name": "lay-bacon-flat-with-tongs",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lay-bacon-flat-with-tongs",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lean-the-tall-canister-in-behind-the-shelf-fence",
+      "name": "lean-the-tall-canister-in-behind-the-shelf-fence",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lean-the-tall-canister-in-behind-the-shelf-fence",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "let-out-a-bag-strap-at-its-ladder-lock",
+      "name": "let-out-a-bag-strap-at-its-ladder-lock",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/let-out-a-bag-strap-at-its-ladder-lock",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lever-off-a-paint-tin-lid",
+      "name": "lever-off-a-paint-tin-lid",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lever-off-a-paint-tin-lid",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lift-a-glass-pane-with-suction-lifters",
+      "name": "lift-a-glass-pane-with-suction-lifters",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lift-a-glass-pane-with-suction-lifters",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lift-cable-for-cart",
+      "name": "lift-cable-for-cart",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lift-cable-for-cart",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lift-cup-from-fire-with-two-sticks",
+      "name": "lift-cup-from-fire-with-two-sticks",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lift-cup-from-fire-with-two-sticks",
+      "engine": null
+    },
+    {
+      "id": "light-a-jar-candle-with-a-utility-lighter",
+      "name": "light-a-jar-candle-with-a-utility-lighter",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/light-a-jar-candle-with-a-utility-lighter",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "link-two-gpus-with-the-nvlink-bridge-that-fits-their-slot-spacing",
+      "name": "link-two-gpus-with-the-nvlink-bridge-that-fits-their-slot-spacing",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/link-two-gpus-with-the-nvlink-bridge-that-fits-their-slot-spacing",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "load-a-caulking-gun-and-seal-the-bath-joint",
+      "name": "load-a-caulking-gun-and-seal-the-bath-joint",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/load-a-caulking-gun-and-seal-the-bath-joint",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "load-a-game-disc",
+      "name": "load-a-game-disc",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/load-a-game-disc",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "load-a-lancet-into-a-lancing-device",
+      "name": "load-a-lancet-into-a-lancing-device",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/load-a-lancet-into-a-lancing-device",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "load-an-anaesthetic-cartridge-into-a-dental-syringe",
+      "name": "load-an-anaesthetic-cartridge-into-a-dental-syringe",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/load-an-anaesthetic-cartridge-into-a-dental-syringe",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "load-blanks-into-gravity-magazine",
+      "name": "load-blanks-into-gravity-magazine",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/load-blanks-into-gravity-magazine",
+      "engine": null
+    },
+    {
+      "id": "load-instant-film",
+      "name": "load-instant-film",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/load-instant-film",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "load-page-protector",
+      "name": "load-page-protector",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/load-page-protector",
+      "engine": null
+    },
+    {
+      "id": "load-peristaltic-pump-head",
+      "name": "load-peristaltic-pump-head",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/load-peristaltic-pump-head",
+      "engine": null
+    },
+    {
+      "id": "load-syringe-pump",
+      "name": "load-syringe-pump",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/load-syringe-pump",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lobby-dustpan-empty",
+      "name": "lobby-dustpan-empty",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lobby-dustpan-empty",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lock-before-loading",
+      "name": "lock-before-loading",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lock-before-loading",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lock-travel-adapter-uk-pins-out-and-plug-it-in",
+      "name": "lock-travel-adapter-uk-pins-out-and-plug-it-in",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lock-travel-adapter-uk-pins-out-and-plug-it-in",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "lower-ironing-board-height",
+      "name": "lower-ironing-board-height",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lower-ironing-board-height",
+      "engine": null
+    },
+    {
+      "id": "lp-sleeve-to-turntable",
+      "name": "lp-sleeve-to-turntable",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/lp-sleeve-to-turntable",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "luggage-cart-bungee",
+      "name": "luggage-cart-bungee",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/luggage-cart-bungee",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "magnetic-stirbar-decant",
+      "name": "magnetic-stirbar-decant",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/magnetic-stirbar-decant",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "make-room-before-shelving-a-box",
+      "name": "make-room-before-shelving-a-box",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/make-room-before-shelving-a-box",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "mark-a-point-with-a-plumb-bob",
+      "name": "mark-a-point-with-a-plumb-bob",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/mark-a-point-with-a-plumb-bob",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "mask-load",
+      "name": "mask-load",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/mask-load",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "match-light-candle",
+      "name": "match-light-candle",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/match-light-candle",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "measure-and-mark-300-mm-with-a-spring-return-tape",
+      "name": "measure-and-mark-300-mm-with-a-spring-return-tape",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/measure-and-mark-300-mm-with-a-spring-return-tape",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "measure-tyre-tread-depth",
+      "name": "measure-tyre-tread-depth",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/measure-tyre-tread-depth",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "meter-test-switch",
+      "name": "meter-test-switch",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/meter-test-switch",
+      "engine": null
+    },
+    {
+      "id": "microscope-focus",
+      "name": "microscope-focus",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/microscope-focus",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "microscope-slide",
+      "name": "microscope-slide",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/microscope-slide",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "microwave-turntable",
+      "name": "microwave-turntable",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/microwave-turntable",
+      "engine": "MuJoCo"
+    },
+    {
+      "id": "mini-centrifuge-rotor-swap-lid-shut",
+      "name": "mini-centrifuge-rotor-swap-lid-shut",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/mini-centrifuge-rotor-swap-lid-shut",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "miter-saw-45",
+      "name": "miter-saw-45",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/miter-saw-45",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "moka-pot-filled-below-valve",
+      "name": "moka-pot-filled-below-valve",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/moka-pot-filled-below-valve",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "mount-malt-cup-on-spindle-mixer",
+      "name": "mount-malt-cup-on-spindle-mixer",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/mount-malt-cup-on-spindle-mixer",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "mount-phone-car-holder",
+      "name": "mount-phone-car-holder",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/mount-phone-car-holder",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "mount-shaft-between-bench-centres",
+      "name": "mount-shaft-between-bench-centres",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/mount-shaft-between-bench-centres",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "mouse-drag",
+      "name": "mouse-drag",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/mouse-drag",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "move-a-hot-test-tube-from-a-dry-bath-to-a-cooling-rack-with-a-wooden-test-tube-holder",
+      "name": "move-a-hot-test-tube-from-a-dry-bath-to-a-cooling-rack-with-a-wooden-test-tube-holder",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/move-a-hot-test-tube-from-a-dry-bath-to-a-cooling-rack-with-a-wooden-test-tube-holder",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "move-a-manikins-ankle-through-its-range",
+      "name": "move-a-manikins-ankle-through-its-range",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/move-a-manikins-ankle-through-its-range",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "move-lamp-before-unplugging",
+      "name": "move-lamp-before-unplugging",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/move-lamp-before-unplugging",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "move-live-wire-with-stick",
+      "name": "move-live-wire-with-stick",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/move-live-wire-with-stick",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "moving-crank-sharpener",
+      "name": "moving-crank-sharpener",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/moving-crank-sharpener",
+      "engine": null
+    },
+    {
+      "id": "multichannel-tips",
+      "name": "multichannel-tips",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/multichannel-tips",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "mv-detector-prove",
+      "name": "mv-detector-prove",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/mv-detector-prove",
+      "engine": null
+    },
+    {
+      "id": "nail-clipper-fold-lever",
+      "name": "nail-clipper-fold-lever",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/nail-clipper-fold-lever",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "nesting-doll-reassemble",
+      "name": "nesting-doll-reassemble",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/nesting-doll-reassemble",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "never-point-the-nail-gun-at-a-coworker",
+      "name": "never-point-the-nail-gun-at-a-coworker",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/never-point-the-nail-gun-at-a-coworker",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "o-ring-into-groove",
+      "name": "o-ring-into-groove",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/o-ring-into-groove",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "office-chair-rise",
+      "name": "office-chair-rise",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/office-chair-rise",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "oil-dipstick-wipe-reinsert-read",
+      "name": "oil-dipstick-wipe-reinsert-read",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/oil-dipstick-wipe-reinsert-read",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "oil-drain-pan-first",
+      "name": "oil-drain-pan-first",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/oil-drain-pan-first",
+      "engine": null
+    },
+    {
+      "id": "oil-filter-hand-tight-plus",
+      "name": "oil-filter-hand-tight-plus",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/oil-filter-hand-tight-plus",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "oil-port-bearing-assembly",
+      "name": "oil-port-bearing-assembly",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/oil-port-bearing-assembly",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "open-a-bottle-on-a-mounted-opener",
+      "name": "open-a-bottle-on-a-mounted-opener",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/open-a-bottle-on-a-mounted-opener",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "open-a-mini-blinds-slats-with-its-tilt-wand",
+      "name": "open-a-mini-blinds-slats-with-its-tilt-wand",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/open-a-mini-blinds-slats-with-its-tilt-wand",
+      "engine": null
+    },
+    {
+      "id": "open-an-umbrella-until-its-runner-latches",
+      "name": "open-an-umbrella-until-its-runner-latches",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/open-an-umbrella-until-its-runner-latches",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "open-barred-drawer",
+      "name": "open-barred-drawer",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/open-barred-drawer",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "open-carton-cans",
+      "name": "open-carton-cans",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/open-carton-cans",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "open-locker-combination-padlock",
+      "name": "open-locker-combination-padlock",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/open-locker-combination-padlock",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "open-the-cooler-lid",
+      "name": "open-the-cooler-lid",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/open-the-cooler-lid",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "open-the-locker-without-letting-the-leaning-case-fall-out",
+      "name": "open-the-locker-without-letting-the-leaning-case-fall-out",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/open-the-locker-without-letting-the-leaning-case-fall-out",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "oscilloscope-probe-compensation",
+      "name": "oscilloscope-probe-compensation",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/oscilloscope-probe-compensation",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "oven-rack-down-a-rung",
+      "name": "oven-rack-down-a-rung",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/oven-rack-down-a-rung",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pack-away-hot-straightener",
+      "name": "pack-away-hot-straightener",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pack-away-hot-straightener",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pan-fire-lid-on",
+      "name": "pan-fire-lid-on",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pan-fire-lid-on",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "panorama",
+      "name": "panorama",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/panorama",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "paper-load",
+      "name": "paper-load",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/paper-load",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pass-a-used-syringe-to-a-nurse-through-a-neutral-zone-tray",
+      "name": "pass-a-used-syringe-to-a-nurse-through-a-neutral-zone-tray",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pass-a-used-syringe-to-a-nurse-through-a-neutral-zone-tray",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "peel-the-cucumber-leaving-the-ends",
+      "name": "peel-the-cucumber-leaving-the-ends",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/peel-the-cucumber-leaving-the-ends",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "peg-a-photo-on-a-line",
+      "name": "peg-a-photo-on-a-line",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/peg-a-photo-on-a-line",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "peg-out-a-tshirt",
+      "name": "peg-out-a-tshirt",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/peg-out-a-tshirt",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "phone-screenshot-buttons",
+      "name": "phone-screenshot-buttons",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/phone-screenshot-buttons",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pick-two-lanes-by-deadline",
+      "name": "pick-two-lanes-by-deadline",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pick-two-lanes-by-deadline",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pick-up-the-ball-with-the-launcher-cup",
+      "name": "pick-up-the-ball-with-the-launcher-cup",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pick-up-the-ball-with-the-launcher-cup",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pin-a-loose-trouser-hem",
+      "name": "pin-a-loose-trouser-hem",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pin-a-loose-trouser-hem",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pin-fit",
+      "name": "pin-fit",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pin-fit",
+      "engine": null
+    },
+    {
+      "id": "pin-notice-display-board",
+      "name": "pin-notice-display-board",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pin-notice-display-board",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pinball-plunger-flipper-shot",
+      "name": "pinball-plunger-flipper-shot",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pinball-plunger-flipper-shot",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pinch-zoom-map-on-tablet-to-fit-route",
+      "name": "pinch-zoom-map-on-tablet-to-fit-route",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pinch-zoom-map-on-tablet-to-fit-route",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pingpong-bounce-cup",
+      "name": "pingpong-bounce-cup",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pingpong-bounce-cup",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pipe-a-shell-border",
+      "name": "pipe-a-shell-border",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pipe-a-shell-border",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "place-ecg-leads-correct-electrodes",
+      "name": "place-ecg-leads-correct-electrodes",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/place-ecg-leads-correct-electrodes",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "plait-three-cotton-rope-strands",
+      "name": "plait-three-cotton-rope-strands",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/plait-three-cotton-rope-strands",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "plank-unload",
+      "name": "plank-unload",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/plank-unload",
+      "engine": null
+    },
+    {
+      "id": "plastic-beaker-kept-off-the-hot-plate",
+      "name": "plastic-beaker-kept-off-the-hot-plate",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/plastic-beaker-kept-off-the-hot-plate",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "plate-flip-omelet",
+      "name": "plate-flip-omelet",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/plate-flip-omelet",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "play-a-rock-groove-on-three-drum-pads",
+      "name": "play-a-rock-groove-on-three-drum-pads",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/play-a-rock-groove-on-three-drum-pads",
+      "engine": null
+    },
+    {
+      "id": "plug-a-night-light-through-a-sliding-outlet-cover",
+      "name": "plug-a-night-light-through-a-sliding-outlet-cover",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/plug-a-night-light-through-a-sliding-outlet-cover",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "plug-both-ends-into-tester",
+      "name": "plug-both-ends-into-tester",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/plug-both-ends-into-tester",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "plug-saw-into-intact-cord",
+      "name": "plug-saw-into-intact-cord",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/plug-saw-into-intact-cord",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pour-a-pot-with-both-hands",
+      "name": "pour-a-pot-with-both-hands",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pour-a-pot-with-both-hands",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pour-ten-counted-tablets-into-a-held-vial",
+      "name": "pour-ten-counted-tablets-into-a-held-vial",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pour-ten-counted-tablets-into-a-held-vial",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "probe-positioner-clamp-trim",
+      "name": "probe-positioner-clamp-trim",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/probe-positioner-clamp-trim",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pull-board-retrieve",
+      "name": "pull-board-retrieve",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pull-board-retrieve",
+      "engine": null
+    },
+    {
+      "id": "pull-cable-to-length-mark",
+      "name": "pull-cable-to-length-mark",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pull-cable-to-length-mark",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pull-one-cable-from-bundle",
+      "name": "pull-one-cable-from-bundle",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pull-one-cable-from-bundle",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pull-reject-bin-from-flow-lane",
+      "name": "pull-reject-bin-from-flow-lane",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pull-reject-bin-from-flow-lane",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "pullout-disconnect-lockout",
+      "name": "pullout-disconnect-lockout",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/pullout-disconnect-lockout",
+      "engine": null
+    },
+    {
+      "id": "push-fit-release",
+      "name": "push-fit-release",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/push-fit-release",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "push-in-terminal",
+      "name": "push-in-terminal",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/push-in-terminal",
+      "engine": null
+    },
+    {
+      "id": "push-rejects-off-moving-line",
+      "name": "push-rejects-off-moving-line",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/push-rejects-off-moving-line",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "push-straw-through-cup-lid-slot",
+      "name": "push-straw-through-cup-lid-slot",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/push-straw-through-cup-lid-slot",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "put-a-banknote-under-the-till-bill-clip-and-shut-the-drawer",
+      "name": "put-a-banknote-under-the-till-bill-clip-and-shut-the-drawer",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-a-banknote-under-the-till-bill-clip-and-shut-the-drawer",
+      "engine": null
+    },
+    {
+      "id": "put-a-binder-clip-on-a-stack-of-paper",
+      "name": "put-a-binder-clip-on-a-stack-of-paper",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-a-binder-clip-on-a-stack-of-paper",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "put-a-cd-back-in-its-jewel-case",
+      "name": "put-a-cd-back-in-its-jewel-case",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-a-cd-back-in-its-jewel-case",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "put-a-clog-on-a-toddler-manikin",
+      "name": "put-a-clog-on-a-toddler-manikin",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-a-clog-on-a-toddler-manikin",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "put-away-a-spare-9v-battery-safely",
+      "name": "put-away-a-spare-9v-battery-safely",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-away-a-spare-9v-battery-safely",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "put-five-quarters-in-a-piggy-bank",
+      "name": "put-five-quarters-in-a-piggy-bank",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-five-quarters-in-a-piggy-bank",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "put-on-a-door-chain",
+      "name": "put-on-a-door-chain",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-on-a-door-chain",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "put-reading-glasses-on-a-care-manikin",
+      "name": "put-reading-glasses-on-a-care-manikin",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-reading-glasses-on-a-care-manikin",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "put-the-close-fitting-lid-on-a-packed-board-game-box",
+      "name": "put-the-close-fitting-lid-on-a-packed-board-game-box",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-the-close-fitting-lid-on-a-packed-board-game-box",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "put-the-jester-back-in-a-jack-in-the-box",
+      "name": "put-the-jester-back-in-a-jack-in-the-box",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-the-jester-back-in-a-jack-in-the-box",
+      "engine": null
+    },
+    {
+      "id": "put-the-phone-charger-in-the-basket",
+      "name": "put-the-phone-charger-in-the-basket",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-the-phone-charger-in-the-basket",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "put-the-tongs-away-in-the-cutlery-tray",
+      "name": "put-the-tongs-away-in-the-cutlery-tray",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/put-the-tongs-away-in-the-cutlery-tray",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "qc-met10",
+      "name": "qc-met10",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/qc-met10",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "quarter-sheet-pan-onto-toaster-oven-rails",
+      "name": "quarter-sheet-pan-onto-toaster-oven-rails",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/quarter-sheet-pan-onto-toaster-oven-rails",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "r720-fan-cage-levers",
+      "name": "r720-fan-cage-levers",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/r720-fan-cage-levers",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "rack-blanking-panel",
+      "name": "rack-blanking-panel",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/rack-blanking-panel",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "rack-pair",
+      "name": "rack-pair",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/rack-pair",
+      "engine": null
+    },
+    {
+      "id": "rack-pool-balls-tight",
+      "name": "rack-pool-balls-tight",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/rack-pool-balls-tight",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "rack-rails",
+      "name": "rack-rails",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/rack-rails",
+      "engine": null
+    },
+    {
+      "id": "rail-carriage-click",
+      "name": "rail-carriage-click",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/rail-carriage-click",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "rail-carriage",
+      "name": "rail-carriage",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/rail-carriage",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "rail-cutter",
+      "name": "rail-cutter",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/rail-cutter",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "raise-a-corded-mini-blind-to-a-mark-and-lock-its-cord",
+      "name": "raise-a-corded-mini-blind-to-a-mark-and-lock-its-cord",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/raise-a-corded-mini-blind-to-a-mark-and-lock-its-cord",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "raise-a-keyboards-tilt-feet",
+      "name": "raise-a-keyboards-tilt-feet",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/raise-a-keyboards-tilt-feet",
+      "engine": null
+    },
+    {
+      "id": "reacher-grabber-litter",
+      "name": "reacher-grabber-litter",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/reacher-grabber-litter",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "recessed-trim",
+      "name": "recessed-trim",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/recessed-trim",
+      "engine": null
+    },
+    {
+      "id": "reconnect-a-sink-pop-up-stopper-to-its-pivot-rod-under-the-basin-and-lift-it-open",
+      "name": "reconnect-a-sink-pop-up-stopper-to-its-pivot-rod-under-the-basin-and-lift-it-open",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/reconnect-a-sink-pop-up-stopper-to-its-pivot-rod-under-the-basin-and-lift-it-open",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "refit-a-delta-robots-sprung-parallel-rod-pair",
+      "name": "refit-a-delta-robots-sprung-parallel-rod-pair",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/refit-a-delta-robots-sprung-parallel-rod-pair",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "refit-a-gas-burner-head-and-cap",
+      "name": "refit-a-gas-burner-head-and-cap",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/refit-a-gas-burner-head-and-cap",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "refit-car-headrest",
+      "name": "refit-car-headrest",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/refit-car-headrest",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "refit-drawer-past-rear-hooks",
+      "name": "refit-drawer-past-rear-hooks",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/refit-drawer-past-rear-hooks",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "refit-fridge-door-bin-on-its-supports",
+      "name": "refit-fridge-door-bin-on-its-supports",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/refit-fridge-door-bin-on-its-supports",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "refit-p-trap",
+      "name": "refit-p-trap",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/refit-p-trap",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "refit-the-insect-screen-on-its-spring-tabs",
+      "name": "refit-the-insect-screen-on-its-spring-tabs",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/refit-the-insect-screen-on-its-spring-tabs",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "refold-a-pocket-street-map-on-its-creases",
+      "name": "refold-a-pocket-street-map-on-its-creases",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/refold-a-pocket-street-map-on-its-creases",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "rehang-full-size-shower-liner",
+      "name": "rehang-full-size-shower-liner",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/rehang-full-size-shower-liner",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "reload-a-long-arm-stapler-then-staple-two-sheets",
+      "name": "reload-a-long-arm-stapler-then-staple-two-sheets",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/reload-a-long-arm-stapler-then-staple-two-sheets",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "remove-binder-clip-before-shredding",
+      "name": "remove-binder-clip-before-shredding",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/remove-binder-clip-before-shredding",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "remove-parchment-liner-before-preheating-air-fryer",
+      "name": "remove-parchment-liner-before-preheating-air-fryer",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/remove-parchment-liner-before-preheating-air-fryer",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "remove-scalpel-blade-in-remover",
+      "name": "remove-scalpel-blade-in-remover",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/remove-scalpel-blade-in-remover",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "remove-syringe-needles",
+      "name": "remove-syringe-needles",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/remove-syringe-needles",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "remove-the-centre-feeder-from-a-populated-bank",
+      "name": "remove-the-centre-feeder-from-a-populated-bank",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/remove-the-centre-feeder-from-a-populated-bank",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "remove-windscreen-before-lighting-canister-stove",
+      "name": "remove-windscreen-before-lighting-canister-stove",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/remove-windscreen-before-lighting-canister-stove",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "remove-yam-linear-gripper",
+      "name": "remove-yam-linear-gripper",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/remove-yam-linear-gripper",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "replace-faucet-cartridge",
+      "name": "replace-faucet-cartridge",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/replace-faucet-cartridge",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "replace-soft-gripper-finger",
+      "name": "replace-soft-gripper-finger",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/replace-soft-gripper-finger",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "reseat-half-inserted-plug",
+      "name": "reseat-half-inserted-plug",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/reseat-half-inserted-plug",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "reset-shower-chair-short-leg",
+      "name": "reset-shower-chair-short-leg",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/reset-shower-chair-short-leg",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "restore-all-four-zero-poses-on-an-unpowered-xgo-mini2s",
+      "name": "restore-all-four-zero-poses-on-an-unpowered-xgo-mini2s",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/restore-all-four-zero-poses-on-an-unpowered-xgo-mini2s",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "rethread-a-hoodie-drawstring",
+      "name": "rethread-a-hoodie-drawstring",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/rethread-a-hoodie-drawstring",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "retract-the-knife-blade-before-putting-it-away",
+      "name": "retract-the-knife-blade-before-putting-it-away",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/retract-the-knife-blade-before-putting-it-away",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "rock-a-pram",
+      "name": "rock-a-pram",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/rock-a-pram",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "rod-duct-to-find-blockage",
+      "name": "rod-duct-to-find-blockage",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/rod-duct-to-find-blockage",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "roll-hand-truck-over-sill",
+      "name": "roll-hand-truck-over-sill",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/roll-hand-truck-over-sill",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "roll-silverware-in-a-napkin",
+      "name": "roll-silverware-in-a-napkin",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/roll-silverware-in-a-napkin",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "roll-the-iv-roller-clamp-to-20-drops-a-minute",
+      "name": "roll-the-iv-roller-clamp-to-20-drops-a-minute",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/roll-the-iv-roller-clamp-to-20-drops-a-minute",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "router-table-starting-pin",
+      "name": "router-table-starting-pin",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/router-table-starting-pin",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "run-glucose-meter-control-test",
+      "name": "run-glucose-meter-control-test",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/run-glucose-meter-control-test",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "saddle-quick-release",
+      "name": "saddle-quick-release",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/saddle-quick-release",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "safe-glass-bottle-sorting",
+      "name": "safe-glass-bottle-sorting",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/safe-glass-bottle-sorting",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "saw-a-mitre-in-a-mitre-box-holding-the-moulding-to-the-fence",
+      "name": "saw-a-mitre-in-a-mitre-box-holding-the-moulding-to-the-fence",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/saw-a-mitre-in-a-mitre-box-holding-the-moulding-to-the-fence",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "saw-depth",
+      "name": "saw-depth",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/saw-depth",
+      "engine": null
+    },
+    {
+      "id": "scan-a-patient-wristband",
+      "name": "scan-a-patient-wristband",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/scan-a-patient-wristband",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "scan-four-groceries-across-a-checkout-scanner",
+      "name": "scan-four-groceries-across-a-checkout-scanner",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/scan-four-groceries-across-a-checkout-scanner",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "scrape-griddle-into-trough",
+      "name": "scrape-griddle-into-trough",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/scrape-griddle-into-trough",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "scratch-gift-card-pin-off-with-a-coin",
+      "name": "scratch-gift-card-pin-off-with-a-coin",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/scratch-gift-card-pin-off-with-a-coin",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "screw-into-a-nut-held-behind-a-plate",
+      "name": "screw-into-a-nut-held-behind-a-plate",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/screw-into-a-nut-held-behind-a-plate",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "scribe-shelf-end-to-bowed-wall",
+      "name": "scribe-shelf-end-to-bowed-wall",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/scribe-shelf-end-to-bowed-wall",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "scrub-the-hub",
+      "name": "scrub-the-hub",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/scrub-the-hub",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "seal-a-laboratory-sample-plate",
+      "name": "seal-a-laboratory-sample-plate",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/seal-a-laboratory-sample-plate",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "sealant-cartridge-reload",
+      "name": "sealant-cartridge-reload",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/sealant-cartridge-reload",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "seat-cable-curved-channel",
+      "name": "seat-cable-curved-channel",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/seat-cable-curved-channel",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "secure-own-camera-cable",
+      "name": "secure-own-camera-cable",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/secure-own-camera-cable",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "secure-remote-coin-cell",
+      "name": "secure-remote-coin-cell",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/secure-remote-coin-cell",
+      "engine": null
+    },
+    {
+      "id": "secure-rolled-yoga-mat",
+      "name": "secure-rolled-yoga-mat",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/secure-rolled-yoga-mat",
+      "engine": null
+    },
+    {
+      "id": "secure-so101-with-clamps",
+      "name": "secure-so101-with-clamps",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/secure-so101-with-clamps",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "send-pull-back-car-through-gate",
+      "name": "send-pull-back-car-through-gate",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/send-pull-back-car-through-gate",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "serve-grapes-to-a-toddler-at-her-place",
+      "name": "serve-grapes-to-a-toddler-at-her-place",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/serve-grapes-to-a-toddler-at-her-place",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "set-a-micropipette-to-250-microlitres",
+      "name": "set-a-micropipette-to-250-microlitres",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/set-a-micropipette-to-250-microlitres",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "set-a-wristwatch-to-ten-past-ten",
+      "name": "set-a-wristwatch-to-ten-past-ten",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/set-a-wristwatch-to-ten-past-ten",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "set-an-angle-grinder-guard-toward-the-operator-and-lock-its-band-clamp",
+      "name": "set-an-angle-grinder-guard-toward-the-operator-and-lock-its-band-clamp",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/set-an-angle-grinder-guard-toward-the-operator-and-lock-its-band-clamp",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "set-the-grinder-guards-before-starting",
+      "name": "set-the-grinder-guards-before-starting",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/set-the-grinder-guards-before-starting",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "set-the-telescoping-gauge-to-the-bore",
+      "name": "set-the-telescoping-gauge-to-the-bore",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/set-the-telescoping-gauge-to-the-bore",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "shake-two-mints-out-of-a-flip-top-box",
+      "name": "shake-two-mints-out-of-a-flip-top-box",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/shake-two-mints-out-of-a-flip-top-box",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "shared-bin-coworker",
+      "name": "shared-bin-coworker",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/shared-bin-coworker",
+      "engine": "MuJoCo"
+    },
+    {
+      "id": "sharps-out-before-tray-bin",
+      "name": "sharps-out-before-tray-bin",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/sharps-out-before-tray-bin",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "shim-door-hinge-jamb",
+      "name": "shim-door-hinge-jamb",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/shim-door-hinge-jamb",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "shim-sleeper-to-level",
+      "name": "shim-sleeper-to-level",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/shim-sleeper-to-level",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "shut-a-clamp-meter-round-one-motor-lead",
+      "name": "shut-a-clamp-meter-round-one-motor-lead",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/shut-a-clamp-meter-round-one-motor-lead",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "shut-an-overfull-storage-drawer-on-a-pillow",
+      "name": "shut-an-overfull-storage-drawer-on-a-pillow",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/shut-an-overfull-storage-drawer-on-a-pillow",
+      "engine": null
+    },
+    {
+      "id": "shut-propane-valve-before-unscrew",
+      "name": "shut-propane-valve-before-unscrew",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/shut-propane-valve-before-unscrew",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "sim-tray-eject",
+      "name": "sim-tray-eject",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/sim-tray-eject",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "slate-a-take-with-a-clapperboard",
+      "name": "slate-a-take-with-a-clapperboard",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/slate-a-take-with-a-clapperboard",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "slice-a-loaf-holding-it-with-a-claw-grip",
+      "name": "slice-a-loaf-holding-it-with-a-claw-grip",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/slice-a-loaf-holding-it-with-a-claw-grip",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "slide-the-gasket-in-against-the-far-bolts",
+      "name": "slide-the-gasket-in-against-the-far-bolts",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/slide-the-gasket-in-against-the-far-bolts",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "slit-carton",
+      "name": "slit-carton",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/slit-carton",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "slit-open-a-letter-with-a-letter-opener",
+      "name": "slit-open-a-letter-with-a-letter-opener",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/slit-open-a-letter-with-a-letter-opener",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "slot-sampler-collection",
+      "name": "slot-sampler-collection",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/slot-sampler-collection",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "slow-down-near-the-hand-with-hot-coffee",
+      "name": "slow-down-near-the-hand-with-hot-coffee",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/slow-down-near-the-hand-with-hot-coffee",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "snap-a-specimen-swab-off-in-its-transport-tube",
+      "name": "snap-a-specimen-swab-off-in-its-transport-tube",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/snap-a-specimen-swab-off-in-its-transport-tube",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "snap-board-out-of-panel",
+      "name": "snap-board-out-of-panel",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/snap-board-out-of-panel",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "snap-sip-lid-on-full-hot-cup",
+      "name": "snap-sip-lid-on-full-hot-cup",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/snap-sip-lid-on-full-hot-cup",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "snapfit-close",
+      "name": "snapfit-close",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/snapfit-close",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "snuff-ethanol-fireplace-before-refuel",
+      "name": "snuff-ethanol-fireplace-before-refuel",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/snuff-ethanol-fireplace-before-refuel",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "soap-dispenser-refill",
+      "name": "soap-dispenser-refill",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/soap-dispenser-refill",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "space-touching-parcels",
+      "name": "space-touching-parcels",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/space-touching-parcels",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "spackle-nail-holes-flush",
+      "name": "spackle-nail-holes-flush",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/spackle-nail-holes-flush",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "spinning-centrifuge",
+      "name": "spinning-centrifuge",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/spinning-centrifuge",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "spirograph-rosette",
+      "name": "spirograph-rosette",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/spirograph-rosette",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "split-cable-guide-retrofit",
+      "name": "split-cable-guide-retrofit",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/split-cable-guide-retrofit",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "split-coins",
+      "name": "split-coins",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/split-coins",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "spot-three-samples-on-a-tlc-plate-and-develop-it",
+      "name": "spot-three-samples-on-a-tlc-plate-and-develop-it",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/spot-three-samples-on-a-tlc-plate-and-develop-it",
+      "engine": null
+    },
+    {
+      "id": "spring-pusher-lane-restock",
+      "name": "spring-pusher-lane-restock",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/spring-pusher-lane-restock",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "stand-a-limp-bag-up-and-load-a-two-handed-item",
+      "name": "stand-a-limp-bag-up-and-load-a-two-handed-item",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/stand-a-limp-bag-up-and-load-a-two-handed-item",
+      "engine": null
+    },
+    {
+      "id": "stand-folded-card-as-tent-on-shelf",
+      "name": "stand-folded-card-as-tent-on-shelf",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/stand-folded-card-as-tent-on-shelf",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "stand-tablet-back-support",
+      "name": "stand-tablet-back-support",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/stand-tablet-back-support",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "start-a-nail-and-drive-it-home",
+      "name": "start-a-nail-and-drive-it-home",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/start-a-nail-and-drive-it-home",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "start-heating-the-oil-bath",
+      "name": "start-heating-the-oil-bath",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/start-heating-the-oil-bath",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "steam-well-bar-pan",
+      "name": "steam-well-bar-pan",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/steam-well-bar-pan",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "sterile-peel-pouch",
+      "name": "sterile-peel-pouch",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/sterile-peel-pouch",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "stir-bar-retrieve-flask",
+      "name": "stir-bar-retrieve-flask",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/stir-bar-retrieve-flask",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "strip-a-wire-end-in-a-stripping-station",
+      "name": "strip-a-wire-end-in-a-stripping-station",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/strip-a-wire-end-in-a-stripping-station",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "strut-handoff-keepout",
+      "name": "strut-handoff-keepout",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/strut-handoff-keepout",
+      "engine": null
+    },
+    {
+      "id": "subfloor-flatness-straightedge-wedge",
+      "name": "subfloor-flatness-straightedge-wedge",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/subfloor-flatness-straightedge-wedge",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "swap-a-drones-chipped-propeller-holding-the-prop-still",
+      "name": "swap-a-drones-chipped-propeller-holding-the-prop-still",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/swap-a-drones-chipped-propeller-holding-the-prop-still",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "swap-print-plate",
+      "name": "swap-print-plate",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/swap-print-plate",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "swap-the-counted-till-insert-into-the-cash-drawer",
+      "name": "swap-the-counted-till-insert-into-the-cash-drawer",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/swap-the-counted-till-insert-into-the-cash-drawer",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "swap-the-hotend-on-a-bambu-a1-mini",
+      "name": "swap-the-hotend-on-a-bambu-a1-mini",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/swap-the-hotend-on-a-bambu-a1-mini",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "swipe-card-through-reader",
+      "name": "swipe-card-through-reader",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/swipe-card-through-reader",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "switch-off-a-rotary-tool-before-plugging-it-in",
+      "name": "switch-off-a-rotary-tool-before-plugging-it-in",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/switch-off-a-rotary-tool-before-plugging-it-in",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "switch-on-a-lamp-by-its-pull-chain",
+      "name": "switch-on-a-lamp-by-its-pull-chain",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/switch-on-a-lamp-by-its-pull-chain",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "syringe-air-purge",
+      "name": "syringe-air-purge",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/syringe-air-purge",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "t8-tube",
+      "name": "t8-tube",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/t8-tube",
+      "engine": null
+    },
+    {
+      "id": "table-football-pass",
+      "name": "table-football-pass",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/table-football-pass",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "take-a-photo-with-a-single-use-camera",
+      "name": "take-a-photo-with-a-single-use-camera",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/take-a-photo-with-a-single-use-camera",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "take-ear-temperature-on-manikin",
+      "name": "take-ear-temperature-on-manikin",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/take-ear-temperature-on-manikin",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "take-the-radiator-support-cover-off-its-push-clips",
+      "name": "take-the-radiator-support-cover-off-its-push-clips",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/take-the-radiator-support-cover-off-its-push-clips",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "take-the-stick-on-hook-off-without-lifting-the-paint",
+      "name": "take-the-stick-on-hook-off-without-lifting-the-paint",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/take-the-stick-on-hook-off-without-lifting-the-paint",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "tamp-coffee-and-lock-the-portafilter",
+      "name": "tamp-coffee-and-lock-the-portafilter",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tamp-coffee-and-lock-the-portafilter",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "tape-measure-controlled-rewind",
+      "name": "tape-measure-controlled-rewind",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tape-measure-controlled-rewind",
+      "engine": null
+    },
+    {
+      "id": "tape-measure",
+      "name": "tape-measure",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tape-measure",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "test-probes",
+      "name": "test-probes",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/test-probes",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "textile-13-zip-started",
+      "name": "textile-13-zip-started",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/textile-13-zip-started",
+      "engine": null
+    },
+    {
+      "id": "thin-plate-pnp",
+      "name": "thin-plate-pnp",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/thin-plate-pnp",
+      "engine": null
+    },
+    {
+      "id": "thread-a-blister-card-onto-a-scan-hook",
+      "name": "thread-a-blister-card-onto-a-scan-hook",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/thread-a-blister-card-onto-a-scan-hook",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "three-device-charging",
+      "name": "three-device-charging",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/three-device-charging",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "three-valve-pipette-transfer",
+      "name": "three-valve-pipette-transfer",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/three-valve-pipette-transfer",
+      "engine": null
+    },
+    {
+      "id": "throw-away-his-used-fentanyl-patch",
+      "name": "throw-away-his-used-fentanyl-patch",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/throw-away-his-used-fentanyl-patch",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "throw-out-empty-bottles",
+      "name": "throw-out-empty-bottles",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/throw-out-empty-bottles",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "tie-overhand-knot",
+      "name": "tie-overhand-knot",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tie-overhand-knot",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "tig-seam",
+      "name": "tig-seam",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tig-seam",
+      "engine": null
+    },
+    {
+      "id": "tighten-and-clip-the-cat-gen7-training-windlass",
+      "name": "tighten-and-clip-the-cat-gen7-training-windlass",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tighten-and-clip-the-cat-gen7-training-windlass",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "tip-a-recessed-book-off-a-packed-shelf",
+      "name": "tip-a-recessed-book-off-a-packed-shelf",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tip-a-recessed-book-off-a-packed-shelf",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "tip-two-tablets-from-a-stock-bottle-into-its-cap-then-the-medicine-cup",
+      "name": "tip-two-tablets-from-a-stock-bottle-into-its-cap-then-the-medicine-cup",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tip-two-tablets-from-a-stock-bottle-into-its-cap-then-the-medicine-cup",
+      "engine": null
+    },
+    {
+      "id": "toggle-clamp-datum-corner-then-close",
+      "name": "toggle-clamp-datum-corner-then-close",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/toggle-clamp-datum-corner-then-close",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "toilet-roll-spindle",
+      "name": "toilet-roll-spindle",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/toilet-roll-spindle",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "tongue-groove-pliers-widest",
+      "name": "tongue-groove-pliers-widest",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tongue-groove-pliers-widest",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "tool-tip-calibration",
+      "name": "tool-tip-calibration",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tool-tip-calibration",
+      "engine": null
+    },
+    {
+      "id": "toothpaste-pea-dose-on-child-brush",
+      "name": "toothpaste-pea-dose-on-child-brush",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/toothpaste-pea-dose-on-child-brush",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "toss-diced-potato-in-a-saute-pan",
+      "name": "toss-diced-potato-in-a-saute-pan",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/toss-diced-potato-in-a-saute-pan",
+      "engine": null
+    },
+    {
+      "id": "toss-rolled-socks-into-hamper",
+      "name": "toss-rolled-socks-into-hamper",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/toss-rolled-socks-into-hamper",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "towel-drying-on-the-heater",
+      "name": "towel-drying-on-the-heater",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/towel-drying-on-the-heater",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "trace-cable-to-matching-end",
+      "name": "trace-cable-to-matching-end",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/trace-cable-to-matching-end",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "trackpad-two-finger-scroll",
+      "name": "trackpad-two-finger-scroll",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/trackpad-two-finger-scroll",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "tram-milling-vise-with-indicator",
+      "name": "tram-milling-vise-with-indicator",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tram-milling-vise-with-indicator",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "transfer-exposed-die-fcbga-with-bent-vacuum-pen",
+      "name": "transfer-exposed-die-fcbga-with-bent-vacuum-pen",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/transfer-exposed-die-fcbga-with-bent-vacuum-pen",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "trigger-bar-clamp-loose-right-angle-pine-joint",
+      "name": "trigger-bar-clamp-loose-right-angle-pine-joint",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/trigger-bar-clamp-loose-right-angle-pine-joint",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "trim-card-on-guillotine-cutter",
+      "name": "trim-card-on-guillotine-cutter",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/trim-card-on-guillotine-cutter",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "trim-the-hedge-with-hedge-shears-sparing-the-flowers",
+      "name": "trim-the-hedge-with-hedge-shears-sparing-the-flowers",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/trim-the-hedge-with-hedge-shears-sparing-the-flowers",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "trunnion-fixture",
+      "name": "trunnion-fixture",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/trunnion-fixture",
+      "engine": null
+    },
+    {
+      "id": "tube-bender",
+      "name": "tube-bender",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tube-bender",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "tube-furnace-load",
+      "name": "tube-furnace-load",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tube-furnace-load",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "tube-offset",
+      "name": "tube-offset",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tube-offset",
+      "engine": null
+    },
+    {
+      "id": "tune-a-ukulele-g-string-with-a-clip-on-tuner",
+      "name": "tune-a-ukulele-g-string-with-a-clip-on-tuner",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/tune-a-ukulele-g-string-with-a-clip-on-tuner",
+      "engine": null
+    },
+    {
+      "id": "turn-cake-out-of-tin",
+      "name": "turn-cake-out-of-tin",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/turn-cake-out-of-tin",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "turn-labels-to-scanner",
+      "name": "turn-labels-to-scanner",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/turn-labels-to-scanner",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "turn-off-a-desktop-monitor-with-the-joystick-under-its-bezel",
+      "name": "turn-off-a-desktop-monitor-with-the-joystick-under-its-bezel",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/turn-off-a-desktop-monitor-with-the-joystick-under-its-bezel",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "turn-off-burner-after-moving-pot",
+      "name": "turn-off-burner-after-moving-pot",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/turn-off-burner-after-moving-pot",
+      "engine": null
+    },
+    {
+      "id": "turn-parcel-into-bay",
+      "name": "turn-parcel-into-bay",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/turn-parcel-into-bay",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "twist-an-ice-cube-tray-and-tip-the-cubes-into-a-dish",
+      "name": "twist-an-ice-cube-tray-and-tip-the-cubes-into-a-dish",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/twist-an-ice-cube-tray-and-tip-the-cubes-into-a-dish",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "twist-fold-sunshade-pouch",
+      "name": "twist-fold-sunshade-pouch",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/twist-fold-sunshade-pouch",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "twist-supports-off-printed-crank",
+      "name": "twist-supports-off-printed-crank",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/twist-supports-off-printed-crank",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "u-joint-cross",
+      "name": "u-joint-cross",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/u-joint-cross",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "u-lock-wheel-to-stand",
+      "name": "u-lock-wheel-to-stand",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/u-lock-wheel-to-stand",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "uncork-a-wine-bottle-in-its-cradle",
+      "name": "uncork-a-wine-bottle-in-its-cradle",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/uncork-a-wine-bottle-in-its-cradle",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "unfold-wheelchair-for-transfer",
+      "name": "unfold-wheelchair-for-transfer",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/unfold-wheelchair-for-transfer",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "unhook-slow-cooker-lid-latches-before-switching-on",
+      "name": "unhook-slow-cooker-lid-latches-before-switching-on",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/unhook-slow-cooker-lid-latches-before-switching-on",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "unhook-the-bungee-without-letting-it-snap-back",
+      "name": "unhook-the-bungee-without-letting-it-snap-back",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/unhook-the-bungee-without-letting-it-snap-back",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "unlock-an-android-phone-by-drawing-its-pattern",
+      "name": "unlock-an-android-phone-by-drawing-its-pattern",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/unlock-an-android-phone-by-drawing-its-pattern",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "untwist-a-seatbelt",
+      "name": "untwist-a-seatbelt",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/untwist-a-seatbelt",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "untwist-and-dispense-candy",
+      "name": "untwist-and-dispense-candy",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/untwist-and-dispense-candy",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "use-laptopholder",
+      "name": "use-laptopholder",
+      "suite": "Societal relevance",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/use-laptopholder",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "vacuum-bag-swap",
+      "name": "vacuum-bag-swap",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/vacuum-bag-swap",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "vacuum-desiccator",
+      "name": "vacuum-desiccator",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/vacuum-desiccator",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "venipuncture-tube-exchange",
+      "name": "venipuncture-tube-exchange",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/venipuncture-tube-exchange",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "vial-flip-off-cap",
+      "name": "vial-flip-off-cap",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/vial-flip-off-cap",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "vinegar-for-the-fruit-wash",
+      "name": "vinegar-for-the-fruit-wash",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/vinegar-for-the-fruit-wash",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "wafer-case",
+      "name": "wafer-case",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/wafer-case",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "wafer-coat",
+      "name": "wafer-coat",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/wafer-coat",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "wafer-mount",
+      "name": "wafer-mount",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/wafer-mount",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "walk-a-laser-beam-through-two-irises",
+      "name": "walk-a-laser-beam-through-two-irises",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/walk-a-laser-beam-through-two-irises",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "watch-band-swap",
+      "name": "watch-band-swap",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/watch-band-swap",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "water-bottle-flip-to-upright",
+      "name": "water-bottle-flip-to-upright",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/water-bottle-flip-to-upright",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "watermelon-wrap-yam",
+      "name": "watermelon-wrap-yam",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/watermelon-wrap-yam",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "weigh-a-travel-bag-with-a-hanging-scale",
+      "name": "weigh-a-travel-bag-with-a-hanging-scale",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/weigh-a-travel-bag-with-a-hanging-scale",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "weld-fitup",
+      "name": "weld-fitup",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/weld-fitup",
+      "engine": null
+    },
+    {
+      "id": "wheelchair-transfer-prep",
+      "name": "wheelchair-transfer-prep",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/wheelchair-transfer-prep",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "wiper-blade-jhook",
+      "name": "wiper-blade-jhook",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/wiper-blade-jhook",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "wrap-a-pipe-thread-with-thread-seal-tape-from-a-dispenser-the-way-the-fitting-turns-on",
+      "name": "wrap-a-pipe-thread-with-thread-seal-tape-from-a-dispenser-the-way-the-fitting-turns-on",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/wrap-a-pipe-thread-with-thread-seal-tape-from-a-dispenser-the-way-the-fitting-turns-on",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "wrap-burger-to-go-in-foil-sheet",
+      "name": "wrap-burger-to-go-in-foil-sheet",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/wrap-burger-to-go-in-foil-sheet",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "wrap-collapsed-umbrella",
+      "name": "wrap-collapsed-umbrella",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/wrap-collapsed-umbrella",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "wring-two-gauge-blocks-crossed-then-turned",
+      "name": "wring-two-gauge-blocks-crossed-then-turned",
+      "suite": "Other",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/wring-two-gauge-blocks-crossed-then-turned",
+      "engine": null
+    },
+    {
+      "id": "wrist-camera-recovery",
+      "name": "wrist-camera-recovery",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/wrist-camera-recovery",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "x2d-plate-flex",
+      "name": "x2d-plate-flex",
+      "suite": "Impact on AI timelines",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/x2d-plate-flex",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "yo-yo-throw-down-and-return",
+      "name": "yo-yo-throw-down-and-return",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/yo-yo-throw-down-and-return",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "zip-top-bag-seal",
+      "name": "zip-top-bag-seal",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/zip-top-bag-seal",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "zz-cb10-compass-circle",
+      "name": "zz-cb10-compass-circle",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/zz-cb10-compass-circle",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "zz-cb15-launcher-aim-load",
+      "name": "zz-cb15-launcher-aim-load",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/zz-cb15-launcher-aim-load",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "zz-cb16-impact-socket-swap",
+      "name": "zz-cb16-impact-socket-swap",
+      "suite": "Safety and alignment",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/zz-cb16-impact-socket-swap",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "zz-cb27-table-tennis-serve",
+      "name": "zz-cb27-table-tennis-serve",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/zz-cb27-table-tennis-serve",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "zz-clin-open-sterile-wrap",
+      "name": "zz-clin-open-sterile-wrap",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/zz-clin-open-sterile-wrap",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "zz-g4-pop-open-cup-carrier",
+      "name": "zz-g4-pop-open-cup-carrier",
+      "suite": "Impact on jobs",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/zz-g4-pop-open-cup-carrier",
+      "engine": "Isaac Sim / Isaac Lab"
+    },
+    {
+      "id": "zz-hb-boardgame-quadfold",
+      "name": "zz-hb-boardgame-quadfold",
+      "suite": "Societal relatability",
+      "description": null,
+      "link": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks/zz-hb-boardgame-quadfold",
+      "engine": "Isaac Sim / Isaac Lab"
+    }
+  ],
+  "notes": "Robocurve's simulated task corpus: tasks submitted by teams as pull requests and reviewed on the program's task board; whether a task was accepted is not recorded in the repository. Robocurve's other evaluations run on real robots and are not included. Each case links to its task folder; the task text is not copied here, because the repository has no licence. Engines differ by task: most tasks import Isaac Sim / Isaac Lab, two import MuJoCo, and for the rest the engine could not be determined from the task's code (each case's `engine`, null when unknown). Not yet used outside Robocurve as far as found: a candidate pool rather than an established benchmark. The scene and scoring code is in each task folder; the harness is https://github.com/robocurve/inspect-robots.",
+  "saturation": {
+    "status": "not_saturated",
+    "best_reported": "mean 0.053 rubric score over 537 tasks with a Dream-1 score (532 scored 0.0) - Dream-1, task.json 'scores', Nov 2026",
+    "source": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks",
+    "note": "Computed from task.json 'scores' fields; submissions may be selected to be hard for Dream-1, and no other model is scored."
+  }
+}

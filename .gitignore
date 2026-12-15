@@ -1,0 +1,33 @@
+# Built website (deployed by .github/workflows/pages.yml) and single-file previews
+site/dist/
+site-preview/
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+.venv/
+venv/
+# Workspaces are made outside this repository; never commit one, or a framework's local state
+frameworks/*/agent_choice.json
+frameworks/*/logs/
+frameworks/*/.render-libs/
+# Raw outputs that must not enter a results folder (tools/validate.py also rejects them)
+contributions/**/runs/
+contributions/**/logs/
+*.mjb
+*.mjb.gz
+*.npz
+*.npy
+*.pkl
+*.pt
+*.ckpt
+*.h5
+# Editors and OS
+.DS_Store
+.idea/
+.vscode/
+*.swp
+# Secrets
+.env

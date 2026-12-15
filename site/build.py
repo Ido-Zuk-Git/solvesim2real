@@ -1,0 +1,443 @@
+#!/usr/bin/env python3
+"""Build the static website from registry/ into site/dist/ (stdlib only, no build dependencies).
+
+    python3 site/build.py [--root DIR] [--out DIR] [--cname solvesim2real.com | --no-cname] [--repo-url URL]
+                          [--single-file DIR [--page REL=NAME ...]]
+
+Pages (theme "Ledger", the coverage map at the top of the home page):
+  index.html                          coverage map (one square per simulation, grouped by benchmark, coloured by state;
+                                      benchmarks above LARGE cases are drawn as a summary bar until expanded) and the
+                                      Ledger table of all simulations (client-side filter over data/index.json)
+  sim/<benchmark>/<case slug>.html    one page per simulation with a progress record: runs, phase timeline with the agent
+                                      of each phase, the agent signature, findings
+  sim/<benchmark>/<case slug>/<run>/<finding>.html   one page per finding, in the order of the framework contract:
+                                      before/after videos, the explanation file, human verification, correction, upstream PR
+  frameworks/index.html
+The home page ends with the start prompt (START_PROMPT.md), section #correct.
+Data: data/index.json (the Ledger), the coverage map's per-benchmark state strings inline in index.html.  Contract files
+(explanations with their media, videos, diffs) are copied from contributions/ to files/.  Writes CNAME and .nojekyll.
+All markup is in site/templates.py, all styling in site/static/style.css, all script in site/static/site.js.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import re
+import shutil
+import sys
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+sys.path.insert(0, str(HERE.parent / "tools"))
+import ss2r_registry as R  # noqa: E402
+import templates as T  # noqa: E402
+
+LARGE = 2000            # benchmarks with more cases start collapsed on the coverage map (a summary bar until expanded)
+WIDE = 300              # benchmarks with more cases take two columns of the coverage map
+FULL = 600              # ... and with more than this, the full width
+REPO_URL = "https://github.com/Ido-Zuk-Git/solvesim2real"
+START_PROMPT = HERE.parent / "START_PROMPT.md"   # the prompt to paste into a coding agent (home page, #correct)
+CNAME = "solvesim2real.com"
+AGENT_CODE = {"claude-code": "cc", "codex": "cx", "human": "hu"}
+_SRC_RE = re.compile(r"""(?<![\w-])(?:src|poster|href)\s*=\s*["']([^"'#?]+)""", re.I)
+
+
+EXPLANATION_CSP = ("default-src 'none'; img-src 'self' data:; media-src 'self' data:; style-src 'unsafe-inline'; "
+                   "font-src data:; base-uri 'none'; form-action 'none'")
+
+
+def duration(s) -> str:
+    if s is None:
+        return ""
+    s = float(s)
+    return f"{s:.0f} s" if s < 90 else f"{s / 60:.0f} min" if s < 5400 else f"{s / 3600:.1f} h"
+
+
+def agent_text(a: dict | None) -> str:
+    return " · ".join(x for x in ((a or {}).get("cli"), (a or {}).get("model")) if x) or "–"
+
+
+def bench_view(bid: str, b: dict) -> dict:
+    return {"id": bid, "name": b.get("name") or bid, "url": b.get("url"), "repo": b.get("repo"), "paper": b.get("paper"),
+            "year": b.get("year"), "simulator": b.get("simulator"), "engine": b.get("engine"), "license": b.get("license"),
+            "engine_closed": b.get("engine_open_source") is False,
+            "saturation": b.get("saturation") if isinstance(b.get("saturation"), dict) else None,
+            "sim_short": short_label(b.get("simulator")), "engine_short": short_label(b.get("engine")),
+            "notes": b.get("notes"), "robots": b.get("robots") or [], "website": b.get("website") or None}
+
+
+def short_label(x, limit=38) -> str:
+    """'robosuite 1.4.0 (pinned in ...)' -> 'robosuite 1.4.0': the text before the first bracket or semicolon."""
+    t = re.split(r"\s*[(;]|\s+–\s+", str(x or ""))[0].strip().rstrip(",")
+    return t if len(t) <= limit else t[:limit - 1].rstrip() + "…"
+
+
+def bench_order(items):
+    """Newest benchmark first (year, then name)."""
+    return sorted(items, key=lambda kv: (-int(kv[1].get("year") or 0), str(kv[1].get("name") or kv[0]).lower()))
+
+
+class Site:
+    def __init__(self, root: Path, out: Path, repo_url: str):
+        self.root, self.out, self.repo_url = root, out, repo_url.rstrip("/")
+        self.reg = R.Registry(root).load()
+        self.copied: set[str] = set()
+
+    def write(self, rel: str, text: str) -> None:
+        p = self.out / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(text, encoding="utf-8")
+
+    def framework(self, fid: str) -> dict:
+        return self.reg.frameworks.get(fid) or {"id": fid, "name": fid, "phases": [], "agent_signature": []}
+
+    # ---------------------------------------------------------------- contract files
+    def copy(self, link: str) -> bool:
+        src = self.root / link
+        if link in self.copied:
+            return True
+        if not src.is_file():
+            return False
+        dst = self.out / "files" / link
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        if src.suffix.lower() in (".html", ".htm"):   # an explanation opened on its own page: nothing may run or load
+            doc = src.read_text(encoding="utf-8", errors="replace")
+            meta = f'<meta http-equiv="Content-Security-Policy" content="{EXPLANATION_CSP}">'
+            doc, n = re.subn(r"(<head\b[^>]*>)", lambda m: m.group(1) + meta, doc, count=1, flags=re.I)
+            dst.write_text(doc if n else meta + doc, encoding="utf-8")
+        else:
+            shutil.copy2(src, dst)
+        self.copied.add(link)
+        return True
+
+    def file_href(self, link: str | None, root: str, with_media=False) -> str | None:
+        """A record link -> an href: https URLs as they are; repository files copied to files/ (with their media)."""
+        if not link:
+            return None
+        if link.startswith("https://"):
+            return link
+        if (self.root / link).is_dir():
+            return f"{self.repo_url}/tree/main/{link}"
+        if not self.copy(link):
+            return None
+        if with_media:
+            base = Path(link).parent
+            for ref in _SRC_RE.findall((self.root / link).read_text(encoding="utf-8", errors="replace")):
+                if not re.match(r"^[a-zA-Z][\w+.-]*:|^//", ref):
+                    self.copy((base / ref).as_posix())
+        return f"{root}files/{link}"
+
+    # ---------------------------------------------------------------- per record
+    def strip(self, rec: dict | None) -> tuple[list[dict], str | None, str | None]:
+        """The phase strip of the latest run: one cell per manifest phase, then PR and Merged."""
+        runs = (rec or {}).get("runs") or []
+        if not runs:
+            return [], None, None
+        run = runs[-1]
+        fw = self.framework(run["framework"]["id"])
+        last = R.last_phases(rec)
+        out = []
+        for p in fw.get("phases", []):
+            ph = last.get(p["id"])
+            st = (ph or {}).get("status")
+            human = p.get("actor") == "human"
+            cls = {"done": "h" if human else "d", "running": "r", "waiting": "w", "failed": "f", "blocked": "f"}.get(st, "")
+            ag = (ph or {}).get("agent") or {}
+            code = AGENT_CODE.get(ag.get("cli"), (ag.get("cli") or "")[:2]) if ph else ""
+            out.append({"short": p.get("short") or p["name"][:1], "cls": cls, "code": code,
+                        "title": f'{p["name"]}: {st or "not reached"}' + (f', {agent_text(ag)}' if ph else "")})
+        prs = [f.get("upstream_pr") for f in run.get("findings", []) if f.get("upstream_pr")]
+        merged = [p for p in prs if p.get("state") == "merged"]
+        out.append({"short": "PR", "cls": "d" if prs else "", "code": "", "title": f"Upstream PR: {len(prs)} opened"})
+        out.append({"short": "M", "cls": "d" if merged else "", "code": "", "title": f"Merged upstream: {len(merged)}"})
+        return out, fw.get("name"), fw.get("id")
+
+    def timeline(self, run: dict, fw: dict) -> list[dict]:
+        every: dict[str, list] = {}
+        for ph in run.get("phases", []):
+            every.setdefault(ph["phase"], []).append(ph)
+        out = []
+        for p in fw.get("phases", []):
+            all_ = every.get(p["id"]) or []
+            ph = all_[-1] if all_ else None
+            st = (ph or {}).get("status")
+            cls = {"done": "h" if p.get("actor") == "human" else "d", "running": "r", "waiting": "w",
+                   "failed": "f", "blocked": "f"}.get(st, "w")
+            # a phase that ran more than once shows each outcome in order, and the total time
+            vals = [str((x.get("outcome") or x.get("status")) if x.get("status") == "done" else x.get("status")) for x in all_]
+            val = (" → ".join(vals) if vals else "not reached").replace("_", " ")
+            secs = [x.get("duration_s") for x in all_]
+            dur = duration(sum(secs)) if secs and None not in secs else ""   # no total when one run's time is unknown
+            out.append({"label": p["name"], "cls": cls, "value": f"{val}{' · ' + dur if dur else ''}",
+                        "agent": agent_text((ph or {}).get("agent")) if ph else "–"})
+        prs = [f["upstream_pr"] for f in run.get("findings", []) if f.get("upstream_pr")]
+        out.append({"label": "Upstream PR", "cls": "d" if prs else "w", "value": f"{len(prs)} opened" if prs else "none yet", "agent": "–"})
+        merged = [p for p in prs if p.get("state") == "merged"]
+        out.append({"label": "Merged", "cls": "d" if merged else "w", "value": str(len(merged)) if prs else "–", "agent": "–"})
+        return out
+
+    # ---------------------------------------------------------------- build
+    def build(self) -> dict:
+        t0 = time.monotonic()
+        if self.out.exists():
+            shutil.rmtree(self.out)
+        (self.out / "static").mkdir(parents=True)
+        for f in (HERE / "static").iterdir():
+            shutil.copy2(f, self.out / "static" / f.name)
+        T.set_built(datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), self.repo_url)
+        states = R.STATUS_ORDER
+        fws = sorted(self.reg.frameworks.items())
+        fw_index = {fid: i for i, (fid, _) in enumerate(fws)}
+        fw_legend = " · ".join(f'{p.get("short") or p["name"][:1]} {p["name"]}' for _, m in fws[:1] for p in m.get("phases", [])) + \
+            " · PR upstream PR · M merged"
+        idx = {"states": states, "benchmarks": [], "suites": [], "frameworks": [[fid, m["name"]] for fid, m in fws],
+               "rows": [], "detail": {}}
+        suite_i: dict[str, int] = {}
+        counts = {s: 0 for s in states}
+        totals = dict(simulations=0, benchmarks=0, findings=0, verified=0, prs_open=0, prs_merged=0)
+        map_data, map_blocks, bench_rows = [], [], []
+        bstats = dict(benchmarks=0, started=0, verified=0, merged=0)
+        order = bench_order(self.reg.benchmarks.items())
+        for bi, (bid, b) in enumerate(order):
+            bv = bench_view(bid, b)
+            idx["benchmarks"].append([bid, bv["name"], bv["engine_short"], 1 if bv["engine_closed"] else 0, bv["website"]])
+            seen, rows, bcount, s_str, bver = set(), [], {s: 0 for s in states}, [], 0
+            for c in b.get("cases") or []:
+                cid = str(c.get("id"))
+                if cid in seen:
+                    continue
+                seen.add(cid)
+                rec = self.reg.progress.get((bid, cid))
+                st = R.status(rec)
+                bcount[st] += 1
+                s_str.append(str(states.index(st)))
+                n = None
+                if rec:
+                    cn = R.counters(rec)
+                    n = {k: cn[k] for k in ("findings", "verified", "prs_open", "prs_merged")}
+                    for k in ("findings", "verified", "prs_open", "prs_merged"):
+                        totals[k] += cn[k]
+                    bver += cn["verified"]
+                strip, fw_name, fw_id = self.strip(rec)
+                href = f"sim/{bid}/{R.slug(cid)}.html" if rec else None
+                rows.append({"case": cid, "description": c.get("description") or c.get("name"), "suite": c.get("suite"),
+                             "engine": bv["engine_short"], "b": bv, "state": st, "href": href, "anchor": "c-" + R.slug(cid),
+                             "strip": strip, "fw_name": fw_name, "n": n, "rec": rec})
+                s = str(c.get("suite") or "")
+                if s not in suite_i:
+                    suite_i[s] = len(idx["suites"])
+                    idx["suites"].append(s)
+                ri = len(idx["rows"])
+                idx["rows"].append([bi, cid, suite_i[s], states.index(st), 1 if rec else 0])
+                if rec:
+                    idx["detail"][ri] = {"fw": fw_index.get(fw_id), "strip": [[p["short"], p["cls"], p["code"], p["title"]] for p in strip],
+                                         "n": [n["findings"], n["verified"], n["prs_open"], n["prs_merged"]]}
+            for s in states:
+                counts[s] += bcount[s]
+            totals["simulations"] += len(rows)
+            totals["benchmarks"] += 1
+            for r in rows:
+                if r["rec"]:
+                    self.sim_pages(bid, bv, r)
+            map_data.append([bid, bv["name"], len(rows), "".join(s_str), bv["website"]])
+            cl = [bcount[s] for s in states]
+            started = len(rows) - bcount["open"]
+            bstats["benchmarks"] += 1
+            bstats["started"] += started > 0
+            bstats["verified"] += bver > 0
+            bstats["merged"] += bcount["PR merged"] > 0
+            common = {"id": bid, "name": bv["name"], "website": bv["website"], "year": b.get("year"),
+                      "sim": bv["sim_short"], "sim_full": str(b.get("simulator") or ""), "engine": bv["engine_short"],
+                      "engine_full": str(b.get("engine") or ""), "n": len(rows), "counts": cl, "b": bv}
+            map_blocks.append({**common, "i": bi, "large": len(rows) > LARGE, "full": len(rows) > FULL, "wide": len(rows) > WIDE})
+            bench_rows.append({**common, "progress": started / max(1, len(rows)),
+                               "saturation": bv["saturation"]})
+        self.write("data/index.json", json.dumps(idx, separators=(",", ":"), ensure_ascii=False))
+        map_json = json.dumps({"states": states, "b": map_data}, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+        self.write("index.html", T.home({
+            "states": states, "counts": counts, "totals": totals, "bstats": bstats, "map_blocks": map_blocks,
+            "map_json": map_json, "bench_rows": bench_rows, "frameworks": [{"id": fid, "name": m["name"]} for fid, m in fws],
+            "fw_legend": fw_legend, "prompt": self.start_prompt()}, ""))
+        self.write("frameworks/index.html", T.frameworks_page({"frameworks": [self.fw_view(fid, m) for fid, m in fws],
+                                                              "contract_href": f"{self.repo_url}/blob/main/frameworks/README.md"}, "../"))
+        (self.out / ".nojekyll").write_text("")
+        files = [p for p in self.out.rglob("*") if p.is_file()]
+        return {"seconds": round(time.monotonic() - t0, 2), "files": len(files),
+                "bytes": sum(p.stat().st_size for p in files), "simulations": totals["simulations"],
+                "states": counts, "index_bytes": (self.out / "data/index.json").stat().st_size,
+                "home_bytes": (self.out / "index.html").stat().st_size, "benchmarks": bstats}
+
+    def start_prompt(self) -> str:
+        """START_PROMPT.md, the one source of the start prompt, with this build's repository URL."""
+        return START_PROMPT.read_text(encoding="utf-8").strip().replace(REPO_URL, self.repo_url)
+
+    def ran_on(self, fid: str) -> list[str]:
+        """The simulations a framework has been run on, from the progress records: ["robosuite Lift on MuJoCo", ...]."""
+        out = []
+        for (bid, cid), rec in sorted(self.reg.progress.items()):
+            if not any((r.get("framework") or {}).get("id") == fid for r in rec.get("runs") or []):
+                continue
+            b = self.reg.benchmarks.get(bid) or {}
+            c = next((x for x in b.get("cases") or [] if str(x.get("id")) == str(cid)), {})
+            out.append(f'{short_label(b.get("simulator") or bid)} {c.get("name") or cid} on {short_label(b.get("engine") or "?")}')
+        return out
+
+    def fw_view(self, fid: str, m: dict) -> dict:
+        c, imp = m.get("contract") or {}, m.get("improvement") or {}
+        hv = c.get("human_verification") or {}
+        names = {p["id"]: p["name"] for p in m.get("phases", [])}
+        vids = (c.get("videos") or {}).get("made_with_correction") or {}
+        contract = [("finding", c.get("finding") or ""), ("explanation", (c.get("explanation") or {}).get("file") or ""),
+                    ("before / after video", ", ".join(vids.values())),
+                    ("human verification", f'{names.get(hv.get("finding"), "?")} (finding), {names.get(hv.get("correction"), "?")} (correction)'),
+                    ("upstream PR", c.get("upstream_pr") or ""), ("improvements", imp.get("pull_request") or "")]
+        return {"id": fid, "name": m["name"], "version": m["version"], "description": m["description"],
+                "readme_href": f"{self.repo_url}/tree/main/frameworks/{fid}",
+                "phases": [{"name": p["name"], "actor": p.get("actor", "agent"), "summary": p.get("summary", "")} for p in m["phases"]],
+                "slots": m.get("agent_signature", []), "contract": contract,
+                "agnostic": m.get("simulator_agnostic") is True, "ran_on": self.ran_on(fid)}
+
+    def sim_pages(self, bid: str, bv: dict, row: dict) -> None:
+        rec, root = row["rec"], "../../"
+        case = {"id": row["case"], "description": row["description"]}
+        sim_href = f"sim/{bid}/{R.slug(row['case'])}.html"
+        runs = []
+        for run in rec["runs"]:
+            fw = self.framework(run["framework"]["id"])
+            sim = dict(run.get("simulator") or {})
+            if sim.get("repo", "").startswith("https://github.com/") and sim.get("commit"):
+                sim["commit_href"] = f"{sim['repo'].rstrip('/')}/commit/{sim['commit']}"
+            slots = []
+            for s in fw.get("agent_signature", []):
+                sl = (run.get("agents") or {}).get(s["id"]) or {"status": "not_run_yet"}
+                slots.append({"label": s["label"], "launched_by": s["launched_by"], "status": sl.get("status"),
+                              "cli": sl.get("cli"), "model": sl.get("model"), "tested": sl.get("tested_template")})
+            finds = []
+            for f in run.get("findings", []):
+                fhref = f"sim/{bid}/{R.slug(row['case'])}/{run['id']}/{f['id']}.html"
+                finds.append({**f, "href": fhref, "hv": f.get("human_verification"), "pr": f.get("upstream_pr")})
+                self.finding_page(bid, bv, case, sim_href, run, f, fhref)
+            runs.append({"id": run["id"], "framework": {"name": fw["name"], "version": run["framework"]["version"],
+                                                        "commit": run["framework"].get("commit")},
+                         "contributor": run.get("contributor"), "status": run.get("status"), "started": run.get("started"),
+                         "updated": run.get("updated"), "simulator": sim or None, "timeline": self.timeline(run, fw),
+                         "slots": slots, "findings": finds, "candidates": run.get("candidates") or [],
+                         "results_href": f"{self.repo_url}/tree/main/{run['results_dir']}" if run.get("results_dir") else None,
+                         "note": run.get("note")})
+        self.write(sim_href, T.simulation_page({
+            "b": bv, "case": case, "state": row["state"],
+            "scene": rec.get("scene"), "counters": R.counters(rec), "runs": runs}, root))
+
+    def finding_page(self, bid, bv, case, sim_href, run, f, fhref) -> None:
+        root = "../" * fhref.count("/")
+        vids = f.get("videos") or {}
+        made = vids.get("made_with")
+        label_after = "with the correction" if made == "correction" else "with a demo correction (provisional)"
+        videos = []
+        if vids.get("side_by_side"):
+            h = self.file_href(vids["side_by_side"], root)
+            if h:
+                videos.append({"label": f"as is (left) | {label_after} (right)", "href": h})
+        else:
+            for k, lbl in (("before", "as is"), ("after", label_after)):
+                h = self.file_href(vids.get(k), root)
+                if h:
+                    videos.append({"label": lbl, "href": h})
+        note = vids.get("note") or ""
+        if any(note.strip().lower() == x["label"].lower() for x in videos) or (made == "correction" and note.lower().startswith("as is")):
+            note = ""
+        if made == "demo":
+            note = (note + " " if note else "") + "Made with the framework's demo correction, not yet with the correction sent upstream."
+        ex = f.get("explanation")
+        cor = dict(f.get("correction") or {})
+        if cor:
+            cor["diff_href"] = self.file_href(cor.get("diff"), root)
+        self.write(fhref, T.finding_page({
+            "b": bv, "case": case, "sim_href": sim_href, "run_id": run["id"],
+            "f": f, "videos": videos, "video_note": note, "explanation_href": self.file_href(ex, root, with_media=True),
+            "explanation_external": bool(ex and ex.startswith("https://")), "hv": f.get("human_verification"),
+            "correction": cor or None, "pr": f.get("upstream_pr"), "contributor": f.get("contributor"),
+            "links": [{"label": l["label"], "href": self.file_href(l["href"], root)} for l in f.get("links") or []]}, root))
+
+
+def single_file(out: Path, rel: str, dest: Path) -> int:
+    """One built page as a self-contained file: the stylesheet and script inlined, data/index.json inlined for the home
+    page (window.__SS2R_INDEX__), media under files/ as data: URIs, and links to other pages made inert (data-href);
+    links into the same page become in-page anchors.  -> bytes written."""
+    import base64
+    import mimetypes
+    page = out / rel
+    html = page.read_text(encoding="utf-8")
+    here = page.parent
+    css = (out / "static/style.css").read_text(encoding="utf-8")
+    html = re.sub(r'<link rel="stylesheet" href="[^"]*static/style\.css">', lambda m: f"<style>{css}</style>", html)
+
+    def script(m):
+        js = (out / "static/site.js").read_text(encoding="utf-8").replace("</script", "<\\/script")
+        data = (out / "data/index.json").read_text(encoding="utf-8").replace("</", "<\\/")
+        return (f"<script>window.__SS2R_SINGLE__=true;window.__SS2R_INDEX__={data};</script>"
+                f'<script data-root="">{js}</script>')
+
+    def data_uri(target: Path) -> str:
+        mt = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
+        body = target.read_bytes()
+        if target.suffix == ".html":   # an explanation in a frame: its own media inlined first, so the frame is whole
+            inner = re.sub(r'\b(src)="([^"#:]+)"', lambda m: (f'{m.group(1)}="{data_uri(target.parent / m.group(2))}"'
+                                                                if (target.parent / m.group(2)).is_file() else m.group(0)),
+                           body.decode("utf-8"))
+            body = inner.encode("utf-8")
+        return f"data:{mt};base64,{base64.b64encode(body).decode()}"
+
+    def media(m):
+        attr, ref = m.group(1), m.group(2)
+        target = (here / ref).resolve()
+        if ("/files/" in ref or ref.startswith("files/")) and target.is_file():
+            return f'{attr}="{data_uri(target)}"'
+        return m.group(0)
+    html = re.sub(r'\b(src)="([^"#:]+)"', media, html)
+
+    def anchor(m):
+        ref = m.group(1)
+        if re.match(r"^(?:[a-zA-Z][\w+.-]*:|//|#)", ref):
+            return m.group(0)
+        path, _, frag = ref.partition("#")
+        if (here / path).resolve() == page.resolve():
+            return f'href="#{frag}"' if frag else 'href="#"'
+        return f'data-href="{ref}" title="Not part of this preview"'
+    html = re.sub(r'href="([^"]*)"', anchor, html)
+    html = re.sub(r'<script src="[^"]*static/site\.js"[^>]*></script>', script, html)   # after the links: the script has its own
+    html = html.replace("<body>", '<body><div class="preview-note">Preview of one page of solvesim2real.com; links to other pages are inactive.</div>', 1)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.write_text(html, encoding="utf-8")
+    return dest.stat().st_size
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--root", type=Path, default=HERE.parent, help="repository root (registry/, frameworks/, contributions/)")
+    ap.add_argument("--out", type=Path, default=HERE / "dist")
+    ap.add_argument("--cname", default=CNAME, help=f"custom domain written to CNAME (default {CNAME})")
+    ap.add_argument("--no-cname", action="store_true", help="write no CNAME (e.g. a preview build)")
+    ap.add_argument("--repo-url", default=REPO_URL)
+    ap.add_argument("--single-file", metavar="DIR", type=Path,
+                    help="also write self-contained copies of pages (no network, no other files) to DIR: home.html, plus --page")
+    ap.add_argument("--page", action="append", default=[], metavar="REL=NAME",
+                    help="with --single-file: another built page, e.g. sim/robosuite/lift.html=lift.html")
+    a = ap.parse_args(argv)
+    s = Site(a.root.resolve(), a.out.resolve(), a.repo_url)
+    stats = s.build()
+    if not a.no_cname:
+        (s.out / "CNAME").write_text(a.cname.strip() + "\n")
+    if a.single_file:
+        pages = [("index.html", "home.html")] + [tuple(x.split("=", 1)) for x in a.page]
+        stats["single_files"] = {name: single_file(s.out, rel, a.single_file / name) for rel, name in pages}
+    print(json.dumps({"out": str(s.out), **stats}))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

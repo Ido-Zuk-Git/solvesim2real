@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cube_lifting-R01 explanation</title>
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.4rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+</style>
+<style>.pjl .eq { grid-template-columns: minmax(0, 1fr) auto; } .pjl figure { min-width: 0; } .pjl ul.src { overflow-wrap: anywhere; } .pjl svg.lg text { font-size: 21px; } .pjl svg.lg text.up { font-size: 17px; }</style>
+</head>
+<body>
+<main class="pjl">
+<h1>A cube held in a closed, motionless gripper turns at three degrees per second</h1>
+<p class="lede">cube_lifting-R01 · robosuite 1.5.2, commit 5ce6643f3092 + no fixes, MuJoCo 3.9.0 · seed 1 · why the cube should stay put, why the simulator lets it turn, and the setting that stops it.</p>
+<p class="erratum" style="border:1px solid #b45309;padding:6px 10px;margin:8px 0;background:#fffbeb;color:#1f2937"><strong>Erratum (from the Judge's ruling, ruling.md, "algorithm"):</strong> <var>Â</var> = 0.686 m s<sup>−2</sup> N<sup>−1</sup> is not the inverse inertia the friction row sees. MuJoCo rewrites its diagonal estimate so that <var>R</var> = (1 − <var>d</var>)/<var>d</var> · <var>Â</var>, so 0.686 = 13.71/20 is back-computed; the true diagonal of <var>J M</var><sup>−1</sup><var>J</var><sup>T</sup> for that row at 11.0 s is 39.5 m s<sup>−2</sup> N<sup>−1</sup>. The middle form of eq. (7), (1 − <var>d</var>)/<var>d</var> · <var>a</var><sub>0</sub>/<var>b</var>, therefore does not depend on <var>ρ</var> and contradicts eq. (8); the valid form is <var>v</var> = <var>R a</var><sub>0</sub>/(<var>A b</var>) with the true <var>A</var>. The conclusion (<var>v</var> ≠ 0 whenever <var>R</var> &gt; 0) and the 1/<var>ρ</var> scaling (tested: a factor 4.6 against 5) still hold. The rest of this page is as the Investigator wrote it.</p>
+
+<section id="symbols">
+<h2>Notation</h2>
+<div class="scroll"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene</th></tr></thead>
+<tbody>
+<tr><td><var>x</var><sub>c</sub>, <var>y</var><sub>c</sub>, <var>z</var><sub>c</sub></td><td>cube axes: <var>x</var><sub>c</sub> normal to the two gripped faces, <var>y</var><sub>c</sub> along them, <var>z</var><sub>c</sub> vertical, up, out of the page; positive rotation about <var>z</var><sub>c</sub> is counter-clockwise as drawn (arc “+”)</td><td>–</td><td>Figures 3, 4, 5</td></tr>
+<tr><td><var>t</var></td><td>simulation time</td><td>s</td><td>axes of Figures 1, 6</td></tr>
+<tr><td><var>C</var>, <var>I</var><sub>C</sub></td><td>centre of mass of the cube; its moment of inertia about <var>z</var><sub>c</sub> through <var>C</var></td><td>–, kg m<sup>2</sup></td><td><var>I</var><sub>C</sub> = 2.30 × 10<sup>−5</sup> [E2]; Figure 3</td></tr>
+<tr><td><var>ψ</var></td><td>misalignment: angle from the pad face to the gripped cube face, positive counter-clockwise about <var>z</var><sub>c</sub></td><td>°</td><td>10.77 at <var>t</var> = 11.0 s, as is [E1]; Figure 4</td></tr>
+<tr><td><var>ω</var>, <math><mover accent="true"><mi>ω</mi><mo>˙</mo></mover></math></td><td>angular velocity of the cube relative to the hand about <var>z</var><sub>c</sub> (<var>ω</var> = d<var>ψ</var>/d<var>t</var>), and its rate of change</td><td>° s<sup>−1</sup>, ° s<sup>−2</sup></td><td><var>ω</var> = −2.98 as is, −0.01 corrected, at 11.0 s [E1]; Figure 3</td></tr>
+<tr><td><var>k</var></td><td>finger index, 1 or 2; <var>P</var><sub>k</sub> is the point where finger <var>k</var> presses on the cube (its pad and finger-body contacts lie within 1 mm of each other in this view)</td><td>–</td><td>Figure 3</td></tr>
+<tr><td><var>N</var><sub>k</sub>, <var>T</var><sub>k</sub></td><td>normal force and friction force (along ±<var>y</var><sub>c</sub>) of finger <var>k</var> on the cube, summed over its contacts</td><td>N</td><td>17.63, 10.30 for <var>k</var> = 1 and 2 [E1]; Figure 3</td></tr>
+<tr><td><var>N</var>, <var>T</var></td><td>common value of <var>N</var><sub>1</sub> and <var>N</var><sub>2</sub>, and of <var>T</var><sub>1</sub> and <var>T</var><sub>2</sub>, eq. (2a)</td><td>N</td><td>17.63, 10.30 [E5]</td></tr>
+<tr><td><var>h</var></td><td>distance from <var>C</var> to the plane of a gripped face, along <var>x</var><sub>c</sub></td><td>mm</td><td>20.66 [E1]; Figure 4</td></tr>
+<tr><td><var>s</var><sub>k</sub></td><td>distance along <var>y</var><sub>c</sub> from the foot <var>F</var><sub>k</sub> of that perpendicular to <var>P</var><sub>k</sub> (normal-force-weighted over the contacts)</td><td>mm</td><td>11.68, 12.49 [E1]; Figure 4</td></tr>
+<tr><td><var>μ</var><sub>p</sub>, <var>μ</var><sub>b</sub></td><td>friction coefficient of the pad–cube and of the finger-body–cube contacts at <var>P</var><sub>k</sub></td><td>1</td><td>2 and 1 (model) [E2]; Figure 3</td></tr>
+<tr><td><math><msub><mover><mi>μ</mi><mo>‾</mo></mover><mi>k</mi></msub></math></td><td>mean friction coefficient of finger <var>k</var>, weighted by the normal forces of its two contact types, eq. (3)</td><td>1</td><td>1.886, 1.887 at 11.0 s; ≥ 1.794 for <var>t</var> ≥ 5.7 s [E5]</td></tr>
+<tr><td><var>N</var><sub>p,k</sub>, <var>N</var><sub>b,k</sub>, <var>T</var><sub>p,k</sub></td><td>shares of <var>N</var><sub>k</sub> carried by the pad and by the finger body of finger <var>k</var>, both at <var>P</var><sub>k</sub>: <var>N</var><sub>k</sub> = <var>N</var><sub>p,k</sub> + <var>N</var><sub>b,k</sub>, eq. (3); magnitude of the friction force of the pad of finger <var>k</var></td><td>N</td><td><var>N</var><sub>p,1</sub> = 15.62, <var>N</var><sub>b,1</sub> = 2.01 at 11.0 s [E1]</td></tr>
+<tr><td><var>v</var></td><td>slip speed of the cube's surface past the pad at <var>P</var><sub>1</sub>, along <var>y</var><sub>c</sub></td><td>mm s<sup>−1</sup></td><td>1.19 as is, 0.02 corrected [E1]; Figure 5</td></tr>
+<tr><td><var>a</var><sub>0</sub>, <var>a</var><sub>1</sub></td><td>slip acceleration at <var>P</var><sub>1</sub> that would occur without the friction row, and the one the solver produces</td><td>m s<sup>−2</sup></td><td>Figure 5; eq. (6)</td></tr>
+<tr><td><var>d</var>, <var>b</var>, <var>R</var>, <var>Â</var></td><td>solver quantities of the friction row at <var>P</var><sub>1</sub>: impedance (0 &lt; <var>d</var> &lt; 1), damping of the reference acceleration, regulariser, and the diagonal estimate of the inverse inertia seen by the row</td><td>1, s<sup>−1</sup>, m s<sup>−2</sup> N<sup>−1</sup>, m s<sup>−2</sup> N<sup>−1</sup></td><td><var>R</var> = 0.0404, <var>Â</var> = 0.686, <var>d</var> = 0.944 at 11.0 s [E5]; Figure 5; eqs. (6)–(8) [S3, S4]</td></tr>
+<tr><td><var>R</var><sub>n</sub></td><td>regulariser of the normal row of the same contact</td><td>m s<sup>−2</sup> N<sup>−1</sup></td><td>0.809 at 11.0 s [E5]; Figure 5; eq. (8)</td></tr>
+<tr><td><var>ρ</var></td><td>MuJoCo's <code>impratio</code>: ratio of normal to friction regulariser</td><td>1</td><td>20 (robosuite) [E2]; logged <var>R</var><sub>n</sub>/<var>R</var> = 20.00 [E5]; Figure 5; eq. (8)</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="see">
+<h2>1. What is observed</h2>
+<figure><svg viewBox="0 0 560 300" role="img" aria-label="Misalignment psi against time t, as is and corrected"><line class="ax" x1="56" y1="254" x2="410" y2="254"/>
+<line class="ax" x1="56" y1="16" x2="56" y2="254"/>
+<line class="ax" x1="56.0" y1="254" x2="56.0" y2="259"/>
+<text class="up" x="56.0" y="274" text-anchor="middle">5</text>
+<line class="ax" x1="95.3" y1="254" x2="95.3" y2="259"/>
+<text class="up" x="95.3" y="274" text-anchor="middle">6</text>
+<line class="ax" x1="134.7" y1="254" x2="134.7" y2="259"/>
+<text class="up" x="134.7" y="274" text-anchor="middle">7</text>
+<line class="ax" x1="174.0" y1="254" x2="174.0" y2="259"/>
+<text class="up" x="174.0" y="274" text-anchor="middle">8</text>
+<line class="ax" x1="213.3" y1="254" x2="213.3" y2="259"/>
+<text class="up" x="213.3" y="274" text-anchor="middle">9</text>
+<line class="ax" x1="252.7" y1="254" x2="252.7" y2="259"/>
+<text class="up" x="252.7" y="274" text-anchor="middle">10</text>
+<line class="ax" x1="292.0" y1="254" x2="292.0" y2="259"/>
+<text class="up" x="292.0" y="274" text-anchor="middle">11</text>
+<line class="ax" x1="331.3" y1="254" x2="331.3" y2="259"/>
+<text class="up" x="331.3" y="274" text-anchor="middle">12</text>
+<line class="ax" x1="370.7" y1="254" x2="370.7" y2="259"/>
+<text class="up" x="370.7" y="274" text-anchor="middle">13</text>
+<line class="ax" x1="410.0" y1="254" x2="410.0" y2="259"/>
+<text class="up" x="410.0" y="274" text-anchor="middle">14</text>
+<line class="ax" x1="51" y1="254.0" x2="56" y2="254.0"/>
+<text class="up" x="48" y="258.0" text-anchor="end">0</text>
+<line class="ax" x1="51" y1="186.0" x2="56" y2="186.0"/>
+<text class="up" x="48" y="190.0" text-anchor="end">10</text>
+<line class="ax" x1="51" y1="118.0" x2="56" y2="118.0"/>
+<text class="up" x="48" y="122.0" text-anchor="end">20</text>
+<line class="ax" x1="51" y1="50.0" x2="56" y2="50.0"/>
+<text class="up" x="48" y="54.0" text-anchor="end">30</text>
+<text x="233.0" y="296" text-anchor="middle">t <tspan class="up">[s]</tspan></text>
+<text x="14" y="135.0" transform="rotate(-90 14 135.0)" text-anchor="middle">ψ <tspan class="up">[°]</tspan></text>
+<polyline class="f" style="stroke-dasharray:none;stroke-width:2.5" points="58.0,58.7 59.9,58.8 61.9,58.8 63.9,58.8 65.8,58.7 67.8,60.4 69.8,61.0 71.7,61.6 73.7,62.7 75.7,63.8 77.6,64.9 79.6,66.1 81.6,67.2 83.5,68.2 85.5,69.3 87.5,70.4 89.4,71.4 91.4,72.5 93.4,73.5 95.3,74.6 97.3,75.7 99.3,76.7 101.2,77.8 103.2,78.9 105.2,79.9 107.1,81.0 109.1,82.1 111.1,83.1 113.0,84.2 115.0,85.2 117.0,86.3 118.9,87.4 120.9,88.4 122.9,89.5 124.8,90.6 126.8,91.6 128.8,92.7 130.7,93.8 132.7,94.8 134.7,95.9 136.6,96.9 138.6,98.0 140.6,99.1 142.5,100.1 144.5,101.2 146.5,102.2 148.4,103.3 150.4,104.3 152.4,105.4 154.3,106.5 156.3,107.5 158.3,108.6 160.2,109.6 162.2,110.7 164.2,111.7 166.1,112.8 168.1,113.8 170.1,114.9 172.0,115.9 174.0,117.0 176.0,118.1 177.9,119.2 179.9,120.3 181.9,121.4 183.8,122.5 185.8,123.6 187.8,124.7 189.7,125.8 191.7,126.8 193.7,127.9 195.6,129.0 197.6,130.1 199.6,131.2 201.5,132.3 203.5,133.4 205.5,134.4 207.4,135.5 209.4,136.6 211.4,137.7 213.3,138.8 215.3,139.9 217.3,140.9 219.2,142.0 221.2,143.1 223.2,144.2 225.1,145.2 227.1,146.3 229.1,147.4 231.0,148.4 233.0,149.5 235.0,150.6 236.9,151.6 238.9,152.7 240.9,153.8 242.8,154.8 244.8,155.9 246.8,156.9 248.7,158.0 250.7,159.1 252.7,160.1 254.6,161.2 256.6,162.2 258.6,163.3 260.5,164.3 262.5,165.3 264.5,166.4 266.4,167.4 268.4,168.5 270.4,169.5 272.3,170.5 274.3,171.6 276.3,172.6 278.2,173.6 280.2,174.7 282.2,175.7 284.1,176.7 286.1,177.7 288.1,178.7 290.0,179.8 292.0,180.8 294.0,181.8 295.9,182.8 297.9,183.8 299.9,184.8 301.8,185.8 303.8,186.8 305.8,187.8 307.7,188.8 309.7,189.8 311.7,190.8 313.6,191.8 315.6,192.7 317.6,193.7 319.5,194.7 321.5,195.7 323.5,196.7 325.4,197.6 327.4,198.6 329.4,199.6 331.3,200.5 333.3,201.5 335.3,202.5 337.2,203.4 339.2,204.4 341.2,205.3 343.1,206.3 345.1,207.2 347.1,208.2 349.0,209.1 351.0,210.0 353.0,211.0 354.9,211.9 356.9,212.9 358.9,213.9 360.8,214.8 362.8,215.8 364.8,216.7 366.7,217.7 368.7,218.7 370.7,219.6 372.6,220.6 374.6,221.5 376.6,222.4 378.5,223.4 380.5,224.3 382.5,225.2 384.4,226.2 386.4,227.1 388.4,228.0 390.3,228.9 392.3,229.9 394.3,230.8 396.2,231.7 398.2,232.6 400.2,233.5 402.1,234.3"/>
+<polyline class="ref" style="stroke-width:2.5" points="58.0,58.7 59.9,58.8 61.9,58.8 63.9,58.8 65.8,58.3 67.8,58.5 69.8,58.1 71.7,57.4 73.7,57.4 75.7,57.4 77.6,57.4 79.6,57.4 81.6,57.4 83.5,57.4 85.5,57.4 87.5,57.4 89.4,57.4 91.4,57.4 93.4,57.4 95.3,57.4 97.3,57.4 99.3,57.4 101.2,57.4 103.2,57.4 105.2,57.4 107.1,57.4 109.1,57.4 111.1,57.4 113.0,57.4 115.0,57.4 117.0,57.4 118.9,57.4 120.9,57.4 122.9,57.4 124.8,57.5 126.8,57.5 128.8,57.5 130.7,57.5 132.7,57.5 134.7,57.5 136.6,57.5 138.6,57.5 140.6,57.5 142.5,57.5 144.5,57.5 146.5,57.5 148.4,57.5 150.4,57.5 152.4,57.5 154.3,57.5 156.3,57.5 158.3,57.5 160.2,57.5 162.2,57.5 164.2,57.5 166.1,57.5 168.1,57.5 170.1,57.6 172.0,57.6 174.0,57.6 176.0,57.5 177.9,57.5 179.9,57.6 181.9,57.6 183.8,57.7 185.8,57.7 187.8,57.7 189.7,57.7 191.7,57.7 193.7,57.7 195.6,57.7 197.6,57.7 199.6,57.7 201.5,57.7 203.5,57.7 205.5,57.7 207.4,57.7 209.4,57.7 211.4,57.7 213.3,57.7 215.3,57.7 217.3,57.7 219.2,57.7 221.2,57.8 223.2,57.8 225.1,57.8 227.1,57.8 229.1,57.8 231.0,57.8 233.0,57.8 235.0,57.8 236.9,57.8 238.9,57.8 240.9,57.8 242.8,57.8 244.8,57.8 246.8,57.8 248.7,57.8 250.7,57.8 252.7,57.8 254.6,57.8 256.6,57.8 258.6,57.8 260.5,57.8 262.5,57.8 264.5,57.8 266.4,57.8 268.4,57.8 270.4,57.9 272.3,57.9 274.3,57.9 276.3,57.9 278.2,57.9 280.2,57.9 282.2,57.9 284.1,57.9 286.1,57.9 288.1,57.9 290.0,57.9 292.0,57.9 294.0,57.9 295.9,57.9 297.9,57.9 299.9,57.9 301.8,57.9 303.8,57.9 305.8,57.9 307.7,57.9 309.7,57.9 311.7,57.9 313.6,57.9 315.6,57.9 317.6,57.9 319.5,57.9 321.5,57.9 323.5,57.9 325.4,57.9 327.4,58.0 329.4,58.0 331.3,58.0 333.3,58.0 335.3,58.0 337.2,58.0 339.2,58.0 341.2,58.0 343.1,58.0 345.1,58.0 347.1,58.0 349.0,58.0 351.0,58.0 353.0,58.0 354.9,58.0 356.9,58.0 358.9,58.0 360.8,58.0 362.8,58.0 364.8,58.0 366.7,58.0 368.7,58.0 370.7,58.0 372.6,58.0 374.6,58.0 376.6,58.0 378.5,58.0 380.5,58.0 382.5,58.0 384.4,58.0 386.4,58.0 388.4,58.0 390.3,58.0 392.3,58.0 394.3,58.0 396.2,58.0 398.2,58.0 400.2,58.0 402.1,58.0"/>
+<line class="guide" x1="174.0" y1="16.0" x2="174.0" y2="254.0"/>
+<text class="up" x="177.0" y="29.6">lift</text>
+<line class="guide" x1="207.4" y1="16.0" x2="207.4" y2="254.0"/>
+<text class="up" x="210.4" y="29.6">hold</text>
+<text class="up" x="416.0" y="238.3">as is</text>
+<text class="up" x="416.0" y="62.0">corrected</text>
+<text class="up" x="416.0" y="78.0">(noslip on)</text></svg>
+<figcaption>Figure 1. Misalignment <var>ψ</var> against <var>t</var>, seed 1: as is (solid) and with the demonstration correction (dashed). The gripper has closed by 5.0 s (afterwards, as the cube turns, the finger slide creeps at 1.05 mm s<sup>−1</sup> from 5.7 to 8.85 s and 0.64 mm s<sup>−1</sup> in the hold [E5]); the cube leaves the table at 8.0 s; from 8.85 s the last command is held. Sampled every 0.05 s from the state logs [E1].</figcaption></figure>
+<p>As is, the cube turns from <var>ψ</var> = 27.3° to 2.9° between 5.7 s and 13.8 s, at a nearly constant −3° s<sup>−1</sup>, while hand and fingers are commanded to stay still. With MuJoCo's no-slip pass switched on, <var>ψ</var> stays at 28.8° ± 0.1°.</p>
+<figure><video src="evidence/key.mp4" controls muted loop playsinline></video>
+<figcaption>Figure 2. Camera above the cube, looking down between the fingers, <var>t</var> = 5.0–13.85 s at real speed: as is (left), corrected (right) [E1].</figcaption></figure>
+</section>
+
+<section id="physics">
+<h2>2. The physics, from first principles</h2>
+<figure><svg class="lg" viewBox="0 116 520 368" style="max-width:560px" role="img" aria-label="Free-body diagram of the cube seen from above">
+<rect class="body" x="164.9" y="130.5" width="210.2" height="219.0"/>
+<polygon class="ground" points="373.3,298.4 388.3,219.8 427.6,227.3 412.6,305.9"/>
+<polygon class="ground" points="166.7,177.6 151.7,256.2 112.4,248.7 127.4,170.1"/>
+<text class="up" x="433.6" y="231.3">finger 1</text>
+<text class="up" x="106.4" y="252.7" text-anchor="end">finger 2</text>
+<circle cx="270" cy="240" r="3.5" fill="currentColor"/>
+<text x="278" y="260">C, I<tspan font-size="15" dy="4">C</tspan></text>
+<circle class="ax" cx="270" cy="240" r="9"/>
+<path class="ax" d="M241.8,250.3 A30,30 0 0 0 285.0,266.0"/><path class="ax head" d="M285.0,266.0 L279.5,274.4 L275.0,266.6 Z"/>
+<text x="296" y="284">+</text>
+<path class="v" d="M246.0,198.4 A48,48 0 0 1 311.6,216.0"/><path class="v head" d="M311.6,216.0 L303.2,210.5 L311.0,206.0 Z"/>
+<text x="310" y="200">ω</text>
+<line class="f" x1="373.3" y1="298.4" x2="312.8" y2="298.4"/><path class="f head" d="M302.8,298.4 L312.8,293.4 L312.8,303.4 Z"/>
+<text x="296.8" y="318.4">N<tspan font-size="15" dy="4">1</tspan></text>
+<line class="f" x1="373.3" y1="298.4" x2="373.3" y2="267.2"/><path class="f head" d="M373.3,257.2 L378.3,267.2 L368.3,267.2 Z"/>
+<text x="337.3" y="265.2">T<tspan font-size="15" dy="4">1</tspan></text>
+<line class="f" x1="166.7" y1="177.6" x2="227.2" y2="177.6"/><path class="f head" d="M237.2,177.6 L227.2,182.6 L227.2,172.6 Z"/>
+<text x="223.2" y="167.6">N<tspan font-size="15" dy="4">2</tspan></text>
+<line class="f" x1="166.7" y1="177.6" x2="166.7" y2="208.8"/><path class="f head" d="M166.7,218.8 L161.7,208.8 L171.7,208.8 Z"/>
+<text x="174.7" y="220.8">T<tspan font-size="15" dy="4">2</tspan></text>
+<circle cx="373.3" cy="298.4" r="3" fill="currentColor"/>
+<circle cx="166.7" cy="177.6" r="3" fill="currentColor"/>
+<text x="381.3" y="320.4">P<tspan font-size="15" dy="4">1</tspan></text>
+<text x="128.7" y="169.6">P<tspan font-size="15" dy="4">2</tspan></text>
+<line class="guide" x1="375.3" y1="302.4" x2="413.3" y2="350.4"/>
+<text x="403.3" y="368.4">μ<tspan font-size="15" dy="4">p</tspan><tspan dy="-4">, μ</tspan><tspan font-size="15" dy="4">b</tspan></text>
+<line class="ax" x1="40.0" y1="440.0" x2="86.0" y2="440.0"/><path class="ax head" d="M95.0,440.0 L86.0,444.5 L86.0,435.5 Z"/>
+<text x="100" y="445">x<tspan font-size="15" dy="4">c</tspan></text>
+<line class="ax" x1="40.0" y1="440.0" x2="40.0" y2="394.0"/><path class="ax head" d="M40.0,385.0 L44.5,394.0 L35.5,394.0 Z"/>
+<text x="30" y="375">y<tspan font-size="15" dy="4">c</tspan></text>
+<circle class="ax" cx="40" cy="440" r="6"/><circle cx="40" cy="440" r="2" fill="currentColor"/>
+<text x="14" y="466">z<tspan font-size="15" dy="4">c</tspan></text>
+<line class="f" x1="380" y1="452" x2="420.0" y2="452"/><text class="up" x="426.0" y="456">10 N</text>
+<line class="dim" x1="380" y1="470" x2="430.0" y2="470"/><text class="up" x="436.0" y="474">10 mm</text>
+</svg>
+<figcaption>Figure 3. Free-body diagram of the cube seen from above at <var>t</var> = 11.0 s, as is, drawn in the cube's frame: lengths at 5 px per mm, forces at 4 px per N (bars), values from the log [E1]. Each finger presses on the cube at <var>P</var><sub>k</sub> with <var>N</var><sub>k</sub> along ∓<var>x</var><sub>c</sub> and <var>T</var><sub>k</sub> along ±<var>y</var><sub>c</sub>; the pads (grey) are turned by <var>ψ</var> relative to the cube, so the pad's edge touches the cube face at <var>P</var><sub>k</sub>, where the pad's and the finger body's contacts act (<var>N</var><sub>k</sub> = <var>N</var><sub>p,k</sub> + <var>N</var><sub>b,k</sub>, eq. (3)). The weight and the vertical friction that carries it act along <var>z</var><sub>c</sub> and have no moment about it. Arc “+”: positive sense; dashed arc <var>ω</var>: the observed turning, clockwise (<var>ω</var> &lt; 0).</figcaption>
+</figure>
+<figure><svg class="lg" viewBox="14 22 446 302" style="max-width:480px" role="img" aria-label="Construction of the lever arms h and s1 and the angle psi at finger 1">
+<line class="body" x1="336.0" y1="30" x2="336.0" y2="310"/>
+<text class="up" x="218.0" y="44">gripped face</text>
+<line class="ground" x1="336.0" y1="225.1" x2="362.9" y2="83.6" style="stroke-width:3"/>
+<text class="up" x="370.9" y="87.6">pad face</text>
+<circle cx="150" cy="120" r="3.5" fill="currentColor"/>
+<text x="128" y="112">C</text>
+<line class="dim" x1="150" y1="120" x2="336.0" y2="120"/>
+<text x="237.0" y="112">h</text>
+<line class="dim" x1="336.0" y1="120" x2="336.0" y2="225.1"/>
+<text x="306.0" y="154.0">s<tspan font-size="15" dy="4">1</tspan></text>
+<path class="dim" d="M326.0,120 L326.0,130 L336.0,130"/>
+<text x="310.0" y="112">F<tspan font-size="15" dy="4">1</tspan></text>
+<circle cx="336.0" cy="225.1" r="3" fill="currentColor"/>
+<text x="346.0" y="247.1">P<tspan font-size="15" dy="4">1</tspan></text>
+<line class="guide" x1="90" y1="225.1" x2="336.0" y2="225.1"/>
+<line class="guide" x1="150" y1="120" x2="150" y2="225.1"/>
+<path class="dim" d="M160,225.1 L160,215.1 L150,215.1"/>
+<text x="122" y="178.6">s<tspan font-size="15" dy="4">1</tspan></text>
+<line class="f" x1="336.0" y1="225.1" x2="276.0" y2="225.1"/><path class="f head" d="M266.0,225.1 L276.0,220.1 L276.0,230.1 Z"/>
+<text x="240.0" y="247.1">N<tspan font-size="15" dy="4">1</tspan></text>
+<line class="f" x1="335.0" y1="225.1" x2="335.0" y2="191.1"/><path class="f head" d="M335.0,181.1 L340.0,191.1 L330.0,191.1 Z"/>
+<text x="304.0" y="191.1">T<tspan font-size="15" dy="4">1</tspan></text>
+<path class="dim" d="M336.0,155.1 A70,70 0 0 1 349.0,156.3"/>
+<text x="352.5" y="169.4">ψ</text>
+<path class="f" d="M46.0,259.6 A12,12 0 1 1 46.0,280.4"/><path class="f head" d="M46.0,280.4 L51.5,272.0 L56.0,279.8 Z"/><text class="up" x="72" y="276">N<tspan font-size="13" dy="3">1</tspan><tspan dy="-3">: clockwise (−)</tspan></text>
+<path class="f" d="M46.0,316.4 A12,12 0 1 0 46.0,295.6"/><path class="f head" d="M46.0,295.6 L56.0,296.2 L51.5,304.0 Z"/><text class="up" x="72" y="312">T<tspan font-size="13" dy="3">1</tspan><tspan dy="-3">: counter-clockwise (+)</tspan></text>
+</svg>
+<figcaption>Figure 4. Construction for eq. (1), finger 1, at 9 px per mm. <var>F</var><sub>1</sub> is the foot of the perpendicular from <var>C</var> to the gripped face (right angle at <var>F</var><sub>1</sub>), so <var>C</var><var>F</var><sub>1</sub> = <var>h</var> and <var>F</var><sub>1</sub><var>P</var><sub>1</sub> = <var>s</var><sub>1</sub>. The line of action of <var>N</var><sub>1</sub> (dashed, through <var>P</var><sub>1</sub> parallel to <var>x</var><sub>c</sub>) passes at distance <var>s</var><sub>1</sub> from <var>C</var>; that of <var>T</var><sub>1</sub> is the face itself, at distance <var>h</var>. The angle <var>ψ</var> lies between the face and the pad face at <var>P</var><sub>1</sub>. Finger 2 is the mirror image through <var>C</var>, with <var>s</var><sub>2</sub>.</figcaption>
+</figure>
+<div class="eq"><math display="block"><msub><mi>I</mi><mtext>C</mtext></msub><mover accent="true"><mi>ω</mi><mo>˙</mo></mover><mo>=</mo><munder><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow></munder><mo>(</mo><msub><mi>T</mi><mi>k</mi></msub><mi>h</mi><mo>−</mo><msub><mi>N</mi><mi>k</mi></msub><msub><mi>s</mi><mi>k</mi></msub><mo>)</mo></math><span class="n">(1)</span><span class="why">Law of rotation about <var>z</var><sub>c</sub> through <var>C</var>, counter-clockwise positive; lever arms <var>h</var> and <var>s</var><sub>k</sub> and turning senses read from Figure 4.</span></div>
+<p>Assume the cube is held still: <var>ω</var> = 0 at all times, hence <math><mover accent="true"><mi>ω</mi><mo>˙</mo></mover></math> = 0, hence the moments balance. The converse is false, since a cube turning at a constant rate also balances them.</p>
+<div class="eq"><math display="block"><msub><mi>N</mi><mn>1</mn></msub><mo>=</mo><msub><mi>N</mi><mn>2</mn></msub><mo>≡</mo><mi>N</mi><mo>,</mo><mspace width="1em"/><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><msub><mi>T</mi><mn>2</mn></msub><mo>≡</mo><mi>T</mi></math><span class="n">(2a)</span><span class="why">Newton's second law along <var>x</var><sub>c</sub> and along <var>y</var><sub>c</sub>: <var>C</var> does not accelerate in the horizontal plane (hand still), and the forces of Figure 3 are the only horizontal ones, opposite in direction. Logged at 11.0 s: <var>N</var><sub>1</sub> = 17.6317, <var>N</var><sub>2</sub> = 17.6318 N; <var>T</var><sub>1</sub> = 10.3043, <var>T</var><sub>2</sub> = 10.3045 N; within 2.5 % for <var>t</var> ≥ 5.7 s [E5].</span></div>
+<div class="eq"><math display="block"><mfrac><mi>T</mi><mi>N</mi></mfrac><mo>=</mo><mfrac><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub></mrow><mrow><mn>2</mn><mi>h</mi></mrow></mfrac></math><span class="n">(2b)</span><span class="why">Eq. (2a) inserted in eq. (1) with <math><mover accent="true"><mi>ω</mi><mo>˙</mo></mover></math> = 0: 2<var>T</var><var>h</var> = <var>N</var>(<var>s</var><sub>1</sub> + <var>s</var><sub>2</sub>). Assumed: the cube sticks; this is the friction ratio it then requires. Only the sum balances, not each finger: <var>T</var><sub>1</sub><var>h</var> = 212.9 but <var>N</var><sub>1</sub><var>s</var><sub>1</sub> = 205.9 N mm. Logged at 11.0 s: <var>T</var>/<var>N</var> = 0.5844, (<var>s</var><sub>1</sub> + <var>s</var><sub>2</sub>)/(2<var>h</var>) = 0.5848 [E5].</span></div>
+<p>Coulomb's law allows a sticking contact any friction force up to its coefficient times its normal force. Summed over the pad (p) and the finger body (b) of finger <var>k</var>:</p>
+<div class="eq"><math display="block"><mo>|</mo><msub><mi>T</mi><mi>k</mi></msub><mo>|</mo><mo>≤</mo><msub><mi>μ</mi><mtext>p</mtext></msub><msub><mi>N</mi><mrow><mtext>p</mtext><mo>,</mo><mi>k</mi></mrow></msub><mo>+</mo><msub><mi>μ</mi><mtext>b</mtext></msub><msub><mi>N</mi><mrow><mtext>b</mtext><mo>,</mo><mi>k</mi></mrow></msub><mo>≡</mo><msub><mover><mi>μ</mi><mo>‾</mo></mover><mi>k</mi></msub><msub><mi>N</mi><mi>k</mi></msub><mo>,</mo><mspace width="1em"/><msub><mi>N</mi><mi>k</mi></msub><mo>=</mo><msub><mi>N</mi><mrow><mtext>p</mtext><mo>,</mo><mi>k</mi></mrow></msub><mo>+</mo><msub><mi>N</mi><mrow><mtext>b</mtext><mo>,</mo><mi>k</mi></mrow></msub></math><span class="n">(3)</span><span class="why">Coulomb's law of static friction at each contact of finger <var>k</var> (both at <var>P</var><sub>k</sub>, Figure 3), added over the two contact types; the second relation splits <var>N</var><sub>k</sub> between them. The vertical friction carrying the 0.73 N weight changes the bound by less than 0.1 % and is neglected. The first relation defines the mean coefficient <math><msub><mover><mi>μ</mi><mo>‾</mo></mover><mi>k</mi></msub></math>.</span></div>
+<div class="eq"><math display="block"><mfrac><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub></mrow><mrow><mn>2</mn><mi>h</mi></mrow></mfrac><mo>≤</mo><msub><mover><mi>μ</mi><mo>‾</mo></mover><mi>k</mi></msub><mspace width="0.6em"/><mo>(</mo><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>)</mo><mspace width="1em"/><mo>:</mo><mspace width="1em"/><mn>0.951</mn><mo>≤</mo><mn>1.794</mn></math><span class="n">(4)</span><span class="why">Eqs. (2a) and (2b) inserted in (3). Necessary for sticking: a sticking cube must carry the <var>T</var> of (2b). Sufficient for a sticking state to exist: that <var>T</var>, split between pad and finger body within their bounds, satisfies (1), (2a) and (3). The converse fails: (4) allows sticking but does not force it. Worst case over <var>t</var> ≥ 5.7 s as is: largest (<var>s</var><sub>1</sub> + <var>s</var><sub>2</sub>)/(2<var>h</var>) 0.951, smallest <math><msub><mover><mi>μ</mi><mo>‾</mo></mover><mi>k</mi></msub></math> 1.794 [E5].</span></div>
+<p>A Coulomb cube can therefore stay put at every instant from 5.7 s on. If it slides instead, Coulomb's law fixes the friction at each sliding contact:</p>
+<div class="eq"><math display="block"><mi>v</mi><mo>≠</mo><mn>0</mn><mspace width="0.6em"/><mo>⇒</mo><mspace width="0.6em"/><msub><mi>T</mi><mrow><mtext>p</mtext><mo>,</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>μ</mi><mtext>p</mtext></msub><msub><mi>N</mi><mrow><mtext>p</mtext><mo>,</mo><mn>1</mn></mrow></msub></math><span class="n">(5)</span><span class="why">Coulomb's law of sliding friction at the pad of finger 1. Necessary for sliding, not sufficient. Logged at 11.0 s: <var>v</var> = 1.19 mm s<sup>−1</sup> but <var>T</var><sub>p,1</sub>/(<var>μ</var><sub>p</sub><var>N</var><sub>p,1</sub>) = 0.27; <var>T</var><sub>p,k</sub>/(<var>μ</var><sub>p</sub><var>N</var><sub>p,k</sub>) over the hold (<var>t</var> ≥ 8.85 s, both fingers) 0.19–0.34 [E1, E5].</span></div>
+</section>
+
+<section id="algorithm">
+<h2>3. What the simulator computes</h2>
+<figure>
+<pre>&lt;option impratio="20" cone="elliptic" density="1.2" viscosity="0.00002"/&gt;</pre>
+<figcaption>Listing 1. robosuite/models/assets/base.xml:4 at the pinned commit, the global options of every robosuite model. The attribute noslip_iterations is absent, so MuJoCo's default 0 applies: the no-slip pass is off [S2].</figcaption>
+</figure>
+<figure><svg class="lg" viewBox="0 0 480 458" style="max-width:520px" role="img" aria-label="Schematic of the solver rows of one contact: Coulomb lock versus damped soft rows">
+<text class="up" x="10" y="22">(a) Coulomb: sticking contact</text>
+<rect class="ground" x="30" y="40" width="70" height="130"/>
+<rect class="body" x="100" y="40" width="110" height="130"/>
+<text class="up" x="44" y="194">pad</text>
+<text class="up" x="134" y="194">cube</text>
+<path class="dim" d="M90,92 L110,102 L90,112 L110,122" style="stroke-width:2.5"/>
+<text class="up" x="116" y="70">lock</text>
+<line class="f" x1="170.0" y1="140.0" x2="170.0" y2="76.0"/><path class="f head" d="M170.0,66.0 L175.0,76.0 L165.0,76.0 Z"/>
+<text x="178" y="80">T<tspan font-size="15" dy="4">1</tspan></text>
+<text x="112" y="160">v = 0</text>
+<line class="ax" x1="420.0" y1="170.0" x2="420.0" y2="119.0"/><path class="ax head" d="M420.0,110.0 L424.5,119.0 L415.5,119.0 Z"/>
+<text x="430" y="118">y<tspan font-size="15" dy="4">c</tspan></text>
+<text class="up" x="10" y="232">(b) MuJoCo: soft rows of the same contact</text>
+<rect class="ground" x="30" y="250" width="70" height="180"/>
+<rect class="body" x="300" y="250" width="150" height="180"/>
+<text class="up" x="44" y="452">pad</text>
+<line class="ax" x1="100" y1="300" x2="150" y2="300"/><path class="ax" d="M150,286 L188,286 M150,314 L188,314 M150,286 L150,314"/><line class="ax" x1="166" y1="292" x2="166" y2="308"/><line class="ax" x1="166" y1="300" x2="300" y2="300"/>
+<text x="108" y="278">b, d, R = R<tspan font-size="15" dy="4">n</tspan><tspan dy="-4">/ρ</tspan></text>
+<text class="up" x="196" y="324">friction row</text>
+<line class="ax" x1="100" y1="392" x2="150" y2="392"/><path class="ax" d="M150,378 L188,378 M150,406 L188,406 M150,378 L150,406"/><line class="ax" x1="166" y1="384" x2="166" y2="400"/><line class="ax" x1="166" y1="392" x2="300" y2="392"/>
+<text x="108" y="370">R<tspan font-size="15" dy="4">n</tspan></text>
+<text class="up" x="196" y="416">normal row</text>
+<line class="f" x1="325.0" y1="340.0" x2="325.0" y2="276.0"/><path class="f head" d="M325.0,266.0 L330.0,276.0 L320.0,276.0 Z"/>
+<text x="333" y="282">T<tspan font-size="15" dy="4">1</tspan></text>
+<line class="v" x1="380.0" y1="268.0" x2="380.0" y2="320.0"/><path class="v head" d="M380.0,330.0 L375.0,320.0 L385.0,320.0 Z"/>
+<text x="390" y="336">v, a<tspan font-size="15" dy="4">1</tspan></text>
+<line class="ax" x1="380.0" y1="360.0" x2="380.0" y2="390.0"/><path class="ax head" d="M380.0,400.0 L375.0,390.0 L385.0,390.0 Z"/>
+<text x="390" y="400">a<tspan font-size="15" dy="4">0</tspan></text>
+<text x="312" y="420">Â</text>
+<text class="up" x="336" y="420">cube</text>
+</svg>
+<figcaption>Figure 5. The solver rows of one contact of the pad at <var>P</var><sub>1</sub>. (a) Coulomb: below the bound (3) the contact is locked and <var>v</var> = 0. (b) MuJoCo: the contact gives the solver a normal row (along <var>x</var><sub>c</sub>, regulariser <var>R</var><sub>n</sub>) and friction rows; the friction row along <var>y</var><sub>c</sub> is a soft constraint with impedance <var>d</var>, damping <var>b</var> and regulariser <var>R</var> = <var>R</var><sub>n</sub>/<var>ρ</var>, eq. (8); <var>Â</var> is the inverse inertia this row sees at the cube; <var>a</var><sub>0</sub> is the slip acceleration the other forces would cause, <var>a</var><sub>1</sub> the one that results; <var>T</var><sub>1</sub> is the force on the cube [S3, S4, S5]. Values at 11.0 s: <var>R</var><sub>n</sub> = 0.809, <var>R</var> = 0.0404, <var>Â</var> = 0.686 m s<sup>−2</sup> N<sup>−1</sup> [E5].</figcaption>
+</figure>
+<div class="eq"><math display="block"><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><mi>d</mi><mi>b</mi><mi>v</mi><mo>=</mo><mo>(</mo><mn>1</mn><mo>−</mo><mi>d</mi><mo>)</mo><msub><mi>a</mi><mn>0</mn></msub></math><span class="n">(6)</span><span class="why">MuJoCo's constraint dynamics, Modeling chapter eq. (1) [S3], with the position term zero because friction rows have no position residual [S4]. Approximate: exact when the row decouples from the others.</span></div>
+<div class="eq"><math display="block"><mi>v</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>d</mi></mrow><mi>d</mi></mfrac><mfrac><msub><mi>a</mi><mn>0</mn></msub><mi>b</mi></mfrac><mo>=</mo><mfrac><mrow><mi>R</mi><msub><mi>a</mi><mn>0</mn></msub></mrow><mrow><mi>Â</mi><mi>b</mi></mrow></mfrac></math><span class="n">(7)</span><span class="why">Assumed: steady slip, so <var>a</var><sub>1</sub> = 0 (<var>ω</var> constant for 8 s, Figure 1). Eq. (6) solved for <var>v</var>; then <var>R</var> = (1 − <var>d</var>)<var>Â</var>/<var>d</var>, Computation chapter eq. (12) [S4]. Hence <var>v</var> ≠ 0 whenever <var>a</var><sub>0</sub> ≠ 0 and <var>R</var> &gt; 0, whatever the bound (3).</span></div>
+<div class="eq"><math display="block"><mi>R</mi><mo>=</mo><mfrac><msub><mi>R</mi><mtext>n</mtext></msub><mi>ρ</mi></mfrac><mspace width="0.6em"/><mo>⇒</mo><mspace width="0.6em"/><mi>v</mi><mo>∝</mo><mfrac><mn>1</mn><mi>ρ</mi></mfrac></math><span class="n">(8)</span><span class="why">MuJoCo source: friction rows of an elliptic cone get the normal row's regulariser <var>R</var><sub>n</sub> divided by <var>ρ</var> [S5]; inserted in (7) with <var>a</var><sub>0</sub>, <var>b</var>, <var>Â</var> fixed. Logged <var>R</var><sub>n</sub>/<var>R</var> = 20.00 at 11.0 s [E5]. Test, same state at 10.0 s: <var>ρ</var> 20 → 100 lowers |<var>ω</var>| from 2.84 to 0.62 ° s<sup>−1</sup>, a factor 4.6 against 5 predicted [E3].</span></div>
+<p>The friction force thus behaves like a damper in series with Coulomb's bound: it grows with slip speed and never locks. MuJoCo documents this as a property of its regularised model and names the remedies [S1, S3].</p>
+</section>
+
+<section id="gap">
+<h2>4. Where they part ways</h2>
+<figure><svg viewBox="0 0 560 300" role="img" aria-label="Same-state toggles of noslip"><line class="ax" x1="56" y1="254" x2="410" y2="254"/>
+<line class="ax" x1="56" y1="16" x2="56" y2="254"/>
+<line class="ax" x1="56.0" y1="254" x2="56.0" y2="259"/>
+<text class="up" x="56.0" y="274" text-anchor="middle">9</text>
+<line class="ax" x1="126.8" y1="254" x2="126.8" y2="259"/>
+<text class="up" x="126.8" y="274" text-anchor="middle">10</text>
+<line class="ax" x1="197.6" y1="254" x2="197.6" y2="259"/>
+<text class="up" x="197.6" y="274" text-anchor="middle">11</text>
+<line class="ax" x1="268.4" y1="254" x2="268.4" y2="259"/>
+<text class="up" x="268.4" y="274" text-anchor="middle">12</text>
+<line class="ax" x1="339.2" y1="254" x2="339.2" y2="259"/>
+<text class="up" x="339.2" y="274" text-anchor="middle">13</text>
+<line class="ax" x1="410.0" y1="254" x2="410.0" y2="259"/>
+<text class="up" x="410.0" y="274" text-anchor="middle">14</text>
+<line class="ax" x1="51" y1="254.0" x2="56" y2="254.0"/>
+<text class="up" x="48" y="258.0" text-anchor="end">0</text>
+<line class="ax" x1="51" y1="186.0" x2="56" y2="186.0"/>
+<text class="up" x="48" y="190.0" text-anchor="end">10</text>
+<line class="ax" x1="51" y1="118.0" x2="56" y2="118.0"/>
+<text class="up" x="48" y="122.0" text-anchor="end">20</text>
+<line class="ax" x1="51" y1="50.0" x2="56" y2="50.0"/>
+<text class="up" x="48" y="54.0" text-anchor="end">30</text>
+<text x="233.0" y="296" text-anchor="middle">t <tspan class="up">[s]</tspan></text>
+<text x="14" y="135.0" transform="rotate(-90 14 135.0)" text-anchor="middle">ψ <tspan class="up">[°]</tspan></text>
+<polyline class="f" style="stroke-dasharray:none;stroke-width:2.5" points="56.1,138.8 57.6,139.2 59.0,139.6 60.4,140.1 61.8,140.5 63.2,140.9 64.6,141.4 66.1,141.8 67.5,142.2 68.9,142.7 70.3,143.1 71.7,143.5 73.1,143.9 74.5,144.4 76.0,144.8 77.4,145.2 78.8,145.7 80.2,146.1 81.6,146.5 83.0,146.9 84.5,147.4 85.9,147.8 87.3,148.2 88.7,148.7 90.1,149.1 91.5,149.5 93.0,149.9 94.4,150.4 95.8,150.8 97.2,151.2 98.6,151.6 100.0,152.1 101.5,152.5 102.9,152.9 104.3,153.3 105.7,153.8 107.1,154.2 108.5,154.6 109.9,155.0 111.4,155.5 112.8,155.9 114.2,156.3 115.6,156.7 117.0,157.2 118.4,157.6 119.9,158.0 121.3,158.4 122.7,158.8 124.1,159.3 125.5,159.7 126.9,160.1 128.4,160.5 129.8,160.9 131.2,161.4 132.6,161.8 134.0,162.2 135.4,162.6 136.9,163.0 138.3,163.5 139.7,163.9 141.1,164.3 142.5,164.7 143.9,165.1 145.3,165.6 146.8,166.0 148.2,166.4 149.6,166.8 151.0,167.2 152.4,167.6 153.8,168.0 155.3,168.5 156.7,168.9 158.1,169.3 159.5,169.7 160.9,170.1 162.3,170.5 163.8,170.9 165.2,171.4 166.6,171.8 168.0,172.2 169.4,172.6 170.8,173.0 172.3,173.4 173.7,173.8 175.1,174.2 176.5,174.7 177.9,175.1 179.3,175.5 180.7,175.9 182.2,176.3 183.6,176.7 185.0,177.1 186.4,177.5 187.8,177.9 189.2,178.3 190.7,178.7 192.1,179.1 193.5,179.5 194.9,180.0 196.3,180.4 197.7,180.8 199.2,181.2 200.6,181.6 202.0,182.0 203.4,182.4 204.8,182.8 206.2,183.2 207.7,183.6 209.1,184.0 210.5,184.4 211.9,184.8 213.3,185.2 214.7,185.6 216.1,186.0 217.6,186.4 219.0,186.8 220.4,187.2 221.8,187.6 223.2,188.0 224.6,188.4 226.1,188.8 227.5,189.2 228.9,189.6 230.3,190.0 231.7,190.4 233.1,190.8 234.6,191.2 236.0,191.6 237.4,192.0 238.8,192.4 240.2,192.7 241.6,193.1 243.1,193.5 244.5,193.9 245.9,194.3 247.3,194.7 248.7,195.1 250.1,195.5 251.5,195.9 253.0,196.3 254.4,196.7 255.8,197.1 257.2,197.4 258.6,197.8 260.0,198.2 261.5,198.6 262.9,199.0 264.3,199.4 265.7,199.8 267.1,200.2 268.5,200.5 270.0,200.9 271.4,201.3 272.8,201.7 274.2,202.1 275.6,202.5 277.0,202.8 278.5,203.2 279.9,203.6 281.3,204.0 282.7,204.4 284.1,204.8 285.5,205.1 286.9,205.5 288.4,205.9 289.8,206.3 291.2,206.7 292.6,207.0 294.0,207.4 295.4,207.8 296.9,208.2 298.3,208.5 299.7,208.9 301.1,209.3 302.5,209.7 303.9,210.0 305.4,210.4 306.8,210.8 308.2,211.2 309.6,211.5 311.0,211.9 312.4,212.3 313.9,212.7 315.3,213.1 316.7,213.5 318.1,213.9 319.5,214.2 320.9,214.6 322.3,215.0 323.8,215.4 325.2,215.8 326.6,216.2 328.0,216.6 329.4,216.9 330.8,217.3 332.3,217.7 333.7,218.1 335.1,218.5 336.5,218.8 337.9,219.2 339.3,219.6 340.8,220.0 342.2,220.4 343.6,220.7 345.0,221.1 346.4,221.5 347.8,221.9 349.3,222.3 350.7,222.6 352.1,223.0 353.5,223.4 354.9,223.8 356.3,224.1 357.7,224.5 359.2,224.9 360.6,225.2 362.0,225.6 363.4,226.0 364.8,226.4 366.2,226.7 367.7,227.1 369.1,227.5 370.5,227.8 371.9,228.2 373.3,228.6 374.7,228.9 376.2,229.3 377.6,229.7 379.0,230.0 380.4,230.4 381.8,230.8 383.2,231.1 384.7,231.5 386.1,231.9 387.5,232.2 388.9,232.6 390.3,232.9 391.7,233.3 393.1,233.7 394.6,234.0 396.0,234.3 397.4,234.6 398.8,235.0"/>
+<polyline class="f" style="stroke-dasharray:6 4;stroke-width:2.5" points="56.1,138.8 57.6,139.2 59.0,139.6 60.4,140.1 61.8,140.5 63.2,140.9 64.6,141.4 66.1,141.8 67.5,142.2 68.9,142.7 70.3,143.1 71.7,143.5 73.1,143.9 74.5,144.4 76.0,144.8 77.4,145.2 78.8,145.7 80.2,146.1 81.6,146.5 83.0,146.9 84.5,147.4 85.9,147.8 87.3,148.2 88.7,148.7 90.1,149.1 91.5,149.5 93.0,149.9 94.4,150.4 95.8,150.8 97.2,151.2 98.6,151.6 100.0,152.1 101.5,152.5 102.9,152.9 104.3,153.3 105.7,153.8 107.1,154.2 108.5,154.6 109.9,155.0 111.4,155.5 112.8,155.9 114.2,156.3 115.6,156.7 117.0,157.2 118.4,157.6 119.9,158.0 121.3,158.4 122.7,158.8 124.1,159.3 125.5,159.7 126.9,160.1 128.4,160.2 129.8,160.2 131.2,160.2 132.6,160.2 134.0,160.2 135.4,160.2 136.9,160.2 138.3,160.2 139.7,160.2 141.1,160.2 142.5,160.2 143.9,160.2 145.3,160.2 146.8,160.2 148.2,160.2 149.6,160.2 151.0,160.2 152.4,160.2 153.8,160.2 155.3,160.2 156.7,160.2 158.1,160.2 159.5,160.2 160.9,160.2 162.3,160.2 163.8,160.2 165.2,160.2 166.6,160.2 168.0,160.2 169.4,160.2 170.8,160.2 172.3,160.2 173.7,160.2 175.1,160.2 176.5,160.2 177.9,160.2 179.3,160.2 180.7,160.2 182.2,160.2 183.6,160.2 185.0,160.2 186.4,160.2 187.8,160.2 189.2,160.2 190.7,160.2 192.1,160.2 193.5,160.2 194.9,160.2 196.3,160.2 197.7,160.2 199.2,160.2 200.6,160.2 202.0,160.2 203.4,160.2 204.8,160.2 206.2,160.2 207.7,160.2 209.1,160.2 210.5,160.2 211.9,160.2 213.3,160.2 214.7,160.2 216.1,160.2 217.6,160.2 219.0,160.2 220.4,160.2 221.8,160.2 223.2,160.2 224.6,160.2 226.1,160.2 227.5,160.2 228.9,160.2 230.3,160.2 231.7,160.2 233.1,160.2 234.6,160.2 236.0,160.2 237.4,160.2 238.8,160.2 240.2,160.2 241.6,160.2 243.1,160.2 244.5,160.2 245.9,160.2 247.3,160.2 248.7,160.2 250.1,160.2 251.5,160.2 253.0,160.2 254.4,160.2 255.8,160.2 257.2,160.2 258.6,160.2 260.0,160.2 261.5,160.2 262.9,160.2 264.3,160.2 265.7,160.2 267.1,160.2 268.5,160.2 270.0,160.2 271.4,160.2 272.8,160.2 274.2,160.2 275.6,160.2 277.0,160.2 278.5,160.2 279.9,160.2 281.3,160.2 282.7,160.2 284.1,160.2 285.5,160.2 286.9,160.2 288.4,160.2 289.8,160.2 291.2,160.2 292.6,160.2 294.0,160.2 295.4,160.2 296.9,160.2 298.3,160.2 299.7,160.2 301.1,160.2 302.5,160.2 303.9,160.2 305.4,160.2 306.8,160.2 308.2,160.2 309.6,160.2 311.0,160.2 312.4,160.2 313.9,160.2 315.3,160.2 316.7,160.2 318.1,160.2 319.5,160.2 320.9,160.2 322.3,160.2 323.8,160.2 325.2,160.2 326.6,160.2 328.0,160.2 329.4,160.2 330.8,160.2 332.3,160.2 333.7,160.2 335.1,160.2 336.5,160.2 337.9,160.2 339.3,160.2 340.8,160.2 342.2,160.2 343.6,160.2 345.0,160.2 346.4,160.2 347.8,160.2 349.3,160.2 350.7,160.2 352.1,160.2 353.5,160.2 354.9,160.2 356.3,160.2 357.7,160.2 359.2,160.2 360.6,160.2 362.0,160.2 363.4,160.2 364.8,160.2 366.2,160.2 367.7,160.2 369.1,160.2 370.5,160.2 371.9,160.2 373.3,160.2 374.7,160.2 376.2,160.2 377.6,160.2 379.0,160.2 380.4,160.2 381.8,160.2 383.2,160.2 384.7,160.2 386.1,160.2 387.5,160.2 388.9,160.2 390.3,160.2 391.7,160.2 393.1,160.2 394.6,160.2 396.0,160.2 397.4,160.2 398.8,160.2"/>
+<polyline class="ref" style="stroke-dasharray:none;stroke-width:2.5" points="56.1,57.7 57.6,57.7 59.0,57.7 60.4,57.7 61.8,57.7 63.2,57.7 64.6,57.7 66.1,57.7 67.5,57.7 68.9,57.8 70.3,57.8 71.7,57.8 73.1,57.8 74.5,57.8 76.0,57.8 77.4,57.8 78.8,57.8 80.2,57.8 81.6,57.8 83.0,57.8 84.5,57.8 85.9,57.8 87.3,57.8 88.7,57.8 90.1,57.8 91.5,57.8 93.0,57.8 94.4,57.8 95.8,57.8 97.2,57.8 98.6,57.8 100.0,57.8 101.5,57.8 102.9,57.8 104.3,57.8 105.7,57.8 107.1,57.8 108.5,57.8 109.9,57.8 111.4,57.8 112.8,57.8 114.2,57.8 115.6,57.8 117.0,57.8 118.4,57.8 119.9,57.8 121.3,57.8 122.7,57.8 124.1,57.8 125.5,57.8 126.9,57.8 128.4,57.8 129.8,57.8 131.2,57.8 132.6,57.8 134.0,57.8 135.4,57.8 136.9,57.8 138.3,57.8 139.7,57.8 141.1,57.8 142.5,57.8 143.9,57.8 145.3,57.8 146.8,57.8 148.2,57.8 149.6,57.8 151.0,57.8 152.4,57.8 153.8,57.8 155.3,57.8 156.7,57.8 158.1,57.8 159.5,57.9 160.9,57.9 162.3,57.9 163.8,57.9 165.2,57.9 166.6,57.9 168.0,57.9 169.4,57.9 170.8,57.9 172.3,57.9 173.7,57.9 175.1,57.9 176.5,57.9 177.9,57.9 179.3,57.9 180.7,57.9 182.2,57.9 183.6,57.9 185.0,57.9 186.4,57.9 187.8,57.9 189.2,57.9 190.7,57.9 192.1,57.9 193.5,57.9 194.9,57.9 196.3,57.9 197.7,57.9 199.2,57.9 200.6,57.9 202.0,57.9 203.4,57.9 204.8,57.9 206.2,57.9 207.7,57.9 209.1,57.9 210.5,57.9 211.9,57.9 213.3,57.9 214.7,57.9 216.1,57.9 217.6,57.9 219.0,57.9 220.4,57.9 221.8,57.9 223.2,57.9 224.6,57.9 226.1,57.9 227.5,57.9 228.9,57.9 230.3,57.9 231.7,57.9 233.1,57.9 234.6,57.9 236.0,57.9 237.4,57.9 238.8,57.9 240.2,57.9 241.6,57.9 243.1,57.9 244.5,57.9 245.9,57.9 247.3,57.9 248.7,57.9 250.1,57.9 251.5,57.9 253.0,57.9 254.4,57.9 255.8,57.9 257.2,57.9 258.6,58.0 260.0,58.0 261.5,58.0 262.9,58.0 264.3,58.0 265.7,58.0 267.1,58.0 268.5,58.0 270.0,58.0 271.4,58.0 272.8,58.0 274.2,58.0 275.6,58.0 277.0,58.0 278.5,58.0 279.9,58.0 281.3,58.0 282.7,58.0 284.1,58.0 285.5,58.0 286.9,58.0 288.4,58.0 289.8,58.0 291.2,58.0 292.6,58.0 294.0,58.0 295.4,58.0 296.9,58.0 298.3,58.0 299.7,58.0 301.1,58.0 302.5,58.0 303.9,58.0 305.4,58.0 306.8,58.0 308.2,58.0 309.6,58.0 311.0,58.0 312.4,58.0 313.9,58.0 315.3,58.0 316.7,58.0 318.1,58.0 319.5,58.0 320.9,58.0 322.3,58.0 323.8,58.0 325.2,58.0 326.6,58.0 328.0,58.0 329.4,58.0 330.8,58.0 332.3,58.0 333.7,58.0 335.1,58.0 336.5,58.0 337.9,58.0 339.3,58.0 340.8,58.0 342.2,58.0 343.6,58.0 345.0,58.0 346.4,58.0 347.8,58.0 349.3,58.0 350.7,58.0 352.1,58.0 353.5,58.0 354.9,58.0 356.3,58.0 357.7,58.0 359.2,58.0 360.6,58.0 362.0,58.0 363.4,58.0 364.8,58.0 366.2,58.0 367.7,58.0 369.1,58.0 370.5,58.0 371.9,58.0 373.3,58.0 374.7,58.0 376.2,58.0 377.6,58.0 379.0,58.0 380.4,58.0 381.8,58.0 383.2,58.0 384.7,58.0 386.1,58.0 387.5,58.0 388.9,58.0 390.3,58.0 391.7,58.0 393.1,58.0 394.6,58.0 396.0,58.0 397.4,58.0 398.8,58.0"/>
+<polyline class="ref" style=";stroke-width:2.5" points="56.1,57.7 57.6,57.7 59.0,57.7 60.4,57.7 61.8,57.7 63.2,57.7 64.6,57.7 66.1,57.7 67.5,57.7 68.9,57.8 70.3,57.8 71.7,57.8 73.1,57.8 74.5,57.8 76.0,57.8 77.4,57.8 78.8,57.8 80.2,57.8 81.6,57.8 83.0,57.8 84.5,57.8 85.9,57.8 87.3,57.8 88.7,57.8 90.1,57.8 91.5,57.8 93.0,57.8 94.4,57.8 95.8,57.8 97.2,57.8 98.6,57.8 100.0,57.8 101.5,57.8 102.9,57.8 104.3,57.8 105.7,57.8 107.1,57.8 108.5,57.8 109.9,57.8 111.4,57.8 112.8,57.8 114.2,57.8 115.6,57.8 117.0,57.8 118.4,57.8 119.9,57.8 121.3,57.8 122.7,57.8 124.1,57.8 125.5,57.8 126.9,57.8 128.4,58.4 129.8,59.0 131.2,59.5 132.6,60.1 134.0,60.8 135.4,61.8 136.9,62.5 138.3,63.0 139.7,63.4 141.1,63.8 142.5,64.3 143.9,64.7 145.3,65.2 146.8,65.6 148.2,66.0 149.6,66.5 151.0,66.9 152.4,67.3 153.8,67.8 155.3,68.2 156.7,68.7 158.1,69.1 159.5,69.5 160.9,70.0 162.3,70.4 163.8,70.9 165.2,71.3 166.6,71.7 168.0,72.2 169.4,72.6 170.8,73.1 172.3,73.5 173.7,73.9 175.1,74.4 176.5,74.8 177.9,75.3 179.3,75.7 180.7,76.1 182.2,76.6 183.6,77.0 185.0,77.5 186.4,77.9 187.8,78.3 189.2,78.8 190.7,79.2 192.1,79.7 193.5,80.1 194.9,80.5 196.3,81.0 197.7,81.4 199.2,81.9 200.6,82.3 202.0,82.7 203.4,83.2 204.8,83.6 206.2,84.1 207.7,84.5 209.1,85.0 210.5,85.4 211.9,85.8 213.3,86.3 214.7,86.7 216.1,87.2 217.6,87.6 219.0,88.0 220.4,88.5 221.8,88.9 223.2,89.4 224.6,89.8 226.1,90.2 227.5,90.7 228.9,91.1 230.3,91.6 231.7,92.0 233.1,92.5 234.6,92.9 236.0,93.3 237.4,93.8 238.8,94.2 240.2,94.7 241.6,95.1 243.1,95.5 244.5,96.0 245.9,96.4 247.3,96.9 248.7,97.3 250.1,97.7 251.5,98.2 253.0,98.6 254.4,99.1 255.8,99.5 257.2,100.0 258.6,100.4 260.0,100.8 261.5,101.3 262.9,101.7 264.3,102.2 265.7,102.6 267.1,103.0 268.5,103.5 270.0,103.9 271.4,104.4 272.8,104.8 274.2,105.2 275.6,105.7 277.0,106.1 278.5,106.6 279.9,107.0 281.3,107.4 282.7,107.9 284.1,108.3 285.5,108.8 286.9,109.2 288.4,109.6 289.8,110.1 291.2,110.5 292.6,111.0 294.0,111.4 295.4,111.8 296.9,112.3 298.3,112.7 299.7,113.2 301.1,113.6 302.5,114.0 303.9,114.5 305.4,114.9 306.8,115.3 308.2,115.8 309.6,116.2 311.0,116.7 312.4,117.1 313.9,117.5 315.3,118.0 316.7,118.4 318.1,118.9 319.5,119.3 320.9,119.7 322.3,120.2 323.8,120.6 325.2,121.0 326.6,121.5 328.0,121.9 329.4,122.4 330.8,122.8 332.3,123.2 333.7,123.7 335.1,124.1 336.5,124.5 337.9,125.0 339.3,125.4 340.8,125.8 342.2,126.3 343.6,126.7 345.0,127.2 346.4,127.6 347.8,128.0 349.3,128.5 350.7,128.9 352.1,129.3 353.5,129.8 354.9,130.2 356.3,130.6 357.7,131.1 359.2,131.5 360.6,131.9 362.0,132.4 363.4,132.8 364.8,133.2 366.2,133.7 367.7,134.1 369.1,134.5 370.5,135.0 371.9,135.4 373.3,135.8 374.7,136.3 376.2,136.7 377.6,137.1 379.0,137.6 380.4,138.0 381.8,138.4 383.2,138.9 384.7,139.3 386.1,139.7 387.5,140.2 388.9,140.6 390.3,141.0 391.7,141.5 393.1,141.9 394.6,142.3 396.0,142.8 397.4,143.2 398.8,143.6"/>
+<line class="guide" x1="126.8" y1="16.0" x2="126.8" y2="254.0"/>
+<text class="up" x="129.8" y="29.6">switch</text>
+<text class="up" x="416.0" y="62.0">on throughout</text>
+<text class="up" x="416.0" y="147.6">switched off at 10 s</text>
+<text class="up" x="416.0" y="164.2">switched on at 10 s</text>
+<text class="up" x="416.0" y="239.0">off throughout</text></svg>
+<figcaption>Figure 6. Misalignment <var>ψ</var> against <var>t</var>, seed 1, four runs that are bit-identical until <var>t</var> = 10.0 s, where only noslip_iterations is switched. Solid red: off throughout (as is); dashed red: switched on. Solid blue: on throughout (corrected); dashed blue: switched off. From the toggle runs [E3].</figcaption>
+</figure>
+<div class="scroll"><table>
+<thead><tr><th>From one state at <var>t</var> = 10.0 s</th><th><var>ω</var> over 10.5–13.85 s</th><th>change of <var>ψ</var>, 10.0–13.85 s</th></tr></thead>
+<tbody>
+<tr><td>no-slip pass off throughout (as is)</td><td>−2.84 ° s<sup>−1</sup></td><td>−11.03°</td></tr>
+<tr><td>off → on</td><td>0.000 ° s<sup>−1</sup></td><td>−0.02°</td></tr>
+<tr><td>on throughout (corrected)</td><td>−0.008 ° s<sup>−1</sup></td><td>−0.03°</td></tr>
+<tr><td>on → off</td><td>−3.23 ° s<sup>−1</sup></td><td>−12.64°</td></tr>
+</tbody></table></div>
+<p>The turning starts and stops with the no-slip pass, in both directions, from identical states. As is, the cube slides while its pad friction uses only a quarter of the bound, which eq. (5) forbids; eq. (4) shows the grasp could hold it.</p>
+</section>
+
+<section id="alternatives">
+<h2>5. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table>
+<thead><tr><th>Alternative</th><th>If it were true, one would observe</th><th>Observed</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>Intended or documented behaviour</td><td>robosuite documenting that a held object may turn, or choosing to leave the no-slip pass off</td><td>MuJoCo: slow slip is expected behaviour of its soft model; Newton with elliptic cones and a large impratio is the recommended reduction, the no-slip pass the means of stronger suppression, which may make the simulation less robust [S1, S3, S6]. robosuite follows the recommended route (Newton, elliptic, <var>ρ</var> = 20) [E2, E5], but documents no choice about the 2.84 ° s<sup>−1</sup> that remains [S7]</td><td>refuted</td></tr>
+<tr><td>An artefact of this scene, controller or recording</td><td>turning that depends on the commands or the hand moving</td><td>the hand turns at most 0.11 ° s<sup>−1</sup> in the hold; the commands are identical in all four runs of Figure 6; seed 0 also turns 3.28° in the hold, −0.12° with no-slip [E1, E3, E4]</td><td>refuted</td></tr>
+<tr><td>The real system would do the same</td><td>a steady turn at constant rate within the Coulomb bound</td><td>eq. (4) allows sticking; if a real cube's friction were below <var>s<sub>k</sub></var>/<var>h</var> it would snap round in about 20 ms (estimate: eq. (1) with a 10 % moment excess) and stop where eq. (4) is met [S10]</td><td>refuted</td></tr>
+<tr><td>No-slip acts through the finger joints' friction loss, not the contacts</td><td>no effect of no-slip once that friction loss is zero</td><td>friction loss 0: 14.64° in the hold; plus no-slip: 0.04° [E4]</td><td>refuted</td></tr>
+<tr><td>The pads' soft contact parameters cause it</td><td>stiffer contact removes the turn</td><td>pad time constant 0.02 s: 2.25 ° s<sup>−1</sup>; 0.004 s: 1.93 ° s<sup>−1</sup> [E3, E4]</td><td>refuted</td></tr>
+<tr><td>Too small a value of <var>ρ</var> is the whole cause</td><td>a value of <var>ρ</var> that stops it</td><td><var>ρ</var> = 1000: still 0.074 ° s<sup>−1</sup>; <var>ρ</var> = 1: the cube slips 13.8° within 0.5 s [E3, E4]</td><td>refuted</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="fix">
+<h2>6. The correction and why it works</h2>
+<div class="eq"><math display="block"><mi>R</mi><mo>→</mo><mn>0</mn><mspace width="0.6em"/><mo>⇒</mo><mspace width="0.6em"/><mi>v</mi><mo>→</mo><mn>0</mn></math><span class="n">(9)</span><span class="why">The no-slip pass re-solves only the friction rows with <var>R</var> = 0 after the main solver [S4]; eq. (7) then gives <var>v</var> = 0, and the friction force is bounded only by (3), as in Coulomb's law.</span></div>
+<p>The demonstration adds noslip_iterations = 10 to the global options of Listing 1. Measured with it: <var>ω</var> = −0.01 ° s<sup>−1</sup>, <var>v</var> = 0.02 mm s<sup>−1</sup>, and the cube is still lifted to 99.8 mm [E1].</p>
+</section>
+
+<section id="open">
+<h2>7. What remains open</h2>
+<div class="scroll"><table>
+<thead><tr><th>Open point</th><th>Bearing on the result</th></tr></thead>
+<tbody>
+<tr><td>No-slip also hardens joint and tendon friction loss [S4]; side effects on other robots and grippers untested</td><td>for the fix, not the cause (the friction-loss row above)</td></tr>
+<tr><td>Run-time cost; MuJoCo warns no-slip can destabilise complex contact [S1, S4]</td><td>seed 1: 19.6 s with, 21.9 s without (one run each) [E1]</td></tr>
+<tr><td>Eq. (7) predicts <var>v</var> ∝ the contact time constant; the pad test gives the opposite trend</td><td>rows are coupled; the <var>ρ</var> scaling of (8) holds</td></tr>
+<tr><td>Real fingertip friction is not documented by the maker [S8]; the model's <var>μ</var><sub>p</sub> = 2 is questioned separately</td><td>does not change (4)–(5): steady turning is not Coulomb behaviour for any coefficient</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="sources">
+<h2>Sources</h2>
+<p><b>References</b></p>
+<ul class="src">
+<li>[S1] MuJoCo documentation, Overview, “Softness and slip”, https://mujoco.readthedocs.io/en/stable/overview.html#soft — gradual contact slip “cannot be avoided”; “using the Newton solver with elliptic friction cones and large value of impratio is the recommended way of reducing slip”; NoSlip “for situations where stronger slip suppression is required”, with which “the simulation may become less robust”.</li>
+<li>[S2] MuJoCo XML reference, option/noslip_iterations and option/impratio, https://mujoco.readthedocs.io/en/stable/XMLreference.html — default 0 disables no-slip; impratio reduces slow slippage without guaranteeing sticking.</li>
+<li>[S3] MuJoCo documentation, Modeling, “Solver parameters” eq. (1) and “Slow slippage”, https://mujoco.readthedocs.io/en/stable/modeling.html#csolver — a persistent tangential load gives a nonzero steady slip velocity: “This is expected behavior”.</li>
+<li>[S4] MuJoCo documentation, Computation, “Constraint solver”: eq. (12), reference acceleration for friction rows, and “NoSlip post-processing pass”, https://mujoco.readthedocs.io/en/stable/computation/index.html</li>
+<li>[S5] MuJoCo source, src/engine/engine_core_constraint.c, “set R[1] = R[0]/impratio”, https://github.com/google-deepmind/mujoco/blob/3.3.0/src/engine/engine_core_constraint.c</li>
+<li>[S6] MuJoCo issue #3328, a pinched object creeping inside the friction cone; maintainer: “This is WAI” (working as intended), https://github.com/google-deepmind/mujoco/issues/3328</li>
+<li>[S7] robosuite repository, https://github.com/ARISE-Initiative/robosuite — issues, pull requests and documentation searched: no mention of noslip; impratio="20" in base.xml since the initial release (git log -S impratio: commit db4a44ff).</li>
+<li>[S8] Franka Hand product manual R50010 v1.2, §5.1, https://franka.de/hubfs/Product%20Manual%20Franka%20Hand_R50010_1.2_EN.pdf — no fingertip material stated.</li>
+<li>[S10] K. Y. Goldberg, “Orienting polygonal parts without sensors”, Algorithmica 10 (1993) 201–225, §3, https://goldberg.berkeley.edu/Orienting-Polygonal-Parts-without-Sensors-Algorithmica-1993.pdf — a squeezed part rotates to reduce its diameter; with friction it can stay wedged.</li>
+</ul>
+<p><b>Evidence</b> (in the case directory)</p>
+<ul class="src">
+<li>[E1] runs/as_is and runs/corrected, seed 1: state logs; evidence/forces_as_is.json, evidence/forces_corrected.json (scripts/forces.py); evidence/key.mp4.</li>
+<li>[E2] robosuite/models/assets/base.xml:4 and robosuite/models/assets/grippers/panda_gripper.xml:32–45 at the pinned commit; the compiled model of the run (cube inertia, friction).</li>
+<li>[E3] evidence/toggle_on.json, evidence/toggle_off.json, evidence/probes/toggle_*.json: same-state switches at 10.0 s (scripts/toggle.py).</li>
+<li>[E4] evidence/probes/s*_*.json: whole-episode probes (scripts/probe.py).</li>
+<li>[E5] evidence/review_checks.json (scripts/review_checks.py): eqs. (2a)–(4) and the pad friction ratios from the force series; the finger slide rate (qpos[7]); the solver rows of finger 1's pad contact at 11.0 s recomputed with mj_forward from the logged state (<var>R</var>, <var>R</var><sub>n</sub>, <var>Â</var>; solver Newton, elliptic cone, noslip_iterations 0).</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,8 @@
+# Inside a workspace (this folder copied as pjl/): heavy and machine-local outputs
+cases/*/runs/
+scout/runs/
+fixes/*/runs/
+fixes/runs/
+.render-libs/
+logs/
+__pycache__/

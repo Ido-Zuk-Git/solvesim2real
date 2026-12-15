@@ -1,0 +1,752 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solvesim2real.com/schema/progress.schema.json",
+  "title": "Progress of one simulation: one (benchmark, case) pair",
+  "description": "One file per (benchmark, case) with any progress: registry/progress/<benchmark id>/<case slug>.json (slug: every run of characters outside A-Z a-z 0-9 . _ - becomes one '_'). Holds every framework run on this simulation. Framework-neutral: each run lists its FINDINGS in the form the framework contract requires (frameworks/README.md): an explanation file, before/after videos, the human verification that must precede an upstream PR, the correction and the upstream PR. Everything specific to one framework (its candidates, rulings, review checklists ...) goes in run.framework_detail, which the website does not show. Phase ids and agent slots come from the framework's manifest (frameworks/<id>/framework.json); tools/validate.py checks the record against it. Counters and the simulation's state are derived (tools/ss2r_registry.py), never stored.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "benchmark",
+    "case",
+    "runs"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "benchmark": {
+      "type": "string",
+      "description": "id of registry/benchmarks/<id>.json"
+    },
+    "case": {
+      "type": "string",
+      "description": "the case id exactly as in the benchmark file (integers as strings)"
+    },
+    "scene": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "name of the replayable scene built for this case, if any"
+    },
+    "notes": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/run"
+      }
+    }
+  },
+  "$defs": {
+    "date": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}([T ][0-9]{2}:[0-9]{2}(:[0-9]{2}(\\.[0-9]+)?)?(Z|[+-][0-9]{2}:?[0-9]{2})?)?$"
+    },
+    "handle": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$",
+      "description": "GitHub user name, without @"
+    },
+    "link": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "a path relative to the repository root inside the run's results_dir, or an https URL (for files hosted elsewhere)"
+    },
+    "agent": {
+      "type": "object",
+      "required": [
+        "cli"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "cli": {
+          "type": "string",
+          "description": "agent id (agents/agents.json, a custom id, or 'human')"
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tested_template": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "recorded",
+            "not_run_yet"
+          ]
+        },
+        "cli": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "tested_template": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "who filled one slot of the framework's agent_signature"
+    },
+    "simulator": {
+      "type": "object",
+      "required": [
+        "repo",
+        "commit"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "commit_date": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "engine": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "engine_version": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "python": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "repo": {
+          "type": "string"
+        },
+        "commit": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{7,40}$"
+        }
+      },
+      "description": "the pinned simulator version the run worked on"
+    },
+    "launch": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "nn": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "agent": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/agent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "start": {
+          "$ref": "#/$defs/date"
+        },
+        "end": {
+          "$ref": "#/$defs/date"
+        },
+        "duration_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "exit": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "cost_usd": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "phase": {
+      "type": "object",
+      "required": [
+        "phase",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "phase": {
+          "type": "string",
+          "description": "a phase id of the framework's manifest"
+        },
+        "round": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "finding": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the finding id this phase worked on, if any"
+        },
+        "status": {
+          "enum": [
+            "done",
+            "running",
+            "waiting",
+            "blocked",
+            "failed",
+            "skipped"
+          ]
+        },
+        "started": {
+          "$ref": "#/$defs/date"
+        },
+        "ended": {
+          "$ref": "#/$defs/date"
+        },
+        "duration_s": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "agent": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/agent"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "outcome": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "launches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/launch"
+          }
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "videos": {
+      "type": "object",
+      "required": [
+        "made_with"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "before": {
+          "$ref": "#/$defs/link"
+        },
+        "after": {
+          "$ref": "#/$defs/link"
+        },
+        "side_by_side": {
+          "$ref": "#/$defs/link"
+        },
+        "made_with": {
+          "enum": [
+            "correction",
+            "demo",
+            null
+          ],
+          "description": "correction: 'after' shows the correction sent upstream (required for an upstream PR); demo: a provisional correction made only to show the finding"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "the simulation as is and corrected, same scene, seed, camera and time window: before + after, or one side_by_side (left as is, right corrected); mp4 (H.264)"
+    },
+    "human_verification": {
+      "type": "object",
+      "required": [
+        "finding_real",
+        "correction_ok"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "by": {
+          "$ref": "#/$defs/handle",
+          "description": "optional: the verifier's GitHub handle, when they want to be named; anyone may verify"
+        },
+        "finding_real": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "the human verified the finding is real (null: not asked yet)"
+        },
+        "finding_date": {
+          "$ref": "#/$defs/date"
+        },
+        "correction_ok": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "the human verified the correction may be sent upstream (null: not asked yet)"
+        },
+        "correction_date": {
+          "$ref": "#/$defs/date"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "description": "a human's verification (the verifier need not be named); finding_real and correction_ok must both be true, with dates, before an upstream PR exists"
+    },
+    "correction": {
+      "type": "object",
+      "required": [
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "enum": [
+            "in_progress",
+            "in_review",
+            "approved",
+            "rejected",
+            "blocked"
+          ]
+        },
+        "diff": {
+          "$ref": "#/$defs/link"
+        },
+        "branch": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "review": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "outcome"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "outcome": {
+                  "enum": [
+                    "approve",
+                    "return",
+                    "reject"
+                  ]
+                },
+                "by": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "summary": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "cost_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "description": "run-time cost in % over the uncorrected simulator (shared standard: at most 5)"
+        },
+        "level": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the framework's id for this correction, if it has one (used in result_files as <correction>)"
+        }
+      }
+    },
+    "upstream_pr": {
+      "type": "object",
+      "required": [
+        "url"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "url": {
+          "type": "string",
+          "pattern": "^https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/[0-9]+$"
+        },
+        "state": {
+          "enum": [
+            "open",
+            "merged",
+            "closed",
+            null
+          ]
+        },
+        "created_at": {
+          "$ref": "#/$defs/date"
+        },
+        "merged_at": {
+          "$ref": "#/$defs/date"
+        },
+        "closed_at": {
+          "$ref": "#/$defs/date"
+        },
+        "author": {
+          "$ref": "#/$defs/handle"
+        },
+        "last_checked": {
+          "$ref": "#/$defs/date"
+        }
+      },
+      "description": "set by the contributor (url only); the rest is written by tools/track_prs.py"
+    },
+    "finding": {
+      "type": "object",
+      "required": [
+        "id",
+        "claim",
+        "status"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "claim": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "enum": [
+            "investigating",
+            "under_review",
+            "not_a_bug",
+            "withdrawn",
+            "awaiting_verification",
+            "rejected",
+            "stopped",
+            "verified",
+            "correcting",
+            "correction_rejected",
+            "awaiting_send",
+            "held",
+            "ready_to_send",
+            "sent"
+          ],
+          "description": "where the finding stands in the framework; the PR state is in upstream_pr"
+        },
+        "explanation": {
+          "$ref": "#/$defs/link"
+        },
+        "videos": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/videos"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "human_verification": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/human_verification"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correction": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/correction"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "upstream_pr": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/upstream_pr"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contributor": {
+          "$ref": "#/$defs/handle"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "label",
+              "href"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "label": {
+                "type": "string"
+              },
+              "href": {
+                "$ref": "#/$defs/link"
+              }
+            }
+          }
+        }
+      },
+      "description": "one result of the framework contract"
+    },
+    "run": {
+      "type": "object",
+      "required": [
+        "id",
+        "framework",
+        "agents",
+        "status",
+        "phases",
+        "findings"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]+$"
+        },
+        "framework": {
+          "type": "object",
+          "required": [
+            "id",
+            "version"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "commit": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "agents": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/slot"
+          }
+        },
+        "contributor": {
+          "$ref": "#/$defs/handle"
+        },
+        "status": {
+          "enum": [
+            "active",
+            "paused",
+            "finished",
+            "abandoned"
+          ]
+        },
+        "started": {
+          "$ref": "#/$defs/date"
+        },
+        "updated": {
+          "$ref": "#/$defs/date"
+        },
+        "simulator": {
+          "$ref": "#/$defs/simulator"
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/phase"
+          }
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding"
+          }
+        },
+        "candidates": {
+          "type": [
+            "array",
+            "null"
+          ],
+          "description": "the suspected gaps the run listed before it chose what to investigate (framework-neutral: id and one-line title); the simulation page lists them",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "title"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "framework_detail": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "free-form, defined by the framework (its README says what it holds); the validator checks only that it is an object, and the website does not show it"
+        },
+        "results_dir": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^contributions/[^/]+/[^/]+/[^/]+$"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

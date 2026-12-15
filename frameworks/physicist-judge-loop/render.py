@@ -1,0 +1,286 @@
+#!/usr/bin/env python
+"""Render an HTML page (explanation.html, card.html, ...) to PNG screenshots with headless Chromium.
+
+    python3 pjl/render.py PAGE.html --out DIR [--width 1100] [--phone] [--dark]
+                                        [--at SECONDS ...] [--select [CSS]]
+
+Writes DIR/page_01.png, page_02.png, ... : the full page cut into tiles of at most 1600 px height, in order from the
+top, so each can be opened with an image reader.  --phone renders at 400 px width; --dark emulates
+prefers-color-scheme: dark (light otherwise); --width sets the width (default 1100, ignored with --phone).
+--at 0 1.5 3 freezes every animation at exactly those times after load (SVG SMIL via setCurrentTime, CSS animations and
+transitions via Animation.currentTime, also inside shadow roots) and writes page_t<sec>_NN.png per time; without --at
+the page is captured once, as loaded, with animations running (timing then arbitrary).  <video> elements are not
+played: an mp4 shows its poster or first frame.
+--select [CSS] also writes one PNG per matching element (shadow roots included), named el_<order>_<tag>_<id>.png
+(<id> is the element's id, else the id of the nearest ancestor with one, else its order).  Without a value the selector is
+"figure, .eq, svg:not(figure svg)": every figure, every equation, every svg outside a figure.  With --at the file name
+also carries t<sec>.
+Host names do not resolve (--host-resolver-rules), so the page cannot load anything by name; an IP address is
+not blocked, and the browser runs without its sandbox (--no-sandbox): render only pages you trust (your own run's).  Prints one JSON line: output directory, file names written,
+width, page height, horizontal overflow (scrollWidth > width: a phone-width problem), console errors, failed requests.
+
+Requirement: a Chromium-family headless browser, driven over the DevTools pipe (no browser-automation package needed).
+Browser: $PJL_CHROME if set, else the newest one in the Playwright browser cache of this user (see find_chrome); without
+one the tool exits 2 and says so.  Shared libraries or math fonts the system lacks may be unpacked, without root, into
+pjl/.render-libs/root (git-ignored; see README, "Requirements"); they are used only if present.  The tool caps itself
+(re-executes under pjl/capped.sh, cap $PJL_CAP_RENDER, default 2G), refuses to start if MemAvailable <
+$PJL_MIN_FREE_MB (default 4096), and runs one at a time (flock on pjl-render.lock in $PJL_LOCK_DIR, default the system temp directory).  Exit codes: 0 ok; 2 bad
+arguments / no browser; 6 not enough memory available; 1 other error.
+"""
+import argparse
+import base64
+import fcntl
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+LIBS = HERE / ".render-libs" / "root" / "usr" / "lib" / f"{os.uname().machine}-linux-gnu"  # Debian multiarch layout
+LOCK = Path(os.environ.get("PJL_LOCK_DIR") or tempfile.gettempdir()) / "pjl-render.lock"
+TILE = 1600
+DEFAULT_SELECT = "figure, .eq, svg:not(figure svg)"
+
+
+def parse_args(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("page", help="HTML file")
+    ap.add_argument("--out", required=True, help="output directory (created)")
+    ap.add_argument("--width", type=int, default=1100, help="viewport width in px; default 1100")
+    ap.add_argument("--phone", action="store_true", help="width 400 px")
+    ap.add_argument("--dark", action="store_true", help="emulate prefers-color-scheme: dark")
+    ap.add_argument("--at", type=float, nargs="+", metavar="S", help="freeze animations at these seconds after load")
+    ap.add_argument("--select", nargs="?", const=DEFAULT_SELECT, metavar="CSS",
+                    help=f"also one PNG per matching element (default selector: {DEFAULT_SELECT!r})")
+    a = ap.parse_args(argv)
+    if not Path(a.page).is_file():
+        ap.error(f"{a.page}: no such file")
+    if a.phone:
+        a.width = 400
+    if not 200 <= a.width <= 4000:
+        ap.error("--width must be 200..4000")
+    return a
+
+
+def find_chrome():
+    if os.environ.get("PJL_CHROME"):
+        return os.environ["PJL_CHROME"]
+    c = sorted(glob.glob(str(Path.home() / ".cache/ms-playwright/chromium-*/chrome-linux/chrome")))
+    if not c:
+        raise SystemExit("render.py: no Chromium under ~/.cache/ms-playwright (set PJL_CHROME)")
+    return c[-1]
+
+
+def parent(argv):
+    """Memory check, one-at-a-time lock, then re-run as a child under capped.sh ($PJL_CAP_RENDER, default 2G)."""
+    need = int(os.environ.get("PJL_MIN_FREE_MB") or 4096)
+    cap = os.environ.get("PJL_CAP_RENDER") or "2G"
+    avail = next(int(l.split()[1]) // 1024 for l in open("/proc/meminfo") if l.startswith("MemAvailable"))
+    if avail < need:
+        print(f"render.py: only {avail} MB available (< {need} MB): refusing to start", file=sys.stderr)
+        return 6
+    lock = open(LOCK, "a")
+    try:
+        os.chmod(LOCK, 0o666)
+    except OSError:
+        pass
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print("render.py: another render is running, waiting", file=sys.stderr, flush=True)
+        fcntl.flock(lock, fcntl.LOCK_EX)
+    env = dict(os.environ, PJL_RENDER_CHILD="1", CAP=cap)
+    r = subprocess.run([str(HERE / "capped.sh"), sys.executable, str(Path(__file__).resolve()), *argv], env=env)
+    if r.returncode in (137, -9):
+        print(f"render.py: killed by the {cap} memory cap", file=sys.stderr)
+    return r.returncode
+
+
+class Chrome:
+    """Minimal DevTools-protocol client over --remote-debugging-pipe (NUL-terminated JSON on fds 3 and 4)."""
+
+    def __init__(self, exe, profile):
+        c_in, self.w = os.pipe()    # we write commands to self.w; chrome reads fd 3
+        self.r, c_out = os.pipe()   # chrome writes fd 4; we read self.r
+        env = dict(os.environ)
+        fonts = LIBS.parents[1] / "share" / "fonts"  # math and serif fonts unpacked next to the libraries
+        conf = Path(profile) / "fonts.conf"
+        conf.write_text('<?xml version="1.0"?><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
+                        f'<dir>{fonts}</dir><cachedir>{profile}/fc</cachedir></fontconfig>')
+        env["FONTCONFIG_FILE"] = str(conf)
+        env["LD_LIBRARY_PATH"] = f"{LIBS}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
+
+        def child():
+            os.dup2(c_in, 3)
+            os.dup2(c_out, 4)
+
+        self.p = subprocess.Popen(
+            [exe, "--headless", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--hide-scrollbars",
+             "--remote-debugging-pipe", f"--user-data-dir={profile}", "--host-resolver-rules=MAP * ~NOTFOUND",
+             "--force-device-scale-factor=1", "--no-first-run", "--disable-extensions", "about:blank"],
+            env=env, pass_fds=(3, 4), preexec_fn=child, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        os.close(c_in)
+        os.close(c_out)
+        self.buf, self.n, self.events, self.session = b"", 0, [], None
+
+    def _read(self, timeout):
+        import select
+        end = time.monotonic() + timeout
+        while b"\0" not in self.buf:
+            left = end - time.monotonic()
+            if left <= 0 or not select.select([self.r], [], [], left)[0]:
+                raise TimeoutError("no answer from Chromium")
+            d = os.read(self.r, 1 << 20)
+            if not d:
+                raise RuntimeError("Chromium exited (does `ldd` of the binary report missing libraries?)")
+            self.buf += d
+        msg, self.buf = self.buf.split(b"\0", 1)
+        return json.loads(msg)
+
+    def call(self, method, params=None, timeout=60, session=True):
+        self.n += 1
+        m = {"id": self.n, "method": method, "params": params or {}}
+        if session and self.session:
+            m["sessionId"] = self.session
+        os.write(self.w, json.dumps(m).encode() + b"\0")
+        while True:
+            r = self._read(timeout)
+            if r.get("id") == self.n:
+                if "error" in r:
+                    raise RuntimeError(f"{method}: {r['error']}")
+                return r.get("result", {})
+            if "method" in r:
+                self.events.append(r)
+
+    def wait_event(self, name, timeout=60):
+        end = time.monotonic() + timeout
+        while True:
+            for i, e in enumerate(self.events):
+                if e["method"] == name:
+                    del self.events[i]
+                    return e
+            self.events.extend([self._read(max(0.1, end - time.monotonic()))])
+            if time.monotonic() > end:
+                raise TimeoutError(name)
+
+    def js(self, expr):
+        r = self.call("Runtime.evaluate", {"expression": expr, "returnByValue": True, "awaitPromise": True})
+        if "exceptionDetails" in r:
+            raise RuntimeError("page script failed: " + json.dumps(r["exceptionDetails"])[:400])
+        return r["result"].get("value")
+
+    def close(self):
+        try:
+            self.call("Browser.close", session=False, timeout=5)
+        except Exception:
+            pass
+        try:
+            self.p.wait(timeout=5)
+        except Exception:
+            self.p.kill()
+
+
+# page helper: all roots (document and every open/declarative shadow root), recursively
+JS_ROOTS = """
+const roots = (() => { const out = [document]; const walk = r => { for (const e of r.querySelectorAll('*'))
+  if (e.shadowRoot) { out.push(e.shadowRoot); walk(e.shadowRoot); } }; walk(document); return out; })();
+"""
+
+
+def freeze_js(t):
+    return "(()=>{" + JS_ROOTS + f"""
+const t = {t};
+for (const r of roots) for (const s of r.querySelectorAll('svg')) {{ try {{ s.pauseAnimations(); s.setCurrentTime(t); }} catch (e) {{}} }}
+let n = 0; const seen = new Set();
+for (const r of roots) for (const an of (r.getAnimations ? r.getAnimations({{subtree: true}}) : [])) {{
+  if (seen.has(an)) continue; seen.add(an); an.pause(); an.currentTime = t * 1000; n++; }}
+return n; }})()"""
+
+
+def select_js(css):
+    return "(()=>{" + JS_ROOTS + f"""
+const out = []; const seen = new Set();
+for (const r of roots) for (const e of r.querySelectorAll({json.dumps(css)})) {{
+  if (seen.has(e)) continue; seen.add(e);
+  const b = e.getBoundingClientRect(); if (b.width < 2 || b.height < 2) continue;
+  let id = '', x = e; while (x && !id) {{ id = x.id || ''; x = x.parentElement || (x.getRootNode() && x.getRootNode().host); }}
+  out.push({{tag: e.tagName.toLowerCase(), id, x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height}}); }}
+return out; }})()"""
+
+
+def shot(ch, path, x, y, w, h):
+    r = ch.call("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True,
+                                           "clip": {"x": x, "y": y, "width": w, "height": h, "scale": 1}})
+    Path(path).write_bytes(base64.b64decode(r["data"]))
+
+
+def main(argv=None):
+    argv = list(sys.argv[1:] if argv is None else argv)
+    a = parse_args(argv)
+    if os.environ.get("PJL_RENDER_CHILD") != "1":
+        sys.exit(parent(argv))
+    out = Path(a.out)
+    out.mkdir(parents=True, exist_ok=True)
+    url = Path(a.page).resolve().as_uri()
+    summary = {"page": str(a.page), "out": str(out), "width": a.width, "dark": a.dark, "phone": a.phone, "files": [], "console_errors": [],
+               "failed_requests": []}
+    with tempfile.TemporaryDirectory(prefix="pjl-render-") as profile:
+        ch = Chrome(find_chrome(), profile)
+        try:
+            tid = ch.call("Target.createTarget", {"url": "about:blank"}, session=False)["targetId"]
+            ch.session = ch.call("Target.attachToTarget", {"targetId": tid, "flatten": True}, session=False)["sessionId"]
+            for m in ("Page.enable", "Runtime.enable", "Log.enable", "Network.enable"):
+                ch.call(m)
+            ch.call("Emulation.setDeviceMetricsOverride", {"width": a.width, "height": 900, "deviceScaleFactor": 1, "mobile": False})
+            ch.call("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark" if a.dark else "light"}]})
+            ch.events.clear()
+            ch.call("Page.navigate", {"url": url})
+            ch.wait_event("Page.loadEventFired")
+            ch.js("document.fonts.ready.then(() => 1)")
+            time.sleep(0.3)
+            dims = ch.js("({w: document.documentElement.scrollWidth, h: Math.max(document.documentElement.scrollHeight,"
+                         " document.body ? document.body.scrollHeight : 0)})")
+            summary["page_height"] = dims["h"]
+            summary["scroll_width"] = dims["w"]
+            summary["horizontal_overflow"] = dims["w"] > a.width
+            times = a.at if a.at else [None]
+            for t in times:
+                tag = "" if t is None else f"t{t:g}"
+                if t is not None:
+                    ch.js(freeze_js(t))
+                    time.sleep(0.15)
+                n, y, i = dims["h"], 0, 0
+                while y < n:
+                    i += 1
+                    h = min(TILE, n - y)
+                    f = out / (f"page_{tag + '_' if tag else ''}{i:02d}.png")
+                    shot(ch, f, 0, y, a.width, h)
+                    summary["files"].append(f.name)
+                    y += h
+                if a.select:
+                    for k, e in enumerate(ch.js(select_js(a.select)), 1):
+                        ident = re.sub(r"[^A-Za-z0-9_-]", "_", e["id"]) or f"n{k}"
+                        f = out / f"el_{k:02d}_{e['tag']}_{ident}{'_' + tag if tag else ''}.png"
+                        shot(ch, f, e["x"], e["y"], min(e["w"], dims["w"]), min(e["h"], 8000))
+                        summary["files"].append(f.name)
+            for e in ch.events:
+                m, p = e["method"], e.get("params", {})
+                if m == "Runtime.exceptionThrown":
+                    summary["console_errors"].append(p["exceptionDetails"].get("text", "exception"))
+                elif m == "Runtime.consoleAPICalled" and p.get("type") in ("error", "assert"):
+                    summary["console_errors"].append(" ".join(str(x.get("value", x.get("description", ""))) for x in p["args"]))
+                elif m == "Log.entryAdded" and p["entry"].get("level") == "error":
+                    summary["failed_requests" if "net::" in p["entry"].get("text", "") else "console_errors"].append(
+                        p["entry"].get("text", "") + " " + p["entry"].get("url", ""))
+        finally:
+            ch.close()
+    print(json.dumps(summary))
+
+
+if __name__ == "__main__":
+    main()

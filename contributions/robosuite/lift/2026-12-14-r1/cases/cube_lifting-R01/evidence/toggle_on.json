@@ -1,0 +1,17 @@
+{
+ "seed": 1,
+ "t_switch": 10.0,
+ "noslip_before": 0,
+ "noslip_after_switch": 10,
+ "identical_before_switch": true,
+ "yaw_rate_deg_s_before_[ts-1,ts]": 3.1383368944028214,
+ "unchanged_yaw_rate_deg_s_[ts+0.5,end]": 2.8396069262300845,
+ "switched_yaw_rate_deg_s_[ts+0.5,end]": -0.0003825142148908114,
+ "unchanged_yaw_change_deg_[ts,end]": 11.030474844696954,
+ "switched_yaw_change_deg_[ts,end]": 0.01993331264191056,
+ "unchanged_finger1_change_mm_[ts,end]": -2.2336629296921298,
+ "switched_finger1_change_mm_[ts,end]": -0.007524395809001966,
+ "cube_height_mm_unchanged": 99.7387109371123,
+ "cube_height_mm_switched": 99.88468821815057,
+ "t_end": 13.850000000001295
+}

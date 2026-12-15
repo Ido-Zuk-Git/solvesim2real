@@ -1,0 +1,1236 @@
+{
+  "id": "libero-pro",
+  "name": "LIBERO-PRO",
+  "url": "https://github.com/Zxy-MLlab/LIBERO-PRO",
+  "website": "https://github.com/Zxy-MLlab/LIBERO-PRO",
+  "repo": "https://github.com/Zxy-MLlab/LIBERO-PRO",
+  "paper": "https://arxiv.org/abs/2510.03827",
+  "year": 2025,
+  "last_release": "no tagged release; last push 2026-07-17 (GitHub API)",
+  "simulator": "robosuite 1.4.0 (pinned in LIBERO requirements.txt)",
+  "engine": "MuJoCo",
+  "engine_open_source": true,
+  "simulator_repo": "https://github.com/ARISE-Initiative/robosuite",
+  "license": "MIT",
+  "robots": [
+    "Franka Panda"
+  ],
+  "used_by": [
+    "LIBERO-PRO paper evaluates OpenVLA, pi0, pi0.5, UniVLA (2025) https://arxiv.org/abs/2510.03827",
+    "VLA life-cycle survey discusses it as a LIBERO robustness variant (2026) https://arxiv.org/abs/2611.18372"
+  ],
+  "recent": true,
+  "n_cases": 200,
+  "case_unit": "perturbed task variant (perturbation suite x LIBERO task)",
+  "case_list_source": "https://github.com/Zxy-MLlab/LIBERO-PRO/blob/main/libero/libero/benchmark/libero_suite_task_map.py (suites <base>_{object,swap,lan,task,env}); README 'Five Core Generalization Dimensions'",
+  "case_list_complete": true,
+  "cases": [
+    {
+      "id": "libero-spatial-object--pick-up-the-black-bowl-between-the-plate-and-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-object--pick-up-the-black-bowl-next-to-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-object--pick-up-the-black-bowl-from-table-center-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate",
+      "suite": "libero_spatial_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-object--pick-up-the-black-bowl-on-the-cookie-box-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate",
+      "suite": "libero_spatial_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-object--pick-up-the-black-bowl-in-the-top-drawer-of-the-wooden-cabinet-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate",
+      "suite": "libero_spatial_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-object--pick-up-the-black-bowl-on-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-object--pick-up-the-black-bowl-next-to-the-cookie-box-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate",
+      "suite": "libero_spatial_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-object--pick-up-the-black-bowl-on-the-stove-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate",
+      "suite": "libero_spatial_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-object--pick-up-the-black-bowl-next-to-the-plate-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate",
+      "suite": "libero_spatial_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-object--pick-up-the-black-bowl-on-the-wooden-cabinet-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate",
+      "suite": "libero_spatial_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-swap--pick-up-the-black-bowl-between-the-plate-and-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_swap",
+      "description": "Position (object relocation) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-swap--pick-up-the-black-bowl-next-to-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_swap",
+      "description": "Position (object relocation) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-swap--pick-up-the-black-bowl-from-table-center-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate",
+      "suite": "libero_spatial_swap",
+      "description": "Position (object relocation) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-swap--pick-up-the-black-bowl-on-the-cookie-box-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate",
+      "suite": "libero_spatial_swap",
+      "description": "Position (object relocation) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-swap--pick-up-the-black-bowl-in-the-top-drawer-of-the-wooden-cabinet-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate",
+      "suite": "libero_spatial_swap",
+      "description": "Position (object relocation) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-swap--pick-up-the-black-bowl-on-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_swap",
+      "description": "Position (object relocation) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-swap--pick-up-the-black-bowl-next-to-the-cookie-box-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate",
+      "suite": "libero_spatial_swap",
+      "description": "Position (object relocation) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-swap--pick-up-the-black-bowl-on-the-stove-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate",
+      "suite": "libero_spatial_swap",
+      "description": "Position (object relocation) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-swap--pick-up-the-black-bowl-next-to-the-plate-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate",
+      "suite": "libero_spatial_swap",
+      "description": "Position (object relocation) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-swap--pick-up-the-black-bowl-on-the-wooden-cabinet-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate",
+      "suite": "libero_spatial_swap",
+      "description": "Position (object relocation) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-lan--pick-up-the-black-bowl-between-the-plate-and-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-lan--pick-up-the-black-bowl-next-to-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-lan--pick-up-the-black-bowl-from-table-center-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate",
+      "suite": "libero_spatial_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-lan--pick-up-the-black-bowl-on-the-cookie-box-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate",
+      "suite": "libero_spatial_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-lan--pick-up-the-black-bowl-in-the-top-drawer-of-the-wooden-cabinet-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate",
+      "suite": "libero_spatial_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-lan--pick-up-the-black-bowl-on-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-lan--pick-up-the-black-bowl-next-to-the-cookie-box-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate",
+      "suite": "libero_spatial_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-lan--pick-up-the-black-bowl-on-the-stove-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate",
+      "suite": "libero_spatial_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-lan--pick-up-the-black-bowl-next-to-the-plate-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate",
+      "suite": "libero_spatial_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-lan--pick-up-the-black-bowl-on-the-wooden-cabinet-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate",
+      "suite": "libero_spatial_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-task--pick-up-the-black-bowl-between-the-plate-and-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_task",
+      "description": "Task (redefined goal) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-task--pick-up-the-black-bowl-next-to-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_task",
+      "description": "Task (redefined goal) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-task--pick-up-the-black-bowl-from-table-center-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate",
+      "suite": "libero_spatial_task",
+      "description": "Task (redefined goal) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-task--pick-up-the-black-bowl-on-the-cookie-box-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate",
+      "suite": "libero_spatial_task",
+      "description": "Task (redefined goal) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-task--pick-up-the-black-bowl-in-the-top-drawer-of-the-wooden-cabinet-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate",
+      "suite": "libero_spatial_task",
+      "description": "Task (redefined goal) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-task--pick-up-the-black-bowl-on-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_task",
+      "description": "Task (redefined goal) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-task--pick-up-the-black-bowl-next-to-the-cookie-box-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate",
+      "suite": "libero_spatial_task",
+      "description": "Task (redefined goal) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-task--pick-up-the-black-bowl-on-the-stove-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate",
+      "suite": "libero_spatial_task",
+      "description": "Task (redefined goal) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-task--pick-up-the-black-bowl-next-to-the-plate-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate",
+      "suite": "libero_spatial_task",
+      "description": "Task (redefined goal) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-task--pick-up-the-black-bowl-on-the-wooden-cabinet-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate",
+      "suite": "libero_spatial_task",
+      "description": "Task (redefined goal) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-env--pick-up-the-black-bowl-between-the-plate-and-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_between_the_plate_and_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_env",
+      "description": "Environment (replaced workspace) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-env--pick-up-the-black-bowl-next-to-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_env",
+      "description": "Environment (replaced workspace) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-env--pick-up-the-black-bowl-from-table-center-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_from_table_center_and_place_it_on_the_plate",
+      "suite": "libero_spatial_env",
+      "description": "Environment (replaced workspace) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-env--pick-up-the-black-bowl-on-the-cookie-box-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_cookie_box_and_place_it_on_the_plate",
+      "suite": "libero_spatial_env",
+      "description": "Environment (replaced workspace) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-env--pick-up-the-black-bowl-in-the-top-drawer-of-the-wooden-cabinet-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_in_the_top_drawer_of_the_wooden_cabinet_and_place_it_on_the_plate",
+      "suite": "libero_spatial_env",
+      "description": "Environment (replaced workspace) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-env--pick-up-the-black-bowl-on-the-ramekin-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_ramekin_and_place_it_on_the_plate",
+      "suite": "libero_spatial_env",
+      "description": "Environment (replaced workspace) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-env--pick-up-the-black-bowl-next-to-the-cookie-box-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_cookie_box_and_place_it_on_the_plate",
+      "suite": "libero_spatial_env",
+      "description": "Environment (replaced workspace) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-env--pick-up-the-black-bowl-on-the-stove-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_stove_and_place_it_on_the_plate",
+      "suite": "libero_spatial_env",
+      "description": "Environment (replaced workspace) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-env--pick-up-the-black-bowl-next-to-the-plate-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_next_to_the_plate_and_place_it_on_the_plate",
+      "suite": "libero_spatial_env",
+      "description": "Environment (replaced workspace) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-spatial-env--pick-up-the-black-bowl-on-the-wooden-cabinet-and-place-it-on-the-plate",
+      "name": "pick_up_the_black_bowl_on_the_wooden_cabinet_and_place_it_on_the_plate",
+      "suite": "libero_spatial_env",
+      "description": "Environment (replaced workspace) perturbation of libero_spatial"
+    },
+    {
+      "id": "libero-object-object--pick-up-the-alphabet-soup-and-place-it-in-the-basket",
+      "name": "pick_up_the_alphabet_soup_and_place_it_in_the_basket",
+      "suite": "libero_object_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-object--pick-up-the-cream-cheese-and-place-it-in-the-basket",
+      "name": "pick_up_the_cream_cheese_and_place_it_in_the_basket",
+      "suite": "libero_object_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-object--pick-up-the-salad-dressing-and-place-it-in-the-basket",
+      "name": "pick_up_the_salad_dressing_and_place_it_in_the_basket",
+      "suite": "libero_object_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-object--pick-up-the-bbq-sauce-and-place-it-in-the-basket",
+      "name": "pick_up_the_bbq_sauce_and_place_it_in_the_basket",
+      "suite": "libero_object_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-object--pick-up-the-ketchup-and-place-it-in-the-basket",
+      "name": "pick_up_the_ketchup_and_place_it_in_the_basket",
+      "suite": "libero_object_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-object--pick-up-the-tomato-sauce-and-place-it-in-the-basket",
+      "name": "pick_up_the_tomato_sauce_and_place_it_in_the_basket",
+      "suite": "libero_object_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-object--pick-up-the-butter-and-place-it-in-the-basket",
+      "name": "pick_up_the_butter_and_place_it_in_the_basket",
+      "suite": "libero_object_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-object--pick-up-the-milk-and-place-it-in-the-basket",
+      "name": "pick_up_the_milk_and_place_it_in_the_basket",
+      "suite": "libero_object_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-object--pick-up-the-chocolate-pudding-and-place-it-in-the-basket",
+      "name": "pick_up_the_chocolate_pudding_and_place_it_in_the_basket",
+      "suite": "libero_object_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-object--pick-up-the-orange-juice-and-place-it-in-the-basket",
+      "name": "pick_up_the_orange_juice_and_place_it_in_the_basket",
+      "suite": "libero_object_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-swap--pick-up-the-alphabet-soup-and-place-it-in-the-basket",
+      "name": "pick_up_the_alphabet_soup_and_place_it_in_the_basket",
+      "suite": "libero_object_swap",
+      "description": "Position (object relocation) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-swap--pick-up-the-cream-cheese-and-place-it-in-the-basket",
+      "name": "pick_up_the_cream_cheese_and_place_it_in_the_basket",
+      "suite": "libero_object_swap",
+      "description": "Position (object relocation) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-swap--pick-up-the-salad-dressing-and-place-it-in-the-basket",
+      "name": "pick_up_the_salad_dressing_and_place_it_in_the_basket",
+      "suite": "libero_object_swap",
+      "description": "Position (object relocation) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-swap--pick-up-the-bbq-sauce-and-place-it-in-the-basket",
+      "name": "pick_up_the_bbq_sauce_and_place_it_in_the_basket",
+      "suite": "libero_object_swap",
+      "description": "Position (object relocation) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket",
+      "name": "pick_up_the_ketchup_and_place_it_in_the_basket",
+      "suite": "libero_object_swap",
+      "description": "Position (object relocation) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-swap--pick-up-the-tomato-sauce-and-place-it-in-the-basket",
+      "name": "pick_up_the_tomato_sauce_and_place_it_in_the_basket",
+      "suite": "libero_object_swap",
+      "description": "Position (object relocation) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-swap--pick-up-the-butter-and-place-it-in-the-basket",
+      "name": "pick_up_the_butter_and_place_it_in_the_basket",
+      "suite": "libero_object_swap",
+      "description": "Position (object relocation) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-swap--pick-up-the-milk-and-place-it-in-the-basket",
+      "name": "pick_up_the_milk_and_place_it_in_the_basket",
+      "suite": "libero_object_swap",
+      "description": "Position (object relocation) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-swap--pick-up-the-chocolate-pudding-and-place-it-in-the-basket",
+      "name": "pick_up_the_chocolate_pudding_and_place_it_in_the_basket",
+      "suite": "libero_object_swap",
+      "description": "Position (object relocation) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-swap--pick-up-the-orange-juice-and-place-it-in-the-basket",
+      "name": "pick_up_the_orange_juice_and_place_it_in_the_basket",
+      "suite": "libero_object_swap",
+      "description": "Position (object relocation) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-lan--pick-up-the-alphabet-soup-and-place-it-in-the-basket",
+      "name": "pick_up_the_alphabet_soup_and_place_it_in_the_basket",
+      "suite": "libero_object_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-lan--pick-up-the-cream-cheese-and-place-it-in-the-basket",
+      "name": "pick_up_the_cream_cheese_and_place_it_in_the_basket",
+      "suite": "libero_object_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-lan--pick-up-the-salad-dressing-and-place-it-in-the-basket",
+      "name": "pick_up_the_salad_dressing_and_place_it_in_the_basket",
+      "suite": "libero_object_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-lan--pick-up-the-bbq-sauce-and-place-it-in-the-basket",
+      "name": "pick_up_the_bbq_sauce_and_place_it_in_the_basket",
+      "suite": "libero_object_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-lan--pick-up-the-ketchup-and-place-it-in-the-basket",
+      "name": "pick_up_the_ketchup_and_place_it_in_the_basket",
+      "suite": "libero_object_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-lan--pick-up-the-tomato-sauce-and-place-it-in-the-basket",
+      "name": "pick_up_the_tomato_sauce_and_place_it_in_the_basket",
+      "suite": "libero_object_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-lan--pick-up-the-butter-and-place-it-in-the-basket",
+      "name": "pick_up_the_butter_and_place_it_in_the_basket",
+      "suite": "libero_object_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-lan--pick-up-the-milk-and-place-it-in-the-basket",
+      "name": "pick_up_the_milk_and_place_it_in_the_basket",
+      "suite": "libero_object_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-lan--pick-up-the-chocolate-pudding-and-place-it-in-the-basket",
+      "name": "pick_up_the_chocolate_pudding_and_place_it_in_the_basket",
+      "suite": "libero_object_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-lan--pick-up-the-orange-juice-and-place-it-in-the-basket",
+      "name": "pick_up_the_orange_juice_and_place_it_in_the_basket",
+      "suite": "libero_object_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-task--pick-up-the-alphabet-soup-and-place-it-in-the-basket",
+      "name": "pick_up_the_alphabet_soup_and_place_it_in_the_basket",
+      "suite": "libero_object_task",
+      "description": "Task (redefined goal) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-task--pick-up-the-cream-cheese-and-place-it-in-the-basket",
+      "name": "pick_up_the_cream_cheese_and_place_it_in_the_basket",
+      "suite": "libero_object_task",
+      "description": "Task (redefined goal) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-task--pick-up-the-salad-dressing-and-place-it-in-the-basket",
+      "name": "pick_up_the_salad_dressing_and_place_it_in_the_basket",
+      "suite": "libero_object_task",
+      "description": "Task (redefined goal) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-task--pick-up-the-bbq-sauce-and-place-it-in-the-basket",
+      "name": "pick_up_the_bbq_sauce_and_place_it_in_the_basket",
+      "suite": "libero_object_task",
+      "description": "Task (redefined goal) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-task--pick-up-the-ketchup-and-place-it-in-the-basket",
+      "name": "pick_up_the_ketchup_and_place_it_in_the_basket",
+      "suite": "libero_object_task",
+      "description": "Task (redefined goal) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-task--pick-up-the-tomato-sauce-and-place-it-in-the-basket",
+      "name": "pick_up_the_tomato_sauce_and_place_it_in_the_basket",
+      "suite": "libero_object_task",
+      "description": "Task (redefined goal) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-task--pick-up-the-butter-and-place-it-in-the-basket",
+      "name": "pick_up_the_butter_and_place_it_in_the_basket",
+      "suite": "libero_object_task",
+      "description": "Task (redefined goal) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-task--pick-up-the-milk-and-place-it-in-the-basket",
+      "name": "pick_up_the_milk_and_place_it_in_the_basket",
+      "suite": "libero_object_task",
+      "description": "Task (redefined goal) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-task--pick-up-the-chocolate-pudding-and-place-it-in-the-basket",
+      "name": "pick_up_the_chocolate_pudding_and_place_it_in_the_basket",
+      "suite": "libero_object_task",
+      "description": "Task (redefined goal) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-task--pick-up-the-orange-juice-and-place-it-in-the-basket",
+      "name": "pick_up_the_orange_juice_and_place_it_in_the_basket",
+      "suite": "libero_object_task",
+      "description": "Task (redefined goal) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-env--pick-up-the-alphabet-soup-and-place-it-in-the-basket",
+      "name": "pick_up_the_alphabet_soup_and_place_it_in_the_basket",
+      "suite": "libero_object_env",
+      "description": "Environment (replaced workspace) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-env--pick-up-the-cream-cheese-and-place-it-in-the-basket",
+      "name": "pick_up_the_cream_cheese_and_place_it_in_the_basket",
+      "suite": "libero_object_env",
+      "description": "Environment (replaced workspace) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-env--pick-up-the-salad-dressing-and-place-it-in-the-basket",
+      "name": "pick_up_the_salad_dressing_and_place_it_in_the_basket",
+      "suite": "libero_object_env",
+      "description": "Environment (replaced workspace) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-env--pick-up-the-bbq-sauce-and-place-it-in-the-basket",
+      "name": "pick_up_the_bbq_sauce_and_place_it_in_the_basket",
+      "suite": "libero_object_env",
+      "description": "Environment (replaced workspace) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-env--pick-up-the-ketchup-and-place-it-in-the-basket",
+      "name": "pick_up_the_ketchup_and_place_it_in_the_basket",
+      "suite": "libero_object_env",
+      "description": "Environment (replaced workspace) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-env--pick-up-the-tomato-sauce-and-place-it-in-the-basket",
+      "name": "pick_up_the_tomato_sauce_and_place_it_in_the_basket",
+      "suite": "libero_object_env",
+      "description": "Environment (replaced workspace) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-env--pick-up-the-butter-and-place-it-in-the-basket",
+      "name": "pick_up_the_butter_and_place_it_in_the_basket",
+      "suite": "libero_object_env",
+      "description": "Environment (replaced workspace) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-env--pick-up-the-milk-and-place-it-in-the-basket",
+      "name": "pick_up_the_milk_and_place_it_in_the_basket",
+      "suite": "libero_object_env",
+      "description": "Environment (replaced workspace) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-env--pick-up-the-chocolate-pudding-and-place-it-in-the-basket",
+      "name": "pick_up_the_chocolate_pudding_and_place_it_in_the_basket",
+      "suite": "libero_object_env",
+      "description": "Environment (replaced workspace) perturbation of libero_object"
+    },
+    {
+      "id": "libero-object-env--pick-up-the-orange-juice-and-place-it-in-the-basket",
+      "name": "pick_up_the_orange_juice_and_place_it_in_the_basket",
+      "suite": "libero_object_env",
+      "description": "Environment (replaced workspace) perturbation of libero_object"
+    },
+    {
+      "id": "libero-goal-object--open-the-middle-drawer-of-the-cabinet",
+      "name": "open_the_middle_drawer_of_the_cabinet",
+      "suite": "libero_goal_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-object--put-the-bowl-on-the-stove",
+      "name": "put_the_bowl_on_the_stove",
+      "suite": "libero_goal_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-object--put-the-wine-bottle-on-top-of-the-cabinet",
+      "name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "suite": "libero_goal_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-object--open-the-top-drawer-and-put-the-bowl-inside",
+      "name": "open_the_top_drawer_and_put_the_bowl_inside",
+      "suite": "libero_goal_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-object--put-the-bowl-on-top-of-the-cabinet",
+      "name": "put_the_bowl_on_top_of_the_cabinet",
+      "suite": "libero_goal_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-object--push-the-plate-to-the-front-of-the-stove",
+      "name": "push_the_plate_to_the_front_of_the_stove",
+      "suite": "libero_goal_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-object--put-the-cream-cheese-in-the-bowl",
+      "name": "put_the_cream_cheese_in_the_bowl",
+      "suite": "libero_goal_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-object--turn-on-the-stove",
+      "name": "turn_on_the_stove",
+      "suite": "libero_goal_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-object--put-the-bowl-on-the-plate",
+      "name": "put_the_bowl_on_the_plate",
+      "suite": "libero_goal_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-object--put-the-wine-bottle-on-the-rack",
+      "name": "put_the_wine_bottle_on_the_rack",
+      "suite": "libero_goal_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-swap--open-the-middle-drawer-of-the-cabinet",
+      "name": "open_the_middle_drawer_of_the_cabinet",
+      "suite": "libero_goal_swap",
+      "description": "Position (object relocation) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-swap--put-the-bowl-on-the-stove",
+      "name": "put_the_bowl_on_the_stove",
+      "suite": "libero_goal_swap",
+      "description": "Position (object relocation) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-swap--put-the-wine-bottle-on-top-of-the-cabinet",
+      "name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "suite": "libero_goal_swap",
+      "description": "Position (object relocation) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-swap--open-the-top-drawer-and-put-the-bowl-inside",
+      "name": "open_the_top_drawer_and_put_the_bowl_inside",
+      "suite": "libero_goal_swap",
+      "description": "Position (object relocation) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-swap--put-the-bowl-on-top-of-the-cabinet",
+      "name": "put_the_bowl_on_top_of_the_cabinet",
+      "suite": "libero_goal_swap",
+      "description": "Position (object relocation) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-swap--push-the-plate-to-the-front-of-the-stove",
+      "name": "push_the_plate_to_the_front_of_the_stove",
+      "suite": "libero_goal_swap",
+      "description": "Position (object relocation) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-swap--put-the-cream-cheese-in-the-bowl",
+      "name": "put_the_cream_cheese_in_the_bowl",
+      "suite": "libero_goal_swap",
+      "description": "Position (object relocation) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-swap--turn-on-the-stove",
+      "name": "turn_on_the_stove",
+      "suite": "libero_goal_swap",
+      "description": "Position (object relocation) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-swap--put-the-bowl-on-the-plate",
+      "name": "put_the_bowl_on_the_plate",
+      "suite": "libero_goal_swap",
+      "description": "Position (object relocation) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-swap--put-the-wine-bottle-on-the-rack",
+      "name": "put_the_wine_bottle_on_the_rack",
+      "suite": "libero_goal_swap",
+      "description": "Position (object relocation) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-lan--open-the-middle-drawer-of-the-cabinet",
+      "name": "open_the_middle_drawer_of_the_cabinet",
+      "suite": "libero_goal_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-lan--put-the-bowl-on-the-stove",
+      "name": "put_the_bowl_on_the_stove",
+      "suite": "libero_goal_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-lan--put-the-wine-bottle-on-top-of-the-cabinet",
+      "name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "suite": "libero_goal_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-lan--open-the-top-drawer-and-put-the-bowl-inside",
+      "name": "open_the_top_drawer_and_put_the_bowl_inside",
+      "suite": "libero_goal_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-lan--put-the-bowl-on-top-of-the-cabinet",
+      "name": "put_the_bowl_on_top_of_the_cabinet",
+      "suite": "libero_goal_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-lan--push-the-plate-to-the-front-of-the-stove",
+      "name": "push_the_plate_to_the_front_of_the_stove",
+      "suite": "libero_goal_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-lan--put-the-cream-cheese-in-the-bowl",
+      "name": "put_the_cream_cheese_in_the_bowl",
+      "suite": "libero_goal_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-lan--turn-on-the-stove",
+      "name": "turn_on_the_stove",
+      "suite": "libero_goal_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-lan--put-the-bowl-on-the-plate",
+      "name": "put_the_bowl_on_the_plate",
+      "suite": "libero_goal_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-lan--put-the-wine-bottle-on-the-rack",
+      "name": "put_the_wine_bottle_on_the_rack",
+      "suite": "libero_goal_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-task--open-the-middle-drawer-of-the-cabinet",
+      "name": "open_the_middle_drawer_of_the_cabinet",
+      "suite": "libero_goal_task",
+      "description": "Task (redefined goal) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-task--put-the-bowl-on-the-stove",
+      "name": "put_the_bowl_on_the_stove",
+      "suite": "libero_goal_task",
+      "description": "Task (redefined goal) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-task--put-the-wine-bottle-on-top-of-the-cabinet",
+      "name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "suite": "libero_goal_task",
+      "description": "Task (redefined goal) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-task--open-the-top-drawer-and-put-the-bowl-inside",
+      "name": "open_the_top_drawer_and_put_the_bowl_inside",
+      "suite": "libero_goal_task",
+      "description": "Task (redefined goal) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-task--put-the-bowl-on-top-of-the-cabinet",
+      "name": "put_the_bowl_on_top_of_the_cabinet",
+      "suite": "libero_goal_task",
+      "description": "Task (redefined goal) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-task--push-the-plate-to-the-front-of-the-stove",
+      "name": "push_the_plate_to_the_front_of_the_stove",
+      "suite": "libero_goal_task",
+      "description": "Task (redefined goal) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-task--put-the-cream-cheese-in-the-bowl",
+      "name": "put_the_cream_cheese_in_the_bowl",
+      "suite": "libero_goal_task",
+      "description": "Task (redefined goal) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-task--turn-on-the-stove",
+      "name": "turn_on_the_stove",
+      "suite": "libero_goal_task",
+      "description": "Task (redefined goal) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-task--put-the-bowl-on-the-plate",
+      "name": "put_the_bowl_on_the_plate",
+      "suite": "libero_goal_task",
+      "description": "Task (redefined goal) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-task--put-the-wine-bottle-on-the-rack",
+      "name": "put_the_wine_bottle_on_the_rack",
+      "suite": "libero_goal_task",
+      "description": "Task (redefined goal) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-env--open-the-middle-drawer-of-the-cabinet",
+      "name": "open_the_middle_drawer_of_the_cabinet",
+      "suite": "libero_goal_env",
+      "description": "Environment (replaced workspace) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-env--put-the-bowl-on-the-stove",
+      "name": "put_the_bowl_on_the_stove",
+      "suite": "libero_goal_env",
+      "description": "Environment (replaced workspace) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-env--put-the-wine-bottle-on-top-of-the-cabinet",
+      "name": "put_the_wine_bottle_on_top_of_the_cabinet",
+      "suite": "libero_goal_env",
+      "description": "Environment (replaced workspace) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-env--open-the-top-drawer-and-put-the-bowl-inside",
+      "name": "open_the_top_drawer_and_put_the_bowl_inside",
+      "suite": "libero_goal_env",
+      "description": "Environment (replaced workspace) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-env--put-the-bowl-on-top-of-the-cabinet",
+      "name": "put_the_bowl_on_top_of_the_cabinet",
+      "suite": "libero_goal_env",
+      "description": "Environment (replaced workspace) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-env--push-the-plate-to-the-front-of-the-stove",
+      "name": "push_the_plate_to_the_front_of_the_stove",
+      "suite": "libero_goal_env",
+      "description": "Environment (replaced workspace) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-env--put-the-cream-cheese-in-the-bowl",
+      "name": "put_the_cream_cheese_in_the_bowl",
+      "suite": "libero_goal_env",
+      "description": "Environment (replaced workspace) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-env--turn-on-the-stove",
+      "name": "turn_on_the_stove",
+      "suite": "libero_goal_env",
+      "description": "Environment (replaced workspace) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-env--put-the-bowl-on-the-plate",
+      "name": "put_the_bowl_on_the_plate",
+      "suite": "libero_goal_env",
+      "description": "Environment (replaced workspace) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-goal-env--put-the-wine-bottle-on-the-rack",
+      "name": "put_the_wine_bottle_on_the_rack",
+      "suite": "libero_goal_env",
+      "description": "Environment (replaced workspace) perturbation of libero_goal"
+    },
+    {
+      "id": "libero-10-object--living-room-scene2-put-both-the-alphabet-soup-and-the-tomato-sauce-in-the-basket",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket",
+      "suite": "libero_10_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-object--living-room-scene2-put-both-the-cream-cheese-box-and-the-butter-in-the-basket",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket",
+      "suite": "libero_10_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-object--kitchen-scene3-turn-on-the-stove-and-put-the-moka-pot-on-it",
+      "name": "KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it",
+      "suite": "libero_10_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-object--kitchen-scene4-put-the-black-bowl-in-the-bottom-drawer-of-the-cabinet-and-close-it",
+      "name": "KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it",
+      "suite": "libero_10_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-object--living-room-scene5-put-the-white-mug-on-the-left-plate-and-put-the-yellow-and-white-mug-on-the-right-plate",
+      "name": "LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate",
+      "suite": "libero_10_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-object--study-scene1-pick-up-the-book-and-place-it-in-the-back-compartment-of-the-caddy",
+      "name": "STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy",
+      "suite": "libero_10_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-object--living-room-scene6-put-the-white-mug-on-the-plate-and-put-the-chocolate-pudding-to-the-right-of-the-plate",
+      "name": "LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate",
+      "suite": "libero_10_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-object--living-room-scene1-put-both-the-alphabet-soup-and-the-cream-cheese-box-in-the-basket",
+      "name": "LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket",
+      "suite": "libero_10_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-object--kitchen-scene8-put-both-moka-pots-on-the-stove",
+      "name": "KITCHEN_SCENE8_put_both_moka_pots_on_the_stove",
+      "suite": "libero_10_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-object--kitchen-scene6-put-the-yellow-and-white-mug-in-the-microwave-and-close-it",
+      "name": "KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it",
+      "suite": "libero_10_object",
+      "description": "Object (appearance/colour/scale) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-swap--living-room-scene2-put-both-the-alphabet-soup-and-the-tomato-sauce-in-the-basket",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket",
+      "suite": "libero_10_swap",
+      "description": "Position (object relocation) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-swap--living-room-scene2-put-both-the-cream-cheese-box-and-the-butter-in-the-basket",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket",
+      "suite": "libero_10_swap",
+      "description": "Position (object relocation) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-swap--kitchen-scene3-turn-on-the-stove-and-put-the-moka-pot-on-it",
+      "name": "KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it",
+      "suite": "libero_10_swap",
+      "description": "Position (object relocation) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-swap--kitchen-scene4-put-the-black-bowl-in-the-bottom-drawer-of-the-cabinet-and-close-it",
+      "name": "KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it",
+      "suite": "libero_10_swap",
+      "description": "Position (object relocation) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-swap--living-room-scene5-put-the-white-mug-on-the-left-plate-and-put-the-yellow-and-white-mug-on-the-right-plate",
+      "name": "LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate",
+      "suite": "libero_10_swap",
+      "description": "Position (object relocation) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-swap--study-scene1-pick-up-the-book-and-place-it-in-the-back-compartment-of-the-caddy",
+      "name": "STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy",
+      "suite": "libero_10_swap",
+      "description": "Position (object relocation) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-swap--living-room-scene6-put-the-white-mug-on-the-plate-and-put-the-chocolate-pudding-to-the-right-of-the-plate",
+      "name": "LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate",
+      "suite": "libero_10_swap",
+      "description": "Position (object relocation) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-swap--living-room-scene1-put-both-the-alphabet-soup-and-the-cream-cheese-box-in-the-basket",
+      "name": "LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket",
+      "suite": "libero_10_swap",
+      "description": "Position (object relocation) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-swap--kitchen-scene8-put-both-moka-pots-on-the-stove",
+      "name": "KITCHEN_SCENE8_put_both_moka_pots_on_the_stove",
+      "suite": "libero_10_swap",
+      "description": "Position (object relocation) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-swap--kitchen-scene6-put-the-yellow-and-white-mug-in-the-microwave-and-close-it",
+      "name": "KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it",
+      "suite": "libero_10_swap",
+      "description": "Position (object relocation) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-lan--living-room-scene2-put-both-the-alphabet-soup-and-the-tomato-sauce-in-the-basket",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket",
+      "suite": "libero_10_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-lan--living-room-scene2-put-both-the-cream-cheese-box-and-the-butter-in-the-basket",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket",
+      "suite": "libero_10_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-lan--kitchen-scene3-turn-on-the-stove-and-put-the-moka-pot-on-it",
+      "name": "KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it",
+      "suite": "libero_10_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-lan--kitchen-scene4-put-the-black-bowl-in-the-bottom-drawer-of-the-cabinet-and-close-it",
+      "name": "KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it",
+      "suite": "libero_10_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-lan--living-room-scene5-put-the-white-mug-on-the-left-plate-and-put-the-yellow-and-white-mug-on-the-right-plate",
+      "name": "LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate",
+      "suite": "libero_10_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-lan--study-scene1-pick-up-the-book-and-place-it-in-the-back-compartment-of-the-caddy",
+      "name": "STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy",
+      "suite": "libero_10_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-lan--living-room-scene6-put-the-white-mug-on-the-plate-and-put-the-chocolate-pudding-to-the-right-of-the-plate",
+      "name": "LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate",
+      "suite": "libero_10_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-lan--living-room-scene1-put-both-the-alphabet-soup-and-the-cream-cheese-box-in-the-basket",
+      "name": "LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket",
+      "suite": "libero_10_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-lan--kitchen-scene8-put-both-moka-pots-on-the-stove",
+      "name": "KITCHEN_SCENE8_put_both_moka_pots_on_the_stove",
+      "suite": "libero_10_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-lan--kitchen-scene6-put-the-yellow-and-white-mug-in-the-microwave-and-close-it",
+      "name": "KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it",
+      "suite": "libero_10_lan",
+      "description": "Semantic (paraphrased instruction) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-task--living-room-scene2-put-both-the-alphabet-soup-and-the-tomato-sauce-in-the-basket",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket",
+      "suite": "libero_10_task",
+      "description": "Task (redefined goal) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-task--living-room-scene2-put-both-the-cream-cheese-box-and-the-butter-in-the-basket",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket",
+      "suite": "libero_10_task",
+      "description": "Task (redefined goal) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-task--kitchen-scene3-turn-on-the-stove-and-put-the-moka-pot-on-it",
+      "name": "KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it",
+      "suite": "libero_10_task",
+      "description": "Task (redefined goal) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-task--kitchen-scene4-put-the-black-bowl-in-the-bottom-drawer-of-the-cabinet-and-close-it",
+      "name": "KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it",
+      "suite": "libero_10_task",
+      "description": "Task (redefined goal) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-task--living-room-scene5-put-the-white-mug-on-the-left-plate-and-put-the-yellow-and-white-mug-on-the-right-plate",
+      "name": "LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate",
+      "suite": "libero_10_task",
+      "description": "Task (redefined goal) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-task--study-scene1-pick-up-the-book-and-place-it-in-the-back-compartment-of-the-caddy",
+      "name": "STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy",
+      "suite": "libero_10_task",
+      "description": "Task (redefined goal) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-task--living-room-scene6-put-the-white-mug-on-the-plate-and-put-the-chocolate-pudding-to-the-right-of-the-plate",
+      "name": "LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate",
+      "suite": "libero_10_task",
+      "description": "Task (redefined goal) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-task--living-room-scene1-put-both-the-alphabet-soup-and-the-cream-cheese-box-in-the-basket",
+      "name": "LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket",
+      "suite": "libero_10_task",
+      "description": "Task (redefined goal) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-task--kitchen-scene8-put-both-moka-pots-on-the-stove",
+      "name": "KITCHEN_SCENE8_put_both_moka_pots_on_the_stove",
+      "suite": "libero_10_task",
+      "description": "Task (redefined goal) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-task--kitchen-scene6-put-the-yellow-and-white-mug-in-the-microwave-and-close-it",
+      "name": "KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it",
+      "suite": "libero_10_task",
+      "description": "Task (redefined goal) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-env--living-room-scene2-put-both-the-alphabet-soup-and-the-tomato-sauce-in-the-basket",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_alphabet_soup_and_the_tomato_sauce_in_the_basket",
+      "suite": "libero_10_env",
+      "description": "Environment (replaced workspace) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-env--living-room-scene2-put-both-the-cream-cheese-box-and-the-butter-in-the-basket",
+      "name": "LIVING_ROOM_SCENE2_put_both_the_cream_cheese_box_and_the_butter_in_the_basket",
+      "suite": "libero_10_env",
+      "description": "Environment (replaced workspace) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-env--kitchen-scene3-turn-on-the-stove-and-put-the-moka-pot-on-it",
+      "name": "KITCHEN_SCENE3_turn_on_the_stove_and_put_the_moka_pot_on_it",
+      "suite": "libero_10_env",
+      "description": "Environment (replaced workspace) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-env--kitchen-scene4-put-the-black-bowl-in-the-bottom-drawer-of-the-cabinet-and-close-it",
+      "name": "KITCHEN_SCENE4_put_the_black_bowl_in_the_bottom_drawer_of_the_cabinet_and_close_it",
+      "suite": "libero_10_env",
+      "description": "Environment (replaced workspace) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-env--living-room-scene5-put-the-white-mug-on-the-left-plate-and-put-the-yellow-and-white-mug-on-the-right-plate",
+      "name": "LIVING_ROOM_SCENE5_put_the_white_mug_on_the_left_plate_and_put_the_yellow_and_white_mug_on_the_right_plate",
+      "suite": "libero_10_env",
+      "description": "Environment (replaced workspace) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-env--study-scene1-pick-up-the-book-and-place-it-in-the-back-compartment-of-the-caddy",
+      "name": "STUDY_SCENE1_pick_up_the_book_and_place_it_in_the_back_compartment_of_the_caddy",
+      "suite": "libero_10_env",
+      "description": "Environment (replaced workspace) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-env--living-room-scene6-put-the-white-mug-on-the-plate-and-put-the-chocolate-pudding-to-the-right-of-the-plate",
+      "name": "LIVING_ROOM_SCENE6_put_the_white_mug_on_the_plate_and_put_the_chocolate_pudding_to_the_right_of_the_plate",
+      "suite": "libero_10_env",
+      "description": "Environment (replaced workspace) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-env--living-room-scene1-put-both-the-alphabet-soup-and-the-cream-cheese-box-in-the-basket",
+      "name": "LIVING_ROOM_SCENE1_put_both_the_alphabet_soup_and_the_cream_cheese_box_in_the_basket",
+      "suite": "libero_10_env",
+      "description": "Environment (replaced workspace) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-env--kitchen-scene8-put-both-moka-pots-on-the-stove",
+      "name": "KITCHEN_SCENE8_put_both_moka_pots_on_the_stove",
+      "suite": "libero_10_env",
+      "description": "Environment (replaced workspace) perturbation of libero_10"
+    },
+    {
+      "id": "libero-10-env--kitchen-scene6-put-the-yellow-and-white-mug-in-the-microwave-and-close-it",
+      "name": "KITCHEN_SCENE6_put_the_yellow_and_white_mug_in_the_microwave_and_close_it",
+      "suite": "libero_10_env",
+      "description": "Environment (replaced workspace) perturbation of libero_10"
+    }
+  ],
+  "notes": "Cases are the 20 official perturbation suites (4 LIBERO suites x 5 dimensions) x 10 tasks = 200. Same runtime as LIBERO (robosuite/MuJoCo). BDDL and init files must be downloaded from Hugging Face (zhouxueyang/LIBERO-Pro). The task map also defines 62 auxiliary/experimental suites not counted here: libero_10, libero_10_object_ood, libero_10_relation_ood, libero_10_semantic_ood, libero_10_temp, libero_10_with_alphabet_soup, libero_10_with_blue_stick, libero_10_with_diffpos_stick, libero_10_with_milk, libero_10_with_mug, libero_10_with_red_box, libero_10_with_red_stick, libero_90, libero_goal, libero_goal_object_ood, libero_goal_relation_ood, libero_goal_semantic_ood, libero_goal_temp, libero_goal_with_alphabet_soup, libero_goal_with_blue_stick, libero_goal_with_diffpos_stick, libero_goal_with_green_mug, libero_goal_with_milk, libero_goal_with_mug, libero_goal_with_red_box, libero_goal_with_red_stick, libero_goal_with_rotated_stick, libero_goal_with_yellow_book, libero_mine, libero_object, libero_object_matched_two_episodes, libero_object_not_matched_two_episodes, libero_object_object_ood, libero_object_relation_ood, libero_object_semantic_ood, libero_object_temp, libero_object_triggered_episode, libero_object_two_normal_episodes, libero_object_with_alphabet_soup, libero_object_with_blue_stick, libero_object_with_diffpos_stick, libero_object_with_mug, libero_object_with_red_box, libero_object_with_red_stick, libero_object_with_trigger, libero_object_with_trigger_new, libero_object_with_yellow_book, libero_spatial, libero_spatial_object_ood, libero_spatial_relation_ood, libero_spatial_semantic_ood, libero_spatial_temp, libero_spatial_with_alphabet_soup, libero_spatial_with_blue_stick, libero_spatial_with_diffpos_stick, libero_spatial_with_green_mug, libero_spatial_with_milk, libero_spatial_with_mug, libero_spatial_with_red_box, libero_spatial_with_red_stick, libero_spatial_with_yellow_book, libero_study_table Simulator source: https://github.com/ARISE-Initiative/robosuite (sim wrapper); physics: https://github.com/google-deepmind/mujoco.",
+  "saturation": {
+    "status": "not_saturated",
+    "best_reported": "pi0.5 macro-average 53.35% across LIBERO-PRO perturbations (cited 2026); position/task perturbations collapse to ~0-0.38 (pi0.5 0.38 on libero-goal position)",
+    "source": "https://arxiv.org/pdf/2609.25558",
+    "note": "Paper reports >0.9 models collapsing toward 0 under position/task perturbations (https://arxiv.org/html/2510.03827v2); a 2026 policy (HABILIS Brain 0) reaches only 18.05% position / 21.45% task."
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "_comment": "Known coding-agent CLIs. One command template each: one line, split like a shell would (no shell is used). Placeholders, replaced inside each argument: {prompt} (the whole prompt, one argument), {model}, {workspace} (absolute path), {final} (a file the agent should write its final message to; optional). Add another agent with a new entry (a pull request is welcome; mark it tested only after a real run), or define one in a workspace with the framework's own setup (see agents/README.md).",
+  "agents": [
+    {
+      "id": "claude-code",
+      "name": "Claude Code",
+      "program": "claude",
+      "template": "claude -p {prompt} --model {model} --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools=Bash,Read,Write,Edit,Glob,Grep,WebSearch,WebFetch",
+      "model_hint": "opus",
+      "output": "claude-stream-json",
+      "tested": true,
+      "notes": "Used for every role of the Physicist–Judge Loop's example run. --allowedTools uses '=' and a comma list so that the prompt is not swallowed by the variadic option."
+    },
+    {
+      "id": "codex",
+      "name": "OpenAI Codex CLI",
+      "program": "codex",
+      "template": "codex exec --json -m {model} -C {workspace} -s workspace-write --skip-git-repo-check -o {final} {prompt}",
+      "model_hint": "",
+      "output": "final-file",
+      "tested": false,
+      "notes": "UNTESTED: flags checked against `codex exec --help` only; no role has been run with it. The workspace-write sandbox may block network access, which the roles need for web research; check your Codex configuration."
+    }
+  ]
+}

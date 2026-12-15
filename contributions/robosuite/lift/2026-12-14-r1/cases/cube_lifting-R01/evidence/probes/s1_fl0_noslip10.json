@@ -1,0 +1,1 @@
+{"seed": 1, "set": ["fingerfrictionloss=0", "noslip=10"], "hold_start_s": 8.851999999999626, "yaw_change_in_hold_deg": 0.03682671575077734, "yaw_rate_in_hold_deg_s": 0.0073333418877994565, "finger1_change_in_hold_mm": -0.01488453526551567, "cube_height_mm": 99.79155540326013}

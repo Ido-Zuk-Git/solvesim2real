@@ -1,0 +1,200 @@
+{
+ "args": {
+  "robots": "Panda",
+  "gripper": "Robotiq85Gripper",
+  "seed": 5,
+  "offset": 0.0,
+  "depth": -0.01,
+  "t": 11.67,
+  "settings": [
+   "impratio=20"
+  ],
+  "out": "pjl/fixes/cube_lifting-F01/evidence/slide_onset/r85_s5_A_replay_11.670.json"
+ },
+ "saved_time": 11.670000000000567,
+ "impratio_in_step": 20.0,
+ "rows": [
+  {
+   "setting": "impratio=20",
+   "all_contacts": [
+    [
+     "gripper0_right_left_inner_finger_collision",
+     "gripper0_right_left_inner_knuckle_collision",
+     -0.634,
+     7.583
+    ],
+    [
+     "gripper0_right_left_inner_finger_collision",
+     "gripper0_right_left_inner_knuckle_collision",
+     -0.634,
+     7.583
+    ],
+    [
+     "gripper0_right_left_fingertip_collision",
+     "cube_g0",
+     -1.487,
+     19.16
+    ],
+    [
+     "gripper0_right_left_fingertip_collision",
+     "cube_g0",
+     -3.206,
+     41.301
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     "cube_g0",
+     -1.91,
+     5.406
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     "cube_g0",
+     -3.531,
+     9.995
+    ],
+    [
+     "cube_g0",
+     "gripper0_right_left_inner_finger_collision",
+     -1.473,
+     18.964
+    ],
+    [
+     "gripper0_right_right_inner_finger_collision",
+     "gripper0_right_right_inner_knuckle_collision",
+     -0.636,
+     7.62
+    ],
+    [
+     "gripper0_right_right_inner_finger_collision",
+     "gripper0_right_right_inner_knuckle_collision",
+     -0.636,
+     7.62
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     "cube_g0",
+     -1.53,
+     19.697
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     "cube_g0",
+     -3.158,
+     40.668
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     "cube_g0",
+     -1.947,
+     5.503
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     "cube_g0",
+     -3.483,
+     9.854
+    ],
+    [
+     "cube_g0",
+     "gripper0_right_right_inner_finger_collision",
+     -1.482,
+     19.072
+    ]
+   ],
+   "efc_force_by_constraint": {
+    "mjCNSTR_FRICTION_DOF:0": 0.1,
+    "mjCNSTR_FRICTION_DOF:1": -0.02,
+    "mjCNSTR_FRICTION_DOF:2": -0.0958,
+    "mjCNSTR_FRICTION_DOF:3": 0.0259,
+    "mjCNSTR_FRICTION_DOF:4": 0.0403,
+    "mjCNSTR_FRICTION_DOF:5": 0.0111,
+    "mjCNSTR_FRICTION_DOF:6": -0.0159,
+    "mjCNSTR_LIMIT_TENDON:0": 0.0737,
+    "mjCNSTR_LIMIT_TENDON:1": 0.0742,
+    "mjCNSTR_CONTACT_ELLIPTIC:0": 7.4371,
+    "mjCNSTR_CONTACT_ELLIPTIC:1": 7.4371,
+    "mjCNSTR_CONTACT_ELLIPTIC:2": 22.787,
+    "mjCNSTR_CONTACT_ELLIPTIC:3": 44.9423,
+    "mjCNSTR_CONTACT_ELLIPTIC:4": 8.121,
+    "mjCNSTR_CONTACT_ELLIPTIC:5": 12.7193,
+    "mjCNSTR_CONTACT_ELLIPTIC:6": 20.1971,
+    "mjCNSTR_CONTACT_ELLIPTIC:7": 7.5749,
+    "mjCNSTR_CONTACT_ELLIPTIC:8": 7.5749,
+    "mjCNSTR_CONTACT_ELLIPTIC:9": 23.6875,
+    "mjCNSTR_CONTACT_ELLIPTIC:10": 44.5041,
+    "mjCNSTR_CONTACT_ELLIPTIC:11": 8.4806,
+    "mjCNSTR_CONTACT_ELLIPTIC:12": 12.7218,
+    "mjCNSTR_CONTACT_ELLIPTIC:13": 18.5608
+   },
+   "impratio": 20.0,
+   "niter": 1,
+   "contacts": [
+    [
+     "gripper0_right_left_fingertip_collision",
+     19.16,
+     0.14
+    ],
+    [
+     "gripper0_right_left_fingertip_collision",
+     41.301,
+     0.065
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     5.406,
+     0.371
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     9.995,
+     0.202
+    ],
+    [
+     "gripper0_right_left_inner_finger_collision",
+     18.964,
+     0.144
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     19.697,
+     0.144
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     40.668,
+     0.067
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     5.503,
+     0.386
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     9.854,
+     0.208
+    ],
+    [
+     "gripper0_right_right_inner_finger_collision",
+     19.072,
+     0.145
+    ]
+   ],
+   "gripper_qvel": [
+    0.0012,
+    -0.0026,
+    0.001,
+    0.0017,
+    -0.0021,
+    0.0016
+   ],
+   "last_stats": [
+    {
+     "improvement": 3.510617439478002e-08,
+     "gradient": 2.0562796995807583e-15
+    }
+   ]
+  }
+ ]
+}

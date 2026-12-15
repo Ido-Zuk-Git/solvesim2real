@@ -1,0 +1,785 @@
+#!/usr/bin/env python3
+"""export.py: turn this workspace's Physicist–Judge Loop run into a SolveSim2Real progress record (findings, in the
+form of the framework contract) and a results folder.
+
+    python3 pjl/export.py --repo PATH --benchmark ID --case CASE_ID [--run-id ID] [--contributor GITHUB_USER]
+                          [--replace] [--force]
+                          [--verifier GITHUB_USER] [--orchestrator CLI:MODEL | --orchestrator human]
+                          [--pr FIX_ID=URL ...] [--omit PATH ...] [--record-only] [--record-out FILE] [--workspace DIR]
+
+Run from the workspace root.  Reads only small text files: pjl/logs/launches.jsonl (and the names of transcripts that
+have no launch line: a launch still running, or one whose launcher was stopped), sim/version.json, UPLIFT.md,
+pjl/candidates*.md, pjl/cases/*/{case.md,ruling.md,verdict.md,review.md,WITHDRAWN.md,BLOCKED.md},
+pjl/fixes/*/{fix.md,fix_review.md,send_verdict.md,BLOCKED.md}, pjl/agent_choice.json and .solvesim2real.json.
+
+One finding per case.  Contract fields: the explanation is cases/<case>/explanation.html; the before/after video is
+the fix's evidence/key.mp4 (made with the correction) or, before there is one, the case's (made with the demo
+correction); the human verification is verdict.md (finding real: ACCEPT) and the fix's send_verdict.md (correction may
+be sent: SEND), optionally naming the verifier with --verifier; --pr is refused for a fix without SEND.  A human
+decision is recorded to the day: the file's `date: YYYY-MM-DD` line when it has one, else the day the file was last
+written.  The free-text reason of a verdict is not published (the record has `ACCEPT <id> | BASE no`, no note).
+Times are written in UTC; launch costs are not exported.  The run id defaults to <first day>-<contributor>-r1; a run
+of the same id recorded under another contributor is not replaced (--replace for your own).  --benchmark and --case
+must match the workspace's SIMULATION.json (--force to override).  Candidates, rulings and the Reviewer's F1-F5 go to framework_detail.  Writes, in the SolveSim2Real checkout
+PATH (a branch of your fork):
+  registry/progress/<benchmark>/<case slug>.json   the record; the run with the same id is replaced, others are kept
+  contributions/<benchmark>/<case slug>/<run id>/  the results (unless --record-only), only what a reader needs to
+      check the finding and the fix: per case case.md, ruling.md, review.md, explanation.html, demo.diff, base.diff,
+      evidence/key.mp4 and verdict.md; per fix fix.md, fix.diff, current.diff, fix_review.md, evidence/key.mp4 and
+      send_verdict.md; plus every file of the case and fix folders that these cite (by path, by a unique file name, by
+      its folder written as a path, e.g. `evidence/traces/` or `evidence/`, or by a glob), and what those cite in turn.  A file reached only through its folder or a glob is left
+      out when it is a byte-identical copy of a file already kept.  The verdict files keep only their verdict lines and
+      the date (the human's other words stay private).  Never copied: runs/, transcripts and the launch log, history.md,
+      lessons.md, candidates, generated pages, raw state logs, files over 3 MB (listed in LINKS.md, where you add a URL
+      for each one you host elsewhere) and anything under an --omit path; a kept file's mention of an omitted path is
+      marked "(not included)".  Lines crediting an agent tool ("Generated with ...", "Co-Authored-By: ...") are
+      dropped, and the human's free-text reasons are left out wherever a file quotes a verdict.  When nothing is to be
+      published yet (only candidates), no folder is written and results_dir is null.
+The agent of each phase comes from the launch log (the model as the agent CLI resolved it, from the first line of the
+role's transcript, when that line names it); the orchestrator from pjl/agent_choice.json or --orchestrator.  A launch
+without a launch line (its launcher was stopped) is recorded without a duration.  The run is "finished" when every
+finding has reached an end (sent, rejected, not a bug, withdrawn, stopped) and nothing is running.  In copied text the
+workspace path becomes <workspace>, any other path under your home directory becomes <its last part>, and a path under
+/tmp becomes <tmp>/<its last part>.
+Then run `python3 tools/validate.py` in PATH and open the pull request (CONTRIBUTING.md).
+"""
+from __future__ import annotations
+
+import argparse
+import datetime
+import json
+import os
+import re
+import shutil
+import sys
+from pathlib import Path
+
+FW = Path(__file__).resolve().parent   # this framework's files (framework.json)
+HERE = FW                              # the workspace's pjl/ (set by --workspace)
+WS = HERE.parent
+MAX_FILE = 3_000_000
+SKIP_DIRS = {"runs", "__pycache__", ".git"}
+SKIP_FILES = {"card.html", "send_card.html", "explanation_inlined.html", "improvement.md", "improvement_pr.md"}
+SKIP_SUFFIX = (".npz", ".npy", ".pkl", ".gz", ".bin", ".h5", ".hdf5")  # raw state logs and model dumps stay local
+PROGRAM_TO_AGENT = {"claude": "claude-code", "codex": "codex"}
+
+
+def sections(path: Path) -> dict:
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return {}
+    parts = re.split(r"^##[ \t]+(\w+)[ \t]*$", text, flags=re.M)
+    return {parts[i].lower(): parts[i + 1].strip() for i in range(1, len(parts) - 1, 2)}
+
+
+def first_line(d: dict, k: str):
+    return next((l.strip() for l in d.get(k, "").splitlines() if l.strip()), None)
+
+
+def iso_mtime(p: Path) -> str:
+    return datetime.datetime.fromtimestamp(p.stat().st_mtime).astimezone().isoformat(timespec="seconds")
+
+
+DATE_LINE = re.compile(r"^date:\s*(\d{4}-\d{2}-\d{2})\s*$", re.I)
+
+
+def decision_day(f: Path, lines: list[str]) -> str:
+    """A human decision is recorded to the day: the file's `date: YYYY-MM-DD` line, else the day it was last written."""
+    return next((m.group(1) for m in map(DATE_LINE.match, lines) if m), None) or iso_mtime(f)[:10]
+
+
+VERDICT_LINE = re.compile(r"^(ACCEPT|REJECT)\s+\S+|^STOP$")
+SEND_LINE = re.compile(r"^(SEND|HOLD)\s+\S+")
+
+
+REASON = re.compile(r"^((?:ACCEPT|REJECT|SEND|HOLD)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?)\s*:.*$")
+
+
+def verdict_only(f: Path, rx) -> str:
+    """The public part of a verdict file: its verdict lines without the human's free-text reason (`ACCEPT <id> | BASE
+    no`, `HOLD <id>`) and the decision's date; anything else (the human's other words, the orchestrator's notes) stays
+    in the workspace."""
+    lines = [l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    return "".join(REASON.sub(r"\1", l) + "\n" for l in lines if rx.match(l)) + f"date: {decision_day(f, lines)}\n"
+
+
+def reasons_of(f: Path) -> list[str]:
+    """The human's free-text reasons in a verdict file (never published, also not where other files quote them)."""
+    if not f.is_file():
+        return []
+    out = []
+    for l in f.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^(?:ACCEPT|REJECT|SEND|HOLD)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?\s*:\s*(.+?)\s*$", l.strip())
+        if m:
+            out.append(m.group(1))
+    return out
+
+
+ATTRIBUTION = re.compile(r"^[^\n]*(?:🤖|Generated with \[?(?:Claude|Codex|Cursor|Gemini|Copilot|Aider)|Co-Authored-By:)[^\n]*\n?",
+                         re.M | re.I)
+
+
+def utc(t):
+    """An ISO time with an offset -> the same instant in UTC ("...Z"); a bare date or None is kept."""
+    if not t or len(str(t)) <= 10:
+        return t
+    try:
+        d = datetime.datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+    except ValueError:
+        return t
+    d = d if d.tzinfo else d.astimezone()
+    return d.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+SAFE_ID = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+def safe_id(x: str) -> bool:
+    return bool(SAFE_ID.match(x or "")) and ".." not in x and x not in (".",)
+
+
+def slug(case_id) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "_", str(case_id)).strip("_") or "_"
+
+
+def launch_agent(rec: dict, tested_ids: set) -> dict:
+    agent, model = rec.get("agent"), rec.get("model")
+    cmd = rec.get("cmd") or []
+    if not agent and cmd:  # launch lines written before the agent/model fields existed
+        agent = PROGRAM_TO_AGENT.get(Path(cmd[0]).name, Path(cmd[0]).name)
+        if "--model" in cmd and cmd.index("--model") + 1 < len(cmd):
+            model = cmd[cmd.index("--model") + 1]
+        elif "-m" in cmd and cmd.index("-m") + 1 < len(cmd):
+            model = cmd[cmd.index("-m") + 1]
+    return {"cli": agent or "unknown", "model": model,
+            "tested_template": rec.get("tested") if "tested" in rec else (agent in tested_ids)}
+
+
+def resolved_model(logs: Path, role, nn):
+    """The model the agent CLI actually used, from the first line of the role's transcript (an init line naming it)."""
+    t = logs / f"{role}-{int(nn):02d}.jsonl" if nn is not None else None
+    if not t or not t.is_file():
+        return None
+    try:
+        with t.open(encoding="utf-8") as fh:
+            first = json.loads(fh.readline() or "{}")
+    except (OSError, ValueError):
+        return None
+    return first.get("model") if isinstance(first, dict) and isinstance(first.get("model"), str) else None
+
+
+def read_launches(logs: Path, tested_ids: set) -> list[dict]:
+    """Launch lines, plus transcripts without one (running, or launcher stopped), sorted by start."""
+    out, seen = [], set()
+    f = logs / "launches.jsonl"
+    for line in (f.read_text(encoding="utf-8").splitlines() if f.is_file() else []):
+        try:
+            r = json.loads(line)
+        except ValueError:
+            continue
+        role = r.get("role") or r.get("phase")
+        seen.add((role, r.get("nn")))
+        out.append({"role": role, "nn": r.get("nn"), "case": r.get("case"), "fix": r.get("fix"),
+                    "start": r.get("start"), "end": r.get("end"), "seconds": r.get("seconds"), "exit": r.get("exit"),
+                    "agent": launch_agent(r, tested_ids), "recorded": True})
+        out[-1]["agent"]["model"] = resolved_model(logs, role, r.get("nn")) or out[-1]["agent"]["model"]
+    for t in sorted(logs.glob("*-[0-9][0-9].jsonl")) if logs.is_dir() else []:
+        role, nn = t.stem.rsplit("-", 1)
+        if (role, int(nn)) in seen:
+            continue
+        err = t.with_suffix(".err")
+        out.append({"role": role, "nn": int(nn), "case": None, "fix": None,
+                    "start": iso_mtime(err) if err.exists() else None, "end": None, "seconds": None, "exit": None,
+                    "agent": None, "recorded": False, "last_write": iso_mtime(t),
+                    "has_txt": t.with_suffix(".txt").exists()})
+    out.sort(key=lambda r: r["start"] or "")
+    return out
+
+
+
+HOME_PATH = re.compile(re.escape(str(Path.home())) + r"""(/[^\s"'`()<>|;,]*)?""")
+TMP_PATH = re.compile(r"""(?<![\w.~/])/(?:var/)?tmp(/[^\s"'`()<>|;,}]*)?""")
+
+
+def _last(m, prefix=""):
+    tail = (m.group(1) or "").rstrip("/").rsplit("/", 1)[-1]
+    return (f"{prefix}{tail}" if prefix else f"<{tail}>") if tail else (prefix.rstrip("/") or "<home>")
+
+
+def scrub(text: str) -> str:
+    """Paths under the home directory (outside the workspace) name the user and private folders: only the last part is
+    kept, as <python>; a temporary path becomes <tmp>/<its last part>."""
+    text = HOME_PATH.sub(lambda m: _last(m), text)
+    return TMP_PATH.sub(lambda m: _last(m, "<tmp>/") if m.group(1) else "<tmp>", text)
+
+
+PRIVATE_RECORDS = ("history.md", "lessons.md", "launches.jsonl", "UPLIFT.md", "SCENE.md")   # stay in the workspace
+ABOUT = """# About these files
+
+These are the workspace records of one Physicist–Judge Loop run, as `pjl/export.py` exported them:
+per case its case, the Judge's ruling, the explanation and its evidence; per fix the fix, its diff,
+the Reviewer's answers and the evidence they cite. They are the agents' own records, not edited
+after the run.
+
+- Paths are workspace paths. `pjl/` is the framework's folder (frameworks/physicist-judge-loop/ in
+  this repository); `pjl/run.py` and `pjl/video.py` are the scene commands the run's Uplift wrote,
+  kept as frameworks/physicist-judge-loop/examples/robosuite-lift/ when the run was on that scene.
+- Not published: raw runs (`runs/`, saved states such as `.npz` files), agent transcripts and the
+  launch log, the workspace's history and lessons, the simulator clone (`sim/`), and files no
+  published document cites. A mention of such a file may read "(not included)".
+- `<workspace>` stands for the run's workspace folder, `<tmp>/...` for a temporary folder and
+  `<name>` for a path on the run's machine: commands that use them need your own paths.
+- `verdict.md` and `send_verdict.md` hold only the human's decision and its date.
+"""
+ENDED = ("sent", "rejected", "not_a_bug", "withdrawn", "stopped")   # a finding that needs nothing more from the run
+TEXT = (".md", ".json", ".jsonl", ".diff", ".html", ".txt", ".csv", ".py", ".svg", ".sh")
+CITING = (".md", ".html", ".txt", ".py", ".sh")   # the files whose mentions of other files are followed
+CORE = {"cases": ("case.md", "ruling.md", "review.md", "verdict.md", "explanation.html", "demo.diff", "base.diff",
+                  "evidence/key.mp4", "WITHDRAWN.md", "BLOCKED.md"),
+        "fixes": ("fix.md", "fix.diff", "current.diff", "fix_review.md", "send_verdict.md", "evidence/key.mp4",
+                  "BLOCKED.md")}
+
+
+def select_cited(sources: dict, left_out) -> list[str]:
+    """The files of the case and fix folders to publish: the core files, then every file they cite, and what those cite,
+    until nothing new is cited.  A citation is a file's path inside its case or fix folder (`evidence/x.json`, also with
+    a prefix such as `$CASE/` or `pjl/fixes/<id>/`), its file name when no other file there has it, a folder that holds it
+    (`evidence/hold_traces/`) or a glob that matches it (`evidence/probes/s*_*.json`).  A file reached only through a
+    folder or a glob is dropped when it is a byte-identical copy of a kept file.  sources: {results path: file}."""
+    import fnmatch
+    import hashlib
+    by_dir = {}
+    for rel in sources:
+        kind, name, inner = rel.split("/", 2)
+        by_dir.setdefault((kind, name), []).append(inner)
+    keep = {rel for rel in sources if not left_out(rel)
+            and rel.split("/", 2)[2] in CORE.get(rel.split("/", 1)[0], ())}
+    explicit, todo = set(keep), list(keep)
+    while todo:
+        rel = todo.pop()
+        if not rel.endswith(CITING):
+            continue
+        text = sources[rel].read_text(encoding="utf-8", errors="replace")
+        globs = re.findall(r"[\w$./-]*\*[\w*./-]*", text)
+        for (kind, name), inners in by_dir.items():
+            here = rel.startswith(f"{kind}/{name}/")
+            names = {}
+            for i in inners:
+                names.setdefault(i.rsplit("/", 1)[-1], []).append(i)
+            dirs = {i.rsplit("/", 1)[0] for i in inners if "/" in i}
+            dirs |= {d.rsplit("/", k)[0] for d in list(dirs) for k in range(1, d.count("/") + 1)}
+            pre = "" if here else re.escape(name) + "/"
+            for inner in inners:
+                full = f"{kind}/{name}/{inner}"
+                if full in keep or left_out(full):
+                    continue
+                base = inner.rsplit("/", 1)[-1]
+                how = None
+                if re.search(r"(?<![\w.-])(?:[\w$.-]+/)*" + pre + re.escape(inner) + r"(?![\w-])", text) or \
+                        (here and len(names[base]) == 1 and re.search(r"(?<![\w.-])" + re.escape(base) + r"(?![\w-])", text)):
+                    how = "explicit"
+                elif any(re.search(r"(?<![\w.-])(?:[\w$.-]+/)*" + pre + re.escape(d) + ("/?" if "/" in d else "/")
+                                   + r"""(?=$|[\s`'")\],;:]|\.(?:\s|$))""", text, re.M)
+                         for d in dirs if inner.startswith(d + "/")) or \
+                        any(fnmatch.fnmatch(inner, re.sub(r"^.*?(?=evidence/|scripts/)", "", g.split(name + "/", 1)[-1]))
+                            for g in globs if "/" in g and (here or name + "/" in g)):
+                    how = "folder"
+                if how:
+                    keep.add(full)
+                    todo.append(full)
+                    if how == "explicit":
+                        explicit.add(full)
+    digest = {}
+    for rel in sorted(explicit):
+        digest.setdefault(hashlib.sha256(sources[rel].read_bytes()).hexdigest(), rel)
+    out = []
+    for rel in sorted(keep):
+        h = hashlib.sha256(sources[rel].read_bytes()).hexdigest()
+        if rel not in explicit and h in digest:
+            continue   # a copy of a kept file, reached only through its folder or a glob
+        digest.setdefault(h, rel)
+        out.append(rel)
+    return out
+
+
+def chosen_level(fix_md: dict):
+    """fix.md ## level: the level whose line says it was chosen (`- **simulator core** | **Chosen ...`), else the first
+    line, shortened."""
+    sec = fix_md.get("level", "")
+    m = re.search(r"^-\s*\*\*([^*|]+?)\*\*\s*\|\s*\**\s*chosen", sec, re.M | re.I)
+    if m:
+        return m.group(1).strip()
+    line = first_line(fix_md, "level")
+    return (line[:157] + "...") if line and len(line) > 160 else line
+
+
+def parse_verdict(f: Path):
+    if not f.is_file():
+        return None
+    lines = [l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    vt = lines[0] if lines else ""
+    date, at = decision_day(f, lines), iso_mtime(f)
+    if vt == "STOP":
+        return {"decision": "stop", "base": None, "reason": None, "date": date, "at": at}
+    mv = re.match(r"(ACCEPT|REJECT)\s+\S+\s*(?:\|\s*BASE\s+(yes|no)(?::\s*(.*))?|:\s*(.*))?$", vt)
+    return {"decision": mv.group(1).lower(), "base": mv.group(2), "reason": mv.group(3) or mv.group(4), "date": date, "at": at} if mv else None
+
+
+def parse_send(f: Path):
+    """send_verdict.md: the last line counts (a HOLD may later be followed by a SEND)."""
+    if not f.is_file():
+        return None
+    lines = [l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    dec = [l for l in lines if SEND_LINE.match(l)]
+    m = re.match(r"(SEND|HOLD)\s+\S+\s*(?::\s*(.*))?$", dec[-1]) if dec else None
+    return {"decision": m.group(1).lower(), "reason": m.group(2), "date": decision_day(f, lines), "at": iso_mtime(f)} if m else None
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--repo", type=Path, required=True, help="your SolveSim2Real checkout")
+    ap.add_argument("--benchmark", required=True)
+    ap.add_argument("--case", required=True, help="the case id exactly as in registry/benchmarks/<benchmark>.json")
+    ap.add_argument("--run-id", help="default: <date of the first launch>-r1")
+    ap.add_argument("--contributor", help="your GitHub user name (credit; the author of the upstream PR)")
+    ap.add_argument("--verifier", help="optional: GitHub user name of the human who gave the verdicts, if they want to be named")
+    ap.add_argument("--orchestrator", help="CLI:MODEL or human (default: pjl/agent_choice.json)")
+    ap.add_argument("--pr", action="append", default=[], metavar="FIX_ID=URL", help="the upstream PR of a fix the human sent")
+    ap.add_argument("--omit", action="append", default=[], metavar="PATH",
+                    help="leave this cited file or folder (a path in the results folder, e.g. fixes/X-F01/evidence/old) out")
+    ap.add_argument("--replace", action="store_true",
+                    help="replace a run with the same id recorded under another contributor (only your own)")
+    ap.add_argument("--force", action="store_true",
+                    help="export although --benchmark/--case differ from the workspace's SIMULATION.json")
+    ap.add_argument("--record-only", action="store_true", help="write only the progress record, copy no results")
+    ap.add_argument("--record-out", type=Path, help="write the record to this file instead of the registry")
+    ap.add_argument("--note", help="a note on the run")
+    ap.add_argument("--workspace", type=Path, help="the workspace root (default: the folder that holds this pjl/)")
+    a = ap.parse_args(argv)
+    global HERE, WS
+    if a.workspace:
+        WS = a.workspace.resolve()
+        HERE = WS / "pjl"
+    repo = a.repo.resolve()
+    sim_ptr = WS / "SIMULATION.json"   # what tools/init_workspace.py pointed this workspace at
+    if sim_ptr.is_file() and not a.force:
+        ptr = json.loads(sim_ptr.read_text(encoding="utf-8"))
+        want = ((ptr.get("benchmark") or {}).get("id"), str((ptr.get("case") or {}).get("id")))
+        if want != (a.benchmark, str(a.case)):
+            sys.exit(f"export.py: this workspace was made for benchmark {want[0]!r}, case {want[1]!r} (SIMULATION.json), "
+                     f"not {a.benchmark!r}, {a.case!r}; check the flags (or --force)")
+    man = json.loads((FW / "framework.json").read_text(encoding="utf-8"))
+    tested_ids = set()
+    kj = repo / "agents" / "agents.json"
+    if kj.is_file():
+        tested_ids = {x["id"] for x in json.loads(kj.read_text(encoding="utf-8"))["agents"] if x.get("tested")}
+    state = json.loads((WS / ".solvesim2real.json").read_text()) if (WS / ".solvesim2real.json").is_file() else {}
+    choice = json.loads((HERE / "agent_choice.json").read_text()) if (HERE / "agent_choice.json").is_file() else {}
+    slots_choice = choice.get("slots") or {}
+    launches = read_launches(HERE / "logs", tested_ids)
+    prs = dict(x.split("=", 1) for x in a.pr)
+
+    # ---- simulator
+    v = json.loads((WS / "sim" / "version.json").read_text()) if (WS / "sim" / "version.json").is_file() else None
+    up = sections(WS / "UPLIFT.md")
+    m = re.match(r"(\S+) (\S+) commit", first_line(up, "to") or "")
+    py = re.search(r"Python (\d+\.\d+(?:\.\d+)?)", up.get("to", ""))
+    simulator = None
+    reg_b = {}
+    bf = repo / "registry" / "benchmarks" / f"{a.benchmark}.json"
+    if bf.is_file():
+        reg_b = json.loads(bf.read_text(encoding="utf-8"))
+    if v:
+        simulator = {"name": m.group(1) if m else (v.get("simulator") or v.get("package")), "version": m.group(2) if m else None,
+                     "repo": v["repo"], "branch": v.get("branch"), "commit": v["commit"],
+                     "commit_date": v.get("commit_date"), "engine": v.get("engine") or reg_b.get("engine"),
+                     "engine_version": v.get("engine_version"), "python": py.group(1) if py else None}
+
+    # ---- candidates (every round's file)
+    candidates, tops = [], {}
+    for cf in sorted(HERE.glob("candidates*.md")):
+        text = cf.read_text(encoding="utf-8")
+        mr = re.search(r"round[- ](\d+)", text[:200], re.I)
+        rnd = int(mr.group(1)) if mr else None
+        top = re.search(r"^Top:\s*(C\d+|none)", text, re.M)
+        tops[rnd] = top.group(1) if top else None
+        for blk in re.split(r"^## ", text, flags=re.M)[1:]:
+            head, _, body = blk.partition("\n")
+            mc = re.match(r"(C\d+)\s+(.*)", head.strip())
+            if not mc:
+                continue
+            rank = re.search(r"^- rank:\s*(\d+)", body, re.M)
+            kind = re.search(r"^- kind:\s*(.+)$", body, re.M)
+            parts = [re.sub(r"\s+", " ", x.split(" | ")[0]).strip()[:160] for x in re.findall(r"^  - (P\d+ .*)$", body, re.M)]
+            candidates.append({"id": mc.group(1), "round": rnd, "title": mc.group(2).strip(),
+                               "rank": int(rank.group(1)) if rank else None, "kind": kind.group(1).strip() if kind else None,
+                               "parts": parts, "top": bool(top and top.group(1) == mc.group(1))})
+
+    # ---- cases (framework detail) and fixes
+    d_cases, d_fixes, info = [], {}, {}
+    for cd in sorted((HERE / "cases").glob("*-R[0-9][0-9]")):
+        cid, rnd = cd.name, int(cd.name.rsplit("-R", 1)[1])
+        c, r = sections(cd / "case.md"), sections(cd / "ruling.md")
+        answers = {mm.group(1).upper(): mm.group(2).lower() for mm in
+                   re.finditer(r"^\s*\|\s*(Q[1-7])\s*\|\s*(yes|no|unclear)\s*\|", r.get("answers", ""), re.M | re.I)}
+        ruling = first_line(r, "overall")
+        ruling = ruling if ruling in ("bug", "not a bug") else None
+        verdict = parse_verdict(cd / "verdict.md")
+        cand = tops.get(rnd) if rnd in tops else tops.get(None)
+        title = next((k["title"] for k in candidates if k["id"] == cand and k["round"] in (rnd, None)), None)
+        claim = first_line(c, "claim") or ((cd / "WITHDRAWN.md").read_text().splitlines()[0]
+                                           if (cd / "WITHDRAWN.md").is_file() else None) or "(no claim written yet)"
+        info[cid] = {"dir": cd, "round": rnd, "ruling": ruling, "verdict": verdict, "review": (cd / "review.md").is_file(),
+                     "claim": claim, "title": title, "complete": bool(c.get("claim")),
+                     "withdrawn": (cd / "WITHDRAWN.md").is_file(), "blocked": (cd / "BLOCKED.md").is_file()}
+        d_cases.append({"id": cid, "round": rnd, "candidate": cand, "kind": first_line(c, "kind"),
+                        "bug_location": first_line(c, "bug_location"), "ruling": ruling,
+                        "judge_answers": " ".join(f"{q} {x}" for q, x in answers.items()) or None,
+                        "returned_once": info[cid]["review"],
+                        "human_verdict": (verdict["decision"] + (f", base {verdict['base']}" if verdict["base"] else ""))
+                        if verdict else None})
+    for fd in sorted((HERE / "fixes").glob("*-F[0-9][0-9]")):
+        fid = fd.name
+        cid = fid.rsplit("-F", 1)[0] + "-R" + fid.rsplit("-F", 1)[1]
+        fr = sections(fd / "fix_review.md")
+        outcome = first_line(fr, "outcome")
+        outcome = outcome if outcome in ("approve", "return", "reject") else None
+        ans = {mm.group(1).upper(): mm.group(2).lower() for mm in
+               re.finditer(r"^\s*\|\s*(F[1-5])\s*\|\s*(yes|no)\s*\|", fr.get("answers", ""), re.M | re.I)}
+        corr = [l for l in launches if l["role"] == "corrector" and l["case"] in (cid, None)]
+        running = bool(corr) and not corr[-1]["recorded"]
+        if (fd / "BLOCKED.md").is_file():
+            st = "blocked"
+        elif outcome == "approve":
+            st = "approved"
+        elif outcome == "reject":
+            st = "rejected"
+        elif running or not (fd / "fix.md").is_file():
+            st = "in_progress"
+        else:
+            st = "in_review"
+        send = parse_send(fd / "send_verdict.md")
+        if send and st != "approved":
+            sys.exit(f"export.py: {fid} has send_verdict.md but is not approved by the Reviewer")
+        d_fixes[cid] = {"id": fid, "case": cid, "status": st,
+                        "level": chosen_level(sections(fd / "fix.md")) if st != "in_progress" else None,
+                        "reviewer": outcome, "reviewer_answers": " ".join(f"{q} {x}" for q, x in ans.items()) or None,
+                        "returned_once": "yes" in (fr.get("outcome", "").lower().split("returned before:")[-1][:6]),
+                        "send_verdict": send["decision"] if send else None,
+                        "_send": send, "_dir": fd}
+    for fid in prs:
+        x = next((f for f in d_fixes.values() if f["id"] == fid), None)
+        if not x or not x["_send"] or x["_send"]["decision"] != "send":
+            sys.exit(f"export.py: --pr {fid}: the human has not replied SEND {fid} (fixes/{fid}/send_verdict.md); "
+                     "no upstream PR may be recorded before that (framework contract)")
+
+    # ---- phases, in launch order; the human decisions placed at their time
+    def finding_of(l):
+        if l["case"]:
+            return l["case"]
+        if l["fix"] and "-F" in l["fix"]:
+            return l["fix"].rsplit("-F", 1)[0] + "-R" + l["fix"].rsplit("-F", 1)[1]
+        return None
+    phases, judge_seen = [], {}
+    for i, l in enumerate(launches):
+        role, note, outcome = l["role"], None, None
+        fnd = finding_of(l)
+        if not l["recorded"]:
+            newest = all(not x["recorded"] for x in launches[i:])
+            status = "running" if newest and not l.get("has_txt") else "failed"
+            note = ("in progress when exported" if status == "running" else
+                    "no launch line (its launcher was stopped): duration unknown")
+            prev = [x for x in launches[:i] if x["recorded"] and finding_of(x)]
+            fnd = finding_of(prev[-1]) if prev else None
+            ch = slots_choice.get(role) or {}
+            last = [x for x in launches[:i] if x["recorded"]]
+            l["agent"] = {"cli": ch.get("cli") or (last[-1]["agent"]["cli"] if last else "unknown"),
+                          "model": resolved_model(HERE / "logs", role, l["nn"]) or ch.get("model")
+                          or (last[-1]["agent"]["model"] if last else None),
+                          "tested_template": last[-1]["agent"].get("tested_template") if last else None}
+        else:
+            status = "done" if l["exit"] == 0 else "failed"
+        inf = info.get(fnd or "", {})
+        if role == "uplift":
+            outcome = first_line(up, "outcome") if l is [x for x in launches if x["role"] == "uplift"][-1] else None
+        elif role == "scout":
+            outcome = "candidates" if candidates else None
+        elif role == "investigator":
+            earlier = [x for x in launches[:i] if x["role"] == "investigator" and finding_of(x) == fnd]
+            outcome = "answered_review" if earlier and inf.get("review") else ("withdrawn" if inf.get("withdrawn") else "case")
+        elif role == "judge":
+            k = judge_seen.get(fnd, 0)
+            judge_seen[fnd] = k + 1
+            seq = (["returned"] if inf.get("review") else []) + ([inf["ruling"]] if inf.get("ruling") else []) + \
+                  (["lesson"] if inf.get("verdict") and inf["verdict"]["decision"] != "stop" else [])
+            outcome = seq[k] if k < len(seq) else None
+        elif role == "corrector":
+            outcome = "fix" if status == "done" else None
+        elif role == "reviewer":
+            fx_ = d_fixes.get(fnd) or {}
+            later = [x for x in launches[i + 1:] if x["role"] == "reviewer" and finding_of(x) == fnd]
+            outcome = "return" if later and fx_.get("returned_once") else fx_.get("reviewer")
+        if role == "scout":
+            rnd = 1 + sum(1 for x in launches[:i] if x["role"] == "scout")
+        else:
+            rnd = inf.get("round")
+        if status == "failed" and outcome and not l["recorded"]:
+            status = "done"
+            note += "; its result files were written before it was stopped"
+        dur = l["seconds"]   # None without a launch line: its start is not known, only when its files were last written
+        end = l["end"] or (l.get("last_write") if status != "running" else None)
+        phases.append({"phase": role, "round": rnd, "finding": fnd, "status": status, "started": l["start"], "ended": end,
+                       "duration_s": dur, "agent": l["agent"], "outcome": outcome,
+                       "launches": [{"nn": l["nn"], "agent": l["agent"], "start": l["start"], "end": end, "duration_s": dur,
+                                     "exit": l["exit"], "note": note}], "note": note})
+    human = {"cli": "human", "model": None, "tested_template": None}
+
+    def when(t):  # launch lines and file times may carry different UTC offsets: compare instants, not strings
+        try:
+            d = datetime.datetime.fromisoformat(t)
+            return d if d.tzinfo else d.astimezone()
+        except (TypeError, ValueError):
+            return None
+
+    def place(ph, at=None):   # at: the instant that orders it (a decision file's time); the record keeps the day
+        t = when(at or ph["started"])
+        ph["_at"] = at or ph["started"]
+        i = next((i for i, p in enumerate(phases) if t and when(p.get("_at") or p["started"])
+                  and when(p.get("_at") or p["started"]) > t), len(phases))
+        phases.insert(i, ph)
+    for cid, inf in info.items():
+        if inf["verdict"]:
+            place({"phase": "human_verdict", "round": inf["round"], "finding": cid, "status": "done",
+                   "started": inf["verdict"]["date"], "ended": inf["verdict"]["date"], "duration_s": None, "agent": human,
+                   "outcome": inf["verdict"]["decision"], "launches": [], "note": None}, inf["verdict"]["at"])
+        elif inf["ruling"] == "bug":
+            phases.append({"phase": "human_verdict", "round": inf["round"], "finding": cid, "status": "waiting",
+                           "agent": human, "outcome": None, "launches": []})
+        fx = d_fixes.get(cid)
+        if fx and fx["_send"]:
+            place({"phase": "send_verdict", "round": inf["round"], "finding": cid, "status": "done",
+                   "started": fx["_send"]["date"], "ended": fx["_send"]["date"], "duration_s": None, "agent": human,
+                   "outcome": fx["_send"]["decision"], "launches": [], "note": None}, fx["_send"]["at"])
+        elif fx and fx["status"] == "approved":
+            phases.append({"phase": "send_verdict", "round": inf["round"], "finding": cid, "status": "waiting",
+                           "agent": human, "outcome": None, "launches": []})
+
+    # ---- the agent signature: who filled each slot
+    agents = {}
+    for s in man["agent_signature"]:
+        used = [p for p in phases if p["phase"] == s.get("phase") and p.get("agent")]
+        if s["launched_by"] == "user":
+            o = a.orchestrator or (f"{slots_choice[s['id']]['cli']}:{slots_choice[s['id']].get('model') or ''}"
+                                   if s["id"] in slots_choice else None)
+            if not o:
+                sys.exit(f"export.py: who was the {s['id']}? pass --orchestrator CLI:MODEL (or human), "
+                         "or record it with pjl/choose_agents.py")
+            cli, _, model = o.partition(":")
+            model = re.sub(r"[^a-z0-9.-]+", "-", model.strip().lower()).replace(".", "-").strip("-") if " " in model else model
+            agents[s["id"]] = {"status": "recorded", "cli": cli, "model": model or None, "tested_template": None, "note": None}
+        elif used:
+            ag = used[-1]["agent"]
+            models = sorted({(p["agent"]["cli"], p["agent"]["model"] or "") for p in used})
+            agents[s["id"]] = {"status": "recorded", "cli": ag["cli"], "model": ag["model"],
+                               "tested_template": ag.get("tested_template"),
+                               "note": None if len(models) == 1 else "several: " + ", ".join(f"{c}/{m}" for c, m in models)}
+        else:
+            agents[s["id"]] = {"status": "not_run_yet", "cli": None, "model": None, "tested_template": None, "note": None}
+    if (HERE / "improvement.md").is_file():
+        t = iso_mtime(HERE / "improvement.md")
+        o = agents.get("orchestrator") or {}
+        place({"phase": "improve", "round": None, "finding": None, "status": "done", "started": t, "ended": t,
+               "duration_s": None, "agent": {"cli": o.get("cli") or "human", "model": o.get("model"), "tested_template": None},
+               "outcome": "proposal", "launches": [], "note": None})
+
+    for ph in phases:
+        ph.pop("_at", None)
+    starts = [p["started"] for p in phases if p.get("started") and len(p["started"]) > 10] or \
+        [p["started"] for p in phases if p.get("started")]   # a launch's time before a decision's bare day
+    day = (min(starts) if starts else datetime.date.today().isoformat())[:10]
+    run_id = a.run_id or f"{day}-{a.contributor or 'anonymous'}-r1"
+    for what, x in (("--benchmark", a.benchmark), ("--case (as a folder name)", slug(a.case)), ("--run-id", run_id)):
+        if not safe_id(x):
+            sys.exit(f"export.py: {what} {x!r}: only letters, digits, '.', '_' and '-' (and no '..')")
+    rd = f"contributions/{a.benchmark}/{slug(a.case)}/{run_id}"
+    dest = repo / rd
+    if not dest.resolve().is_relative_to((repo / "contributions").resolve()):
+        sys.exit(f"export.py: {rd} is outside contributions/")
+
+    rec_path = a.record_out or repo / "registry" / "progress" / a.benchmark / f"{slug(a.case)}.json"
+    old = json.loads(rec_path.read_text()) if rec_path.is_file() else None
+    same = next((r for r in (old or {}).get("runs", []) if r.get("id") == run_id), None)
+    if same and same.get("contributor") != a.contributor and not a.replace:
+        sys.exit(f"export.py: run {run_id} of this case is @{same.get('contributor')}'s; choose another --run-id "
+                 f"(or --replace, only for your own run recorded under another name)")
+
+    # ---- results folder
+    if not a.record_only:
+        if dest.exists():
+            shutil.rmtree(dest)
+        dest.mkdir(parents=True)
+        omitted = []
+
+        reasons = sorted({w for i in info.values() for w in reasons_of(i["dir"] / "verdict.md")} |
+                         {w for f in d_fixes.values() for w in reasons_of(f["_dir"] / "send_verdict.md")}, key=len, reverse=True)
+        sources = {}   # path in the results folder -> workspace file, for every file of the case and fix folders
+        for kind, dirs in (("cases", [i["dir"] for i in info.values()]), ("fixes", [f["_dir"] for f in d_fixes.values()])):
+            for src in dirs:
+                for p in sorted(src.rglob("*")):
+                    relp = p.relative_to(src)
+                    if p.is_file() and not (set(relp.parts[:-1]) & SKIP_DIRS) and p.name not in SKIP_FILES \
+                            and not p.name.endswith(SKIP_SUFFIX):
+                        sources[f"{kind}/{src.name}/{relp.as_posix()}"] = p
+        omit = [o.strip("/") for o in a.omit]
+        left_out = lambda rel: any(rel == o or rel.startswith(o + "/") for o in omit)
+        keep = select_cited(sources, left_out)
+        for rel in keep:
+            src = sources[rel]
+            if src.stat().st_size > MAX_FILE:
+                omitted.append(f"{rel} ({src.stat().st_size / 1e6:.1f} MB)")
+                continue
+            out = dest / rel
+            out.parent.mkdir(parents=True, exist_ok=True)
+            if src.name == "verdict.md":
+                out.write_text(verdict_only(src, VERDICT_LINE), encoding="utf-8")
+            elif src.name == "send_verdict.md":
+                out.write_text(verdict_only(src, SEND_LINE), encoding="utf-8")
+            elif src.suffix in TEXT:
+                t = src.read_text(encoding="utf-8", errors="replace").replace(str(WS), "<workspace>")
+                t = ATTRIBUTION.sub("", t)   # "Generated with <agent tool>" lines: not part of the results
+                for why in reasons:   # a quoted verdict keeps its decision, not the human's words
+                    t = re.sub(r"\s*:\s*" + re.escape(why), "", t).replace(why, "(the human's reason, not published)")
+                # a kept file's mention of a left-out path, or of a workspace record that is never copied, says so
+                for o in omit + list(PRIVATE_RECORDS) + [c.name for c in HERE.glob("candidates*.md")]:
+                    o_rel = o.split("/", 2)[2] if o.count("/") >= 2 else o
+                    t = re.sub(r"(?<![\w.-])((?:[\w$.-]+/)*" + re.escape(o_rel) + r"/?)(?![\w.-]*[\w-])",
+                               r"\1 (not included)", t)
+                t = scrub(t)
+                if src.suffix in (".sh", ".py"):   # a default path that only existed on the run's machine: required now
+                    t = re.sub(r"\$\{(\w+):-<tmp>/([^}]*)\}", r"${\1:?set \1 to your folder like \2}", t)
+                out.write_text(t, encoding="utf-8")
+            else:
+                shutil.copy2(src, out)
+        if keep:
+            notes = HERE / "export_notes.md"   # the orchestrator's notes for readers (known issues), if any
+            (dest / "README.md").write_text(ABOUT + ("\n## Notes on this run\n\n" + scrub(notes.read_text(encoding="utf-8")).strip()
+                                                     + "\n" if notes.is_file() else ""), encoding="utf-8")
+        if omitted:
+            (dest / "LINKS.md").write_text("# Files not in this folder\nEach was over the size limit; host it elsewhere "
+                                           "(a release asset, Zenodo, a dataset hub) and put its URL after the arrow.\n" +
+                                           "".join(f"- {o} -> <URL>\n" for o in omitted), encoding="utf-8")
+        if not any(p.is_file() for p in dest.rglob("*")):   # nothing to publish yet (only candidates): no folder
+            shutil.rmtree(dest)
+            rd = None
+            for up in (dest.parent, dest.parent.parent):   # and the case and benchmark folders it would have made
+                if up.is_dir() and not any(up.iterdir()):
+                    up.rmdir()
+        print(f"results: {dest if rd else 'none (nothing to publish yet)'} "
+              f"({sum(p.stat().st_size for p in dest.rglob('*') if p.is_file()) / 1e6 if rd else 0:.1f} MB"
+              f"{'; omitted ' + str(len(omitted)) + ' files, listed in LINKS.md' if omitted else ''})")
+    have = (lambda rel: f"{rd}/{rel}" if (dest / rel).is_file() else None) if not a.record_only else (lambda rel: None)
+
+    # ---- findings (the contract)
+    findings = []
+    for cid, inf in info.items():
+        fx, vd = d_fixes.get(cid), inf["verdict"]
+        send = fx["_send"] if fx else None
+        if inf["withdrawn"]:
+            st = "withdrawn"
+        elif vd and vd["decision"] == "reject":
+            st = "rejected"
+        elif vd and vd["decision"] == "stop":
+            st = "stopped"
+        elif vd:
+            st = "verified"
+            if fx:
+                st = {"approved": "awaiting_send", "rejected": "correction_rejected"}.get(fx["status"], "correcting")
+                if send:
+                    st = "ready_to_send" if send["decision"] == "send" else "held"
+                if fx["id"] in prs:
+                    st = "sent"
+        elif inf["ruling"] == "bug":
+            st = "awaiting_verification"
+        elif inf["ruling"] == "not a bug":
+            st = "not_a_bug"
+        elif inf["complete"]:
+            st = "under_review"
+        else:
+            st = "investigating"
+        hv = None
+        if vd and vd["decision"] in ("accept", "reject"):
+            hv = {"by": a.verifier, "finding_real": vd["decision"] == "accept", "finding_date": vd["date"],
+                  "correction_ok": (send["decision"] == "send") if send else None,
+                  "correction_date": send["date"] if send else None,
+                  "note": None}   # the human's free-text reasons are not published
+        fvid = have(f"fixes/{fx['id']}/evidence/key.mp4") if fx else None
+        cvid = have(f"cases/{cid}/evidence/key.mp4")
+        videos = ({"side_by_side": fvid, "made_with": "correction", "note": "as is (left) | with the fix (right)"} if fvid else
+                  {"side_by_side": cvid, "made_with": "demo", "note": "as is (left) | with the demo correction (right); provisional"}
+                  if cvid else None)
+        correction = None
+        if fx:
+            correction = {"id": fx["id"], "status": fx["status"], "diff": have(f"fixes/{fx['id']}/fix.diff"),
+                          "branch": None,   # the local branch name means nothing outside the workspace
+                          "review": {"outcome": fx["reviewer"], "by": "Reviewer (agent)",
+                                     "summary": "; ".join(x for x in (fx["reviewer_answers"], "returned once before"
+                                                                       if fx["returned_once"] else None) if x) or None}
+                          if fx["reviewer"] else None, "cost_pct": None, "level": fx["level"]}
+        links = [{"label": lbl, "href": h} for lbl, h in (
+            ("case", have(f"cases/{cid}/case.md")), ("Judge's ruling", have(f"cases/{cid}/ruling.md")),
+            ("fix", have(f"fixes/{fx['id']}/fix.md") if fx else None),
+            ("review", have(f"fixes/{fx['id']}/fix_review.md") if fx else None)) if h]
+        findings.append({"id": cid, "title": inf["title"], "claim": inf["claim"], "status": st,
+                         "explanation": have(f"cases/{cid}/explanation.html"), "videos": videos, "human_verification": hv,
+                         "correction": correction,
+                         "upstream_pr": {"url": prs[fx["id"]], "state": None, "created_at": None, "merged_at": None,
+                                         "closed_at": None, "author": None, "last_checked": None}
+                         if fx and fx["id"] in prs else None,
+                         "contributor": a.contributor, "links": links})
+
+    fwinfo = state.get("framework") or {}
+    cf = HERE / "candidates.md"
+    run = {"id": run_id,
+           "framework": {"id": man["id"], "version": fwinfo.get("version") or man["version"], "commit": fwinfo.get("commit")},
+           "agents": agents, "contributor": a.contributor,
+           "status": "finished" if (cf.is_file() and re.search(r"^Top:\s*none", cf.read_text(), re.M)) or (
+               findings and all(f["status"] in ENDED for f in findings) and not any(p["status"] == "running" for p in phases))
+           else "active",
+           "started": min(starts, key=lambda t: utc(t) if len(t) > 10 else t + "T00:00:00Z") if starts else None,
+           "updated": max([p.get("ended") or p.get("started") or "" for p in phases] or [""]) or None,
+           "simulator": simulator, "phases": phases, "findings": findings,
+           "candidates": [{"id": f"{k['id']}" + (f" (round {k['round']})" if len({x['round'] for x in candidates}) > 1 else ""),
+                           "title": k["title"]} for k in candidates] or None,
+           "framework_detail": {"candidates": candidates, "cases": d_cases,
+                                "fixes": [{k: v for k, v in f.items() if not k.startswith("_")} for f in d_fixes.values()]},
+           "results_dir": None if a.record_only else rd, "note": a.note}
+    for ph in phases:   # times in UTC, as the PR tracker writes them; no costs
+        ph["started"], ph["ended"] = utc(ph.get("started")), utc(ph.get("ended"))
+        for la in ph.get("launches") or []:
+            la["start"], la["end"] = utc(la.get("start")), utc(la.get("end"))
+    run["started"], run["updated"] = utc(run["started"]), utc(run["updated"])
+    if simulator is None:
+        run.pop("simulator")
+
+    rec = old if (old and old.get("schema_version") == 2 and old.get("benchmark") == a.benchmark
+                  and str(old.get("case")) == str(a.case)) else \
+        {"schema_version": 2, "benchmark": a.benchmark, "case": str(a.case), "scene": None, "notes": None, "runs": []}
+    scenes = sorted(p.name for p in (WS / "cases").iterdir() if p.is_dir()) if (WS / "cases").is_dir() else []
+    rec["scene"] = rec.get("scene") or (scenes[0] if len(scenes) == 1 else None)
+    tracked = {(f.get("upstream_pr") or {}).get("url"): f["upstream_pr"] for r in rec["runs"] for f in r.get("findings", [])
+               if (f.get("upstream_pr") or {}).get("url")}
+    for f in findings:   # what tools/track_prs.py already read about the same PR is kept
+        if f["upstream_pr"] and f["upstream_pr"]["url"] in tracked:
+            f["upstream_pr"] = tracked[f["upstream_pr"]["url"]]
+    rec["runs"] = [r for r in rec["runs"] if r["id"] != run_id] + [run]
+    rec_path.parent.mkdir(parents=True, exist_ok=True)
+    text = json.dumps(rec, indent=2, ensure_ascii=False).replace(str(WS), "<workspace>")
+    rec_path.write_text(scrub(text) + "\n", encoding="utf-8")
+    print(f"record: {rec_path}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

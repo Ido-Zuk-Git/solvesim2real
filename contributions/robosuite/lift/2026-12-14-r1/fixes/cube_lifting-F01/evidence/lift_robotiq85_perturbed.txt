@@ -1,0 +1,8 @@
+Robotiq85 and Kinova3 lift success, seeds 0-9 (digit per seed, 1 = lifted), as is vs fixed (final fix, GRASP_IMPRATIO 3e3, export pinned-df2f85d3da480b18). offset 0: runs/gen9 (s0-2) + runs/lift9 (s3-9); +-0.0001 m: runs/lift9p (lift_perturbed.sh). A side = as-is export.
+Panda+Robotiq85 offset 0: as is 1000011001 4/10 | fixed 1001011001 5/10
+Panda+Robotiq85 offset -0.0001: as is 1000011001 4/10 | fixed 1000011001 4/10
+Panda+Robotiq85 offset 0.0001: as is 1000011000 3/10 | fixed 1000011001 4/10
+Kinova3 offset 0: as is 1000011000 3/10 | fixed 1001011001 5/10
+Kinova3 offset -0.0001: as is 1000011001 4/10 | fixed 1001011001 5/10
+Kinova3 offset 0.0001: as is 1000011000 3/10 | fixed 1001011001 5/10
+total: as is 21/60 | fixed 28/60; runs lifted only as is: 0, only fixed: 7

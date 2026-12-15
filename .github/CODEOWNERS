@@ -1,0 +1,4 @@
+# Results and records of existing runs: their contributor reviews any change (tools/check_ownership.py enforces the
+# same rule in CI). Add a line for each run that is merged.
+/contributions/robosuite/lift/2026-12-14-r1/  @Ido-Zuk-Git
+/registry/progress/robosuite/lift.json        @Ido-Zuk-Git

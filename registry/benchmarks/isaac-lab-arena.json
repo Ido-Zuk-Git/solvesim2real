@@ -1,0 +1,768 @@
+{
+  "id": "isaac-lab-arena",
+  "name": "Isaac Lab-Arena (built-in evaluation environments)",
+  "url": "https://isaac-sim.github.io/IsaacLab-Arena/",
+  "website": "https://isaac-sim.github.io/IsaacLab-Arena/",
+  "repo": "https://github.com/isaac-sim/IsaacLab-Arena",
+  "paper": "https://github.com/isaac-sim/IsaacLab-Arena (no paper; cite as @misc isaaclab-arena2025; underlying Isaac Lab paper https://arxiv.org/abs/2511.04831)",
+  "year": 2025,
+  "last_release": "v0.4 alpha (release/0.4.0 branch per README; no GitHub releases; last commit 2026-12-14)",
+  "simulator": "Isaac Lab-Arena on Isaac Lab 3.0 / Isaac Sim 6.2",
+  "engine": "PhysX 5 (Isaac Sim) and Newton (MuJoCo Warp) for deformable / contact-rich envs",
+  "engine_open_source": true,
+  "simulator_repo": "https://github.com/isaac-sim/IsaacLab",
+  "license": "Apache-2.0",
+  "robots": [
+    "DROID (Franka Panda + Robotiq)",
+    "Franka Panda",
+    "Fourier GR1T2",
+    "Unitree G1"
+  ],
+  "used_by": [
+    "Isaac Lab-Arena kitchen_bench: pi0.5 (pi05_droid_jointpos) evaluated Oct-Dec 2026 (docs/pages/example_workflows/kitchen_bench_catalog.rst)",
+    "GR00T N1.x / openpi / DreamZero experiment configs in isaaclab_arena_environments/experiment_configs (2026)",
+    "NVIDIA blog 'Simplify generalist robot policy evaluation in simulation with Isaac Lab-Arena' (GR00T N1.6, pi0, SmolVLA): https://developer.nvidia.com/blog/simplify-generalist-robot-policy-evaluation-in-simulation-with-nvidia-isaac-lab-arena",
+    "LeRobot EnvHub + Isaac Lab-Arena (Hugging Face/NVIDIA blog, 2025): https://huggingface.co/blog/nvidia/generalist-robotpolicy-eval-isaaclab-arena-lerobot",
+    "Hosts RoboTwin 2.0 Arena branch, RoboDojo, LW-BenchHub, X2Real, DexBench (README 'Published Benchmarks')"
+  ],
+  "recent": true,
+  "n_cases": 121,
+  "case_unit": "environment spec / registered example environment (task+scene)",
+  "case_list_source": "https://github.com/isaac-sim/IsaacLab-Arena/tree/main/isaaclab_arena_environments (kitchen_bench/*.yaml, robolab/tasks/*.yaml) + docs/pages/example_workflows/python_environment_catalog.rst",
+  "case_list_complete": true,
+  "cases": [
+    {
+      "id": "kitchen-bench-lightwheel-open-cabinet-u-shaped-with-island-farmhouse2",
+      "name": "kitchen_bench_lightwheel_open_cabinet_u_shaped_with_island_farmhouse2",
+      "suite": "kitchen_bench",
+      "description": "Open the cabinet door next to the shelf. [tags: open_door]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-open-freezer-g-shaped-large-scandinavian",
+      "name": "kitchen_bench_lightwheel_open_freezer_g_shaped_large_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Open the freezer right door. [tags: open_door]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-open-fridge",
+      "name": "kitchen_bench_lightwheel_open_fridge",
+      "suite": "kitchen_bench",
+      "description": "open the fridge door [tags: open_door]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-open-fridge-g-shaped-large-scandinavian",
+      "name": "kitchen_bench_lightwheel_open_fridge_g_shaped_large_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Open the fridge left door. [tags: open_door]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-open-fridge-u-shaped-with-island-farmhouse2",
+      "name": "kitchen_bench_lightwheel_open_fridge_u_shaped_with_island_farmhouse2",
+      "suite": "kitchen_bench",
+      "description": "Open the fridge door. [tags: open_door]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-open-microwave",
+      "name": "kitchen_bench_lightwheel_open_microwave",
+      "suite": "kitchen_bench",
+      "description": "open the microwave door [tags: open_door]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-open-microwave-g-shaped-large-scandinavian",
+      "name": "kitchen_bench_lightwheel_open_microwave_g_shaped_large_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Open the microwave door. [tags: open_door]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-open-oven-g-shaped-large-scandinavian",
+      "name": "kitchen_bench_lightwheel_open_oven_g_shaped_large_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Open the oven door below the microwave. [tags: open_door]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-open-right-microwave-l-shaped-scandinavian",
+      "name": "kitchen_bench_lightwheel_open_right_microwave_l_shaped_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Pull the handle to open the microwave door on the right wall. [tags: open_door]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-pick-and-place",
+      "name": "kitchen_bench_lightwheel_pick_and_place",
+      "suite": "kitchen_bench",
+      "description": "pick up the mustard bottle and place it in the bowl [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-pick-apple-shelf-in-bowl-u-shaped-with-island-farmhouse2",
+      "name": "kitchen_bench_lightwheel_pick_apple_shelf_in_bowl_u_shaped_with_island_farmhouse2",
+      "suite": "kitchen_bench",
+      "description": "Pick up the apple from the shelf and put it in the red bowl on the counter. [tags: pick_and_place, multi_level]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-pick-lemon-shelf-on-plate-u-shaped-with-island-farmhouse2",
+      "name": "kitchen_bench_lightwheel_pick_lemon_shelf_on_plate_u_shaped_with_island_farmhouse2",
+      "suite": "kitchen_bench",
+      "description": "Pick up the fruit from the shelf and place it into the plate. [tags: pick_and_place, multi_level]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-pick-orange-shelf-on-plate-u-shaped-with-island-farmhouse2",
+      "name": "kitchen_bench_lightwheel_pick_orange_shelf_on_plate_u_shaped_with_island_farmhouse2",
+      "suite": "kitchen_bench",
+      "description": "Pick up the orange from the shelf and place it on the plate on the counter below. [tags: pick_and_place, multi_level]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-place-bananas-in-wooden-bowl-u-shaped-with-island-farmhouse2",
+      "name": "kitchen_bench_lightwheel_place_bananas_in_wooden_bowl_u_shaped_with_island_farmhouse2",
+      "suite": "kitchen_bench",
+      "description": "Pick up both bananas from the plate and place them into the wooden bowl in either order. [tags: pick_and_place, multi_object]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-place-ladle-in-plate-g-shaped-large-scandinavian",
+      "name": "kitchen_bench_lightwheel_place_ladle_in_plate_g_shaped_large_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Pick up the ladle from the counter top and place it into the plate. [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-place-lime-in-wooden-bowl-l-shaped-scandinavian",
+      "name": "kitchen_bench_lightwheel_place_lime_in_wooden_bowl_l_shaped_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Pick up the lime from the counter top and place it into the wooden bowl. [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-place-pepsi-in-basket-u-shaped-with-island-farmhouse2",
+      "name": "kitchen_bench_lightwheel_place_pepsi_in_basket_u_shaped_with_island_farmhouse2",
+      "suite": "kitchen_bench",
+      "description": "Pick up the Pepsi can from the counter top and place it into the mini plastic basket. [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-place-three-fruits-in-wooden-bowl-l-shaped-scandinavian",
+      "name": "kitchen_bench_lightwheel_place_three_fruits_in_wooden_bowl_l_shaped_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Put all three fruits, the lime, lemon and apple, into the wooden bowl. [tags: pick_and_place, multi_object]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-press-left-toaster-cancel-button-g-shaped-large-scandinavian",
+      "name": "kitchen_bench_lightwheel_press_left_toaster_cancel_button_g_shaped_large_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Press and hold the left cancel button on the toaster. [tags: press_button]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-press-right-toaster-cancel-button-g-shaped-large-scandinavian",
+      "name": "kitchen_bench_lightwheel_press_right_toaster_cancel_button_g_shaped_large_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Press and hold the right cancel button on the toaster. [tags: press_button]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-stack-soup-on-cracker-box-one-wall-coastal",
+      "name": "kitchen_bench_lightwheel_stack_soup_on_cracker_box_one_wall_coastal",
+      "suite": "kitchen_bench",
+      "description": "Place the soup can on top of the cracker box. [tags: pick_and_place, stack]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-turn-oven-temperature-knob-g-shaped-large-scandinavian",
+      "name": "kitchen_bench_lightwheel_turn_oven_temperature_knob_g_shaped_large_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Turn the large temperature knob on the right side of the oven below the microwave to level 3. [tags: turn_knob]"
+    },
+    {
+      "id": "kitchen-bench-lightwheel-turn-toaster-oven-timer-knob-l-shaped-scandinavian",
+      "name": "kitchen_bench_lightwheel_turn_toaster_oven_timer_knob_l_shaped_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Turn the lower timer knob on the toaster oven clockwise to level 2. [tags: turn_knob]"
+    },
+    {
+      "id": "kitchen-bench-press-blender-one-wall-coastal",
+      "name": "kitchen_bench_press_blender_one_wall_coastal",
+      "suite": "kitchen_bench",
+      "description": "Press the power button to the right of the blender's speed dial. [tags: press_button]"
+    },
+    {
+      "id": "kitchen-bench-press-coffee-machine108-u-shaped-with-island-farmhouse2",
+      "name": "kitchen_bench_press_coffee_machine108_u_shaped_with_island_farmhouse2",
+      "suite": "kitchen_bench",
+      "description": "Press the right round button above the coffee dispenser. [tags: press_button]"
+    },
+    {
+      "id": "kitchen-bench-press-electric-kettle-one-wall-with-island-farmhouse1",
+      "name": "kitchen_bench_press_electric_kettle_one_wall_with_island_farmhouse1",
+      "suite": "kitchen_bench",
+      "description": "Press the lid-release button on top of the kettle handle. [tags: press_button]"
+    },
+    {
+      "id": "kitchen-bench-press-espresso-machine-u-shaped-modern1",
+      "name": "kitchen_bench_press_espresso_machine_u_shaped_modern1",
+      "suite": "kitchen_bench",
+      "description": "Press the leftmost power button above the pressure gauge on the espresso machine. [tags: press_button]"
+    },
+    {
+      "id": "kitchen-bench-press-microwave-g-shaped-large-scandinavian",
+      "name": "kitchen_bench_press_microwave_g_shaped_large_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Press the large rectangular door-release button at the bottom right of the microwave. [tags: press_button]"
+    },
+    {
+      "id": "kitchen-bench-press-stand-mixer-g-shaped-farmhouse2",
+      "name": "kitchen_bench_press_stand_mixer_g_shaped_farmhouse2",
+      "suite": "kitchen_bench",
+      "description": "Press the head-lock button on the left side of the stand mixer. [tags: press_button]"
+    },
+    {
+      "id": "kitchen-bench-press-toaster053-g-shaped-rustic",
+      "name": "kitchen_bench_press_toaster053_g_shaped_rustic",
+      "suite": "kitchen_bench",
+      "description": "Press the small cancel button beside the browning dial on the toaster. [tags: press_button]"
+    },
+    {
+      "id": "kitchen-bench-press-toaster-oven-galley-industrial",
+      "name": "kitchen_bench_press_toaster_oven_galley_industrial",
+      "suite": "kitchen_bench",
+      "description": "Press the button below the timer knob on the right of the toaster oven's front panel. [tags: press_button]"
+    },
+    {
+      "id": "kitchen-bench-replicator-g-shape-banana-and-orange-in-bowl",
+      "name": "kitchen_bench_replicator_g_shape_banana_and_orange_in_bowl",
+      "suite": "kitchen_bench",
+      "description": "Pick up the banana and the orange and place both fruits into the wooden bowl in either order. [tags: pick_and_place, multi_object]"
+    },
+    {
+      "id": "kitchen-bench-replicator-g-shape-banana-bowl",
+      "name": "kitchen_bench_replicator_g_shape_banana_bowl",
+      "suite": "kitchen_bench",
+      "description": "pick up the banana and place it in the red bowl [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-g-shape-banana-in-left-bowl",
+      "name": "kitchen_bench_replicator_g_shape_banana_in_left_bowl",
+      "suite": "kitchen_bench",
+      "description": "Pick up the banana and place it in the left red bowl. [tags: pick_and_place, spatial_reasoning]"
+    },
+    {
+      "id": "kitchen-bench-replicator-g-shape-bowl-sink",
+      "name": "kitchen_bench_replicator_g_shape_bowl_sink",
+      "suite": "kitchen_bench",
+      "description": "pick up the bowl and place it in the sink [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-g-shape-mustard-bowl",
+      "name": "kitchen_bench_replicator_g_shape_mustard_bowl",
+      "suite": "kitchen_bench",
+      "description": "pick up the mustard bottle and place it in the red bowl [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-g-shape-mustard-on-wooden-block",
+      "name": "kitchen_bench_replicator_g_shape_mustard_on_wooden_block",
+      "suite": "kitchen_bench",
+      "description": "Pick up the mustard bottle and place it on top of the wooden block. [tags: pick_and_place, stack]"
+    },
+    {
+      "id": "kitchen-bench-replicator-g-shape-turn-stand-mixer-knob",
+      "name": "kitchen_bench_replicator_g_shape_turn_stand_mixer_knob",
+      "suite": "kitchen_bench",
+      "description": "Turn the speed knob on the stand mixer clockwise to the lowest speed setting. [tags: turn_knob]"
+    },
+    {
+      "id": "kitchen-bench-replicator-l-island-banana-bowl",
+      "name": "kitchen_bench_replicator_l_island_banana_bowl",
+      "suite": "kitchen_bench",
+      "description": "pick up the banana and place it in the red bowl [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-l-island-bowl-sink",
+      "name": "kitchen_bench_replicator_l_island_bowl_sink",
+      "suite": "kitchen_bench",
+      "description": "pick up the bowl and place it in the sink [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-l-island-mustard-bowl",
+      "name": "kitchen_bench_replicator_l_island_mustard_bowl",
+      "suite": "kitchen_bench",
+      "description": "pick up the mustard bottle and place it in the red bowl [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-l-shape-banana-bowl",
+      "name": "kitchen_bench_replicator_l_shape_banana_bowl",
+      "suite": "kitchen_bench",
+      "description": "pick up the banana and place it in the red bowl [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-l-shape-bowl-sink",
+      "name": "kitchen_bench_replicator_l_shape_bowl_sink",
+      "suite": "kitchen_bench",
+      "description": "pick up the bowl and place it in the sink [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-l-shape-mustard-bowl",
+      "name": "kitchen_bench_replicator_l_shape_mustard_bowl",
+      "suite": "kitchen_bench",
+      "description": "pick up the mustard bottle and place it in the red bowl [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-peninsula-bowl-sink",
+      "name": "kitchen_bench_replicator_peninsula_bowl_sink",
+      "suite": "kitchen_bench",
+      "description": "pick up the bowl and place it in the sink [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-peninsula-mustard-bowl",
+      "name": "kitchen_bench_replicator_peninsula_mustard_bowl",
+      "suite": "kitchen_bench",
+      "description": "pick up the mustard bottle and place it in the red bowl [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-peninsula-soup-in-far-bowl",
+      "name": "kitchen_bench_replicator_peninsula_soup_in_far_bowl",
+      "suite": "kitchen_bench",
+      "description": "Pick up the soup can and put it in the red bowl farthest from the robot. [tags: pick_and_place, spatial_reasoning]"
+    },
+    {
+      "id": "kitchen-bench-replicator-u-shape-banana-bowl",
+      "name": "kitchen_bench_replicator_u_shape_banana_bowl",
+      "suite": "kitchen_bench",
+      "description": "pick up the banana and place it in the red bowl [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-u-shape-bowl-sink",
+      "name": "kitchen_bench_replicator_u_shape_bowl_sink",
+      "suite": "kitchen_bench",
+      "description": "pick up the bowl and place it in the sink [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-replicator-u-shape-mustard-bowl",
+      "name": "kitchen_bench_replicator_u_shape_mustard_bowl",
+      "suite": "kitchen_bench",
+      "description": "pick up the mustard bottle and place it in the red bowl [tags: pick_and_place]"
+    },
+    {
+      "id": "kitchen-bench-spatial-apple-in-right-bowl-g-shape",
+      "name": "kitchen_bench_spatial_apple_in_right_bowl_g_shape",
+      "suite": "kitchen_bench",
+      "description": "Pick up the apple and place it in the bowl on the right. [tags: pick_and_place, spatial_reasoning]"
+    },
+    {
+      "id": "kitchen-bench-spatial-bagel-on-plate-left-of-mug-l-island",
+      "name": "kitchen_bench_spatial_bagel_on_plate_left_of_mug_l_island",
+      "suite": "kitchen_bench",
+      "description": "Pick up the bagel and place it on the plate to the left of the mug. [tags: pick_and_place, spatial_reasoning]"
+    },
+    {
+      "id": "kitchen-bench-spatial-lemon-on-near-plate-peninsula",
+      "name": "kitchen_bench_spatial_lemon_on_near_plate_peninsula",
+      "suite": "kitchen_bench",
+      "description": "Pick up the lemon and put it on the plate closest to the robot. [tags: pick_and_place, spatial_reasoning]"
+    },
+    {
+      "id": "kitchen-bench-spatial-lime-in-bowl-between-landmarks-coastal",
+      "name": "kitchen_bench_spatial_lime_in_bowl_between_landmarks_coastal",
+      "suite": "kitchen_bench",
+      "description": "Pick up the lime and put it in the bowl between the mug and the mustard bottle. [tags: pick_and_place, spatial_reasoning]"
+    },
+    {
+      "id": "kitchen-bench-spatial-orange-in-back-right-bowl-l-island",
+      "name": "kitchen_bench_spatial_orange_in_back_right_bowl_l_island",
+      "suite": "kitchen_bench",
+      "description": "Pick up the orange and put it in the back-right bowl. [tags: pick_and_place, spatial_reasoning]"
+    },
+    {
+      "id": "kitchen-bench-spatial-orange-in-front-right-bowl-l-island",
+      "name": "kitchen_bench_spatial_orange_in_front_right_bowl_l_island",
+      "suite": "kitchen_bench",
+      "description": "Pick up the orange and put it in the front-right bowl. [tags: pick_and_place, spatial_reasoning]"
+    },
+    {
+      "id": "kitchen-bench-spatial-pepper-in-middle-bowl-scandinavian",
+      "name": "kitchen_bench_spatial_pepper_in_middle_bowl_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Pick up the red bell pepper and place it in the middle bowl. [tags: pick_and_place, spatial_reasoning]"
+    },
+    {
+      "id": "kitchen-bench-spatial-red-onion-in-bowl-nearest-pepper-farmhouse",
+      "name": "kitchen_bench_spatial_red_onion_in_bowl_nearest_pepper_farmhouse",
+      "suite": "kitchen_bench",
+      "description": "Pick up the red onion and put it in the bowl closest to the red bell pepper. [tags: pick_and_place, spatial_reasoning]"
+    },
+    {
+      "id": "kitchen-bench-spatial-sponge-on-tray-behind-plate-u-shape",
+      "name": "kitchen_bench_spatial_sponge_on_tray_behind_plate_u_shape",
+      "suite": "kitchen_bench",
+      "description": "Pick up the sponge and place it on the tray behind the plate. [tags: pick_and_place, spatial_reasoning]"
+    },
+    {
+      "id": "kitchen-bench-turn-blender003-l-shaped-scandinavian",
+      "name": "kitchen_bench_turn_blender003_l_shaped_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Turn the silver speed dial near the bottom of the black blender clockwise. [tags: turn_knob]"
+    },
+    {
+      "id": "kitchen-bench-turn-blender008-one-wall-coastal",
+      "name": "kitchen_bench_turn_blender008_one_wall_coastal",
+      "suite": "kitchen_bench",
+      "description": "Turn the large numbered dial on the front of the white blender clockwise. [tags: turn_knob]"
+    },
+    {
+      "id": "kitchen-bench-turn-forgecad-air-fryer-galley-industrial",
+      "name": "kitchen_bench_turn_forgecad_air_fryer_galley_industrial",
+      "suite": "kitchen_bench",
+      "description": "Turn the round timer dial on the front of the black air fryer clockwise. [tags: turn_knob]"
+    },
+    {
+      "id": "kitchen-bench-turn-forgecad-toaster-g-shaped-rustic",
+      "name": "kitchen_bench_turn_forgecad_toaster_g_shaped_rustic",
+      "suite": "kitchen_bench",
+      "description": "Turn the round browning dial on the front of the silver toaster clockwise. [tags: turn_knob]"
+    },
+    {
+      "id": "kitchen-bench-turn-palatial-toaster-u-shaped-modern1",
+      "name": "kitchen_bench_turn_palatial_toaster_u_shaped_modern1",
+      "suite": "kitchen_bench",
+      "description": "Turn the toaster's round browning dial counterclockwise. [tags: turn_knob]"
+    },
+    {
+      "id": "kitchen-bench-turn-stand-mixer003-g-shaped-large-scandinavian",
+      "name": "kitchen_bench_turn_stand_mixer003_g_shaped_large_scandinavian",
+      "suite": "kitchen_bench",
+      "description": "Turn the large round knob on the side of the stand mixer clockwise to turn it on. [tags: turn_knob]"
+    },
+    {
+      "id": "kitchen-bench-turn-toaster002-one-wall-with-island-farmhouse1",
+      "name": "kitchen_bench_turn_toaster002_one_wall_with_island_farmhouse1",
+      "suite": "kitchen_bench",
+      "description": "Turn the black round dial at the bottom of the toaster clockwise. [tags: turn_knob]"
+    },
+    {
+      "id": "kitchen-bench-turn-toaster-oven001-u-shaped-with-island-farmhouse2",
+      "name": "kitchen_bench_turn_toaster_oven001_u_shaped_with_island_farmhouse2",
+      "suite": "kitchen_bench",
+      "description": "Turn the middle temperature knob on the toaster oven clockwise to a low temperature. [tags: turn_knob]"
+    },
+    {
+      "id": "apple-and-yogurt-in-bowl",
+      "name": "apple_and_yogurt_in_bowl",
+      "suite": "robolab",
+      "description": "Put the apple and yogurt in the bowl"
+    },
+    {
+      "id": "bagels-on-plate",
+      "name": "bagels_on_plate",
+      "suite": "robolab",
+      "description": "Put the bagels on the plate"
+    },
+    {
+      "id": "banana-in-bowl",
+      "name": "banana_in_bowl",
+      "suite": "robolab",
+      "description": "pick up the banana and place it in the bowl"
+    },
+    {
+      "id": "banana-on-plate",
+      "name": "banana_on_plate",
+      "suite": "robolab",
+      "description": "Pick up the banana and place it on the plate."
+    },
+    {
+      "id": "banana-then-rubiks-cube",
+      "name": "banana_then_rubiks_cube",
+      "suite": "robolab",
+      "description": "pick up the banana and place it in the bowl ; pick up the cube and place it in the bowl"
+    },
+    {
+      "id": "bbq-sauce-in-bin",
+      "name": "bbq_sauce_in_bin",
+      "suite": "robolab",
+      "description": "Put the red BBQ sauce bottles in the grey bin"
+    },
+    {
+      "id": "big-pumpkin-in-bin",
+      "name": "big_pumpkin_in_bin",
+      "suite": "robolab",
+      "description": "Put the bigger pumpkin in the bin"
+    },
+    {
+      "id": "black-items-in-bin",
+      "name": "black_items_in_bin",
+      "suite": "robolab",
+      "description": "Put the black items in the grey bin"
+    },
+    {
+      "id": "bowl-in-bin",
+      "name": "bowl_in_bin",
+      "suite": "robolab",
+      "description": "put the bowl in the grey bin"
+    },
+    {
+      "id": "butter-above-raisin",
+      "name": "butter_above_raisin",
+      "suite": "robolab",
+      "description": "pick up the butter box and place it on top of the raisin box"
+    },
+    {
+      "id": "canned-food-in-bin",
+      "name": "canned_food_in_bin",
+      "suite": "robolab",
+      "description": "Put the canned food in the grey bin"
+    },
+    {
+      "id": "clamp-in-right-bin",
+      "name": "clamp_in_right_bin",
+      "suite": "robolab",
+      "description": "pick up the spring clamp and place it in the right bin"
+    },
+    {
+      "id": "clear-organic-objects",
+      "name": "clear_organic_objects",
+      "suite": "robolab",
+      "description": "Clear away the organic objects"
+    },
+    {
+      "id": "clutter-plastic",
+      "name": "clutter_plastic",
+      "suite": "robolab",
+      "description": "Put all plastic bottles away in the bin"
+    },
+    {
+      "id": "clutter-pumpkin",
+      "name": "clutter_pumpkin",
+      "suite": "robolab",
+      "description": "Put all the pumpkins away in the bin"
+    },
+    {
+      "id": "coffee-pot-in-bin",
+      "name": "coffee_pot_in_bin",
+      "suite": "robolab",
+      "description": "pick up the coffee pot and place it into the grey bin"
+    },
+    {
+      "id": "condiments-in-bin",
+      "name": "condiments_in_bin",
+      "suite": "robolab",
+      "description": "Sort the sauce condiments into the grey bin"
+    },
+    {
+      "id": "electronics-in-bin",
+      "name": "electronics_in_bin",
+      "suite": "robolab",
+      "description": "Put the electronic devices in the grey bin"
+    },
+    {
+      "id": "food-packing-1-boxes",
+      "name": "food_packing_1_boxes",
+      "suite": "robolab",
+      "description": "pick up the cheez it box and place it into the bin"
+    },
+    {
+      "id": "food-packing-1-cans",
+      "name": "food_packing_1_cans",
+      "suite": "robolab",
+      "description": "Pack canned foods into the bin"
+    },
+    {
+      "id": "hammers-in-left-bin",
+      "name": "hammers_in_left_bin",
+      "suite": "robolab",
+      "description": "Put the red hammer and black hammer in the left bin"
+    },
+    {
+      "id": "larger-object-raisin-box-in-bin",
+      "name": "larger_object_raisin_box_in_bin",
+      "suite": "robolab",
+      "description": "Place the larger object in the grey bin."
+    },
+    {
+      "id": "marker-in-mug",
+      "name": "marker_in_mug",
+      "suite": "robolab",
+      "description": "Put the whiteboard marker in the mug"
+    },
+    {
+      "id": "mouse-on-keyboard",
+      "name": "mouse_on_keyboard",
+      "suite": "robolab",
+      "description": "place the computer mouse on the keyboard"
+    },
+    {
+      "id": "mustard-above-raisin",
+      "name": "mustard_above_raisin",
+      "suite": "robolab",
+      "description": "Place the mustard on the raisin box."
+    },
+    {
+      "id": "mustard-in-left-bin",
+      "name": "mustard_in_left_bin",
+      "suite": "robolab",
+      "description": "put the mustard in the left bin"
+    },
+    {
+      "id": "mustard-in-right-bin",
+      "name": "mustard_in_right_bin",
+      "suite": "robolab",
+      "description": "Put the mustard in the right bin"
+    },
+    {
+      "id": "non-hammer-tools-in-right-bin",
+      "name": "non_hammer_tools_in_right_bin",
+      "suite": "robolab",
+      "description": "Put the non-hammer tools in the right bin"
+    },
+    {
+      "id": "rubiks-cube",
+      "name": "rubiks_cube",
+      "suite": "robolab",
+      "description": "Put the cube in the bowl"
+    },
+    {
+      "id": "rubiks-cube-and-banana",
+      "name": "rubiks_cube_and_banana",
+      "suite": "robolab",
+      "description": "Put the cube and the banana in the bowl"
+    },
+    {
+      "id": "rubiks-cube-then-banana",
+      "name": "rubiks_cube_then_banana",
+      "suite": "robolab",
+      "description": "Put the cube then the banana in the bowl"
+    },
+    {
+      "id": "sauce-bottles-crate",
+      "name": "sauce_bottles_crate",
+      "suite": "robolab",
+      "description": "place the bbq sauce bottle into the purple crate on the table"
+    },
+    {
+      "id": "small-pumpkin-in-bin",
+      "name": "small_pumpkin_in_bin",
+      "suite": "robolab",
+      "description": "Put the small pumpkin in the bin"
+    },
+    {
+      "id": "smaller-object-butter-in-bin",
+      "name": "smaller_object_butter_in_bin",
+      "suite": "robolab",
+      "description": "Place the smaller object in the grey bin."
+    },
+    {
+      "id": "smartphone-in-bin",
+      "name": "smartphone_in_bin",
+      "suite": "robolab",
+      "description": "Put the smartphone in the grey bin"
+    },
+    {
+      "id": "throw-away-apple",
+      "name": "throw_away_apple",
+      "suite": "robolab",
+      "description": "Throw away the apple"
+    },
+    {
+      "id": "throw-away-snacks",
+      "name": "throw_away_snacks",
+      "suite": "robolab",
+      "description": "Put away the snacks in the bin"
+    },
+    {
+      "id": "toy-in-bin",
+      "name": "toy_in_bin",
+      "suite": "robolab",
+      "description": "place the lizard figurine into the grey bin on the table"
+    },
+    {
+      "id": "kitchen-pick-and-place",
+      "name": "kitchen_pick_and_place",
+      "suite": "python_catalog",
+      "description": "Pick an object off the kitchen counter top and place it inside a kitchen cabinet. Supports a single object via ``--object`` or a heterogeneous ``--object_set`` spawning a different object per environment."
+    },
+    {
+      "id": "pick-and-place-maple-table",
+      "name": "pick_and_place_maple_table",
+      "suite": "python_catalog",
+      "description": "Tabletop pick-and-place on the maple Robolab table; used as the introductory ``First Arena Environment`` walkthrough."
+    },
+    {
+      "id": "galileo-pick-and-place",
+      "name": "galileo_pick_and_place",
+      "suite": "python_catalog",
+      "description": "Pick up an object in the Galileo lab environment and place it into a small bin on the shelf."
+    },
+    {
+      "id": "galileo-g1-locomanip-pick-and-place",
+      "name": "galileo_g1_locomanip_pick_and_place",
+      "suite": "python_catalog",
+      "description": "The G1 humanoid navigates the lab, squats, and picks an object off a shelf to place it into a bin on a table to its right. Featured in the :doc:`locomanipulation/index` workflow."
+    },
+    {
+      "id": "gr1-open-microwave",
+      "name": "gr1_open_microwave",
+      "suite": "python_catalog",
+      "description": "The GR1T2 humanoid reaches with its upper body to open a microwave door."
+    },
+    {
+      "id": "gr1-turn-stand-mixer-knob",
+      "name": "gr1_turn_stand_mixer_knob",
+      "suite": "python_catalog",
+      "description": "GR1 humanoid turns the dial on a stand mixer to a target level."
+    },
+    {
+      "id": "press-button",
+      "name": "press_button",
+      "suite": "python_catalog",
+      "description": "Press the button on a coffee machine."
+    },
+    {
+      "id": "tabletop-sort-cubes",
+      "name": "tabletop_sort_cubes",
+      "suite": "python_catalog",
+      "description": "Sort two cubes into two color-matching containers on a table."
+    },
+    {
+      "id": "peg-insert",
+      "name": "peg_insert",
+      "suite": "python_catalog",
+      "description": "Assemble a peg into a hole on a tabletop."
+    },
+    {
+      "id": "gear-mesh",
+      "name": "gear_mesh",
+      "suite": "python_catalog",
+      "description": "Pick a medium gear and mesh it onto a gear base, with small and large reference gears already mounted."
+    },
+    {
+      "id": "tabletop-place-upright",
+      "name": "tabletop_place_upright",
+      "suite": "python_catalog",
+      "description": "Pick a tipped-over mug on the table and place it upright."
+    },
+    {
+      "id": "cube-goal-pose",
+      "name": "cube_goal_pose",
+      "suite": "python_catalog",
+      "description": "Reach a target 6-DoF pose with a cube (goal-conditioned manipulation)."
+    },
+    {
+      "id": "lift-object",
+      "name": "lift_object",
+      "suite": "python_catalog",
+      "description": "Reinforcement-learning task in which the Franka Panda learns to grasp and lift an object to a commanded target position. Featured in the :doc:`reinforcement_learning/index` workflow."
+    },
+    {
+      "id": "gr1-table-multi-object-no-collision",
+      "name": "gr1_table_multi_object_no_collision",
+      "suite": "python_catalog",
+      "description": "Sandbox scene for testing the relation solver: an office table with multiple objects placed via ``On(table)`` plus the built-in no-overlap solver. No success task — useful for ``policy_runner`` smoke tests with ``zero_action`` or any policy."
+    },
+    {
+      "id": "put-item-in-fridge-and-close-door",
+      "name": "put_item_in_fridge_and_close_door",
+      "suite": "python_catalog",
+      "description": "GR1 humanoid sequentially picks an object, places it on the refrigerator shelf, then closes the refrigerator door. Featured in the :doc:`sequential_static_manipulation/index` workflow."
+    },
+    {
+      "id": "franka-put-and-close-door",
+      "name": "franka_put_and_close_door",
+      "suite": "python_catalog",
+      "description": "Sequential pick-and-place of an object into a microwave, followed by closing the microwave door."
+    }
+  ],
+  "notes": "Alpha (v0.4): the APIs change without deprecation. Needs an NVIDIA RTX GPU, Isaac Sim (proprietary licence) and the Lightwheel kitchen assets (the README asks for a Lightwheel endpoint). The robolab suite holds the NVlabs RoboLab tasks (https://github.com/NVlabs/RoboLab) ported to Arena so far. Benchmarks hosted on Arena by other projects (LW-BenchHub ports of RoboCasa and LIBERO, RoboDojo, X2Real, DexBench, RoboTwin) are not listed here. The catalogue's test environments (for example gr1_table_multi_object_no_collision) are included because it lists them. Simulator source: Isaac Lab (https://github.com/isaac-sim/IsaacLab); physics engine: PhysX (https://github.com/NVIDIA-Omniverse/PhysX) or Newton (https://github.com/newton-physics/newton).",
+  "saturation": {
+    "status": "not_saturated",
+    "best_reported": "38.6% avg SR over 67 kitchen_bench tasks - pi0.5 (pi05_droid_jointpos), Oct-Dec 2026",
+    "source": "https://github.com/isaac-sim/IsaacLab-Arena/blob/main/docs/pages/example_workflows/kitchen_bench_catalog.rst",
+    "note": "Only kitchen_bench has a published per-task score; robolab/python-catalog suites have no Arena-specific leaderboard."
+  }
+}

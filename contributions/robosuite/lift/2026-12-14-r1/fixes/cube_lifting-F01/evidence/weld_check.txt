@@ -1,0 +1,18 @@
+Need of the static-body exclusion (body_weldid != 0) in the held condition: spread.py --diag --diag-static on the final export pinned-df2f85d3da480b18 (runs/weld9).
+static_pinched = env.steps in which a static body (table, bins, pegs) touches both finger sides of a gripper; held = steps the fix's condition is true.
+random_Lift static_pinched 0 held 0 of 200
+random_Stack static_pinched 0 held 0 of 200
+random_NutAssembly static_pinched 0 held 0 of 200
+random_PickPlace static_pinched 0 held 0 of 200
+random_Door static_pinched 0 held 0 of 200
+random_Wipe static_pinched 0 held 0 of 200
+random_ToolHang static_pinched 0 held 0 of 200
+random_TwoArmLift static_pinched 0 held 0 of 200
+random_TwoArmPegInHole static_pinched 0 held 0 of 200
+random_TwoArmHandover static_pinched 0 held 0 of 200
+random_TwoArmTransport static_pinched 0 held 0 of 200
+grasp_Panda_s0_d-0.03 static_pinched 60 held 148 of 260
+grasp_R85_s0_d-0.03 static_pinched 60 held 149 of 260
+grasp_Panda_s0_d-0.05 static_pinched 60 held 148 of 260
+grasp_R85_s0_d-0.05 static_pinched 60 held 1 of 260
+grasp_NutAssembly_round static_pinched 0 held 0 of 260

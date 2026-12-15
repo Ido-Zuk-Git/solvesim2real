@@ -1,0 +1,6138 @@
+{
+  "id": "behavior-1k",
+  "name": "BEHAVIOR-1K (OmniGibson) incl. BEHAVIOR Challenge",
+  "url": "https://behavior.stanford.edu/",
+  "website": "https://behavior.stanford.edu/",
+  "repo": "https://github.com/StanfordVL/BEHAVIOR-1K",
+  "paper": "https://arxiv.org/abs/2403.09227",
+  "year": 2022,
+  "last_release": "v3.9.4, 2026-10-30 (GitHub releases); last push 2026-12-14",
+  "simulator": "OmniGibson (on NVIDIA Isaac Sim)",
+  "engine": "PhysX 5 (Omniverse/Isaac Sim; incl. particles/cloth/fluids)",
+  "engine_open_source": true,
+  "simulator_repo": "https://github.com/StanfordVL/BEHAVIOR-1K",
+  "license": "MIT",
+  "robots": [
+    "Galaxea R1 Pro (challenge)",
+    "Fetch",
+    "Tiago",
+    "Stretch",
+    "A1",
+    "R1"
+  ],
+  "used_by": [
+    "BEHAVIOR Challenge 2025 (NeurIPS 2025) submissions in repo docs/challenge_submissions/ (e.g. NVIDIA Research 'Comet', StarVLA, Huawei) https://github.com/StanfordVL/BEHAVIOR-1K/tree/main/docs/challenge_submissions",
+    "2026 BEHAVIOR Challenge, 100 tasks https://behavior.stanford.edu/challenge/",
+    "StarVLA integrates BEHAVIOR-1K (2026) https://arxiv.org/abs/2604.05014"
+  ],
+  "recent": false,
+  "n_cases": 1016,
+  "case_unit": "activity (BDDL problem definition; challenge tasks are full-length long-horizon episodes)",
+  "case_list_source": "https://github.com/StanfordVL/BEHAVIOR-1K/tree/main/bddl3/bddl/activity_definitions (one dir per activity) + docs/challenge/task_data.json (2026, 100) + docs/challenge/archive/2025/task_data.json (2025, 50)",
+  "case_list_complete": true,
+  "cases": [
+    {
+      "id": "adding-chemicals-to-hot-tub",
+      "name": "adding_chemicals_to_hot_tub",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "adding-chemicals-to-lawn",
+      "name": "adding_chemicals_to_lawn",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "adding-chemicals-to-pool",
+      "name": "adding_chemicals_to_pool",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "adding-fabric-softener",
+      "name": "adding_fabric_softener",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "applying-pesticides",
+      "name": "applying_pesticides",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "assembling-furniture",
+      "name": "assembling_furniture",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "assembling-gift-baskets",
+      "name": "assembling_gift_baskets",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Place one candle, one butter cookie, one piece of Swiss cheese, and one bow from the table into each of the four wicker baskets on the floor in the living room."
+    },
+    {
+      "id": "attach-a-camera-to-a-tripod",
+      "name": "attach_a_camera_to_a_tripod",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Attach the digital camera to the camera tripod in the bedroom."
+    },
+    {
+      "id": "bag-groceries",
+      "name": "bag_groceries",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "baking-cookies-for-the-pta-bake-sale",
+      "name": "baking_cookies_for_the_PTA_bake_sale",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "baking-sugar-cookies",
+      "name": "baking_sugar_cookies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "boil-water",
+      "name": "boil_water",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "boil-water-in-the-microwave",
+      "name": "boil_water_in_the_microwave",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "bottling-wine",
+      "name": "bottling_wine",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "boxing-books-up-for-storage",
+      "name": "boxing_books_up_for_storage",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Put all six books from the bookcases in the living room into the box on the living room floor."
+    },
+    {
+      "id": "boxing-food-after-dinner",
+      "name": "boxing_food_after_dinner",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "brewing-coffee",
+      "name": "brewing_coffee",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "bringing-glass-to-recycling",
+      "name": "bringing_glass_to_recycling",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "bringing-in-kindling",
+      "name": "bringing_in_kindling",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "bringing-in-mail",
+      "name": "bringing_in_mail",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "bringing-in-wood",
+      "name": "bringing_in_wood",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Bring the three plywood sheets from the garden into the corridor and place them on the floor there."
+    },
+    {
+      "id": "bringing-laundry",
+      "name": "bringing_laundry",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "bringing-newspaper-in",
+      "name": "bringing_newspaper_in",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "bringing-paper-to-recycling",
+      "name": "bringing_paper_to_recycling",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "bringing-water",
+      "name": "bringing_water",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Retrieve the two bottles from the refrigerator in the kitchen, bring them to the living room, and place both on the coffee table. Make sure the refrigerator is closed when you finish."
+    },
+    {
+      "id": "brushing-lint-off-clothing",
+      "name": "brushing_lint_off_clothing",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-a-air-conditioner",
+      "name": "buy_a_air_conditioner",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-a-belt",
+      "name": "buy_a_belt",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-a-good-avocado",
+      "name": "buy_a_good_avocado",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-a-keg",
+      "name": "buy_a_keg",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-alcohol",
+      "name": "buy_alcohol",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-and-clean-mussels",
+      "name": "buy_and_clean_mussels",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-basic-garden-tools",
+      "name": "buy_basic_garden_tools",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-boxes-for-packing",
+      "name": "buy_boxes_for_packing",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-candle-making-supplies",
+      "name": "buy_candle_making_supplies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-dog-food",
+      "name": "buy_dog_food",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-eggs",
+      "name": "buy_eggs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-fish",
+      "name": "buy_fish",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-food-for-a-party",
+      "name": "buy_food_for_a_party",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-food-for-camping",
+      "name": "buy_food_for_camping",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-good-chocolate",
+      "name": "buy_good_chocolate",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-home-use-medical-supplies",
+      "name": "buy_home_use_medical_supplies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-meat-from-a-butcher",
+      "name": "buy_meat_from_a_butcher",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-mulch",
+      "name": "buy_mulch",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-natural-beef",
+      "name": "buy_natural_beef",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-natural-supplements",
+      "name": "buy_natural_supplements",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-pet-food-for-less",
+      "name": "buy_pet_food_for_less",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-rechargeable-batteries",
+      "name": "buy_rechargeable_batteries",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-salad-greens",
+      "name": "buy_salad_greens",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-school-supplies",
+      "name": "buy_school_supplies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-school-supplies-for-high-school",
+      "name": "buy_school_supplies_for_high_school",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buy-used-gardening-equipment",
+      "name": "buy_used_gardening_equipment",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buying-cleaning-supplies",
+      "name": "buying_cleaning_supplies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buying-everyday-consumer-goods",
+      "name": "buying_everyday_consumer_goods",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buying-fast-food",
+      "name": "buying_fast_food",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buying-gardening-supplies",
+      "name": "buying_gardening_supplies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buying-groceries",
+      "name": "buying_groceries",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buying-groceries-for-a-feast",
+      "name": "buying_groceries_for_a_feast",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buying-office-supplies",
+      "name": "buying_office_supplies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "buying-postage-stamps",
+      "name": "buying_postage_stamps",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "can-beans",
+      "name": "can_beans",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "can-fruit",
+      "name": "can_fruit",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "can-meat",
+      "name": "can_meat",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Open the kitchen cabinet, take out the two hinged jars, open them, place exactly two cooked bratwursts from the chopping board on the countertop into each jar, then close both jars, put them back inside the cabinet, and close the cabinet."
+    },
+    {
+      "id": "can-syrup",
+      "name": "can_syrup",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "can-vegetables",
+      "name": "can_vegetables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "canning-food",
+      "name": "canning_food",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the kitchen, open the refrigerator and the cabinet. Take the steak and the pineapple out of the refrigerator and take two bowls from the cabinet. On the chopping board on the countertop, use the carving knife to dice the steak and to dice the pineapple. Put only the diced steak into one bowl and only the diced pineapple into the other bowl - do not mix them. Place both bowls back inside the cabinet, then close the refrigerator and close the cabinet."
+    },
+    {
+      "id": "carrying-in-groceries",
+      "name": "carrying_in_groceries",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Take the sack of groceries out of the car trunk in the garage, bring it to the kitchen, and put both the tomato and the carton of milk into the refrigerator in the kitchen. When you're done, close the car trunk and make sure the refrigerator in the kitchen is closed."
+    },
+    {
+      "id": "carrying-out-garden-furniture",
+      "name": "carrying_out_garden_furniture",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "carrying-water",
+      "name": "carrying_water",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "changing-bulbs",
+      "name": "changing_bulbs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "changing-dogs-water",
+      "name": "changing_dogs_water",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "changing-light-bulbs",
+      "name": "changing_light_bulbs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "changing-sheets",
+      "name": "changing_sheets",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "chlorinating-the-pool",
+      "name": "chlorinating_the_pool",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "chop-an-onion",
+      "name": "chop_an_onion",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the kitchen, take the Vidalia onion out of the sink, dice it on the chopping board with the paring knife, put the diced onion into the bowl on the countertop, then place both the paring knife and the chopping board into the sink."
+    },
+    {
+      "id": "chopping-wood",
+      "name": "chopping_wood",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Chop the four logs on the driveway in the garden into eight half logs using the axe and the chopping block."
+    },
+    {
+      "id": "clean-a-led-screen",
+      "name": "clean_a_LED_screen",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-air-conditioner",
+      "name": "clean_a_air_conditioner",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-backpack",
+      "name": "clean_a_backpack",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-baking-stone",
+      "name": "clean_a_baking_stone",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-baseball-glove",
+      "name": "clean_a_baseball_glove",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-beer-keg",
+      "name": "clean_a_beer_keg",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-bicycle-chain",
+      "name": "clean_a_bicycle_chain",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-birdcage",
+      "name": "clean_a_birdcage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-blender",
+      "name": "clean_a_blender",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-book",
+      "name": "clean_a_book",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-bowling-ball",
+      "name": "clean_a_bowling_ball",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-box-fan",
+      "name": "clean_a_box_fan",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-broiler-pan",
+      "name": "clean_a_broiler_pan",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-camera-lens",
+      "name": "clean_a_camera_lens",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-candle-jar",
+      "name": "clean_a_candle_jar",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-chicken-coop",
+      "name": "clean_a_chicken_coop",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-coffee-maker",
+      "name": "clean_a_coffee_maker",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-company-office",
+      "name": "clean_a_company_office",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-computer-monitor",
+      "name": "clean_a_computer_monitor",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-couch",
+      "name": "clean_a_couch",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-crab",
+      "name": "clean_a_crab",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-dirty-baseball",
+      "name": "clean_a_dirty_baseball",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-dirty-tent",
+      "name": "clean_a_dirty_tent",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-drain",
+      "name": "clean_a_drain",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-faucet",
+      "name": "clean_a_faucet",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-felt-pool-table-top",
+      "name": "clean_a_felt_pool_table_top",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-fence",
+      "name": "clean_a_fence",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-fish",
+      "name": "clean_a_fish",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-flat-iron",
+      "name": "clean_a_flat_iron",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-flat-panel-monitor",
+      "name": "clean_a_flat_panel_monitor",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-garden-sprayer",
+      "name": "clean_a_garden_sprayer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-glass-pipe",
+      "name": "clean_a_glass_pipe",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-glass-windshield",
+      "name": "clean_a_glass_windshield",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-golf-club",
+      "name": "clean_a_golf_club",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-gravestone",
+      "name": "clean_a_gravestone",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-grill-pan",
+      "name": "clean_a_grill_pan",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-guitar",
+      "name": "clean_a_guitar",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-hamper",
+      "name": "clean_a_hamper",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-hat",
+      "name": "clean_a_hat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-hot-water-dispenser",
+      "name": "clean_a_hot_water_dispenser",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-keyboard",
+      "name": "clean_a_keyboard",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "clean-a-kitchen-sink",
+      "name": "clean_a_kitchen_sink",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-kitchen-table",
+      "name": "clean_a_kitchen_table",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-knife",
+      "name": "clean_a_knife",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-knife-block",
+      "name": "clean_a_knife_block",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-leather-belt",
+      "name": "clean_a_leather_belt",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-light-bulb",
+      "name": "clean_a_light_bulb",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-lobster",
+      "name": "clean_a_lobster",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-longboard",
+      "name": "clean_a_longboard",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-loofah-or-natural-sponge",
+      "name": "clean_a_loofah_or_natural_sponge",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-mattress",
+      "name": "clean_a_mattress",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-mousepad",
+      "name": "clean_a_mousepad",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-patio",
+      "name": "clean_a_patio",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Pick up the broom in the garden and sweep the mud off the patio floor until the floor is no longer covered in mud."
+    },
+    {
+      "id": "clean-a-piano",
+      "name": "clean_a_piano",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-pickup-truck",
+      "name": "clean_a_pickup_truck",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-pizza-stone",
+      "name": "clean_a_pizza_stone",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-popcorn-machine",
+      "name": "clean_a_popcorn_machine",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-pumpkin",
+      "name": "clean_a_pumpkin",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-purse",
+      "name": "clean_a_purse",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-quilt",
+      "name": "clean_a_quilt",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-raincoat",
+      "name": "clean_a_raincoat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-razor-blade",
+      "name": "clean_a_razor_blade",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-rice-cooker",
+      "name": "clean_a_rice_cooker",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-rug",
+      "name": "clean_a_rug",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-sauna",
+      "name": "clean_a_sauna",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-sauna-suit",
+      "name": "clean_a_sauna_suit",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-saxophone",
+      "name": "clean_a_saxophone",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-shower",
+      "name": "clean_a_shower",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-sieve",
+      "name": "clean_a_sieve",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-small-pet-cage",
+      "name": "clean_a_small_pet_cage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-sofa",
+      "name": "clean_a_sofa",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-softball-bat",
+      "name": "clean_a_softball_bat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-sponge",
+      "name": "clean_a_sponge",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-stainless-steel-dishwasher",
+      "name": "clean_a_stainless_steel_dishwasher",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-suitcase",
+      "name": "clean_a_suitcase",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-teddy-bear",
+      "name": "clean_a_teddy_bear",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-tie",
+      "name": "clean_a_tie",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-toaster",
+      "name": "clean_a_toaster",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-toaster-oven",
+      "name": "clean_a_toaster_oven",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-trombone",
+      "name": "clean_a_trombone",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-trumpet",
+      "name": "clean_a_trumpet",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the bedroom, pick up the scrub brush from the desk and scrub the cornet (trumpet) on the desk until it's no longer covered in dust."
+    },
+    {
+      "id": "clean-a-turkey",
+      "name": "clean_a_turkey",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-vacuum",
+      "name": "clean_a_vacuum",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-violin",
+      "name": "clean_a_violin",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-watch",
+      "name": "clean_a_watch",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-whiteboard",
+      "name": "clean_a_whiteboard",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-a-wood-pipe",
+      "name": "clean_a_wood_pipe",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-an-air-filter",
+      "name": "clean_an_air_filter",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-an-electric-kettle",
+      "name": "clean_an_electric_kettle",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-an-electric-razor",
+      "name": "clean_an_electric_razor",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-an-eraser",
+      "name": "clean_an_eraser",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-an-espresso-machine",
+      "name": "clean_an_espresso_machine",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-an-iron",
+      "name": "clean_an_iron",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-an-office-chair",
+      "name": "clean_an_office_chair",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-and-disinfect-ice-trays",
+      "name": "clean_and_disinfect_ice_trays",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-apples",
+      "name": "clean_apples",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-baby-toys",
+      "name": "clean_baby_toys",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-baking-sheets",
+      "name": "clean_baking_sheets",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-batting-gloves",
+      "name": "clean_batting_gloves",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-black-rims",
+      "name": "clean_black_rims",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-bok-choy",
+      "name": "clean_bok_choy",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-boxing-gloves",
+      "name": "clean_boxing_gloves",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Wash the two dusty boxing gloves from the countertop in the utility room in the washer until they are no longer covered with dust."
+    },
+    {
+      "id": "clean-brass",
+      "name": "clean_brass",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-brass-casings",
+      "name": "clean_brass_casings",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-brooms",
+      "name": "clean_brooms",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-cabbage",
+      "name": "clean_cabbage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-carpets",
+      "name": "clean_carpets",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-cement",
+      "name": "clean_cement",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-clams",
+      "name": "clean_clams",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-clear-plastic",
+      "name": "clean_clear_plastic",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-conch-shells",
+      "name": "clean_conch_shells",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-copper-mugs",
+      "name": "clean_copper_mugs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-copper-wire",
+      "name": "clean_copper_wire",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-cork-mats",
+      "name": "clean_cork_mats",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-couch-pillows",
+      "name": "clean_couch_pillows",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-cup-holders",
+      "name": "clean_cup_holders",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-cups",
+      "name": "clean_cups",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-decking",
+      "name": "clean_decking",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-deer-antlers",
+      "name": "clean_deer_antlers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-dentures",
+      "name": "clean_dentures",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-dentures-with-vinegar",
+      "name": "clean_dentures_with_vinegar",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-dog-collars",
+      "name": "clean_dog_collars",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-eggs",
+      "name": "clean_eggs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-fishing-lures",
+      "name": "clean_fishing_lures",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-flip-flops",
+      "name": "clean_flip_flops",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-fur",
+      "name": "clean_fur",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-garden-gloves",
+      "name": "clean_garden_gloves",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-gas-logs",
+      "name": "clean_gas_logs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-geodes",
+      "name": "clean_geodes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-gold",
+      "name": "clean_gold",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-gourds",
+      "name": "clean_gourds",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-grease",
+      "name": "clean_grease",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-green-beans",
+      "name": "clean_green_beans",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-greens",
+      "name": "clean_greens",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-household-cleaning-tools",
+      "name": "clean_household_cleaning_tools",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-invisalign",
+      "name": "clean_invisalign",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-jade",
+      "name": "clean_jade",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-jewels",
+      "name": "clean_jewels",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-kitchen-appliances",
+      "name": "clean_kitchen_appliances",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-leather-boots",
+      "name": "clean_leather_boots",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-leather-sandals",
+      "name": "clean_leather_sandals",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-marker-off-a-doll",
+      "name": "clean_marker_off_a_doll",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-mirrors",
+      "name": "clean_mirrors",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-mushrooms",
+      "name": "clean_mushrooms",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-mussels",
+      "name": "clean_mussels",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-nickel",
+      "name": "clean_nickel",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-out-a-guinea-pigs-hutch",
+      "name": "clean_out_a_guinea_pigs_hutch",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-outdoor-tiles",
+      "name": "clean_outdoor_tiles",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-oysters",
+      "name": "clean_oysters",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-paper-lampshades",
+      "name": "clean_paper_lampshades",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-pearls",
+      "name": "clean_pearls",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-pennies",
+      "name": "clean_pennies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-piano-keys",
+      "name": "clean_piano_keys",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-pine-cones",
+      "name": "clean_pine_cones",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-place-mats",
+      "name": "clean_place_mats",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-plastic-containers",
+      "name": "clean_plastic_containers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-potatoes",
+      "name": "clean_potatoes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-pottery",
+      "name": "clean_pottery",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-prawns",
+      "name": "clean_prawns",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-quarters",
+      "name": "clean_quarters",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-quartz",
+      "name": "clean_quartz",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-raw-denim",
+      "name": "clean_raw_denim",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-reusable-shopping-bags",
+      "name": "clean_reusable_shopping_bags",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-rubber",
+      "name": "clean_rubber",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-rubber-bathmats",
+      "name": "clean_rubber_bathmats",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-scallops",
+      "name": "clean_scallops",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-seashells",
+      "name": "clean_seashells",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-sheets",
+      "name": "clean_sheets",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-shrimp",
+      "name": "clean_shrimp",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-silver-coins",
+      "name": "clean_silver_coins",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-skateboard-bearings",
+      "name": "clean_skateboard_bearings",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-snap-peas",
+      "name": "clean_snap_peas",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-snow-peas",
+      "name": "clean_snow_peas",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-soot-from-glass-lanterns",
+      "name": "clean_soot_from_glass_lanterns",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-stainless-steel-sinks",
+      "name": "clean_stainless_steel_sinks",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-strawberries",
+      "name": "clean_strawberries",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-stucco",
+      "name": "clean_stucco",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-suede-gloves",
+      "name": "clean_suede_gloves",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-sunglasses",
+      "name": "clean_sunglasses",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-synthetic-hiking-gear",
+      "name": "clean_synthetic_hiking_gear",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-tennis-balls",
+      "name": "clean_tennis_balls",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-the-bottom-of-an-iron",
+      "name": "clean_the_bottom_of_an_iron",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-the-exterior-of-your-garage",
+      "name": "clean_the_exterior_of_your_garage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-the-interior-of-your-car",
+      "name": "clean_the_interior_of_your_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-the-outside-of-a-house",
+      "name": "clean_the_outside_of_a_house",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-tweed",
+      "name": "clean_tweed",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-up-after-a-dinner-party",
+      "name": "clean_up_after_a_dinner_party",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-up-broken-glass",
+      "name": "clean_up_broken_glass",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "clean-up-gasoline",
+      "name": "clean_up_gasoline",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-up-spilled-egg",
+      "name": "clean_up_spilled_egg",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-up-water-damage",
+      "name": "clean_up_water_damage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-up-your-desk",
+      "name": "clean_up_your_desk",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the child's room, clean up the desk: put both folders and both paperback books into the bookcase; put the pencil and both pens into the pencil case and leave the case on the desk; take the stapler out of the bookcase and place it on the desk; move the laptop from the bed onto the desk and close it."
+    },
+    {
+      "id": "clean-vans",
+      "name": "clean_vans",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-vases",
+      "name": "clean_vases",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-vintage-stereo-equipment",
+      "name": "clean_vintage_stereo_equipment",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-vinyl-shutters",
+      "name": "clean_vinyl_shutters",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-walls",
+      "name": "clean_walls",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-whiskey-stones",
+      "name": "clean_whiskey_stones",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-white-wall-tires",
+      "name": "clean_white_wall_tires",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-wine-glasses",
+      "name": "clean_wine_glasses",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-wood-doors",
+      "name": "clean_wood_doors",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-wood-pallets",
+      "name": "clean_wood_pallets",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-wood-siding",
+      "name": "clean_wood_siding",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-wooden-blocks",
+      "name": "clean_wooden_blocks",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-your-baseboard-radiators",
+      "name": "clean_your_baseboard_radiators",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-your-cleaning-supplies",
+      "name": "clean_your_cleaning_supplies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-your-electronics",
+      "name": "clean_your_electronics",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-your-goal-keeper-gloves",
+      "name": "clean_your_goal_keeper_gloves",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-your-house-after-a-wild-party",
+      "name": "clean_your_house_after_a_wild_party",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-your-kitty-litter-box",
+      "name": "clean_your_kitty_litter_box",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-your-laundry-room",
+      "name": "clean_your_laundry_room",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-your-pencil-case",
+      "name": "clean_your_pencil_case",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clean-your-rusty-garden-tools",
+      "name": "clean_your_rusty_garden_tools",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "cleaning-around-pool-in-garden",
+      "name": "cleaning_around_pool_in_garden",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-barbecue-grill",
+      "name": "cleaning_barbecue_grill",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-bathrooms",
+      "name": "cleaning_bathrooms",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-bathtub",
+      "name": "cleaning_bathtub",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-bedroom",
+      "name": "cleaning_bedroom",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-boat",
+      "name": "cleaning_boat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-camper-or-rv",
+      "name": "cleaning_camper_or_RV",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-carpets",
+      "name": "cleaning_carpets",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-computer",
+      "name": "cleaning_computer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-cups-in-living-room",
+      "name": "cleaning_cups_in_living_room",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-debris-out-of-car",
+      "name": "cleaning_debris_out_of_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-driveway",
+      "name": "cleaning_driveway",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-fan",
+      "name": "cleaning_fan",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-fishing-gear",
+      "name": "cleaning_fishing_gear",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-floors",
+      "name": "cleaning_floors",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-freezer",
+      "name": "cleaning_freezer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-garage",
+      "name": "cleaning_garage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-garden-path",
+      "name": "cleaning_garden_path",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-garden-tools",
+      "name": "cleaning_garden_tools",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-glasses-off-bar",
+      "name": "cleaning_glasses_off_bar",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-high-chair",
+      "name": "cleaning_high_chair",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-kitchen-cupboard",
+      "name": "cleaning_kitchen_cupboard",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-kitchen-knives",
+      "name": "cleaning_kitchen_knives",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-lawnmowers",
+      "name": "cleaning_lawnmowers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-microwave-oven",
+      "name": "cleaning_microwave_oven",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-mushrooms",
+      "name": "cleaning_mushrooms",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-out-drawers",
+      "name": "cleaning_out_drawers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-oven",
+      "name": "cleaning_oven",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-parks",
+      "name": "cleaning_parks",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-patio-furniture",
+      "name": "cleaning_patio_furniture",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-pavement",
+      "name": "cleaning_pavement",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-pet-bed",
+      "name": "cleaning_pet_bed",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-rainboots",
+      "name": "cleaning_rainboots",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-restaurant-table",
+      "name": "cleaning_restaurant_table",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-shed",
+      "name": "cleaning_shed",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-shoes",
+      "name": "cleaning_shoes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-skis",
+      "name": "cleaning_skis",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-sneakers",
+      "name": "cleaning_sneakers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-stove",
+      "name": "cleaning_stove",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-stuff-out-of-car",
+      "name": "cleaning_stuff_out_of_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-table-after-clearing",
+      "name": "cleaning_table_after_clearing",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-the-hot-tub",
+      "name": "cleaning_the_hot_tub",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-the-pool",
+      "name": "cleaning_the_pool",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-the-yard",
+      "name": "cleaning_the_yard",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-toilet",
+      "name": "cleaning_toilet",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-tools-and-equipment",
+      "name": "cleaning_tools_and_equipment",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-up-after-a-meal",
+      "name": "cleaning_up_after_a_meal",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-up-after-an-event",
+      "name": "cleaning_up_after_an_event",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-up-branches-and-twigs",
+      "name": "cleaning_up_branches_and_twigs",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "cleaning-up-plates-and-food",
+      "name": "cleaning_up_plates_and_food",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "From the breakfast table in the kitchen, move both pizzas - keeping each on its plate - into the same refrigerator, put both bowls into one sink, and make sure the refrigerator is closed."
+    },
+    {
+      "id": "cleaning-up-refrigerator",
+      "name": "cleaning_up_refrigerator",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-vehicles",
+      "name": "cleaning_vehicles",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cleaning-windows",
+      "name": "cleaning_windows",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clearing-food-from-table-into-fridge",
+      "name": "clearing_food_from_table_into_fridge",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Pack the half chicken and the half apple pie from the plates on the breakfast table into the two tupperware containers from the countertop, then put both tupperware containers inside the refrigerator in the kitchen and make sure the refrigerator is closed at the end."
+    },
+    {
+      "id": "clearing-table-after-breakfast",
+      "name": "clearing_table_after_breakfast",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clearing-table-after-coffee",
+      "name": "clearing_table_after_coffee",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clearing-table-after-dinner",
+      "name": "clearing_table_after_dinner",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clearing-table-after-snacks",
+      "name": "clearing_table_after_snacks",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clearing-table-after-supper",
+      "name": "clearing_table_after_supper",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "clearing-the-table-after-dinner",
+      "name": "clearing_the_table_after_dinner",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cold-brew-coffee",
+      "name": "cold_brew_coffee",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "collecting-aluminum-cans",
+      "name": "collecting_aluminum_cans",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "collecting-berries",
+      "name": "collecting_berries",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "collecting-childrens-toys",
+      "name": "collecting_childrens_toys",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Pick up the two dice from the bed, the two teddy bears from the floor, and the two board games (one from the desk and one from the bed), and place them all inside the same bookcase in the child's room."
+    },
+    {
+      "id": "collecting-dishes-from-around-house",
+      "name": "collecting_dishes_from_around_house",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "collecting-dishes-from-restaurant-tables",
+      "name": "collecting_dishes_from_restaurant_tables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "collecting-mail-from-the-letterbox",
+      "name": "collecting_mail_from_the_letterbox",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "collecting-wood",
+      "name": "collecting_wood",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "composting-waste",
+      "name": "composting_waste",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "cook-a-brisket",
+      "name": "cook_a_brisket",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "cook-a-crab",
+      "name": "cook_a_crab",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-a-duck",
+      "name": "cook_a_duck",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-a-frozen-pie",
+      "name": "cook_a_frozen_pie",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "cook-a-ham",
+      "name": "cook_a_ham",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-a-pumpkin",
+      "name": "cook_a_pumpkin",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-a-turkey",
+      "name": "cook_a_turkey",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-arepas",
+      "name": "cook_arepas",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-asparagus",
+      "name": "cook_asparagus",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-bacon",
+      "name": "cook_bacon",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Take the tray with six slices of bacon out of the refrigerator in the kitchen, cook all six slices in the frying pan on the stove until they're cooked, and make sure the refrigerator is closed when you're done."
+    },
+    {
+      "id": "cook-beef",
+      "name": "cook_beef",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-beef-and-onions",
+      "name": "cook_beef_and_onions",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-bok-choy",
+      "name": "cook_bok_choy",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-broccolini",
+      "name": "cook_broccolini",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "cook-brussels-sprouts",
+      "name": "cook_brussels_sprouts",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "cook-cabbage",
+      "name": "cook_cabbage",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "From the kitchen refrigerator, take the cabbage and the chili, dice them on the chopping board with the knife, cook the diced cabbage and diced chili in the frying pan on the stove, and leave the cooked, diced cabbage and cooked, diced chili in the frying pan."
+    },
+    {
+      "id": "cook-carrots",
+      "name": "cook_carrots",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-chicken",
+      "name": "cook_chicken",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-chicken-and-rice",
+      "name": "cook_chicken_and_rice",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-chickpeas",
+      "name": "cook_chickpeas",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-chorizo",
+      "name": "cook_chorizo",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-clams",
+      "name": "cook_clams",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-corn",
+      "name": "cook_corn",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-eggplant",
+      "name": "cook_eggplant",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-eggs",
+      "name": "cook_eggs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-fish",
+      "name": "cook_fish",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-green-beans",
+      "name": "cook_green_beans",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-ground-beef",
+      "name": "cook_ground_beef",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-ham-hocks",
+      "name": "cook_ham_hocks",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-hot-dogs",
+      "name": "cook_hot_dogs",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Take the two hot dogs out of the refrigerator in the kitchen and cook them in the microwave until both are cooked."
+    },
+    {
+      "id": "cook-kabobs",
+      "name": "cook_kabobs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-kale",
+      "name": "cook_kale",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-kielbasa",
+      "name": "cook_kielbasa",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-lamb",
+      "name": "cook_lamb",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-lasagne",
+      "name": "cook_lasagne",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-mussels",
+      "name": "cook_mussels",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-mustard-greens",
+      "name": "cook_mustard_greens",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-noodles",
+      "name": "cook_noodles",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-onions",
+      "name": "cook_onions",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-oysters",
+      "name": "cook_oysters",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-pasta",
+      "name": "cook_pasta",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-peas",
+      "name": "cook_peas",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-peppers",
+      "name": "cook_peppers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-pork-ribs",
+      "name": "cook_pork_ribs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-potatoes",
+      "name": "cook_potatoes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-pumpkin-seeds",
+      "name": "cook_pumpkin_seeds",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-quail",
+      "name": "cook_quail",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-ramen-noodles",
+      "name": "cook_ramen_noodles",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-red-peppers",
+      "name": "cook_red_peppers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-rice",
+      "name": "cook_rice",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-sausages",
+      "name": "cook_sausages",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-seafood-paella",
+      "name": "cook_seafood_paella",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-shrimp",
+      "name": "cook_shrimp",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-snap-peas",
+      "name": "cook_snap_peas",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-soup",
+      "name": "cook_soup",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-spinach",
+      "name": "cook_spinach",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-squash",
+      "name": "cook_squash",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-sweet-potatoes",
+      "name": "cook_sweet_potatoes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-tofu",
+      "name": "cook_tofu",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-turkey-drumsticks",
+      "name": "cook_turkey_drumsticks",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-vegetables",
+      "name": "cook_vegetables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cook-zucchini",
+      "name": "cook_zucchini",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cooking-a-feast",
+      "name": "cooking_a_feast",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cooking-breakfast",
+      "name": "cooking_breakfast",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cooking-dinner",
+      "name": "cooking_dinner",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cooking-food-for-adult",
+      "name": "cooking_food_for_adult",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cooking-lunch",
+      "name": "cooking_lunch",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cool-cakes",
+      "name": "cool_cakes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "cover-a-flower-pot-in-fabric",
+      "name": "cover_a_flower_pot_in_fabric",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "covering-boat",
+      "name": "covering_boat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "de-clutter-your-garage",
+      "name": "de_clutter_your_garage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "de-ice-a-car",
+      "name": "de_ice_a_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "decorating-for-religious-ceremony",
+      "name": "decorating_for_religious_ceremony",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "decorating-outside-for-holidays",
+      "name": "decorating_outside_for_holidays",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "decorating-outside-for-parties",
+      "name": "decorating_outside_for_parties",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "defrost-meat",
+      "name": "defrost_meat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "defrosting-freezer",
+      "name": "defrosting_freezer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "delivering-groceries-to-doorstep",
+      "name": "delivering_groceries_to_doorstep",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "disinfect-laundry",
+      "name": "disinfect_laundry",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "disinfect-nail-clippers",
+      "name": "disinfect_nail_clippers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "dispose-of-a-pizza-box",
+      "name": "dispose_of_a_pizza_box",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "dispose-of-batteries",
+      "name": "dispose_of_batteries",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "dispose-of-fireworks",
+      "name": "dispose_of_fireworks",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "dispose-of-glass",
+      "name": "dispose_of_glass",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "dispose-of-medication",
+      "name": "dispose_of_medication",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "dispose-of-paper",
+      "name": "dispose_of_paper",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "disposing-of-lawn-clippings",
+      "name": "disposing_of_lawn_clippings",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "disposing-of-trash-for-adult",
+      "name": "disposing_of_trash_for_adult",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "distributing-event-t-shirts",
+      "name": "distributing_event_T_shirts",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "distributing-groceries-at-food-bank",
+      "name": "distributing_groceries_at_food_bank",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "doing-housework-for-adult",
+      "name": "doing_housework_for_adult",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "doing-laundry",
+      "name": "doing_laundry",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "donating-clothing",
+      "name": "donating_clothing",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "donating-toys",
+      "name": "donating_toys",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "drape-window-scarves",
+      "name": "drape_window_scarves",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "drying-dishes",
+      "name": "drying_dishes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "drying-table",
+      "name": "drying_table",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "dust-houseplants",
+      "name": "dust_houseplants",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "dusting-rugs",
+      "name": "dusting_rugs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "emptying-ashtray",
+      "name": "emptying_ashtray",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "emptying-trash-cans",
+      "name": "emptying_trash_cans",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fertilize-a-lawn",
+      "name": "fertilize_a_lawn",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fertilize-plants",
+      "name": "fertilize_plants",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fertilizing-garden",
+      "name": "fertilizing_garden",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fill-a-bucket-in-a-small-sink",
+      "name": "fill_a_bucket_in_a_small_sink",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fill-a-canteen",
+      "name": "fill_a_canteen",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fill-a-hot-water-bottle",
+      "name": "fill_a_hot_water_bottle",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fill-a-punching-bag",
+      "name": "fill_a_punching_bag",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "filling-pepper",
+      "name": "filling_pepper",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "filling-salt",
+      "name": "filling_salt",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "filling-sugar",
+      "name": "filling_sugar",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "filling-the-bird-feeder",
+      "name": "filling_the_bird_feeder",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fixing-broken-chair",
+      "name": "fixing_broken_chair",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fixing-broken-table",
+      "name": "fixing_broken_table",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fixing-mailbox",
+      "name": "fixing_mailbox",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fold-a-cloth-napkin",
+      "name": "fold_a_cloth_napkin",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fold-a-plastic-bag",
+      "name": "fold_a_plastic_bag",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fold-a-tortilla",
+      "name": "fold_a_tortilla",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fold-bandanas",
+      "name": "fold_bandanas",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fold-towels",
+      "name": "fold_towels",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "folding-clean-laundry",
+      "name": "folding_clean_laundry",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "folding-clothes",
+      "name": "folding_clothes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "folding-piece-of-cloth",
+      "name": "folding_piece_of_cloth",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "folding-sheets",
+      "name": "folding_sheets",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "freeze-fruit",
+      "name": "freeze_fruit",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "freeze-lasagna",
+      "name": "freeze_lasagna",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "freeze-meat",
+      "name": "freeze_meat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "freeze-pies",
+      "name": "freeze_pies",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the kitchen, take the two apple pies from the plates on the countertop, put each pie into a separate tupperware container taken from the cabinet, place both tupperwares inside the refrigerator, close the refrigerator, and leave them until the pies are frozen."
+    },
+    {
+      "id": "freeze-quiche",
+      "name": "freeze_quiche",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "freeze-vegetables",
+      "name": "freeze_vegetables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "fry-pot-stickers",
+      "name": "fry_pot_stickers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "gathering-nuts",
+      "name": "gathering_nuts",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "getting-a-drink",
+      "name": "getting_a_drink",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "getting-organized-for-work",
+      "name": "getting_organized_for_work",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the bedroom, organize the workspace by keeping the computer under the desk, ensuring the monitor is on the desk, placing the keyboard on the desk next to the monitor, placing the mouse on the desk next to the keyboard, moving the folder from the swivel chair onto the desk next to the mouse, stacking the notebook on top of the folder with the pen on top of the notebook, and positioning the swivel chair next to the desk."
+    },
+    {
+      "id": "getting-package-from-post-office",
+      "name": "getting_package_from_post_office",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "glaze-a-ham",
+      "name": "glaze_a_ham",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "grease-and-flour-a-pan",
+      "name": "grease_and_flour_a_pan",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "grill-burgers",
+      "name": "grill_burgers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "grill-vegetables",
+      "name": "grill_vegetables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "halve-an-egg",
+      "name": "halve_an_egg",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "hand-washing-clothing",
+      "name": "hand_washing_clothing",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hang-a-bike-on-the-wall",
+      "name": "hang_a_bike_on_the_wall",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hang-a-dartboard",
+      "name": "hang_a_dartboard",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hang-icicle-lights",
+      "name": "hang_icicle_lights",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hang-paper-lanterns",
+      "name": "hang_paper_lanterns",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hanging-address-numbers",
+      "name": "hanging_address_numbers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hanging-blinds",
+      "name": "hanging_blinds",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hanging-clothes",
+      "name": "hanging_clothes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hanging-clothes-on-clothesline",
+      "name": "hanging_clothes_on_clothesline",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hanging-flags",
+      "name": "hanging_flags",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hanging-outdoor-lights",
+      "name": "hanging_outdoor_lights",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hanging-pictures",
+      "name": "hanging_pictures",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Pick up the poster from the kitchen countertop and hang it on one of the wall nails in the kitchen."
+    },
+    {
+      "id": "hanging-shades",
+      "name": "hanging_shades",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hanging-up-bedsheets",
+      "name": "hanging_up_bedsheets",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hanging-up-curtains",
+      "name": "hanging_up_curtains",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hanging-up-wind-chimes",
+      "name": "hanging_up_wind_chimes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hard-boil-an-egg",
+      "name": "hard_boil_an_egg",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "heating-food-up",
+      "name": "heating_food_up",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "hiding-easter-eggs",
+      "name": "hiding_Easter_eggs",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Take the three Easter eggs out of the wicker basket on the lawn in the garden, then place them on the lawn next to a single tree (choose any tree) so that all three eggs are next to the same tree and none are left in the basket."
+    },
+    {
+      "id": "hoe-weeds",
+      "name": "hoe_weeds",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "ice-cookies",
+      "name": "ice_cookies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "installing-a-fax-machine",
+      "name": "installing_a_fax_machine",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "installing-a-fence",
+      "name": "installing_a_fence",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "installing-a-modem",
+      "name": "installing_a_modem",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "installing-a-printer",
+      "name": "installing_a_printer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "installing-a-scanner",
+      "name": "installing_a_scanner",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "installing-a-trailer-hitch",
+      "name": "installing_a_trailer_hitch",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "installing-alarms",
+      "name": "installing_alarms",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "installing-carpet",
+      "name": "installing_carpet",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "installing-smoke-detectors",
+      "name": "installing_smoke_detectors",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "iron-a-tie",
+      "name": "iron_a_tie",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "iron-curtains",
+      "name": "iron_curtains",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "ironing-bedsheets",
+      "name": "ironing_bedsheets",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "ironing-clothes",
+      "name": "ironing_clothes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "ironing-curtains",
+      "name": "ironing_curtains",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "lay-sod",
+      "name": "lay_sod",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "laying-clothes-out",
+      "name": "laying_clothes_out",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "laying-out-a-feast",
+      "name": "laying_out_a_feast",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "laying-out-snacks-at-work",
+      "name": "laying_out_snacks_at_work",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "laying-paving-stones",
+      "name": "laying_paving_stones",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "laying-restaurant-table-for-dinner",
+      "name": "laying_restaurant_table_for_dinner",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "laying-tile-floors",
+      "name": "laying_tile_floors",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "laying-wood-floors",
+      "name": "laying_wood_floors",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "lighting-fireplace",
+      "name": "lighting_fireplace",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "line-kitchen-shelves",
+      "name": "line_kitchen_shelves",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "loading-shopping-into-car",
+      "name": "loading_shopping_into_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "loading-the-car",
+      "name": "loading_the_car",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Put the digital camera from the living room table into the container on the living room floor. Then take the container and the tennis racket to the garage, place both in the car trunk, and close it."
+    },
+    {
+      "id": "loading-the-dishwasher",
+      "name": "loading_the_dishwasher",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "lube-a-bicycle-chain",
+      "name": "lube_a_bicycle_chain",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "mailing-letters",
+      "name": "mailing_letters",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-bake-sale-stand-stall",
+      "name": "make_a_bake_sale_stand_stall",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-basic-brine",
+      "name": "make_a_basic_brine",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-blended-iced-cappuccino",
+      "name": "make_a_blended_iced_cappuccino",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-candy-centerpiece",
+      "name": "make_a_candy_centerpiece",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-cappuccino",
+      "name": "make_a_cappuccino",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-car-emergency-kit",
+      "name": "make_a_car_emergency_kit",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-cheese-pastry",
+      "name": "make_a_cheese_pastry",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-chia-breakfast-bowl",
+      "name": "make_a_chia_breakfast_bowl",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-christmas-gift-box",
+      "name": "make_a_christmas_gift_box",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-clothes-line",
+      "name": "make_a_clothes_line",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-frappe",
+      "name": "make_a_frappe",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-lunch-box",
+      "name": "make_a_lunch_box",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-military-care-package",
+      "name": "make_a_military_care_package",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-milkshake",
+      "name": "make_a_milkshake",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-mojito",
+      "name": "make_a_mojito",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-red-meat-sauce",
+      "name": "make_a_red_meat_sauce",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-salad",
+      "name": "make_a_salad",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-sandwich",
+      "name": "make_a_sandwich",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-small-vegetable-garden",
+      "name": "make_a_small_vegetable_garden",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-steak",
+      "name": "make_a_steak",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-strawberry-slushie",
+      "name": "make_a_strawberry_slushie",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-sugar-and-coffee-scrub",
+      "name": "make_a_sugar_and_coffee_scrub",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-tropical-breakfast",
+      "name": "make_a_tropical_breakfast",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-vinegar-cleaning-solution",
+      "name": "make_a_vinegar_cleaning_solution",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-a-wiener-schnitzle",
+      "name": "make_a_wiener_schnitzle",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-an-egg-tomato-and-toast-breakfast",
+      "name": "make_an_egg_tomato_and_toast_breakfast",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-an-iced-espresso",
+      "name": "make_an_iced_espresso",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-applesauce",
+      "name": "make_applesauce",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-bagels",
+      "name": "make_bagels",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-baked-pears",
+      "name": "make_baked_pears",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-batter",
+      "name": "make_batter",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-beef-and-broccoli",
+      "name": "make_beef_and_broccoli",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-bento",
+      "name": "make_bento",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-biscuits",
+      "name": "make_biscuits",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-blueberry-mousse",
+      "name": "make_blueberry_mousse",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-brownies",
+      "name": "make_brownies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-burrito-bowls",
+      "name": "make_burrito_bowls",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-cabinet-doors",
+      "name": "make_cabinet_doors",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "make-cake-filling",
+      "name": "make_cake_filling",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-cake-mix",
+      "name": "make_cake_mix",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-chicken-and-waffles",
+      "name": "make_chicken_and_waffles",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-chicken-curry",
+      "name": "make_chicken_curry",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-chicken-fajitas",
+      "name": "make_chicken_fajitas",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-chocolate-biscuits",
+      "name": "make_chocolate_biscuits",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-chocolate-milk",
+      "name": "make_chocolate_milk",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-chocolate-spread",
+      "name": "make_chocolate_spread",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-chocolate-syrup",
+      "name": "make_chocolate_syrup",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-cinnamon-sugar",
+      "name": "make_cinnamon_sugar",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-cinnamon-toast",
+      "name": "make_cinnamon_toast",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-citrus-punch",
+      "name": "make_citrus_punch",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-coffee",
+      "name": "make_coffee",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-cookie-dough",
+      "name": "make_cookie_dough",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-cookies",
+      "name": "make_cookies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-cream-from-milk",
+      "name": "make_cream_from_milk",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-cream-soda",
+      "name": "make_cream_soda",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-curry-rice",
+      "name": "make_curry_rice",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-dessert-watermelons",
+      "name": "make_dessert_watermelons",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-dinner-rolls",
+      "name": "make_dinner_rolls",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-dinosaur-goody-bags",
+      "name": "make_dinosaur_goody_bags",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-edible-chocolate-chip-cookie-dough",
+      "name": "make_edible_chocolate_chip_cookie_dough",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-eggnog",
+      "name": "make_eggnog",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-fish-and-chips",
+      "name": "make_fish_and_chips",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-fried-rice",
+      "name": "make_fried_rice",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-fruit-punch",
+      "name": "make_fruit_punch",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-garlic-mushrooms",
+      "name": "make_garlic_mushrooms",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-gift-bags-for-baby-showers",
+      "name": "make_gift_bags_for_baby_showers",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "make-granola",
+      "name": "make_granola",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-green-tea-latte",
+      "name": "make_green_tea_latte",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-homemade-bird-food",
+      "name": "make_homemade_bird_food",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-hot-cocoa",
+      "name": "make_hot_cocoa",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-ice",
+      "name": "make_ice",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-iced-chocolate",
+      "name": "make_iced_chocolate",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-iced-tea",
+      "name": "make_iced_tea",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-instant-coffee",
+      "name": "make_instant_coffee",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-jamaican-jerk-seasoning",
+      "name": "make_jamaican_jerk_seasoning",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-king-prawns-with-garlic",
+      "name": "make_king_prawns_with_garlic",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-lemon-or-lime-water",
+      "name": "make_lemon_or_lime_water",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-lemon-pepper-seasoning",
+      "name": "make_lemon_pepper_seasoning",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-lemon-pepper-wings",
+      "name": "make_lemon_pepper_wings",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-lemon-stain-remover",
+      "name": "make_lemon_stain_remover",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-lemonade",
+      "name": "make_lemonade",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-limeade",
+      "name": "make_limeade",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-macaroni-and-cheese",
+      "name": "make_macaroni_and_cheese",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-meatloaf",
+      "name": "make_meatloaf",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-microwave-popcorn",
+      "name": "make_microwave_popcorn",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the kitchen, take the popcorn bag from the countertop, put it into the microwave, and heat it until the popcorn is cooked so the cooked popcorn ends up inside the bag."
+    },
+    {
+      "id": "make-muffins",
+      "name": "make_muffins",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-mustard-herb-and-spice-seasoning",
+      "name": "make_mustard_herb_and_spice_seasoning",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-nachos",
+      "name": "make_nachos",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-oatmeal",
+      "name": "make_oatmeal",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-onion-ring-batter",
+      "name": "make_onion_ring_batter",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-party-favors-from-candy",
+      "name": "make_party_favors_from_candy",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-pasta-sauce",
+      "name": "make_pasta_sauce",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-pastry",
+      "name": "make_pastry",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-pizza",
+      "name": "make_pizza",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Make a pizza on the cookie sheet in the kitchen: take the grated cheese, the four pieces of pepperoni, and the two mushrooms from their tupperware containers in the refrigerator; chop the Vidalia onion on the chopping board with the knife, and also chop the two whole mushrooms in half; top the pizza dough that's already on the cookie sheet with the cheese, pepperoni, halved mushrooms, and chopped onion; bake it in the oven until it becomes a pizza, and leave the finished pizza on the cookie sheet."
+    },
+    {
+      "id": "make-pizza-dough",
+      "name": "make_pizza_dough",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-pizza-sauce",
+      "name": "make_pizza_sauce",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-popsicles",
+      "name": "make_popsicles",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-pumpkin-pie-spice",
+      "name": "make_pumpkin_pie_spice",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-red-beans-and-rice",
+      "name": "make_red_beans_and_rice",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-rose-centerpieces",
+      "name": "make_rose_centerpieces",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "make-seafood-stew",
+      "name": "make_seafood_stew",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-soup",
+      "name": "make_soup",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-spa-water",
+      "name": "make_spa_water",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-stew",
+      "name": "make_stew",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-stewed-fruit",
+      "name": "make_stewed_fruit",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-strawberries-and-cream",
+      "name": "make_strawberries_and_cream",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-tacos",
+      "name": "make_tacos",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-the-ultimate-spa-basket",
+      "name": "make_the_ultimate_spa_basket",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-the-workplace-exciting",
+      "name": "make_the_workplace_exciting",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-toast",
+      "name": "make_toast",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-tomato-rice",
+      "name": "make_tomato_rice",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-waffles",
+      "name": "make_waffles",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-watermelon-punch",
+      "name": "make_watermelon_punch",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-white-wine-sauce",
+      "name": "make_white_wine_sauce",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "make-yams",
+      "name": "make_yams",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "making-a-drink",
+      "name": "making_a_drink",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "making-a-meal",
+      "name": "making_a_meal",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "making-a-snack",
+      "name": "making_a_snack",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "making-coffee",
+      "name": "making_coffee",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "making-the-bed",
+      "name": "making_the_bed",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "melt-white-chocolate",
+      "name": "melt_white_chocolate",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "mixing-drinks",
+      "name": "mixing_drinks",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "mopping-floors",
+      "name": "mopping_floors",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "mopping-the-kitchen-floor",
+      "name": "mopping_the_kitchen_floor",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "moving-boxes-to-storage",
+      "name": "moving_boxes_to_storage",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Move the two storage containers from the living room to the garage. In the garage, place one container on the floor and stack the other container on top of it (either order is fine)."
+    },
+    {
+      "id": "moving-stuff-to-storage",
+      "name": "moving_stuff_to_storage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "mowing-the-lawn",
+      "name": "mowing_the_lawn",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "mulching",
+      "name": "mulching",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "opening-doors",
+      "name": "opening_doors",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "opening-windows",
+      "name": "opening_windows",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "organise-a-linen-closet",
+      "name": "organise_a_linen_closet",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "organizing-art-supplies",
+      "name": "organizing_art_supplies",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "organizing-boxes-in-garage",
+      "name": "organizing_boxes_in_garage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "organizing-file-cabinet",
+      "name": "organizing_file_cabinet",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "organizing-items-for-yard-sale",
+      "name": "organizing_items_for_yard_sale",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "organizing-office-documents",
+      "name": "organizing_office_documents",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "organizing-school-stuff",
+      "name": "organizing_school_stuff",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "organizing-skating-stuff",
+      "name": "organizing_skating_stuff",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "organizing-volunteer-materials",
+      "name": "organizing_volunteer_materials",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "outfit-a-basic-toolbox",
+      "name": "outfit_a_basic_toolbox",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the utility room, put the drill, pliers, flashlight, Allen wrench, and screwdriver from the tabletop into the toolbox, keep the toolbox on the tabletop, and close the toolbox."
+    },
+    {
+      "id": "pack-a-beach-bag",
+      "name": "pack_a_beach_bag",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "pack-a-pencil-case",
+      "name": "pack_a_pencil_case",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "pack-for-the-pool",
+      "name": "pack_for_the_pool",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "pack-your-gym-bag",
+      "name": "pack_your_gym_bag",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-art-supplies-into-car",
+      "name": "packing_art_supplies_into_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-bags-or-suitcase",
+      "name": "packing_bags_or_suitcase",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-books-into-car",
+      "name": "packing_books_into_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-car-for-trip",
+      "name": "packing_car_for_trip",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-cleaning-suppies-into-car",
+      "name": "packing_cleaning_suppies_into_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-documents-into-car",
+      "name": "packing_documents_into_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-fishing-gear-into-car",
+      "name": "packing_fishing_gear_into_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-grocery-bags-into-car",
+      "name": "packing_grocery_bags_into_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-hiking-equipment-into-car",
+      "name": "packing_hiking_equipment_into_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-hobby-equipment",
+      "name": "packing_hobby_equipment",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-meal-for-delivery",
+      "name": "packing_meal_for_delivery",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "packing-moving-van",
+      "name": "packing_moving_van",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-picnic-food-into-car",
+      "name": "packing_picnic_food_into_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-picnic-into-car",
+      "name": "packing_picnic_into_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-recreational-vehicle-for-trip",
+      "name": "packing_recreational_vehicle_for_trip",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "packing-sports-equipment-into-car",
+      "name": "packing_sports_equipment_into_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "painting-house-exterior",
+      "name": "painting_house_exterior",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "painting-porch",
+      "name": "painting_porch",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "passing-out-drinks",
+      "name": "passing_out_drinks",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "paying-for-purchases",
+      "name": "paying_for_purchases",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "picking-fruit-and-vegetables",
+      "name": "picking_fruit_and_vegetables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "picking-up-baggage",
+      "name": "picking_up_baggage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "picking-up-books-at-library",
+      "name": "picking_up_books_at_library",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "picking-up-clothes",
+      "name": "picking_up_clothes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "picking-up-litter",
+      "name": "picking_up_litter",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "picking-up-prescriptions",
+      "name": "picking_up_prescriptions",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "picking-up-take-out-food",
+      "name": "picking_up_take_out_food",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "picking-up-toys",
+      "name": "picking_up_toys",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Put all the toys in the child's room - the three board games (two on the bed and one on the table), the two jigsaw puzzles on the table, and the tennis ball on the table - inside the toy box on the table in the child's room."
+    },
+    {
+      "id": "picking-up-trash",
+      "name": "picking_up_trash",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Put the three cans of soda from the living room inside the trash can in the kitchen."
+    },
+    {
+      "id": "picking-vegetables-in-garden",
+      "name": "picking_vegetables_in_garden",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "place-houseplants-around-your-home",
+      "name": "place_houseplants_around_your_home",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "planting-flowers",
+      "name": "planting_flowers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "planting-plants",
+      "name": "planting_plants",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "planting-trees",
+      "name": "planting_trees",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "planting-vegetables",
+      "name": "planting_vegetables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "polish-a-car",
+      "name": "polish_a_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "polish-copper",
+      "name": "polish_copper",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "polish-cymbals",
+      "name": "polish_cymbals",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "polish-gold",
+      "name": "polish_gold",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "polish-pewter",
+      "name": "polish_pewter",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "polish-rocks",
+      "name": "polish_rocks",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "polish-wood-floors",
+      "name": "polish_wood_floors",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "polishing-furniture",
+      "name": "polishing_furniture",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "polishing-shoes",
+      "name": "polishing_shoes",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "polishing-silver",
+      "name": "polishing_silver",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "pour-a-glass-of-wine",
+      "name": "pour_a_glass_of_wine",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "pour-beer",
+      "name": "pour_beer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "pouring-water-in-a-glass",
+      "name": "pouring_water_in_a_glass",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-a-boat-for-fishing",
+      "name": "prepare_a_boat_for_fishing",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-a-breakfast-bar",
+      "name": "prepare_a_breakfast_bar",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-a-filling-breakfast",
+      "name": "prepare_a_filling_breakfast",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-a-hanging-basket",
+      "name": "prepare_a_hanging_basket",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-a-raised-bed-garden",
+      "name": "prepare_a_raised_bed_garden",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-a-slow-dinner-party",
+      "name": "prepare_a_slow_dinner_party",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-an-emergency-school-kit",
+      "name": "prepare_an_emergency_school_kit",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-and-cook-prawns",
+      "name": "prepare_and_cook_prawns",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-and-cook-swiss-chard",
+      "name": "prepare_and_cook_swiss_chard",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-baking-pans",
+      "name": "prepare_baking_pans",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-make-ahead-breakfast-bowls",
+      "name": "prepare_make_ahead_breakfast_bowls",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-quinoa",
+      "name": "prepare_quinoa",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-sea-salt-soak",
+      "name": "prepare_sea_salt_soak",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-wine-and-cheese",
+      "name": "prepare_wine_and_cheese",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-your-garden-for-a-cat",
+      "name": "prepare_your_garden_for_a_cat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "prepare-your-garden-for-winter",
+      "name": "prepare_your_garden_for_winter",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "preparing-clothes-for-the-next-day",
+      "name": "preparing_clothes_for_the_next_day",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "preparing-existing-coffee",
+      "name": "preparing_existing_coffee",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "preparing-food-for-a-fundraiser",
+      "name": "preparing_food_for_a_fundraiser",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "preparing-food-for-adult",
+      "name": "preparing_food_for_adult",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "preparing-food-for-company",
+      "name": "preparing_food_for_company",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "preparing-food-or-drink-for-sale",
+      "name": "preparing_food_or_drink_for_sale",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "preparing-lunch-box",
+      "name": "preparing_lunch_box",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Put both apple halves, the club sandwich, and the chocolate chip cookie from the chopping board on the kitchen countertop into the packing box on the countertop. Then take the bottle of tea out of the refrigerator, put it into the same box, and close the refrigerator when you're done."
+    },
+    {
+      "id": "preserving-fruit",
+      "name": "preserving_fruit",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "preserving-meat",
+      "name": "preserving_meat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "preserving-vegetables",
+      "name": "preserving_vegetables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "put-together-a-basic-pruning-kit",
+      "name": "put_together_a_basic_pruning_kit",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "put-together-a-goodie-bag",
+      "name": "put_together_a_goodie_bag",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "put-together-a-scrapping-tool-kit",
+      "name": "put_together_a_scrapping_tool_kit",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-away-christmas-decorations",
+      "name": "putting_away_Christmas_decorations",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-away-halloween-decorations",
+      "name": "putting_away_Halloween_decorations",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Place each of the two pumpkins and all three candles from the living room inside a cabinet in the living room (use any cabinet), then make sure every cabinet is closed, and position the cauldron so it is next to a table in the living room."
+    },
+    {
+      "id": "putting-away-bicycles",
+      "name": "putting_away_bicycles",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-away-cleaning-supplies",
+      "name": "putting_away_cleaning_supplies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-away-games",
+      "name": "putting_away_games",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-away-purchased-clothes",
+      "name": "putting_away_purchased_clothes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-away-tools",
+      "name": "putting_away_tools",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-away-toys",
+      "name": "putting_away_toys",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "putting-away-yard-equipment",
+      "name": "putting_away_yard_equipment",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-backpack-in-car-for-school",
+      "name": "putting_backpack_in_car_for_school",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-bike-in-garage",
+      "name": "putting_bike_in_garage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-birdseed-in-cage",
+      "name": "putting_birdseed_in_cage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-clean-laundry-away",
+      "name": "putting_clean_laundry_away",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-clothes-in-storage",
+      "name": "putting_clothes_in_storage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-clothes-into-closet",
+      "name": "putting_clothes_into_closet",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-dirty-dishes-in-sink",
+      "name": "putting_dirty_dishes_in_sink",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "putting-dishes-away-after-cleaning",
+      "name": "putting_dishes_away_after_cleaning",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the kitchen, gather all eight plates from the two countertops, place them all inside a single cabinet (either one), and make sure all cabinets are closed when you're done."
+    },
+    {
+      "id": "putting-food-in-fridge",
+      "name": "putting_food_in_fridge",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-in-a-hot-tub",
+      "name": "putting_in_a_hot_tub",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-laundry-in-drawer",
+      "name": "putting_laundry_in_drawer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-leftovers-away",
+      "name": "putting_leftovers_away",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-meal-in-fridge-at-work",
+      "name": "putting_meal_in_fridge_at_work",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-meal-on-plate",
+      "name": "putting_meal_on_plate",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-on-license-plates",
+      "name": "putting_on_license_plates",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-on-registration-stickers",
+      "name": "putting_on_registration_stickers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-on-tags-car",
+      "name": "putting_on_tags_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-out-cat-food",
+      "name": "putting_out_cat_food",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-out-clean-towels",
+      "name": "putting_out_clean_towels",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-out-condiments",
+      "name": "putting_out_condiments",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-out-dog-food",
+      "name": "putting_out_dog_food",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-pesticides-on-lawn",
+      "name": "putting_pesticides_on_lawn",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-protective-cover-on-vehicle",
+      "name": "putting_protective_cover_on_vehicle",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-roast-in-oven",
+      "name": "putting_roast_in_oven",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-shoes-on-rack",
+      "name": "putting_shoes_on_rack",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Pick up the two gym shoes and the two sandals from the corridor floor and place them onto the hallstand (shoe rack) in the corridor, making sure they are on the rack and not on the floor. Arrange them so the two gym shoes are next to each other and the two sandals are next to each other."
+    },
+    {
+      "id": "putting-shopping-away",
+      "name": "putting_shopping_away",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-tablecloth-on-table",
+      "name": "putting_tablecloth_on_table",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-towels-in-bathroom",
+      "name": "putting_towels_in_bathroom",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-up-christmas-decorations-inside",
+      "name": "putting_up_Christmas_decorations_inside",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the living room, take the wreath, three candy canes, and two pillar candles out of the wicker basket. Place the wreath and two of the candy canes on the same living-room sofa. Put the remaining candy cane on top of a dining-room table. Put both pillar candles together on top of one dining-room table (they can share the same table). Finally, place all three gift boxes under or right next to the Christmas tree in the living room."
+    },
+    {
+      "id": "putting-up-christmas-decorations-outside",
+      "name": "putting_up_Christmas_decorations_outside",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-up-christmas-lights-inside",
+      "name": "putting_up_Christmas_lights_inside",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-up-christmas-lights-outside",
+      "name": "putting_up_Christmas_lights_outside",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-up-outdoor-holiday-decorations",
+      "name": "putting_up_outdoor_holiday_decorations",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-up-posters",
+      "name": "putting_up_posters",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-up-shelves",
+      "name": "putting_up_shelves",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "putting-wood-in-fireplace",
+      "name": "putting_wood_in_fireplace",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "raking-leaves",
+      "name": "raking_leaves",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "re-shelving-library-books",
+      "name": "re_shelving_library_books",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "rearrange-your-room",
+      "name": "rearrange_your_room",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "rearranging-furniture",
+      "name": "rearranging_furniture",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "rearranging-kitchen-furniture",
+      "name": "rearranging_kitchen_furniture",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Move the toaster, food processor, and French press from the kitchen countertop into the same kitchen cabinet, and make sure that cabinet is closed at the end."
+    },
+    {
+      "id": "recycling-glass-bottles",
+      "name": "recycling_glass_bottles",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "recycling-newspapers",
+      "name": "recycling_newspapers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "recycling-office-papers",
+      "name": "recycling_office_papers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "reheat-frozen-or-chilled-food",
+      "name": "reheat_frozen_or_chilled_food",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "remove-a-broken-light-bulb",
+      "name": "remove_a_broken_light_bulb",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "remove-a-wall-mirror",
+      "name": "remove_a_wall_mirror",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "remove-hard-water-spots",
+      "name": "remove_hard_water_spots",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "remove-scorch-marks",
+      "name": "remove_scorch_marks",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "remove-sod",
+      "name": "remove_sod",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "remove-spots-from-linen",
+      "name": "remove_spots_from_linen",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "removing-ice-from-walkways",
+      "name": "removing_ice_from_walkways",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "removing-lint-from-dryer",
+      "name": "removing_lint_from_dryer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "repairs-to-furniture",
+      "name": "repairs_to_furniture",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "returning-consumer-goods",
+      "name": "returning_consumer_goods",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "returning-videotapes-to-store",
+      "name": "returning_videotapes_to_store",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "rinsing-dishes",
+      "name": "rinsing_dishes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "roast-meat",
+      "name": "roast_meat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "roast-nuts",
+      "name": "roast_nuts",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "roast-vegetables",
+      "name": "roast_vegetables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sanding-wood-furniture",
+      "name": "sanding_wood_furniture",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "saute-vegetables",
+      "name": "saute_vegetables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "scraping-snow-off-vehicle",
+      "name": "scraping_snow_off_vehicle",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "scrubbing-bathroom-floor",
+      "name": "scrubbing_bathroom_floor",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "selling-products-at-flea-market",
+      "name": "selling_products_at_flea_market",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sending-packages",
+      "name": "sending_packages",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "serving-food-at-a-homeless-shelter",
+      "name": "serving_food_at_a_homeless_shelter",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "serving-food-on-the-table",
+      "name": "serving_food_on_the_table",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "serving-hors-d-oeuvres",
+      "name": "serving_hors_d_oeuvres",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "set-a-dinner-table",
+      "name": "set_a_dinner_table",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "set-a-fancy-table",
+      "name": "set_a_fancy_table",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "set-a-table-for-a-tea-party",
+      "name": "set_a_table_for_a_tea_party",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "set-up-a-bird-cage",
+      "name": "set_up_a_bird_cage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "set-up-a-buffet",
+      "name": "set_up_a_buffet",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "set-up-a-coffee-station-in-your-kitchen",
+      "name": "set_up_a_coffee_station_in_your_kitchen",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Set up a coffee station on the kitchen countertop: keep the coffee maker on the countertop, move the bottle of coffee from the kitchen shelf to the counter next to the coffee maker, place a paper coffee filter on top of the coffee maker, put the saucer next to the coffee maker with the coffee cup on the saucer, and place the electric kettle next to the coffee maker."
+    },
+    {
+      "id": "set-up-a-guinea-pig-cage",
+      "name": "set_up_a_guinea_pig_cage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "set-up-a-home-office-in-your-garage",
+      "name": "set_up_a_home_office_in_your_garage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "set-up-a-hot-dog-bar",
+      "name": "set_up_a_hot_dog_bar",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "set-up-a-mouse-cage",
+      "name": "set_up_a_mouse_cage",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "set-up-a-preschool-classroom",
+      "name": "set_up_a_preschool_classroom",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "set-up-a-webcam",
+      "name": "set_up_a_webcam",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setting-mousetraps",
+      "name": "setting_mousetraps",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Take the four mousetraps from the cabinet in the bathroom and place them on the bathroom floor. Make sure all four end up on the same floor surface, and ensure that at least two of them are either under or directly next to the same bathroom sink."
+    },
+    {
+      "id": "setting-table-for-coffee",
+      "name": "setting_table_for_coffee",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setting-the-fire",
+      "name": "setting_the_fire",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the living room, place the newspaper from the table into the wood fireplace, then put both pieces of firewood from the floor on top of the newspaper. Use the cigar lighter to ignite any one of the items so that the whole pile catches fire, and then turn the lighter off."
+    },
+    {
+      "id": "setting-the-table",
+      "name": "setting_the_table",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "setting-up-bedroom-for-guest",
+      "name": "setting_up_bedroom_for_guest",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setting-up-for-an-event",
+      "name": "setting_up_for_an_event",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setting-up-garden-furniture",
+      "name": "setting_up_garden_furniture",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setting-up-living-room-for-guest",
+      "name": "setting_up_living_room_for_guest",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setting-up-room-for-a-movie",
+      "name": "setting_up_room_for_a_movie",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setting-up-room-for-games",
+      "name": "setting_up_room_for_games",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setting-up-silent-auction",
+      "name": "setting_up_silent_auction",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setting-up-toy-train-track",
+      "name": "setting_up_toy_train_track",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setup-a-baby-crib",
+      "name": "setup_a_baby_crib",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setup-a-bar-for-a-cocktail-party",
+      "name": "setup_a_bar_for_a_cocktail_party",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "setup-a-fish-tank",
+      "name": "setup_a_fish_tank",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setup-a-garden-party",
+      "name": "setup_a_garden_party",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "setup-a-trampoline",
+      "name": "setup_a_trampoline",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "shampooing-carpet",
+      "name": "shampooing_carpet",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "shopping-at-warehouse-stores",
+      "name": "shopping_at_warehouse_stores",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "shoveling-coal",
+      "name": "shoveling_coal",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "shoveling-snow",
+      "name": "shoveling_snow",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "slicing-vegetables",
+      "name": "slicing_vegetables",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "From the refrigerator in the kitchen, take out the two bell peppers, the two beets, and the zucchini. Then, on either chopping board on the countertop, use the parer to dice all of them so that only diced bell pepper, diced beet, and diced zucchini remain. Make sure the refrigerator is closed when you finish."
+    },
+    {
+      "id": "sorting-art-supplies",
+      "name": "sorting_art_supplies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sorting-books-on-shelf",
+      "name": "sorting_books_on_shelf",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "sorting-bottles-cans-and-paper",
+      "name": "sorting_bottles_cans_and_paper",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "sorting-clothes",
+      "name": "sorting_clothes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sorting-clothing",
+      "name": "sorting_clothing",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sorting-household-items",
+      "name": "sorting_household_items",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "From the two baskets on the bedroom floor, take out the items and organize them in the bathroom: place both detergent bottles under the bathroom sink next to each other; put the box of sanitary napkins on the bathroom shelf; set the soap dispenser on the sink; make sure the cup remains on the sink; put both the toothpaste tube and the toothbrush inside the cup."
+    },
+    {
+      "id": "sorting-items-for-garage-sale",
+      "name": "sorting_items_for_garage_sale",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sorting-laundry",
+      "name": "sorting_laundry",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sorting-mail",
+      "name": "sorting_mail",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sorting-newspapers-for-recycling",
+      "name": "sorting_newspapers_for_recycling",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sorting-potatoes",
+      "name": "sorting_potatoes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sorting-vegetables",
+      "name": "sorting_vegetables",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Sort the vegetables from the two wicker baskets on the kitchen floor into the mixing bowls on the kitchen countertop: put all three bok choy and all three Vidalia onions together into one mixing bowl; put both leeks and both broccoli together into a second mixing bowl; and put all three sweet corn into a third mixing bowl."
+    },
+    {
+      "id": "sorting-volunteer-materials",
+      "name": "sorting_volunteer_materials",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "spray-stucco",
+      "name": "spray_stucco",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "spraying-for-bugs",
+      "name": "spraying_for_bugs",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Pick up the pesticide atomizer in the garden and spray insectifuge to fully cover both potted plants in the garden."
+    },
+    {
+      "id": "spraying-fruit-trees",
+      "name": "spraying_fruit_trees",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the garden, pick up the pesticide atomizer on the floor and spray pesticide onto both trees until each tree trunk is fully covered."
+    },
+    {
+      "id": "spring-clean-your-skateboard",
+      "name": "spring_clean_your_skateboard",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "stacking-wood",
+      "name": "stacking_wood",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "staining-wood-furniture",
+      "name": "staining_wood_furniture",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "stash-snacks-in-your-room",
+      "name": "stash_snacks_in_your_room",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "stock-a-bar",
+      "name": "stock_a_bar",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "stock-a-bar-cart",
+      "name": "stock_a_bar_cart",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "stock-grocery-shelves",
+      "name": "stock_grocery_shelves",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-a-fur-coat",
+      "name": "store_a_fur_coat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-a-kayak",
+      "name": "store_a_kayak",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-a-quilt",
+      "name": "store_a_quilt",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-an-uncooked-turkey",
+      "name": "store_an_uncooked_turkey",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-baby-clothes",
+      "name": "store_baby_clothes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-baking-soda",
+      "name": "store_baking_soda",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-batteries",
+      "name": "store_batteries",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "store-beer",
+      "name": "store_beer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-bobby-pins",
+      "name": "store_bobby_pins",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-brownies",
+      "name": "store_brownies",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-christmas-lights",
+      "name": "store_christmas_lights",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-coffee-beans-or-ground-coffee",
+      "name": "store_coffee_beans_or_ground_coffee",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-daffodil-bulbs",
+      "name": "store_daffodil_bulbs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-feta-cheese",
+      "name": "store_feta_cheese",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-firewood",
+      "name": "store_firewood",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-firewood-outdoors",
+      "name": "store_firewood_outdoors",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-honey",
+      "name": "store_honey",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "store-loose-leaf-tea",
+      "name": "store_loose_leaf_tea",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-nuts",
+      "name": "store_nuts",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-produce",
+      "name": "store_produce",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "store-rugs",
+      "name": "store_rugs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-silver-coins",
+      "name": "store_silver_coins",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-tulip-bulbs",
+      "name": "store_tulip_bulbs",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-vintage-linens",
+      "name": "store_vintage_linens",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-vodka",
+      "name": "store_vodka",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-whole-grains",
+      "name": "store_whole_grains",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "store-winter-coats",
+      "name": "store_winter_coats",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "storing-food",
+      "name": "storing_food",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Put away all the food on the kitchen countertop by storing it inside the kitchen cabinets: move the two boxes of oatmeal, two bags of chips, two bottles of olive oil, and two jars of sugar from the countertop into the kitchen cabinets (each item can go into either cabinet)."
+    },
+    {
+      "id": "stripping-furniture",
+      "name": "stripping_furniture",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sweeping-floors",
+      "name": "sweeping_floors",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sweeping-garage",
+      "name": "sweeping_garage",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "sweeping-outside-entrance",
+      "name": "sweeping_outside_entrance",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sweeping-patio",
+      "name": "sweeping_patio",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sweeping-porch",
+      "name": "sweeping_porch",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "sweeping-steps",
+      "name": "sweeping_steps",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "taking-clothes-off-of-the-drying-rack",
+      "name": "taking_clothes_off_of_the_drying_rack",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "taking-clothes-off-the-line",
+      "name": "taking_clothes_off_the_line",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "taking-clothes-out-of-the-dryer",
+      "name": "taking_clothes_out_of_the_dryer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "taking-clothes-out-of-washer",
+      "name": "taking_clothes_out_of_washer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "taking-down-curtains",
+      "name": "taking_down_curtains",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "taking-fish-out-of-freezer",
+      "name": "taking_fish_out_of_freezer",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "taking-trash-outside",
+      "name": "taking_trash_outside",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "thaw-frozen-fish",
+      "name": "thaw_frozen_fish",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "thawing-frozen-food",
+      "name": "thawing_frozen_food",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "throwing-out-used-napkins",
+      "name": "throwing_out_used_napkins",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "tidy-your-garden",
+      "name": "tidy_your_garden",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "tidying-bathroom",
+      "name": "tidying_bathroom",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "tidying-bedroom",
+      "name": "tidying_bedroom",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the bedroom, move the book from the bed onto either nightstand, and place the two sandals side by side next to the bed."
+    },
+    {
+      "id": "tidying-living-room",
+      "name": "tidying_living_room",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "tidying-up-wardrobe",
+      "name": "tidying_up_wardrobe",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "toast-buns",
+      "name": "toast_buns",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "toast-coconut",
+      "name": "toast_coconut",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "toast-sunflower-seeds",
+      "name": "toast_sunflower_seeds",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "treating-clothes",
+      "name": "treating_clothes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "treating-spot",
+      "name": "treating_spot",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "treating-stains",
+      "name": "treating_stains",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "turn-off-a-normal-school-calculator",
+      "name": "turn_off_a_normal_school_calculator",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "turning-off-the-hot-tub",
+      "name": "turning_off_the_hot_tub",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "turning-on-radio",
+      "name": "turning_on_radio",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Turn on the radio receiver that's on the table in the living room."
+    },
+    {
+      "id": "turning-on-the-hot-tub",
+      "name": "turning_on_the_hot_tub",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "turning-out-all-lights-before-sleep",
+      "name": "turning_out_all_lights_before_sleep",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "unhook-a-fish",
+      "name": "unhook_a_fish",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "unloading-groceries",
+      "name": "unloading_groceries",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "unloading-shopping-from-car",
+      "name": "unloading_shopping_from_car",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "unloading-shopping-items",
+      "name": "unloading_shopping_items",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "unloading-the-car",
+      "name": "unloading_the_car",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "unpacking-car-for-trip",
+      "name": "unpacking_car_for_trip",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "unpacking-childs-bag",
+      "name": "unpacking_childs_bag",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "unpacking-hobby-equipment",
+      "name": "unpacking_hobby_equipment",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "unpacking-moving-van",
+      "name": "unpacking_moving_van",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "unpacking-recreational-vehicle-for-trip",
+      "name": "unpacking_recreational_vehicle_for_trip",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "unpacking-suitcase",
+      "name": "unpacking_suitcase",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "vacuuming-floors",
+      "name": "vacuuming_floors",
+      "suite": "challenge-2026-b100",
+      "description": null
+    },
+    {
+      "id": "vacuuming-vehicles",
+      "name": "vacuuming_vehicles",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "warm-tortillas",
+      "name": "warm_tortillas",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-a-backpack",
+      "name": "wash_a_backpack",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-a-baseball-cap",
+      "name": "wash_a_baseball_cap",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "Wash the two baseball caps on the countertop in the utility room using the washer until they are no longer dirty."
+    },
+    {
+      "id": "wash-a-bra",
+      "name": "wash_a_bra",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-a-leotard",
+      "name": "wash_a_leotard",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-a-motorcycle",
+      "name": "wash_a_motorcycle",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-a-wool-coat",
+      "name": "wash_a_wool_coat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-an-infant-car-seat",
+      "name": "wash_an_infant_car_seat",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-baby-bottles",
+      "name": "wash_baby_bottles",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-delicates-in-the-laundry",
+      "name": "wash_delicates_in_the_laundry",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-dog-toys",
+      "name": "wash_dog_toys",
+      "suite": "challenge-2025-b50+challenge-2026-b100",
+      "description": "In the utility room, take the two teddy toys, the tennis ball, and the softball out of the cabinet and wash them in the washer so that both teddies are free of dirt and dust, the tennis ball has no debris, and the softball has no dirt."
+    },
+    {
+      "id": "wash-duvets",
+      "name": "wash_duvets",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-fruit-and-vegetables",
+      "name": "wash_fruit_and_vegetables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-goalkeeper-gloves",
+      "name": "wash_goalkeeper_gloves",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-grapes",
+      "name": "wash_grapes",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-jeans",
+      "name": "wash_jeans",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-lettuce",
+      "name": "wash_lettuce",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-towels",
+      "name": "wash_towels",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-your-bike",
+      "name": "wash_your_bike",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wash-your-rings",
+      "name": "wash_your_rings",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-bowls",
+      "name": "washing_bowls",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-curtains",
+      "name": "washing_curtains",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-fabrics",
+      "name": "washing_fabrics",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-floor",
+      "name": "washing_floor",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-outside-walls",
+      "name": "washing_outside_walls",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-outside-windows",
+      "name": "washing_outside_windows",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-plates",
+      "name": "washing_plates",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-pots-and-pans",
+      "name": "washing_pots_and_pans",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-utensils",
+      "name": "washing_utensils",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-vegetables",
+      "name": "washing_vegetables",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-walls",
+      "name": "washing_walls",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "washing-windows",
+      "name": "washing_windows",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "water-your-lawn-efficiently",
+      "name": "water_your_lawn_efficiently",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "watering-indoor-flowers",
+      "name": "watering_indoor_flowers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "watering-outdoor-flowers",
+      "name": "watering_outdoor_flowers",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "watering-outdoor-plants",
+      "name": "watering_outdoor_plants",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "waxing-floors",
+      "name": "waxing_floors",
+      "suite": "behavior-1k",
+      "description": null
+    },
+    {
+      "id": "wrap-silverware",
+      "name": "wrap_silverware",
+      "suite": "behavior-1k",
+      "description": null
+    }
+  ],
+  "notes": "First released in 2022 and in current use through the 2025 and 2026 BEHAVIOR Challenges. The cases are the 1,016 BDDL activity definitions (the \"1,000 activities\"); the suite says whether an activity is in the challenge, and the description is the challenge instruction where there is one. Needs Isaac Sim (an RTX GPU with 8-10 GB of video memory or more, and about 30 GB for the install and assets); the BEHAVIOR dataset assets are encrypted and need its licence terms accepted. Isaac Sim's source is public (https://github.com/isaac-sim/IsaacSim), but OmniGibson pins specific versions. The physics includes deformable bodies and fluids (PhysX 5). Simulator source: OmniGibson, in the OmniGibson/ folder of https://github.com/StanfordVL/BEHAVIOR-1K; physics engine: PhysX (https://github.com/NVIDIA-Omniverse/PhysX).",
+  "saturation": {
+    "status": "not_saturated",
+    "best_reported": "q_score 0.260 / task SR 12.4% (hidden test) - Robot Learning Collective, BEHAVIOR Challenge 2025; best task SR 14.4% (Comet, NVIDIA Research, public)",
+    "source": "https://github.com/StanfordVL/BEHAVIOR-1K/tree/main/docs/challenge_submissions",
+    "note": "Standard track of the 50-task 2025 challenge; all 23 submissions <= 0.26 q_score. 2026 challenge (100 tasks) results not yet in repo."
+  }
+}

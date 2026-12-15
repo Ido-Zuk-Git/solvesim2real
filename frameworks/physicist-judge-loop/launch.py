@@ -1,0 +1,104 @@
+#!/usr/bin/env python3
+"""launch.py ROLE [--case ID] [--fix ID] [--note TEXT] [--agent ID] [--model M] [--dry-run]: run one PJL role as its own
+coding-agent process.
+
+Run from the workspace root (the directory that contains pjl/ and agents/), with any python3.  ROLE is uplift, scout,
+investigator, judge, corrector or reviewer; pjl/<role>.md must exist.  The agent and model of the role's slot are the
+user's choice saved by pjl/choose_agents.py in pjl/agent_choice.json (or --agent/--model, or $PJL_AGENT/$PJL_MODEL, for
+this launch only).  If the slot is unset, launch.py asks on a terminal (choose_agents.py) and fails without one; it
+never picks an agent by itself.  The command template of the chosen agent comes from the shared library
+agents/agents.json (or the user's custom template); agents/agentlib.py starts it non-interactively with cwd = the
+workspace root, one role at a time (flock on pjl/logs/.lock).
+
+Logs in pjl/logs/: <role>-NN.jsonl (agent stdout), <role>-NN.err (stderr), <role>-NN.txt (the final message), and one
+line per launch in launches.jsonl (phase = role, nn, case, fix, slot, agent, program, model, tested, start, end, seconds,
+exit, cmd without the prompt, cost_usd and tokens when the agent reports them).  The prompt ends by asking the agent to
+stop its background jobs before its final message: an agent CLI does not exit while a job it started still runs.
+The investigator, judge and corrector need --case, the reviewer --fix; the judge's and corrector's case and the
+reviewer's fix must exist (checked also with --dry-run).
+Prints the .txt path; exits with the agent's exit code (2 bad arguments or no agent chosen, 3 another role is running).
+"""
+import argparse
+import importlib.util
+import json
+import sys
+from pathlib import Path
+
+ROLES = ("uplift", "scout", "investigator", "judge", "corrector", "reviewer")
+NEEDS = {"investigator": "case", "judge": "case", "corrector": "case", "reviewer": "fix"}   # the id each role works on
+MUST_EXIST = {"judge", "corrector", "reviewer"}   # the Investigator makes its case folder; the others need it
+
+
+def check_ids(role, case, fix, pjl):
+    """-> an error message, or None: the role's --case/--fix is given and, where it must, names an existing folder."""
+    need = NEEDS.get(role)
+    if need and not (case if need == "case" else fix):
+        return f"{role} needs --{need} <id>"
+    for kind, x in (("case", case), ("fix", fix)):
+        if x and role in MUST_EXIST and need == kind and not (pjl / ("cases" if kind == "case" else "fixes") / x).is_dir():
+            have = sorted(d.name for d in (pjl / ("cases" if kind == "case" else "fixes")).glob("*-[RF][0-9][0-9]")
+                          if d.is_dir())
+            return f"no {kind} '{x}' in pjl/{'cases' if kind == 'case' else 'fixes'}/ (there: {', '.join(have) or 'none yet'})"
+    return None
+
+
+def prompt_for(role, ws, case=None, fix=None, note=None):
+    return " ".join(x for x in (
+        f"You are the {role.capitalize()} for the Physicist–Judge Loop.", f"Workspace: {ws}.",
+        f"Read pjl/{role}.md and follow it exactly.", case and f"Case: {case}.", fix and f"Fix: {fix}.", note,
+        "Write only inside the workspace; follow the README's rules on what may be read or executed outside it.",
+        "Before your final message, stop every background job you started (watchers, servers, long runs): this process "
+        "does not exit while one of them is still running.",
+        "When done, stop; your final message is one short paragraph saying what you wrote and where, then one last line "
+        "'framework_feedback: <what in the pjl/ instructions or tools slowed you down or was wrong, in general terms; "
+        "none if nothing>'.") if x)
+
+
+def choose_agents():
+    spec = importlib.util.spec_from_file_location("pjl_choose_agents", Path(__file__).resolve().parent / "choose_agents.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("role", choices=ROLES)
+    ap.add_argument("--case", help="case id, e.g. <scene>-RNN")
+    ap.add_argument("--fix", help="fix id, e.g. <scene>-FNN")
+    ap.add_argument("--note", help="extra sentence appended to the prompt")
+    ap.add_argument("--agent", help="agent id for this launch only (default: pjl/agent_choice.json)")
+    ap.add_argument("--model", help="model for this launch only")
+    ap.add_argument("--dry-run", action="store_true", help="print the chosen agent, the argv and the prompt, then exit")
+    a = ap.parse_args()
+    ws = Path.cwd().resolve()
+    pjl = ws / "pjl"
+    if not (pjl / f"{a.role}.md").is_file():
+        print(f"launch.py: {pjl / (a.role + '.md')} not found (run from the workspace root, the folder that contains pjl/)",
+              file=sys.stderr)
+        return 2
+    bad = check_ids(a.role, a.case, a.fix, pjl)
+    if bad:
+        print(f"launch.py: {bad}", file=sys.stderr)
+        return 2
+    ch = choose_agents()
+    lib = ch.shared()
+    try:
+        agent, model = ch.role_agent(a.role, lib, a.agent, a.model)
+    except ch.NotConfigured as e:
+        print(f"launch.py: {e}", file=sys.stderr)
+        return 2
+    prompt = prompt_for(a.role, ws, a.case, a.fix, a.note)
+    if a.dry_run:
+        argv, _ = lib.build_argv(agent, model, prompt, ws, pjl / "logs" / f"{a.role}-NN.final")
+        print(f"slot: {a.role}", f"agent: {agent['id']} ({agent['name']}; "
+              f"{'tested' if agent.get('tested') else 'UNTESTED template'})", f"model: {model or '-'}",
+              "argv: " + json.dumps(argv, ensure_ascii=False), "prompt:", prompt, sep="\n")
+        return 0
+    return lib.run(agent, model, prompt, ws, pjl / "logs", a.role,
+                   record={"slot": a.role, "case": a.case, "fix": a.fix})
+
+
+if __name__ == "__main__":
+    sys.exit(main())

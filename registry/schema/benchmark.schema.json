@@ -1,0 +1,241 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://solvesim2real.com/schema/benchmark.schema.json",
+  "title": "Seed benchmark: one open robot-simulation evaluation and its cases",
+  "description": "One file per benchmark, registry/benchmarks/<id>.json. Deliberately permissive: only id, name and cases[].id are required, extra fields are kept and ignored. Each case is one simulation that needs to be verified.",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "cases"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*$"
+    },
+    "name": {
+      "type": "string"
+    },
+    "url": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "website": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "the benchmark's own website (or its repository when it has none); the site links the benchmark there"
+    },
+    "repo": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "paper": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "year": {
+      "type": [
+        "integer",
+        "string",
+        "null"
+      ]
+    },
+    "last_release": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "simulator": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "engine": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "engine_open_source": {
+      "type": [
+        "boolean",
+        "string",
+        "null"
+      ]
+    },
+    "simulator_repo": {
+      "description": "the simulator's source repository, one URL (anything more, such as the engine's repository or a subfolder, goes in notes)",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^https://\\S+$"
+    },
+    "license": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "robots": {
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "used_by": {
+      "type": [
+        "array",
+        "null"
+      ]
+    },
+    "recent": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "selection_exception": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "description": "set only for a benchmark listed although it does not meet the launch-set rule (registry/SOURCES.md): why it is listed"
+    },
+    "n_cases": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "case_unit": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "case_list_source": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "case_list_complete": {
+      "type": [
+        "boolean",
+        "null"
+      ]
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "suite": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "link": {
+            "description": "the case's own page or folder in the benchmark's source, when the registry does not copy its text",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^https://\\S+$"
+          },
+          "engine": {
+            "description": "the physics engine of this case, when it differs by case (null: not determined)",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "notes": {
+      "type": [
+        "string",
+        "array",
+        "null"
+      ]
+    },
+    "saturation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "description": "Whether top models have saturated the benchmark's standard protocol (roughly >= 95 % of the maximum). A saturated benchmark is removed from benchmarks/ and listed in registry/removed.json.",
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "not_saturated",
+            "saturated",
+            "borderline",
+            "no_standard_score",
+            "unknown"
+          ],
+          "description": "no_standard_score: a training suite or framework without a standard score; unknown: no recent score found"
+        },
+        "best_reported": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "the best reported result, with model and year"
+        },
+        "source": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "URL of the source of best_reported"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "_comment": "Workspace settings of the Physicist–Judge Loop: the defaults below are the framework's; edit pjl/config.json in a workspace to change them for that workspace. A budget of null means none is set. The roles read it (README, 'Workspace settings').",
+  "budget_minutes": {
+    "uplift": 90,
+    "scout": 40,
+    "investigator": 60,
+    "judge": null,
+    "corrector": null,
+    "reviewer": null
+  },
+  "runtime_limit_pct": 5,
+  "cost_seeds": 10,
+  "uplift_logged_seeds": 3,
+  "scout_min_candidates": 8,
+  "video_max_mb": 3,
+  "explanation_prose_words": 600,
+  "language": "English"
+}

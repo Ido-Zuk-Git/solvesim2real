@@ -1,0 +1,2229 @@
+{
+  "id": "robocasa",
+  "name": "RoboCasa / RoboCasa365",
+  "url": "https://robocasa.ai/",
+  "website": "https://robocasa.ai/",
+  "repo": "https://github.com/robocasa/robocasa",
+  "paper": "https://arxiv.org/abs/2603.04356",
+  "year": 2024,
+  "last_release": "v1.0, 2026-02-18 (GitHub releases); last push 2026-12-03",
+  "simulator": "robosuite (v1.5)",
+  "engine": "MuJoCo",
+  "engine_open_source": true,
+  "simulator_repo": "https://github.com/ARISE-Initiative/robosuite",
+  "license": "MIT",
+  "robots": [
+    "PandaOmron (Panda on Omron mobile base)",
+    "GR1 and other robosuite v1.5 robots"
+  ],
+  "used_by": [
+    "GR00T N1.x RoboCasa example (2025-2026) https://github.com/NVIDIA/Isaac-GR00T/tree/main/examples/robocasa",
+    "RoboCasa365 leaderboard (Apr 2026) per robocasa README https://github.com/robocasa/robocasa",
+    "VLA life-cycle survey lists RoboCasa among the most-used VLA benchmarks (2026) https://arxiv.org/abs/2611.18372",
+    "LeRobot env config 'robocasa' (2026) https://huggingface.co/docs/lerobot/robocasa"
+  ],
+  "recent": true,
+  "n_cases": 365,
+  "case_unit": "task (atomic or composite; evaluated over sampled kitchen scenes)",
+  "case_list_source": "https://github.com/robocasa/robocasa/blob/main/docs/composite_tasks/task_attributes.json (365 tasks) + robocasa/utils/dataset_registry.py TARGET_TASKS",
+  "case_list_complete": true,
+  "cases": [
+    {
+      "id": "adjust-toaster-oven-temperature",
+      "name": "AdjustToasterOvenTemperature",
+      "suite": "atomic",
+      "description": "{Increase/Decrease} the toaster oven temperature."
+    },
+    {
+      "id": "adjust-water-temperature",
+      "name": "AdjustWaterTemperature",
+      "suite": "atomic",
+      "description": "The water running in the sink is {hot/cold}. Adjust the faucet handle to run the water {cold/hot}. Make sure to keep the water on."
+    },
+    {
+      "id": "cheesy-bread",
+      "name": "CheesyBread",
+      "suite": "atomic",
+      "description": "Pick up the wedge of cheese and place it on the slice of bread to prepare a simple cheese on bread dish."
+    },
+    {
+      "id": "close-blender-lid",
+      "name": "CloseBlenderLid",
+      "suite": "atomic",
+      "description": "Close the lid blender by securely placing the lid on top. [target50: atomic_seen]"
+    },
+    {
+      "id": "close-cabinet",
+      "name": "CloseCabinet",
+      "suite": "atomic",
+      "description": "Close the cabinet door(s)."
+    },
+    {
+      "id": "close-dishwasher",
+      "name": "CloseDishwasher",
+      "suite": "atomic",
+      "description": "Close the dishwasher door."
+    },
+    {
+      "id": "close-drawer",
+      "name": "CloseDrawer",
+      "suite": "atomic",
+      "description": "Close the {left/right} drawer."
+    },
+    {
+      "id": "close-electric-kettle-lid",
+      "name": "CloseElectricKettleLid",
+      "suite": "atomic",
+      "description": "Close the lid of the electric kettle."
+    },
+    {
+      "id": "close-fridge",
+      "name": "CloseFridge",
+      "suite": "atomic",
+      "description": "Close the fridge door(s). [target50: atomic_seen]"
+    },
+    {
+      "id": "close-fridge-drawer",
+      "name": "CloseFridgeDrawer",
+      "suite": "atomic",
+      "description": "Fully close the fridge drawer."
+    },
+    {
+      "id": "close-microwave",
+      "name": "CloseMicrowave",
+      "suite": "atomic",
+      "description": "Close the microwave door."
+    },
+    {
+      "id": "close-oven",
+      "name": "CloseOven",
+      "suite": "atomic",
+      "description": "Close the oven door."
+    },
+    {
+      "id": "close-stand-mixer-head",
+      "name": "CloseStandMixerHead",
+      "suite": "atomic",
+      "description": "Close the stand mixer head."
+    },
+    {
+      "id": "close-toaster-oven-door",
+      "name": "CloseToasterOvenDoor",
+      "suite": "atomic",
+      "description": "Close the toaster oven door. [target50: atomic_seen]"
+    },
+    {
+      "id": "coffee-serve-mug",
+      "name": "CoffeeServeMug",
+      "suite": "atomic",
+      "description": "Pick the mug from under the coffee machine dispenser and place it on the counter."
+    },
+    {
+      "id": "coffee-setup-mug",
+      "name": "CoffeeSetupMug",
+      "suite": "atomic",
+      "description": "Pick the mug from the counter and place it under the coffee machine dispenser. [target50: atomic_seen]"
+    },
+    {
+      "id": "lower-heat",
+      "name": "LowerHeat",
+      "suite": "atomic",
+      "description": "Lower the heat of the kettle."
+    },
+    {
+      "id": "make-iced-coffee",
+      "name": "MakeIcedCoffee",
+      "suite": "atomic",
+      "description": "Pick up an ice cube and place it in the glass of coffee."
+    },
+    {
+      "id": "navigate-kitchen",
+      "name": "NavigateKitchen",
+      "suite": "atomic",
+      "description": "Navigate to the {kitchen location}. [target50: atomic_seen]"
+    },
+    {
+      "id": "open-blender-lid",
+      "name": "OpenBlenderLid",
+      "suite": "atomic",
+      "description": "Open the blender by taking off the lid and placing it on the counter."
+    },
+    {
+      "id": "open-cabinet",
+      "name": "OpenCabinet",
+      "suite": "atomic",
+      "description": "Open the cabinet door(s). [target50: atomic_seen]"
+    },
+    {
+      "id": "open-dishwasher",
+      "name": "OpenDishwasher",
+      "suite": "atomic",
+      "description": "Open the dishwasher door."
+    },
+    {
+      "id": "open-drawer",
+      "name": "OpenDrawer",
+      "suite": "atomic",
+      "description": "Open the {left/right} drawer. [target50: atomic_seen]"
+    },
+    {
+      "id": "open-electric-kettle-lid",
+      "name": "OpenElectricKettleLid",
+      "suite": "atomic",
+      "description": "Press the button to open the lid of the electric kettle."
+    },
+    {
+      "id": "open-fridge",
+      "name": "OpenFridge",
+      "suite": "atomic",
+      "description": "Open the fridge door(s)."
+    },
+    {
+      "id": "open-fridge-drawer",
+      "name": "OpenFridgeDrawer",
+      "suite": "atomic",
+      "description": "Fully open the fridge drawer."
+    },
+    {
+      "id": "open-microwave",
+      "name": "OpenMicrowave",
+      "suite": "atomic",
+      "description": "Open the microwave door."
+    },
+    {
+      "id": "open-oven",
+      "name": "OpenOven",
+      "suite": "atomic",
+      "description": "Open the oven door."
+    },
+    {
+      "id": "open-stand-mixer-head",
+      "name": "OpenStandMixerHead",
+      "suite": "atomic",
+      "description": "Open the stand mixer head. [target50: atomic_seen]"
+    },
+    {
+      "id": "open-toaster-oven-door",
+      "name": "OpenToasterOvenDoor",
+      "suite": "atomic",
+      "description": "Open the toaster oven door."
+    },
+    {
+      "id": "organize-mugs-by-handle",
+      "name": "OrganizeMugsByHandle",
+      "suite": "composite/Organizing Dishes and Containers",
+      "description": "Pick the mug on the counter and place it in the cabinet with the handle facing the right, like the mugs already inside."
+    },
+    {
+      "id": "pick-place-cabinet-to-counter",
+      "name": "PickPlaceCabinetToCounter",
+      "suite": "atomic",
+      "description": "Pick the item from the cabinet and place it on the counter."
+    },
+    {
+      "id": "pick-place-counter-to-blender",
+      "name": "PickPlaceCounterToBlender",
+      "suite": "atomic",
+      "description": "Pick the item from the counter and place it in the blender."
+    },
+    {
+      "id": "pick-place-counter-to-cabinet",
+      "name": "PickPlaceCounterToCabinet",
+      "suite": "atomic",
+      "description": "Pick the item from the counter and place it in the cabinet. [target50: atomic_seen]"
+    },
+    {
+      "id": "pick-place-counter-to-drawer",
+      "name": "PickPlaceCounterToDrawer",
+      "suite": "atomic",
+      "description": "Pick the item from the counter and place it in the drawer."
+    },
+    {
+      "id": "pick-place-counter-to-microwave",
+      "name": "PickPlaceCounterToMicrowave",
+      "suite": "atomic",
+      "description": "Pick the item from the counter and place it in the microwave."
+    },
+    {
+      "id": "pick-place-counter-to-oven",
+      "name": "PickPlaceCounterToOven",
+      "suite": "atomic",
+      "description": "Place the item on the {bottom/top} rack of the oven."
+    },
+    {
+      "id": "pick-place-counter-to-sink",
+      "name": "PickPlaceCounterToSink",
+      "suite": "atomic",
+      "description": "Pick the item from the counter and place it in the sink."
+    },
+    {
+      "id": "pick-place-counter-to-stand-mixer",
+      "name": "PickPlaceCounterToStandMixer",
+      "suite": "atomic",
+      "description": "Place the item in the stand mixer bowl."
+    },
+    {
+      "id": "pick-place-counter-to-stove",
+      "name": "PickPlaceCounterToStove",
+      "suite": "atomic",
+      "description": "Pick the item from the plate and place it in the pan. [target50: atomic_seen]"
+    },
+    {
+      "id": "pick-place-counter-to-toaster-oven",
+      "name": "PickPlaceCounterToToasterOven",
+      "suite": "atomic",
+      "description": "Place the item on the rack of the toaster oven."
+    },
+    {
+      "id": "pick-place-drawer-to-counter",
+      "name": "PickPlaceDrawerToCounter",
+      "suite": "atomic",
+      "description": "Pick the item from the drawer and place it on the counter. [target50: atomic_seen]"
+    },
+    {
+      "id": "pick-place-fridge-drawer-to-shelf",
+      "name": "PickPlaceFridgeDrawerToShelf",
+      "suite": "atomic",
+      "description": "Pick the item from the fridge drawer and place it on a fridge shelf."
+    },
+    {
+      "id": "pick-place-fridge-shelf-to-drawer",
+      "name": "PickPlaceFridgeShelfToDrawer",
+      "suite": "atomic",
+      "description": "Pick the item from the fridge shelf and place it in the fridge drawer."
+    },
+    {
+      "id": "pick-place-microwave-to-counter",
+      "name": "PickPlaceMicrowaveToCounter",
+      "suite": "atomic",
+      "description": "Pick the item from the microwave and place it on container located on the counter."
+    },
+    {
+      "id": "pick-place-sink-to-counter",
+      "name": "PickPlaceSinkToCounter",
+      "suite": "atomic",
+      "description": "Pick the item from the sink and place it on the container located on the counter. [target50: atomic_seen]"
+    },
+    {
+      "id": "pick-place-stove-to-counter",
+      "name": "PickPlaceStoveToCounter",
+      "suite": "atomic",
+      "description": "Pick the item from the pan and place it in the container."
+    },
+    {
+      "id": "pick-place-toaster-oven-to-counter",
+      "name": "PickPlaceToasterOvenToCounter",
+      "suite": "atomic",
+      "description": "Pick the item from the toaster oven and place it on the plate on the counter."
+    },
+    {
+      "id": "pick-place-toaster-to-counter",
+      "name": "PickPlaceToasterToCounter",
+      "suite": "atomic",
+      "description": "Place the toasted item on a plate. [target50: atomic_seen]"
+    },
+    {
+      "id": "preheat-oven",
+      "name": "PreheatOven",
+      "suite": "atomic",
+      "description": "Preheat the oven by turning the temperature knob."
+    },
+    {
+      "id": "slide-dishwasher-rack",
+      "name": "SlideDishwasherRack",
+      "suite": "atomic",
+      "description": "Fully slide the top dishwasher rack {in/out}. [target50: atomic_seen]"
+    },
+    {
+      "id": "slide-oven-rack",
+      "name": "SlideOvenRack",
+      "suite": "atomic",
+      "description": "Fully slide the oven rack {in/out}."
+    },
+    {
+      "id": "slide-toaster-oven-rack",
+      "name": "SlideToasterOvenRack",
+      "suite": "atomic",
+      "description": "Fully slide the toaster oven tray {in/out}."
+    },
+    {
+      "id": "start-coffee-machine",
+      "name": "StartCoffeeMachine",
+      "suite": "atomic",
+      "description": "Press the button on the coffee machine to serve coffee."
+    },
+    {
+      "id": "turn-off-microwave",
+      "name": "TurnOffMicrowave",
+      "suite": "atomic",
+      "description": "Press the stop button on the microwave."
+    },
+    {
+      "id": "turn-off-sink-faucet",
+      "name": "TurnOffSinkFaucet",
+      "suite": "atomic",
+      "description": "Turn off the sink faucet."
+    },
+    {
+      "id": "turn-off-stove",
+      "name": "TurnOffStove",
+      "suite": "atomic",
+      "description": "Turn off the [burner location] burner of the stove. [target50: atomic_seen]"
+    },
+    {
+      "id": "turn-on-blender",
+      "name": "TurnOnBlender",
+      "suite": "atomic",
+      "description": "Turn on the blender by pressing the power button."
+    },
+    {
+      "id": "turn-on-electric-kettle",
+      "name": "TurnOnElectricKettle",
+      "suite": "atomic",
+      "description": "Press down the lever to turn on the electric kettle. [target50: atomic_seen]"
+    },
+    {
+      "id": "turn-on-microwave",
+      "name": "TurnOnMicrowave",
+      "suite": "atomic",
+      "description": "Press the start button on the microwave. [target50: atomic_seen]"
+    },
+    {
+      "id": "turn-on-sink-faucet",
+      "name": "TurnOnSinkFaucet",
+      "suite": "atomic",
+      "description": "Turn on the sink faucet. [target50: atomic_seen]"
+    },
+    {
+      "id": "turn-on-stove",
+      "name": "TurnOnStove",
+      "suite": "atomic",
+      "description": "Turn on the [burner location] burner of the stove."
+    },
+    {
+      "id": "turn-on-toaster",
+      "name": "TurnOnToaster",
+      "suite": "atomic",
+      "description": "Push down the lever of the toaster to turn it on."
+    },
+    {
+      "id": "turn-on-toaster-oven",
+      "name": "TurnOnToasterOven",
+      "suite": "atomic",
+      "description": "Turn on the toaster oven by setting the timer."
+    },
+    {
+      "id": "turn-sink-spout",
+      "name": "TurnSinkSpout",
+      "suite": "atomic",
+      "description": "Turn the sink spout to the {left/right}."
+    },
+    {
+      "id": "make-ice-lemonade",
+      "name": "MakeIceLemonade",
+      "suite": "composite/Adding Ice to Beverages",
+      "description": "Grab a lemon wedge from the fridge and one ice cube from the ice bowl, and put them in the glass of lemonade. [target50: composite_unseen]"
+    },
+    {
+      "id": "place-equal-ice-cubes",
+      "name": "PlaceEqualIceCubes",
+      "suite": "composite/Adding Ice to Beverages",
+      "description": "There are four ice cubes in the ice bowl. Place two ice cubes in each glass of water."
+    },
+    {
+      "id": "place-ice-in-cup",
+      "name": "PlaceIceInCup",
+      "suite": "composite/Adding Ice to Beverages",
+      "description": "There are two ice cubes in the ice bowl. Place both ice cubes in the glass cup."
+    },
+    {
+      "id": "retrieve-ice-tray",
+      "name": "RetrieveIceTray",
+      "suite": "composite/Adding Ice to Beverages",
+      "description": "Open the freezer door, pick up the ice cube tray from the freezer, and place it on the dining counter."
+    },
+    {
+      "id": "arrange-buffet-dessert",
+      "name": "ArrangeBuffetDessert",
+      "suite": "composite/Arranging Buffet",
+      "description": "Take the [*sweets*] from the fridge and place them on the empty tray on the dining counter."
+    },
+    {
+      "id": "cut-buffet-pizza",
+      "name": "CutBuffetPizza",
+      "suite": "composite/Arranging Buffet",
+      "description": "Take the pizza cutter from the drawer on the *left/right* and place it on the dining counter for cutting."
+    },
+    {
+      "id": "divide-buffet-trays",
+      "name": "DivideBuffetTrays",
+      "suite": "composite/Arranging Buffet",
+      "description": "Gather the [*vegetables*] from the fridge and place them on a tray on the dining counter. Then gather the [*meats*] from the fridge and place them on the other tray."
+    },
+    {
+      "id": "place-beverages-together",
+      "name": "PlaceBeveragesTogether",
+      "suite": "composite/Arranging Buffet",
+      "description": "Place the drinks on the dining counter in a tight cluster."
+    },
+    {
+      "id": "tong-buffet-setup",
+      "name": "TongBuffetSetup",
+      "suite": "composite/Arranging Buffet",
+      "description": "Take the tongs from the drawer on the *left/right* and place them on the dining counter next to the tray containing the [*food*]."
+    },
+    {
+      "id": "beverage-sorting",
+      "name": "BeverageSorting",
+      "suite": "composite/Arranging Cabinets",
+      "description": "Sort all alcoholic drinks to one cabinet, and non-alcoholic drinks to the other."
+    },
+    {
+      "id": "gather-tableware",
+      "name": "GatherTableware",
+      "suite": "composite/Arranging Cabinets",
+      "description": "Gather all objects into one cabinet and sort the glasses and bowls to opposite sides. [target50: composite_unseen]"
+    },
+    {
+      "id": "reset-cabinet-doors",
+      "name": "ResetCabinetDoors",
+      "suite": "composite/Arranging Cabinets",
+      "description": "Close all open cabinet doors."
+    },
+    {
+      "id": "restock-bowls",
+      "name": "RestockBowls",
+      "suite": "composite/Arranging Cabinets",
+      "description": "Open the cabinet. Pick the bowls from the counter and place them in the cabinet. Then close the cabinet."
+    },
+    {
+      "id": "restock-pantry",
+      "name": "RestockPantry",
+      "suite": "composite/Arranging Cabinets",
+      "description": "Pick the cans from the counter and place them in their designated side in the cabinet."
+    },
+    {
+      "id": "stack-cans",
+      "name": "StackCans",
+      "suite": "composite/Arranging Cabinets",
+      "description": "Stack two cans on top of the other two cans in the cabinet."
+    },
+    {
+      "id": "stocking-breakfast-foods",
+      "name": "StockingBreakfastFoods",
+      "suite": "composite/Arranging Cabinets",
+      "description": "Pick the [*packaged foods*] from the counter and place them in the cabinets closest to them."
+    },
+    {
+      "id": "categorize-condiments",
+      "name": "CategorizeCondiments",
+      "suite": "composite/Arranging Condiments",
+      "description": "Put the shaker and condiment bottle from the counter next to their counterparts in the cabinet. [target50: composite_unseen]"
+    },
+    {
+      "id": "line-up-condiments",
+      "name": "LineUpCondiments",
+      "suite": "composite/Arranging Condiments",
+      "description": "Take two condiments from the cabinet and move them on the counter near the stove. Make sure the condiments are lined up with each other, next to each other."
+    },
+    {
+      "id": "organize-condiments",
+      "name": "OrganizeCondiments",
+      "suite": "composite/Arranging Condiments",
+      "description": "There are various items on the counter. Only move the condiments/shakers into the cabinet."
+    },
+    {
+      "id": "cool-baked-cake",
+      "name": "CoolBakedCake",
+      "suite": "composite/Baking",
+      "description": "Take the baked cake out of the oven and place it on the plate for cooling. Then close the oven door."
+    },
+    {
+      "id": "cool-baked-cookies",
+      "name": "CoolBakedCookies",
+      "suite": "composite/Baking",
+      "description": "Open the oven door and slide the top rack out. Then take the tray with baked cookies out of the oven and place it on the counter for cooling."
+    },
+    {
+      "id": "cookie-dough-prep",
+      "name": "CookieDoughPrep",
+      "suite": "composite/Baking",
+      "description": "Pick the egg and butter from the fridge and place them by the bowl for mixing."
+    },
+    {
+      "id": "cupcake-cleanup",
+      "name": "CupcakeCleanup",
+      "suite": "composite/Baking",
+      "description": "Move the fresh-baked cupcake off the tray onto the counter, and place the bowl used for mixing into the sink."
+    },
+    {
+      "id": "mix-cake-frosting",
+      "name": "MixCakeFrosting",
+      "suite": "composite/Baking",
+      "description": "Add butter and sugar cubes to the stand mixer bowl and then turn on the stand mixer to begin making frosting."
+    },
+    {
+      "id": "organize-baking-ingredients",
+      "name": "OrganizeBakingIngredients",
+      "suite": "composite/Baking",
+      "description": "Gather the eggs and milk located in the vicinity of the sink area and place them right next to the bowl."
+    },
+    {
+      "id": "pastry-display",
+      "name": "PastryDisplay",
+      "suite": "composite/Baking",
+      "description": "Place the pastries on the plates."
+    },
+    {
+      "id": "start-electric-kettle",
+      "name": "StartElectricKettle",
+      "suite": "composite/Boiling",
+      "description": "Close the electric kettle lid and turn on the electric kettle."
+    },
+    {
+      "id": "boil-eggs",
+      "name": "BoilEggs",
+      "suite": "composite/Boiling",
+      "description": "Place both eggs from the plate into the saucepan with boiling water."
+    },
+    {
+      "id": "fill-kettle",
+      "name": "FillKettle",
+      "suite": "composite/Boiling",
+      "description": "Open the cabinet, pick the kettle from the cabinet, and place it in the sink."
+    },
+    {
+      "id": "heat-multiple-water",
+      "name": "HeatMultipleWater",
+      "suite": "composite/Boiling",
+      "description": "Pick the kettle from the cabinet and place it on a stove burner. Then pick the pot from the counter and place it on another stove burner. Finally, turn both burners on."
+    },
+    {
+      "id": "boil-corn",
+      "name": "BoilCorn",
+      "suite": "composite/Boiling",
+      "description": "Place both pieces of corn from the plate into the saucepan. Then place the lid on the saucepan to start boiling the corn."
+    },
+    {
+      "id": "boil-pot",
+      "name": "BoilPot",
+      "suite": "composite/Boiling",
+      "description": "Take the pot filled with water and place it on the stove. Then turn on the stove burner to begin boiling the water."
+    },
+    {
+      "id": "place-lid-to-boil",
+      "name": "PlaceLidToBoil",
+      "suite": "composite/Boiling",
+      "description": "Place the lid on the saucepan on the stove to boil the water faster."
+    },
+    {
+      "id": "cool-kettle",
+      "name": "CoolKettle",
+      "suite": "composite/Boiling",
+      "description": "The kettle is done boiling. Turn off the stove, then wait for 300 timesteps before moving the kettle to the dining table."
+    },
+    {
+      "id": "arrange-tea",
+      "name": "ArrangeTea",
+      "suite": "composite/Brewing",
+      "description": "Pick the kettle from the counter and place it on the tray. Then pick the mug from the cabinet and place it on the tray. Then close the cabinet doors. [target50: composite_unseen]"
+    },
+    {
+      "id": "kettle-boiling",
+      "name": "KettleBoiling",
+      "suite": "composite/Brewing",
+      "description": "Pick the kettle from the counter and place it on a stove burner. Then turn the burner on. [target50: composite_seen]"
+    },
+    {
+      "id": "prepare-coffee",
+      "name": "PrepareCoffee",
+      "suite": "composite/Brewing",
+      "description": "Pick the mug from the cabinet, place it under the coffee machine dispenser, and press the start button. [target50: composite_seen]"
+    },
+    {
+      "id": "deliver-brewed-coffee",
+      "name": "DeliverBrewedCoffee",
+      "suite": "composite/Brewing",
+      "description": "Pick up the brewed coffee from the coffee machine and place it next to the breakfast plate on the dining counter."
+    },
+    {
+      "id": "sweeten-coffee",
+      "name": "SweetenCoffee",
+      "suite": "composite/Brewing",
+      "description": "Take a sugar cube from the saucer and place it inside the coffee. Then, grab milk from the fridge and place it next to the coffee on the counter to sweeten the coffee."
+    },
+    {
+      "id": "organize-coffee-condiments",
+      "name": "OrganizeCoffeeCondiments",
+      "suite": "composite/Brewing",
+      "description": "Pick the *syrup bottle/cinnamon* and honey bottle from the cabinet and place them next to the mug."
+    },
+    {
+      "id": "toaster-oven-broil-fish",
+      "name": "ToasterOvenBroilFish",
+      "suite": "composite/Broiling Fish",
+      "description": "Place the fish on the tray of the toaster oven, and slide the tray back inside. Close the toaster oven door and set the temperature to the max to begin broiling the fish."
+    },
+    {
+      "id": "oven-broil-fish",
+      "name": "OvenBroilFish",
+      "suite": "composite/Broiling Fish",
+      "description": "Place the fish on the *bottom/top* rack of the oven, and slide the tray back inside. Close the oven door."
+    },
+    {
+      "id": "prepare-broiling-station",
+      "name": "PrepareBroilingStation",
+      "suite": "composite/Broiling Fish",
+      "description": "Pick up the tongs from the counter and place them near the plate next to the oven."
+    },
+    {
+      "id": "remove-broiled-fish",
+      "name": "RemoveBroiledFish",
+      "suite": "composite/Broiling Fish",
+      "description": "Take the fish from the oven and place it on the plate on the counter."
+    },
+    {
+      "id": "wash-fish",
+      "name": "WashFish",
+      "suite": "composite/Broiling Fish",
+      "description": "Take the fish out of the fridge, briefly rinse it in the sink, and place it on the tray next to the sink."
+    },
+    {
+      "id": "arrange-cutting-fruits",
+      "name": "ArrangeCuttingFruits",
+      "suite": "composite/Chopping Food",
+      "description": "Place the fruits in the fridge on the cutting board by the sink to make a fruit bowl. Leave the non-fruit items in the fridge."
+    },
+    {
+      "id": "arrange-vegetables",
+      "name": "ArrangeVegetables",
+      "suite": "composite/Chopping Food",
+      "description": "Pick the vegetables from the sink and place them on the cutting board."
+    },
+    {
+      "id": "bread-setup-slicing",
+      "name": "BreadSetupSlicing",
+      "suite": "composite/Chopping Food",
+      "description": "Place all breads on the cutting board."
+    },
+    {
+      "id": "clear-cutting-board",
+      "name": "ClearCuttingBoard",
+      "suite": "composite/Chopping Food",
+      "description": "Clear the non-vegetable object off the cutting board and place the vegetables onto it."
+    },
+    {
+      "id": "meat-transfer",
+      "name": "MeatTransfer",
+      "suite": "composite/Chopping Food",
+      "description": "Retrieve the [*container*] from the cabinet, then place the raw meat into the [*container*] to avoid contamination."
+    },
+    {
+      "id": "organize-vegetables",
+      "name": "OrganizeVegetables",
+      "suite": "composite/Chopping Food",
+      "description": "Place the [*vegetable1*] and the [*vegetable2*] on separate cutting boards."
+    },
+    {
+      "id": "cutting-tool-selection",
+      "name": "CuttingToolSelection",
+      "suite": "composite/Chopping Vegetables",
+      "description": "Place the appropriate cutting tool for cutting the [*fruit/vegetable*] skin on the cutting board. [target50: composite_unseen]"
+    },
+    {
+      "id": "gather-cutting-tools",
+      "name": "GatherCuttingTools",
+      "suite": "composite/Chopping Vegetables",
+      "description": "Open the drawer on the *left/right* and place the cutting tools on the cutting board."
+    },
+    {
+      "id": "clean-blender-jug",
+      "name": "CleanBlenderJug",
+      "suite": "composite/Cleaning Appliances",
+      "description": "Take the blender jug and place it in the sink to prepare it for cleaning."
+    },
+    {
+      "id": "prep-sink-for-cleaning",
+      "name": "PrepSinkForCleaning",
+      "suite": "composite/Cleaning Appliances",
+      "description": "Move the [*drinkware*] from next to the sink to the open cabinet. Then, move the bowl with the [*food*] to the fridge to clear the area for faucet cleaning."
+    },
+    {
+      "id": "prep-fridge-for-cleaning",
+      "name": "PrepFridgeForCleaning",
+      "suite": "composite/Cleaning Appliances",
+      "description": "Open the fridge, remove the [*fruit*], [*vegetable*], and [*meat*], and place them on any counter."
+    },
+    {
+      "id": "clear-food-waste",
+      "name": "ClearFoodWaste",
+      "suite": "composite/Cleaning Sink",
+      "description": "Move the food items out of the sink and into the colander."
+    },
+    {
+      "id": "clear-sink-area",
+      "name": "ClearSinkArea",
+      "suite": "composite/Cleaning Sink",
+      "description": "Clear the mugs and bowl far away from the sink."
+    },
+    {
+      "id": "rinse-sink-basin",
+      "name": "RinseSinkBasin",
+      "suite": "composite/Cleaning Sink",
+      "description": "Turn on the sink and manuever the spout to wash all locations of the sink basin. [target50: composite_seen]"
+    },
+    {
+      "id": "cluster-items-for-clearing",
+      "name": "ClusterItemsForClearing",
+      "suite": "composite/Clearing Table",
+      "description": "Move the [*tableware1*] to cluster with the [*tableware2*] on the dining counter for efficient clearing."
+    },
+    {
+      "id": "bowl-and-cup",
+      "name": "BowlAndCup",
+      "suite": "composite/Clearing Table",
+      "description": "Place the cup inside the bowl on the dining table and move the bowl to any counter."
+    },
+    {
+      "id": "candle-cleanup",
+      "name": "CandleCleanup",
+      "suite": "composite/Clearing Table",
+      "description": "Pick the [*decorations*] from the dining table and place them in the open cabinet. Close the cabinet after placing the objects."
+    },
+    {
+      "id": "clear-receptacles-for-cleaning",
+      "name": "ClearReceptaclesForCleaning",
+      "suite": "composite/Clearing Table",
+      "description": "Pick the [*tableware*] and place them in the sink. Then turn on the water."
+    },
+    {
+      "id": "condiment-collection",
+      "name": "CondimentCollection",
+      "suite": "composite/Clearing Table",
+      "description": "Pick the [*condiments*] from the counter and place them in the cabinet."
+    },
+    {
+      "id": "dessert-assembly",
+      "name": "DessertAssembly",
+      "suite": "composite/Clearing Table",
+      "description": "Place the [*container*] with [*dessert*] and the cupcake onto the tray."
+    },
+    {
+      "id": "drinkware-consolidation",
+      "name": "DrinkwareConsolidation",
+      "suite": "composite/Clearing Table",
+      "description": "Pick the [*drinkware*] from the counter and place them in the open cabinet."
+    },
+    {
+      "id": "food-cleanup",
+      "name": "FoodCleanup",
+      "suite": "composite/Clearing Table",
+      "description": "Pick the [*food items*] from the counter and place them in the cabinet. Then close the cabinet."
+    },
+    {
+      "id": "defrost-by-category",
+      "name": "DefrostByCategory",
+      "suite": "composite/Defrosting Food",
+      "description": "There is a mixed pile of frozen fruits and vegetables on the counter. Locate all the frozen vegetables and place the items in a bowl on the counter. Take all the frozen fruits and defrost them in a running sink."
+    },
+    {
+      "id": "microwave-thawing",
+      "name": "MicrowaveThawing",
+      "suite": "composite/Defrosting Food",
+      "description": "Pick the [*food*] from the counter and place it in the microwave. Then turn on the microwave."
+    },
+    {
+      "id": "microwave-thawing-fridge",
+      "name": "MicrowaveThawingFridge",
+      "suite": "composite/Defrosting Food",
+      "description": "Transport the [*meat*] from the fridge to the microwave and turn on the microwave."
+    },
+    {
+      "id": "move-to-counter",
+      "name": "MoveToCounter",
+      "suite": "composite/Defrosting Food",
+      "description": "Pick the [*frosted item*] from the fridge and place it on the plate on the counter."
+    },
+    {
+      "id": "quick-thaw",
+      "name": "QuickThaw",
+      "suite": "composite/Defrosting Food",
+      "description": "Retrieve the frozen meat and place it in the pot on a burner. Then turn the burner on."
+    },
+    {
+      "id": "thaw-in-sink",
+      "name": "ThawInSink",
+      "suite": "composite/Defrosting Food",
+      "description": "Pick the [*item*] from the counter and place it in the sink. Then turn on the sink faucet."
+    },
+    {
+      "id": "build-appetizer-plate",
+      "name": "BuildAppetizerPlate",
+      "suite": "composite/Filling Serving Dishes",
+      "description": "Take the [*cheese*], [*meat*], and [*vegetable*] from the fridge and place them on the plate on the dining counter to create an appetizer plate."
+    },
+    {
+      "id": "display-meat-variety",
+      "name": "DisplayMeatVariety",
+      "suite": "composite/Filling Serving Dishes",
+      "description": "Retrieve the chicken, shrimp, and steak from the fridge and place them on the serving tray on the dining counter."
+    },
+    {
+      "id": "meat-skewer-assembly",
+      "name": "MeatSkewerAssembly",
+      "suite": "composite/Filling Serving Dishes",
+      "description": "Move the kebab skewers from the plate to the oven tray for oven preparation."
+    },
+    {
+      "id": "mixed-fruit-platter",
+      "name": "MixedFruitPlatter",
+      "suite": "composite/Filling Serving Dishes",
+      "description": "Pick up the [*fruit items*] from the fridge and place one fruit on each plate on the dining counter."
+    },
+    {
+      "id": "assemble-cooking-array",
+      "name": "AssembleCookingArray",
+      "suite": "composite/Frying",
+      "description": "Move the [*meat*] onto the pan on the stove. Then move the [*condiment*] and [*vegetable*] from the cabinet to the counter where the plate is."
+    },
+    {
+      "id": "frying-pan-adjustment",
+      "name": "FryingPanAdjustment",
+      "suite": "composite/Frying",
+      "description": "Pick and place the pan from the current burner to another burner and turn the burner on."
+    },
+    {
+      "id": "meal-prep-staging",
+      "name": "MealPrepStaging",
+      "suite": "composite/Frying",
+      "description": "Place both pans onto different burners. Then place the [*vegetable*] and the [*meat*] on different pans."
+    },
+    {
+      "id": "searing-meat",
+      "name": "SearingMeat",
+      "suite": "composite/Frying",
+      "description": "Grab the pan from the cabinet and place it on the [*burner location*] burner on the stove. Then place the [*meat*] on the stove and turn the burner on. [target50: composite_seen]"
+    },
+    {
+      "id": "setup-frying",
+      "name": "SetupFrying",
+      "suite": "composite/Frying",
+      "description": "Pick the pan from the cabinet and place it on the stove. Then turn on the stove burner for the pan."
+    },
+    {
+      "id": "distribute-steak-on-pans",
+      "name": "DistributeSteakOnPans",
+      "suite": "composite/Frying",
+      "description": "Turn on the stove burner for the empty pan. Then move one steak from the full pan to the empty pan to achieve better heat distribution and more room for maneuverability."
+    },
+    {
+      "id": "press-chicken",
+      "name": "PressChicken",
+      "suite": "composite/Frying",
+      "description": "Pick up the spatula from the plate and lightly press it against the chicken for a few seconds, then release."
+    },
+    {
+      "id": "rotate-pan",
+      "name": "RotatePan",
+      "suite": "composite/Frying",
+      "description": "Rotate the pan to help distribute the heat more evenly."
+    },
+    {
+      "id": "garnish-cake",
+      "name": "GarnishCake",
+      "suite": "composite/Garnishing Dishes",
+      "description": "Place one cherry either on top of the cake or on the cake plate, next to the cake. Then place one strawberry on the cake plate, next to the cake."
+    },
+    {
+      "id": "add-lemon-to-fish",
+      "name": "AddLemonToFish",
+      "suite": "composite/Garnishing Dishes",
+      "description": "Take the lemon from the fridge and place it on the plate with fish on the dining counter."
+    },
+    {
+      "id": "add-sugar-cubes",
+      "name": "AddSugarCubes",
+      "suite": "composite/Garnishing Dishes",
+      "description": "Take the two sugar cubes and place them on the plate with the cake."
+    },
+    {
+      "id": "garnish-cupcake",
+      "name": "GarnishCupcake",
+      "suite": "composite/Garnishing Dishes",
+      "description": "Take the cinnamon bottle from the cabinet and place it on the dining table, next to the plate with the cupcake. Then take the chocolate from the dining counter and place it on the cupcake plate."
+    },
+    {
+      "id": "garnish-pancake",
+      "name": "GarnishPancake",
+      "suite": "composite/Garnishing Dishes",
+      "description": "Take the strawberry from the fridge and place it on top of the pancake, located on the dining counter. [target50: composite_unseen]"
+    },
+    {
+      "id": "create-child-friendly-fridge",
+      "name": "CreateChildFriendlyFridge",
+      "suite": "composite/Loading Fridge",
+      "description": "Place the alcohol on the top shelf of the fridge to keep out of children's reach, and place the snack(s) on lower shelves for easy access."
+    },
+    {
+      "id": "load-condiments-in-fridge",
+      "name": "LoadCondimentsInFridge",
+      "suite": "composite/Loading Fridge",
+      "description": "Place the [*condiments*] from the counter to the top shelf of the fridge. If the existing items in the fridge are on the top shelf, move them to other shelves."
+    },
+    {
+      "id": "load-fridge-by-type",
+      "name": "LoadFridgeByType",
+      "suite": "composite/Loading Fridge",
+      "description": "Place the bowl with the [*vegetable*] on the *top/second highest* shelf of the fridge. Place the bowl with the [*meat*] on the *second highest/top* highest shelf of the fridge."
+    },
+    {
+      "id": "load-fridge-fifo",
+      "name": "LoadFridgeFifo",
+      "suite": "composite/Loading Fridge",
+      "description": "Place the [*meat*] on the counter behind the older [*meat*] on the same shelf of the fridge to maintain FIFO order. Close the fridge door when finished."
+    },
+    {
+      "id": "load-prepared-food",
+      "name": "LoadPreparedFood",
+      "suite": "composite/Loading Fridge",
+      "description": "Place the tupperware on the *top/second highest* shelf of the fridge. Make space for the tupperware among the existing items by rearranging them on the shelves if needed. Close the fridge door when finished."
+    },
+    {
+      "id": "move-freezer-to-fridge",
+      "name": "MoveFreezerToFridge",
+      "suite": "composite/Loading Fridge",
+      "description": "Pick up the frozen [*meat*] from the freezer, place it on any shelf in the fridge, and close the fridge and freezer doors when done."
+    },
+    {
+      "id": "place-veggies-in-drawer",
+      "name": "PlaceVeggiesInDrawer",
+      "suite": "composite/Loading Fridge",
+      "description": "Place the [*vegetables*] inside the fridge drawer. Close the drawer after placing the vegetables."
+    },
+    {
+      "id": "rearrange-fridge-items",
+      "name": "RearrangeFridgeItems",
+      "suite": "composite/Loading Fridge",
+      "description": "Move the [*items*] from the [*initial shelf*] to the [*target shelf*] to make space. Then, place the pitcher from the counter on the cleared [*initial shelf*]."
+    },
+    {
+      "id": "load-dishwasher",
+      "name": "LoadDishwasher",
+      "suite": "composite/Loading Dishwasher",
+      "description": "Pick up the [*dishes*] from the counter, place them in the dishwasher, and close the dishwasher door. [target50: composite_seen]"
+    },
+    {
+      "id": "prepare-dishwasher",
+      "name": "PrepareDishwasher",
+      "suite": "composite/Loading Dishwasher",
+      "description": "Open the dishwasher door and pull out the top rack."
+    },
+    {
+      "id": "choose-ripe-fruit",
+      "name": "ChooseRipeFruit",
+      "suite": "composite/Making Juice",
+      "description": "Put the non-rotten fruit in the blender."
+    },
+    {
+      "id": "fill-blender-jug",
+      "name": "FillBlenderJug",
+      "suite": "composite/Making Juice",
+      "description": "Turn on the sink faucet and place the jug under the water for a few seconds to fill it up."
+    },
+    {
+      "id": "juice-fruit-reamer",
+      "name": "JuiceFruitReamer",
+      "suite": "composite/Making Juice",
+      "description": "Juice the [*fruit*] by pressing it against the reamer."
+    },
+    {
+      "id": "prepare-cheese-station",
+      "name": "PrepareCheeseStation",
+      "suite": "composite/Making Salads",
+      "description": "Pick the cheese from the fridge and the cheese grater from the cabinet and place them next to the salad bowl."
+    },
+    {
+      "id": "wash-lettuce",
+      "name": "WashLettuce",
+      "suite": "composite/Making Salads",
+      "description": "Wash the lettuce in the sink by running water over it. [target50: composite_seen]"
+    },
+    {
+      "id": "add-ice-cubes",
+      "name": "AddIceCubes",
+      "suite": "composite/Making Smoothies",
+      "description": "Put the *two/three* ice cubes in the blender."
+    },
+    {
+      "id": "add-sweetener",
+      "name": "AddSweetener",
+      "suite": "composite/Making Smoothies",
+      "description": "Put the *two/three* sugar cubes in the blender."
+    },
+    {
+      "id": "blend-ingredients",
+      "name": "BlendIngredients",
+      "suite": "composite/Making Smoothies",
+      "description": "Open the blender lid, put the fruit in the blender, close the lid, and start the blender."
+    },
+    {
+      "id": "place-straw",
+      "name": "PlaceStraw",
+      "suite": "composite/Making Smoothies",
+      "description": "Pick up the straw from the *left/right* drawer and put it inside the smoothie cup."
+    },
+    {
+      "id": "prepare-smoothie",
+      "name": "PrepareSmoothie",
+      "suite": "composite/Making Smoothies",
+      "description": "Pick the [*fruits*] from the fridge and place them on the plate next to the blender to make a fruit smoothie."
+    },
+    {
+      "id": "arrange-tea-accompaniments",
+      "name": "ArrangeTeaAccompaniments",
+      "suite": "composite/Making Tea",
+      "description": "Take out the milk from the fridge and place it on the tray on the counter. Then take the sugar cube near the tray and place it in the tray."
+    },
+    {
+      "id": "serve-tea",
+      "name": "ServeTea",
+      "suite": "composite/Making Tea",
+      "description": "Pick the cup of tea, navigate to the dining table, and place it on the saucer."
+    },
+    {
+      "id": "strainer-setup",
+      "name": "StrainerSetup",
+      "suite": "composite/Making Tea",
+      "description": "Open the cabinet and setup a tea strainer by placing it in the bowl upright."
+    },
+    {
+      "id": "bread-selection",
+      "name": "BreadSelection",
+      "suite": "composite/Making Toast",
+      "description": "From the different types of pastries on the counter, select a croissant and place it on the cutting board. Then retrieve a jar of jam from the cabinet and place it alongside the croissant on the cutting board. [target50: composite_unseen]"
+    },
+    {
+      "id": "prepare-toast",
+      "name": "PrepareToast",
+      "suite": "composite/Making Toast",
+      "description": "Pick the bread, place it on the cutting board, pick the jam, place it on the counter, and close the cabinet."
+    },
+    {
+      "id": "sweet-savory-toast-setup",
+      "name": "SweetSavoryToastSetup",
+      "suite": "composite/Making Toast",
+      "description": "Pick the avocado and bread from the counter and place them on the plate. Then pick the jam from the cabinet and place it next to the plate. Lastly close the cabinet door."
+    },
+    {
+      "id": "move-to-freezer-drawer",
+      "name": "MoveToFreezerDrawer",
+      "suite": "composite/Managing Freezer Space",
+      "description": "Take the [*food items*] from the fridge shelf and place them in the freezer drawer to begin freezing them."
+    },
+    {
+      "id": "clear-freezer",
+      "name": "ClearFreezer",
+      "suite": "composite/Managing Freezer Space",
+      "description": "Take the [*food items*] from the freezer and place them in the bowl on the counter."
+    },
+    {
+      "id": "freeze-bottled-waters",
+      "name": "FreezeBottledWaters",
+      "suite": "composite/Managing Freezer Space",
+      "description": "Take the bottled waters from the counter and place them in the freezer to freeze. Close the freezer door after placing the bottles."
+    },
+    {
+      "id": "freeze-ice-tray",
+      "name": "FreezeIceTray",
+      "suite": "composite/Managing Freezer Space",
+      "description": "The ice cube tray has been filled with water. Take the tray and place it in the freezer to make ice. Close the freezer door after placing the tray."
+    },
+    {
+      "id": "maximize-freezer-space",
+      "name": "MaximizeFreezerSpace",
+      "suite": "composite/Managing Freezer Space",
+      "description": "Take the [*source items*] from the *highest/second highest* rack and move them to the *second highest/highest* rack where the [*target items*] are located, to maximize freezer space. Close the freezer door after rearranging."
+    },
+    {
+      "id": "move-fridge-to-freezer",
+      "name": "MoveFridgeToFreezer",
+      "suite": "composite/Managing Freezer Space",
+      "description": "There's a [*meat*] in the fridge that needs to be moved to the freezer for freezing. Pick up the [*meat*] from the fridge, place it on any shelf in the freezer, and close the fridge and freezer doors when done."
+    },
+    {
+      "id": "reorganize-frozen-vegetables",
+      "name": "ReorganizeFrozenVegetables",
+      "suite": "composite/Managing Freezer Space",
+      "description": "Take the [*frozen vegetables*] out of the freezer and place them in the tupperware container on the counter. Then put the tupperware containing the vegetables back in the freezer."
+    },
+    {
+      "id": "separate-freezer-rack",
+      "name": "SeparateFreezerRack",
+      "suite": "composite/Managing Freezer Space",
+      "description": "Take the meat container that has the [*meat*] and place it on the second highest rack of the freezer. Then take the vegetable container that has the [*vegetables*] and place it on the highest rack of the freezer. [target50: composite_unseen]"
+    },
+    {
+      "id": "choose-measuring-cup",
+      "name": "ChooseMeasuringCup",
+      "suite": "composite/Measuring Ingredients",
+      "description": "Open the *left/right* drawer and place the *larger/smaller* measuring cup on the counter."
+    },
+    {
+      "id": "organize-measuring-cups",
+      "name": "OrganizeMeasuringCups",
+      "suite": "composite/Measuring Ingredients",
+      "description": "Organize the measuring cups left to right, smallest to largest. The measuring cups must be rotated so the handle points directly outward towards the front of the counter. Make sure the measuring cups are upright."
+    },
+    {
+      "id": "weigh-ingredients",
+      "name": "WeighIngredients",
+      "suite": "composite/Measuring Ingredients",
+      "description": "Pick the [*packaged food*] and place it on the digital scale for weighing, and close the cabinet. [target50: composite_unseen]"
+    },
+    {
+      "id": "prep-for-tenderizing",
+      "name": "PrepForTenderizing",
+      "suite": "composite/Meat Preparation",
+      "description": "Open the cabinet, retrieve the rolling pin, and place it next to the meat on the cutting board to prepare for tenderizing."
+    },
+    {
+      "id": "prep-marinating-meat",
+      "name": "PrepMarinatingMeat",
+      "suite": "composite/Meat Preparation",
+      "description": "Pick the [*meat*] from the [*container*] and place it on the cutting board. Then pick the [*condiment*] from the cabinet and place it next to the cutting board."
+    },
+    {
+      "id": "filter-microwavable-item",
+      "name": "FilterMicrowavableItem",
+      "suite": "composite/Microwaving Food",
+      "description": "Remove the [*fruit*] from the bowl and place it on the small plate. Then place the bowl with only the [*meat*] in the microwave, close the door, and press the start button to microwave the [*meat*]."
+    },
+    {
+      "id": "microwave-correct-meal",
+      "name": "MicrowaveCorrectMeal",
+      "suite": "composite/Microwaving Food",
+      "description": "Place the bowl containing the [*food*] in the microwave. Close the microwave door and press the start button to microwave the meal."
+    },
+    {
+      "id": "microwave-defrost-meat",
+      "name": "MicrowaveDefrostMeat",
+      "suite": "composite/Microwaving Food",
+      "description": "Place the tupperware containing the frozen [*meat*] in the microwave. Close the microwave door and press the start button to defrost the meat."
+    },
+    {
+      "id": "place-microwave-safe-item",
+      "name": "PlaceMicrowaveSafeItem",
+      "suite": "composite/Microwaving Food",
+      "description": "Place the microwavable item in the microwave. Then, close the microwave door and press the start button."
+    },
+    {
+      "id": "reheat-meal",
+      "name": "ReheatMeal",
+      "suite": "composite/Microwaving Food",
+      "description": "Place the tupperware containing the [*meat*] and [*vegetable*] meal in the microwave. Close the microwave door and press the start button to reheat the meal."
+    },
+    {
+      "id": "return-heated-food",
+      "name": "ReturnHeatedFood",
+      "suite": "composite/Microwaving Food",
+      "description": "The microwave is finished heating the [*meat*] and [*vegetable*]. Take the bowl containing the food and place it on the dining counter."
+    },
+    {
+      "id": "blend-salsa-mix",
+      "name": "BlendSalsaMix",
+      "suite": "composite/Mixing Ingredients",
+      "description": "Open the blender lid and place the tomato, chili pepper, and onion in the blender. Then place the lid back on and press the power button to make salsa."
+    },
+    {
+      "id": "blend-vegetable-sauce",
+      "name": "BlendVegetableSauce",
+      "suite": "composite/Mixing Ingredients",
+      "description": "The [*vegetable*] is done being boiled. Turn off the stove burner for the saucepan. Place the [*vegetable*] in the blender and turn on the blender to make a vegetable sauce."
+    },
+    {
+      "id": "cheese-mixing",
+      "name": "CheeseMixing",
+      "suite": "composite/Mixing Ingredients",
+      "description": "Put the cheese in the pot filled with milk and stir."
+    },
+    {
+      "id": "make-cheesecake-filling",
+      "name": "MakeCheesecakeFilling",
+      "suite": "composite/Mixing Ingredients",
+      "description": "Add the butter stick, sugar cube, and cream cheese stick to the stand mixer bowl and then turn the speed knob to begin making cheesecake filling."
+    },
+    {
+      "id": "make-chocolate-milk",
+      "name": "MakeChocolateMilk",
+      "suite": "composite/Mixing Ingredients",
+      "description": "Place one chocolate piece and one sugar cube in the warm glass of milk to make chocolate flavored milk."
+    },
+    {
+      "id": "prepare-veggie-dip",
+      "name": "PrepareVeggieDip",
+      "suite": "composite/Mixing Ingredients",
+      "description": "Pick the [*vegetable*] and the cream cheese from the fridge, place them in the blender, and turn it on."
+    },
+    {
+      "id": "colorful-salsa",
+      "name": "ColorfulSalsa",
+      "suite": "composite/Mixing and Blending",
+      "description": "Place the avocado, onion, tomato, and bell pepper on the cutting board."
+    },
+    {
+      "id": "make-banana-milkshake",
+      "name": "MakeBananaMilkshake",
+      "suite": "composite/Mixing and Blending",
+      "description": "Grab the honey bottle and place it next to the blender. Then grab the milk and banana from the fridge, and place the milk next to the blender while placing the banana in the blender jug to prepare making a banana milkshake."
+    },
+    {
+      "id": "spicy-marinade",
+      "name": "SpicyMarinade",
+      "suite": "composite/Mixing and Blending",
+      "description": "Open the cabinet. Place the bowl and condiment on the counter. Then place the lime and garlic on the cutting board."
+    },
+    {
+      "id": "empty-dish-rack",
+      "name": "EmptyDishRack",
+      "suite": "composite/Organizing Dishes and Containers",
+      "description": "Pick up the mug from the dish rack and place it inside the open cabinet where all mugs go. Then close the cabinet door(s)."
+    },
+    {
+      "id": "stack-bowls-cabinet",
+      "name": "StackBowlsCabinet",
+      "suite": "composite/Organizing Dishes and Containers",
+      "description": "Pick up the bowls on the counter and stack them on top of one another in the open cabinet. Place the smaller bowl on top of the larger bowl. [target50: composite_seen]"
+    },
+    {
+      "id": "recycle-bottles-by-size",
+      "name": "RecycleBottlesBySize",
+      "suite": "composite/Organizing Recycling",
+      "description": "Place the large bottle from the dining counter next to the other large bottle outside the sink, and place the small bottle from the dining counter next to the other small bottle inside the sink."
+    },
+    {
+      "id": "recycle-bottles-by-type",
+      "name": "RecycleBottlesByType",
+      "suite": "composite/Organizing Recycling",
+      "description": "Move the plastic bottles in the middle to the plastics group, and the glass bottles in the middle to the glass group. [target50: composite_unseen]"
+    },
+    {
+      "id": "recycle-soda-cans",
+      "name": "RecycleSodaCans",
+      "suite": "composite/Organizing Recycling",
+      "description": "Four empty soda cans are scattered around the kitchen. Gather all the cans and cluster them next to the stove for recycling."
+    },
+    {
+      "id": "recycle-stacked-yogurt",
+      "name": "RecycleStackedYogurt",
+      "suite": "composite/Organizing Recycling",
+      "description": "Stack the yogurt containers by placing the smaller containers on top of the larger containers."
+    },
+    {
+      "id": "arrange-utensils-by-type",
+      "name": "ArrangeUtensilsByType",
+      "suite": "composite/Organizing Utensils",
+      "description": "Organize the utensils by type. Pick up the wooden spoons from the counter and place them in the open cabinet. Then pick up the metallic utensils from the counter and place them in the open drawer."
+    },
+    {
+      "id": "cluster-utensils-in-drawer",
+      "name": "ClusterUtensilsInDrawer",
+      "suite": "composite/Organizing Utensils",
+      "description": "Pick up the fork from the counter and place it on the *left/right* side of the drawer. Then, pick up the spoon from the counter and place it on the *right/left* side of the drawer. Make sure that the utensils are clustered by type."
+    },
+    {
+      "id": "organize-metallic-utensils",
+      "name": "OrganizeMetallicUtensils",
+      "suite": "composite/Organizing Utensils",
+      "description": "Pick up the metallic utensils from the counter and place them in the open drawer. Make sure not to pick up any wooden utensils."
+    },
+    {
+      "id": "pack-dessert",
+      "name": "PackDessert",
+      "suite": "atomic",
+      "description": "Add the [*dessert*] to the tupperware that contains the [*food*]."
+    },
+    {
+      "id": "pack-food-by-temp",
+      "name": "PackFoodByTemp",
+      "suite": "composite/Packing Lunches",
+      "description": "Place the cold items ([*cold items*]) from the fridge in one tupperware on the dining counter. Place the warm items ([*warm items*]) in the stove area in another tupperware."
+    },
+    {
+      "id": "pack-fruit-container",
+      "name": "PackFruitContainer",
+      "suite": "composite/Packing Lunches",
+      "description": "Pick the [*fruits*] from the fridge and place them inside the [*container*] on the counter."
+    },
+    {
+      "id": "pack-identical-lunches",
+      "name": "PackIdenticalLunches",
+      "suite": "composite/Packing Lunches",
+      "description": "Place one [*vegetable*] and one [*meat*] in each tupperware on the nearby counter, to pack two identical lunches. [target50: composite_seen]"
+    },
+    {
+      "id": "pack-snack",
+      "name": "PackSnack",
+      "suite": "composite/Packing Lunches",
+      "description": "Take the snack from the cabinet and place it next to the tupperware containing the packed lunch on the counter to take on the go."
+    },
+    {
+      "id": "plate-steak-meal",
+      "name": "PlateSteakMeal",
+      "suite": "composite/Plating Food",
+      "description": "Create a steak meal by picking up the steak and asparagus from the tray and placing them on the plate. Leave the [*other food*] on the tray."
+    },
+    {
+      "id": "balanced-meal-prep",
+      "name": "BalancedMealPrep",
+      "suite": "composite/Plating Food",
+      "description": "Place the [*meat*] on the plate and place the [*vegetable*] on the same plate."
+    },
+    {
+      "id": "plate-store-dinner",
+      "name": "PlateStoreDinner",
+      "suite": "composite/Plating Food",
+      "description": "Place one of the steaks on the plate and the other in the bowl. Then place the bowl in the fridge."
+    },
+    {
+      "id": "distribute-chicken",
+      "name": "DistributeChicken",
+      "suite": "composite/Portioning Meals",
+      "description": "Take the chicken drumsticks from the pan and place one on each plate on the dining counter."
+    },
+    {
+      "id": "portion-fruit-bowl",
+      "name": "PortionFruitBowl",
+      "suite": "composite/Portioning Meals",
+      "description": "Take the fruits from the plate on the dining counter and place two fruits in each bowl."
+    },
+    {
+      "id": "portion-hot-dogs",
+      "name": "PortionHotDogs",
+      "suite": "composite/Portioning Meals",
+      "description": "Place one bun and one sausage from the bowl on each plate. [target50: composite_unseen]"
+    },
+    {
+      "id": "portion-in-tupperware",
+      "name": "PortionInTupperware",
+      "suite": "composite/Portioning Meals",
+      "description": "Place one cooked food and one vegetable from the large plate to each tupperware container."
+    },
+    {
+      "id": "portion-on-size",
+      "name": "PortionOnSize",
+      "suite": "composite/Portioning Meals",
+      "description": "Take the smaller bowl and place it next to the appetizer plate on the dining counter, and place the larger bowl next to the plate with cooked food."
+    },
+    {
+      "id": "portion-yogurt",
+      "name": "PortionYogurt",
+      "suite": "composite/Portioning Meals",
+      "description": "Place two yogurt containers on each plate."
+    },
+    {
+      "id": "scale-portioning",
+      "name": "ScalePortioning",
+      "suite": "composite/Portioning Meals",
+      "description": "Take the [*meat*] from the fridge and place it on the digital scale on the counter by the fridge. Wait a few seconds for a reading, then move it to the plate on the dining counter."
+    },
+    {
+      "id": "blend-marinade",
+      "name": "BlendMarinade",
+      "suite": "composite/Preparing Marinade",
+      "description": "Grab the [*vegetables*] from the fridge, place them in the blender, close the lid, and turn on the blender to create a marinade."
+    },
+    {
+      "id": "prepare-sandwich-station",
+      "name": "PrepareSandwichStation",
+      "suite": "composite/Preparing Sandwiches",
+      "description": "Carry the bowl containing the sandwich ingredients from the fridge and place it on the counter near the toaster oven. Next, pick up the baguette from the fridge and place it near the toaster oven as well."
+    },
+    {
+      "id": "toast-heatable-ingredients",
+      "name": "ToastHeatableIngredients",
+      "suite": "composite/Preparing Sandwiches",
+      "description": "Open the toaster oven door and place the heatable sandwich ingredients on the rack only. Make sure the cold/unheable items are still on the plate."
+    },
+    {
+      "id": "add-marshmallow",
+      "name": "AddMarshmallow",
+      "suite": "composite/Preparing Hot Chocolate",
+      "description": "Pick up the marshmallow and place it in the cup of hot chocolate on the dining counter."
+    },
+    {
+      "id": "sweeten-hot-chocolate",
+      "name": "SweetenHotChocolate",
+      "suite": "composite/Preparing Hot Chocolate",
+      "description": "Pick up the sugar cube(s) and place them in the saucepan with hot chocolate."
+    },
+    {
+      "id": "gather-marinade-ingredients",
+      "name": "GatherMarinadeIngredients",
+      "suite": "composite/Preparing Marinade",
+      "description": "Retrieve the bottle and the shaker from the cabinet and place them next to the mixing bowl on the counter. Then add garlic from the fridge to the mixing bowl."
+    },
+    {
+      "id": "place-meat-in-marinade",
+      "name": "PlaceMeatInMarinade",
+      "suite": "composite/Preparing Marinade",
+      "description": "Retrieve the [*meat*] from the fridge and place it on the saucepan with marinade on the stove."
+    },
+    {
+      "id": "gather-vegetables",
+      "name": "GatherVegetables",
+      "suite": "composite/Preparing Sandwiches",
+      "description": "Pick up [*vegetables*] from the sink and place them on the cutting board on the counter."
+    },
+    {
+      "id": "heat-kebab-sandwich",
+      "name": "HeatKebabSandwich",
+      "suite": "composite/Preparing Sandwiches",
+      "description": "Pick up the kebab skewer and baguette bread, and place them inside the toaster oven. Close the toaster oven door and start by setting the timer. [target50: composite_unseen]"
+    },
+    {
+      "id": "hot-dog-setup",
+      "name": "HotDogSetup",
+      "suite": "composite/Preparing Sandwiches",
+      "description": "Move the hot dog bun to the plate on the dining table and place the [*condiment*] next to that plate. Then navigate to the fridge and take the sausage and place it on the plate as well."
+    },
+    {
+      "id": "prepare-sausage-cheese",
+      "name": "PrepareSausageCheese",
+      "suite": "composite/Preparing Sandwiches",
+      "description": "Retrieve the sausage and cheese from the fridge and place them on the cutting board on the counter."
+    },
+    {
+      "id": "heat-mug",
+      "name": "HeatMug",
+      "suite": "composite/Reheating Food",
+      "description": "Pick the mug from the counter and place it inside the microwave. Then close the microwave."
+    },
+    {
+      "id": "make-loaded-potato",
+      "name": "MakeLoadedPotato",
+      "suite": "composite/Reheating Food",
+      "description": "Retrieve the reheated potato from the microwave, then place the potato, cheese, and condiment on the cutting board."
+    },
+    {
+      "id": "reheat-meat-on-stove",
+      "name": "ReheatMeatOnStove",
+      "suite": "composite/Reheating Food",
+      "description": "The cooked [*meat*] has gone cold. Place it on the pan on the stove to reheat it."
+    },
+    {
+      "id": "simmering-sauce",
+      "name": "SimmeringSauce",
+      "suite": "composite/Reheating Food",
+      "description": "Place the pan on the [*burner location*] burner on the stove. Then place the tomato and the onion in the pan and turn on the [*burner location*] burner."
+    },
+    {
+      "id": "waffle-reheat",
+      "name": "WaffleReheat",
+      "suite": "composite/Reheating Food",
+      "description": "Open the microwave, place the bowl with waffle inside the microwave, then close the microwave door and turn it on. [target50: composite_unseen]"
+    },
+    {
+      "id": "warm-croissant",
+      "name": "WarmCroissant",
+      "suite": "composite/Reheating Food",
+      "description": "Pick the croissant and place it on the pan. Then turn on the stove to warm the croissant."
+    },
+    {
+      "id": "fresh-produce-organization",
+      "name": "FreshProduceOrganization",
+      "suite": "composite/Restocking Supplies",
+      "description": "Place the [*fruit/vegetable*] in the correct fridge rack based on whether it is a fruit or vegetable. Finally, close the fridge door."
+    },
+    {
+      "id": "refill-condiment-station",
+      "name": "RefillCondimentStation",
+      "suite": "composite/Restocking Supplies",
+      "description": "The dining table condiment station is running low on [*condiment*]. Refill the condiment station by opening the cabinet and taking the [*condiment*] from the cabinet and placing it on the dining table."
+    },
+    {
+      "id": "restock-canned-food",
+      "name": "RestockCannedFood",
+      "suite": "composite/Restocking Supplies",
+      "description": "Restock the canned food cabinet by taking the new fresh canned food from the counter and placing it in the cabinet. Then, take the old canned food from the cabinet and place it on the counter."
+    },
+    {
+      "id": "restock-sink-supplies",
+      "name": "RestockSinkSupplies",
+      "suite": "composite/Restocking Supplies",
+      "description": "Restock the sink supplies by placing the sponge and soap dispenser on the counter and next to the sink. Make sure the soap dispenser is upright."
+    },
+    {
+      "id": "clean-microwave",
+      "name": "CleanMicrowave",
+      "suite": "composite/Sanitizing Surface",
+      "description": "Place the sponge inside the microwave to prepare for sanitizing."
+    },
+    {
+      "id": "prep-for-sanitizing",
+      "name": "PrepForSanitizing",
+      "suite": "composite/Sanitizing Surface",
+      "description": "Pick the [*cleaning supplies*] from the cabinet and place them on the counter."
+    },
+    {
+      "id": "arrange-sink-sanitization",
+      "name": "ArrangeSinkSanitization",
+      "suite": "composite/Sanitizing Surface",
+      "description": "Place the sponge and dishbrush next to the sink on the counter."
+    },
+    {
+      "id": "countertop-cleanup",
+      "name": "CountertopCleanup",
+      "suite": "composite/Sanitizing Surface",
+      "description": "Clean up the countertop by placing items away. Place the [*utensil*] in the open drawer. Place the [*tableware*] in the open cabinet. Place the bowl with the [*food*] in the fridge."
+    },
+    {
+      "id": "sanitize-sink",
+      "name": "SanitizeSink",
+      "suite": "composite/Sanitizing Surface",
+      "description": "Pick up the sponge from the counter and rub it across the sink. When finished, drop the sponge."
+    },
+    {
+      "id": "wipe-table",
+      "name": "WipeTable",
+      "suite": "composite/Sanitizing Surface",
+      "description": "Pick up the sponge from the counter and wipe the counter by gripping it and pressing it against the surface. Once finished, release the sponge."
+    },
+    {
+      "id": "remove-cutting-board-items",
+      "name": "RemoveCuttingBoardItems",
+      "suite": "composite/Sanitizing Cutting Board",
+      "description": "Remove the [*vegetable*] and [*meat*] from the cutting board to prepare it for cleaning."
+    },
+    {
+      "id": "rinse-cutting-board",
+      "name": "RinseCuttingBoard",
+      "suite": "composite/Sanitizing Cutting Board",
+      "description": "Turn on the sink faucet with hot water and rinse the cutting board for ten seconds, then turn off the faucet. Push the cutting board to reach the water if necessary."
+    },
+    {
+      "id": "sanitize-prep-cutting-board",
+      "name": "SanitizePrepCuttingBoard",
+      "suite": "composite/Sanitizing Cutting Board",
+      "description": "Grab the spray bottle from the cabinet, then place it next to the cutting board for sanitizing. Then grab the dish brush from the countertop next to the sink and place it next to the cutting board."
+    },
+    {
+      "id": "scrub-cutting-board",
+      "name": "ScrubCuttingBoard",
+      "suite": "composite/Sanitizing Cutting Board",
+      "description": "Pick up the sponge from the counter and clean the cutting board by briefly scrubbing or pressing down on the cutting board. Once finished, release the sponge. [target50: composite_seen]"
+    },
+    {
+      "id": "adjust-heat",
+      "name": "AdjustHeat",
+      "suite": "composite/Sauteing Vegetables",
+      "description": "Put the [*vegetables*] in the pan. Then turn on the [*burner location*] burner and set the heat to medium."
+    },
+    {
+      "id": "butter-on-pan",
+      "name": "ButterOnPan",
+      "suite": "composite/Sauteing Vegetables",
+      "description": "Pick up the butter stick and place it in the pan. Then turn on the burner for the pan."
+    },
+    {
+      "id": "place-vegetables-evenly",
+      "name": "PlaceVegetablesEvenly",
+      "suite": "composite/Sauteing Vegetables",
+      "description": "Pick up the [*vegetables*] from the counter and place them inside the pan. Make sure they are evenly distributed and not overlapping each other."
+    },
+    {
+      "id": "preheat-pot",
+      "name": "PreheatPot",
+      "suite": "composite/Sauteing Vegetables",
+      "description": "Turn on the burner for the pot on the stove. Wait thirty seconds for the pot to heat up. Then add the [*vegetable*] to the pot."
+    },
+    {
+      "id": "shake-pan",
+      "name": "ShakePan",
+      "suite": "composite/Sauteing Vegetables",
+      "description": "Grip the pan handle, lift and shake it lightly to move the [*vegetable*] inside the pan. Place the pan back down on the stove once finished."
+    },
+    {
+      "id": "stir-vegetables",
+      "name": "StirVegetables",
+      "suite": "composite/Sauteing Vegetables",
+      "description": "Put the [*vegetables*] in the pot. Retrieve the spatula and lightly stir the vegetables in the pot. [target50: composite_seen]"
+    },
+    {
+      "id": "tilt-pan",
+      "name": "TiltPan",
+      "suite": "composite/Sauteing Vegetables",
+      "description": "Tilt the pan slightly to move the [*vegetable*] inside the pan. Place the pan back down on the stove once finished."
+    },
+    {
+      "id": "lemon-seasoning-fish",
+      "name": "LemonSeasoningFish",
+      "suite": "composite/Seasoning Food",
+      "description": "Retrieve a lemon from the fridge and place it on the cutting board with the fish."
+    },
+    {
+      "id": "seasoning-steak",
+      "name": "SeasoningSteak",
+      "suite": "composite/Seasoning Food",
+      "description": "Retrieve the shaker from the cabinet and place it next the steak on a plate on the dining table."
+    },
+    {
+      "id": "set-up-spice-station",
+      "name": "SetUpSpiceStation",
+      "suite": "composite/Seasoning Food",
+      "description": "Collect the [*spice*], [*bottle*], and [*shaker*] from the cabinet and place them next to the stove."
+    },
+    {
+      "id": "serve-meal-juice",
+      "name": "ServeMealJuice",
+      "suite": "composite/Serving Beverages",
+      "description": "Pick up the orange juice cups from the counter and place one next to each plate on the dining counter."
+    },
+    {
+      "id": "alcohol-serving-prep",
+      "name": "AlcoholServingPrep",
+      "suite": "composite/Serving Beverages",
+      "description": "Open the cabinet directly in front. Then move the [*alcohol*] and the [*cup*] to the dining counter with the [*decoration*] on it."
+    },
+    {
+      "id": "deliver-straw",
+      "name": "DeliverStraw",
+      "suite": "composite/Serving Beverages",
+      "description": "Take a straw from the drawer in front and place it inside the glass cup on the dining counter. [target50: composite_seen]"
+    },
+    {
+      "id": "match-cup-and-drink",
+      "name": "MatchCupAndDrink",
+      "suite": "composite/Serving Beverages",
+      "description": "There is a wine glass and glass cup on the dining counter. Place the wine bottle next to the wine glass and the juice bottle next to the glass cup."
+    },
+    {
+      "id": "prepare-cocktail-station",
+      "name": "PrepareCocktailStation",
+      "suite": "composite/Serving Beverages",
+      "description": "There is a bowl on the dining counter. Grab a lemon wedge from the fridge and place it in the bowl. Then get the liquor bottle and glass cup from the cabinet and place them next to the bowl."
+    },
+    {
+      "id": "prepare-drink-station",
+      "name": "PrepareDrinkStation",
+      "suite": "composite/Serving Beverages",
+      "description": "There is a tray on the dining counter. Grab the cup, mug, and pitcher and place them on the tray. The pitcher may be placed next to the tray if it cannot fit the tray."
+    },
+    {
+      "id": "setup-soda-bowl",
+      "name": "SetupSodaBowl",
+      "suite": "composite/Serving Beverages",
+      "description": "Open the fridge, grab two sodas, and place both sodas inside the bowl with ice on the dining counter."
+    },
+    {
+      "id": "dessert-upgrade",
+      "name": "DessertUpgrade",
+      "suite": "composite/Serving Food",
+      "description": "Move the dessert items from the plates to the tray."
+    },
+    {
+      "id": "pan-transfer",
+      "name": "PanTransfer",
+      "suite": "composite/Serving Food",
+      "description": "Pick up the pan and dump the vegetables in it onto the plate. Then return the pan to the stove. [target50: composite_unseen]"
+    },
+    {
+      "id": "place-food-in-bowls",
+      "name": "PlaceFoodInBowls",
+      "suite": "composite/Serving Food",
+      "description": "Pick both bowls and place them on the counter. Then place the [*food1*] in one bowl and place the [*food2*] in the other bowl."
+    },
+    {
+      "id": "prepare-soup-serving",
+      "name": "PrepareSoupServing",
+      "suite": "composite/Serving Food",
+      "description": "Open the cabinet and move the ladle to the pot. Then close the cabinet."
+    },
+    {
+      "id": "serve-steak",
+      "name": "ServeSteak",
+      "suite": "composite/Serving Food",
+      "description": "Pick up the pan with the steak in it and place it on the dining table. Then place the steak on the plate."
+    },
+    {
+      "id": "arrange-bread-bowl",
+      "name": "ArrangeBreadBowl",
+      "suite": "composite/Setting the Table",
+      "description": "Pick up the heated [*bread*] from the toaster oven and place it in the bowl. Then move the bread bowl to the dining counter."
+    },
+    {
+      "id": "arrange-drinkware",
+      "name": "ArrangeDrinkware",
+      "suite": "composite/Setting the Table",
+      "description": "Place the pitcher and cup on the dining counter for serving."
+    },
+    {
+      "id": "align-silverware",
+      "name": "AlignSilverware",
+      "suite": "composite/Setting the Table",
+      "description": "Take the fork and place it on the left side of the plate. Then take the spoon and place it on the right side of the plate. Make sure they're directly next to the plate."
+    },
+    {
+      "id": "arrange-bread-basket",
+      "name": "ArrangeBreadBasket",
+      "suite": "composite/Setting the Table",
+      "description": "Open the cabinet, pick up the [*bread*] from the cabinet and place it in the basket. Then move the basket to the dining counter. [target50: composite_unseen]"
+    },
+    {
+      "id": "beverage-organization",
+      "name": "BeverageOrganization",
+      "suite": "composite/Setting the Table",
+      "description": "Move the drinks to the dining counter."
+    },
+    {
+      "id": "date-night",
+      "name": "DateNight",
+      "suite": "composite/Setting the Table",
+      "description": "Get the [*decoration*] and the [*alcohol*] from the cabinet and move them to the dining counter."
+    },
+    {
+      "id": "seasoning-spice-setup",
+      "name": "SeasoningSpiceSetup",
+      "suite": "composite/Setting the Table",
+      "description": "Move the [*condiments*] from the cabinet to the dining counter."
+    },
+    {
+      "id": "set-bowls-for-soup",
+      "name": "SetBowlsForSoup",
+      "suite": "composite/Setting the Table",
+      "description": "Move the bowls from the cabinet to the plates on the dining table."
+    },
+    {
+      "id": "setup-bowls",
+      "name": "SetupBowls",
+      "suite": "composite/Setting the Table",
+      "description": "Pick up the bowls from the cabinet and place each bowl in front of a stool on the dining counter."
+    },
+    {
+      "id": "setup-butter-plate",
+      "name": "SetupButterPlate",
+      "suite": "composite/Setting the Table",
+      "description": "Retrieve the butter from the fridge and place it on a plate on the dining table. Then retrieve the butter knife by the fridge and place it near the plate."
+    },
+    {
+      "id": "setup-fruit-bowl",
+      "name": "SetupFruitBowl",
+      "suite": "composite/Setting the Table",
+      "description": "Retrieve the [*fruits*] from the fridge and place them into the bowl on the dining table."
+    },
+    {
+      "id": "setup-wine-glasses",
+      "name": "SetupWineGlasses",
+      "suite": "composite/Setting the Table",
+      "description": "Retrieve the wine glasses from the counter and place one next to each plate."
+    },
+    {
+      "id": "size-sorting",
+      "name": "SizeSorting",
+      "suite": "composite/Setting the Table",
+      "description": "Stack the [*tableware*] from largest to smallest."
+    },
+    {
+      "id": "turn-off-simmered-sauce-heat",
+      "name": "TurnOffSimmeredSauceHeat",
+      "suite": "composite/Simmering Sauces",
+      "description": "Wait until the marinara sauce is simmered to a deep red color and then turn off the stove."
+    },
+    {
+      "id": "clean-board",
+      "name": "CleanBoard",
+      "suite": "composite/Slicing Meat",
+      "description": "Move the cutting board and knife to the sink. Then move spray from the cabinet to the counter."
+    },
+    {
+      "id": "retrieve-meat",
+      "name": "RetrieveMeat",
+      "suite": "composite/Slicing Meat",
+      "description": "Retrieve the [*meat*] from the fridge and place it on the cutting board."
+    },
+    {
+      "id": "set-up-cutting-station",
+      "name": "SetUpCuttingStation",
+      "suite": "composite/Slicing Meat",
+      "description": "Pick up the knife from the drawer and place it on the cutting board. Then place the meat from the plate to the cutting board. [target50: composite_seen]"
+    },
+    {
+      "id": "add-to-soup-pot",
+      "name": "AddToSoupPot",
+      "suite": "composite/Slow Cooking",
+      "description": "Remove the lid from the simmering saucepan and add the [*vegetables*] from the plate to the saucepan. Then place the lid back to continue slow cooking the soup."
+    },
+    {
+      "id": "begin-slow-cooking",
+      "name": "BeginSlowCooking",
+      "suite": "composite/Slow Cooking",
+      "description": "Set the burner covering the saucepan with broth to low heat, and place the lid on the saucepan to begin slow cooking."
+    },
+    {
+      "id": "stop-slow-cooking",
+      "name": "StopSlowCooking",
+      "suite": "composite/Slow Cooking",
+      "description": "Turn off the stove burner and place the saucepan lid on the counter to prepare serving the broth."
+    },
+    {
+      "id": "bread-and-cheese",
+      "name": "BreadAndCheese",
+      "suite": "composite/Snack Preparation",
+      "description": "Place the bread and cheese on the cutting board."
+    },
+    {
+      "id": "cereal-and-bowl",
+      "name": "CerealAndBowl",
+      "suite": "composite/Snack Preparation",
+      "description": "Open the cabinet. Pick the cereal and bowl from the cabinet and place them on the counter next to the milk. Then close the cabinet."
+    },
+    {
+      "id": "make-fruit-bowl",
+      "name": "MakeFruitBowl",
+      "suite": "composite/Snack Preparation",
+      "description": "Open the cabinet. Pick the [*fruits*] from the cabinet and place them into the bowl. Then close the cabinet."
+    },
+    {
+      "id": "veggie-dip-prep",
+      "name": "VeggieDipPrep",
+      "suite": "composite/Snack Preparation",
+      "description": "Place the two vegetables and bowl onto the tray for setting up a vegetable dip station."
+    },
+    {
+      "id": "yogurt-delight-prep",
+      "name": "YogurtDelightPrep",
+      "suite": "composite/Snack Preparation",
+      "description": "Place the yogurt and fruit(s) onto the counter."
+    },
+    {
+      "id": "separate-raw-ingredients",
+      "name": "SeparateRawIngredients",
+      "suite": "composite/Sorting Ingredients",
+      "description": "Place the meat/seafood item(s) on the cutting board and the vegetable item(s) in the bowl to avoid cross-contamination."
+    },
+    {
+      "id": "sort-breakfast-ingredients",
+      "name": "SortBreakfastIngredients",
+      "suite": "composite/Sorting Ingredients",
+      "description": "Place the jam next to the plate of bread and the cereal next to the carton of milk on the dining counter."
+    },
+    {
+      "id": "prepare-veggies-for-steaming",
+      "name": "PrepareVeggiesForSteaming",
+      "suite": "composite/Steaming Vegetables",
+      "description": "Rinse the [*vegetables*] in the colander under running water briefly. Then place the colander with the vegetables on the counter next to the stove to prepare for steaming."
+    },
+    {
+      "id": "remove-steamed-vegetables",
+      "name": "RemoveSteamedVegetables",
+      "suite": "composite/Steaming Vegetables",
+      "description": "The [*vegetables*] are done steaming. Take them out of the saucepan and place them on the plate on the counter."
+    },
+    {
+      "id": "steam-veggies-with-water",
+      "name": "SteamVeggiesWithWater",
+      "suite": "composite/Steaming Vegetables",
+      "description": "Place the [*vegetables*] in the saucepan with water and put the lid on to begin steaming the vegetables."
+    },
+    {
+      "id": "multistep-steaming",
+      "name": "MultistepSteaming",
+      "suite": "composite/Steaming Food",
+      "description": "Turn on the sink faucet. Then move the [*vegetable*] from the counter to the sink. Turn off the sink. Move the vegetable from the sink to the pot next to the stove. Finally move the pot to the [*burner location*] burner."
+    },
+    {
+      "id": "steam-fish",
+      "name": "SteamFish",
+      "suite": "composite/Steaming Food",
+      "description": "Place the fish on the pan with soy sauce and turn the stove knob on to start steaming."
+    },
+    {
+      "id": "steam-in-microwave",
+      "name": "SteamInMicrowave",
+      "suite": "composite/Steaming Food",
+      "description": "Pick the [*vegetable*] from the sink and place it in the bowl. Then pick the bowl and place it in the microwave. Then close the microwave door and press the start button. [target50: composite_seen]"
+    },
+    {
+      "id": "prepare-storing-leftovers",
+      "name": "PrepareStoringLeftovers",
+      "suite": "composite/Storing Leftovers",
+      "description": "Retrieve the tupperware and aluminum foil from the cabinet and place them on the dining counter near the plate with [*food*] to prepare for storing leftovers."
+    },
+    {
+      "id": "freeze-cooked-food",
+      "name": "FreezeCookedFood",
+      "suite": "composite/Storing Leftovers",
+      "description": "Store the [*food*] in the freezer for long-term storage. Close the freezer door after placing the cooked food."
+    },
+    {
+      "id": "store-dumplings",
+      "name": "StoreDumplings",
+      "suite": "composite/Storing Leftovers",
+      "description": "Place two dumplings into each of the tupperware containers and then place the containers in the fridge."
+    },
+    {
+      "id": "store-leftovers-by-type",
+      "name": "StoreLeftoversByType",
+      "suite": "composite/Storing Leftovers",
+      "description": "Transport the [*meat*] and [*vegetable*] to the fridge. Place the [*meat*] on the rack containing meat and place the [*vegetable*] on the rack containing the vegetable, ensuring meats and vegetables are on different racks."
+    },
+    {
+      "id": "store-leftovers-in-bowl",
+      "name": "StoreLeftoversInBowl",
+      "suite": "composite/Storing Leftovers",
+      "description": "Pick the chicken drumstick and [*vegetable*] from their plates and place them in the bowl. Then put the bowl in the fridge. [target50: composite_seen]"
+    },
+    {
+      "id": "drawer-utensil-sort",
+      "name": "DrawerUtensilSort",
+      "suite": "composite/Tidying Cabinets and Drawers",
+      "description": "Open the *left/right* drawer and place the utensils inside it."
+    },
+    {
+      "id": "organize-cleaning-supplies",
+      "name": "OrganizeCleaningSupplies",
+      "suite": "composite/Tidying Cabinets and Drawers",
+      "description": "Open the cabinet. Pick the [*cleaning supply*] and place it next to the sink. Then close the cabinet."
+    },
+    {
+      "id": "place-breakfast-items-away",
+      "name": "PlaceBreakfastItemsAway",
+      "suite": "composite/Tidying Cabinets and Drawers",
+      "description": "Pick up the [*breakfast items*] from the dining counter and place them in the open cabinet to store away breakfast items."
+    },
+    {
+      "id": "snack-sorting",
+      "name": "SnackSorting",
+      "suite": "composite/Tidying Cabinets and Drawers",
+      "description": "Place the bar in the bowl and close the drawer."
+    },
+    {
+      "id": "utensil-shuffle",
+      "name": "UtensilShuffle",
+      "suite": "composite/Tidying Cabinets and Drawers",
+      "description": "Pick and place the utensils into the open drawer."
+    },
+    {
+      "id": "get-toasted-bread",
+      "name": "GetToastedBread",
+      "suite": "composite/Toasting Bread",
+      "description": "Start the toaster. Once the lever pops up, take the bread to the plate on the dining counter. [target50: composite_seen]"
+    },
+    {
+      "id": "pj-sandwich-prep",
+      "name": "PJSandwichPrep",
+      "suite": "composite/Toasting Bread",
+      "description": "Pick up the two toasted bread slices and place them in a bowl next to the toaster. Then carry the bowl to the dining counter and place it next to the peanut butter bottle and jelly jar to make a peanut butter and jelly sandwich."
+    },
+    {
+      "id": "serve-warm-croissant",
+      "name": "ServeWarmCroissant",
+      "suite": "composite/Toasting Bread",
+      "description": "Take out the warm croissant from the toaster oven and place it on the plate."
+    },
+    {
+      "id": "toast-bagel",
+      "name": "ToastBagel",
+      "suite": "composite/Toasting Bread",
+      "description": "Pick up the bagel from the plate, place it on the toaster oven rack, close the door, and set the timer."
+    },
+    {
+      "id": "toast-baguette",
+      "name": "ToastBaguette",
+      "suite": "composite/Toasting Bread",
+      "description": "Pull the toaster oven rack outwards. Pick up the baguette from the plate and place it on the toaster oven rack. Close the toaster oven door fully and set the temperature to the lowest setting."
+    },
+    {
+      "id": "toast-on-correct-rack",
+      "name": "ToastOnCorrectRack",
+      "suite": "composite/Toasting Bread",
+      "description": "Open the toaster oven door. Place the [*bread*] on the *top/bottom* rack in the toaster oven and place the [*meat*] on the *bottom/top* rack."
+    },
+    {
+      "id": "toast-one-slot-pair",
+      "name": "ToastOneSlotPair",
+      "suite": "composite/Toasting Bread",
+      "description": "Move the bread slice from the broken *left/right* slot to the working *right/left* slot-pair so both slices can toast together. Then press that lever to start toasting."
+    },
+    {
+      "id": "place-on-dish-rack",
+      "name": "PlaceOnDishRack",
+      "suite": "composite/Washing Dishes",
+      "description": "Transfer the clean items from the right sink basin to the dish rack for drying. Leave any dirty items in the left basin untouched."
+    },
+    {
+      "id": "rinse-fragile-item",
+      "name": "RinseFragileItem",
+      "suite": "composite/Washing Dishes",
+      "description": "Rinse the teapot briefly and place it in the dish rack when done."
+    },
+    {
+      "id": "gather-produce-washing",
+      "name": "GatherProduceWashing",
+      "suite": "composite/Washing Fruits and Vegetables",
+      "description": "Pick up the [*foods*] from the fridge and place them in the bowl next to the sink."
+    },
+    {
+      "id": "prepare-vegetable-roasting",
+      "name": "PrepareVegetableRoasting",
+      "suite": "composite/Washing Fruits and Vegetables",
+      "description": "Pick the [*vegetable*] from the fridge and hold it under the sink faucet to wash it. Then place it on the tray next to the sink to prepare for roasting."
+    },
+    {
+      "id": "wash-in-saucepan",
+      "name": "WashInSaucepan",
+      "suite": "composite/Washing Fruits and Vegetables",
+      "description": "Pick up the [*vegetables*] from the fridge and place them in the saucepan with water next to the sink for soak washing."
+    },
+    {
+      "id": "clear-sink",
+      "name": "ClearSink",
+      "suite": "composite/Washing Dishes",
+      "description": "Remove the [*food items*] from the sink. Then move the [*dishes*] from the counter to the sink for washing."
+    },
+    {
+      "id": "collect-washing-supplies",
+      "name": "CollectWashingSupplies",
+      "suite": "composite/Washing Dishes",
+      "description": "Locate and retrieve the [*cleaning items*] from the cabinet. Place them next to the sink."
+    },
+    {
+      "id": "divide-basins",
+      "name": "DivideBasins",
+      "suite": "composite/Washing Dishes",
+      "description": "Move any existing items from the left basin to the right basin for drying. Then move the [*washing item*] from the counter to the left basin of the sink for washing."
+    },
+    {
+      "id": "dry-dishes",
+      "name": "DryDishes",
+      "suite": "composite/Washing Dishes",
+      "description": "Pick the cup and bowl from the sink and place them on the counter for drying."
+    },
+    {
+      "id": "dry-drinkware",
+      "name": "DryDrinkware",
+      "suite": "composite/Washing Dishes",
+      "description": "Pick up the mug and place it upside down in the open cabinet."
+    },
+    {
+      "id": "dump-leftovers",
+      "name": "DumpLeftovers",
+      "suite": "composite/Washing Dishes",
+      "description": "Dump the [*leftovers*] from the bowl so the bowl can be washed. Place the bowl in the sink after clearing the leftovers."
+    },
+    {
+      "id": "place-dishes-by-sink",
+      "name": "PlaceDishesBySink",
+      "suite": "composite/Washing Dishes",
+      "description": "Pick the [*dishes*] from the counter and place them on the counter next to the sink."
+    },
+    {
+      "id": "pre-rinse-station",
+      "name": "PreRinseStation",
+      "suite": "composite/Washing Dishes",
+      "description": "Place the [*left object*] in the left basin and the [*right item*] in the right basin of the sink."
+    },
+    {
+      "id": "pre-soak-pan",
+      "name": "PreSoakPan",
+      "suite": "composite/Washing Dishes",
+      "description": "Pick the pan and sponge and place them into the sink. Then turn on the water. [target50: composite_seen]"
+    },
+    {
+      "id": "return-washing-supplies",
+      "name": "ReturnWashingSupplies",
+      "suite": "composite/Washing Dishes",
+      "description": "Pick up the [*cleaning supplies*] from the sink, and place them back in the cabinet."
+    },
+    {
+      "id": "rinse-bowls",
+      "name": "RinseBowls",
+      "suite": "composite/Washing Dishes",
+      "description": "Rinse each bowl for a few seconds and place them down in the sink or on the counter."
+    },
+    {
+      "id": "scrub-bowl",
+      "name": "ScrubBowl",
+      "suite": "composite/Washing Dishes",
+      "description": "Use the sponge to scrub the bowl inside the sink."
+    },
+    {
+      "id": "soak-sponge",
+      "name": "SoakSponge",
+      "suite": "composite/Washing Dishes",
+      "description": "Soak the sponge with water for a few seconds and then drop it inside the sink."
+    },
+    {
+      "id": "sorting-cleanup",
+      "name": "SortingCleanup",
+      "suite": "composite/Washing Dishes",
+      "description": "Pick the mug and place it in the sink. Pick the bowl and place it in the open cabinet and then close the cabinet."
+    },
+    {
+      "id": "stack-bowls-in-sink",
+      "name": "StackBowlsInSink",
+      "suite": "composite/Washing Dishes",
+      "description": "Stack the bowls in the sink."
+    },
+    {
+      "id": "transport-cookware",
+      "name": "TransportCookware",
+      "suite": "composite/Washing Dishes",
+      "description": "Move the pot and pan from the stove into the sink."
+    },
+    {
+      "id": "afterwash-sorting",
+      "name": "AfterwashSorting",
+      "suite": "composite/Washing Fruits and Vegetables",
+      "description": "Pick the [*vegetable1*] from the sink and place them in one bowl. Place the [*vegetable2*] in the other bowl. Then turn off the sink faucet."
+    },
+    {
+      "id": "air-dry-fruit",
+      "name": "AirDryFruit",
+      "suite": "composite/Washing Fruits and Vegetables",
+      "description": "Pick the [*fruit*] from the sink and place it on the cutting board to airdry. Then turn off the sink faucet."
+    },
+    {
+      "id": "clear-clutter",
+      "name": "ClearClutter",
+      "suite": "composite/Washing Fruits and Vegetables",
+      "description": "Pick up all produce items and place them in the sink. Turn on the sink faucet to wash them. Then turn the sink off and put them in the tray."
+    },
+    {
+      "id": "clear-sink-space",
+      "name": "ClearSinkSpace",
+      "suite": "composite/Washing Fruits and Vegetables",
+      "description": "Pick the objects in the sink and place them on the counter to clear sink space for washing produce."
+    },
+    {
+      "id": "drain-veggies",
+      "name": "DrainVeggies",
+      "suite": "composite/Washing Fruits and Vegetables",
+      "description": "Dump the [*vegetable*] from the pot into the sink. Then turn on the water and wash the [*vegetable*]. Then turn off the water and put the [*vegetable*] back in the pot."
+    },
+    {
+      "id": "prewash-food-assembly",
+      "name": "PrewashFoodAssembly",
+      "suite": "composite/Washing Fruits and Vegetables",
+      "description": "Pick the [*food*] from the cabinet and place it in the bowl. Then pick the bowl and place it in the sink. Then turn on the sink facuet."
+    },
+    {
+      "id": "prewash-food-sorting",
+      "name": "PrewashFoodSorting",
+      "suite": "composite/Washing Fruits and Vegetables",
+      "description": "Pick the [*food1*] from the cabinet and place them in one bowl. Pick the [*food2*] from the sink and place it in the other bowl."
+    },
+    {
+      "id": "wash-fruit-colander",
+      "name": "WashFruitColander",
+      "suite": "composite/Washing Fruits and Vegetables",
+      "description": "Put the colander in the sink, put the [*fruit*] in the colander, and turn on the sink faucet and pour water over the colander. [target50: composite_unseen]"
+    }
+  ],
+  "notes": "365 tasks = 65 atomic + 300 composite (60 activities). The benchmark's target50 set (18 atomic_seen + 16 composite_seen + 16 composite_unseen) is marked in descriptions. 2,500 kitchen scenes; asset download ~10 GB (some objectverse/AI-generated assets, separate licences). CPU MuJoCo; mobile manipulator. RoboCasa v0.2 (2024, 100 tasks) is superseded by this list. Simulator source: https://github.com/ARISE-Initiative/robosuite (and robocasa fixtures/objects for asset-level fixes).",
+  "saturation": {
+    "status": "not_saturated",
+    "best_reported": "57.4% overall on Target50, Xiaomi-Robotics-1, 2026 (official RoboCasa365 leaderboard as quoted)",
+    "source": "https://arxiv.org/pdf/2611.01112",
+    "note": "Leaderboard snapshot in the Auriga report; pi0.5 16.9%, pi0 14.8%. Also https://www.roboticscenter.ai/rc-index/2026/evaluation (57.4%, prior best 46.6%)."
+  }
+}

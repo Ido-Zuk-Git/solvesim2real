@@ -1,0 +1,224 @@
+{
+ "args": {
+  "robots": "Panda",
+  "gripper": "Robotiq85Gripper",
+  "seed": 5,
+  "offset": -0.0001,
+  "depth": -0.01,
+  "t": 8.5,
+  "settings": [
+   "impratio=20"
+  ],
+  "out": "pjl/fixes/cube_lifting-F01/evidence/slide_onset/r85m_s5_A_replay_8.5.json"
+ },
+ "saved_time": 8.499999999999508,
+ "impratio_in_step": 20.0,
+ "rows": [
+  {
+   "setting": "impratio=20",
+   "all_contacts": [
+    [
+     "gripper0_right_left_inner_finger_collision",
+     "gripper0_right_left_inner_knuckle_collision",
+     -0.641,
+     7.734
+    ],
+    [
+     "gripper0_right_left_inner_finger_collision",
+     "gripper0_right_left_inner_knuckle_collision",
+     -0.641,
+     7.734
+    ],
+    [
+     "gripper0_right_left_fingertip_collision",
+     "cube_g0",
+     -1.503,
+     19.372
+    ],
+    [
+     "gripper0_right_left_fingertip_collision",
+     "cube_g0",
+     -3.176,
+     40.912
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     "cube_g0",
+     -3.437,
+     9.733
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     "cube_g0",
+     -1.917,
+     5.433
+    ],
+    [
+     "cube_g0",
+     "gripper0_right_left_inner_finger_collision",
+     -1.725,
+     22.21
+    ],
+    [
+     "cube_g0",
+     "gripper0_right_left_inner_knuckle_collision",
+     -0.547,
+     0.842
+    ],
+    [
+     "gripper0_right_right_inner_finger_collision",
+     "gripper0_right_right_inner_knuckle_collision",
+     -0.634,
+     7.579
+    ],
+    [
+     "gripper0_right_right_inner_finger_collision",
+     "gripper0_right_right_inner_knuckle_collision",
+     -0.634,
+     7.579
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     "cube_g0",
+     -1.491,
+     19.211
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     "cube_g0",
+     -3.204,
+     41.267
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     "cube_g0",
+     -3.473,
+     9.832
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     "cube_g0",
+     -1.908,
+     5.404
+    ],
+    [
+     "cube_g0",
+     "gripper0_right_right_inner_finger_collision",
+     -1.72,
+     22.144
+    ],
+    [
+     "cube_g0",
+     "gripper0_right_right_inner_knuckle_collision",
+     -0.453,
+     0.6
+    ]
+   ],
+   "efc_force_by_constraint": {
+    "mjCNSTR_FRICTION_DOF:0": 0.1,
+    "mjCNSTR_FRICTION_DOF:1": -0.046,
+    "mjCNSTR_FRICTION_DOF:2": -0.1,
+    "mjCNSTR_FRICTION_DOF:3": 0.0556,
+    "mjCNSTR_FRICTION_DOF:4": 0.0548,
+    "mjCNSTR_FRICTION_DOF:5": 0.0232,
+    "mjCNSTR_FRICTION_DOF:6": -0.0165,
+    "mjCNSTR_LIMIT_TENDON:0": 0.0725,
+    "mjCNSTR_LIMIT_TENDON:1": 0.0719,
+    "mjCNSTR_CONTACT_ELLIPTIC:0": 7.8321,
+    "mjCNSTR_CONTACT_ELLIPTIC:1": 7.8321,
+    "mjCNSTR_CONTACT_ELLIPTIC:2": 22.2553,
+    "mjCNSTR_CONTACT_ELLIPTIC:3": 43.7058,
+    "mjCNSTR_CONTACT_ELLIPTIC:4": 11.8267,
+    "mjCNSTR_CONTACT_ELLIPTIC:5": 7.5849,
+    "mjCNSTR_CONTACT_ELLIPTIC:6": 21.4646,
+    "mjCNSTR_CONTACT_ELLIPTIC:7": 0.7889,
+    "mjCNSTR_CONTACT_ELLIPTIC:8": 7.5752,
+    "mjCNSTR_CONTACT_ELLIPTIC:9": 7.5752,
+    "mjCNSTR_CONTACT_ELLIPTIC:10": 21.3544,
+    "mjCNSTR_CONTACT_ELLIPTIC:11": 43.4949,
+    "mjCNSTR_CONTACT_ELLIPTIC:12": 11.4964,
+    "mjCNSTR_CONTACT_ELLIPTIC:13": 7.0103,
+    "mjCNSTR_CONTACT_ELLIPTIC:14": 20.5622,
+    "mjCNSTR_CONTACT_ELLIPTIC:15": 0.8151
+   },
+   "impratio": 20.0,
+   "niter": 1,
+   "contacts": [
+    [
+     "gripper0_right_left_fingertip_collision",
+     19.372,
+     0.108
+    ],
+    [
+     "gripper0_right_left_fingertip_collision",
+     40.912,
+     0.05
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     9.733,
+     0.158
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     5.433,
+     0.288
+    ],
+    [
+     "gripper0_right_left_inner_finger_collision",
+     22.21,
+     0.091
+    ],
+    [
+     "gripper0_right_left_inner_knuckle_collision",
+     0.842,
+     0.294
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     19.211,
+     0.1
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     41.267,
+     0.047
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     9.832,
+     0.148
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     5.404,
+     0.266
+    ],
+    [
+     "gripper0_right_right_inner_finger_collision",
+     22.144,
+     0.087
+    ],
+    [
+     "gripper0_right_right_inner_knuckle_collision",
+     0.6,
+     0.359
+    ]
+   ],
+   "gripper_qvel": [
+    0.0006,
+    0.0006,
+    0.001,
+    0.0003,
+    -0.0004,
+    0.0005
+   ],
+   "last_stats": [
+    {
+     "improvement": 2.1518431522803463e-11,
+     "gradient": 1.826475867261121e-15
+    }
+   ]
+  }
+ ]
+}

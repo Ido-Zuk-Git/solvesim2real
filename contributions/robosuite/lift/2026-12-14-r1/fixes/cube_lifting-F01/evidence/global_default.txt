@@ -1,0 +1,12 @@
+Robotiq three-finger Lift grasp, seeds 0-9, lifted: as is 1011011110 7 | global noslip_iterations=10 (demo.diff) 0000000000 0
+random_Door global vs as is: differs
+random_Lift global vs as is: differs
+random_NutAssembly global vs as is: differs
+random_PickPlace global vs as is: differs
+random_Stack global vs as is: differs
+random_ToolHang global vs as is: differs
+random_TwoArmHandover global vs as is: differs
+random_TwoArmLift global vs as is: differs
+random_TwoArmPegInHole global vs as is: differs
+random_TwoArmTransport global vs as is: differs
+random_Wipe global vs as is: differs

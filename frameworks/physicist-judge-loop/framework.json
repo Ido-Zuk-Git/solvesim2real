@@ -1,0 +1,306 @@
+{
+  "id": "physicist-judge-loop",
+  "name": "Physicist–Judge Loop",
+  "version": "0.2.0",
+  "description": "Coding agents in fixed roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer) hand off through files to find a sim-to-real bug, prove it to a skeptical Judge and a human, and prepare a general, measured upstream fix that a human verifies before it is sent.",
+  "simulator_agnostic": true,
+  "input": "SIMULATION.json: a pointer to one simulation of the SolveSim2Real registry (benchmark, simulator, engine, case), written by tools/init_workspace.py --benchmark --case",
+  "readme": "README.md",
+  "workspace_dir": "pjl",
+  "setup": "python3 pjl/choose_agents.py",
+  "setup_noninteractive": "python3 pjl/choose_agents.py --all <agent id>:<model> --slot orchestrator=<agent id>:<model>|human",
+  "agent_config": "pjl/agent_choice.json",
+  "entry": "python3 pjl/launch.py <phase> [--case ID] [--fix ID]",
+  "dry_run": "python3 pjl/launch.py uplift --dry-run",
+  "launch_log": "pjl/logs/launches.jsonl",
+  "config": "config.json",
+  "examples": [
+    {
+      "path": "examples/robosuite-lift",
+      "note": "Example output of the Uplift for the only simulation run so far (robosuite Lift on MuJoCo). Not part of the core."
+    }
+  ],
+  "agent_signature": [
+    {
+      "id": "orchestrator",
+      "label": "Orchestrator",
+      "launched_by": "user",
+      "does": "The outer agent (or person) the human works with: checks the version, launches the roles in order, reads their files, shows the card, writes verdict.md and history.md. The framework does not start it, so the user states which agent and model it is, or 'human' if a person runs the launches by hand.",
+      "suggested": null
+    },
+    {
+      "id": "uplift",
+      "label": "Uplift",
+      "launched_by": "framework",
+      "phase": "uplift",
+      "does": "Pointed at the simulation: sets up the scene and the scene commands on the simulator's upstream head (later: ports them when upstream moves); pins the version and a baseline.",
+      "suggested": {
+        "cli": "claude-code",
+        "model": "opus"
+      }
+    },
+    {
+      "id": "scout",
+      "label": "Scout",
+      "launched_by": "framework",
+      "phase": "scout",
+      "does": "Surveys the current version and ranks candidate sim-to-real bugs.",
+      "suggested": {
+        "cli": "claude-code",
+        "model": "opus"
+      }
+    },
+    {
+      "id": "investigator",
+      "label": "Investigator",
+      "launched_by": "framework",
+      "phase": "investigator",
+      "does": "Works the Top candidate into a complete case (demo correction, evidence, explanation) or withdraws it.",
+      "suggested": {
+        "cli": "claude-code",
+        "model": "opus"
+      }
+    },
+    {
+      "id": "judge",
+      "label": "Judge",
+      "launched_by": "framework",
+      "phase": "judge",
+      "does": "Re-runs the case, tries to refute it, answers Q1-Q7, rules; writes one lesson after the human verdict.",
+      "suggested": {
+        "cli": "claude-code",
+        "model": "opus"
+      }
+    },
+    {
+      "id": "corrector",
+      "label": "Corrector",
+      "launched_by": "framework",
+      "phase": "corrector",
+      "does": "Writes the general upstream fix and its PR text, measured against the 5 % run-time limit.",
+      "suggested": {
+        "cli": "claude-code",
+        "model": "opus"
+      }
+    },
+    {
+      "id": "reviewer",
+      "label": "Reviewer",
+      "launched_by": "framework",
+      "phase": "reviewer",
+      "does": "Re-runs the fix and answers F1-F5; approves, returns once, or rejects.",
+      "suggested": {
+        "cli": "claude-code",
+        "model": "opus"
+      }
+    }
+  ],
+  "phases": [
+    {
+      "id": "uplift",
+      "name": "Uplift",
+      "actor": "agent",
+      "stage": "prepare",
+      "per": "version",
+      "outcomes": [
+        "passed",
+        "blocked"
+      ],
+      "summary": "Sets up the scene and its commands on the simulator's upstream head, or ports them when upstream moves; pins the version and a baseline.",
+      "short": "U",
+      "finding": false
+    },
+    {
+      "id": "scout",
+      "name": "Scout",
+      "actor": "agent",
+      "stage": "find",
+      "per": "round",
+      "outcomes": [
+        "candidates",
+        "none",
+        "blocked"
+      ],
+      "summary": "Ranks candidate sim-to-real bugs and names the Top one.",
+      "short": "S",
+      "finding": false
+    },
+    {
+      "id": "investigator",
+      "name": "Investigator",
+      "actor": "agent",
+      "stage": "prove",
+      "per": "case",
+      "outcomes": [
+        "case",
+        "withdrawn",
+        "blocked",
+        "answered_review"
+      ],
+      "summary": "Works the Top candidate into a complete case with a demo correction, or withdraws it.",
+      "short": "I",
+      "finding": true
+    },
+    {
+      "id": "judge",
+      "name": "Judge",
+      "actor": "agent",
+      "stage": "prove",
+      "per": "case",
+      "outcomes": [
+        "bug",
+        "not a bug",
+        "returned",
+        "blocked",
+        "lesson"
+      ],
+      "summary": "Re-runs the case, tries to refute it, answers Q1-Q7 and rules.",
+      "short": "J",
+      "finding": true
+    },
+    {
+      "id": "human_verdict",
+      "name": "Human verdict",
+      "actor": "human",
+      "stage": "decide",
+      "per": "case",
+      "outcomes": [
+        "accept",
+        "reject",
+        "stop"
+      ],
+      "summary": "Contract: human verification of the finding. Accepts or rejects the bug and decides whether the demo correction is a base for the fix.",
+      "short": "V",
+      "finding": true
+    },
+    {
+      "id": "corrector",
+      "name": "Corrector",
+      "actor": "agent",
+      "stage": "correct",
+      "per": "fix",
+      "outcomes": [
+        "fix",
+        "blocked",
+        "answered_review"
+      ],
+      "summary": "Writes the general upstream fix at the fundamental level, measured, with PR text.",
+      "short": "C",
+      "finding": true
+    },
+    {
+      "id": "reviewer",
+      "name": "Reviewer",
+      "actor": "agent",
+      "stage": "review",
+      "per": "fix",
+      "outcomes": [
+        "approve",
+        "return",
+        "reject",
+        "blocked"
+      ],
+      "summary": "Re-runs the fix and answers F1-F5; approves, returns once, or rejects.",
+      "short": "R",
+      "finding": true
+    },
+    {
+      "id": "send_verdict",
+      "name": "Send verdict",
+      "short": "G",
+      "actor": "human",
+      "stage": "verify",
+      "per": "fix",
+      "finding": true,
+      "outcomes": [
+        "send",
+        "hold"
+      ],
+      "summary": "Contract: human verification of the correction. After the Reviewer approves, the human reads the fix card and replies SEND or HOLD; only after SEND may the upstream PR be opened, by the human or on their explicit instruction."
+    },
+    {
+      "id": "improve",
+      "name": "Improvement proposal",
+      "short": "Im",
+      "actor": "agent",
+      "stage": "improve",
+      "per": "run",
+      "finding": false,
+      "outcomes": [
+        "proposal",
+        "nothing"
+      ],
+      "summary": "The orchestrator collects lessons, the roles' framework_feedback and the user's suggestions into one proposal and prepares a pull request to SolveSim2Real; it is opened only on the user's go-ahead."
+    }
+  ],
+  "contract": {
+    "_comment": "How this framework meets the SolveSim2Real framework contract (frameworks/README.md). Paths relative to the run's results folder.",
+    "finding": "one finding per case (pjl/cases/<scene>-RNN); its correction is the fix of the same round (pjl/fixes/<scene>-FNN)",
+    "explanation": {
+      "file": "cases/<finding>/explanation.html",
+      "sections": {
+        "claim": "see",
+        "evidence": "see",
+        "unreal": "physics",
+        "cause": "gap",
+        "correction": "fix"
+      },
+      "note": "written by the Investigator from explanation_template.html; checked by the Judge (Q5) and by tools/validate.py"
+    },
+    "videos": {
+      "made_with_correction": {
+        "side_by_side": "fixes/<correction>/evidence/key.mp4"
+      },
+      "made_with_demo": {
+        "side_by_side": "cases/<finding>/evidence/key.mp4"
+      },
+      "note": "made with the scene's video command ($VIDEO, SCENE.md): H.264 yuv420p, as is (left) | corrected (right), the case's camera, seed and time window; the Corrector makes the one with the real fix"
+    },
+    "human_verification": {
+      "finding": "human_verdict",
+      "correction": "send_verdict",
+      "files": {
+        "finding": "cases/<finding>/verdict.md",
+        "correction": "fixes/<correction>/send_verdict.md"
+      }
+    },
+    "upstream_pr": "never opened by an agent on its own; only after SEND, by the human or on their explicit instruction"
+  },
+  "result_files": {
+    "_comment": "What a results folder (contributions/<benchmark>/<case slug>/<run id>/) must hold, checked by tools/validate.py. <finding> is the case id, <correction> the fix id.",
+    "run": [],
+    "finding": [
+      "cases/<finding>/case.md",
+      "cases/<finding>/explanation.html",
+      "cases/<finding>/demo.diff",
+      "cases/<finding>/ruling.md",
+      "cases/<finding>/verdict.md"
+    ],
+    "correction": [
+      "fixes/<correction>/fix.md",
+      "fixes/<correction>/fix.diff",
+      "fixes/<correction>/current.diff"
+    ],
+    "correction_reviewed": [
+      "fixes/<correction>/fix_review.md"
+    ],
+    "correction_verified": [
+      "fixes/<correction>/send_verdict.md",
+      "fixes/<correction>/evidence/key.mp4"
+    ]
+  },
+  "exporter": "python3 pjl/export.py --repo <solvesim2real checkout> --benchmark <id> --case <case id> --contributor <github user> [--verifier <github user of the human who verified, optional>] [--pr FIX_ID=URL]",
+  "improvement": {
+    "command": "python3 pjl/improve.py --repo <solvesim2real checkout>",
+    "when": "at the end of each run (the loop stops, or the user stops it), and optionally after a round",
+    "collects": [
+      "the generalised lessons of pjl/lessons.md (case and fix ids removed)",
+      "every 'framework_feedback:' line of the roles' final messages (pjl/logs/<role>-NN.txt)",
+      "the first line of every BLOCKED.md (tool or instruction defects)",
+      "the user's own suggestions (asked on a terminal, or --suggestion)"
+    ],
+    "proposal_dir": "proposals",
+    "pull_request": "writes frameworks/physicist-judge-loop/proposals/<date>-<run>.md on a new local branch improve/<date>-<run> of the user's checkout, plus the PR text; nothing is committed, pushed or opened without the user's explicit go-ahead, from the user's account"
+  },
+  "_suggestions_note": "The suggested agent and model per slot are a starting point shown to the user, who accepts or changes them; they are the ones the first runs used."
+}

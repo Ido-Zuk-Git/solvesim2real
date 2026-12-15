@@ -1,0 +1,63 @@
+# Daily: read the state of every upstream PR in the registry (registry/progress/) and open (or update) one pull
+# request with the changes. Uses the workflow's own GITHUB_TOKEN only to read public PRs at a higher
+# rate limit, to open the PR here and to open an issue when a check fails.
+#
+# Repository settings it needs: Settings -> Actions -> General -> Workflow permissions: "Allow GitHub Actions to create
+# and approve pull requests". A pull request opened with GITHUB_TOKEN does not trigger other workflows, so
+# validate.yml does not run on it by itself: this job runs the same check (tools/validate.py) before opening it, and a
+# maintainer can close and reopen the PR to run validate.yml.
+#
+# The check that no upstream PR was opened before the human verified the correction can only run once this job has
+# filled the PR's created_at; when it (or any other check) fails, this job opens an issue and fails.
+name: track upstream PRs
+on:
+  schedule:
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+concurrency: track-prs
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Update PR states in registry/progress
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python3 tools/track_prs.py
+      - name: Check the result
+        id: check
+        continue-on-error: true
+        run: python3 tools/validate.py 2>&1 | tee /tmp/validate.txt; exit "${PIPESTATUS[0]}"
+      - name: Open or update the pull request
+        # v6.1.0
+        uses: peter-evans/create-pull-request@c5a7806660adbe173f04e3e038b0ccdcd758773c
+        with:
+          branch: bot/track-prs
+          commit-message: "Update upstream PR states"
+          title: "Update upstream PR states"
+          body: |
+            Automated by `.github/workflows/track-prs.yml`: `tools/track_prs.py` read the upstream pull requests
+            listed in `registry/progress/` and updated their state, merge date and author.
+          add-paths: registry/progress
+          delete-branch: true
+      - name: Report a failed check
+        if: steps.check.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "The daily PR tracker found a problem (for example an upstream PR opened before the human verified the correction)."
+            echo
+            echo '```'
+            grep -v '^warning' /tmp/validate.txt | head -50
+            echo '```'
+          } > /tmp/issue.md
+          gh issue create --title "PR tracker: registry check failed ($(date -u +%F))" --body-file /tmp/issue.md
+          exit 1

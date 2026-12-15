@@ -1,0 +1,323 @@
+[
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "RethinkGripper",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 9,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "PandaGripper",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 9,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "JacoThreeFingerGripper",
+  "neq": 3,
+  "eq": [
+   "mjEQ_TENDON:gripper0_right_thumb_cpl/-",
+   "mjEQ_TENDON:gripper0_right_index_12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_pinky_12_cpl/-"
+  ],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 3
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "JacoThreeFingerDexterousGripper",
+  "neq": 3,
+  "eq": [
+   "mjEQ_TENDON:gripper0_right_thumb_cpl/-",
+   "mjEQ_TENDON:gripper0_right_index_12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_pinky_12_cpl/-"
+  ],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 3
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "Robotiq85Gripper",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "Robotiq140Gripper",
+  "neq": 4,
+  "eq": [
+   "mjEQ_TENDON:gripper0_right_finger2_12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger2_23_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger1_12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger1_23_cpl/-"
+  ],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "RobotiqThreeFingerGripper",
+  "neq": 7,
+  "eq": [
+   "mjEQ_TENDON:gripper0_right_middle12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_middle23_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger2_12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger2_23_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger1_12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger1_23_cpl/-",
+   "mjEQ_JOINT:gripper0_right_palm_finger_2_joint/gripper0_right_palm_finger_1_joint"
+  ],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "RobotiqThreeFingerDexterousGripper",
+  "neq": 7,
+  "eq": [
+   "mjEQ_TENDON:gripper0_right_middle12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_middle23_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger2_12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger2_23_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger1_12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger1_23_cpl/-",
+   "mjEQ_JOINT:gripper0_right_palm_finger_2_joint/gripper0_right_palm_finger_1_joint"
+  ],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "BDGripper",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 8,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "InspireLeftHand",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "InspireRightHand",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "FourierLeftHand",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "FourierRightHand",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "XArm7Gripper",
+  "neq": 3,
+  "eq": [
+   "mjEQ_CONNECT:gripper0_right_right_finger/gripper0_right_right_inner_knuckle",
+   "mjEQ_CONNECT:gripper0_right_left_finger/gripper0_right_left_inner_knuckle",
+   "mjEQ_JOINT:gripper0_right_left_driver_joint/gripper0_right_right_driver_joint"
+  ],
+  "dof_frictionloss": 13,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Panda",
+  "gripper": "SuctionGripper",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Sawyer",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 9,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "Jaco",
+  "gripper": "default",
+  "neq": 3,
+  "eq": [
+   "mjEQ_TENDON:gripper0_right_thumb_cpl/-",
+   "mjEQ_TENDON:gripper0_right_index_12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_pinky_12_cpl/-"
+  ],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 3
+ },
+ {
+  "env": "Lift",
+  "robots": "Kinova3",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "IIWA",
+  "gripper": "default",
+  "neq": 4,
+  "eq": [
+   "mjEQ_TENDON:gripper0_right_finger2_12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger2_23_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger1_12_cpl/-",
+   "mjEQ_TENDON:gripper0_right_finger1_23_cpl/-"
+  ],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Lift",
+  "robots": "UR5e",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 6,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Stack",
+  "robots": "Panda",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 9,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "NutAssembly",
+  "robots": "Panda",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 9,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "PickPlace",
+  "robots": "Panda",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 9,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Door",
+  "robots": "Panda",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 10,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "Wipe",
+  "robots": "Panda",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 7,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "ToolHang",
+  "robots": "Panda",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 9,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "TwoArmLift",
+  "robots": "Panda,Panda",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 18,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "TwoArmPegInHole",
+  "robots": "Panda,Panda",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 14,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "TwoArmHandover",
+  "robots": "Panda,Panda",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 18,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "TwoArmTransport",
+  "robots": "Panda,Panda",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 18,
+  "tendon_frictionloss": 0
+ },
+ {
+  "env": "TwoArmLift",
+  "robots": "Baxter",
+  "gripper": "default",
+  "neq": 0,
+  "eq": [],
+  "dof_frictionloss": 18,
+  "tendon_frictionloss": 0
+ }
+]

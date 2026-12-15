@@ -1,0 +1,472 @@
+# Physicist–Judge Loop (PJL)
+
+The first framework of [SolveSim2Real](../../README.md). Framework id `physicist-judge-loop`
+(manifest: [`framework.json`](framework.json)).
+
+Goal: pointed at one simulation of the SolveSim2Real registry (a benchmark case, its simulator and
+its physics engine), find sim2real bugs in that open-source simulator (wrong modeling, absent
+physics, wrong parameter), fix them, and prepare pull requests that meet the simulator's own
+runtime and quality standards.
+
+**Simulator-agnostic.** Nothing in the roles, formats or core tools assumes a particular simulator
+or engine. The first role (Uplift) is pointed at the simulation and works out, inside the
+workspace, everything specific to it: the clone, the environment, a replayable scene, and the
+small commands the later roles call (`formats.md`, "Scene commands"). The framework fixes what
+those commands must produce and how they are checked, not how they work.
+<!-- example -->
+So far the loop has been run on one simulation only: robosuite Lift on MuJoCo (one
+verified finding, its correction open upstream as robosuite pull request 876). The
+commands its Uplift wrote are kept in [`examples/robosuite-lift/`](examples/robosuite-lift/), as
+labelled example output, not part of the core. Runs on other simulators are what contributors are
+invited to produce.
+<!-- /example -->
+
+Coding agents run non-interactively in fixed roles, one at a time, and hand off only through files.
+A human decides twice per case: after the Judge (is the bug real, and may the Corrector build on the
+demo correction) and after the Reviewer (may this fix be sent upstream). No agent opens an upstream
+pull request on its own.
+
+```mermaid
+flowchart TD
+  V{"Version check<br/>$UPSTREAM (SCENE.md)"} -->|"no SCENE.md yet,<br/>or upstream moved"| U["<b>Uplift</b><br/>sets up the scene and its commands,<br/>or ports them to the upstream head<br/>→ sim/version.json, baseline, SCENE.md, UPLIFT.md"]
+  V -->|"pinned commit = upstream head"| S
+  U -->|passed| S["<b>Scout</b><br/>surveys the current version<br/>→ candidates.md (ranked, Top line)"]
+  U -->|blocked| P(["paused for the human"])
+  S -->|"Top: none"| IM
+  S -->|"Top: Cnn"| I["<b>Investigator</b> (Top candidate only)<br/>→ case.md, explanation.html,<br/>demo.diff, evidence/"]
+  I -->|"WITHDRAWN.md or BLOCKED.md"| H
+  I -->|"complete case"| J["<b>Judge</b><br/>re-runs, tries to refute, answers Q1–Q7<br/>→ ruling.md; card.html if bug"]
+  J -.->|"review.md: returned once"| I
+  J -->|"not a bug, or BLOCKED.md"| H
+  J -->|bug| D{{"<b>Human verifies the finding</b><br/>reads card.html → verdict.md"}}
+  D -->|STOP| IM
+  D -->|"REJECT"| L1["Judge writes one lesson"]
+  L1 --> H
+  D -->|"ACCEPT · BASE yes / BASE no"| L2["Judge writes one lesson"]
+  L2 --> C["<b>Corrector</b><br/>→ fix.md (with PR text), fix.diff, current.diff,<br/>evidence/key.mp4 with the fix, local branch"]
+  C -->|BLOCKED.md| P
+  C --> R["<b>Reviewer</b><br/>re-runs, answers F1–F5<br/>→ fix_review.md"]
+  R -.->|"return (once)"| C
+  R -->|approve| A["orchestrator: pjl/current.diff ← the fix's current.diff;<br/>builds the fix card (card.py --fix)"]
+  A --> G{{"<b>Human verifies the correction</b><br/>reads send_card.html → send_verdict.md"}}
+  G -->|"SEND"| PR["upstream PR, opened by the human<br/>(or on their explicit instruction)"]
+  G -->|"HOLD: reason"| H
+  PR --> H
+  R -->|reject| H
+  H["orchestrator: one history.md entry;<br/>next round"] --> V
+  IM(["<b>Improvement proposal</b> (end of the run)<br/>improve.py: lessons, framework_feedback, your suggestions<br/>→ a PR to SolveSim2Real, only on your go-ahead"])
+```
+Solid arrows are hand-offs, dotted arrows the single allowed return. After a return the Judge (or
+Reviewer) rules finally and cannot return again. A blocked Scout or Reviewer also pauses the loop
+for the human; `STOP` ends it at any time.
+
+## Using this framework
+This folder is copied into a **workspace** as `pjl/` (every path below is written that way; the
+role files say `pjl/<role>.md`), next to the shared agent layer `agents/`. A workspace holds one
+simulation: the pointer `SIMULATION.json` (a registry entry: the benchmark, its repository and
+website, its simulator and engine, and the case: its id, name, suite and one-line description; how
+the benchmark launches the case is for the Uplift to work out). From a checkout of the SolveSim2Real repository:
+```
+python3 tools/init_workspace.py ../my-workspace --framework physicist-judge-loop \
+    --benchmark <benchmark id> --case <case id>          # writes SIMULATION.json; asks which agents to use
+cd ../my-workspace
+python3 pjl/launch.py uplift --dry-run                   # shows agent, argv and prompt
+python3 pjl/launch.py uplift                             # sets up the scene; then follow "Order of a round"
+```
+Machine requirements, memory caps and settings: "Requirements" and "Workspace settings" below.
+Results go back to the SolveSim2Real repository as described in
+[`CONTRIBUTING.md`](../../CONTRIBUTING.md).
+
+The loop always runs on the newest upstream version of the simulator (rule 9): a correction made
+on an old version is not helpful. A scene made on an older version is first uplifted to it.
+The loop works one case at a time, so that related bugs are handled together and every
+fix is built on the fixes before it.
+
+## Roles
+- **Uplift** (`uplift.md`): set up and keep up. Before round 01 it is pointed at the simulation
+  (`SIMULATION.json`): clones the simulator's upstream head, builds the environment with the newest
+  engine release its declaration allows, writes the scene (a replayable episode of the case) and the
+  scene commands, checks them (determinism, a diff changes the hash, videos) and sets the baseline.
+  When upstream has moved it runs again: ports the scene (its own code only), compares behaviour old
+  vs new and carries the approved fixes. Writes `sim/version.json`, `UPLIFT.md` and `SCENE.md`. It
+  may start from an example in `examples/` when the simulator matches. The loop does not start until
+  it has passed.
+- **Scout** (`scout.md`): surveys the current version, writes a ranked `pjl/candidates.md` with
+  related suspicions merged into one candidate, and names the Top one. Builds no cases.
+- **Investigator** (`investigator.md`): only for the Top candidate. Works it into a complete case,
+  or withdraws it (`WITHDRAWN.md`). A withdrawal is a good outcome.
+- **Judge** (`judge.md`): re-runs the case, tries to refute it, checks the explanation and the
+  sources, answers Q1–Q7, rules; if `bug`, builds `card.html`. After the human verdict, writes
+  one lesson.
+- **Human**: reads `card.html` (claim, videos from every camera, the explanation, the seven marks,
+  and the section "Proposed correction (used for the 'corrected' video)": the full `demo.diff`
+  and the case's short description of it). Decides whether the bug is real and whether the demo
+  correction is an acceptable base for the Corrector. Replies with exactly one of:
+  ```
+  ACCEPT <id> | BASE yes
+  ACCEPT <id> | BASE no: <reason>
+  REJECT <id>: <reason>
+  STOP
+  ```
+  `BASE yes`: the demo correction is the accepted starting point (still to be made general and
+  measured). `BASE no: <reason>`: the Corrector must not build on it. `STOP` ends the loop at any time.
+- **Human, again** (after the Reviewer approves): reads the fix card (`send_card.html`: the
+  before/after video made with the fix, the explanation, `fix.diff`, F1–F5, the cost, the PR text)
+  and replies `SEND <fix-id>` or `HOLD <fix-id>: <reason>`. Only after `SEND` may the upstream PR be
+  opened, by the human or on their explicit instruction.
+- **Corrector** (`corrector.md`): after each ACCEPT. Writes the fix at the most fundamental level
+  where the cause lives (simulator or engine), general, measured for run time (at most the run-time
+  limit, default 5 %, above the uncorrected simulator) and memory, with its PR text, checked against the fixes already
+  approved. A parameter fix applies automatically, only where it is right. Never pushes.
+- **Reviewer** (`reviewer.md`): after the Corrector. Re-runs what it needs and answers F1–F5
+  (general, cost, fundamental level, correct, balance); approves, returns once, or rejects.
+
+## How it runs
+**Safety.** Each role runs unattended, with shell and web access and without asking before it acts
+(agents/README.md). Run the workspace in a container, a virtual machine or a separate user account
+that holds none of your other files or credentials.
+
+Each role is a separate, fresh coding-agent process, started from the working directory by
+```
+python3 pjl/launch.py ROLE [--case ID] [--fix ID] [--note "TEXT"] [--agent ID --model M] [--dry-run]
+```
+ROLE is `uplift`, `scout`, `investigator`, `judge`, `corrector` or `reviewer`. The agent gets only
+this prompt: "You are the <Role> for the Physicist–Judge Loop. Workspace: <dir>. Read pjl/<role>.md
+and follow it exactly." plus `Case: <id>.`, `Fix: <id>.` and the note, if given, and fixed closing
+sentences: stop every background job you started before the final message (an agent CLI does not exit
+while one of its background jobs runs), end with one short paragraph, then one line
+`framework_feedback: ...` (what in these instructions or tools slowed you down or was wrong, or none). It has no memory of
+earlier launches: every hand-off is a file, and each role file says what to read. A "return"
+(Judge → Investigator, Reviewer → Corrector) is a new launch of that role, which finds the review
+file; never a resumed conversation.
+
+Each role can run on any coding agent with a non-interactive mode; the user chooses, per agent
+slot (see "Agents" below). One role runs at a time. No role relies on features of a particular agent. Per launch, in `pjl/logs/`: the
+transcript `<role>-<NN>.jsonl` (or `.log`), the final message `<role>-<NN>.txt`, and one timing
+line in `launches.jsonl` (role, case/fix, agent, model, whether its template is tested, start, end, seconds, exit code, cost and
+tokens when the agent reports them; the progress record in the SolveSim2Real registry is built from it).
+
+The **orchestrator** (a human, or any agent) only: checks the version at the start of each round,
+launches the roles in order, reads the files they leave, shows `card.html` to the human and writes
+the reply to `verdict.md`, builds and shows the fix card after an approval and writes the reply to
+`send_verdict.md`, appends to `pjl/history.md`, renames `pjl/candidates.md`, copies
+`pjl/current.diff`, and at the end of the run runs `pjl/improve.py` (asking the user for their
+suggestions). It opens an upstream PR only on the human's explicit instruction after `SEND`. It does
+no role's work.
+
+## The SolveSim2Real framework contract, in this framework
+| Contract item | Here |
+|---|---|
+| One finding | one case, `pjl/cases/<scene>-RNN/`; its correction is the fix of the same round |
+| Explanation file | `explanation.html` of the case (Investigator, from `explanation_template.html`; checked by the Judge): the claim and evidence in `#see`, why it is unreal in `#physics`, the cause in `#gap`, the correction in `#fix`; self-contained, no scripts |
+| Before / after videos | `pjl/fixes/<fix-id>/evidence/key.mp4`, as is (left) and with the fix (right), made by the Corrector with the same camera, seed and time window as the case; until then the case's `evidence/key.mp4` (demo correction) is shown as provisional |
+| Human verification | the finding: `verdict.md` (`ACCEPT`); the correction: `send_verdict.md` (`SEND`); `pjl/export.py --verifier <GitHub user>` may name the verifier (optional) |
+| Upstream PR | never opened by an agent on its own; only after `SEND` |
+| Improvements | `pjl/improve.py` at the end of a run; proposals land in `proposals/` through a PR the user opens |
+
+## Agents
+The framework's **agent signature** (`agent_signature` in [`framework.json`](framework.json)) lists
+the agent slots a run records; the website shows one line per slot. Suggestions are only a starting
+point; you are asked for every slot.
+
+| Slot | Started by | What it does |
+|---|---|---|
+| Orchestrator | you | Checks the version, launches the roles in order, reads their files, shows the card, writes `verdict.md` and `history.md`. Any agent session you work with (or yourself: `human`). |
+| Uplift | `launch.py` | Sets up the scene and its commands; ports them to the upstream head; pins the version and a baseline. |
+| Scout | `launch.py` | Ranks candidate sim-to-real bugs. |
+| Investigator | `launch.py` | Works the Top candidate into a case, or withdraws it. |
+| Judge | `launch.py` | Tries to refute the case; Q1–Q7; ruling; one lesson. |
+| Corrector | `launch.py` | Writes the general upstream fix and its PR text. |
+| Reviewer | `launch.py` | Re-runs the fix; F1–F5; approve, return once, reject. |
+
+The suggested agent and model per slot are in `framework.json` (`agent_signature`, `suggested`).
+
+Choosing (from the workspace root; `init_workspace.py` starts the first one for you):
+```
+python3 pjl/choose_agents.py                       # asks on a terminal, showing the suggestions
+python3 pjl/choose_agents.py --accept-suggestions --slot orchestrator=<agent id>:<model>
+python3 pjl/choose_agents.py --all <agent id>:<model> --slot judge=<other agent id>:<model> --slot orchestrator=human
+python3 pjl/choose_agents.py --template mycli='mycli --model {model} {prompt}' --all mycli:<model> --slot orchestrator=human
+python3 pjl/choose_agents.py --show                # the current choice
+```
+or, without a terminal, the same flags (a coding agent's shell has none: it asks you, then runs
+`choose_agents.py --all <agent id>:<model> --slot orchestrator=<agent id>:<model>|human`), or the
+environment variable `PJL_AGENTS="all=<agent id>:<model>,orchestrator=human"`, which only
+`choose_agents.py` reads (`launch.py` does not). The answer is saved
+in `pjl/agent_choice.json`; run `choose_agents.py` again to change it. For one launch only:
+`launch.py ROLE --agent ID --model M`, or `$PJL_AGENT`/`$PJL_MODEL`. With no choice and no terminal,
+`launch.py` refuses to start (exit 2); there is no silent default.
+
+The command template of each agent CLI comes from the shared library `agents/agents.json`
+(`python3 agents/agentlib.py list` shows each template and whether it is **tested** on real runs;
+`launch.py --dry-run` says so for the chosen one). The orchestrator is never started by the framework, so its slot is
+recorded from your answer, and the role slots from `launches.jsonl`.
+
+## Order of a round
+NN counts rounds from 01.
+0. Version check: if there is no `SCENE.md` yet, `launch.py uplift` (setup). Otherwise run
+   `$UPSTREAM` from `SCENE.md` `## commands` (one JSON line; `"moved": true` when the upstream head
+   is no longer the pinned commit); if moved: `launch.py uplift`. Go on only if `## outcome` in
+   `UPLIFT.md` is `passed`, else the loop pauses for the human.
+1. `launch.py scout --note "Round NN."`; it writes `pjl/candidates.md`. If its Top line says
+   `none`, the loop stops.
+2. Create `pjl/cases/<scene>-RNN/`, copy `pjl/current.diff` into it as `base.diff` (an empty file
+   if there is no `pjl/current.diff`), then `launch.py investigator --case <scene>-RNN`.
+3. If the case is complete (not withdrawn, not blocked): `launch.py judge --case <scene>-RNN`. If
+   it wrote `review.md` and no `ruling.md` (the case is returned): `launch.py investigator --case
+   <scene>-RNN` once, then `launch.py judge --case <scene>-RNN` again; it rules.
+4. If `## overall` in `ruling.md` is `bug`: show `card.html`; write the human's reply verbatim to
+   `<casedir>/verdict.md` (on `STOP` the loop stops here); then `launch.py judge --case
+   <scene>-RNN`, which writes one lesson.
+5. If ACCEPT: `launch.py corrector --case <scene>-RNN`; it ends with `pjl/fixes/<scene>-FNN/`, a
+   local branch and PR text. Then `launch.py reviewer --fix <scene>-FNN`. If `## outcome` in
+   `fix_review.md` is `return`: `launch.py corrector --case <scene>-RNN` once, then `launch.py
+   reviewer --fix <scene>-FNN` again; it approves or rejects.
+6. On `approve`: copy `pjl/fixes/<scene>-FNN/current.diff` to `pjl/current.diff`; build the fix
+   card (`python3 pjl/card.py --fix pjl/fixes/<scene>-FNN`), show `send_card.html`, and write the
+   human's reply verbatim to `pjl/fixes/<scene>-FNN/send_verdict.md`. On `SEND`, the upstream PR
+   may be opened, by the human or on their explicit instruction (branch `pjl/<scene>-FNN`, the PR
+   text of `fix.md`). On `HOLD`, nothing is sent. On `reject`: `pjl/current.diff` stays as it is.
+7. Append the round's entry to `pjl/history.md` (`formats.md`), rename `pjl/candidates.md` to
+   `pjl/candidates.round-NN.md`, and start round NN+1.
+8. When the loop stops: `python3 pjl/improve.py --repo <your SolveSim2Real checkout>`. It asks the
+   user what should change in the framework, writes `pjl/improvement.md` (lessons without case
+   ids, the roles' `framework_feedback`, `BLOCKED.md` reasons, the user's suggestions) and prepares
+   a local branch with the proposal and the PR text. The user reads it and opens the PR from their
+   own account only if they choose to.
+9. Export the run, at this or any earlier stop (only candidates, a case ruled not a bug or rejected,
+   a verified finding without a fix, an approved fix, a fix sent upstream), from the workspace root:
+   `python3 pjl/export.py --repo <your SolveSim2Real checkout> --benchmark <id> --case <case id>
+   --contributor <GitHub user> [--verifier <GitHub user>] [--pr <fix id>=<upstream PR URL>]`; then
+   `python3 tools/validate.py` in the checkout, and a pull request there (CONTRIBUTING.md).
+
+The loop stops when the Scout finds no candidate worth a case, or the human says stop. A blocked
+Uplift, Scout, Corrector or Reviewer pauses the loop for the human; a blocked Investigator or Judge
+ends the round with outcome `blocked`.
+
+Budgets per role: `budget_minutes` in `pjl/config.json` (defaults: Uplift 90, Scout 40,
+Investigator 60 minutes per round; none set for the others).
+
+Two records, both append only: `pjl/history.md` says what happened (one entry per round: the
+candidate, its parts, the outcome, the reason, the fix and its review outcome), so the next Scout
+knows what was tried. `pjl/lessons.md` says what to do differently (one general rule per human
+verdict, written by the Judge; and one per fix review when it teaches something general, written
+by the Reviewer), for every role.
+
+## Rules (every role)
+1. The code is the ground truth for what the simulator computes.
+2. Every number comes from a command you ran (give the command) or a cited source (URL and what
+   was read there). A number with neither is labelled an estimate, with its basis.
+3. A video frame or plot is only a pointer; confirm it with a measurement on logged state.
+4. A correction changes only simulator or engine code, never the scene, its fixed inputs, or
+   the tools. Only the Uplift changes the scene's code, and only to port it to a new version.
+5. If you cannot do something, write `BLOCKED.md` in your own directory (`pjl/scout/`, the case
+   directory, or the fix directory; the Uplift: `UPLIFT.md` with outcome `blocked`) saying why;
+   never invent content.
+6. Heavy jobs run one at a time, machine-wide. `$RUN` and `$VIDEO` take the single shared slot
+   and cap their own memory; just call them (they may wait for the slot). Run any heavy script,
+   build or install of your own through `pjl/capped.sh`, and never while another heavy job of yours
+   is running. Before your final message, stop every background process you started.
+7. Never edit `sim/<simulator>/`, the shared reference (only the Uplift fetches into it and checks
+   out the new pinned commit). Make your own clone with `$CLONE` (see Tools).
+8. Scope: cases are found and shown in the simulator's own code, model files and model options;
+   the environment runs the physics engine as a released binary package. A suspicion inside the
+   engine's compiled code that cannot be probed that way goes under `## Parked` in
+   `pjl/candidates.md`. The engine is open source, though: the Corrector must consider an
+   engine-level fix, and prepares one against the engine's upstream repository when that is where
+   the cause lives (`corrector.md`). A documented, intended engine behaviour is not an engine bug;
+   then the fundamental level is the simulator's own core and defaults.
+9. The loop always runs on the newest upstream version of the simulator: the head of the
+   simulator's upstream default branch at the time the loop starts, with the newest released
+   engine version that this simulator version supports (its own dependency pin decides). That
+   head is the loop's pinned commit (`sim/version.json`), and fixes are written directly against
+   it. A scene made on an older version is first uplifted (`uplift.md`); the loop does not
+   start until the uplift has passed. If upstream has moved at the start of a round, the uplift
+   runs again before that round.
+
+## Working directory and paths
+The **working directory** (the workspace) is the directory that contains `pjl/`. Run every command
+from it.
+```
+pjl/                   this framework: docs, core tools (lib/common.py, capped.sh), records, candidates, cases/, fixes/, logs/
+SIMULATION.json        the pointer to the simulation (init_workspace.py, from the registry): read only
+cases/<scene>/         the scene (Uplift): read it, never edit it (Uplift: rule 4)
+sim/<simulator>/       READ-ONLY reference clone of the simulator, checked out at the pinned commit
+sim/tools/             the scene commands (Uplift; SCENE.md, ## commands)
+sim/version.json       the pinned version (formats.md): upstream repo and branch, commit, engine and version, interpreter, baseline
+sim/env-<c12>/         the environment of that version (c12 = first 12 hex of its commit; the name is the Uplift's choice)
+sim/baseline-<c12>.json  state hash per seed of the scene on that commit
+sim/version.old.json   the version before the last uplift (the Uplift's comparison)
+sim/uplift/<c12>/      the Uplift's work: old and new runs, comparison, checks
+SCENE.md               the scene on the pinned version: description, log, simulator notes, ## commands
+UPLIFT.md              the last setup or uplift: versions, checks, scene changes, behaviour old vs new, outcome
+```
+`sim/`, `cases/`, `SCENE.md` and `UPLIFT.md` are written only by the Uplift.
+
+You may read: everything in the working directory; the web. Outside the working directory you
+may only run the system tools the workspace uses ("Requirements": `python3`, `git`, the memory-cap
+mechanism, the video encoder, the headless browser, and the package tools the Uplift used), and
+the Uplift may also run (not change) the interpreter named in `sim/version.old.json`. Do not browse other directories (other workspaces, the
+SolveSim2Real repository checkout this framework was copied from). The simulator source to read is `sim/<simulator>/`; the
+environment holds only its dependencies.
+
+On the web, search freely for the real hardware (manufacturer datasheets, manuals, official
+description files), material properties, standards, physics references and papers, and the
+simulator's and the engine's own documentation, issues and pull requests.
+
+## Tools
+```
+# the scene commands: set them as SCENE.md, ## commands, says
+RUN=...  CLONE=...  VIDEO=...  UPSTREAM=...  PY=...
+CAPPED=pjl/capped.sh                 # CAP=6G $CAPPED <command>: memory cap (default 8G, at most $PJL_CAP_MAX)
+```
+Run from the working directory.
+
+**The pinned version.** `sim/version.json` (written by the Uplift; fields in `formats.md`) names the
+pinned commit, the upstream head at the last uplift. The scene commands read it and fail (exit 7)
+without it; there is no fallback to an older version. `$PJL_VERSION` names another such file (only
+the Uplift uses it). `$UPSTREAM` tells whether upstream has moved.
+
+**The current version.** `pjl/current.diff` is one cumulative diff from the pinned commit to the
+current version (the pinned commit plus every approved fix). Only the orchestrator changes it, by
+copying `pjl/fixes/<fix-id>/current.diff` after the Reviewer approves that fix, and the Uplift, which
+carries it onto a new pinned commit. If it is absent or empty, the current version is the pinned commit.
+
+**The scene commands** (`$RUN`, `$CLONE`, `$VIDEO`, `$UPSTREAM`, `$PY`): what each takes and
+produces, and how the Uplift checks them, is in `formats.md`, "Scene commands". In short:
+- `$RUN --seed N --out DIR [--base B] [--diff F] [--no-log]` runs the scene for seed N (the seeds:
+  `SCENE.md`). `--base B`: the version to run, as a cumulative diff against the pinned commit
+  (default `pjl/current.diff`; `--base none` runs the pinned commit). A case always passes its own
+  `--base <casedir>/base.diff`, so its commands stay valid after later fixes. `--diff F`: a diff
+  made in your own clone, applied on top of the base; edits in a working tree have no effect unless
+  passed this way. Output: `DIR/run.json` (state hash, `matches_baseline`, `scene_metrics`, `wall_s`,
+  `peak_rss_mb`, `export`, ...) and, unless `--no-log`, a self-describing full-state log in `DIR/log/`
+  (`SCENE.md`, `## log`, says how to load it). Compare run time and memory with `wall_s` and `peak_rss_mb`.
+- `$CLONE DIR [--base B]` is the only way to make your own clone of the simulator, with the tag
+  `pjl-pinned` on the pinned commit and `pjl-base` on the base. Edit files in your clone and never
+  commit; then
+  ```
+  git -C DIR add -A && git -C DIR diff --cached pjl-base > F      # your change, for --diff F
+  git -C DIR add -A && git -C DIR diff --cached pjl-pinned > F    # base + your change, cumulative
+  git -C DIR reset --hard pjl-base                                # between experiments: discard your edits
+  ```
+  Where a scene's own notes describe other ways (a throw-away clone, guarded switches), they do not
+  apply to PJL.
+- `$VIDEO LOG [LOG2] --out x.mp4 [--cam C] [--t0 S] [--t1 S] [--slow K] [--labels A B]`, or
+  `--angles DIR` for every camera: one run, or two side by side aligned on simulation time, each
+  rendered from its own log. Cameras: `SCENE.md`.
+- `$PY`: the environment's interpreter, for your own scripts.
+
+**`python3 pjl/card.py CASEDIR`** builds `CASEDIR/card.html`: claim, lead clip, angle videos, the embedded
+`explanation.html`, parts, sources, the seven marks, the proposed correction (`demo.diff` in full and
+`## demo_correction`), reply buttons (reply formats and parsing rules: `pjl/formats.md`).
+**`python3 pjl/card.py --fix FIXDIR`** builds `FIXDIR/send_card.html`, the fix card for the second human
+verification: the video made with the fix, `fix.diff`, F1–F5, the cost, the level, the PR text, the
+case's explanation, and SEND / HOLD buttons.
+
+**`python3 pjl/render.py PAGE.html --out DIR [--width 1100] [--phone] [--dark] [--at S ...] [--select [CSS]]`** renders an HTML
+page (`explanation.html`, `card.html`) with a headless browser, so that you can look at it; there is no other way to see
+what a page looks like. Open the PNGs with an image reader.
+- `DIR/page_01.png`, `page_02.png`, ...: the full page in tiles of at most 1600 px height, top to bottom.
+- `--phone`: 400 px wide (default 1100, or `--width W`). `--dark`: dark colour scheme (`prefers-color-scheme: dark`).
+- `--at 0 1.5 3`: freezes every SVG and CSS animation at exactly those seconds after load and writes `page_t<S>_NN.png`
+  per time (an mp4 in a `<video>` is not played). Without `--at` the page is captured once, with animations running.
+- `--select [CSS]`: one extra PNG per matching element, `el_<order>_<tag>_<id>.png`; the default selector is every figure, every
+  equation (`.eq`) and every svg outside a figure. Open each figure's PNG: that is the view in which to check labels.
+- Prints one JSON line: files, page height, `horizontal_overflow` (wider than the viewport: a phone-width defect),
+  console errors, failed requests (a missing image shows up here). Host names do not resolve for the page, so it loads nothing by name (an IP address is not blocked), and the browser runs without its sandbox: render only your own run's pages.
+- It caps itself (`$PJL_CAP_RENDER`), refuses to start under `$PJL_MIN_FREE_MB` available, and runs one at a time.
+  The browser it needs: "Requirements". Fonts differ between machines, so line breaks differ slightly.
+
+**`python3 pjl/launch.py ROLE [--case ID] [--fix ID] [--note "TEXT"]`** starts one role (see How it runs).
+
+**Your own scripts.** A script that runs the scene or the simulator's other environments on a
+given base and diff uses the `export` of a `run.json` made with that base and diff, run by `$PY`
+under `$CAPPED`; `SCENE.md` says how to make the simulator load from an export.
+
+## Requirements
+Defaults, each with a setting or a fallback where a tool is absent. Set the environment variables in
+the shell that starts `launch.py` (agents inherit them).
+- **Operating system:** Linux (the tools read `/proc/meminfo` and use `flock`).
+- **`python3`** (3.9 or newer, standard library only) for the core tools; `git`; `tar`.
+- **Memory caps** (`pjl/capped.sh`): by default a transient systemd user scope with a memory and swap
+  limit. Where there is no systemd user session, `PJL_CAP_MODE=none` runs jobs without a cap (you
+  then own the risk).
+- **Video encoder:** `ffmpeg` with an H.264 encoder, found on `PATH` or at `$PJL_FFMPEG` (used by the
+  scene's video command; without it no videos can be made and the Uplift's checks fail).
+- **Headless browser** for `render.py`: a Chromium-family browser at `$PJL_CHROME`, else the newest one in
+  this user's Playwright browser cache. Shared libraries or math fonts the system lacks may be unpacked
+  without root into `pjl/.render-libs/root` (git-ignored; for example with `apt-get download <package>`
+  and `dpkg -x <deb> pjl/.render-libs/root` on Debian-family systems); without the math fonts, Greek
+  letters in MathML may show as boxes.
+- **Whatever the simulator needs** (a package manager, a GPU, gated assets): the Uplift finds out,
+  records it in `UPLIFT.md`, and stops with `blocked` if the machine lacks it.
+
+Memory settings (defaults):
+```
+PJL_MIN_FREE_MB=4096   heavy tools refuse to start below this much available memory
+PJL_CAP_SIM=4G         cap of one simulation or video render (the scene commands)
+PJL_CAP_RENDER=2G      cap of render.py's headless browser
+PJL_CAP_MAX=12G        capped.sh refuses any larger CAP (default CAP for your own jobs: 8G)
+PJL_CAP_SWAP=2G        swap allowed on top of a cap
+PJL_CAP_MODE=systemd   or none: no cap
+PJL_SLOTS=1            heavy jobs at once, machine-wide (flock in $PJL_SLOT_DIR, default <system temp dir>/pjl-slots;
+                       pjl/lib/common.py acquire_slot)
+PJL_LOCK_DIR           where render.py keeps its lock (default: the system temp directory)
+```
+Fit them to the machine: never let `PJL_SLOTS × PJL_CAP_SIM` plus the agent itself exceed free
+memory; with more memory, raise `PJL_CAP_MAX` and `PJL_SLOTS` together.
+
+## Workspace settings
+`pjl/config.json` holds the defaults a workspace may change: the time budget of each role
+(`budget_minutes`), the run-time limit of a fix (`runtime_limit_pct`, default 5), the number of
+seeds of a cost measurement (`cost_seeds`) and of the Uplift's logged comparison
+(`uplift_logged_seeds`), the Scout's minimum number of candidates, the size limit of a video, the
+prose limit of an explanation, and the language of the written records. The roles read it; the numbers in the role files are these defaults.
+
+## Layout
+```
+pjl/framework.json         the framework manifest (id, version, phases, agent signature) read by the SolveSim2Real tools
+pjl/choose_agents.py       asks which agent and model fills each slot; writes pjl/agent_choice.json
+pjl/agent_choice.json      the choice (not copied by init_workspace; one per workspace)
+pjl/export.py              builds the progress record (findings) and results folder for a SolveSim2Real pull request
+pjl/improve.py             end of a run: the improvement proposal and a prepared PR to SolveSim2Real
+pjl/improvement.md         improve.py: the proposal (read and edit it before sending)
+pjl/proposals/             proposals collected from earlier runs (in the SolveSim2Real repository)
+pjl/config.json            workspace settings (budgets, limits, language); see "Workspace settings"
+pjl/examples/              labelled example output of the Uplift for simulations already run (not part of the core)
+pjl/current.diff           orchestrator: the current version, cumulative from the pinned commit (Uplift: carried to a new pin)
+pjl/history.md             orchestrator: one entry per round, append only
+pjl/lessons.md             Judge and Reviewer: one-line lessons, append only
+pjl/candidates.md          Scout: this round's ranked candidates, then ## Parked
+pjl/candidates.round-NN.md earlier rounds' candidates (renamed by the orchestrator)
+pjl/logs/                  launch.py: transcripts, final messages, launches.jsonl
+pjl/scout/runs/rNN/        Scout: probes and its clone for round NN
+pjl/cases/<scene>-RNN/
+  base.diff                orchestrator: copy of pjl/current.diff at the start of the round
+  case.md                  Investigator: claim and argument (headings in formats.md)
+  explanation.html         Investigator: textbook derivation (from explanation_template.html)
+  demo.diff                Investigator: demo correction on top of base.diff, changes only the bug
+  evidence/key.mp4         Investigator: lead clip of the key moment, as is | corrected
+  evidence/angles/*.mp4    Investigator: as is | corrected from every camera
+  evidence/                Investigator: anything else (plots, measurements, videos)
+  WITHDRAWN.md             Investigator, instead of a case: why
+  BLOCKED.md               any role, only if blocked
+  review.md                Judge, only if the explanation was sent back
+  ruling.md                Judge
+  card.html                pjl/card.py
+  verdict.md               orchestrator: the human's reply, verbatim
+  runs/                    clones, raw logs, run outputs (gitignored)
+pjl/fixes/runs/upstream    Corrector: one upstream simulator clone, branch pjl/<fix-id> per fix, from the pinned commit
+pjl/fixes/runs/engine      Corrector: upstream engine clone and build, only if an engine fix is tried
+pjl/fixes/<scene>-FNN/     (NN = the round)
+  fix.md                   Corrector (headings in formats.md)
+  fix.diff                 Corrector: the fix on top of the case's base.diff (for $RUN --diff)
+  current.diff             Corrector: the new current version (copied to pjl/current.diff on approve)
+  fix_review.md            Reviewer: F1–F5, outcome
+  send_card.html           pjl/card.py --fix (the fix card)
+  send_verdict.md          orchestrator: the human's SEND / HOLD reply, verbatim
+  evidence/                Corrector: videos and measurements with the real fix
+  runs/                    Corrector: its clone and runs; runs/review/: the Reviewer's
+```
+Templates: `formats.md`, `explanation_template.html`.

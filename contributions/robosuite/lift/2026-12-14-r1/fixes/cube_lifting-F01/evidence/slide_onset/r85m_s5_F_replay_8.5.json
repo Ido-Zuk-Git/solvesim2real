@@ -1,0 +1,156 @@
+{
+ "args": {
+  "robots": "Panda",
+  "gripper": "Robotiq85Gripper",
+  "seed": 5,
+  "offset": -0.0001,
+  "depth": -0.01,
+  "t": 8.5,
+  "settings": [
+   "impratio=3000"
+  ],
+  "out": "pjl/fixes/cube_lifting-F01/evidence/slide_onset/r85m_s5_F_replay_8.5.json"
+ },
+ "saved_time": 8.499999999999508,
+ "impratio_in_step": 3000.0,
+ "rows": [
+  {
+   "setting": "impratio=3000",
+   "all_contacts": [
+    [
+     "gripper0_right_left_outer_finger_collision",
+     "gripper0_right_left_inner_knuckle_collision",
+     -4.064,
+     64.695
+    ],
+    [
+     "gripper0_right_left_outer_finger_collision",
+     "gripper0_right_left_inner_knuckle_collision",
+     -4.064,
+     64.695
+    ],
+    [
+     "gripper0_right_left_inner_finger_collision",
+     "gripper0_right_left_inner_knuckle_collision",
+     -9.081,
+     141.629
+    ],
+    [
+     "gripper0_right_left_inner_finger_collision",
+     "gripper0_right_left_inner_knuckle_collision",
+     -9.081,
+     141.629
+    ],
+    [
+     "gripper0_right_left_fingertip_collision",
+     "cube_g0",
+     -0.793,
+     9.328
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     "cube_g0",
+     -0.903,
+     2.504
+    ],
+    [
+     "gripper0_right_right_outer_finger_collision",
+     "gripper0_right_right_inner_knuckle_collision",
+     -4.221,
+     67.138
+    ],
+    [
+     "gripper0_right_right_outer_finger_collision",
+     "gripper0_right_right_inner_knuckle_collision",
+     -4.221,
+     67.138
+    ],
+    [
+     "gripper0_right_right_inner_finger_collision",
+     "gripper0_right_right_inner_knuckle_collision",
+     -9.134,
+     142.381
+    ],
+    [
+     "gripper0_right_right_inner_finger_collision",
+     "gripper0_right_right_inner_knuckle_collision",
+     -9.134,
+     142.381
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     "cube_g0",
+     -0.788,
+     9.229
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     "cube_g0",
+     -0.933,
+     2.616
+    ]
+   ],
+   "efc_force_by_constraint": {
+    "mjCNSTR_FRICTION_DOF:0": 0.1,
+    "mjCNSTR_FRICTION_DOF:1": -0.0837,
+    "mjCNSTR_FRICTION_DOF:2": -0.1,
+    "mjCNSTR_FRICTION_DOF:3": 0.0842,
+    "mjCNSTR_FRICTION_DOF:4": 0.0557,
+    "mjCNSTR_FRICTION_DOF:5": 0.0339,
+    "mjCNSTR_FRICTION_DOF:6": -0.0162,
+    "mjCNSTR_LIMIT_TENDON:0": 0.0671,
+    "mjCNSTR_LIMIT_TENDON:1": 0.0637,
+    "mjCNSTR_CONTACT_ELLIPTIC:0": 98.0745,
+    "mjCNSTR_CONTACT_ELLIPTIC:1": 98.0745,
+    "mjCNSTR_CONTACT_ELLIPTIC:2": 169.2524,
+    "mjCNSTR_CONTACT_ELLIPTIC:3": 169.2524,
+    "mjCNSTR_CONTACT_ELLIPTIC:4": 12.0834,
+    "mjCNSTR_CONTACT_ELLIPTIC:5": 2.3385,
+    "mjCNSTR_CONTACT_ELLIPTIC:6": 89.6091,
+    "mjCNSTR_CONTACT_ELLIPTIC:7": 89.6091,
+    "mjCNSTR_CONTACT_ELLIPTIC:8": 115.1614,
+    "mjCNSTR_CONTACT_ELLIPTIC:9": 115.1614,
+    "mjCNSTR_CONTACT_ELLIPTIC:10": 9.5668,
+    "mjCNSTR_CONTACT_ELLIPTIC:11": 4.1857
+   },
+   "impratio": 3000.0,
+   "niter": 1,
+   "contacts": [
+    [
+     "gripper0_right_left_fingertip_collision",
+     9.328,
+     0.209
+    ],
+    [
+     "gripper0_right_left_fingerpad_collision",
+     2.504,
+     0.394
+    ],
+    [
+     "gripper0_right_right_fingertip_collision",
+     9.229,
+     0.176
+    ],
+    [
+     "gripper0_right_right_fingerpad_collision",
+     2.616,
+     0.44
+    ]
+   ],
+   "gripper_qvel": [
+    0.0015,
+    -0.0052,
+    0.0024,
+    0.0016,
+    -0.0054,
+    0.0025
+   ],
+   "last_stats": [
+    {
+     "improvement": 2.1518403262511483e-11,
+     "gradient": 2.309807768796176e-16
+    }
+   ]
+  }
+ ]
+}

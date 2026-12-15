@@ -1,0 +1,156 @@
+{
+  "id": "robosuite",
+  "name": "robosuite (standard manipulation environments)",
+  "url": "https://robosuite.ai/",
+  "website": "https://robosuite.ai/",
+  "repo": "https://github.com/ARISE-Initiative/robosuite",
+  "paper": "https://arxiv.org/abs/2009.12293",
+  "year": 2020,
+  "last_release": "v1.5.2, 2025-12-24 (GitHub releases)",
+  "simulator": "robosuite",
+  "engine": "MuJoCo",
+  "engine_open_source": true,
+  "simulator_repo": "https://github.com/ARISE-Initiative/robosuite",
+  "license": "MIT",
+  "robots": [
+    "Panda",
+    "Sawyer",
+    "IIWA",
+    "Jaco",
+    "Kinova3",
+    "UR5e",
+    "Baxter",
+    "GR1",
+    "Spot arm",
+    "Tiago (v1.5 robots)"
+  ],
+  "recent": false,
+  "selection_exception": "Listed outside the launch-set rule: robosuite has had no release in 2026 and, as a training suite, has no standard score to saturate. It is here because it is the simulator underneath RoboCasa and LIBERO-PRO, and because the first verified correction (Lift, robosuite pull request 876) was made in it; not because it is an unsaturated benchmark.",
+  "n_cases": 19,
+  "case_unit": "registered environment class (the name passed to robosuite.make)",
+  "case_list_source": "https://github.com/ARISE-Initiative/robosuite/tree/v1.5.2/robosuite/environments/manipulation (every class that robosuite/environments/base.py registers, i.e. all except MujocoEnv, RobotEnv, ManipulationEnv and TwoArmEnv; checked unchanged at commit 5ce6643f3092)",
+  "case_list_complete": true,
+  "cases": [
+    {
+      "id": "lift",
+      "name": "Lift",
+      "suite": "single-arm",
+      "description": "The robot arm must lift the cube above a certain height."
+    },
+    {
+      "id": "stack",
+      "name": "Stack",
+      "suite": "single-arm",
+      "description": "Pick up one cube and set it down on top of a second cube."
+    },
+    {
+      "id": "nut-assembly",
+      "name": "NutAssembly",
+      "suite": "single-arm",
+      "description": "Fit a square nut and a round nut onto the pegs that match their shapes."
+    },
+    {
+      "id": "nut-assembly-single",
+      "name": "NutAssemblySingle",
+      "suite": "single-arm",
+      "description": "Nut assembly with one nut, square or round, drawn at random at each reset."
+    },
+    {
+      "id": "nut-assembly-square",
+      "name": "NutAssemblySquare",
+      "suite": "single-arm",
+      "description": "Nut assembly with only the square nut and its peg."
+    },
+    {
+      "id": "nut-assembly-round",
+      "name": "NutAssemblyRound",
+      "suite": "single-arm",
+      "description": "Nut assembly with only the round nut and its peg."
+    },
+    {
+      "id": "pick-place",
+      "name": "PickPlace",
+      "suite": "single-arm",
+      "description": "Move four grocery items (milk, bread, cereal, can) from one bin into their own compartments of a second bin."
+    },
+    {
+      "id": "pick-place-single",
+      "name": "PickPlaceSingle",
+      "suite": "single-arm",
+      "description": "Pick and place with one grocery item, drawn at random at each reset."
+    },
+    {
+      "id": "pick-place-milk",
+      "name": "PickPlaceMilk",
+      "suite": "single-arm",
+      "description": "Pick and place with only the milk carton."
+    },
+    {
+      "id": "pick-place-bread",
+      "name": "PickPlaceBread",
+      "suite": "single-arm",
+      "description": "Pick and place with only the bread."
+    },
+    {
+      "id": "pick-place-cereal",
+      "name": "PickPlaceCereal",
+      "suite": "single-arm",
+      "description": "Pick and place with only the cereal box."
+    },
+    {
+      "id": "pick-place-can",
+      "name": "PickPlaceCan",
+      "suite": "single-arm",
+      "description": "Pick and place with only the can."
+    },
+    {
+      "id": "door",
+      "name": "Door",
+      "suite": "single-arm",
+      "description": "Turn the handle and swing a door open past a set hinge angle."
+    },
+    {
+      "id": "wipe",
+      "name": "Wipe",
+      "suite": "single-arm",
+      "description": "Wipe every marked spot off the table with a wiping pad that replaces the gripper."
+    },
+    {
+      "id": "tool-hang",
+      "name": "ToolHang",
+      "suite": "single-arm",
+      "description": "Insert a hook frame into a stand base, then hang a tool on the hook by its opening."
+    },
+    {
+      "id": "two-arm-lift",
+      "name": "TwoArmLift",
+      "suite": "two-arm",
+      "description": "Two arms grasp the two handles of a pot and lift it off the table together."
+    },
+    {
+      "id": "two-arm-peg-in-hole",
+      "name": "TwoArmPegInHole",
+      "suite": "two-arm",
+      "description": "One arm holds a peg and the other a board with a hole; bring them together so the peg goes into the hole."
+    },
+    {
+      "id": "two-arm-handover",
+      "name": "TwoArmHandover",
+      "suite": "two-arm",
+      "description": "One arm picks up a hammer and passes it to the other arm, which must end up holding it by the handle."
+    },
+    {
+      "id": "two-arm-transport",
+      "name": "TwoArmTransport",
+      "suite": "two-arm",
+      "description": "Two arms move a payload (a hammer) from a lidded start bin into a target bin, and a piece of trash from the target bin into a trash bin."
+    }
+  ],
+  "notes": "The 19 cases are every environment robosuite registers. The single-object variants (NutAssemblySingle, -Square, -Round; PickPlaceSingle, -Milk, -Bread, -Cereal, -Can) are listed separately because each is its own registered environment with its own scene, used on its own in later work (for example PickPlaceCan and NutAssemblySquare in robomimic). Robots and grippers are chosen when an environment is made and are not separate cases. Light to run: CPU only, pip install. Simulator source: https://github.com/ARISE-Initiative/robosuite (MJCF models, controllers, contact settings); physics engine: MuJoCo (https://github.com/google-deepmind/mujoco).",
+  "saturation": {
+    "status": "no_standard_score",
+    "best_reported": "n/a",
+    "source": "https://robosuite.ai/",
+    "note": "Simulation framework / RL env suite; policy evaluations are reported through robomimic, MimicGen, LIBERO, RoboCasa rather than a robosuite score."
+  }
+}

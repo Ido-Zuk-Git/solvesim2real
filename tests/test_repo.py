@@ -1,0 +1,1195 @@
+"""Unit-level checks of the repository tools (stdlib unittest; no agent is launched, no simulation is run, no network).
+
+    python3 -m unittest discover -s tests -v
+"""
+import copy
+import datetime
+import html
+import io
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parent.parent
+FW = REPO / "frameworks" / "physicist-judge-loop"
+sys.path.insert(0, str(REPO / "tools"))
+sys.path.insert(0, str(REPO / "agents"))
+import ss2r_registry as R  # noqa: E402
+import track_prs  # noqa: E402
+import agentlib  # noqa: E402
+
+PY = sys.executable
+LIFT = REPO / "registry/progress/robosuite/lift.json"   # the first real run: a fixture for record and site tests
+EXAMPLE_RUN = "pjl/examples/robosuite-lift/run.py"
+# a synthetic benchmark and case, added to each test's copy of the registry (sandbox): tests do not depend on the
+# live registry's cases or progress records
+TB = "test-bench"
+TC = "Pick up/the cube (1)"
+TS = R.slug(TC)
+NO_TTY = {"stdin": subprocess.DEVNULL, "capture_output": True, "text": True}
+SKIP = shutil.ignore_patterns("__pycache__", "*.pyc")
+
+
+def add_lift(dest: Path) -> None:
+    """The robosuite Lift record and its results folder, into a sandbox."""
+    (dest / "registry/progress/robosuite").mkdir(parents=True, exist_ok=True)
+    shutil.copy(LIFT, dest / "registry/progress/robosuite/lift.json")
+    for run_ in json.loads(LIFT.read_text())["runs"]:
+        if run_.get("results_dir"):
+            shutil.copytree(REPO / run_["results_dir"], dest / run_["results_dir"], dirs_exist_ok=True)
+
+
+def sandbox(dest: Path, frameworks: str = "link", lift: bool = True) -> Path:
+    """A copy of this repository at dest for one test: registry/ without registry/progress/ (so live progress cannot
+    change what a test expects), plus the synthetic benchmark TB with case TC; tools/ and agents/ copied (init and
+    the exporter work on this copy); the Lift record and results (a fixture); frameworks/ and site/ linked (or
+    frameworks copied)."""
+    dest.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(REPO / "registry", dest / "registry", ignore=shutil.ignore_patterns("progress", "__pycache__"))
+    (dest / "registry/progress").mkdir()
+    for d in ("tools", "agents"):
+        shutil.copytree(REPO / d, dest / d, ignore=SKIP)
+    if lift:
+        add_lift(dest)
+    if frameworks == "copy":
+        shutil.copytree(REPO / "frameworks", dest / "frameworks", ignore=SKIP)
+    else:
+        (dest / "frameworks").symlink_to(REPO / "frameworks")
+    (dest / "site").symlink_to(REPO / "site")
+    b = json.loads((REPO / "registry/benchmarks/libero-pro.json").read_text())
+    b.update(id=TB, name="Test bench", n_cases=2, cases=[
+        {"id": TC, "name": "pick up the cube", "suite": "test", "description": "Pick up the cube."},
+        {"id": "place-the-cube", "name": "place the cube", "suite": "test", "description": "Place the cube."}])
+    (dest / f"registry/benchmarks/{TB}.json").write_text(json.dumps(b, indent=2))
+    return dest
+
+
+def sim_count(root: Path) -> int:
+    """Cases in a registry, counted as the site counts them (unique ids per benchmark)."""
+    return sum(len({str(c["id"]) for c in json.loads(f.read_text())["cases"]})
+               for f in (root / "registry/benchmarks").glob("*.json"))
+
+
+def run(cmd, cwd, env=None, **kw):
+    e = {k: v for k, v in os.environ.items() if k not in ("PJL_AGENT", "PJL_MODEL", "PJL_AGENTS")}
+    e.update(env or {})
+    return subprocess.run(cmd, cwd=cwd, env=e, **NO_TTY, **kw)
+
+
+class Workspace(unittest.TestCase):
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="ss2r-test-"))
+        self.repo = sandbox(self.tmp / "repo")
+        self.ws = self.tmp / "ws"
+        r = run([PY, str(self.repo / "tools/init_workspace.py"), str(self.ws), "--framework", "physicist-judge-loop",
+                 "--benchmark", TB, "--case", TC], REPO)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.init_out = r.stdout
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def test_layout(self):
+        for p in ("pjl/launch.py", "pjl/framework.json", "agents/agentlib.py", "agents/agents.json", ".solvesim2real.json"):
+            self.assertTrue((self.ws / p).is_file(), p)
+        self.assertFalse((self.ws / "pjl/agent_choice.json").exists())
+
+    def test_launch_refuses_without_choice(self):
+        r = run([PY, "pjl/launch.py", "uplift", "--dry-run"], self.ws)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("no agent chosen", r.stderr)
+
+    def test_choose_needs_orchestrator_then_dry_run(self):
+        r = run([PY, "pjl/choose_agents.py", "--accept-suggestions"], self.ws)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("orchestrator: not chosen", r.stderr)
+        r = run([PY, "pjl/choose_agents.py", "--accept-suggestions", "--slot", "orchestrator=human",
+                 "--slot", "judge=codex:some-model"], self.ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        r = run([PY, "pjl/launch.py", "scout", "--note", "Round 01.", "--dry-run"], self.ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("agent: claude-code", r.stdout)
+        self.assertIn("stop every background job you started", r.stdout)
+        self.assertIn('"--model", "opus"', r.stdout)
+        (self.ws / "pjl/cases/x-R01").mkdir(parents=True)
+        r = run([PY, "pjl/launch.py", "judge", "--case", "x-R01", "--dry-run"], self.ws)
+        self.assertIn("agent: codex", r.stdout)
+        self.assertIn("UNTESTED", r.stdout)
+        r = run([PY, "pjl/launch.py", "judge", "--case", "x-R01", "--dry-run"], self.ws,
+                env={"PJL_AGENT": "claude-code", "PJL_MODEL": "m2"})
+        self.assertIn("model: m2", r.stdout)
+        # a role's case or fix: required, and (but for the Investigator, which makes it) must exist
+        for argv, msg in ((["investigator"], "investigator needs --case"), (["reviewer"], "reviewer needs --fix"),
+                          (["judge", "--case", "x-R02"], "no case 'x-R02' in pjl/cases/ (there: x-R01)"),
+                          (["reviewer", "--fix", "x-F01"], "no fix 'x-F01' in pjl/fixes/ (there: none yet)")):
+            r = run([PY, "pjl/launch.py", *argv, "--dry-run"], self.ws)
+            self.assertEqual(r.returncode, 2, argv)
+            self.assertIn(msg, r.stderr)
+        r = run([PY, "pjl/launch.py", "investigator", "--case", "x-R02", "--dry-run"], self.ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_interactive_questions(self):
+        sys.path.insert(0, str(self.ws / "pjl"))
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("ch", self.ws / "pjl/choose_agents.py")
+        ch = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(ch)
+        answers = iter(["y", "claude-code", "Model X"])
+        seen = []
+        cfg = ch.ask_all(ch.load(), ch.shared(), ask=lambda q: (seen.append(q), next(answers))[1], out=lambda *_: None)
+        self.assertEqual(ch.check(cfg, ch.shared()), [])
+        self.assertEqual(cfg["slots"]["orchestrator"], {"cli": "claude-code", "model": "Model X"})
+        self.assertEqual(cfg["slots"]["reviewer"], {"cli": "claude-code", "model": "opus"})
+
+    def test_run_py_relative_venv_interpreter(self):
+        """A relative `python` in sim/version.json must stay the venv's symlink, not resolve to the base interpreter."""
+        sim = self.ws / "sim"
+        (sim / "venv-x" / "bin").mkdir(parents=True)
+        (sim / "venv-x" / "bin" / "python").symlink_to(Path(sys.executable).resolve())
+        subprocess.run(["git", "init", "-q", str(sim / "sim-repo")], check=True)
+        (sim / "version.json").write_text(json.dumps({
+            "repo": "https://example.invalid/sim", "branch": "main", "commit": "0" * 40, "commit_date": "2026-01-01",
+            "engine_version": "0", "python": "sim/venv-x/bin/python", "clone": "sim/sim-repo",
+            "baseline": "sim/baseline-x.json"}))
+        r = run([PY, EXAMPLE_RUN, "--python"], self.ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stdout.strip(), str(self.ws / "sim/venv-x/bin/python"))
+        self.assertNotEqual(r.stdout.strip(), str(Path(sys.executable).resolve()))
+
+    def test_run_py_without_version(self):
+        r = run([PY, EXAMPLE_RUN, "--python"], self.ws)
+        self.assertEqual(r.returncode, 7)
+
+    def test_example_runs_from_sim_tools(self):
+        """The example's tools find pjl/ from sim/tools/ too (where an Uplift copies them)."""
+        shutil.copytree(self.ws / "pjl/examples/robosuite-lift", self.ws / "sim/tools")
+        r = run([PY, "sim/tools/run.py", "--python"], self.ws)
+        self.assertEqual(r.returncode, 7, r.stderr)
+        self.assertIn(str(self.ws / "sim/version.json"), r.stderr)
+
+    def test_pointer(self):
+        ws = self.tmp / "ws2"
+        r = run([PY, str(self.repo / "tools/init_workspace.py"), str(ws), "--framework", "physicist-judge-loop",
+                 "--benchmark", TB, "--case", TC, "--no-setup"], REPO)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        sim = json.loads((ws / "SIMULATION.json").read_text())
+        self.assertEqual((sim["benchmark"]["id"], sim["case"]["id"]), (TB, TC))
+        self.assertNotIn("cases", sim["benchmark"])
+        self.assertTrue(sim["benchmark"]["simulator_repo"].startswith("https://github.com/"), sim["benchmark"])
+        self.assertNotIn(" ", sim["benchmark"]["simulator_repo"])
+        r = run([PY, str(self.repo / "tools/init_workspace.py"), str(self.tmp / "ws3"), "--framework", "physicist-judge-loop",
+                 "--benchmark", TB, "--case", "no-such-case", "--no-setup"], REPO)
+        self.assertEqual(r.returncode, 2)
+
+    def test_init_needs_a_simulation(self):
+        init = lambda name, *x: run([PY, str(self.repo / "tools/init_workspace.py"), str(self.tmp / name),
+                                     "--framework", "physicist-judge-loop", *x], REPO)
+        r = init("a")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("--benchmark ID --case CASE", r.stderr)
+        self.assertFalse((self.tmp / "a").exists())
+        r = init("b", "--no-simulation")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertFalse((self.tmp / "b/SIMULATION.json").exists())
+        self.assertTrue((self.ws / "SIMULATION.json").is_file())
+
+    def test_init_prints_the_noninteractive_setup(self):
+        """A coding agent's shell has no terminal: init prints the flags form, to fill with the user's answers."""
+        self.assertIn("next, in the workspace, choose the agents: python3 pjl/choose_agents.py", self.init_out)
+        self.assertIn("ask the user which agent and model for each slot, then run: python3 pjl/choose_agents.py "
+                      "--all <agent id>:<model> --slot orchestrator=<agent id>:<model>|human", self.init_out)
+
+    def test_init_names_benchmarks_and_cases(self):
+        init = lambda name, b, c: run([PY, str(self.repo / "tools/init_workspace.py"), str(self.tmp / name), "--framework",
+                                       "physicist-judge-loop", "--benchmark", b, "--case", c, "--no-setup"], REPO)
+        r = init("a", "libero", TC)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("known: behavior-1k, isaac-lab-arena, libero-pro, robocasa, robocurve-tasks, robodojo, robosuite", r.stderr)
+        cases = json.loads((REPO / "registry/benchmarks/robocasa.json").read_text())["cases"]
+        c0 = cases[0]
+        r = init("b", "robocasa", c0["id"][:-1] + "x")
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("close matches: " + c0["id"], r.stderr)
+        r = init("c", "robocasa", c0["id"].upper())
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads((self.tmp / "c/SIMULATION.json").read_text())["case"]["id"], c0["id"])
+        named = next(c for c in cases if c.get("name") and
+                     sum(1 for d in cases if str(d.get("name")).lower() == str(c["name"]).lower()) == 1)
+        r = init("d", "robocasa", named["name"])
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(json.loads((self.tmp / "d/SIMULATION.json").read_text())["case"]["id"], named["id"])
+
+
+MP4_H264 = b"\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomavc1" + b"\x00" * 200 + b"avc1" + b"\x00" * 100
+EXPLANATION = ('<!doctype html><html><body><section id="see"><h2>What happens</h2><img src="evidence/plot.svg"></section>'
+               '<section id="physics">p</section><section id="gap">g</section><section id="fix">f</section></body></html>\n')
+
+
+def fake_workspace(tmp, send="SEND s-F01\n", repo=None):
+    """A workspace with one accepted case s-R01 and its approved fix s-F01 (with the given send_verdict.md)."""
+    ws = tmp / "ws"
+    repo = repo or (tmp / "repo" if (tmp / "repo").is_dir() else sandbox(tmp / "repo"))
+    r = run([PY, str(repo / "tools/init_workspace.py"), str(ws), "--framework", "physicist-judge-loop",
+             "--benchmark", TB, "--case", TC], REPO)
+    assert r.returncode == 0, r.stderr
+    pjl = ws / "pjl"
+    (pjl / "logs").mkdir()
+    roles = [("uplift", None), ("scout", None), ("investigator", "s-R01"), ("judge", "s-R01"), ("corrector", "s-R01"),
+             ("reviewer", "s-R01")]
+    lines = [{"role": r_, "nn": 1, "case": c, "fix": None, "agent": "claude-code", "model": "opus", "tested": True,
+              "start": f"2026-12-14T1{i}:00:00+00:00", "end": f"2026-12-14T1{i}:30:00+00:00", "seconds": 1800.0,
+              "exit": 0, "cmd": ["claude", "-p", "<prompt>"]} for i, (r_, c) in enumerate(roles)]
+    (pjl / "logs/launches.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+    (pjl / "logs/judge-01.txt").write_text("Ruled bug.\nframework_feedback: the Q7 wording is ambiguous\n")
+    (pjl / "logs/scout-01.txt").write_text("Done.\nframework_feedback: none\n")
+    (pjl / "lessons.md").write_text((FW / "lessons.md").read_text() +
+                                    "- Measure the slip before ruling | judge | accept | s-R01\n")
+    (pjl / "candidates.md").write_text("# Candidates, round 01\n\nTop: C01 — why\n\n## C01 A thing\n- rank: 1\n")
+    cd = pjl / "cases/s-R01"
+    (cd / "evidence").mkdir(parents=True)
+    (cd / "runs").mkdir()
+    (cd / "runs/big.npz").write_bytes(b"0" * 10)
+    (cd / "evidence/key.mp4").write_bytes(MP4_H264)
+    (cd / "evidence/plot.svg").write_text("<svg xmlns='http://www.w3.org/2000/svg'/>")
+    (cd / "evidence/huge.mp4").write_bytes(b"0" * 3_100_000)
+    (cd / "case.md").write_text(f"## claim\nIt is wrong.\n## kind\nwrong parameter\n## note\nrun in {ws}; the long video is "
+                                "evidence/huge.mp4\n")
+    (cd / "ruling.md").write_text("## answers\n| Q1 | yes | r |\n## overall\nbug\n")
+    (cd / "verdict.md").write_text("ACCEPT s-R01 | BASE yes\n")
+    (cd / "explanation.html").write_text(EXPLANATION)
+    for f in ("demo.diff", "card.html"):
+        (cd / f).write_text("x\n")
+    fd = pjl / "fixes/s-F01"
+    (fd / "evidence").mkdir(parents=True)
+    (fd / "evidence/key.mp4").write_bytes(MP4_H264)
+    (fd / "fix.md").write_text("## level\nmodel defaults\n")
+    for f in ("fix.diff", "current.diff"):
+        (fd / f).write_text("x\n")
+    (fd / "fix_review.md").write_text("## answers\n" + "".join(f"| F{i} | yes | r |\n" for i in range(1, 6)) +
+                                      "## outcome\napprove\nreturned before: no\n")
+    if send:
+        (fd / "send_verdict.md").write_text(send)
+    stamp = lambda f, hhmm: os.utime(f, (0, datetime.datetime.fromisoformat(f"2026-12-14T{hhmm}:00+00:00").timestamp()))
+    stamp(cd / "verdict.md", "13:45")       # the human's verdict: after the Judge, before the Corrector
+    if send:
+        stamp(fd / "send_verdict.md", "15:45")  # after the Reviewer
+    return ws
+
+
+class Export(unittest.TestCase):
+    """pjl/export.py on a small fake workspace -> a results folder and record that tools/validate.py accepts."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp(prefix="ss2r-exp-"))
+        self.repo = sandbox(self.tmp / "repo")
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def export(self, ws, *extra):
+        return run([PY, "pjl/export.py", "--repo", str(self.repo), "--benchmark", TB, "--case", TC,
+                    "--run-id", "2026-12-14-r1", "--orchestrator", "human", "--contributor", "octocat", *extra], ws)
+
+    def test_send_then_pr(self):
+        ws = fake_workspace(self.tmp)
+        pr = "s-F01=https://github.com/example/sim/pull/1"
+        r = self.export(ws, "--pr", pr)  # the verifier need not be named
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
+        hv = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())["runs"][0]["findings"][0]["human_verification"]
+        self.assertEqual((hv["by"], hv["finding_real"], hv["correction_ok"]), (None, True, True))
+        r = self.export(ws, "--pr", pr, "--verifier", "octocat")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = self.repo / f"contributions/{TB}/{TS}/2026-12-14-r1"
+        self.assertTrue((out / "fixes/s-F01/send_verdict.md").is_file())
+        self.assertFalse((out / "cases/s-R01/runs").exists())
+        self.assertFalse((out / "cases/s-R01/card.html").exists())
+        self.assertIn("huge.mp4", (out / "LINKS.md").read_text())
+        self.assertIn("<workspace>", (out / "cases/s-R01/case.md").read_text())
+        errors, _ = R.validate(R.Registry(self.repo).load())
+        self.assertEqual(errors, [])
+        rec = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())
+        run_ = rec["runs"][0]
+        f = run_["findings"][0]
+        self.assertEqual(run_["agents"]["orchestrator"]["cli"], "human")
+        self.assertEqual(f["status"], "sent")
+        self.assertEqual((f["human_verification"]["by"], f["human_verification"]["finding_real"],
+                          f["human_verification"]["correction_ok"]), ("octocat", True, True))
+        self.assertEqual(f["videos"]["made_with"], "correction")
+        self.assertEqual([p["phase"] for p in run_["phases"]][-3:], ["corrector", "reviewer", "send_verdict"])
+        self.assertEqual(R.status(rec), "PR open")
+
+    def test_real_run_details_and_a_second_run(self):
+        """What the first real run needed: a review returned once, the chosen level, the model each agent CLI resolved,
+        home paths outside the workspace scrubbed, and a second run added to an existing record, earlier run kept."""
+        ws = fake_workspace(self.tmp, send="Approved after reading the fix card.\nSEND s-F01\n")
+        pjl = ws / "pjl"
+        t = lambda hhmm: f"2026-12-14T{hhmm}:00+00:00"
+        plan = [("uplift", 1, None, "10:00", "10:05"), ("scout", 1, None, "10:05", "10:10"),
+                ("investigator", 1, "s-R01", "10:10", "10:20"), ("judge", 1, "s-R01", "10:20", "10:30"),
+                ("corrector", 1, "s-R01", "10:40", "11:00"), ("reviewer", 1, None, "11:00", "11:10"),
+                ("corrector", 2, "s-R01", "11:10", "11:20"), ("reviewer", 2, None, "11:20", "11:30")]
+        (pjl / "logs/launches.jsonl").write_text("".join(json.dumps(
+            {"role": r_, "nn": n, "case": c, "fix": None if c else "s-F01", "start": t(a), "end": t(b), "seconds": 300.0,
+             "exit": 0, "cmd": ["claude", "-p", "<prompt>", "--model", "opus"]}) + "\n" for r_, n, c, a, b in plan))
+        (pjl / "logs/reviewer-02.jsonl").write_text(json.dumps({"type": "system", "subtype": "init", "model": "claude-opus-5-5"})
+                                                    + "\n{}\n")
+        fd, cd = pjl / "fixes/s-F01", pjl / "cases/s-R01"
+        (fd / "fix_review.md").write_text("## answers\n" + "".join(f"| F{i} | yes | r |\n" for i in range(1, 6)) +
+                                          "## outcome\napprove\nreturned before: yes\n")
+        (fd / "fix.md").write_text("## level\n**Cause.** a long paragraph on the cause.\n- **engine** | not needed\n"
+                                   "- **simulator core** | **Chosen.** one place for all environments\n")
+        (cd / "notes.md").write_text(f"compared with {Path.home()}/elsewhere/old-venv/bin/python and {ws}/sim,"
+                                     f" exported to /tmp/some-exports/sim-pinned\n")
+        with open(cd / "case.md", "a") as fh:
+            fh.write("Details in notes.md.\n")
+        stamp = lambda f, hhmm: os.utime(f, (0, datetime.datetime.fromisoformat(t(hhmm)).timestamp()))
+        stamp(cd / "verdict.md", "10:35")
+        stamp(fd / "send_verdict.md", "11:40")
+        args = [PY, "pjl/export.py", "--repo", str(self.repo), "--benchmark", "robosuite", "--case", "lift",
+                "--orchestrator", "human", "--contributor", "octocat", "--pr", "s-F01=https://github.com/a/b/pull/7"]
+        r = run(args, ws)   # the workspace was made for another simulation (SIMULATION.json): refused without --force
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("SIMULATION.json", r.stderr)
+        self.assertEqual([p.name for p in (self.repo / "contributions/robosuite/lift").iterdir()], ["2026-12-14-r1"])
+        r = run(args + ["--force"], ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        doc = json.loads((self.repo / "registry/progress/robosuite/lift.json").read_text())
+        self.assertEqual([r["id"] for r in doc["runs"]][0], "2026-12-14-r1")
+        self.assertEqual(len(doc["runs"]), 2)
+        run_ = doc["runs"][-1]
+        self.assertEqual([p["outcome"] for p in run_["phases"] if p["phase"] == "reviewer"], ["return", "approve"])
+        f = run_["findings"][0]
+        self.assertEqual(f["correction"]["level"], "simulator core")
+        self.assertIn("returned once before", f["correction"]["review"]["summary"])
+        self.assertEqual((run_["agents"]["reviewer"]["model"], run_["agents"]["scout"]["model"]), ("claude-opus-5-5", "opus"))
+        notes = (self.repo / run_["results_dir"] / "cases/s-R01/notes.md").read_text()
+        self.assertEqual(notes, "compared with <python> and <workspace>/sim, exported to <tmp>/sim-pinned\n")
+        self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
+
+    def test_publishes_only_what_a_reader_needs(self):
+        """Verdict files keep their verdict lines and the day; the workspace's own records and uncited files stay out;
+        a cited file left out with --omit is marked; the decisions are dated to the day; a launch without a launch line
+        has no duration; the run is finished once its finding is sent; a re-export keeps what the tracker read."""
+        ws = fake_workspace(self.tmp, send="The reply in full: fine, send it.\nSEND s-F01\ndate: 2026-12-15\n")
+        pjl = ws / "pjl"
+        cd, fd = pjl / "cases/s-R01", pjl / "fixes/s-F01"
+        (cd / "verdict.md").write_text("ACCEPT s-R01 | BASE yes\n\nReply in full: \"yes, go\"\nA note on the reply: x\n")
+        os.utime(cd / "verdict.md", (0, datetime.datetime.fromisoformat("2026-12-14T13:45:00+00:00").timestamp()))
+        for f in ("history.md", "lessons.md"):
+            (pjl / f).write_text("private\n")
+        (fd / "evidence/old").mkdir()
+        (fd / "evidence/old/abandoned.md").write_text("old design\n")
+        (fd / "evidence/uncited.md").write_text("nobody cites me\n")
+        (fd / "evidence/table.md").write_text("made by scripts/mk.py\n")
+        (fd / "scripts").mkdir()
+        (fd / "scripts/mk.py").write_text("print(1)\n")
+        (fd / "scripts/scratch.py").write_text("print(2)\n")
+        (fd / "evidence/copy_of_key.mp4").write_bytes(MP4_H264)
+        (fd / "fix.md").write_text("## level\nmodel defaults\nSee evidence/table.md and evidence/ (all of it); the old design is in "
+                                   "evidence/old/. history.md has the rounds.\n")
+        with open(pjl / "logs/launches.jsonl", "a") as fh:   # nothing; then a transcript without a launch line
+            fh.write("")
+        (pjl / "logs/judge-02.jsonl").write_text("{}\n")
+        (pjl / "logs/judge-02.txt").write_text("done\n")
+        r = self.export(ws, "--pr", "s-F01=https://github.com/a/b/pull/7", "--omit", "fixes/s-F01/evidence/old")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = self.repo / f"contributions/{TB}/{TS}/2026-12-14-r1"
+        self.assertEqual((out / "cases/s-R01/verdict.md").read_text(), "ACCEPT s-R01 | BASE yes\ndate: 2026-12-14\n")
+        self.assertEqual((out / "fixes/s-F01/send_verdict.md").read_text(), "SEND s-F01\ndate: 2026-12-15\n")
+        files = {p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file()}
+        for gone in ("history.md", "lessons.md", "launches.jsonl", "candidates.md", "fixes/s-F01/evidence/old/abandoned.md",
+                     "fixes/s-F01/scripts/scratch.py", "fixes/s-F01/evidence/copy_of_key.mp4"):
+            self.assertNotIn(gone, files)
+        for kept in ("fixes/s-F01/evidence/table.md", "fixes/s-F01/scripts/mk.py", "fixes/s-F01/evidence/uncited.md",
+                     "fixes/s-F01/evidence/key.mp4", "cases/s-R01/case.md"):
+            self.assertIn(kept, files)   # uncited.md: reached through the cited folder evidence/
+        fix_md = (out / "fixes/s-F01/fix.md").read_text()
+        self.assertIn("evidence/old/ (not included).", fix_md)
+        self.assertIn("history.md (not included) has", fix_md)
+        rec = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())
+        run_ = rec["runs"][0]
+        hv = run_["findings"][0]["human_verification"]
+        self.assertEqual((hv["finding_date"], hv["correction_date"]), ("2026-12-14", "2026-12-15"))
+        self.assertEqual(run_["status"], "finished")
+        stopped = [p for p in run_["phases"] if "launcher was stopped" in (p.get("note") or "")]
+        self.assertTrue(stopped and stopped[0]["duration_s"] is None, stopped)
+        self.assertFalse(any("_at" in p for p in run_["phases"]))
+        f = rec["runs"][0]["findings"][0]
+        f["upstream_pr"].update(state="open", author="octocat", created_at="2026-12-15T09:00:00Z")
+        (self.repo / f"registry/progress/{TB}/{TS}.json").write_text(json.dumps(rec))
+        r = self.export(ws, "--pr", "s-F01=https://github.com/a/b/pull/7", "--omit", "fixes/s-F01/evidence/old")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        pr = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())["runs"][0]["findings"][0]["upstream_pr"]
+        self.assertEqual((pr["state"], pr["author"]), ("open", "octocat"))
+        self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
+
+    def test_every_stopping_point_exports(self):
+        """A run can be submitted wherever it stops: the export is valid, the site builds, and the state is right."""
+        def stage(name):
+            ws = fake_workspace(self.tmp / name, send=None, repo=self.repo)
+            pjl = ws / "pjl"
+            keep = {"candidates": ("uplift", "scout"), "none": ("uplift", "scout"),
+                    "not_a_bug": ("uplift", "scout", "investigator", "judge"),
+                    "rejected": ("uplift", "scout", "investigator", "judge"),
+                    "verified": ("uplift", "scout", "investigator", "judge"),
+                    "approved": None}[name]
+            if keep:
+                lines = [l for l in (pjl / "logs/launches.jsonl").read_text().splitlines() if json.loads(l)["role"] in keep]
+                (pjl / "logs/launches.jsonl").write_text("".join(l + "\n" for l in lines))
+                shutil.rmtree(pjl / "fixes")
+            if name in ("candidates", "none"):
+                shutil.rmtree(pjl / "cases")
+                if name == "none":
+                    (pjl / "candidates.md").write_text("# Candidates, round 01\n\nTop: none — nothing worth a case\n")
+            elif name == "not_a_bug":
+                (pjl / "cases/s-R01/ruling.md").write_text("## answers\n| Q1 | no | r |\n## overall\nnot a bug\n")
+                (pjl / "cases/s-R01/verdict.md").unlink()
+            elif name == "rejected":
+                (pjl / "cases/s-R01/verdict.md").write_text("REJECT s-R01: not convincing\n")
+            return ws
+        want = {"candidates": (None, "in progress", "active"), "none": (None, "in progress", "finished"),
+                "not_a_bug": ("not_a_bug", "in progress", "finished"), "rejected": ("rejected", "in progress", "finished"),
+                "verified": ("verified", "finding verified", "active"),
+                "approved": ("awaiting_send", "finding verified", "active")}
+        for name, (fstatus, state, rstatus) in want.items():
+            with self.subTest(stage=name):
+                (self.tmp / name).mkdir()
+                ws = stage(name)
+                for d in (f"registry/progress/{TB}", f"contributions/{TB}"):   # the previous stage's export
+                    shutil.rmtree(self.repo / d, ignore_errors=True)
+                r = self.export(ws)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                rec = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())
+                run_ = rec["runs"][0]
+                self.assertEqual(([f["status"] for f in run_["findings"]] or [None])[0], fstatus)
+                self.assertEqual((R.status(rec), run_["status"]), (state, rstatus))
+                if name == "candidates":   # nothing to publish yet: no (empty) results folder
+                    self.assertIsNone(run_["results_dir"])
+                    self.assertFalse((self.repo / f"contributions/{TB}").exists())
+                if name == "rejected":
+                    self.assertNotIn("not convincing", json.dumps(rec) + "".join(
+                        p.read_text() for p in (self.repo / "contributions" / TB).rglob("*.md")))
+                self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
+                out = self.tmp / name / "dist"
+                b = subprocess.run([PY, str(REPO / "site/build.py"), "--root", str(self.repo), "--out", str(out),
+                                    "--no-cname"], **NO_TTY)
+                self.assertEqual(b.returncode, 0, b.stderr)
+                self.assertTrue((out / "index.html").is_file())
+                if name != "candidates" and name != "none":
+                    sim = (out / f"sim/{TB}/{TS}.html").read_text()
+                    self.assertIn("A thing", sim)   # the run's candidate titles are listed
+                    fp = (out / f"sim/{TB}/{TS}/2026-12-14-r1/s-R01.html").read_text()
+                    examined = name in ("not_a_bug", "rejected")
+                    self.assertEqual("s-R01, case examined" in fp, examined, name)
+                    self.assertEqual("case examined" in sim, examined, name)
+                    if name == "approved":
+                        expl = (out / f"files/contributions/{TB}/{TS}/2026-12-14-r1/cases/s-R01/explanation.html")
+                        self.assertIn('http-equiv="Content-Security-Policy"', expl.read_text())
+
+    def test_ids_and_owners(self):
+        """Ids are checked before anything is written or removed; the default run id names the contributor; a run of
+        the same id recorded under another contributor is not replaced without --replace."""
+        ws = fake_workspace(self.tmp)
+        base = [PY, "pjl/export.py", "--repo", str(self.repo), "--orchestrator", "human"]
+        for bad in (["--benchmark", "../x", "--case", TC], ["--benchmark", TB, "--case", TC, "--run-id", "../../registry"],
+                    ["--benchmark", TB, "--case", TC, "--run-id", "a/b"]):
+            r = run(base + bad + ["--contributor", "octocat"], ws)
+            self.assertNotEqual(r.returncode, 0, bad)
+        self.assertTrue((self.repo / "registry/benchmarks").is_dir())
+        self.assertFalse((self.repo / "contributions" / TB).exists())
+        r = run(base + ["--benchmark", TB, "--case", TC, "--contributor", "octocat"], ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        rec = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())
+        rid = rec["runs"][0]["id"]
+        self.assertRegex(rid, r"^\d{4}-\d{2}-\d{2}-octocat-r1$")
+        other = base + ["--benchmark", TB, "--case", TC, "--contributor", "someone-else", "--run-id", rid]
+        r = run(other, ws)
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("octocat", r.stderr)
+        self.assertEqual(json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())["runs"][0]["contributor"],
+                         "octocat")
+        r = run(other + ["--replace"], ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_private_words_and_times(self):
+        """The human's reasons and tool-attribution lines are not published; times are UTC; no costs or local branch
+        names; an orchestrator model is written as an id; the results folder explains itself, and a script's default
+        folder that only existed on the run's machine becomes a required setting."""
+        ws = fake_workspace(self.tmp, send="SEND s-F01: the cost is fine, my secret reason\n")
+        pjl = ws / "pjl"
+        cd, fd = pjl / "cases/s-R01", pjl / "fixes/s-F01"
+        (cd / "verdict.md").write_text("ACCEPT s-R01 | BASE no: use another design\n")
+        os.utime(cd / "verdict.md", (0, datetime.datetime.fromisoformat("2026-12-14T13:45:00+00:00").timestamp()))
+        (fd / "fix.md").write_text("## level\nmodel defaults\nBase decision: `BASE no: use another "
+                                   "design`. See scripts/run.sh.\n\nGenerated with [Claude Code](https://claude.com/claude-code)\n"
+                                   "Co-Authored-By: Some Agent <agent@example.org>\n")
+        (fd / "scripts").mkdir()
+        (fd / "scripts/run.sh").write_text('EA=${EA:-/tmp/exports/sim-pinned}\necho "$EA"\n')
+        r = self.export(ws, "--orchestrator", "claude-code:Some Model 5.2", "--pr", "s-F01=https://github.com/a/b/pull/7")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        out = self.repo / f"contributions/{TB}/{TS}/2026-12-14-r1"
+        self.assertEqual((out / "cases/s-R01/verdict.md").read_text(), "ACCEPT s-R01 | BASE no\ndate: 2026-12-14\n")
+        fix_md = (out / "fixes/s-F01/fix.md").read_text()
+        self.assertIn("Base decision: `BASE no`.", fix_md)
+        self.assertNotIn("Generated with", fix_md)
+        self.assertNotIn("Co-Authored-By", fix_md)
+        self.assertIn("${EA:?", (out / "fixes/s-F01/scripts/run.sh").read_text())
+        self.assertIn("About these files", (out / "README.md").read_text())
+        text = (self.repo / f"registry/progress/{TB}/{TS}.json").read_text()
+        published = text + "".join(p.read_text(errors="replace") for p in out.rglob("*") if p.suffix in (".md", ".json", ".sh"))
+        for private in ("use another", "secret reason", "cost_usd"):
+            self.assertNotIn(private, published)
+        run_ = json.loads(text)["runs"][0]
+        hv = run_["findings"][0]["human_verification"]
+        self.assertIsNone(hv["note"])
+        self.assertIsNone(run_["findings"][0]["correction"]["branch"])
+        self.assertEqual(run_["agents"]["orchestrator"]["model"], "some-model-5-2")
+        for p in run_["phases"]:
+            for k in ("started", "ended"):
+                v = p.get(k)
+                self.assertTrue(v is None or len(v) == 10 or v.endswith("Z"), (p["phase"], k, v))
+        self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
+        sys.path.insert(0, str(REPO / "site"))
+        import templates
+        self.assertEqual(templates.pr_state({"url": "https://github.com/a/b/pull/7", "state": None}), "not yet tracked")
+        self.assertEqual(templates.NOT_A_FINDING, R.NOT_A_FINDING)
+
+    def test_hold_refuses_pr(self):
+        ws = fake_workspace(self.tmp, send="HOLD s-F01: the cost is not measured on enough scenes\n")
+        r = self.export(ws, "--pr", "s-F01=https://github.com/example/sim/pull/1", "--verifier", "octocat")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("has not replied SEND", r.stderr)
+        r = self.export(ws, "--verifier", "octocat")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        f = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())["runs"][0]["findings"][0]
+        self.assertEqual((f["status"], f["human_verification"]["correction_ok"]), ("held", False))
+        self.assertIsNone(f["human_verification"]["note"])   # the human's reason is not published, only the decision
+        rec = (self.repo / f"registry/progress/{TB}/{TS}.json").read_text()
+        self.assertNotIn("not measured on enough", rec)
+        held = [p for p in (self.repo / "contributions" / TB).rglob("send_verdict.md")]
+        self.assertEqual([p.read_text().splitlines()[0] for p in held], ["HOLD s-F01"])
+        self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
+
+    def test_improve_prepares_branch_without_commit(self):
+        ws = fake_workspace(self.tmp)
+        co = self.tmp / "checkout"
+        shutil.copytree(FW, co / "frameworks/physicist-judge-loop")
+        subprocess.run(["git", "init", "-q", "-b", "main", str(co)], check=True)
+        r = run([PY, "pjl/improve.py", "--repo", str(co), "--run-id", "2026-12-14-r1", "--no-ask",
+                 "--suggestion", f"ask for the camera earlier (seen in {ws})"], ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        body = (ws / "pjl/improvement.md").read_text()
+        for needle in ("Measure the slip before ruling (judge, after accept)", "the Q7 wording is ambiguous (judge)",
+                       "ask for the camera earlier (seen in <workspace>)"):
+            self.assertIn(needle, body)
+        self.assertNotIn("s-R01", body)
+        self.assertNotIn(": none", body)
+        git = lambda *x: subprocess.run(["git", "-C", str(co), *x], capture_output=True, text=True).stdout.strip()
+        self.assertEqual(git("branch", "--show-current"), "improve/2026-12-14-r1")
+        self.assertIn("A  frameworks/physicist-judge-loop/proposals/2026-12-14-r1.md", git("status", "--porcelain"))
+        self.assertEqual(subprocess.run(["git", "-C", str(co), "rev-parse", "--verify", "--quiet", "HEAD"]).returncode, 1)
+        self.assertTrue((ws / "pjl/improvement_pr.md").is_file())
+
+    def test_card_defangs_the_explanation(self):
+        sys.path.insert(0, str(FW))
+        import card
+        got = card.defang('<p onclick="x()" onmouseover=y>a</p><script>alert(1)</script><a href="javascript:x()">l</a>'
+                          '<iframe src="a"></iframe><form><input></form><base href="https://e.org/"><img src="p.svg">')
+        for gone in ("onclick", "onmouseover", "<script", "alert", "javascript:", "<iframe", "<form", "<base"):
+            self.assertNotIn(gone, got)
+        self.assertIn('<img src="p.svg">', got)
+
+    def test_fix_card(self):
+        ws = fake_workspace(self.tmp)
+        r = run([PY, "pjl/card.py", "--fix", "pjl/fixes/s-F01"], ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        card = (ws / "pjl/fixes/s-F01/send_card.html").read_text()
+        for needle in ("Send upstream", "SEND s-F01", "F5", "video/mp4", "Pull request text"):
+            self.assertIn(needle, card)
+
+
+class Tools(unittest.TestCase):
+    def test_ownership_rule(self):
+        """CI refuses a PR that removes or changes another contributor's run (record or results files); own runs, new
+        runs and the tracker's PR fields are allowed."""
+        import check_ownership as O
+        rec = {"benchmark": TB, "case": TC, "runs": [{"id": "r1", "contributor": "alice", "findings": [
+            {"id": "f", "upstream_pr": {"url": "https://github.com/a/b/pull/1", "state": None}}]}]}
+        p = f"registry/progress/{TB}/{TS}.json"
+        base = {p: json.dumps(rec)}
+        own = f"contributions/{TB}/{TS}/r1/case.md"
+        self.assertEqual(O.problems(base, base, [], "bob"), [])
+        removed = copy.deepcopy(rec)
+        removed["runs"] = []
+        self.assertIn("removes run r1", O.problems(base, {p: json.dumps(removed)}, [p], "bob")[0])
+        self.assertEqual(O.problems(base, {p: json.dumps(removed)}, [p], "alice"), [])
+        self.assertIn("changes " + own, O.problems(base, base, [own], "bob")[0])
+        added = copy.deepcopy(rec)
+        added["runs"].append({"id": "r2", "contributor": "bob", "findings": []})
+        self.assertEqual(O.problems(base, {p: json.dumps(added)}, [p, f"contributions/{TB}/{TS}/r2/case.md"], "bob"), [])
+        tracked = copy.deepcopy(rec)
+        tracked["runs"][0]["findings"][0]["upstream_pr"].update(state="open", created_at="2026-12-15T00:00:00Z")
+        self.assertEqual(O.problems(base, {p: json.dumps(tracked)}, [p], O.BOT), [])
+        tracked["runs"][0]["status"] = "abandoned"
+        self.assertTrue(O.problems(base, {p: json.dumps(tracked)}, [p], O.BOT))
+        wf = (REPO / ".github/workflows/validate.yml").read_text()
+        self.assertIn("tools/check_ownership.py", wf)
+        self.assertIn("maintainer-override", (REPO / "CONTRIBUTING.md").read_text())
+
+    def test_workflows(self):
+        """The tracker commits the progress records, pins its third-party action to a commit, and fails visibly; the site
+        rebuilds when the start prompt changes, and only the deploy job may write to Pages."""
+        import re
+        tr = (REPO / ".github/workflows/track-prs.yml").read_text()
+        self.assertIn("registry/progress", tr.split("add-paths:")[1])
+        self.assertNotIn("pilots", tr)
+        self.assertRegex(tr, r"peter-evans/create-pull-request@[0-9a-f]{40}")
+        self.assertIn("gh issue create", tr)
+        pg = (REPO / ".github/workflows/pages.yml").read_text()
+        self.assertIn("START_PROMPT.md", pg)
+        top, deploy = pg.split("  deploy:")
+        self.assertNotIn("pages: write", top)
+        self.assertIn("pages: write", deploy)
+        self.assertIn("id-token: write", deploy)
+
+    def test_compile_all(self):
+        for p in REPO.rglob("*.py"):
+            if "dist" in p.parts:
+                continue
+            compile(p.read_text(encoding="utf-8"), str(p), "exec")
+
+    def test_capped_refuses_over_max(self):
+        r = subprocess.run([str(FW / "capped.sh"), "true"], env=dict(os.environ, CAP="99G"), **NO_TTY)
+        self.assertEqual(r.returncode, 2)
+        r = subprocess.run([str(FW / "capped.sh"), "true"], env=dict(os.environ, CAP="1G", PJL_CAP_MODE="none"), **NO_TTY)
+        self.assertEqual(r.returncode, 0)
+
+    def test_agent_templates(self):
+        a = agentlib.get("codex")
+        argv, shown = agentlib.build_argv(a, "m", "hello world", Path("/w"), Path("/w/f.txt"))
+        self.assertIn("hello world", argv)
+        self.assertIn("<prompt>", shown)
+        self.assertEqual(argv[argv.index("-o") + 1], "/w/f.txt")
+        raw = '{"type":"x"}\n{"type":"result","result":"done","total_cost_usd":1.5,"usage":{"output_tokens":3}}\n'
+        text, info = agentlib.final_message(raw, "claude-stream-json", None)
+        self.assertEqual((text, info["cost_usd"], info["tokens"]["output_tokens"]), ("done", 1.5, 3))
+
+    def test_parse_pr(self):
+        self.assertEqual(track_prs.parse_pr({"state": "closed", "merged_at": "2026-01-02T00:00:00Z",
+                                             "closed_at": "2026-01-02T00:00:00Z", "user": {"login": "a"}})["state"], "merged")
+        self.assertEqual(track_prs.parse_pr({"state": "closed", "merged_at": None, "closed_at": "x"})["state"], "closed")
+        self.assertEqual(track_prs.parse_pr({"state": "open", "merged_at": None})["state"], "open")
+
+
+def midrun(rec):
+    """The Lift record as it was mid-run: the finding verified by the human, the correction in progress, nothing
+    sent and no results folder (the shape the registry checks below start from)."""
+    run_ = rec["runs"][0]
+    run_["results_dir"] = None
+    keep = [p for p in run_["phases"] if p["phase"] not in ("reviewer", "send_verdict")]
+    last_corr = max(i for i, p in enumerate(keep) if p["phase"] == "corrector")
+    run_["phases"] = [p for i, p in enumerate(keep) if p["phase"] != "corrector" or i == last_corr]
+    run_["agents"]["reviewer"] = {"status": "not_run_yet", "cli": None, "model": None, "tested_template": None, "note": None}
+    f = run_["findings"][0]
+    f.update(status="correcting", explanation=None, videos=None, links=[], upstream_pr=None)
+    f["human_verification"].update(correction_ok=None, correction_date=None)
+    f["correction"].update(status="in_progress", diff=None, review=None, level=None, cost_pct=None)
+    return rec
+
+
+def verified_with_pr(rec, state="open"):
+    """The real record's finding moved on to an approved, verified correction with an upstream PR (no results folder:
+    the explanation and video are given as https URLs)."""
+    f = rec["runs"][0]["findings"][0]
+    f.update(status="sent", contributor="octocat", explanation="https://example.org/explanation.html",
+             videos={"side_by_side": "https://example.org/key.mp4", "made_with": "correction", "note": None},
+             upstream_pr={"url": "https://github.com/a/b/pull/7", "state": state, "created_at": None, "merged_at": None,
+                          "closed_at": None, "author": None, "last_checked": None})
+    f["human_verification"].update(by="octocat", correction_ok=True, correction_date="2026-12-15T10:00:00+00:00")
+    f["correction"].update(status="approved", review={"outcome": "approve", "by": "Reviewer (agent)", "summary": None},
+                           cost_pct=1.2)
+    return f
+
+
+class RegistryChecks(unittest.TestCase):
+    def setUp(self):
+        self.tmp = sandbox(Path(tempfile.mkdtemp(prefix="ss2r-reg-")), lift=False)
+        # the Lift record, moved to the synthetic case
+        self.rec = midrun(json.loads(LIFT.read_text()))
+        self.rec.update(benchmark=TB, case=TC)
+        self.rec_path = self.tmp / f"registry/progress/{TB}/{TS}.json"
+        self.rec_path.parent.mkdir(parents=True, exist_ok=True)
+        self.rec_path.write_text(json.dumps(self.rec))
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def errors(self, rec):
+        self.rec_path.write_text(json.dumps(rec))
+        return R.validate(R.Registry(self.tmp).load())[0]
+
+    def test_repository_is_valid(self):
+        errors, warnings = R.validate(R.Registry(REPO).load())
+        self.assertEqual(errors, [])
+        reg = R.Registry(REPO).load()
+        self.assertEqual(sorted(reg.benchmarks), ["behavior-1k", "isaac-lab-arena", "libero-pro", "robocasa",
+                                                  "robocurve-tasks", "robodojo", "robosuite"])
+        self.assertEqual(sum(len(b["cases"]) for b in reg.benchmarks.values()), sim_count(REPO))
+        self.assertFalse((REPO / "registry/pilots").exists())
+        rs = reg.benchmarks["robosuite"]   # listed as an exception to the selection rule, and says so
+        self.assertTrue(rs.get("selection_exception") and rs["case_list_complete"])
+        self.assertEqual(len(rs["cases"]), 19)
+        self.assertIn("lift", [c["id"] for c in rs["cases"]])
+        self.assertEqual([b for b, x in reg.benchmarks.items() if x.get("selection_exception")], ["robosuite"])
+
+    def test_record_on_temp_case_is_valid(self):
+        self.assertEqual(R.validate(R.Registry(self.tmp).load())[0], [])
+
+    def test_removing_a_benchmark_needs_nothing_else(self):
+        (self.tmp / "registry/benchmarks/robodojo.json").unlink()
+        self.assertEqual(R.validate(R.Registry(self.tmp).load()), ([], []))
+
+    def test_removed_rules(self):
+        shutil.copy(REPO / "registry/benchmarks/libero-pro.json", self.tmp / "registry/benchmarks/libero.json")
+        b = json.loads((self.tmp / "registry/benchmarks/libero.json").read_text())
+        b["id"] = "libero"
+        (self.tmp / "registry/benchmarks/libero.json").write_text(json.dumps(b))
+        self.assertTrue(any("libero" in e and "removed" in e for e in R.validate(R.Registry(self.tmp).load())[0]))
+        (self.tmp / "registry/benchmarks/libero.json").unlink()
+
+    def test_saturation_schema(self):
+        f = self.tmp / "registry/benchmarks/robodojo.json"
+        b = json.loads(f.read_text())
+        b["saturation"]["status"] = "solved-ish"
+        f.write_text(json.dumps(b))
+        self.assertTrue(any("robodojo" in e and "status" in e for e in R.validate(R.Registry(self.tmp).load())[0]))
+
+    def test_counters_and_status(self):
+        c = R.counters(self.rec)
+        self.assertEqual((c["findings"], c["verified"], c["corrections_approved"], c["prs"]), (1, 1, 0, 0))
+        self.assertEqual(R.status(self.rec), "finding verified")
+        self.assertEqual(R.status(None), "open")
+        rec = copy.deepcopy(self.rec)
+        verified_with_pr(rec)
+        self.assertEqual(R.status(rec), "PR open")
+        rec["runs"][0]["findings"][0]["upstream_pr"].update(state="merged", merged_at="2026-12-20T00:00:00Z")
+        self.assertEqual(R.status(rec), "PR merged")
+        self.assertEqual(self.errors(rec), [])
+
+    def test_pr_needs_human_verification(self):
+        rec = copy.deepcopy(self.rec)
+        f = verified_with_pr(rec)
+        f["human_verification"].update(by=None)
+        self.assertEqual(self.errors(rec), [])  # naming the verifier is optional
+        f["human_verification"].update(finding_date=None, correction_ok=None, correction_date=None)
+        f["videos"]["made_with"] = "demo"
+        text = "\n".join(self.errors(rec))
+        for needle in ("an upstream PR needs, first", "finding_real true with its date", "correction_ok true with its date",
+                       "videos made with the correction"):
+            self.assertIn(needle, text)
+        f = verified_with_pr(rec)
+        f["upstream_pr"]["created_at"] = "2026-12-14T00:00:00Z"
+        self.assertIn("before the human verified the correction", "\n".join(self.errors(rec)))
+
+    def test_detects_problems(self):
+        bad = copy.deepcopy(self.rec)
+        run_ = bad["runs"][0]
+        del run_["agents"]["judge"]
+        run_["phases"][0]["phase"] = "make_coffee"
+        f = run_["findings"][0]
+        f["correction"].update(status="approved", review={"outcome": "return", "by": None, "summary": None}, cost_pct=7)
+        f["links"] = [{"label": "x", "href": "contributions/nowhere/x.md"}]
+        bad["notes"] = "see /home/someone/x"
+        text = "\n".join(self.errors(bad))
+        for needle in ("agents.judge: missing", "make_coffee", "needs review outcome approve", "over the 5 % limit",
+                       "inside the run's results_dir", "machine-specific path"):
+            self.assertIn(needle, text)
+
+    def test_wrong_file_name_and_unknown_case(self):
+        bad = copy.deepcopy(self.rec)
+        bad["case"] = "NoSuchTask"
+        text = "\n".join(self.errors(bad))
+        self.assertIn(f"must be at registry/progress/{TB}/NoSuchTask.json", text)
+        self.assertIn(f"is not in registry/benchmarks/{TB}.json", text)
+        self.assertEqual(len(self.errors(bad)), 2, text)   # no further errors that only follow from the unknown case
+
+    def test_empty_results_folder_and_https(self):
+        rec = copy.deepcopy(self.rec)
+        rd = f"contributions/{TB}/{TS}/{rec['runs'][0]['id']}"
+        (self.tmp / rd).mkdir(parents=True)
+        rec["runs"][0]["results_dir"] = rd
+        self.assertIn("set results_dir to null", "\n".join(self.errors(rec)))
+        rec["runs"][0]["results_dir"] = None
+        for f in rec["runs"][0]["findings"]:
+            f.update(explanation=None, videos=None)
+        self.assertEqual(self.errors(rec), [])
+        b = self.tmp / f"registry/benchmarks/{TB}.json"
+        doc = json.loads(b.read_text())
+        doc["website"] = "http://example.org"
+        b.write_text(json.dumps(doc))
+        rm = self.tmp / "registry/removed.json"
+        removed = json.loads(rm.read_text())
+        removed["benchmarks"][0]["url"] = "http://example.org/old"
+        rm.write_text(json.dumps(removed))
+        text = "\n".join(R.validate(R.Registry(self.tmp).load())[0])
+        self.assertIn("http://example.org", text)
+        self.assertIn("http://example.org/old", text)
+
+    def test_counters_keep_examined_cases_apart(self):
+        """A case ruled not a bug (or rejected) is a case examined, not a finding; two runs on the same case are not
+        added up, and one upstream PR is counted once."""
+        rec = copy.deepcopy(self.rec)
+        f = rec["runs"][0]["findings"][0]
+        examined = copy.deepcopy(f)
+        examined.update(id="x-R02", status="not_a_bug")
+        rec["runs"][0]["findings"].append(examined)
+        c = R.counters(rec)
+        self.assertEqual((c["findings"], c["examined"]), (1, 1))
+        verified_with_pr(rec)
+        second = copy.deepcopy(rec["runs"][0])
+        second["id"] = "2026-12-20-r2"
+        rec["runs"].append(second)
+        c = R.counters(rec)
+        self.assertEqual((c["runs"], c["findings"], c["verified"], c["prs"], c["prs_open"]), (2, 1, 1, 1, 1))
+
+    def test_explanation_and_video_rules(self):
+        d = self.tmp / "c"
+        d.mkdir()
+        good = d / "e.html"
+        good.write_text('<p id="claim">a</p><p id="evidence"><img src="p.svg"></p><p id="unreal"></p><p id="cause"></p>'
+                        '<p id="correction"><a href="https://example.org">source</a></p>')
+        (d / "p.svg").write_text("<svg/>")
+        self.assertEqual(R.check_explanation(good, d), [])
+        bad = d / "b.html"
+        bad.write_text('<p id="claim" onclick="x()">a</p><script>1</script><img src="https://x.org/a.png">'
+                       '<img src="../../etc/p.png"><iframe src="a.html"></iframe>')
+        text = "\n".join(R.check_explanation(bad, d))
+        for needle in ("<script>", "event handlers", "external request", "outside the results folder", "<iframe>",
+                       "lacks the 'cause' content"):
+            self.assertIn(needle, text)
+        bad.write_text('<meta http-equiv="refresh" content="0;url=a.html"><form action="a"></form>'
+                       '<svg><animate attributeName="href" to="a"/><set attributeName="x" to="1"/></svg>')
+        text = "\n".join(R.check_explanation(bad, d))
+        for needle in ("http-equiv", "<form>", "<animate>", "<set>"):
+            self.assertIn(needle, text)
+        v = d / "v.mp4"
+        v.write_bytes(MP4_H264)
+        self.assertEqual(R.check_video(v), [])
+        v.write_bytes(b"\x00\x00\x00\x18ftypisom" + b"\x00" * 100 + b"hev1")
+        self.assertIn("not H.264", "\n".join(R.check_video(v)))
+        w = d / "v.webm"
+        w.write_bytes(b"x")
+        self.assertIn("must be .mp4", "\n".join(R.check_video(w)))
+
+    def test_manifest_contract(self):
+        reg = R.Registry(REPO).load()
+        m = copy.deepcopy(reg.frameworks["physicist-judge-loop"])
+        self.assertEqual(R.check_manifest(reg, "physicist-judge-loop", m), [])
+        del m["improvement"]
+        m["contract"]["explanation"]["sections"].pop("cause")
+        m["contract"]["human_verification"]["correction"] = "reviewer"
+        text = "\n".join(R.check_manifest(reg, "physicist-judge-loop", m))
+        for needle in ("missing 'improvement'", "lacks 'cause'", "human_verification.correction must name a phase with actor human"):
+            self.assertIn(needle, text)
+        m = copy.deepcopy(reg.frameworks["physicist-judge-loop"])
+        m["simulator_agnostic"] = False
+        m["examples"] = [{"path": "nowhere", "note": "x"}]
+        text = "\n".join(R.check_manifest(reg, "physicist-judge-loop", m))
+        self.assertIn("'simulator_agnostic' must be true", text)
+        self.assertIn("examples: nowhere", text)
+
+    def test_tracker_updates_once(self):
+        rec = copy.deepcopy(self.rec)
+        verified_with_pr(rec)
+        self.rec_path.write_text(json.dumps(rec))
+        fake = {"state": "merged", "created_at": "2026-12-16T09:00:00Z", "merged_at": "2026-12-20T10:00:00Z",
+                "closed_at": "2026-12-20T10:00:00Z", "author": "octocat"}
+        n, failed = track_prs.update(R.Registry(self.tmp).load(), lambda u: fake, out=lambda *_: None)
+        self.assertEqual((n, failed), (1, 0))
+        pr = json.loads(self.rec_path.read_text())["runs"][0]["findings"][0]["upstream_pr"]
+        self.assertEqual((pr["state"], pr["merged_at"], pr["author"], pr["created_at"]),
+                         ("merged", "2026-12-20T10:00:00Z", "octocat", "2026-12-16T09:00:00Z"))
+        self.assertEqual(R.validate(R.Registry(self.tmp).load())[0], [])
+        n, _ = track_prs.update(R.Registry(self.tmp).load(), lambda u: fake, out=lambda *_: None)
+        self.assertEqual(n, 0)  # merged is final: nothing re-read, nothing rewritten
+
+    def test_tracker_and_day_dated_approval(self):
+        """The Lift record's PR is tracked; an approval dated to the day allows a PR opened on that UTC day or the one
+        before (the human's time zone is not known)."""
+        add_lift(self.tmp)
+        self.rec_path.unlink()
+        pf = self.tmp / "registry/progress/robosuite/lift.json"
+        doc = json.loads(pf.read_text())
+        doc["runs"][0]["findings"][0]["upstream_pr"].update(state=None, created_at=None, author=None)
+        pf.write_text(json.dumps(doc))
+        fake = {"state": "open", "created_at": "2026-12-14T22:09:39Z", "merged_at": None, "closed_at": None,
+                "author": "Ido-Zuk-Git"}
+        n, failed = track_prs.update(R.Registry(self.tmp).load(), lambda u: fake, out=lambda *_: None)
+        self.assertEqual((n, failed), (1, 0))
+        doc = json.loads(pf.read_text())
+        self.assertEqual(doc["runs"][0]["findings"][0]["upstream_pr"]["state"], "open")
+        # the approval is a day (2026-12-15); the PR's UTC time is on the 14th: within the one-day slack of a bare date
+        self.assertEqual(R.validate(R.Registry(self.tmp).load())[0], [])
+        hv = doc["runs"][0]["findings"][0]["human_verification"]
+        upr = doc["runs"][0]["findings"][0]["upstream_pr"]
+        for created, when, bad in (("2026-12-13T10:00:00Z", "2026-12-15", True),
+                                   ("2026-12-14T22:09:39Z", "2026-12-15T00:09:39+02:00", False),   # the same instant
+                                   ("2026-12-14T22:09:38Z", "2026-12-15T00:09:39+02:00", True)):
+            upr["created_at"], hv["correction_date"] = created, when
+            pf.write_text(json.dumps(doc))
+            text = "\n".join(R.validate(R.Registry(self.tmp).load())[0])
+            self.assertEqual("before the human verified the correction" in text, bad, (created, when, text))
+
+    def test_results_folder_rules(self):
+        rec = copy.deepcopy(self.rec)
+        run_ = rec["runs"][0]
+        rd = f"contributions/{TB}/{TS}/{run_['id']}"
+        d = self.tmp / rd
+        c = d / "cases/cube_lifting-R01"
+        c.mkdir(parents=True)
+        (d / "launches.jsonl").write_text("{}\n")
+        for f in ("case.md", "demo.diff", "ruling.md"):
+            (c / f).write_text("x\n")
+        (c / "explanation.html").write_text(EXPLANATION.replace('<img src="evidence/plot.svg">', ""))
+        run_["results_dir"] = rd
+        f = run_["findings"][0]
+        f["explanation"] = f"{rd}/cases/cube_lifting-R01/explanation.html"
+        text = "\n".join(self.errors(rec))
+        self.assertIn("lacks cases/cube_lifting-R01/verdict.md", text)
+        self.assertNotIn("fix.md", text)  # the correction is still in progress: no fix files required yet
+        (c / "verdict.md").write_text("ACCEPT x | BASE yes\n")
+        f["correction"] = None
+        (c / "runs").mkdir()
+        (c / "runs/log.npz").write_bytes(b"0")
+        (c / "card.html").write_text("x")
+        text = "\n".join(self.errors(rec))
+        self.assertIn("raw runs", text)
+        self.assertIn("generated pages", text)
+        shutil.rmtree(c / "runs")
+        (c / "card.html").unlink()
+        self.assertEqual(self.errors(rec), [])
+
+
+# Lint hits in the framework's core that are kept, with the reason (file, word): reason.
+LINT_KEEP = {
+    ("capped.sh", "systemd-run"): "the default memory-cap mechanism; PJL_CAP_MODE=none is the documented fallback",
+    ("render.py", "chromium"): "render.py drives a Chromium-family headless browser over its DevTools pipe; $PJL_CHROME "
+                               "selects any such browser",
+    ("render.py", "ms-playwright"): "the default place render.py looks for that browser (this user's Playwright cache); "
+                                    "$PJL_CHROME overrides it",
+}
+
+
+class Lint(unittest.TestCase):
+    def test_framework_core_is_simulator_agnostic(self):
+        for fw in sorted((REPO / "frameworks").glob("*/framework.json")):
+            hits = [h for h in R.lint_core(fw.parent) if (h[0], h[3].lower()) not in LINT_KEEP]
+            self.assertEqual(hits, [], "\n".join(f"{fw.parent.name}/{f}:{n}: {kind} word '{w}': {line[:100]}"
+                                                  for f, n, kind, w, line in hits))
+
+    def test_lint_finds_words_outside_examples(self):
+        d = Path(tempfile.mkdtemp(prefix="ss2r-lint-"))
+        try:
+            (d / "examples/x").mkdir(parents=True)
+            (d / "examples/x/run.py").write_text("import mujoco\n")
+            (d / "role.md").write_text("Use the scene.\n<!-- example -->\nrobosuite Lift\n<!-- /example -->\n"
+                                       "Grasp the cube with the gripper; ask a subagent.\n")
+            (d / "tool.py").write_text("ENGINE = 'physx'  # Claude\n")
+            got = sorted((f, w.lower()) for f, _, _, w, _ in R.lint_core(d))
+            self.assertEqual(got, [("role.md", "cube"), ("role.md", "grasp"), ("role.md", "gripper"),
+                                   ("role.md", "subagent"), ("tool.py", "physx")])
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+
+class Site(unittest.TestCase):
+    def test_build(self):
+        tmp = sandbox(Path(tempfile.mkdtemp(prefix="ss2r-site-")))
+        out, n_sims = tmp / "dist", sim_count(tmp)
+        try:
+            r = subprocess.run([PY, str(REPO / "site/build.py"), "--root", str(tmp), "--out", str(out)], **NO_TTY)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            stats = json.loads(r.stdout)
+            self.assertEqual((stats["simulations"], stats["states"]["PR open"]), (n_sims, 1))  # Lift counts like any case
+            self.assertEqual(stats["benchmarks"]["benchmarks"], len(list((tmp / "registry/benchmarks").glob("*.json"))))
+            for p in ("index.html", "sim/robosuite/lift.html",
+                      "sim/robosuite/lift/2026-12-14-r1/cube_lifting-R01.html", "static/site.js",
+                      "frameworks/index.html", "data/index.json", "CNAME", ".nojekyll"):
+                self.assertTrue((out / p).is_file(), p)
+            self.assertEqual((out / "CNAME").read_text().strip(), "solvesim2real.com")
+            home = (out / "index.html").read_text()
+            cov = json.loads(home.split('<script type="application/json" id="cov">')[1].split("</script>")[0])
+            self.assertEqual(sum(b[2] for b in cov["b"]), n_sims)
+            self.assertTrue(all(len(b[3]) == b[2] for b in cov["b"]))
+            self.assertEqual(sum(b[3].count("3") for b in cov["b"]), 1)   # one square in state "PR open": Lift
+            rs = next(b for b in cov["b"] if b[0] == "robosuite")
+            lift_i = [str(c["id"]) for c in json.loads((tmp / "registry/benchmarks/robosuite.json").read_text())["cases"]].index("lift")
+            self.assertEqual(rs[3][lift_i], "3")
+            idx_ = json.loads((out / "data/index.json").read_text())   # the table's rows: Lift has a record
+            bi = [b[0] for b in idx_["benchmarks"]].index("robosuite")
+            self.assertEqual([r[4] for r in idx_["rows"] if r[0] == bi and r[1] == "lift"], [1])
+            # no page per benchmark: a benchmark links to its own website (new tab), from the table, the map and the index
+            self.assertFalse((out / "tracker").exists())
+            sites = {bid: b["website"] for bid, b in R.Registry(tmp).load().benchmarks.items()}
+            self.assertTrue(all(str(u).startswith("https://") for u in sites.values()), sites)
+            self.assertEqual({b[0]: b[4] for b in cov["b"]}, sites)
+            idx = json.loads((out / "data/index.json").read_text())
+            self.assertEqual({b[0]: b[4] for b in idx["benchmarks"]}, sites)
+            for bid, url in sites.items():
+                self.assertIn(f'href="{url}" target="_blank" rel="noopener"', home, bid)
+            self.assertNotIn("tracker/" + TB, home)
+            for phrase in ("The sim2real gap is one of the main hurdles in training models for robotics",
+                           "Our goal is to fix that", "coding &amp; algorithms", "video understanding", "PhD-level physics",
+                           "finding gaps in open-source simulators", "community effort", "open, high-fidelity simulators",
+                           "Frontier models have superb coding and algorithm skills"):
+                self.assertIn(phrase, home)  # the hero: lead line, three capabilities that combine, closing line
+            for gone in ("Open source · sim-to-real bug finding", "no licence", "submitted simulated task", "removed as saturated",
+                         'id="pilot"', "Pick an open simulation", "Saturation", "c-sat"):
+                self.assertNotIn(gone, home)
+            page = (out / "sim/robosuite/lift.html").read_text()
+            for needle in ("Orchestrator", "claude-fable-5-2", "Reviewer", "return → approve", "cube_lifting-R01",
+                           "Send verdict", "claude-opus-5-5", 'href="https://robosuite.ai/" target="_blank"'):
+                self.assertIn(needle, page)
+            self.assertNotIn("Framework detail", page)
+            note = json.loads(LIFT.read_text())["runs"][0]["note"]
+            self.assertTrue(note and note not in page)  # the run note is data only
+            self.assertNotIn("tracker/index.html", home)
+            fpage = (out / "sim/robosuite/lift/2026-12-14-r1/cube_lifting-R01.html").read_text()
+            for needle in ("Human verification", "Upstream pull request", "Explanation", "ARISE-Initiative/robosuite/pull/876",
+                           "returned once before", "<video", "<iframe", "@Ido-Zuk-Git"):
+                self.assertIn(needle, fpage)
+            self.assertNotIn("Latest verified finding", home)
+            self.assertNotIn("one per case", home)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_without_records(self):
+        """With no progress records every case is open: no simulation pages, no highlight line."""
+        tmp = Path(tempfile.mkdtemp(prefix="ss2r-norec-"))
+        try:
+            sandbox(tmp, lift=False)
+            self.assertEqual(R.validate(R.Registry(tmp).load()), ([], []))
+            r = subprocess.run([PY, str(REPO / "site/build.py"), "--root", str(tmp), "--out", str(tmp / "dist"),
+                                "--no-cname"], **NO_TTY)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertNotIn("sim/robosuite", (tmp / "dist/index.html").read_text())
+            self.assertNotIn("Latest verified finding", (tmp / "dist/index.html").read_text())
+            self.assertFalse((tmp / "dist/sim").exists())
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_single_file_previews(self):
+        tmp = Path(tempfile.mkdtemp(prefix="ss2r-prev-"))
+        try:
+            r = subprocess.run([PY, str(REPO / "site/build.py"), "--out", str(tmp / "dist"), "--no-cname",
+                                "--single-file", str(tmp / "prev"), "--page", "sim/robosuite/lift.html=lift.html",
+                                "--page", "frameworks/index.html=frameworks.html"], **NO_TTY)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            import re
+            for name in ("home.html", "lift.html", "frameworks.html"):
+                f = tmp / "prev" / name
+                self.assertLess(f.stat().st_size, 4_000_000, name)
+                text = f.read_text()
+                self.assertEqual(re.findall(r'<(?:script|img|video|source|iframe)[^>]*\ssrc="(?!data:)[^"]+"', text), [], name)
+                self.assertEqual(re.findall(r'<link[^>]*\shref="[^"]+"', text), [], name)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_frameworks_page_from_manifests(self):
+        """frameworks/index.html is built from frameworks/*/framework.json (README and contract are links; the description is not shown), and the deploy workflow rebuilds on any change under frameworks/."""
+        wf = (REPO / ".github/workflows/pages.yml").read_text()
+        self.assertRegex(wf, r"paths: \[[^\]]*\bframeworks/\*\*")
+        self.assertRegex(wf, r"paths: \[[^\]]*\bregistry/\*\*")
+        tmp = Path(tempfile.mkdtemp(prefix="ss2r-fw-"))
+        try:
+            sandbox(tmp, frameworks="copy")
+            mf = tmp / "frameworks/physicist-judge-loop/framework.json"
+            m = json.loads(mf.read_text())
+            old = m["description"]
+            m["description"] = "A changed description, to see it on the page."
+            m["agent_signature"][1]["does"] = "A changed slot description."
+            summary = m["phases"][0]["summary"]
+            mf.write_text(json.dumps(m, indent=2))
+            r = subprocess.run([PY, str(REPO / "site/build.py"), "--root", str(tmp), "--out", str(tmp / "dist"),
+                                "--no-cname"], **NO_TTY)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            text = (tmp / "dist/frameworks/index.html").read_text()
+            self.assertNotIn("A changed description, to see it on the page.", text)
+            self.assertNotIn("Simulator-agnostic", text)
+            self.assertNotIn("<footer", text)
+            self.assertNotIn("<footer", (tmp / "dist/index.html").read_text())
+            self.assertIn("A changed slot description.", text)
+            self.assertNotIn(html.escape(old), text)
+            self.assertNotIn(html.escape(summary), text)  # the phase line shows names only
+            self.assertNotIn("hosted · the person", text)
+            self.assertEqual(text.count("<details>"), 2)  # contract and agent signature, collapsed
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+
+class StartPrompt(unittest.TestCase):
+    """START_PROMPT.md is the one source of the start prompt; the site shows it at the end of the home page."""
+
+    def test_prompt_names_real_things(self):
+        import re
+        text = (REPO / "START_PROMPT.md").read_text()
+        sys.path.insert(0, str(REPO / "site"))
+        import build
+        self.assertEqual(re.findall(r"https://github\.com/\S+", text), [build.REPO_URL])
+        for name in ("Claude", "Codex", "Gemini", "Cursor", "MuJoCo", "robosuite", "Isaac", "PhysX"):
+            self.assertNotIn(name, text)  # agent- and simulator-neutral
+        self.assertLess(len(text.split()), 330)
+        for needle in ("`notes`", "open issues and pull requests", "CONTRIBUTING.md", "non-interactive command init printed",
+                       "export command", "python3 tools/validate.py", "explicit go-ahead", "simulator's own repository"):
+            self.assertIn(needle, text)
+        self.assertNotIn("pjl", text)  # framework-neutral
+        self.assertTrue(all(json.loads(f.read_text()).get("notes") for f in (REPO / "registry/benchmarks").glob("*.json")))
+        self.assertIn("Claim a simulation", (REPO / "CONTRIBUTING.md").read_text())
+        for f in (REPO / "frameworks").glob("*/framework.json"):   # each framework has an export command and documents it
+            m = json.loads(f.read_text())
+            self.assertTrue(m.get("exporter") and m.get("setup_noninteractive"), f)
+            exe = m["exporter"].split()[1].split("/", 1)[1]
+            self.assertTrue((f.parent / exe).is_file(), exe)
+            self.assertIn(exe, (f.parent / m["readme"]).read_text())
+        paths = re.findall(r"(?<![\w/.<-])((?:[\w.-]+/)+[\w.<> -]*?(?:\.\w+|/))(?=[\s,.;:)]|$)", text)
+        self.assertIn("tools/init_workspace.py", paths)
+        for rel in paths:
+            fixed = rel.split("<")[0]
+            if fixed.startswith("registry/progress/"):
+                continue  # made by the first exported run; tools/ss2r_registry.py reads progress records from there
+            self.assertTrue((REPO / fixed).exists(), rel)
+        self.assertTrue(list((REPO / "frameworks").glob("*/framework.json")))
+        cmd = next(l.strip() for l in text.splitlines() if "init_workspace.py" in l)
+        r = run([PY, str(REPO / "tools/init_workspace.py"), "--help"], REPO)
+        for flag in re.findall(r"--[a-z-]+", cmd):
+            self.assertIn(flag, r.stdout, flag)
+
+    def test_pages_show_the_prompt(self):
+        out = Path(tempfile.mkdtemp(prefix="ss2r-prompt-"))
+        try:
+            r = subprocess.run([PY, str(REPO / "site/build.py"), "--out", str(out), "--no-cname"], **NO_TTY)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            want = html.escape((REPO / "START_PROMPT.md").read_text().strip())
+            home = (out / "index.html").read_text()
+            self.assertIn(f'<pre id="start-prompt">{want}</pre>', home)
+            self.assertIn("Copy prompt", home)
+            self.assertIn("navigator.clipboard", home)
+            self.assertIn('<section id="correct"', home)
+            self.assertLess(home.index('id="start-prompt"'), home.index("</main>"))
+            self.assertGreater(home.index('id="start-prompt"'), home.index('<table class="btab" id=bt>'))
+            # no contribute page: not built, not linked from any page
+            self.assertFalse((out / "contribute").exists())
+            for f in out.rglob("*.html"):
+                self.assertNotIn("contribute/", f.read_text(), f.relative_to(out))
+        finally:
+            shutil.rmtree(out, ignore_errors=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

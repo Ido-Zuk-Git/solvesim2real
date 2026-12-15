@@ -1,0 +1,18 @@
+{
+ "seed": 1,
+ "t_switch": 10.0,
+ "param": "padsolref_timeconst",
+ "noslip_before": 0,
+ "value_after_switch": 0.02,
+ "identical_before_switch": true,
+ "yaw_rate_deg_s_before_[ts-1,ts]": 3.1383368944028214,
+ "unchanged_yaw_rate_deg_s_[ts+0.5,end]": 2.8396069262300845,
+ "switched_yaw_rate_deg_s_[ts+0.5,end]": 2.2475204346984796,
+ "unchanged_yaw_change_deg_[ts,end]": 11.030474844696954,
+ "switched_yaw_change_deg_[ts,end]": 8.363475981848978,
+ "unchanged_finger1_change_mm_[ts,end]": -2.2336629296921298,
+ "switched_finger1_change_mm_[ts,end]": -2.4955857964329318,
+ "cube_height_mm_unchanged": 99.7387109371123,
+ "cube_height_mm_switched": 99.78310593769014,
+ "t_end": 13.850000000001295
+}

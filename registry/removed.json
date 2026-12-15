@@ -1,0 +1,39 @@
+{
+  "benchmarks": [
+    {
+      "id": "calvin",
+      "name": "CALVIN",
+      "url": "https://github.com/mees/calvin",
+      "n_cases": 34,
+      "reason": "saturated",
+      "date": "2026-12-14",
+      "best_reported": "4.75 average chain length on ABC→D and 4.80 on ABCD→D (of 5), Xiaomi-Robotics-0, 2026",
+      "source": "https://arxiv.org/html/2602.12684v1",
+      "rule": "Top current models reach roughly 95 % or more of the maximum on the benchmark's standard protocol (e.g. average success of 95 % or more; CALVIN average chain length of 4.75 or more out of 5), so it no longer separates models.",
+      "note": "Borderline: exactly at the 4.75 threshold on the hardest standard split. An aggregator's higher figure (6.73 average length) is implausible and unverified.",
+      "derivatives": []
+    },
+    {
+      "id": "libero",
+      "name": "LIBERO",
+      "url": "https://libero-project.github.io/",
+      "n_cases": 130,
+      "reason": "saturated",
+      "date": "2026-12-14",
+      "best_reported": "98.7 % average success over the 4 standard suites (Spatial 98.8, Object 100.0, Goal 98.8, Long 97.2), Xiaomi-Robotics-0, 2026; AgiBot GO-2 98.5 %, MolmoAct2-Think 98.1 % (2026)",
+      "source": "https://arxiv.org/html/2602.12684v1",
+      "rule": "Top current models reach roughly 95 % or more of the maximum on the benchmark's standard protocol (e.g. average success of 95 % or more; CALVIN average chain length of 4.75 or more out of 5), so it no longer separates models.",
+      "note": "All four standard suites, including LIBERO-Long, are at 97 % or more; LIBERO-90 is rarely reported for current VLAs. Its scenes live on in the harder derivatives below.",
+      "derivatives": [
+        {
+          "id": "libero-plus",
+          "summary": "not saturated: 79.5 % total over 10,030 perturbed tasks (OpenVLA-OFT+, fine-tuned on LIBERO-Plus data); best off-the-shelf 69.6 % (surveyed; not in the launch set)"
+        },
+        {
+          "id": "libero-pro",
+          "summary": "not saturated: pi0.5 macro-average 53.35 % across LIBERO-PRO perturbations; position and task perturbations collapse to about 0–0.38 (in the launch set)"
+        }
+      ]
+    }
+  ]
+}
