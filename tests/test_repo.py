@@ -8,6 +8,7 @@ import html
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -1016,21 +1017,37 @@ class Site(unittest.TestCase):
             r = subprocess.run([PY, str(REPO / "site/build.py"), "--root", str(tmp), "--out", str(out)], **NO_TTY)
             self.assertEqual(r.returncode, 0, r.stderr)
             stats = json.loads(r.stdout)
-            self.assertEqual((stats["simulations"], stats["states"]["PR open"]), (n_sims, 1))  # Lift counts like any case
+            self.assertEqual((stats["simulations"], stats["states"]["PR sent"]), (n_sims, 1))  # Lift counts like any case
+            self.assertEqual(stats["prs"], {"sent": 1, "merged": 0, "cases": 1})
             self.assertEqual(stats["benchmarks"]["benchmarks"], len(list((tmp / "registry/benchmarks").glob("*.json"))))
             for p in ("index.html", "sim/robosuite/lift.html",
-                      "sim/robosuite/lift/2026-12-14-r1/cube_lifting-R01.html", "static/site.js",
-                      "frameworks/index.html", "data/index.json", "CNAME", ".nojekyll"):
+                      "sim/robosuite/lift/2026-12-14-r1/cube_lifting-R01.html", "static/site.js", "static/hero.js",
+                      "frameworks/index.html", "leaderboard/index.html", "data/index.json", "CNAME", ".nojekyll"):
                 self.assertTrue((out / p).is_file(), p)
             self.assertEqual((out / "CNAME").read_text().strip(), "solvesim2real.com")
             home = (out / "index.html").read_text()
-            cov = json.loads(home.split('<script type="application/json" id="cov">')[1].split("</script>")[0])
-            self.assertEqual(sum(b[2] for b in cov["b"]), n_sims)
-            self.assertTrue(all(len(b[3]) == b[2] for b in cov["b"]))
-            self.assertEqual(sum(b[3].count("3") for b in cov["b"]), 1)   # one square in state "PR open": Lift
-            rs = next(b for b in cov["b"] if b[0] == "robosuite")
-            lift_i = [str(c["id"]) for c in json.loads((tmp / "registry/benchmarks/robosuite.json").read_text())["cases"]].index("lift")
-            self.assertEqual(rs[3][lift_i], "3")
+            # the hero: its data per benchmark from the registry (a PR once per URL; closed = sent), its caption and label
+            reg = R.Registry(tmp).load()
+            hero = json.loads(home.split('<script type="application/json" id="hero-data">')[1].split("</script>")[0])["benchmarks"]
+            self.assertEqual(sorted(b["name"] for b in hero), sorted(b.get("name") or k for k, b in reg.benchmarks.items()))
+            self.assertEqual(sum(b["n"] for b in hero), n_sims)
+            rs = next(b for b in hero if b["name"] == reg.benchmarks["robosuite"]["name"])
+            self.assertEqual((rs["sent"], rs["merged"]), (1, 0))   # Lift's PR: sent, not merged
+            self.assertEqual((sum(b["sent"] for b in hero), sum(b["merged"] for b in hero)), (1, 0))
+            nb = len(hero)
+            self.assertEqual(home.count('<figure id="grasp"'), 1)
+            self.assertIn('<span id="g-sent">1 fix sent upstream</span>', home)
+            self.assertIn(f'<span class="scope" id="g-scope">{n_sims:,} cases · {nb} benchmarks</span>', home)
+            self.assertIn('aria-label="A sampled robot gripper and its solid twin reach for the same brass cube. 1 fix sent '
+                          f'upstream, 0 merged across {n_sims:,} cases in {nb} benchmarks."', home)
+            self.assertIn('<script src="static/hero.js" defer></script>', home)
+            self.assertLess(home.index('id="grasp"'), home.index('class="hl"'))   # the strip sits under the hero
+            for gone in ("grasp-review", 'data-state="later"', "g-replay", "Preview", 'id="cov"', '<li class="cb', "map-k",
+                         'class="map"', 'id="tip"', "Coverage · one square"):
+                self.assertNotIn(gone, home)   # no demo controls, nothing left of the coverage map
+            for p in out.rglob("*.html"):   # the hero is on the home page only
+                if p != out / "index.html" and p.relative_to(out).parts[0] != "files":
+                    self.assertFalse('id="grasp"' in p.read_text() or "hero.js" in p.read_text(), p)
             idx_ = json.loads((out / "data/index.json").read_text())   # the table's rows: Lift has a record
             bi = [b[0] for b in idx_["benchmarks"]].index("robosuite")
             self.assertEqual([r[4] for r in idx_["rows"] if r[0] == bi and r[1] == "lift"], [1])
@@ -1038,7 +1055,6 @@ class Site(unittest.TestCase):
             self.assertFalse((out / "tracker").exists())
             sites = {bid: b["website"] for bid, b in R.Registry(tmp).load().benchmarks.items()}
             self.assertTrue(all(str(u).startswith("https://") for u in sites.values()), sites)
-            self.assertEqual({b[0]: b[4] for b in cov["b"]}, sites)
             idx = json.loads((out / "data/index.json").read_text())
             self.assertEqual({b[0]: b[4] for b in idx["benchmarks"]}, sites)
             for bid, url in sites.items():
@@ -1046,7 +1062,7 @@ class Site(unittest.TestCase):
             self.assertNotIn("tracker/" + TB, home)
             for phrase in ("The sim2real gap is one of the main hurdles in training models for robotics",
                            "Our goal is to fix that", "coding &amp; algorithms", "video understanding", "PhD-level physics",
-                           "finding gaps in open-source simulators", "community effort", "open, high-fidelity simulators",
+                           "finding gaps in open-source simulators",
                            "Frontier models have superb coding and algorithm skills"):
                 self.assertIn(phrase, home)  # the hero: lead line, three capabilities that combine, closing line
             for gone in ("Open source · sim-to-real bug finding", "no licence", "submitted simulated task", "removed as saturated",
@@ -1066,6 +1082,98 @@ class Site(unittest.TestCase):
                 self.assertIn(needle, fpage)
             self.assertNotIn("Latest verified finding", home)
             self.assertNotIn("one per case", home)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_hero_caption(self):
+        """The hero's caption and label (templates.hero, as static/hero.js writes them): singular and plural, none sent."""
+        sys.path.insert(0, str(REPO / "site"))
+        import templates as T
+        one = T.hero([{"name": "a", "n": 1, "sent": 0, "merged": 0}])
+        self.assertIn('<span id="g-sent">0 fixes sent upstream</span>', one)
+        self.assertIn('<span class="scope" id="g-scope">1 case · 1 benchmark</span>', one)
+        self.assertIn("0 fixes sent upstream, 0 merged across 1 case in 1 benchmark.", one)
+        many = T.hero([{"name": "a", "n": 2000, "sent": 200, "merged": 120}, {"name": "b", "n": 332, "sent": 80, "merged": 29}])
+        self.assertIn(">280 fixes sent upstream<", many)
+        self.assertIn("280 fixes sent upstream, 149 merged across 2,332 cases in 2 benchmarks.", many)
+        js = (REPO / "site/static/hero.js").read_text()
+        for needle in ("' fix':' fixes'", "' merged across '", "count(total,'case')", "count(data.length,'benchmark')"):
+            self.assertIn(needle, js)   # the script writes the same words
+        self.assertNotIn("grasp-review", T.HERO)
+
+    def test_hero_play(self):
+        """Visitors can move the hero's cube: a quiet hint that only the script reveals, vertical swipes left to page
+        scrolling, nothing under reduced motion, and no network."""
+        sys.path.insert(0, str(REPO / "site"))
+        import templates as T
+        self.assertIn('<span class="hint" aria-hidden="true" hidden>move the cube</span>', T.HERO)  # hidden without JS
+        self.assertIn('id="g-glow"', T.HERO)
+        css = (REPO / "site/static/style.css").read_text()
+        play = css[css.index("#grasp.live {"):]
+        self.assertIn("touch-action:pan-y pinch-zoom", play.split("}")[0])
+        self.assertIn("#grasp .scene {pointer-events:none}", css)
+        for rule in re.findall(r"^([^{}/@\n][^{}\n]*)\{", css[css.index("/* ---- home page hero"):], re.M):
+            if rule.strip() not in ("from", "to"):
+                self.assertTrue(all(s.strip().startswith(("#grasp", ".cover #grasp")) or s.strip() == "html"
+                                    for s in rule.split(",")), rule)   # hero styles stay scoped to #grasp
+        js = (REPO / "site/static/hero.js").read_text()
+        for needle in ("pointermove", "pointercancel", "pointerleave", "'click'", "pointerType==='touch'", "(pointer: coarse)",
+                       "holdFor=3500", "holdFor=1200", "panel.classList.toggle('live',!reduced.matches)", "if (reduced.matches) return;",
+                       "hint.hidden=reduced.matches"):
+            self.assertIn(needle, js)
+        for banned in ("fetch(", "XMLHttpRequest", "import(", "http://", "https://"):
+            self.assertNotIn(banned, js.replace("http://www.w3.org", ""))
+
+    def test_leaderboard(self):
+        """leaderboard/index.html: one row per GitHub user from registry/progress/; a PR counts once per URL, merged only
+        when merged (closed counts as sent); the tab is in the nav of every page; with no PRs, one short line."""
+        import re
+
+        def rows(out):
+            text = (out / "leaderboard/index.html").read_text()
+            return [tuple(re.sub(r"<[^>]+>", "", c) for c in re.findall(r"<td[^>]*>(.*?)</td>", tr))
+                    for tr in re.findall(r"<tr>(.*?)</tr>", text.split("<tbody>")[1])] if "<tbody>" in text else []
+
+        def build(tmp):
+            r = subprocess.run([PY, str(REPO / "site/build.py"), "--root", str(tmp), "--out", str(tmp / "dist"),
+                                "--no-cname"], **NO_TTY)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return tmp / "dist"
+        tmp = sandbox(Path(tempfile.mkdtemp(prefix="ss2r-lb-")))
+        try:
+            out = build(tmp)
+            self.assertEqual(rows(out), [("1", "@Ido-Zuk-Git", "1", "0", "1")])   # Lift's PR 876: sent, not merged
+            self.assertIn('href="https://github.com/Ido-Zuk-Git"', (out / "leaderboard/index.html").read_text())
+            for p in out.rglob("*.html"):
+                if p.relative_to(out).parts[0] == "files":
+                    continue   # contributors' explanation files, copied as they are
+                nav = re.search(r'<nav aria-label="Main">(.*?)</nav>', p.read_text()).group(1)
+                self.assertEqual(re.findall(r">([^<]+)</a>", nav), ["Coverage", "Leaderboard", "Frameworks", "Contribute", "GitHub"], p)
+            # another user: one PR merged (mentioned by two findings: counted once), one closed without merging
+            rec = json.loads(LIFT.read_text())
+            rec.update(benchmark=TB, case=TC)
+            run_ = rec["runs"][0]
+            run_.update(contributor="octocat", results_dir=None)
+            f = run_["findings"][0]
+            f.update(explanation=None, videos=None, links=[], contributor="octocat")
+            f["upstream_pr"].update(url="https://github.com/example/sim/pull/5", state="merged", author=None)
+            twin = copy.deepcopy(f)
+            twin["id"] = "s-R02"
+            closed = copy.deepcopy(f)
+            closed["id"] = "s-R03"
+            closed["upstream_pr"].update(url="https://github.com/example/sim/pull/6", state="closed")
+            run_["findings"] = [f, twin, closed]
+            (tmp / f"registry/progress/{TB}").mkdir(parents=True)
+            (tmp / f"registry/progress/{TB}/{TS}.json").write_text(json.dumps(rec))
+            out = build(tmp)
+            self.assertEqual(rows(out), [("1", "@octocat", "2", "1", "1"), ("2", "@Ido-Zuk-Git", "1", "0", "1")])
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+        tmp = sandbox(Path(tempfile.mkdtemp(prefix="ss2r-lb0-")), lift=False)
+        try:
+            out = build(tmp)
+            self.assertEqual(rows(out), [])
+            self.assertIn("No PRs sent yet.", (out / "leaderboard/index.html").read_text())
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

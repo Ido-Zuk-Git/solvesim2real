@@ -1,20 +1,92 @@
-// solvesim2real home page: the coverage map (one square per case, grouped by benchmark) and the benchmark Ledger.
-// The page works without this script (the benchmark table is plain HTML). With it: the map is drawn, the table can be
-// sorted and filtered, a benchmark's cases can be shown in place, and cases can be searched across all benchmarks.
-// Data: the inline #cov JSON (per benchmark: id, name, count, one state digit per case in registry order, website) and
-// data/index.json (benchmarks: [id, name, engine, engine closed, website]; rows: [benchmark index, case id, suite index,
-// state index, has own page];
-// detail[row]: {fw, strip: [[short, class, agent code, title]], n: [findings, verified, PRs open, PRs merged]}).
-// A single-file preview sets window.__SS2R_INDEX__ (the index, inlined) and window.__SS2R_SINGLE__ (links inert).
-// There is no page per benchmark: a benchmark opens its own website in a new tab; a case with a run opens its page.
 (function () {
+  "use strict";
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const motion = new Map();
+  const timing = {duration: 230, easing: "cubic-bezier(.2,.7,.2,1)"};
+
+  function animate(element, frames, complete) {
+    const previous = motion.get(element);
+    if (previous) previous.cancel();
+    motion.delete(element);
+    if (reduced.matches || !element.animate) {
+      if (complete) complete();
+      return;
+    }
+    const animation = element.animate(frames, timing);
+    motion.set(element, animation);
+    animation.onfinish = () => {
+      if (motion.get(element) !== animation) return;
+      motion.delete(element);
+      if (complete) complete();
+    };
+  }
+  reduced.addEventListener("change", () => {
+    if (reduced.matches) motion.forEach(animation => animation.finish());
+  });
+
+  function fold(element, from, opening, complete) {
+    const height = opening ? element.firstElementChild.getBoundingClientRect().height : 0;
+    animate(element, [
+      {height: from + "px", overflow: "hidden"},
+      {height: height + "px", overflow: "hidden"}
+    ], complete);
+  }
+
+  document.querySelectorAll("details").forEach(details => {
+    const summary = details.querySelector("summary");
+    const foldBody = document.createElement("div");
+    const inner = document.createElement("div");
+    inner.className = "fold-inner";
+    while (summary.nextSibling) inner.appendChild(summary.nextSibling);
+    foldBody.appendChild(inner);
+    details.appendChild(foldBody);
+    let closing = false;
+    summary.addEventListener("click", event => {
+      if (reduced.matches && !motion.has(foldBody)) return;
+      event.preventDefault();
+      const opening = !details.open || closing;
+      const height = details.open ? foldBody.getBoundingClientRect().height : 0;
+      details.open = true;
+      closing = !opening;
+      fold(foldBody, height, opening, () => {
+        details.open = opening;
+        closing = false;
+      });
+    });
+  });
+
+  if ("IntersectionObserver" in window) {
+    const entrances = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        if (!reduced.matches) entry.target.classList.add("arrive");
+        entrances.unobserve(entry.target);
+      });
+    });
+    document.querySelectorAll(".hl, .method, .sec-head, .prompt, .page > *").forEach(el => entrances.observe(el));
+  }
+
+  if (!document.getElementById("bt")) return;
+  const current = document.querySelector(".top [aria-current]");
+  const contribute = document.querySelector('.top a[href$="#correct"]');
+  if (current && contribute && "IntersectionObserver" in window) {
+    new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        current.removeAttribute("aria-current");
+        contribute.setAttribute("aria-current", "location");
+      } else {
+        contribute.removeAttribute("aria-current");
+        current.setAttribute("aria-current", "page");
+      }
+    }).observe(document.getElementById("correct"));
+  }
   var me = document.currentScript || document.querySelector("script[data-root]");
   var root = (me && me.getAttribute("data-root")) || "";
   var SINGLE = !!window.__SS2R_SINGLE__;
-  var STATE_CLASS = ["open", "prog", "verified", "propen", "merged"];
-  var cov = JSON.parse(document.getElementById("cov").textContent);
-  var byId = {};
-  cov.b.forEach(function (b, i) { byId[b[0]] = i; });
+  var STATE_CLASS = ["open", "prog", "propen", "merged"];   // build.STATES: not started, work started, PR sent, PR merged
+  var byId = {};   // benchmark id -> its index in data/index.json
+  document.querySelectorAll("#bt tr[data-b]").forEach(function (tr) { byId[tr.getAttribute("data-b")] = +tr.getAttribute("data-i"); });
+  var STATES = Array.prototype.map.call(document.querySelectorAll('input[name="fs"]'), function (el) { return el.value; }).filter(Boolean);
   var idx = null, bstart = [], failed = false;
   function $(id) { return document.getElementById(id); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
@@ -33,79 +105,7 @@
   }
   function noIndex() { failed = true; apply(); }
 
-  // ---------------------------------------------------------------- coverage map
-  // squares: 7 px on a wide screen; 5 px on a phone, so that the map stays short there and each square still reads
-  var CELL = 7, GAP = 2, PITCH = 9, tip = $("tip");
-  function sizes() { var small = window.innerWidth < 560; CELL = small ? 5 : 7; GAP = small ? 1 : 2; PITCH = CELL + GAP; }
-  function colors() {
-    var cs = getComputedStyle(document.documentElement), out = [];
-    for (var i = 0; i < 5; i++) out.push(cs.getPropertyValue("--s" + i).trim() || "#999");
-    return out;
-  }
-  function draw(box) {
-    var bi = +box.getAttribute("data-b"), b = cov.b[bi], n = b[2], s = b[3];
-    var w = Math.max(PITCH, box.clientWidth), cols = Math.max(1, Math.floor((w + GAP) / PITCH)), rows = Math.ceil(n / cols);
-    var cv = box.querySelector("canvas"), fresh = !cv, dpr = Math.max(1, window.devicePixelRatio || 1);
-    if (fresh) cv = document.createElement("canvas");
-    var cw = Math.min(n, cols) * PITCH - GAP, ch = Math.max(1, rows * PITCH - GAP);
-    cv.width = Math.round(cw * dpr); cv.height = Math.round(ch * dpr);
-    cv.style.width = cw + "px"; cv.style.height = ch + "px";
-    cv.setAttribute("role", "img");
-    cv.setAttribute("aria-label", b[1] + ": " + n + " cases");
-    var ctx = cv.getContext("2d"), col = colors();
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, cw, ch);
-    for (var k = 0; k < n; k++) {
-      ctx.fillStyle = col[+s.charAt(k)];
-      ctx.fillRect((k % cols) * PITCH, Math.floor(k / cols) * PITCH, CELL, CELL);
-    }
-    cv._cols = cols; cv._bi = bi;
-    if (fresh) {
-      box.innerHTML = ""; box.appendChild(cv);
-      cv.addEventListener("mousemove", hover); cv.addEventListener("mouseleave", function () { tip.style.display = "none"; });
-      cv.addEventListener("click", go);
-    }
-  }
-  function at(ev) {
-    var cv = ev.currentTarget, r = cv.getBoundingClientRect();
-    var c = Math.floor((ev.clientX - r.left) / PITCH), rr = Math.floor((ev.clientY - r.top) / PITCH);
-    var k = rr * cv._cols + c, b = cov.b[cv._bi];
-    return (c >= 0 && c < cv._cols && k >= 0 && k < b[2]) ? {bi: cv._bi, k: k} : null;
-  }
-  function hover(ev) {
-    var h = at(ev);
-    if (!h) { tip.style.display = "none"; return; }
-    var b = cov.b[h.bi], st = cov.states[+b[3].charAt(h.k)];
-    var name = idx ? idx.rows[bstart[h.bi] + h.k][1] : "case " + (h.k + 1);
-    tip.textContent = b[1] + " · " + name + " · " + st;
-    tip.style.display = "block";
-    tip.style.left = Math.max(4, Math.min(ev.clientX + 12, window.innerWidth - tip.offsetWidth - 8)) + "px";
-    tip.style.top = (ev.clientY + 14) + "px";
-  }
-  function go(ev) {
-    var h = at(ev);
-    if (!h) return;
-    var own = idx ? href(idx.rows[bstart[h.bi] + h.k]) : "";
-    if (own) { if (!SINGLE) location.href = own; }
-    else if (cov.b[h.bi][4]) window.open(cov.b[h.bi][4], "_blank", "noopener");
-  }
-  var boxes = Array.prototype.slice.call(document.querySelectorAll(".cells[data-b]"));
-  function drawAll() { sizes(); boxes.forEach(function (bx) { if (!bx.hasAttribute("data-large")) draw(bx); }); }
-  document.querySelectorAll("button[data-expand]").forEach(function (btn) {
-    btn.addEventListener("click", function () { var bx = btn.closest(".cells"); bx.removeAttribute("data-large"); draw(bx); });
-  });
-  drawAll();
-  var rt = null, lastW = window.innerWidth;
-  window.addEventListener("resize", function () {
-    clearTimeout(rt);
-    rt = setTimeout(function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; drawAll(); } }, 150);
-  });
-  if (window.matchMedia) {
-    var mq = window.matchMedia("(prefers-color-scheme: dark)");
-    if (mq.addEventListener) mq.addEventListener("change", drawAll);
-  }
-
-  // ---------------------------------------------------------------- benchmark Ledger
+  // Filters use the case index embedded at build time.
   var q = $("q"), ff = $("ff"), sortSel = $("sort"), tbody = document.querySelector("#bt tbody");
   var brows = Array.prototype.slice.call(tbody.querySelectorAll("tr[data-b]"));
   var btext = {};
@@ -127,11 +127,11 @@
       '<td class="c-sim mono">' + esc(bm[2]) + (bm[3] ? ' <span class="tag closed">engine closed</span>' : "") + "</td>" +
       '<td class="c-ph">' + strip(d) + "</td>" +
       '<td class="n" data-l="Findings">' + (nn ? nn[0] : "–") + '</td><td class="n" data-l="Verified">' + (nn ? nn[1] : "–") +
-      '</td><td class="n" data-l="PRs open/merged">' + (nn ? nn[2] + " / " + nn[3] : "–") + "</td>" +
+      '</td><td class="n" data-l="PRs sent/merged">' + (nn ? nn[2] + " / " + nn[3] : "–") + "</td>" +
       '<td class="c-st"><span class="st ' + STATE_CLASS[r[3]] + '">' + esc(idx.states[r[3]]) + "</span></td></tr>";
   }
   function apply() {
-    var t = (q.value || "").trim().toLowerCase(), s = state(), si = cov.states.indexOf(s), fi = -1;
+    var t = (q.value || "").trim().toLowerCase(), s = state(), si = STATES.indexOf(s), fi = -1;
     if (ff.value && idx) idx.frameworks.forEach(function (f, i) { if (f[0] === ff.value) fi = i; });
     var filtering = !!(t || s || ff.value), count = {}, hits = [];
     if (idx && filtering) {
@@ -149,7 +149,7 @@
       var id = tr.getAttribute("data-b"), ok = true;
       if (filtering) {
         if (idx) ok = !!count[id];
-        else ok = (!t || btext[id].indexOf(t) >= 0) && (si < 0 || cov.b[byId[id]][3].indexOf(String(si)) >= 0);
+        else ok = (!t || btext[id].indexOf(t) >= 0) && (si < 0 || +tr.getAttribute("data-c").split(",")[si] > 0);
       }
       tr.hidden = !ok;
       var x = tr.nextElementSibling;
@@ -196,26 +196,45 @@
     if (!btn || !idx) return;
     var tr = btn.closest("tr"), x = tr.nextElementSibling;
     if (x && x.classList.contains("bx")) {
-      x.remove(); btn.setAttribute("aria-expanded", "false"); btn.textContent = "show cases"; return;
+      const opening = btn.getAttribute("aria-expanded") === "false";
+      const body = x.querySelector(".case-fold");
+      btn.setAttribute("aria-expanded", String(opening));
+      btn.textContent = opening ? "hide cases" : "show cases";
+      fold(body, body.getBoundingClientRect().height, opening, () => {
+        if (!opening) x.remove();
+      });
+      return;
     }
-    var id = tr.getAttribute("data-b"), bi = byId[id], b = cov.b[bi], start = bstart[bi], n = b[2], pick = [], k;
+    var bi = byId[tr.getAttribute("data-b")], start = bstart[bi], n = +tr.getAttribute("data-n"), pick = [], k;
     for (k = 0; k < n; k++) if (idx.rows[start + k][3] > 0) pick.push(start + k);
     for (k = 0; k < n && pick.length < 25; k++) if (idx.rows[start + k][3] === 0) pick.push(start + k);
     var row = document.createElement("tr");
     row.className = "bx";
-    row.innerHTML = '<td colspan="' + tr.cells.length + '"><div class="bxi"><table class="ledger">' + LEDGER_HEAD + "<tbody>" + pick.map(caseRow).join("") +
-      '</tbody></table>' + (n > pick.length ? '<p class="sub">Showing ' + pick.length + " of " + n.toLocaleString() +
-      " cases, those with progress first; search for a case id to find any other.</p>" : "") + "</div></td>";
+    row.innerHTML = '<td colspan="' + tr.cells.length + '"><div class="case-fold"><div class="bxi"><div class="tw"><table class="ledger">' + LEDGER_HEAD + "<tbody>" + pick.map(caseRow).join("") +
+      '</tbody></table></div>' + (n > pick.length ? '<p class="sub">Showing ' + pick.length + " of " + n.toLocaleString() +
+      " cases, those with progress first; search for a case id to find any other.</p>" : "") + "</div></div></td>";
     tr.parentNode.insertBefore(row, tr.nextSibling);
+    fold(row.querySelector(".case-fold"), 0, true);
     btn.setAttribute("aria-expanded", "true"); btn.textContent = "hide cases";
   });
-  [q, ff].forEach(function (el) { el.addEventListener("input", function () { shown = 100; apply(); }); });
-  document.querySelectorAll('input[name="fs"]').forEach(function (el) { el.addEventListener("change", function () { shown = 100; apply(); }); });
-  sortSel.addEventListener("change", sortRows);
+  function refresh() {
+    shown = 100;
+    apply();
+    animate(tbody, [{opacity: .72}, {opacity: 1}]);
+    if (!casesBox.hidden) animate(crows, [{opacity: .72}, {opacity: 1}]);
+  }
+  q.addEventListener("input", refresh);
+  ff.addEventListener("change", refresh);
+  document.querySelectorAll('input[name="fs"]').forEach(el => el.addEventListener("change", refresh));
+  sortSel.addEventListener("change", () => {
+    sortRows();
+    animate(tbody, [{opacity: .72}, {opacity: 1}]);
+  });
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a[data-href]")) e.preventDefault(); });
 
-  if (window.__SS2R_INDEX__) loaded(window.__SS2R_INDEX__);
-  else if (window.fetch && location.protocol !== "file:") {
-    fetch(root + "data/index.json").then(function (r) { if (!r.ok) throw r; return r.json(); }).then(loaded, noIndex);
-  } else noIndex();
+  try {
+    loaded(JSON.parse($("case-index").textContent));
+  } catch (error) {
+    noIndex();
+  }
 })();

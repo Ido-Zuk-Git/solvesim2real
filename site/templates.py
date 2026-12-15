@@ -1,15 +1,12 @@
-"""All HTML of the website (theme "Ledger": tracker first, with the coverage map at the top of the home page).
-build.py turns the registry into plain dicts ("views") and calls these functions; nothing here reads files.  To change
-the design, replace this module and static/style.css; the view dicts are the interface (documented on each function).
-"""
+"""Render the registry views as static pages."""
 from __future__ import annotations
 
 import json
 from html import escape
 
 SITE_NAME = "solvesim2real"
-STATE_CLASS = {"open": "open", "in progress": "prog", "finding verified": "verified", "PR open": "propen",
-               "PR merged": "merged"}
+STATE_CLASS = {"not started": "open", "work started": "prog", "PR sent": "propen", "PR merged": "merged"}   # build.STATES
+STATES = list(STATE_CLASS)
 _BUILT = {"stamp": "", "repo": ""}
 CLOSED_TAG = ' <span class="tag closed" title="closed physics engine: corrections can only go to the benchmark\'s own code">engine closed</span>'
 
@@ -22,18 +19,27 @@ def e(x) -> str:
     return escape("" if x is None else str(x), quote=True)
 
 
+MARK = """<svg class="mark" aria-hidden="true" width="32" height="32" viewBox="0 0 32 32" fill="none">
+  <path d="m16 2 13 7v14l-13 7Z" fill="currentColor" fill-opacity=".14"/>
+  <g stroke="currentColor" stroke-width="1.55" stroke-linejoin="round">
+    <path d="m16 2 13 7v14l-13 7V16l13-7"/><path d="M16 2 3 9v14l13 7M3 9l13 7" stroke-dasharray="1.3 2.3"/>
+  </g><path d="m16 10 5.5 3-5.5 3-5.5-3Z" fill="currentColor"/>
+</svg>"""
+
+
 def page(title: str, body: str, root: str, active: str = "", scripts: str = "") -> str:
     """root: relative path from this page to the site root ('' or '../' ...)."""
     nav = "".join(f'<a href="{root}{h}"{" aria-current=page" if k == active else ""}>{lbl}</a>' for k, h, lbl in (
-        ("sims", "index.html", "Coverage"), ("frameworks", "frameworks/index.html", "Frameworks")))
+        ("sims", "index.html", "Coverage"), ("leaderboard", "leaderboard/index.html", "Leaderboard"),
+        ("frameworks", "frameworks/index.html", "Frameworks"), ("contribute", "index.html#correct", "Contribute")))
     nav += f'<a href="{e(_BUILT["repo"])}">GitHub</a>'
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>{e(title)} · {SITE_NAME}</title><link rel="stylesheet" href="{root}static/style.css"></head>
-<body><header class="top"><div class="wrap"><a class="brand" href="{root}index.html">solve<span>sim2real</span></a>
+<body><header class="top"><div class="wrap"><a class="brand" href="{root}index.html">{MARK}<span>solve<b>sim2real</b></span></a>
 <nav aria-label="Main">{nav}</nav></div></header>
 <main>{body}</main>
-{scripts}
+{scripts}<script src="{root}static/site.js" data-root="{root}" defer></script>
 </body></html>
 """
 
@@ -57,7 +63,7 @@ def engine_tags(b: dict) -> str:
 
 LEDGER_HEAD = ('<thead><tr><th>Simulation</th><th>Engine</th><th>Phases · agent per phase · framework</th>'
                '<th class="n" title="Findings">Find.</th><th class="n" title="Findings verified by a human">Ver.</th>'
-               '<th class="n" title="Upstream PRs open / merged">PRs</th><th>State</th></tr></thead>')
+               '<th class="n" title="Upstream PRs sent / merged">PRs</th><th>State</th></tr></thead>')
 
 
 def legend(fw_legend: str) -> str:
@@ -91,14 +97,14 @@ def bar(counts: list[int], states: list[str]) -> str:
     tot = max(1, sum(counts))
     return '<span class="sbar" aria-hidden="true">' + "".join(
         f'<i style="width:{100 * c / tot:.3f}%;background:var(--s{i})" title="{e(states[i])}: {c:,}"></i>'
-        for i, c in enumerate(counts) if c) + "</span>"
+        for i, c in reversed(list(enumerate(counts))) if c and i) + "</span>"   # most advanced state first, from the left
 
 
 def progress_text(counts: list[int], states: list[str]) -> str:
     started = sum(counts[1:])
     if not started:
         return "not started"
-    parts = [f"{started:,} started"] + [f"{c:,} {states[i]}" for i, c in enumerate(counts) if i >= 2 and c]
+    parts = [f"{started:,} started"] + [f"{c:,} with {states[i]}" for i, c in enumerate(counts) if i >= 2 and c]
     return " · ".join(parts)
 
 
@@ -111,73 +117,166 @@ def ext(url: str | None, text: str, cls: str = "") -> str:
 
 
 def bench_table(rows: list[dict], states: list[str], root: str, tid: str = "", sat: bool = True) -> str:
-    """rows: [{id, name, website, year, sim, sim_full, engine, engine_full, n, counts [5], progress (0-1), b (view),
+    """rows: [{id, i (index in data/index.json), name, website, year, sim, sim_full, engine, engine_full, n, counts [4] (STATES), progress (0-1), b (view),
     saturation}] -> the benchmark Ledger (one row per benchmark; works without JavaScript)."""
     out = []
     for r in rows:
         out.append(
-            f'<tr data-b="{e(r["id"])}" data-year="{r["year"] or 0}" data-n="{r["n"]}" data-p="{r["progress"]:.6f}" '
+            f'<tr data-b="{e(r["id"])}" data-i="{r["i"]}" data-c="{",".join(map(str, r["counts"]))}" data-year="{r["year"] or 0}" data-n="{r["n"]}" data-p="{r["progress"]:.6f}" '
             f'data-name="{e(r["name"].lower())}" data-s="{e((r["name"] + " " + r["id"] + " " + r["sim_full"] + " " + r["engine_full"]).lower())}">'
             f'<td class="c-b">{ext(r.get("website"), e(r["name"]), "scene")}{engine_tags(r["b"])}</td>'
-            f'<td class="n c-y" data-l="Year">{e(r["year"] or "–")}</td>'
             f'<td class="c-se" data-l="Simulator · engine"><span class="mono" title="{e(r["sim_full"])}">{e(r["sim"])}</span>'
             f'<span class="sub" title="{e(r["engine_full"])}">{e(r["engine"])}</span></td>'
             f'<td class="n c-n" data-l="Cases">{r["n"]:,}</td>'
             f'<td class="c-pr" data-l="Progress">{bar(r["counts"], states)}<span class="sub">{e(progress_text(r["counts"], states))}</span></td>'
             + (f'<td class="c-sat" data-l="Saturation">{sat_short(r.get("saturation"))}</td>' if sat else "") +
             f'<td class="c-x"><button type="button" class="exp" hidden aria-expanded="false">show cases</button></td></tr>')
-    head = ('<thead><tr><th>Benchmark</th><th class="n">Year</th><th>Simulator · engine</th><th class="n">Cases</th>'
+    head = ('<thead><tr><th>Benchmark</th><th>Simulator · engine</th><th class="n">Cases</th>'
             f'<th>Progress</th>{"<th>Saturation</th>" if sat else ""}<th><span class="vh">Cases</span></th></tr></thead>')
     return f'<div class="tw"><table class="btab"{f" id={tid}" if tid else ""}>{head}<tbody>{"".join(out)}</tbody></table></div>'
 
 
+# The home page hero, "the shared grasp" (motion: static/hero.js; styles: the #grasp rules in static/style.css).  The
+# caption and label are written here as well, so they are right before the script runs (and without it).
+HERO = """<figure id="grasp" role="img" aria-label="@@LABEL@@">
+  <svg class="scene" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 414">
+    <defs>
+      <radialGradient id="g-room" cx=".43" cy=".42" r=".76">
+        <stop stop-color="#3a4d3e"/><stop offset=".38" stop-color="#2a3e33"/>
+        <stop offset=".75" stop-color="#1c3028"/><stop offset="1" stop-color="#10231e"/>
+      </radialGradient>
+      <radialGradient id="g-halo">
+        <stop stop-color="#ffda74" stop-opacity=".42"/><stop offset=".17" stop-color="#efbd59" stop-opacity=".22"/>
+        <stop offset=".52" stop-color="#d7ac59" stop-opacity=".08"/><stop offset="1" stop-color="#d7ac59" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="g-shade">
+        <stop stop-color="#040a08" stop-opacity=".76"/><stop offset="1" stop-color="#040a08" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="g-metal" x1=".15" y1="0" x2=".8" y2="1">
+        <stop stop-color="#e3e4d6"/><stop offset=".27" stop-color="#c7cfc2"/>
+        <stop offset=".66" stop-color="#a3b2a6"/><stop offset="1" stop-color="#788c81"/>
+      </linearGradient>
+      <linearGradient id="g-bright" x2=".28" y2="1">
+        <stop stop-color="#fff5cc"/><stop offset=".4" stop-color="#d8dcca"/><stop offset="1" stop-color="#abbcb0"/>
+      </linearGradient>
+      <linearGradient id="g-edge" x2=".3" y2="1">
+        <stop stop-color="#899c91"/><stop offset=".45" stop-color="#596e63"/><stop offset="1" stop-color="#35483f"/>
+      </linearGradient>
+      <linearGradient id="g-rubber" x2=".15" y2="1">
+        <stop stop-color="#43564d"/><stop offset=".45" stop-color="#192822"/><stop offset="1" stop-color="#34453c"/>
+      </linearGradient>
+      <linearGradient id="g-brass" x2=".8" y2="1">
+        <stop stop-color="#fff2ac"/><stop offset=".42" stop-color="#f3c433"/><stop offset="1" stop-color="#b78527"/>
+      </linearGradient>
+      <linearGradient id="g-cube-top" x2=".4" y2="1">
+        <stop stop-color="#ffefae"/><stop offset="1" stop-color="#ffdb61"/>
+      </linearGradient>
+      <linearGradient id="g-cube-side" x2="1" y2=".7">
+        <stop stop-color="#c4932e"/><stop offset="1" stop-color="#866025"/>
+      </linearGradient>
+      <radialGradient id="g-bearing" cx=".34" cy=".25" r=".86">
+        <stop stop-color="#e2e3d3"/><stop offset=".57" stop-color="#a8b6a9"/><stop offset="1" stop-color="#687d6e"/>
+      </radialGradient>
+      <linearGradient id="g-front" gradientUnits="userSpaceOnUse" x1="-1" x2="48">
+        <stop stop-color="black"/><stop offset="1" stop-color="white"/>
+      </linearGradient>
+      <mask id="g-solid-mask" maskUnits="userSpaceOnUse" x="-880" y="-145" width="930" height="255">
+        <rect x="-880" y="-145" width="930" height="255" fill="url(#g-front)"/>
+      </mask>
+      <linearGradient id="g-weld" gradientUnits="userSpaceOnUse" x1="-30" x2="4">
+        <stop stop-color="black"/><stop offset=".55" stop-color="white"/><stop offset="1" stop-color="black"/>
+      </linearGradient>
+      <mask id="g-weld-mask" maskUnits="userSpaceOnUse" x="-880" y="-145" width="930" height="255">
+        <rect x="-880" y="-145" width="930" height="255" fill="url(#g-weld)"/>
+      </mask>
+      <linearGradient id="g-top-shade" x2="0" y2="1">
+        <stop stop-color="#0c1512" stop-opacity=".91"/><stop offset=".43" stop-color="#0c1512" stop-opacity=".76"/><stop offset="1" stop-color="#0c1512" stop-opacity="0"/>
+      </linearGradient>
+      <linearGradient id="g-fade" x2="0" y2="1">
+        <stop offset=".65" stop-color="#09110f" stop-opacity="0"/><stop offset="1" stop-color="#09110f" stop-opacity=".87"/>
+      </linearGradient>
+      <pattern id="g-returns" width="54" height="51" patternUnits="userSpaceOnUse"></pattern>
+      <g id="g-stock"></g>
+      <g id="g-cloud"></g>
+      <g id="g-cut" fill="none" stroke="#ffdb73" stroke-width="1.75" stroke-linejoin="round"></g>
+      <pattern id="g-grain" width="117" height="107" patternUnits="userSpaceOnUse"></pattern>
+    </defs>
+    <rect id="g-backdrop" fill="url(#g-room)"/>
+    <g id="g-world">
+      <ellipse id="g-glow" cx="18" cy="1" rx="274" ry="208" fill="url(#g-halo)"/>
+      <ellipse cx="277" cy="111" rx="362" ry="50" transform="rotate(-10 277 111)" fill="url(#g-shade)"/>
+      <g id="g-dust"></g>
+      <g id="g-trails"></g>
+      <g id="g-left">
+        <use href="#g-cloud"/>
+        <use href="#g-stock" mask="url(#g-solid-mask)"/>
+        <use id="g-contact" href="#g-cut" mask="url(#g-weld-mask)"/>
+      </g>
+      <g id="g-right"><use href="#g-stock"/></g>
+      <g id="g-cube"></g>
+      <g id="g-arrivals"></g>
+    </g>
+    <rect id="g-film" fill="url(#g-grain)" opacity=".33"/>
+    <rect width="100%" height="64" fill="url(#g-top-shade)"/>
+    <rect id="g-bottom" fill="url(#g-fade)"/>
+  </svg>
+  <div class="sides" aria-hidden="true"><span>Simulation</span><span>Reality</span></div>
+  <span class="hint" aria-hidden="true" hidden>move the cube</span>
+  <figcaption aria-hidden="true">
+    <span class="pr-caption"><svg width="14" height="16" viewBox="0 0 14 16" fill="none" stroke="currentColor" stroke-width="1.35" aria-hidden="true"><path d="M3 5v6m4-7h2a2 2 0 0 1 2 2v5M9 1.8 6.8 4 9 6.2"/><circle cx="3" cy="3" r="1.6"/><circle cx="3" cy="13" r="1.6"/><circle cx="11" cy="13" r="1.6"/></svg><span id="g-sent">@@SENT@@</span></span>
+    <span class="scope" id="g-scope">@@SCOPE@@</span>
+  </figcaption>
+</figure>"""
+
+
+def hero(benchmarks: list[dict]) -> str:
+    """benchmarks: [{name, n, sent, merged}] -> the figure, its caption and label filled as static/hero.js fills them."""
+    total, sent, merged, nb = (sum(b["n"] for b in benchmarks), sum(b["sent"] for b in benchmarks),
+                               sum(b["merged"] for b in benchmarks), len(benchmarks))
+
+    def count(n, word):
+        return f"{n:,} {word}{'' if n == 1 else 's'}"
+    status = f"{sent:,} {'fix' if sent == 1 else 'fixes'} sent upstream"
+    label = (f"A sampled robot gripper and its solid twin reach for the same brass cube. {status}, {merged:,} merged "
+             f"across {count(total, 'case')} in {count(nb, 'benchmark')}.")
+    return (HERO.replace("@@LABEL@@", e(label)).replace("@@SENT@@", e(status))
+            .replace("@@SCOPE@@", e(f"{count(total, 'case')} · {count(nb, 'benchmark')}")))
+
+
 def home(v: dict, root: str) -> str:
-    """v: states [5 labels], counts {state: n}, totals {simulations, benchmarks, findings, verified, prs_open, prs_merged},
-    bstats {benchmarks, started, verified, merged}, map_blocks [{i, id, name, href, year, sim, engine, n, counts [5],
-    large, wide, b, website}], map_json (str), bench_rows (see bench_table), frameworks [{id, name}], fw_legend"""
+    """v: states [4 labels], counts {state: n}, totals {simulations, benchmarks, findings, verified, prs, prs_merged,
+    cases_pr}, bstats {benchmarks, started, verified, merged}, hero [{name, n, sent, merged}] (one per benchmark),
+    bench_rows (see bench_table), frameworks [{id, name}], fw_legend, prompt, index_json"""
     t, cnt, bs, st = v["totals"], v["counts"], v["bstats"], v["states"]
-    sq = "".join(f'<span><i class="sq s{i}"></i>{e(s)} <b class="mono">{cnt.get(s, 0):,}</b></span>' for i, s in enumerate(st))
-    blocks = []
-    for m in v["map_blocks"]:
-        c = m["counts"]
-        mini = f'{m["n"]:,}' + (f' · <b>{sum(c[1:]):,} started</b>' if sum(c[1:]) else "")
-        # flex row packing: each block starts at a width that suits its square count and grows to fill its row,
-        # so rows end flush whatever the mix of sizes; the canvas re-flows to the final width
-        n = m["n"]
-        basis = 220 if n <= 150 else 300 if n <= 400 else 460
-        full = m["large"] or m.get("full")
-        cls = "mb wide" if full else ("mb big" if n > 300 else "mb")
-        sty = "" if full else f' style="flex:{basis / 100:g} 1 {basis}px"'
-        inner = (f'<div class="sum">{bar(c, st)}</div><button type="button" data-expand="{m["i"]}">Draw all {m["n"]:,} squares</button>'
-                 if m["large"] else "")
-        blocks.append(f'<div class="{cls}"{sty}><div class="t">{ext(m.get("website"), e(m["name"]))}<span class="c">{mini}</span></div>'
-                      f'<div class="m" title="{e(m["sim_full"])} · {e(m["engine_full"])}">{e(m["year"] or "")} · {e(m["sim"])} · {e(m["engine"])}'
-                      f'{" · engine closed" if m["b"].get("engine_closed") else ""}</div>'
-                      f'<div class="cells" data-b="{m["i"]}"{" data-large=1" if m["large"] else ""}>{inner}</div></div>')
+    hero_json = json.dumps({"benchmarks": v["hero"]}, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
     chips = "".join(f'<label><input type="radio" name="fs" value="{e(s)}"{" checked" if s == "" else ""}> {e(lbl)}<b>{n:,}</b></label>'
                     for s, lbl, n in [("", "All", t["simulations"])] + [(s, s, cnt.get(s, 0)) for s in st])
     fopts = "".join(f'<option value="{e(f["id"])}">{e(f["name"])}</option>' for f in v["frameworks"])
-    body = f"""<section class="cover" aria-labelledby="h-cover"><div class="wrap">
-<h1 id="h-cover">Every open robot benchmark runs on a simulator. Is its physics right?</h1>
+    index_json = v["index_json"].replace("<", "\\u003c")
+    stats = []
+    n_cases = t["simulations"]   # the strip counts cases, not benchmarks
+    for n, label in ((n_cases, "cases"), (n_cases - cnt.get(st[0], 0), "with work started"),
+                     (t["cases_verified"], "with a verified finding"), (cnt.get(st[-1], 0), "with a merged fix")):
+        fill = max(100 / 7, 100 * n / max(1, n_cases)) if n else 0   # any progress lights at least one of the 7 dots
+        stats.append(f'<div><b>{n:,}</b><span>{label}</span>'
+                     f'<span class="samples" style="--fill:{fill:.3f}%" aria-hidden="true"></span></div>')
+    body = f"""<section class="cover" aria-labelledby="h-cover"><div class="wrap intro">
+<h1 id="h-cover">Open-source community effort<br> to close the <em>sim2real gap</em></h1>
 <p class="lead">The sim2real gap is one of the main hurdles in training models for robotics. <b>Our goal is to fix that.</b></p>
 <p class="vh">Frontier models have superb coding and algorithm skills, strong video understanding, and PhD-level physics
-understanding. Combining these enables finding gaps in open-source simulators.</p>
-<div class="mix" aria-hidden="true"><span class="who">Frontier models</span>
-<span class="cap" style="--i:0">coding &amp; algorithms</span><span class="op" style="--i:0">+</span>
-<span class="cap" style="--i:1">video understanding</span><span class="op" style="--i:1">+</span>
-<span class="cap" style="--i:2">PhD-level physics</span><span class="op eq" style="--i:2">→</span>
+understanding. Combining these enables finding gaps in open-source simulators.</p></div>
+{hero(v["hero"])}
+<div class="wrap"><div class="hl" aria-label="Progress by case">
+{"".join(stats)}</div></div>
+</section>
+<div class="method"><div class="wrap"><div class="mix" aria-hidden="true"><span class="who">Frontier models</span>
+<span class="cap">coding &amp; algorithms</span><span class="op">+</span>
+<span class="cap">video understanding</span><span class="op">+</span>
+<span class="cap">PhD-level physics</span><span class="op eq">→</span>
 <span class="res"><svg viewBox="0 0 40 16" width="40" height="16"><path class="real" d="M1 11 C8 11 10 5 16 5 S26 12 32 9 S38 6 39 6"/>
-<path class="sim" d="M1 11 C8 11 10 5 16 5 S26 12 32 9 S38 6 39 6"/></svg>finding gaps in open-source simulators</span></div>
-<p class="close">We believe this should be a community effort: all of us benefit from open, high-fidelity simulators.</p>
-<div class="hl" aria-label="Progress by benchmark">
-<div><b>{bs["benchmarks"]}</b><span>benchmarks</span></div><div><b>{bs["started"]}</b><span>with work started</span></div>
-<div><b>{bs["verified"]}</b><span>with a verified finding</span></div><div><b>{bs["merged"]}</b><span>with a merged fix</span></div></div>
-<div class="map" aria-label="Coverage map: one square per simulation, grouped by benchmark, newest benchmark first">
-<div class="map-h"><span class="eyebrow">Coverage · one square = one case · newest benchmark first</span>
-<span class="map-f">{sq}</span></div>
-<div class="mapgrid">{"".join(blocks)}</div></div>
-</div></section>
-<div class="tip" id="tip" role="status"></div>
+<path class="sim" d="M1 11 C8 11 10 5 16 5 S26 12 32 9 S38 6 39 6"/></svg>finding gaps in open-source simulators</span></div></div></div>
+<script type="application/json" id="case-index">{index_json}</script>
+<script type="application/json" id="hero-data">{hero_json}</script>
 <section id="tracker" class="tracker"><div class="wrap">
 <div class="sec-head"><h2>Benchmarks</h2><span class="eyebrow">{bs["benchmarks"]} benchmarks · {t["simulations"]:,} cases</span></div>
 <form class="tools" onsubmit="return false"><label class="search" for="q">Search <input id="q" type="search" placeholder="benchmark, simulator, engine, or a case id…"></label>
@@ -186,16 +285,15 @@ understanding. Combining these enables finding gaps in open-source simulators.</
 <div class="chips" role="group" aria-label="Case state">{chips}</div></form>
 {bench_table(v["bench_rows"], st, root, "bt", sat=False)}
 <p class="sub nomatch" id="nob" hidden>No benchmark matches.</p>
-<div id="cases" class="cases" hidden><div class="sec-head sm"><h3>Matching cases</h3><span class="eyebrow" id="ccount"></span></div>
+<div id="cases" class="cases" hidden><div class="sec-head sm"><h3>Matching cases</h3><span class="eyebrow" id="ccount" aria-live="polite"></span></div>
 <div class="tw"><table class="ledger">{LEDGER_HEAD}<tbody id="rows"></tbody></table></div><div class="more" id="more"></div>{legend(v["fw_legend"])}</div>
 </div></section>
-<section id="correct" class="correct"><div class="wrap"><div class="sec-head"><h2>Correct a simulation</h2></div>
+<section id="correct" class="correct"><div class="wrap"><div class="correct-intro"><div class="sec-head"><h2>Correct a simulation</h2></div>
 <p>Paste this prompt into your coding agent. It sets up the repository, lets you choose a framework and an open simulation,
-and stops for your verification before anything is sent upstream.</p>
-{prompt_box(v["prompt"])}</div></section>
-<script type="application/json" id="cov">{v["map_json"]}</script>"""
+and stops for your verification before anything is sent upstream.</p></div>
+{prompt_box(v["prompt"])}</div></section>"""
     return page("Coverage by benchmark", body, root, "sims",
-                scripts=f'<script src="{root}static/site.js" data-root="{root}" defer></script>')
+                scripts=f'<script src="{root}static/hero.js" defer></script>')
 
 
 def _yn(x) -> str:
@@ -244,21 +342,22 @@ def simulation_page(v: dict, root: str) -> str:
                            ')</summary><ul>' + "".join(f'<li><span class="mono">{e(k["id"])}</span> {e(k["title"])}</li>'
                                                        for k in r["candidates"]) + '</ul></details>')
         res = f'<a href="{e(r["results_href"])}">results folder</a>' if r.get("results_href") else "results not submitted yet"
-        runs.append(f"""<div class="box"><h4><span>Run {e(r["id"])}</span><span>{e(r.get("status") or "")} · {res}</span></h4>
+        runs.append(f"""<div class="box"><h2><span>Run {e(r["id"])}</span><span>{e(r.get("status") or "")} · {res}</span></h2>
 <div class="pad"><div class="meta">{meta}</div></div>
 <ol class="tl" aria-label="Phase timeline">{tl}</ol></div>
-<div class="grid2"><div class="box"><h4><span>Findings and cases examined</span><span>{len(r["findings"])}</span></h4><div class="findings">{finds_html}</div></div>
-<div class="box"><h4><span>Agents (the framework's agent signature)</span></h4><div class="tw"><table><thead><tr><th>Slot</th><th>Started by</th><th>Agent</th><th>Model</th></tr></thead><tbody>{slots}</tbody></table></div></div></div>""")
+<div class="grid2"><div class="box"><h2><span>Findings and cases examined</span><span>{len(r["findings"])}</span></h2><div class="findings">{finds_html}</div></div>
+<div class="box"><h2><span>Agents (the framework's agent signature)</span></h2><div class="tw"><table><thead><tr><th>Slot</th><th>Started by</th><th>Agent</th><th>Model</th></tr></thead><tbody>{slots}</tbody></table></div></div></div>""")
     scene = f'<span>scene <b>{e(v["scene"])}</b></span>' if v.get("scene") else ""
-    body = f"""<div class="wrap page"><div><p class="crumbs"><a href="{root}index.html#tracker">Benchmarks</a> /
+    body = f"""<header class="mast"><div class="instrument" aria-hidden="true">{MARK}</div><div class="wrap"><p class="crumbs"><a href="{root}index.html#tracker">Benchmarks</a> /
 {ext(b.get("website"), e(b["name"]))} / {e(v["case"]["id"])}</p>
-<div class="ihead"><div><div class="eyebrow">Simulation</div><h2 class="mono">{e(b["name"])} · {e(v["case"]["id"])}</h2>
+<div class="ihead"><div><div class="eyebrow">Simulation</div><h1>{e(b["name"])} · <em>{e(v["case"]["id"])}</em></h1>
 <div class="meta"><span>{e(v["case"].get("description") or "")}</span>{scene}</div></div>
-{state_badge(v["state"])}</div></div>
+{state_badge(v["state"])}</div></div></header>
+<div class="wrap page">
 <div class="strip"><div><b>{c["runs"]}</b><span>runs</span></div><div><b>{c["findings"]}</b><span>findings</span></div>
 {f'<div><b>{c["examined"]}</b><span>cases examined, no finding</span></div>' if c.get("examined") else ""}
 <div><b>{c["verified"]}</b><span>verified by a human</span></div><div><b>{c["corrections_verified"]}</b><span>corrections cleared to send</span></div>
-<div><b>{c["prs_open"]} / {c["prs_merged"]}</b><span>PRs open / merged</span></div></div>
+<div><b>{c["prs"]} / {c["prs_merged"]}</b><span>PRs sent / merged</span></div></div>
 {"".join(runs)}</div>"""
     return page(f'{v["case"]["id"]} ({b["name"]})', body, root, "sims")
 
@@ -310,7 +409,6 @@ def finding_page(v: dict, root: str) -> str:
     cor = v.get("correction") or {}
     if cor:
         rv = cor.get("review") or {}
-        rv = cor.get("review") or {}
         cost = (f'{e(cor["cost_pct"])} %' if cor.get("cost_pct") is not None else
                 "within the limit, by the Reviewer's F2" if rv.get("outcome") == "approve" and "F2 yes" in (rv.get("summary") or "")
                 else "not reported")
@@ -332,18 +430,38 @@ def finding_page(v: dict, root: str) -> str:
                    'and the correction.</div>')
     links = " · ".join(f'<a href="{e(l["href"])}">{e(l["label"])}</a>' for l in v["links"] if l.get("href"))
     links_html = f'<p class="links">{links}</p>' if links else ""
-    body = f"""<div class="wrap page"><div><p class="crumbs"><a href="{root}index.html#tracker">Benchmarks</a> /
+    body = f"""<header class="mast"><div class="instrument" aria-hidden="true">{MARK}</div><div class="wrap"><p class="crumbs"><a href="{root}index.html#tracker">Benchmarks</a> /
 {ext(v["b"].get("website"), e(v["b"]["name"]))} / <a href="{root}{e(v["sim_href"])}">{e(v["case"]["id"])}</a> / {e(f["id"])}</p>
 <div class="eyebrow">{"Case examined" if examined(f) else "Finding"} · run {e(v["run_id"])} · {e(f["status"].replace("_", " "))}</div>
-<h2>{e(f.get("title") or f["id"])}</h2><p class="claim">{e(f["claim"])}</p></div>
+<h1>{e(f.get("title") or f["id"])}</h1><p class="claim">{e(f["claim"])}</p></div></header>
+<div class="wrap page">
 {vids}
-<div class="box"><h4><span>Explanation</span></h4><div class="pad">{expl}</div></div>
-<div class="grid2"><div class="box"><h4><span>Human verification</span></h4>{hv_html}</div>
-<div class="box"><h4><span>Correction</span></h4>{cor_html}</div></div>
-<div class="box"><h4><span>Upstream pull request</span></h4>{pr_html}</div>
+<div class="box"><h2><span>Explanation</span></h2><div class="pad">{expl}</div></div>
+<div class="grid2"><div class="box"><h2><span>Human verification</span></h2>{hv_html}</div>
+<div class="box"><h2><span>Correction</span></h2>{cor_html}</div></div>
+<div class="box"><h2><span>Upstream pull request</span></h2>{pr_html}</div>
 {links_html}</div>"""
     kind = "case examined" if examined(f) else "finding"
     return page(f'{f["id"]}, {kind} ({v["b"]["name"]})', body, root, "sims")
+
+
+def leaderboard_page(v: dict, root: str) -> str:
+    """v: rows [{rank, handle, href (GitHub profile, or None when the handle is not a plain GitHub user name), sent, merged,
+    cases}], already sorted (merged, then sent, descending; then handle)."""
+    rows = "".join(
+        f'<tr><td class="n c-rk">{r["rank"]}</td>'
+        f'<td class="c-u">{f"""<a href="{e(r["href"])}">@{e(r["handle"])}</a>""" if r.get("href") else e(r["handle"])}</td>'
+        f'<td class="n">{r["sent"]:,}</td><td class="n{" mg" if r["merged"] else ""}">{r["merged"]:,}</td>'
+        f'<td class="n">{r["cases"]:,}</td></tr>'
+        for r in v["rows"])
+    table = (f'<div class="tw"><table class="lb"><thead><tr><th class="n">#</th><th>User</th>'
+             f'<th class="n" title="Upstream pull requests sent">Sent</th><th class="n" title="Of those, merged upstream">Merged</th>'
+             f'<th class="n" title="Simulations (cases) the pull requests correct">Cases</th></tr></thead><tbody>{rows}</tbody></table></div>'
+             if v["rows"] else '<p class="pad sub lb-none">No PRs sent yet.</p>')
+    body = f"""<header class="mast"><div class="instrument" aria-hidden="true">{MARK}</div><div class="wrap"><h1>Leaderboard</h1>
+<p>Upstream pull requests per GitHub user, from the runs recorded here; a PR closed without merging counts as sent.</p></div></header>
+<div class="wrap page">{table}</div>"""
+    return page("Leaderboard", body, root, "leaderboard")
 
 
 def frameworks_page(v: dict, root: str) -> str:
@@ -361,17 +479,17 @@ def frameworks_page(v: dict, root: str) -> str:
             sl.append(f'<tr><td>{e(s["label"])}</td><td>{"you" if s["launched_by"] == "user" else "the framework"}</td>'
                       f'<td>{e(s["does"])}</td><td class="mono">{e(sugg)}</td></tr>')
         ct = "".join(f"<dt>{e(k)}</dt><dd>{e(t)}</dd>" for k, t in f["contract"])
-        out.append(f"""<article class="fwk"><div class="fwk-h"><h3>{e(f["name"])}</h3><span class="mono sub">v{e(f["version"])}</span>
+        out.append(f"""<article class="fwk"><div class="fwk-h"><h2>{e(f["name"])}</h2><span class="mono sub">v{e(f["version"])}</span>
 <a href="{e(f["readme_href"])}">README</a></div>
 <ol class="phl" aria-label="{e(f["name"])} phases">{loop}</ol>
 <div class="fwk-d"><details><summary>Contract</summary><dl class="kv">{ct}</dl></details>
 <details><summary>Agent signature · {len(f["slots"])} slots</summary><div class="tw"><table><thead><tr><th>Slot</th><th>Started by</th><th>What it does</th><th>Suggested</th></tr></thead><tbody>{"".join(sl)}</tbody></table></div></details></div></article>""")
-    body = f"""<section><div class="wrap"><div class="sec-head"><h2>Frameworks</h2></div>
+    body = f"""<header class="mast"><div class="instrument" aria-hidden="true">{MARK}</div><div class="wrap"><h1>Frameworks</h1>
 <p>A framework takes one simulation from "suspected wrong" to "fixed upstream". Every framework must deliver, per finding,
 an explanation file, before and after videos, and a human's verification before any upstream pull request. It asks
-the user which coding agents to use, and at the end of a run it asks for improvements to itself.</p>
-{"".join(out)}
-<div class="propose"><span>Have a different method? Frameworks are accepted by proposal and review.</span><a class="btn" href="{e(v["contract_href"])}">The framework contract</a></div></div></section>"""
+the user which coding agents to use, and at the end of a run it asks for improvements to itself.</p></div></header>
+<div class="wrap page">{"".join(out)}
+<div class="propose"><span>Have a different method? Frameworks are accepted by proposal and review.</span><a class="btn" href="{e(v["contract_href"])}">The framework contract</a></div></div>"""
     return page("Frameworks", body, root, "frameworks")
 
 

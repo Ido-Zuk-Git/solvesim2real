@@ -4,19 +4,21 @@
     python3 site/build.py [--root DIR] [--out DIR] [--cname solvesim2real.com | --no-cname] [--repo-url URL]
                           [--single-file DIR [--page REL=NAME ...]]
 
-Pages (theme "Ledger", the coverage map at the top of the home page):
-  index.html                          coverage map (one square per simulation, grouped by benchmark, coloured by state;
-                                      benchmarks above LARGE cases are drawn as a summary bar until expanded) and the
-                                      Ledger table of all simulations (client-side filter over data/index.json)
+Pages:
+  index.html                          the animated hero (static/hero.js; driven by the PRs sent and merged per benchmark)
+                                      and the Ledger table of all simulations (client-side filter over the inline case index)
   sim/<benchmark>/<case slug>.html    one page per simulation with a progress record: runs, phase timeline with the agent
                                       of each phase, the agent signature, findings
   sim/<benchmark>/<case slug>/<run>/<finding>.html   one page per finding, in the order of the framework contract:
                                       before/after videos, the explanation file, human verification, correction, upstream PR
+  leaderboard/index.html              upstream PRs sent and merged per GitHub user (registry/progress/ only; see leaderboard())
   frameworks/index.html
 The home page ends with the start prompt (START_PROMPT.md), section #correct.
-Data: data/index.json (the Ledger), the coverage map's per-benchmark state strings inline in index.html.  Contract files
+Data: data/index.json (the Ledger), the hero's per-benchmark PR counts inline in index.html (#hero-data).  The site's
+state of a case (STATES) is read from the registry's counters: a PR closed without merging counts as sent.  Contract files
 (explanations with their media, videos, diffs) are copied from contributions/ to files/.  Writes CNAME and .nojekyll.
-All markup is in site/templates.py, all styling in site/static/style.css, all script in site/static/site.js.
+All markup is in site/templates.py, all styling in site/static/style.css, all script in site/static/site.js (the table)
+and site/static/hero.js (the home page hero).
 """
 from __future__ import annotations
 
@@ -35,10 +37,9 @@ sys.path.insert(0, str(HERE.parent / "tools"))
 import ss2r_registry as R  # noqa: E402
 import templates as T  # noqa: E402
 
-LARGE = 2000            # benchmarks with more cases start collapsed on the coverage map (a summary bar until expanded)
-WIDE = 300              # benchmarks with more cases take two columns of the coverage map
-FULL = 600              # ... and with more than this, the full width
+STATES = ["not started", "work started", "PR sent", "PR merged"]   # the state of a case on the site, from its counters
 REPO_URL = "https://github.com/Ido-Zuk-Git/solvesim2real"
+GITHUB_USER = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")   # a plain GitHub user name (bots and others: no link)
 START_PROMPT = HERE.parent / "START_PROMPT.md"   # the prompt to paste into a coding agent (home page, #correct)
 CNAME = "solvesim2real.com"
 AGENT_CODE = {"claude-code": "cc", "codex": "cx", "human": "hu"}
@@ -73,6 +74,13 @@ def short_label(x, limit=38) -> str:
     """'robosuite 1.4.0 (pinned in ...)' -> 'robosuite 1.4.0': the text before the first bracket or semicolon."""
     t = re.split(r"\s*[(;]|\s+–\s+", str(x or ""))[0].strip().rstrip(",")
     return t if len(t) <= limit else t[:limit - 1].rstrip() + "…"
+
+
+def case_state(rec: dict | None, cn: dict | None) -> str:
+    """STATES from the registry's counters: a merged PR, else any PR sent (open, closed or not yet tracked), else a run."""
+    if not rec or not cn or not cn["runs"]:
+        return "not started"
+    return "PR merged" if cn["prs_merged"] else "PR sent" if cn["prs"] else "work started"
 
 
 def bench_order(items):
@@ -188,7 +196,7 @@ class Site:
         for f in (HERE / "static").iterdir():
             shutil.copy2(f, self.out / "static" / f.name)
         T.set_built(datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC"), self.repo_url)
-        states = R.STATUS_ORDER
+        states = STATES
         fws = sorted(self.reg.frameworks.items())
         fw_index = {fid: i for i, (fid, _) in enumerate(fws)}
         fw_legend = " · ".join(f'{p.get("short") or p["name"][:1]} {p["name"]}' for _, m in fws[:1] for p in m.get("phases", [])) + \
@@ -197,30 +205,33 @@ class Site:
                "rows": [], "detail": {}}
         suite_i: dict[str, int] = {}
         counts = {s: 0 for s in states}
-        totals = dict(simulations=0, benchmarks=0, findings=0, verified=0, prs_open=0, prs_merged=0)
-        map_data, map_blocks, bench_rows = [], [], []
+        totals = dict(simulations=0, benchmarks=0, findings=0, verified=0, prs=0, prs_merged=0, cases_pr=0, cases_verified=0)
+        hero, bench_rows = [], []
         bstats = dict(benchmarks=0, started=0, verified=0, merged=0)
         order = bench_order(self.reg.benchmarks.items())
         for bi, (bid, b) in enumerate(order):
             bv = bench_view(bid, b)
             idx["benchmarks"].append([bid, bv["name"], bv["engine_short"], 1 if bv["engine_closed"] else 0, bv["website"]])
-            seen, rows, bcount, s_str, bver = set(), [], {s: 0 for s in states}, [], 0
+            seen, rows, bcount, bver, bsent, bmerged = set(), [], {s: 0 for s in states}, 0, 0, 0
             for c in b.get("cases") or []:
                 cid = str(c.get("id"))
                 if cid in seen:
                     continue
                 seen.add(cid)
                 rec = self.reg.progress.get((bid, cid))
-                st = R.status(rec)
+                cn = R.counters(rec) if rec else None
+                st = case_state(rec, cn)
                 bcount[st] += 1
-                s_str.append(str(states.index(st)))
                 n = None
-                if rec:
-                    cn = R.counters(rec)
-                    n = {k: cn[k] for k in ("findings", "verified", "prs_open", "prs_merged")}
-                    for k in ("findings", "verified", "prs_open", "prs_merged"):
+                if cn:
+                    n = {k: cn[k] for k in ("findings", "verified", "prs", "prs_merged")}
+                    for k in ("findings", "verified", "prs", "prs_merged"):
                         totals[k] += cn[k]
+                    totals["cases_pr"] += cn["prs"] > 0
+                    totals["cases_verified"] += cn["verified"] > 0
                     bver += cn["verified"]
+                    bsent += cn["prs"]          # a PR once per URL; closed without merging = sent
+                    bmerged += cn["prs_merged"]
                 strip, fw_name, fw_id = self.strip(rec)
                 href = f"sim/{bid}/{R.slug(cid)}.html" if rec else None
                 rows.append({"case": cid, "description": c.get("description") or c.get("name"), "suite": c.get("suite"),
@@ -234,7 +245,7 @@ class Site:
                 idx["rows"].append([bi, cid, suite_i[s], states.index(st), 1 if rec else 0])
                 if rec:
                     idx["detail"][ri] = {"fw": fw_index.get(fw_id), "strip": [[p["short"], p["cls"], p["code"], p["title"]] for p in strip],
-                                         "n": [n["findings"], n["verified"], n["prs_open"], n["prs_merged"]]}
+                                         "n": [n["findings"], n["verified"], n["prs"], n["prs_merged"]]}
             for s in states:
                 counts[s] += bcount[s]
             totals["simulations"] += len(rows)
@@ -242,9 +253,9 @@ class Site:
             for r in rows:
                 if r["rec"]:
                     self.sim_pages(bid, bv, r)
-            map_data.append([bid, bv["name"], len(rows), "".join(s_str), bv["website"]])
             cl = [bcount[s] for s in states]
-            started = len(rows) - bcount["open"]
+            hero.append({"name": bv["name"], "n": len(rows), "sent": bsent, "merged": bmerged})
+            started = len(rows) - bcount["not started"]
             bstats["benchmarks"] += 1
             bstats["started"] += started > 0
             bstats["verified"] += bver > 0
@@ -252,15 +263,14 @@ class Site:
             common = {"id": bid, "name": bv["name"], "website": bv["website"], "year": b.get("year"),
                       "sim": bv["sim_short"], "sim_full": str(b.get("simulator") or ""), "engine": bv["engine_short"],
                       "engine_full": str(b.get("engine") or ""), "n": len(rows), "counts": cl, "b": bv}
-            map_blocks.append({**common, "i": bi, "large": len(rows) > LARGE, "full": len(rows) > FULL, "wide": len(rows) > WIDE})
-            bench_rows.append({**common, "progress": started / max(1, len(rows)),
+            bench_rows.append({**common, "i": bi, "progress": started / max(1, len(rows)),
                                "saturation": bv["saturation"]})
-        self.write("data/index.json", json.dumps(idx, separators=(",", ":"), ensure_ascii=False))
-        map_json = json.dumps({"states": states, "b": map_data}, separators=(",", ":"), ensure_ascii=False).replace("</", "<\\/")
+        index_json = json.dumps(idx, separators=(",", ":"), ensure_ascii=False)
+        self.write("data/index.json", index_json)
         self.write("index.html", T.home({
-            "states": states, "counts": counts, "totals": totals, "bstats": bstats, "map_blocks": map_blocks,
-            "map_json": map_json, "bench_rows": bench_rows, "frameworks": [{"id": fid, "name": m["name"]} for fid, m in fws],
-            "fw_legend": fw_legend, "prompt": self.start_prompt()}, ""))
+            "states": states, "counts": counts, "totals": totals, "bstats": bstats, "hero": hero, "bench_rows": bench_rows, "frameworks": [{"id": fid, "name": m["name"]} for fid, m in fws],
+            "index_json": index_json, "fw_legend": fw_legend, "prompt": self.start_prompt()}, ""))
+        self.write("leaderboard/index.html", T.leaderboard_page({"rows": self.leaderboard()}, "../"))
         self.write("frameworks/index.html", T.frameworks_page({"frameworks": [self.fw_view(fid, m) for fid, m in fws],
                                                               "contract_href": f"{self.repo_url}/blob/main/frameworks/README.md"}, "../"))
         (self.out / ".nojekyll").write_text("")
@@ -268,7 +278,39 @@ class Site:
         return {"seconds": round(time.monotonic() - t0, 2), "files": len(files),
                 "bytes": sum(p.stat().st_size for p in files), "simulations": totals["simulations"],
                 "states": counts, "index_bytes": (self.out / "data/index.json").stat().st_size,
-                "home_bytes": (self.out / "index.html").stat().st_size, "benchmarks": bstats}
+                "home_bytes": (self.out / "index.html").stat().st_size, "benchmarks": bstats,
+                "prs": {"sent": totals["prs"], "merged": totals["prs_merged"], "cases": totals["cases_pr"]}}
+
+    def leaderboard(self) -> list[dict]:
+        """Upstream PRs per GitHub user, counted as the registry's counters count them: once per URL; merged when its
+        state is "merged"; sent whatever its state (a PR closed without merging is sent, not merged).  A PR belongs to its
+        recorded opener (upstream_pr.author, which tools/track_prs.py reads from GitHub), else to the finding's
+        contributor, else to the run's.  -> [{rank, handle, href, sent, merged, cases}], sorted by merged, then sent
+        (descending), then handle; equal (merged, sent) share a rank."""
+        prs: dict[str, dict] = {}
+        for (bid, cid), rec in sorted(self.reg.progress.items()):
+            for run in rec.get("runs") or []:
+                for f in run.get("findings") or []:
+                    pr = f.get("upstream_pr") or {}
+                    if not pr.get("url"):
+                        continue
+                    who = pr.get("author") or f.get("contributor") or run.get("contributor") or "(not recorded)"
+                    x = prs.setdefault(pr["url"], {"cases": set()})
+                    x.update(who=who, state=pr.get("state"))   # the last mention wins, as in the counters
+                    x["cases"].add((bid, cid))
+        users: dict[str, dict] = {}
+        for x in prs.values():
+            u = users.setdefault(x["who"], {"handle": x["who"], "sent": 0, "merged": 0, "cases": set()})
+            u["sent"] += 1
+            u["merged"] += x["state"] == "merged"
+            u["cases"] |= x["cases"]
+        rows = sorted(users.values(), key=lambda u: (-u["merged"], -u["sent"], u["handle"].lower()))
+        for i, u in enumerate(rows):
+            same = i and (rows[i - 1]["merged"], rows[i - 1]["sent"]) == (u["merged"], u["sent"])
+            u["rank"] = rows[i - 1]["rank"] if same else i + 1
+            u["cases"] = len(u["cases"])
+            u["href"] = f"https://github.com/{u['handle']}" if GITHUB_USER.match(u["handle"]) else None
+        return rows
 
     def start_prompt(self) -> str:
         """START_PROMPT.md, the one source of the start prompt, with this build's repository URL."""
@@ -364,9 +406,7 @@ class Site:
 
 
 def single_file(out: Path, rel: str, dest: Path) -> int:
-    """One built page as a self-contained file: the stylesheet and script inlined, data/index.json inlined for the home
-    page (window.__SS2R_INDEX__), media under files/ as data: URIs, and links to other pages made inert (data-href);
-    links into the same page become in-page anchors.  -> bytes written."""
+    """Inline scripts, styles and local media. Keep same-page anchors and mark other local links as inactive."""
     import base64
     import mimetypes
     page = out / rel
@@ -377,9 +417,10 @@ def single_file(out: Path, rel: str, dest: Path) -> int:
 
     def script(m):
         js = (out / "static/site.js").read_text(encoding="utf-8").replace("</script", "<\\/script")
-        data = (out / "data/index.json").read_text(encoding="utf-8").replace("</", "<\\/")
-        return (f"<script>window.__SS2R_SINGLE__=true;window.__SS2R_INDEX__={data};</script>"
-                f'<script data-root="">{js}</script>')
+        return f'<script data-root="">window.__SS2R_SINGLE__=true;\n{js}</script>'
+
+    def hero_script(m):
+        return "<script>" + (out / "static/hero.js").read_text(encoding="utf-8").replace("</script", "<\\/script") + "</script>"
 
     def data_uri(target: Path) -> str:
         mt = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
@@ -409,6 +450,7 @@ def single_file(out: Path, rel: str, dest: Path) -> int:
         return f'data-href="{ref}" title="Not part of this preview"'
     html = re.sub(r'href="([^"]*)"', anchor, html)
     html = re.sub(r'<script src="[^"]*static/site\.js"[^>]*></script>', script, html)   # after the links: the script has its own
+    html = re.sub(r'<script src="[^"]*static/hero\.js"[^>]*></script>', hero_script, html)
     html = html.replace("<body>", '<body><div class="preview-note">Preview of one page of solvesim2real.com; links to other pages are inactive.</div>', 1)
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_text(html, encoding="utf-8")
