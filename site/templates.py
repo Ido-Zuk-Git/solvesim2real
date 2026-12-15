@@ -5,6 +5,15 @@ import json
 from html import escape
 
 SITE_NAME = "solvesim2real"
+SITE_URL = "https://solvesim2real.com"
+SITE_DESC = "Open-source community effort to close the sim2real gap: find and fix physics bugs in open-source robot simulators."
+# What a shared link shows in a message: the hero's two grippers and cube (static/og.png, 1200 x 630).
+SHARE = (f'<meta name="description" content="{SITE_DESC}"><meta property="og:type" content="website">'
+         f'<meta property="og:site_name" content="{SITE_NAME}"><meta property="og:title" content="{{title}}">'
+         f'<meta property="og:description" content="{SITE_DESC}"><meta property="og:image" content="{SITE_URL}/static/og.png">'
+         f'<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+         f'<meta property="og:image:alt" content="A simulated robot gripper and a real one reach for the same cube.">'
+         f'<meta name="twitter:card" content="summary_large_image">')
 STATE_CLASS = {"not started": "open", "work started": "prog", "PR sent": "propen", "PR merged": "merged"}   # build.STATES
 STATES = list(STATE_CLASS)
 _BUILT = {"stamp": "", "repo": ""}
@@ -36,9 +45,11 @@ def page(title: str, body: str, root: str, active: str = "", scripts: str = "") 
         ("sims", "index.html", "Coverage"), ("leaderboard", "leaderboard/index.html", "Leaderboard"),
         ("frameworks", "frameworks/index.html", "Frameworks"), ("contribute", "index.html#correct", "Contribute")))
     nav += f'<a class="gh" href="{e(_BUILT["repo"])}" aria-label="GitHub" title="GitHub">{GH_MARK}</a>'
+    # a shared link to the home page is titled with the site's purpose, any other page with its own title
+    share_title = "SolveSim2Real: open-source community effort to close the sim2real gap" if root == "" else f"{title} · {SITE_NAME}"
     return f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>{e(title)} · {SITE_NAME}</title><link rel="stylesheet" href="{root}static/style.css"></head>
+<title>{e(title)} · {SITE_NAME}</title>{SHARE.format(title=e(share_title))}<link rel="stylesheet" href="{root}static/style.css"></head>
 <body><header class="top"><div class="wrap"><a class="brand" href="{root}index.html">{MARK}<span>solve<b>sim2real</b></span></a>
 <nav aria-label="Main">{nav}</nav></div></header>
 <main>{body}</main>
