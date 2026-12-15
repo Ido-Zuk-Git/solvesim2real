@@ -1148,7 +1148,8 @@ class Site(unittest.TestCase):
                 if p.relative_to(out).parts[0] == "files":
                     continue   # contributors' explanation files, copied as they are
                 nav = re.search(r'<nav aria-label="Main">(.*?)</nav>', p.read_text()).group(1)
-                self.assertEqual(re.findall(r">([^<]+)</a>", nav), ["Coverage", "Leaderboard", "Frameworks", "Contribute", "GitHub"], p)
+                self.assertEqual(re.findall(r">([^<]+)</a>", nav), ["Coverage", "Leaderboard", "Frameworks", "Contribute"], p)
+                self.assertRegex(nav, r'<a class="gh" href="[^"]+" aria-label="GitHub" title="GitHub"><svg', p)   # the GitHub mark, last
             # another user: one PR merged (mentioned by two findings: counted once), one closed without merging
             rec = json.loads(LIFT.read_text())
             rec.update(benchmark=TB, case=TC)

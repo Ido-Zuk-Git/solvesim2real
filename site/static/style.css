@@ -110,6 +110,9 @@ h3 { font-size: clamp(24px, 2.4vw, 32px) }
   border-top: 1px solid; border-right: 1px solid; vertical-align: .2em;
 }
 .top nav a:last-child::before { inset-inline: -6px }
+.top nav a.gh { display: inline-flex; align-items: center }
+.top nav a.gh::after { display: none }
+.top nav a.gh svg { display: block }
 a:active, button:active, summary:active { transform: translateY(1px) }
 
 /* The page opens inside the same room as the figure. */
