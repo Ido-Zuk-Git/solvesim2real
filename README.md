@@ -10,22 +10,12 @@ wrong: a grasped object that slowly turns, a joint stronger than the real motor,
 slides when it should stick. A policy that scores well there may be scoring on the bug.
 
 SolveSim2Real treats **every case of an open benchmark as a simulation to verify**. It starts
-with five unsaturated open benchmarks that current models are far from solving (BEHAVIOR-1K,
-RoboDojo, Isaac Lab-Arena, RoboCasa365, LIBERO-PRO), one candidate pool, the Robocurve tasks
-(no licence; engines differ by task), and robosuite, listed as an exception to the selection rule
-because it is the simulator underneath RoboCasa and LIBERO-PRO: 2,332 cases. How they were
-chosen from 39 surveyed, and how to propose another: [registry/SOURCES.md](registry/SOURCES.md).
-Contributors run a *framework* (a method carried out by coding agents) on one case. For every
+with open benchmarks, contributors run a *framework* (a method carried out by coding agents) on one case. For every
 finding it delivers an explanation file, before/after videos and a general correction. A human verifies the finding and the correction before the contributor
 sends the correction upstream. The registry here records the progress of every simulation, and the
 website shows it.
 
 Frameworks are simulator-agnostic: a framework is pointed at a simulation and its agents set it up.
-The Physicist–Judge Loop has so far been run on one simulation: robosuite Lift on MuJoCo. It found
-one physics error that a human verified, and its correction was sent upstream as
-[robosuite pull request 876](https://github.com/ARISE-Initiative/robosuite/pull/876) (open as of
-2026-12-14); the website shows it like any other case. Runs on the listed simulations are what contributors are invited to
-produce.
 
 ```mermaid
 flowchart LR
@@ -73,6 +63,4 @@ to the contributor of each fix, and the upstream pull request is tracked until i
 ## License
 Copyright 2026 The SolveSim2Real contributors. Licensed under the [Apache License, Version 2.0](LICENSE)
 (see also [NOTICE](NOTICE)). Results under `contributions/` are covered by the same license unless
-a folder states otherwise; corrections sent upstream follow the simulator's license. The benchmark
-files list only names, ids, short descriptions and links of the benchmarks' tasks (for the
-Robocurve tasks, no descriptions: their repository has no licence).
+a folder states otherwise; corrections sent upstream follow the simulator's license. 
