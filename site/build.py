@@ -11,6 +11,7 @@ Pages:
                                       of each phase, the agent signature, findings
   sim/<benchmark>/<case slug>/<run>/<finding>.html   one page per finding, in the order of the framework contract:
                                       before/after videos, the explanation file, human verification, correction, upstream PR
+  examples/index.html                 the before/after videos of each finding sent upstream, first PR first (see examples())
   leaderboard/index.html              upstream PRs sent and merged per GitHub user (registry/progress/ only; see leaderboard())
   frameworks/index.html
 The home page ends with the start prompt (START_PROMPT.md), section #correct.
@@ -93,6 +94,7 @@ class Site:
         self.root, self.out, self.repo_url = root, out, repo_url.rstrip("/")
         self.reg = R.Registry(root).load()
         self.copied: set[str] = set()
+        self.sent: list[dict] = []   # findings with an upstream PR, gathered by sim_pages() for examples()
 
     def write(self, rel: str, text: str) -> None:
         p = self.out / rel
@@ -270,6 +272,7 @@ class Site:
         self.write("index.html", T.home({
             "states": states, "counts": counts, "totals": totals, "bstats": bstats, "hero": hero, "bench_rows": bench_rows, "frameworks": [{"id": fid, "name": m["name"]} for fid, m in fws],
             "index_json": index_json, "fw_legend": fw_legend, "prompt": self.start_prompt()}, ""))
+        self.write("examples/index.html", T.examples_page({"examples": self.examples("../")}, "../"))
         self.write("leaderboard/index.html", T.leaderboard_page({"rows": self.leaderboard()}, "../"))
         self.write("frameworks/index.html", T.frameworks_page({"frameworks": [self.fw_view(fid, m) for fid, m in fws],
                                                               "contract_href": f"{self.repo_url}/blob/main/frameworks/README.md"}, "../"))
@@ -280,6 +283,24 @@ class Site:
                 "states": counts, "index_bytes": (self.out / "data/index.json").stat().st_size,
                 "home_bytes": (self.out / "index.html").stat().st_size, "benchmarks": bstats,
                 "prs": {"sent": totals["prs"], "merged": totals["prs_merged"], "cases": totals["cases_pr"]}}
+
+    def examples(self, root: str) -> list[dict]:
+        """The findings sent upstream that have before/after videos, oldest PR first (upstream_pr.created_at), each PR
+        once.  -> [{b, case, f, href (finding page), pr, videos [{label, href}]}]"""
+        out, seen = [], set()
+        for x in sorted(self.sent, key=lambda x: x["f"]["upstream_pr"].get("created_at") or "9999"):
+            pr, vids = x["f"]["upstream_pr"], x["f"].get("videos") or {}
+            if pr["url"] in seen:
+                continue
+            if vids.get("side_by_side"):
+                pairs = [("side_by_side", "before (left) | after (right)")]
+            else:
+                pairs = [("before", "before"), ("after", "after")]
+            videos = [{"label": lbl, "href": h} for k, lbl in pairs if (h := self.file_href(vids.get(k), root))]
+            if videos:
+                seen.add(pr["url"])
+                out.append({**x, "pr": pr, "videos": videos})
+        return out
 
     def leaderboard(self) -> list[dict]:
         """Upstream PRs per GitHub user, counted as the registry's counters count them: once per URL; merged when its
@@ -362,6 +383,8 @@ class Site:
                 fhref = f"sim/{bid}/{R.slug(row['case'])}/{run['id']}/{f['id']}.html"
                 finds.append({**f, "href": fhref, "hv": f.get("human_verification"), "pr": f.get("upstream_pr")})
                 self.finding_page(bid, bv, case, sim_href, run, f, fhref)
+                if (f.get("upstream_pr") or {}).get("url"):
+                    self.sent.append({"b": bv, "case": row["case"], "f": f, "href": fhref})
             runs.append({"id": run["id"], "framework": {"name": fw["name"], "version": run["framework"]["version"],
                                                         "commit": run["framework"].get("commit")},
                          "contributor": run.get("contributor"), "status": run.get("status"), "started": run.get("started"),

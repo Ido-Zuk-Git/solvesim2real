@@ -1022,7 +1022,7 @@ class Site(unittest.TestCase):
             self.assertEqual(stats["benchmarks"]["benchmarks"], len(list((tmp / "registry/benchmarks").glob("*.json"))))
             for p in ("index.html", "sim/robosuite/lift.html",
                       "sim/robosuite/lift/2026-12-14-r1/cube_lifting-R01.html", "static/site.js", "static/hero.js",
-                      "frameworks/index.html", "leaderboard/index.html", "data/index.json", "CNAME", ".nojekyll"):
+                      "frameworks/index.html", "leaderboard/index.html", "examples/index.html", "data/index.json", "CNAME", ".nojekyll"):
                 self.assertTrue((out / p).is_file(), p)
             self.assertEqual((out / "CNAME").read_text().strip(), "solvesim2real.com")
             home = (out / "index.html").read_text()
@@ -1148,7 +1148,7 @@ class Site(unittest.TestCase):
                 if p.relative_to(out).parts[0] == "files":
                     continue   # contributors' explanation files, copied as they are
                 nav = re.search(r'<nav aria-label="Main">(.*?)</nav>', p.read_text()).group(1)
-                self.assertEqual(re.findall(r">([^<]+)</a>", nav), ["Coverage", "Leaderboard", "Frameworks", "Contribute"], p)
+                self.assertEqual(re.findall(r">([^<]+)</a>", nav), ["Coverage", "Examples", "Leaderboard", "Frameworks", "Contribute"], p)
                 self.assertRegex(nav, r'<a class="gh" href="[^"]+" aria-label="GitHub" title="GitHub"><svg', p)   # the GitHub mark, last
             # another user: one PR merged (mentioned by two findings: counted once), one closed without merging
             rec = json.loads(LIFT.read_text())

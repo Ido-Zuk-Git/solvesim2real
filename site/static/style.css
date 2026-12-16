@@ -328,6 +328,9 @@ summary:is(:hover,:focus-visible) { color: var(--green); background: var(--well)
 .vbig video { display: block; width: 100%; max-height: 65vh; background: #0b1511 }
 .vbig figcaption { color: var(--ivory); font: 12px/1.5 var(--mono); padding: 12px var(--pad) }
 .vbig + .sub { margin-top: -12px }
+.ex .claim { margin-bottom: 16px }
+.ex .links { margin-top: 14px; font-size: 14px }
+.ex .links span { color: var(--muted) }
 .expl { display: block; width: 100%; height: 72vh; border: 1px solid var(--line); border-radius: 8px; background: white }
 .expl + p { margin-top: 12px }
 .kv { display: grid; grid-template-columns: minmax(86px,.4fr) minmax(0,1fr); gap: 12px 18px; font-size: 14px }
@@ -428,6 +431,7 @@ summary:is(:hover,:focus-visible) { color: var(--green); background: var(--well)
 @media (max-width: 550px) {
   .top nav { flex-wrap: wrap }
   .top nav a, .top nav a:last-child { padding-inline: 1px }
+  .top nav a { font-size: clamp(10.5px, 2.8vw, 14px); letter-spacing: -.04em; min-width: 0; padding-inline: 0 }
   .top nav a[aria-current] { background: linear-gradient(var(--gold),var(--gold)) center calc(100% - 4px) / 18px 2px no-repeat }
   .top nav a::before { inset: 5px -1px }
   .hl { grid-auto-flow: row; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px 0; padding-block: 16px 20px }
