@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>door-R01 · The load on the Panda wrist</title>
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.4rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+
+.pjl { font-variant-numeric: tabular-nums }
+.pjl .lede { margin: .6rem 0 1.3rem }
+.pjl h2 { color:var(--accent) }
+.pjl table { line-height:1.4 }
+.pjl th { background:var(--box) }
+.pjl td, .pjl th { overflow-wrap:normal }
+.pjl .eq { padding:.7rem .8rem; background:var(--box); border-left:3px solid var(--accent); line-height:1.65 }
+.pjl .why { padding-top:.35rem }
+.pjl svg { max-width:560px }
+.pjl svg text.ui { font: 13px Arial,sans-serif }
+.pjl svg text.hot { fill:var(--force) }
+.pjl svg text.cool { fill:var(--motion) }
+.pjl svg text.blue { fill:var(--accent) }
+.pjl svg text.small {font:12px Arial,sans-serif}
+.pjl .src li { margin-bottom:.6em; overflow-wrap:anywhere }
+.pjl figcaption strong { color:var(--fg) }
+.pjl .metric { color:var(--force); font-weight:bold }
+.pjl .pin, .pjl .metric {white-space:nowrap}
+.pjl #symbols th:first-child {width:16%}
+.pjl #symbols th:last-child {width:30%}
+.pjl #alternatives th:first-child,.pjl #open th:first-child {width:30%}
+.pjl #gap td:last-child {white-space:nowrap}
+.pjl video {width:100%; aspect-ratio:8/3}
+@media(max-width:550px){
+ .pjl #alternatives thead,.pjl #open thead{display:none}
+ .pjl #alternatives td,.pjl #open td{display:block}
+ .pjl #alternatives td:first-child,.pjl #open td:first-child{font-weight:bold;background:var(--box);border:0}
+ .pjl td,.pjl th{padding:.36rem .26rem;font-size:.87rem}
+ .pjl .eq {font-size:1rem;padding:.56rem .47rem}
+}
+</style>
+</head>
+<body>
+<main class="pjl">
+<h1>Why does a robot need so much torque before it touches the door?</h1>
+<p class="lede">door-R01 · robosuite 1.5.2 · MuJoCo 3.9.0 · Panda, seed 0</p>
+<section id="symbols"><h2>Notation for one wrist joint and one fingertip</h2>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Meaning and unit</th><th>As recorded [E1]</th></tr></thead><tbody>
+<tr><td>t, h</td><td>Time and step duration (s)</td><td>0–10, 0.002</td></tr>
+<tr><td>U, A</td><td>Joint 5 motor and air torques (N·m)</td><td>−26.342, +15.052 at 1 s</td></tr>
+<tr><td>P, B</td><td>Other passive and constraint torque combined, and dynamics bias (N·m)</td><td>+0.237, −1.014 at 1 s</td></tr>
+<tr><td>K</td><td>Inertial term at joint 5 (N·m)</td><td>−10.040 at 1 s</td></tr>
+<tr><td>G, E</td><td>Gravity compensation and gravity-free motor command (N·m)</td><td>−1.158, −25.184 at 1 s</td></tr>
+<tr><td>ΔE</td><td>Change of command in one step (N·m)</td><td>−14.201 from 1.148 s</td></tr>
+<tr><td>m, T</td><td>Body mass (kg) and sum of central principal moments (kg·m²)</td><td>0.010, 0.030 per pad</td></tr>
+<tr><td>a, b, c</td><td>Full body spans along three perpendicular axes (m)</td><td>0.016, 0.008, 0.016 per pad</td></tr>
+<tr><td>x</td><td>Mass coordinate measured from the middle of span a (m)</td><td>−0.008 to +0.008 inside pad</td></tr>
+<tr><td>L</td><td>Equivalent cube side (m)</td><td>2.449 per pad</td></tr>
+<tr><td>ρ</td><td>Air density (kg/m³)</td><td>1.2</td></tr>
+<tr><td>ω, N</td><td>Spin about the pad’s second principal axis (rad/s) and quadratic drag moment there (N·m)</td><td>+1.793, −10.632 at 1 s</td></tr>
+<tr><td>N<sub>1</sub>, N<sub>3</sub></td><td>Quadratic drag moments about the first and third pad axes (N·m)</td><td>+0.090166, +5.600521 at 1 s</td></tr>
+<tr><td>J<sub>1</sub>, J<sub>2</sub>, J<sub>3</sub></td><td>Components of the positive joint 5 unit vector along the three pad axes (dimensionless)</td><td>−0.338542, −0.876187, −0.343053 at 1 s</td></tr>
+</tbody></table></div>
+</section>
+<section id="see"><h2>The motor fights the air on approach</h2>
+<figure id="fig1"><svg viewBox="0 0 360 266" role="img" aria-label="Opposite signed torques"><path class="guide" d="M39 222H343"/><text x="32" y="226" class="small" text-anchor="end">−24</text><path class="ref" d="M39 174H343"/><text x="32" y="178" class="small" text-anchor="end">−12</text><path class="guide" d="M39 126H343"/><text x="32" y="130" class="small" text-anchor="end">0</text><path class="ref" d="M39 78H343"/><text x="32" y="82" class="small" text-anchor="end">12</text><path class="guide" d="M39 46H343"/><text x="32" y="50" class="small" text-anchor="end">20</text><path class="ax" d="M39 240V26 M39 126H351"/><path class="ax head" d="M35 29L39 20L43 29Z M348 122L357 126L348 130Z"/><text x="8" y="14" class="ui" text-anchor="start">N·m</text><text x="344" y="145" class="ui" text-anchor="end">t (s)</text><text x="39" y="257" class="ui" text-anchor="middle">0</text><path class="ax" d="M39 238v5"/><text x="140.0" y="257" class="ui" text-anchor="middle">0.5</text><path class="ax" d="M140.0 238v5"/><text x="241" y="257" class="ui" text-anchor="middle">1</text><path class="ax" d="M241 238v5"/><text x="342.0" y="257" class="ui" text-anchor="middle">1.5</text><path class="ax" d="M342.0 238v5"/><polyline points="39.00,117.21 41.02,120.55 43.04,120.99 45.06,120.27 47.08,119.43 49.10,122.46 51.12,123.19 53.14,124.64 55.16,126.98 57.18,130.21 59.20,138.48 61.22,143.81 63.24,149.28 65.26,154.83 67.28,160.34 69.30,170.06 71.32,175.36 73.34,179.98 75.36,183.90 77.38,187.10 79.40,200.45 81.42,200.75 83.44,200.68 85.46,200.12 87.48,199.07 89.50,218.09 91.52,212.14 93.54,206.80 95.56,201.92 97.58,197.39 99.60,222.16 101.62,211.76 103.64,203.12 105.66,195.87 107.68,189.74 109.70,219.60 111.72,206.99 113.74,197.04 115.76,189.16 117.78,182.88 119.80,216.45 121.82,203.24 123.84,193.16 125.86,185.44 127.88,179.50 129.90,215.80 131.92,202.42 133.94,192.42 135.96,184.89 137.98,179.18 140.00,217.51 142.02,203.97 144.04,193.93 146.06,186.42 148.08,180.72 150.10,217.46 152.12,204.69 154.14,195.18 156.16,187.99 158.18,182.44 160.20,212.65 162.22,202.38 164.24,194.59 166.26,188.50 168.28,183.61 170.30,215.73 172.32,205.20 174.34,197.15 176.36,190.81 178.38,185.65 180.40,219.38 182.42,208.14 184.44,199.56 186.46,192.81 188.48,187.32 190.50,222.77 192.52,210.78 194.54,201.69 196.56,194.55 198.58,188.74 200.60,225.87 202.62,213.07 204.64,203.42 206.66,195.82 208.68,189.50 210.70,228.37 212.72,214.67 214.74,204.32 216.76,196.08 218.78,189.19 220.80,230.13 222.82,215.41 224.84,204.25 226.86,195.36 228.88,187.95 230.90,231.12 232.92,215.35 234.94,203.38 236.96,193.89 238.98,186.00 241.00,231.37 243.02,214.59 245.04,201.90 247.06,191.87 249.08,183.59 251.10,230.99 253.12,213.32 255.14,200.02 257.16,189.59 259.18,181.04 261.20,230.29 263.22,211.93 265.24,198.22 267.26,187.56 269.28,178.92 271.30,229.80 273.32,210.96 275.34,197.04 277.36,186.37 279.38,177.82 281.40,223.50 283.42,206.08 285.44,193.25 287.46,183.40 289.48,175.52 291.50,172.19 293.52,167.64 295.54,163.28 297.56,159.14 299.58,155.22 301.60,151.78 303.62,148.57 305.64,145.45 307.66,142.47 309.68,139.64 311.70,136.61 313.72,134.20 315.74,131.94 317.76,129.83 319.78,127.86 321.80,125.69 323.82,124.07 325.84,122.56 327.86,121.27 329.88,120.24 331.90,119.17 333.92,118.71 335.94,118.44 337.96,118.33 339.98,118.37 342.00,118.24" stroke="var(--force)" stroke-width="1.45" fill="none"/><polyline points="39.00,126.00 41.02,124.98 43.04,122.74 45.06,120.16 47.08,117.72 49.10,115.60 51.12,113.22 53.14,111.30 55.16,109.75 57.18,108.44 59.20,107.26 61.22,105.13 63.24,103.30 65.26,101.61 67.28,99.98 69.30,98.34 71.32,95.85 73.34,93.58 75.36,91.48 77.38,89.50 79.40,87.65 81.42,85.14 83.44,83.05 85.46,81.29 87.48,79.83 89.50,78.65 91.52,76.67 93.54,75.27 95.56,74.33 97.58,73.75 99.60,73.43 101.62,72.08 103.64,71.37 105.66,71.09 107.68,71.13 109.70,71.37 111.72,70.11 113.74,69.56 115.76,69.48 117.78,69.71 119.80,70.17 121.82,68.74 123.84,68.13 125.86,68.07 127.88,68.39 129.90,69.12 131.92,67.45 133.94,66.74 135.96,66.68 137.98,67.07 140.00,67.81 142.02,65.92 144.04,65.16 146.06,65.16 148.08,65.68 150.10,66.57 152.12,64.55 154.14,63.79 156.16,63.90 158.18,64.59 160.20,65.69 162.22,63.76 164.24,63.13 166.26,63.38 168.28,64.23 170.30,65.49 172.32,63.38 174.34,62.66 176.36,62.91 178.38,63.81 180.40,65.16 182.42,62.76 184.44,61.91 186.46,62.12 188.48,63.08 190.50,64.54 192.52,61.82 194.54,60.82 196.56,61.03 198.58,62.17 200.60,64.19 202.62,61.03 204.64,59.84 206.66,60.33 208.68,61.99 210.70,64.39 212.72,60.72 214.74,59.66 216.76,60.39 218.78,62.25 220.80,64.83 222.82,60.94 224.84,59.87 226.86,60.65 228.88,62.61 230.90,65.32 232.92,61.26 234.94,60.12 236.96,60.91 238.98,62.95 241.00,65.79 243.02,61.55 245.04,60.33 247.06,61.13 249.08,63.25 251.10,66.21 253.12,61.79 255.14,60.49 257.16,61.30 259.18,63.48 261.20,66.54 263.22,61.90 265.24,60.49 267.26,61.27 269.28,63.47 271.30,66.58 273.32,61.70 275.34,60.14 277.36,60.83 279.38,62.98 281.40,66.05 283.42,61.77 285.44,60.60 287.46,61.53 289.48,63.79 291.50,66.87 293.52,69.27 295.54,72.18 297.56,75.40 299.58,78.77 301.60,82.19 303.62,85.49 305.64,88.73 307.66,91.89 309.68,94.95 311.70,97.88 313.72,100.73 315.74,103.42 317.76,105.95 319.78,108.34 321.80,110.57 323.82,112.64 325.84,114.35 327.86,115.80 329.88,117.04 331.90,118.11 333.92,119.07 335.94,119.90 337.96,120.63 339.98,121.26 342.00,121.81" stroke="var(--motion)" stroke-width="1.45" fill="none"/><text x="80" y="14" class="ui hot" text-anchor="middle">U  motor</text><text x="166" y="14" class="ui cool" text-anchor="middle">A  air</text><text x="276" y="14" class="ui blue" text-anchor="middle">±12 effort [S2]</text><circle cx="241" cy="231.36800319717582" r="3.2" fill="var(--force)"/></svg><figcaption><strong>Figure 1 · Opposite signed torques.</strong> Joint 5, every fifth physics step through 1.5 s. Up is positive. The dot marks the motor peak. The dashed lines show the Panda effort setting [S2]. Full-step extrema and contacts come from [E1].</figcaption></figure>
+<p>The simulated hand first makes contact at 3.716 s. Before then, joint 5 spends <span class="metric">1.080 s</span> beyond the specified effort, including 0.990 s continuously. At 0.870 s even the air torque reaches +16.585 N·m [E1].</p>
+</section>
+<section id="physics"><h2>How much inertia fits inside the pad?</h2>
+<figure id="fig2"><svg viewBox="0 0 360 228" role="img" aria-label="Two perpendicular views of one pad"><rect class="ground" x="30" y="54" width="144" height="144" rx="3"/><rect class="ground" x="244" y="54" width="72" height="144" rx="3"/><text x="102" y="16" class="ui" text-anchor="middle">Front face</text><text x="280" y="16" class="ui" text-anchor="middle">Side face</text><path class="ax" d="M30 31v14 M174 31v14 M30 38H174 M244 31v14 M316 31v14 M244 38H316"/><text x="102" y="33" class="" text-anchor="middle">a</text><text x="280" y="33" class="" text-anchor="middle">b</text><path class="ax" d="M186 54h12 M186 198h12 M192 54V198"/><text x="202" y="131" class="" text-anchor="start">c</text><path class="guide" d="M30 66h12V54 M244 66h12V54 M102 55V197"/><path class="ax" d="M102 132H152"/><path class="ax head" d="M149 128L158 132L149 136Z"/><text x="144" y="121" class="" text-anchor="middle">+x</text><text x="93" y="137" class="ui" text-anchor="end">0</text><text x="66" y="91" class="" text-anchor="middle">m, T</text><text x="280" y="131" class="" text-anchor="middle">m, T</text><text x="102" y="219" class="ui" text-anchor="middle">16 × 16 mm</text><text x="280" y="219" class="ui" text-anchor="middle">8 × 16 mm</text></svg><figcaption><strong>Figure 2 · Two perpendicular views of one pad.</strong> Nine drawing units per millimetre. The dashed line bisects the front face. The spans enclose the collision box [E1]. Franka’s own rubber-tip box is 17.5 × 15.2 × 18.5 mm [S5].</figcaption></figure>
+<p>Assume the mass lies inside the envelope. For any one coordinate the mean squared distance to its mean is the variance, weighted by mass. Moving the reference from the mean to the middle of the box can only increase that average.</p>
+<div class="eq"><div>variance of x<br>= mean of x² − (mean of x)²<br>≤ mean of x² ≤ a²/4</div><span class="n">(1)</span><span class="why">Expand the square about the mean. In Figure 2 every point lies within half the width of the middle.</span></div>
+<div class="eq"><div>T ≤ m(a² + b² + c²)/2<br> = 2.88 × 10⁻⁶ kg·m² for the pad</div><span class="n">(2)</span><span class="why">Each moment sums mass times squared distance from its axis. Adding all three counts each coordinate variance twice. Apply (1) along all three spans [E1].</span></div>
+<p>The assigned sum is <strong>10,417 times</strong> this upper bound. Concentrating rubber or metal near the corners cannot supply it. Satisfying the bound alone would still leave the mass distribution undetermined.</p>
+<div class="scroll"><table><thead><tr><th>Moving body [E1]</th><th>As-is T divided by bound (2)</th><th>Demo ratio</th></tr></thead><tbody>
+<tr><td>Links 1–6</td><td>4.09–6.64</td><td>0.21–0.27</td></tr>
+<tr><td>Link 7</td><td>17.43</td><td>0.20</td></tr>
+<tr><td>Mounting frame and palm</td><td>17.07</td><td>0.26</td></tr>
+<tr><td>Each sliding finger</td><td>123.88</td><td>0.29</td></tr>
+<tr><td>Each tip</td><td>10,417</td><td>0.33</td></tr>
+</tbody></table></div>
+<p>For each mesh body the box includes both visual and collision vertices. The fixed hand frame and palm share one envelope, and their combined moment includes each mass offset from the common center. This test concerns body inertia, independent of extra inertia assigned to a joint [S11].</p>
+</section>
+<section id="algorithm"><h2>How the simulator turns mass into drag</h2>
+<figure id="fig3"><svg viewBox="0 0 360 281" role="img" aria-label="The fluid model sees a different solid"><rect class="ground" x="75" y="42" width="210" height="210" rx="3"/><path class="ax" d="M75 34V20 M285 34V20 M75 27H285 M295 42H309 M295 252H309 M302 42V252"/><text x="180" y="21" class="" text-anchor="middle">L</text><text x="316" y="153" class="" text-anchor="middle">L</text><text x="180" y="66" class="ui" text-anchor="middle">Equivalent cube</text><text x="180" y="229" class="ui" text-anchor="middle">Air density ρ</text><path class="v" d="M234 131A56 56 0 0 0 126 131"/><path class="v head" d="M121 126L125 138L132 127Z"/><text x="113" y="135" class="cool" text-anchor="end">+ω</text><path class="f" d="M234 163A56 56 0 0 1 126 163"/><path class="f head" d="M121 168L125 156L132 167Z"/><text x="113" y="169" class="hot" text-anchor="end">N</text><text x="180" y="151" class="" text-anchor="middle">m, T</text><text x="180" y="274" class="ui" text-anchor="middle">Pad axis toward the reader</text></svg><figcaption><strong>Figure 3 · The fluid model sees a different solid.</strong> View along the second principal axis. Positive spin is counterclockwise. One metre spans 85.73 drawing units. The actual 16 mm face spans only 1.37 units at this scale [E1].</figcaption></figure>
+<div class="eq"><div>mean of x² = (1/a) ∫<sub>−a/2</sub><sup>a/2</sup> x² dx<br>= a²/12</div><span class="n">(3)</span><span class="why">Integrate with uniform density over the width in Figure 2. Symmetry puts the mean at zero.</span></div>
+<div class="eq"><div>T = m(a² + b² + c²)/6<br> L = √(2T/m) = 2.449 m</div><span class="n">(4)</span><span class="why">Use (3) for all three variances in the moment sum of (2). Setting all three widths to L reproduces the isotropic inertia used by the engine [S9, S10, E1].</span></div>
+<div class="eq"><div>N = −ρL(L⁴ + L⁴)|ω|ω / 64<br> = −ρL⁵|ω|ω / 32 = −10.632 N·m</div><span class="n">(5)</span><span class="why">Apply the local quadratic torque law [S10] to the two equal transverse widths in Figure 3. Use (4) before rounding and ω = +1.79313 rad/s [E1].</span></div>
+<p>The fifth power makes the inferred size decisive. To find how much of this moment acts about joint 5, express the joint’s positive direction in the pad frame.</p>
+<figure id="projection">
+<svg viewBox="0 0 360 452" role="img" aria-label="Three projections of the positive joint 5 unit vector. All point left along negative pad directions. The second drag moment also points left, so its joint contribution is positive.">
+<path class="guide" d="M202 4V448 M4 150H356 M4 302H356"/>
+<g>
+  <path class="guide" d="M68.177 22.551V111"/>
+  <path class="ax" d="M68.177 102h9v9 M100 111H186"/>
+  <path class="ax head" d="M194 111l-10 -4v8Z"/>
+  <text x="193" y="101" text-anchor="end" class="ui">+pad 1</text>
+  <g transform="translate(100 111) rotate(-109.78805)">
+    <path class="v" d="M0 0H87"/><path class="v head" d="M94 0l-10 -4v8Z"/>
+  </g>
+  <text x="78" y="21" class="ui cool">+joint 5</text>
+  <path d="M100 111H75" stroke="var(--accent)" stroke-width="3"/>
+  <path fill="var(--accent)" d="M68.177 111l9 -4v8Z"/>
+  <circle cx="100" cy="111" r="2.6" fill="var(--fg)"/>
+  <text x="10" y="134" class="ui blue">J<tspan dy="3" font-size="11">1</tspan><tspan dy="-3"> = −0.33854166</tspan></text>
+  <text x="280" y="21" class="ui" text-anchor="middle">Local moment (N·m)</text>
+  <path class="f" d="M242 45H313"/><path class="f head" d="M321 45l-10 -5v10Z"/>
+  <text x="328" y="50" class="hot">N<tspan dy="3" font-size="12">1</tspan></text>
+  <text x="280" y="71" class="ui hot" text-anchor="middle">+0.09016624</text>
+  <text x="280" y="105" class="ui" text-anchor="middle">On joint 5 (N·m)</text>
+  <text x="280" y="130" class="ui" text-anchor="middle">−0.03053</text>
+</g>
+<g transform="translate(0 152)">
+  <path class="guide" d="M17.638 65.695V111"/>
+  <path class="ax" d="M17.638 102h9v9 M100 111H186"/>
+  <path class="ax head" d="M194 111l-10 -4v8Z"/>
+  <text x="193" y="101" text-anchor="end" class="ui">+pad 2</text>
+  <g transform="translate(100 111) rotate(-151.18581)">
+    <path class="v" d="M0 0H87"/><path class="v head" d="M94 0l-10 -4v8Z"/>
+  </g>
+  <text x="10" y="54" class="ui cool">+joint 5</text>
+  <path d="M100 111H25" stroke="var(--accent)" stroke-width="3"/>
+  <path fill="var(--accent)" d="M17.638 111l9 -4v8Z"/>
+  <circle cx="100" cy="111" r="2.6" fill="var(--fg)"/>
+  <text x="10" y="134" class="ui blue">J<tspan dy="3" font-size="11">2</tspan><tspan dy="-3"> = −0.87618738</tspan></text>
+  <text x="280" y="21" class="ui" text-anchor="middle">Local moment (N·m)</text>
+  <path class="f" d="M321 45H250"/><path class="f head" d="M242 45l10 -5v10Z"/>
+  <text x="234" y="50" class="hot" text-anchor="end">N</text>
+  <text x="280" y="71" class="ui hot" text-anchor="middle">−10.63240970</text>
+  <text x="280" y="105" class="ui" text-anchor="middle">On joint 5 (N·m)</text>
+  <text x="280" y="130" class="ui cool" text-anchor="middle">+9.31598</text>
+</g>
+<g transform="translate(0 304)">
+  <path class="guide" d="M67.753 22.704V111"/>
+  <path class="ax" d="M67.753 102h9v9 M100 111H186"/>
+  <path class="ax head" d="M194 111l-10 -4v8Z"/>
+  <text x="193" y="101" text-anchor="end" class="ui">+pad 3</text>
+  <g transform="translate(100 111) rotate(-110.06298)">
+    <path class="v" d="M0 0H87"/><path class="v head" d="M94 0l-10 -4v8Z"/>
+  </g>
+  <text x="78" y="21" class="ui cool">+joint 5</text>
+  <path d="M100 111H75" stroke="var(--accent)" stroke-width="3"/>
+  <path fill="var(--accent)" d="M67.753 111l9 -4v8Z"/>
+  <circle cx="100" cy="111" r="2.6" fill="var(--fg)"/>
+  <text x="10" y="134" class="ui blue">J<tspan dy="3" font-size="11">3</tspan><tspan dy="-3"> = −0.34305279</tspan></text>
+  <text x="280" y="21" class="ui" text-anchor="middle">Local moment (N·m)</text>
+  <path class="f" d="M242 45H313"/><path class="f head" d="M321 45l-10 -5v10Z"/>
+  <text x="328" y="50" class="hot">N<tspan dy="3" font-size="12">3</tspan></text>
+  <text x="280" y="71" class="ui hot" text-anchor="middle">+5.60052097</text>
+  <text x="280" y="105" class="ui" text-anchor="middle">On joint 5 (N·m)</text>
+  <text x="280" y="130" class="ui" text-anchor="middle">−1.92127</text>
+</g>
+</svg>
+<figcaption><strong>Figure 3b · Why the dominant moment changes sign.</strong> Either tip at 1.000 s [E1]. Each row shows the plane of the joint axis and one pad axis, translated to a common origin. Both unit arrows span 94 drawing units. The perpendicular drops give the blue signed components. Red arrows show moment direction only, with positive to the right as on the corresponding pad axis. The second axis points toward the reader in Figure 3.</figcaption>
+</figure>
+<p>Give joint 5 a positive virtual speed while holding the other joints fixed. The pad then rotates about the joint axis at that speed. Each local spin component equals that speed times the corresponding blue projection.</p>
+<div class="eq"><div>Second axis contribution = J<sub>2</sub> N<br>≈ (−0.876187)(−10.63241 N·m)<br>≈ +9.31598 N·m per tip</div><span class="n">(5a)</span><span class="why">Virtual power equals moment times angular speed along the same axis. Divide the power of (5) by the joint speed. The speed ratio is J<sub>2</sub> from the middle row of Figure 3b [E1, S10].</span></div>
+<div class="eq"><div>Quadratic spin torque per tip<br>= J<sub>1</sub> N<sub>1</sub> + J<sub>2</sub> N + J<sub>3</sub> N<sub>3</sub><br>≈ (−0.03053 + 9.31598 <span class="pin">− 1.92127) N·m</span><br>≈ +7.36418 N·m</div><span class="n">(5b)</span><span class="why">Apply (5) and (5a) along each perpendicular pad axis and add the three powers per unit joint speed. Both tips have identical spin and axis components. Summing before rounding gives +14.72837 N·m [E1].</span></div>
+<div class="scroll"><table><thead><tr><th>Projection at 1.000 s [E1]</th><th>Contribution to A (N·m)</th></tr></thead><tbody>
+<tr><td>Quadratic spin, both tips</td><td>+14.72837</td></tr>
+<tr><td>Translational drag, both tips</td><td>−0.00371</td></tr>
+<tr><td>Viscosity, both tips</td><td>+0.00197</td></tr>
+<tr><td>All other bodies</td><td>+0.32503</td></tr>
+<tr><td><strong>A</strong> · Sum of the four contributions</td><td><strong>+15.05166</strong></td></tr>
+</tbody></table></div>
+<p>For each force, use the virtual linear velocity of its point of application in the same power calculation. The sum agrees with the change in passive torque when air is switched on at fixed motion [E1, S10].</p>
+</section>
+<section id="gap"><h2>Which torques reach the arm?</h2>
+<figure id="fig4"><svg viewBox="0 0 360 347" role="img" aria-label="Balance in the joint coordinate"><text x="180" y="17" class="ui" text-anchor="middle">Joint 5  ·  positive counterclockwise</text><path class="f" d="M116 116A64 64 0 0 1 244 116"/><path class="f head" d="M238 111L244 124L250 111Z"/><text x="256" y="119" class="hot" text-anchor="start">U</text><path class="v" d="M135 121A45 45 0 0 0 225 121"/><path class="v head" d="M219 126L225 113L231 126Z"/><text x="233" y="141" class="cool" text-anchor="start">A</text><text x="180" y="101" class="ui" text-anchor="middle">Wrist</text><text x="180" y="120" class="ui" text-anchor="middle">turns</text><text x="180" y="139" class="ui" text-anchor="middle">clockwise</text><text x="180" y="191" class="ui" text-anchor="middle">Signed balance at t = 1 s  ·  N·m</text><text x="23" y="220" class="" text-anchor="middle">U</text><rect x="63.29" y="209" width="131.71" height="12" fill="var(--force)"/><text x="350" y="219" class="ui" text-anchor="end">−26.342</text><text x="23" y="244" class="" text-anchor="middle">A</text><rect x="195.00" y="233" width="75.26" height="12" fill="var(--motion)"/><text x="350" y="243" class="ui" text-anchor="end">+15.052</text><text x="23" y="268" class="" text-anchor="middle">P</text><rect x="195.00" y="257" width="1.19" height="12" fill="var(--motion)"/><text x="350" y="267" class="ui" text-anchor="end">+0.237</text><text x="23" y="292" class="" text-anchor="middle">−B</text><rect x="195.00" y="281" width="5.07" height="12" fill="var(--motion)"/><text x="350" y="291" class="ui" text-anchor="end">+1.014</text><text x="23" y="316" class="" text-anchor="middle">K</text><rect x="144.80" y="305" width="50.20" height="12" fill="var(--force)"/><text x="350" y="315" class="ui" text-anchor="end">−10.040</text><path class="ax" d="M195 204V321"/><text x="98" y="340" class="ui" text-anchor="middle">− clockwise</text><text x="263" y="340" class="ui" text-anchor="middle">+ counterclockwise</text></svg><figcaption><strong>Figure 4 · Balance in the joint coordinate.</strong> Looking down the positive joint axis, with the distal chain reduced to one coordinate. Arcs indicate sense. Bars use five drawing units per N·m. No hand contact. P includes +0.137 from damping and +0.100 from friction [E1].</figcaption></figure>
+<div class="eq"><div>K = U + A + P − B<br> ≈ −26.3420 + 15.0517<br>   + 0.2367 + 1.0139<br> ≈ −10.040 N·m</div><span class="n">(6)</span><span class="why">The joint equation of motion [S7] equates the mass matrix times acceleration plus bias to applied torques. Take row five and move bias to the right [E1].</span></div>
+<p>The controller also uses the mass matrix when it converts a pose error into torque [S13]. Recomputing the controller at the same state separates this effect from the opposing air torque. The first row recovers the logged motor value within 0.000001 N·m [E1].</p>
+<div class="scroll"><table><thead><tr><th>Inertia at the original 1 s state [E1]</th><th>Raw request (N·m)</th><th>A (N·m)</th></tr></thead><tbody>
+<tr><td>As is</td><td>−26.342</td><td>+15.05166</td></tr>
+<tr><td>Resize and center tips</td><td>−26.288</td><td>+0.32503</td></tr>
+<tr><td>Also fit wrist and fingers</td><td>−25.077</td><td>+0.03178</td></tr>
+<tr><td>Also fit links 1–6</td><td>−17.653</td><td>−0.000074</td></tr>
+</tbody></table></div>
+<p>At 1 s, the controller combines −26.016 N·m for the pose, +0.688 N·m for posture and −1.014 N·m of bias. Changing the tips alone barely changes this sum at fixed motion, yet removes 14.727 N·m of resistance. As the arm then follows a different path, feedback changes its later requests [E1].</p>
+<figure id="fig5"><svg viewBox="0 0 360 174" role="img" aria-label="From pose error to motor command"><rect class="ground" x="4" y="9" width="106" height="58" rx="3"/><rect class="ground" x="141" y="9" width="91" height="58" rx="3"/><rect class="ground" x="270" y="9" width="86" height="58" rx="3"/><text x="57" y="32" class="ui" text-anchor="middle">Pose control</text><text x="57" y="51" class="ui" text-anchor="middle">with inertia</text><text x="186" y="32" class="ui" text-anchor="middle">Clip to</text><text x="186" y="51" class="ui" text-anchor="middle">±80 N·m</text><text x="313" y="32" class="ui" text-anchor="middle">Motor</text><text x="313" y="52" class="" text-anchor="middle">U</text><path class="ax" d="M110 38H134 M232 38H263"/><path class="ax head" d="M131 33L140 38L131 43Z M260 33L269 38L260 43Z"/><text x="125" y="29" class="small" text-anchor="middle">raw</text><text x="250" y="28" class="" text-anchor="middle">U</text><text x="180" y="95" class="ui" text-anchor="middle">Joint 5 at t = 1.000 s  ·  N·m</text><rect class="ground" x="8" y="110" width="97" height="54" rx="3"/><rect class="ground" x="131" y="110" width="97" height="54" rx="3"/><rect class="ground" x="254" y="110" width="97" height="54" rx="3"/><text x="59" y="131" class="" text-anchor="middle">U</text><text x="59" y="152" class="ui" text-anchor="middle">−26.342</text><text x="180" y="131" class="" text-anchor="middle">G</text><text x="180" y="152" class="ui" text-anchor="middle">−1.158</text><text x="301" y="131" class="" text-anchor="middle">E</text><text x="301" y="152" class="ui" text-anchor="middle">−25.184</text><text x="119.5" y="141" class="ui" text-anchor="middle">−</text><text x="240.5" y="141" class="ui" text-anchor="middle">=</text></svg>
+<figcaption><strong>Figure 5a · From pose error to motor command at 1.000 s.</strong> The original drive clips the raw request at ±80 N·m [E2]. Inverse dynamics at rest gives the holding torque G. All three torques use the sign convention of Figure 4 [E1, S3, S4].</figcaption></figure>
+<div class="eq"><div>E = U − G at t = 1.000 s<br>≈ [−26.342 − (−1.158)] N·m<br>= −25.184 N·m</div><span class="n">(7)</span><span class="why">Use the ideal direct drive as a proxy for the desired link effort. Subtract gravity only, leaving velocity bias in the command. This assumes no separate motor friction feedforward [S3, S4, E1].</span></div>
+<figure id="rate">
+<svg viewBox="0 0 360 236" role="img" aria-label="One simulation step spans two interface updates from 1.148 to 1.150 seconds. Each allows less than one newton metre of change. Only the endpoints are logged.">
+  <text x="180" y="16" class="ui" text-anchor="middle">One simulation step h = 0.002 s</text>
+  <path class="ax" d="M54 23v12 M306 23v12 M54 29H306"/>
+  <path class="guide" d="M54 36V93 M180 39V93 M306 36V93"/>
+  <rect x="59" y="42" width="116" height="47" rx="4" class="ground"/>
+  <rect x="185" y="42" width="116" height="47" rx="4" class="ground"/>
+  <g text-anchor="middle">
+    <text x="117" y="60" class="ui">1 ms</text><text x="243" y="60" class="ui">1 ms</text>
+    <text x="117" y="79" class="small blue">|change| &lt; 1 N·m</text><text x="243" y="79" class="small blue">|change| &lt; 1 N·m</text>
+  </g>
+  <path class="ax" d="M29 103H329"/><path class="ax head" d="M336 103l-10 -5v10Z"/>
+  <text x="343" y="108">t</text>
+  <circle cx="54" cy="103" r="4" fill="var(--fg)"/><circle cx="306" cy="103" r="4" fill="var(--fg)"/>
+  <circle cx="180" cy="103" r="4" fill="var(--bg)" stroke="var(--fg)" stroke-width="1.5"/>
+  <g text-anchor="middle">
+    <text x="54" y="126" class="ui">1.148 s</text><text x="180" y="126" class="ui">1.149 s</text><text x="306" y="126" class="ui">1.150 s</text>
+    <text x="54" y="148" class="ui">E = −10.431</text><text x="180" y="148" class="ui">E unknown</text><text x="306" y="148" class="ui">E = −24.632</text>
+    <text x="180" y="174" class="ui">Gravity-free command E in N·m</text>
+    <path class="guide" d="M12 186H348"/>
+    <text x="180" y="205" class="ui">Observed change from start to finish</text>
+    <text x="180" y="227" class="ui hot">ΔE = −14.201 N·m</text>
+  </g>
+</svg>
+<figcaption><strong>Figure 5b · Two interface intervals within one step.</strong> Time increases to the right at 126 drawing units per millisecond. Filled dots mark the simulated commands E in N·m at rows 574 and 575 [E1]. The open dot marks a hypothetical intermediate update. Blue shows the required bounds [S1, S4].</figcaption></figure>
+<div class="eq"><div>Required over the step<br>|ΔE| &lt; 1000 N·m/s × h = 2 N·m<br>Observed from Figure 5b<br>|ΔE| ≈ |−24.632 − (−10.431)| N·m<br>= 14.201 N·m</div><span class="n">(8)</span><span class="why">Each 1 ms update must change E by less than 1 N·m in magnitude [S1, S4]. By the triangle inequality their sum has magnitude below 2 N·m. No intermediate command can bridge the recorded endpoints.</span></div>
+<p>Passing the endpoint test cannot certify either update because opposite changes can cancel. The robot description specifies 12 N·m for joint 5 [S2]. For external torque commands the magnitude is recommended and the rate is mandatory [S1], with no inference here about a transient sensor reading.</p>
+</section>
+<section id="alternatives"><h2>Tests of competing explanations</h2>
+<div class="scroll"><table><thead><tr><th>If the effect came from…</th><th>What rules that out for this claim</th></tr></thead><tbody>
+<tr><td>An intentional physical setting</td><td>The model labels the ranges physical and exposes torque limits as specifications [E2, S12]. The fluid algorithm is intentional [S9]. Its inputs violate (2). The tip issue and proposed fix remain open [S14, S15].</td></tr>
+<tr><td>The controller, recorder or gearing</td><td>Forward evaluation reproduces the logged passive, bias and motor forces exactly. Unit gain and gear give zero command-to-torque discrepancy. Even without the controller the frozen state gives A = +15.052 N·m [E1].</td></tr>
+<tr><td>Real hardware or unusual rubber</td><td>The specified 12 N·m and required rate are exceeded [S1–S4]. Even the entire closed wrist including link 7 exceeds its envelope bound by a factor of 10.45 [E1]. The tip dimensions agree in scale with [S5].</td></tr>
+<tr><td>Impact or one bad sample</td><td>All 540 excess steps precede the first touch. Seeds 1 and 2 have 537 and 541 such steps [E1].</td></tr>
+<tr><td>Wind, viscosity or another body</td><td>Wind is zero. The model uses 1.2 kg/m³ and 0.000020 Pa·s, near 1.229 and 0.0000173 for standard air [S8]. Changing only tip tensors at fixed motion leaves +0.325 N·m [E1].</td></tr>
+<tr><td>A different compensation convention</td><td>Even assigning the logged friction, damping and full joint 5 armature load to the drive leaves −18.481 N·m at 1 s and a −2495 N·m/s change starting at 1.148 s [E1].</td></tr>
+<tr><td>Ballast or numerical stabilization</td><td>The geometric test allows every distribution of the stated mass. Removing joint 7 armature only from the controller changes the request to −31.590 N·m [E1]. It leaves the aerodynamic dimensions in (4) unchanged [S9, S11].</td></tr>
+<tr><td>Retuning or replay drift</td><td>All three original hashes match. All 13 logs match the fixed action arrays. Separate seed 0 replays isolate the joint 5 cap, the combined change to tip centers and inertias, and the rate limit. The paired replay tests the cap and tips together [E1, E3].</td></tr>
+<tr><td>Wider ranges on joints 1–4</td><td>With joint 5 capped and the bodies refitted, the full demo adds rate control and widens the ranges on joints 1–4. Restoring only joints 1–4 to ±80 N·m reproduced all three demo state hashes [E5]. The ±87 N·m ranges match the specification [S2] and had no effect in these replays.</td></tr>
+</tbody></table></div>
+</section>
+<section id="fix"><h2>Changing the model under identical actions</h2>
+<div class="scroll"><table><thead><tr><th>Seed 0 replay [E1, E3]</th><th>Peak |U| (N·m)</th><th>Peak |A| (N·m)</th><th>Final hinge (rad)</th></tr></thead><tbody>
+<tr><td>As is</td><td>26.342</td><td>16.585</td><td>0.402647</td></tr>
+<tr><td>Joint 5 at 15</td><td>15</td><td>13.349</td><td>0.003889</td></tr>
+<tr><td>Joint 5 at 12</td><td>12</td><td>10.534</td><td>0.000001</td></tr>
+<tr><td>Tips alone</td><td>15.988</td><td>0.762</td><td>0.005944</td></tr>
+<tr><td>Tips and cap at 12</td><td>12</td><td>0.759</td><td>0.005911</td></tr>
+<tr><td>Rate alone</td><td>24.450</td><td>16.327</td><td>0.402632</td></tr>
+<tr><td>Full demo</td><td>12</td><td>0.000092</td><td>0.014548</td></tr>
+</tbody></table></div>
+<p>Now compare motion at a common time, allowing each arm to follow its own trajectory. The distance measures approach to the handle center.</p>
+<div class="scroll"><table><thead><tr><th>Approach at 1 s [E1]</th><th>U, B and A (N·m)</th><th>Grip site to handle center (mm)</th></tr></thead><tbody>
+<tr><td>As is</td><td>−26.342, −1.014, +15.052</td><td>139.0</td></tr>
+<tr><td>Joint 5 at 12</td><td>−12.000, −0.480, +7.233</td><td>160.8</td></tr>
+<tr><td>Tips alone</td><td>−10.794, −1.649, +0.154</td><td>124.0</td></tr>
+<tr><td>Both</td><td>−10.818, −1.649, +0.155</td><td>124.0</td></tr>
+</tbody></table></div>
+<p>Capping joint 5 alone at 12 N·m reduces the final hinge angle from 0.402647 to 0.000001 rad [E1]. The tip change alone removes most drag, yet joint 5 still exceeds its specified effort [S2]. Limiting the rate alone preserves success.</p>
+<div class="eq"><div>Moment about span a<br> = m(b² + c²)/12 = 2.667 × 10⁻⁷ kg·m²</div><span class="n">(9)</span><span class="why">Sum the two perpendicular uniform variances from (3) using Figure 2. Exchanging the spans gives 4.267 × 10⁻⁷ and 2.667 × 10⁻⁷ kg·m² for the other two axes [E1].</span></div>
+<p>The demo centers each pad and uses (9). It fits the other moving bodies to their collision meshes at the same mass, pooling the fixed frame and palm, and sets the effort ranges from [S2]. After clipping it limits the change in gravity-free effort to 1.998 N·m per step, just inside (8), restores gravity and clips again [E2].</p>
+<figure id="replay"><video src="evidence/key.mp4" poster="evidence/grip.png" controls muted loop playsinline></video>
+<figcaption><strong>Figure 6 · The hand reaches a different part of the handle.</strong> Seed 0, 1.3–5.5 s at two-thirds speed [E4]. The demo palm first touches the handle base at 2.680 s. In the 3.5 s preview the grip site lies 111.3 mm from the handle center on the right and 5.2 mm away on the left [E1].</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>Seed [E1]</th><th>Original hinge (rad)</th><th>Demo hinge (rad)</th><th>Demo peak <span class="pin">|ΔE|/h</span> (N·m/s)</th></tr></thead><tbody>
+<tr><td>0</td><td>0.402647</td><td>0.014548</td><td>999</td></tr>
+<tr><td>1</td><td>0.402614</td><td>0.006163</td><td>999</td></tr>
+<tr><td>2</td><td>0.402584</td><td>0.004679</td><td>999</td></tr>
+</tbody></table></div>
+<p>The benchmark requires more than 0.3 rad [E2]. None of the three corrected replays passes.</p>
+</section>
+<section id="open"><h2>Limits of the inference</h2>
+<div class="scroll"><table><thead><tr><th>Question</th><th>What is still needed</th></tr></thead><tbody>
+<tr><td>Exact inertia</td><td>The reference link 7 axial estimate is 0.004815 kg·m² against 0.05 in the model [S6, E1]. Identification need not be unique [S7]. The mesh fit tests plausibility. It does not measure internal mass or establish a rotor value.</td></tr>
+<tr><td>Joint 5 command magnitude</td><td>The demo caps total motor torque |U| at 12 N·m [S2] and limits |ΔE| to 1.998 N·m per step [E2]. Subtracting G can increase the magnitude in (7). Peak |E| is <strong>11.784, 12.204 and 12.268 N·m</strong> for seeds 0, 1 and 2 respectively [E1]. Seeds 1 and 2 exceed the 12 N·m command recommendation [S1].</td></tr>
+<tr><td>Interface fidelity</td><td>Joint 6 also reaches 14.233 N·m gravity-free on seed 0 [E1], above the recommendation [S1]. The 2 ms demo cannot establish performance under real filtering, motor losses, elasticity and the 1 ms loop [S3, S4].</td></tr>
+<tr><td>Task transfer</td><td>A matched physical trial would be needed to establish whether a retuned controller could open the door.</td></tr>
+</tbody></table></div>
+</section>
+<section id="sources"><h2>Evidence and sources</h2>
+<div class="scroll"><table><thead><tr><th>Record</th><th>Where to check</th></tr></thead><tbody>
+<tr><td>[E1]</td><td>evidence/metrics.json and evidence/measure.py. Rows 435, 500, 574 and 575 in the original run. The fixed comparison reuses row 500 and its incoming policy update. Figure 3b uses axis5 and spin_local in as_is.fixed.pads. Joint 5 command peaks use peak_abs_desired at index 4 in corrected, demo1 and demo2.</td></tr>
+<tr><td>[E2]</td><td>Pinned robosuite 5ce6643f3092. Panda robot.xml lines 5–12 and 155–222, panda_gripper.xml lines 16–45, base.xml lines 3–4, osc.py lines 470–490, fixed_base_robot.py lines 148–153 and door.py line 433. Changes in demo.diff.</td></tr>
+<tr><td>[E3]</td><td>Seed 0 controls in evidence/ with suffix .diff. The cap15 and cap runs change only joint 5. The pads and rate runs each change one part. The pair, wrist and bodies runs add the tips, wrist assembly and links 1–6 successively to the 12 N·m joint 5 cap.</td></tr>
+<tr><td>[E4]</td><td>evidence/key.mp4, evidence/grip.png and evidence/angles/ from the two logged seed 0 replays.</td></tr>
+<tr><td>[E5]</td><td>runs/judge/probes.sh and the final three comparisons in runs/judge/audit.txt. The keep80 patch combines bodies.diff and rate.diff. Compare the state hashes for keep80_0, keep80_1 and keep80_2 with corrected, demo1 and demo2 in [E1].</td></tr>
+</tbody></table></div>
+<ul class="src">
+<li>[S1] <a href="https://frankarobotics.github.io/docs/robot_specifications.html">Franka · Interface requirements</a> · Control Interface Specification, Torque Control Requirements and FER joint-space table, joint torque and derivative rows</li>
+<li>[S2] <a href="https://raw.githubusercontent.com/frankarobotics/franka_ros/develop/franka_description/robots/panda/joint_limits.yaml">Franka · Panda limits</a> · Panda joint1–joint7 limit.effort, especially joint5 lines 28–33</li>
+<li>[S3] <a href="https://frankarobotics.github.io/libfranka/latest/structfranka_1_1RobotState.html">libfranka · RobotState</a> · RobotState members tau_J and tau_J_d</li>
+<li>[S4] <a href="https://frankarobotics.github.io/docs/doc/libfranka/docs/overview.html">libfranka · Overview</a> · Realtime commands, Signal Processing, external controller compensation equation and backwards difference for torque rate</li>
+<li>[S5] <a href="https://raw.githubusercontent.com/frankarobotics/franka_ros/develop/franka_description/robots/common/franka_hand.xacro">Franka · Hand geometry</a> · Left and right finger collision boxes for the rubber tip, lines 51–56 and 90–95</li>
+<li>[S6] <a href="https://raw.githubusercontent.com/frankarobotics/franka_ros/develop/franka_description/robots/common/inertial.yaml">Franka · Inertial parameters</a> · Header disclaimer and link7, hand, leftfinger entries</li>
+<li>[S7] <a href="https://iris.uniroma1.it/bitstream/11573/1356777/2/Gaz_Postprint_Dynamic-Identification_2019.pdf">Gaz et al. · Dynamic identification</a> · Gaz et al., Sections II, III.A equation (1), IV.A and V</li>
+<li>[S8] <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/air-properties-definitions/">NASA Glenn · Air properties</a> · NASA Glenn, standard sea-level density and viscosity equations</li>
+<li>[S9] <a href="https://mujoco.readthedocs.io/en/3.9.0/computation/fluid.html">MuJoCo · Fluid forces</a> · Fluid forces, Inertia-based model</li>
+<li>[S10] <a href="https://raw.githubusercontent.com/google-deepmind/mujoco/3.9.0/src/engine/engine_passive.c">MuJoCo · Passive force source</a> · mj_inertiaBoxFluidModel, lines 965–1021 and passive sum at 914–926</li>
+<li>[S11] <a href="https://mujoco.readthedocs.io/en/latest/XMLreference.html">MuJoCo · XML reference</a> · compiler inertiafromgeom and inertiagrouprange, joint armature</li>
+<li>[S12] <a href="https://robosuite.ai/docs/modules/robots.html">robosuite · Robots</a> · Robot properties and Panda row</li>
+<li>[S13] <a href="https://robosuite.ai/docs/modules/controllers.html">robosuite · Controllers</a> · Part controllers and operational space control</li>
+<li>[S14] <a href="https://github.com/ARISE-Initiative/robosuite/issues/853">robosuite · Issue 853</a> · Issue body, Lift reproduction and final joint 5 note</li>
+<li>[S15] <a href="https://github.com/ARISE-Initiative/robosuite/pull/855">robosuite · Pull request 855</a> · Opening description and status</li>
+</ul></section></main></body></html>

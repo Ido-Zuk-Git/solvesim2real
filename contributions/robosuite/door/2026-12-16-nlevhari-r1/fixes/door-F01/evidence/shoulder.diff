@@ -1,0 +1,17 @@
+--- a/robosuite/models/assets/robots/panda/robot.xml
++++ b/robosuite/models/assets/robots/panda/robot.xml
+@@ -3,10 +3,10 @@
+   <compiler angle="radian"/>
+   <actuator>
+     <!-- Physical limits of the actuator. -->
+-    <motor ctrllimited="true" ctrlrange="-80.0 80.0" joint="joint1" name="torq_j1"/>
+-    <motor ctrllimited="true" ctrlrange="-80.0 80.0" joint="joint2" name="torq_j2"/>
+-    <motor ctrllimited="true" ctrlrange="-80.0 80.0" joint="joint3" name="torq_j3"/>
+-    <motor ctrllimited="true" ctrlrange="-80.0 80.0" joint="joint4" name="torq_j4"/>
++    <motor ctrllimited="true" ctrlrange="-87.0 87.0" joint="joint1" name="torq_j1"/>
++    <motor ctrllimited="true" ctrlrange="-87.0 87.0" joint="joint2" name="torq_j2"/>
++    <motor ctrllimited="true" ctrlrange="-87.0 87.0" joint="joint3" name="torq_j3"/>
++    <motor ctrllimited="true" ctrlrange="-87.0 87.0" joint="joint4" name="torq_j4"/>
+     <motor ctrllimited="true" ctrlrange="-80.0 80.0" joint="joint5" name="torq_j5"/>
+     <motor ctrllimited="true" ctrlrange="-12.0 12.0" joint="joint6" name="torq_j6"/>
+     <motor ctrllimited="true" ctrlrange="-12.0 12.0" joint="joint7" name="torq_j7"/>

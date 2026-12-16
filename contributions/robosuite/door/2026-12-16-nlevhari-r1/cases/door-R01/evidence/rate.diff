@@ -1,0 +1,33 @@
+diff --git a/robosuite/robots/fixed_base_robot.py b/robosuite/robots/fixed_base_robot.py
+index f301256f..9acdce46 100644
+--- a/robosuite/robots/fixed_base_robot.py
++++ b/robosuite/robots/fixed_base_robot.py
+@@ -76,6 +76,8 @@ class FixedBaseRobot(Robot):
+         """
+         # First, run the superclass method to reset the position and controller
+         super().reset(deterministic, rng=rng)
++        if self.name == "Panda":
++            self._previous_effort = np.zeros(7)
+ 
+     def setup_references(self):
+         """
+@@ -150,6 +152,19 @@ class FixedBaseRobot(Robot):
+             applied_action_low = self.sim.model.actuator_ctrlrange[self._ref_actuators_indexes_dict[part_name], 0]
+             applied_action_high = self.sim.model.actuator_ctrlrange[self._ref_actuators_indexes_dict[part_name], 1]
+             applied_action = np.clip(applied_action, applied_action_low, applied_action_high)
++            if self.name == "Panda" and part_name == "right":
++                # Demo for a single Panda. Separate gravity from the ideal joint command.
++                model, data = self.sim.model, self.sim.data
++                joints = model.dof_jntid[self._ref_joint_vel_indexes]
++                bodies = model.jnt_bodyid[joints]
++                lever = data.subtree_com[bodies] - data.xanchor[joints]
++                weight = model.body_subtreemass[bodies, None] * model.opt.gravity
++                gravity = -np.sum(data.xaxis[joints] * np.cross(lever, weight), axis=1)
++                delta = 999.0 * model.opt.timestep
++                target = applied_action - gravity
++                effort = self._previous_effort + np.clip(target - self._previous_effort, -delta, delta)
++                applied_action = np.clip(effort + gravity, applied_action_low, applied_action_high)
++                self._previous_effort = applied_action - gravity
+             self.sim.data.ctrl[self._ref_actuators_indexes_dict[part_name]] = applied_action
+ 
+         if policy_step:

@@ -1,0 +1,12 @@
+--- a/robosuite/models/assets/grippers/panda_gripper.xml
++++ b/robosuite/models/assets/grippers/panda_gripper.xml
+@@ -13,7 +13,8 @@
+     <worldbody>
+         <body name="right_gripper" pos="0 0 0" quat="0.707107 0 0 -0.707107">
+             <site name="ft_frame" pos="0 0 0" size="0.01 0.01 0.01" rgba="1 0 0 1" type="sphere" group="1"/>
+-            <inertial pos="0 0 0.17" quat="0.707107 0.707107 0 0" mass="0.3" diaginertia="0.09 0.07 0.05" />
++            <!-- franka_description, end_effectors/franka_hand/inertials.yaml (7aeeddc4). Rotate with hand mesh (+90 deg). -->
++            <inertial pos="-0.0119128 -0.0000376 0.0207260" mass="0.6544" fullinertia="0.00030 0.00186 0.00174 0.00000 2e-05 0"/>
+             <geom pos="0 0 0." quat="0.707107 0 0 0.707107" type="mesh" contype="0" conaffinity="0" group="1" mesh="hand_vis" name="hand_visual" rgba="1 1 1 1" />
+             <geom pos="0 0 0." quat="0.707107 0 0 0.707107" type="mesh" mesh="hand"  group="0" name="hand_collision"/>
+             <!-- This site was added for visualization. -->

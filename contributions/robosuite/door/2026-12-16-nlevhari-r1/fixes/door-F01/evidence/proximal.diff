@@ -1,0 +1,50 @@
+--- a/robosuite/models/assets/robots/panda/robot.xml
++++ b/robosuite/models/assets/robots/panda/robot.xml
+@@ -152,17 +152,18 @@
+         <geom mesh="link0_vis_11" material="Part__Feature017_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+         <geom type="mesh" group="0" mesh="link0" name="link0_collision"/>
+         <body name="link1" pos="0 0 0.333">
+-          <inertial pos="0 0 -0.07" mass="3" diaginertia="0.3 0.3 0.3"/>
++          <!-- Gaz et al. (doi:10.1109/LRA.2019.2931248) link dynamics fitted inside the collision hulls. -->
++          <inertial pos="0.0018978275 -0.0151893791 -0.0595103057" mass="2.9274653454" fullinertia="0.01629056555 0.01685273823 0.00251209084 -0.00004372522 0.00035936818 0.00013471525"/>
+           <joint name="joint1" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.1"/>
+           <geom material="Part__Feature_001" mesh="link1_vis" type="mesh" contype="0" conaffinity="0" group="1"/>
+           <geom type="mesh" group="0" mesh="link1" name="link1_collision"/>
+           <body name="link2" pos="0 0 0" quat="0.707107 -0.707107 0 0">
+-            <inertial pos="0 -0.1 0" mass="3" diaginertia="0.3 0.3 0.3"/>
++            <inertial pos="-0.0008263800 -0.0444365469 0.0373726165" mass="2.9355370338" fullinertia="0.03809929353 0.01366410338 0.03637774153 -0.00179982785 0.00475080353 -0.00478266762"/>
+             <joint name="joint2" pos="0 0 0" axis="0 0 1" limited="true" range="-1.7628 1.7628" damping="0.1"/>
+             <geom material="Part__Feature024" mesh="link2_vis" type="mesh" contype="0" conaffinity="0" group="1"/>
+             <geom type="mesh" group="0" mesh="link2" name="link2_collision"/>
+             <body name="link3" pos="0 -0.316 0" quat="0.707107 0.707107 0 0">
+-              <inertial pos="0.04 0 -0.05" mass="2" diaginertia="0.2 0.2 0.2"/>
++              <inertial pos="0.0336208241 0.0544651955 -0.0311581042" mass="2.2449013699" fullinertia="0.01932795001 0.01759320575 0.01240884861 -0.00473221446 -0.00720182696 -0.00762034587"/>
+               <joint name="joint3" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.1"/>
+               <geom mesh="link3_vis_0" material="Part__Feature003_004_001_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+               <geom mesh="link3_vis_1" material="Part__Feature002_007_001_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+@@ -170,7 +171,7 @@
+               <geom mesh="link3_vis_3" material="Part__Feature_001_001_001_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+               <geom type="mesh" group="0" mesh="link3" name="link3_collision"/>
+               <body name="link4" pos="0.0825 0 0" quat="0.707107 0.707107 0 0">
+-                <inertial pos="-0.04 0.05 0" mass="2" diaginertia="0.2 0.2 0.2"/>
++                <inertial pos="-0.0370337885 0.0591172963 0.0358881537" mass="2.6155955791" fullinertia="0.01600507164 0.01405147715 0.01912698104 0.00475357158 -0.00031822728 0.00373123913"/>
+                 <joint name="joint4" pos="0 0 0" axis="0 0 1" limited="true" range="-3.0718 -0.0698" damping="0.1"/>
+                 <geom mesh="link4_vis_0" material="Part__Feature001_001_003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                 <geom mesh="link4_vis_1" material="Part__Feature003_001_003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+@@ -178,14 +179,14 @@
+                 <geom mesh="link4_vis_3" material="Part__Feature_002_003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                 <geom type="mesh" group="0" mesh="link4" name="link4_collision"/>
+                 <body name="link5" pos="-0.0825 0.384 0" quat="0.707107 -0.707107 0 0">
+-                  <inertial pos="0 0 -0.15" mass="2" diaginertia="0.2 0.2 0.2"/>
++                  <inertial pos="-0.0063459767 0.0354030706 -0.1144695325" mass="2.3271207594" fullinertia="0.04429446462 0.03946525606 0.00859671747 -0.00180718188 -0.00301103734 -0.00731611533"/>
+                   <joint name="joint5" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.1"/>
+                   <geom mesh="link5_vis_0" material="Shell001_001_001_003" type="mesh" contype="0" conaffinity="0" group="1"/>
+                   <geom mesh="link5_vis_1" material="Shell_001_001_003" type="mesh" contype="0" conaffinity="0" group="1"/>
+                   <geom mesh="link5_vis_2" material="Part__Feature_002_004_003" type="mesh" contype="0" conaffinity="0" group="1"/>
+                   <geom type="mesh" group="0" mesh="link5" name="link5_collision"/>
+                   <body name="link6" pos="0 0 0" quat="0.707107 0.707107 0 0">
+-                    <inertial pos="0.06 0 0" mass="1.5" diaginertia="0.1 0.1 0.1"/>
++                    <inertial pos="0.0602132465 -0.0047687732 0.0080297888" mass="1.8170376524" fullinertia="0.00749781952 0.00754826484 0.01201848401 0.00014595717 0.00063395494 0.00003957939"/>
+                     <joint name="joint6" pos="0 0 0" axis="0 0 1" limited="true" range="-0.0175 3.7525" damping="0.01"/>
+                     <geom mesh="link6_vis_0" material="Shell006_003_002_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                     <geom mesh="link6_vis_1" material="Shell011_002_002_001" type="mesh" contype="0" conaffinity="0" group="1"/>
