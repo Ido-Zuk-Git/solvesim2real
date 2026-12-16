@@ -42,7 +42,8 @@ GH_MARK = '<svg viewBox="0 0 16 16" width="20" height="20" aria-hidden="true" fo
 def page(title: str, body: str, root: str, active: str = "", scripts: str = "") -> str:
     """root: relative path from this page to the site root ('' or '../' ...)."""
     nav = "".join(f'<a href="{root}{h}"{" aria-current=page" if k == active else ""}>{lbl}</a>' for k, h, lbl in (
-        ("sims", "index.html", "Coverage"), ("leaderboard", "leaderboard/index.html", "Leaderboard"),
+        ("sims", "index.html", "Coverage"), ("examples", "examples/index.html", "Examples"),
+        ("leaderboard", "leaderboard/index.html", "Leaderboard"),
         ("frameworks", "frameworks/index.html", "Frameworks"), ("contribute", "index.html#correct", "Contribute")))
     nav += f'<a class="gh" href="{e(_BUILT["repo"])}" aria-label="GitHub" title="GitHub">{GH_MARK}</a>'
     # a shared link to the home page is titled with the site's purpose, any other page with its own title
@@ -457,6 +458,29 @@ def finding_page(v: dict, root: str) -> str:
 {links_html}</div>"""
     kind = "case examined" if examined(f) else "finding"
     return page(f'{f["id"]}, {kind} ({v["b"]["name"]})', body, root, "sims")
+
+
+def examples_page(v: dict, root: str) -> str:
+    """v: examples [{b (website, name), case, f {id, title, claim}, href (finding page), pr {url, state, created_at,
+    merged_at}, videos [{label, href}]}], oldest PR first."""
+    items = []
+    for x in v["examples"]:
+        f, pr = x["f"], x["pr"]
+        figs = "".join(f'<figure><video controls muted loop playsinline preload="metadata" src="{e(y["href"])}"></video>'
+                       f'<figcaption><span>{e(y["label"])}</span></figcaption></figure>' for y in x["videos"])
+        one = " one" if len(x["videos"]) == 1 else ""
+        items.append(
+            f'<div class="box ex"><h2><span>{e(f.get("title") or f["id"])}</span><span>{e(x["b"]["name"])} · {e(x["case"])}</span></h2>'
+            f'<div class="pad"><p class="claim">{e(f.get("claim") or "")}</p>'
+            f'<div class="vbig{one}">{figs}</div>'
+            f'<p class="links"><a href="{e(pr["url"])}">{e(pr["url"].replace("https://github.com/", ""))}</a>'
+            f'<span>{e(pr_state(pr))}, sent {e((pr.get("created_at") or "")[:10])}</span>'
+            f'<a href="{root}{e(x["href"])}">the finding</a></p></div></div>')
+    content = "".join(items) or '<p class="pad sub">No PRs sent yet.</p>'
+    body = f"""<header class="mast"><div class="instrument" aria-hidden="true">{MARK}</div><div class="wrap"><h1>Examples</h1>
+<p>Before and after videos of the corrections sent upstream: the simulation as it is, and with the correction in the pull request.</p></div></header>
+<div class="wrap page">{content}</div>"""
+    return page("Examples", body, root, "examples")
 
 
 def leaderboard_page(v: dict, root: str) -> str:
