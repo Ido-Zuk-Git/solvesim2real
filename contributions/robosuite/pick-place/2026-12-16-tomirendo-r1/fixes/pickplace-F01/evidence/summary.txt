@@ -1,0 +1,20 @@
+scene 30 matches 0
+wall_s 1.3000 [1.23, 1.5] 1.3000 [1.26, 1.47] 0.0
+peak_rss_mb 790.3000 [772.7, 815.8] 787.2000 [764.2, 840.4] -0.392
+maxima [('interobject_mm', 10.035656025956559), ('initial_depth_mm', 10.035656025956559), ('peak_speed_m_s', 0.9705214218753505), ('settled_speed_m_s', 0.820846148796492), ('max_displacement_mm', 179.87847310756726), ('task_success', False)]
+maxima [('interobject_mm', -0.0), ('initial_depth_mm', 0.29700332175319755), ('peak_speed_m_s', 0.3138537691376667), ('settled_speed_m_s', 0.004283356004554534), ('max_displacement_mm', 6.030405724711646), ('task_success', False)]
+PickPlace-Sawyer 17 matches 0
+wall_s 1.0773 [1.048, 1.2247] 1.0709 [1.0512, 1.1519] -0.594
+peak_rss_mb 959.0000 [938.12, 980.5] 955.8600 [931.44, 994.75] -0.327
+maxima [('warnings', 0), ('interobject_mm', 10.035656025956559)]
+maxima [('warnings', 0), ('interobject_mm', -0.0)]
+PickPlaceCan-Panda 7 matches 0
+wall_s 1.0438 [1.0362, 1.0588] 1.0487 [1.0387, 1.0866] 0.469
+peak_rss_mb 787.1900 [769.83, 791.94] 775.9200 [761.44, 791.2] -1.432
+maxima [('warnings', 0), ('interobject_mm', 39.86029885709286)]
+maxima [('warnings', 0), ('interobject_mm', 39.86029885709286)]
+Lift-Panda 13 matches 13
+wall_s 1.0493 [1.0236, 1.0782] 1.0436 [1.0276, 1.0745] -0.543
+peak_rss_mb 810.0200 [794.2, 821.08] 806.8600 [794.89, 843.84] -0.39
+maxima [('warnings', 0), ('interobject_mm', 0)]
+maxima [('warnings', 0), ('interobject_mm', 0)]

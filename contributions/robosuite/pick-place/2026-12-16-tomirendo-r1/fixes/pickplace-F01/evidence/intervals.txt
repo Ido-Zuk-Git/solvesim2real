@@ -1,0 +1,8 @@
+Lift-Panda wall_s paired bootstrap middle 95% of median deltas -1.028 1.105
+Lift-Panda peak_rss_mb paired bootstrap middle 95% of median deltas -0.864 1.687
+PickPlace-Sawyer wall_s paired bootstrap middle 95% of median deltas -1.248 1.309
+PickPlace-Sawyer peak_rss_mb paired bootstrap middle 95% of median deltas -1.178 0.855
+PickPlaceCan-Panda wall_s paired bootstrap middle 95% of median deltas -1.422 2.18
+PickPlaceCan-Panda peak_rss_mb paired bootstrap middle 95% of median deltas -1.669 0.022
+scene wall_s paired bootstrap middle 95% of median deltas -1.154 0.772
+scene peak_rss_mb paired bootstrap middle 95% of median deltas -1.061 0.408

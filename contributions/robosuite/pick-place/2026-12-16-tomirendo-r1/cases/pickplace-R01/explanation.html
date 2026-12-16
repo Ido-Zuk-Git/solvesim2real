@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pickplace-R01 explanation</title>
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.4rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+</style>
+</head>
+<body>
+<main class="pjl">
+<h1>How a can starts inside a cereal box</h1>
+<section id="symbols"><h2>Notation</h2>
+<table><tr><th>Mark</th><th>Meaning at reset [E1, E2]</th><th>Value in mm</th></tr>
+<tr><td>A, B</td><td>Horizontal body origins of cereal and can, in world coordinates</td><td>(57.788, −358.675), (9.190, −403.526)</td></tr>
+<tr><td>P</td><td>Interior point, horizontal coordinates and height</td><td>(19.095, −385.530, 829.203)</td></tr>
+<tr><td>s</td><td>Minimum inward distance from P to any supporting face plane of either hull</td><td>4.1647</td></tr>
+<tr><td>AP, BP, AB</td><td>Horizontal distances</td><td>47.100, 20.541, 66.131</td></tr>
+<tr><td>R, r</td><td>Original exclusion radii about A and B</td><td>40, 25</td></tr></table></section>
+<section id="see"><h2>1. What is observed</h2>
+<figure><video src="evidence/key.mp4" controls muted loop playsinline></video>
+<figcaption>[E3] Side view from both seed 552 logs at one sixth speed. Over 0.4 s the cereal origin falls from 900 to 832 mm on the left and to 895 mm on the right [E1].</figcaption></figure>
+<p>The decisive event precedes the first physics step. At reset the engine already reports a contact distance of −10.036 mm between the two groceries [E1, S2].</p></section>
+<section id="physics"><h2>2. A test for shared volume</h2>
+<figure><svg viewBox="0 0 360 320">
+<path class="ax" d="M24 25V75H83"/>
+<path class="ax head" d="M24 20l-4 9h8Z M89 75l-9 -4v8Z"/>
+<text class="up" x="34" y="28">+ world y</text>
+<text class="up" x="94" y="79">+ world x</text>
+<polygon points="334.53,115.87 307.09,46.07 307.09,46.07 80.89,134.98 74.42,137.52 101.09,205.39 101.86,207.32 108.33,204.78 334.53,115.87" fill="var(--ref)" fill-opacity=".16" stroke="var(--ref)"/>
+<polygon points="43.13,190.63 33.06,201.39 31.98,202.54 31.23,203.94 24.29,216.93 20.95,231.28 20.59,232.82 20.64,234.40 21.12,249.13 21.58,250.64 25.86,264.74 26.69,266.09 34.47,278.60 45.23,288.67 46.38,289.75 47.78,290.50 60.77,297.44 75.12,300.78 76.66,301.14 92.97,300.61 107.07,296.33 108.58,295.87 109.92,295.04 122.44,287.26 123.52,286.10 133.59,275.35 140.53,262.36 141.28,260.96 141.64,259.42 144.98,245.07 144.93,243.49 144.45,228.76 140.17,214.66 139.71,213.15 138.88,211.81 131.10,199.29 120.34,189.22 119.19,188.14 104.80,180.45 103.26,180.09 88.91,176.75 74.18,177.23 72.60,177.28 58.50,181.56 56.99,182.02 55.65,182.85" fill="var(--motion)" fill-opacity=".2" stroke="var(--motion)"/>
+<circle cx="107.74" cy="193.83" r="10.41" fill="var(--force)" fill-opacity=".4" stroke="var(--force)"/>
+<circle cx="107.74" cy="193.83" r="2" fill="var(--fg)"/>
+<path class="dim" d="M108 194L166 212H188"/>
+<text x="193" y="218">P</text><text class="up" x="224" y="104">Cereal</text><text class="up" x="71" y="251">Can</text>
+<circle cx="253" cy="266" r="38" fill="var(--force)" fill-opacity=".14" stroke="var(--force)"/>
+<path class="dim" d="M253 266H291M291 227V305M284 266V259H291"/>
+<path class="ax head" d="M253 266l9 -4v8Z"/>
+<text x="238" y="272">P</text><text x="268" y="259">s</text>
+<text class="up" x="227" y="284">+ inward</text><text class="up" x="300" y="269">Plane</text>
+</svg><figcaption>Figure 1. Horizontal section through P, 2.5 drawing units per mm, world right and up in plan [E1]. The red disk cuts a ball common to both hulls. Inset at right shows the perpendicular to a limiting plane in a separate normal section, enlarged to 38 units per radius.</figcaption></figure>
+<p>Rigid packages may touch only at their boundaries [S1]. Each convex collision hull is the intersection of the inward half-spaces of its faces [S2].</p>
+<div class="eq"><span>s = 4.1647 mm &gt; 0</span><span class="n">(1)</span><span class="why">For each face, project the displacement from its plane to P onto the inward unit normal, as in Figure 1. The smallest projection across both meshes is positive [E1].</span></div>
+<p>Every displacement shorter than s has a projection shorter than s onto every normal. Thus the entire open ball stays inside both bodies, violating non-interpenetration. A failed test at one chosen point alone would prove nothing about other points.</p></section>
+<section id="algorithm"><h2>3. What the sampler computes</h2>
+<figure><svg viewBox="0 0 360 318">
+<circle cx="204.47" cy="126.69" r="100" class="ref"/>
+<circle cx="82.98" cy="238.82" r="62.5" class="ref"/>
+<path class="dim" d="M204.47 126.69H304.47M82.98 238.82H20.48"/>
+<path class="f" d="M204.47 126.69L82.98 238.82"/>
+<path class="dim" d="M204.47 126.69L107.74 193.83L82.98 238.82"/>
+<text x="201" y="118">A</text><text x="80" y="258">B</text><text x="86" y="196">P</text>
+<text x="251" y="119">R</text><text x="48" y="232">r</text>
+<text x="136" y="154" transform="rotate(-35 136 154)">AP</text>
+<text x="77" y="220" transform="rotate(-61 77 220)">BP</text>
+<text x="151" y="201" transform="rotate(-43 151 201)">AB</text>
+</svg><figcaption>Figure 2. Same projection and scale as Figure 1 [E1, E2]. Blue circles are the exclusion disks’ boundaries. The red segment directly connects the two origins.</figcaption></figure>
+<div class="eq"><span>AB = 66.131 mm &gt; R + r = 65 mm</span><span class="n">(2)</span><span class="why">Compare the direct length in Figure 2 with the two declared radii [E1, E2]. The enabled test rejects horizontal distances at or below their sum [S3, E4].</span></div>
+<figure><svg viewBox="0 0 360 238">
+<path class="ax" d="M20 220V30"/>
+<path class="ax head" d="M20 24l-4 9h8Z"/>
+<text class="up" x="6" y="16">+ up</text>
+<text class="up" x="46" y="18">Reset heights</text>
+<text class="up" x="218" y="18">Sampler sites</text>
+<path class="guide" d="M47 70H338M47 130H338"/>
+<text class="up" x="45" y="62">Cereal 900 mm</text>
+<text class="up" x="45" y="149">Can 860 mm</text>
+<path d="M142 70V130" stroke="var(--force)" stroke-width="2"/>
+<path d="M142 130l-5 -10h10Z" fill="var(--force)"/>
+<text class="up" x="83" y="117">−40 mm</text>
+<path d="M220 70V25" stroke="var(--ref)" stroke-width="2"/>
+<path d="M220 25l-5 10h10Z" fill="var(--ref)"/>
+<text class="up" x="230" y="40">Top +30 mm</text>
+<path d="M220 130V220" stroke="var(--motion)" stroke-width="2"/>
+<path d="M220 220l-5 -10h10Z" fill="var(--motion)"/>
+<text class="up" x="230" y="215">Bottom −60 mm</text>
+</svg><figcaption>Figure 3. Each dashed line marks a body origin’s reset height [E1]. The arrows on the right measure sampler site offsets [E2], independent of the measured mesh extents. Vertical scale is 1.5 drawing units per mm.</figcaption></figure>
+<div class="eq"><span>860 − 900 = −40 mm<br>30 − (−60) = 90 mm<br>−40 mm ≤ 90 mm</span><span class="n">(2a)</span><span class="why">From Figure 3, subtract the cereal height from the can height and compare with the cereal top offset minus the can bottom offset [E4]. The vertical condition for rejection holds, so only (2) allows this placement.</span></div></section>
+<section id="gap"><h2>4. Where the test fails</h2>
+<div class="eq"><span>AP = 47.100 mm &gt; R<br>BP = 20.541 mm &lt; r</span><span class="n">(3)</span><span class="why">Measure the two legs through P in Figure 2 [E1]. Equation (1) places P inside the cereal even though its projection lies outside the cereal disk.</span></div>
+<p>The cereal radius alone misses this point by 7.100 mm. The smaller errors on the other assets compound the shortfall for other orientations, though no separate collision is attributed to each one.</p></section>
+<section id="alternatives"><h2>5. Other explanations</h2>
+<table><tr><th>Proposed explanation</th><th>Test</th></tr>
+<tr><td>Overlap is permitted.</td><td>The default check is enabled and explicitly excludes overlap [S3, E4].</td></tr>
+<tr><td>Controller or recording error.</td><td>The raw reset and first logged contacts both give −10.036 mm before motion [E1].</td></tr>
+<tr><td>Real packages could fit.</td><td>Equation (1) excludes unchanged rigid shapes [S1]. Crushing would change the shapes.</td></tr>
+<tr><td>Mesh solver or floor error.</td><td>Equation (1) uses only vertices and poses. The separate floor penetration persists at 0.297 mm in both runs [E1].</td></tr>
+<tr><td>Vertical check failed.</td><td>The signed height difference is below the 90 mm limit [E2, E4].</td></tr>
+<tr><td>Sampling becomes infeasible.</td><td>Both samplers completed 1,000 draws [E2].</td></tr></table></section>
+<section id="fix"><h2>6. A sufficient correction</h2>
+<table><tr><th>Asset</th><th>Declared (mm)</th><th>Farthest vertex (mm)</th><th>Demo (mm)</th></tr>
+<tr><td>Cereal</td><td>40</td><td>52.203</td><td>52.3</td></tr><tr><td>Can</td><td>25</td><td>25.092</td><td>25.1</td></tr>
+<tr><td>Milk</td><td>25</td><td>28.087</td><td>28.1</td></tr><tr><td>Bread</td><td>30</td><td>31.241</td><td>31.3</td></tr></table>
+<p>Round the maximum horizontal vertex distance upward to a tenth of a millimetre [E1, E2]. A convex disk enclosing every vertex encloses every convex combination of vertices. Rotation about the vertical axis preserves these distances.</p>
+<div class="eq"><span>AB ≤ AP + BP</span><span class="n">(4)</span><span class="why">The triangle inequality bounds the direct red segment by the path via P in Figure 2, for any proposed shared point.</span></div>
+<p>With enclosing disks, each leg to a shared point is bounded by its disk radius. A spacing greater than their sum therefore rules out overlap, although overlapping disks need not imply intersecting packages. The new threshold for this pair is 77.4 mm and all six pairs are disjoint in the resampled scene [E1, E2].</p></section>
+<section id="open"><h2>7. What remains open</h2>
+<table><tr><td>Sampling bias</td><td>Rejections rose from 920 of 4,920 proposals to 1,606 of 5,606 [E2]. Check other scenes and bounding-box consumers before generalizing.</td></tr>
+<tr><td>Later motion</td><td>The sampled positions changed. The video cannot isolate the effect of overlap on tipping or predict carton deformation.</td></tr></table></section>
+<section id="sources"><h2>Sources</h2><table>
+<tr><td>[S1]</td><td><a href="https://publications.ri.cmu.edu/non-penetrating-rigid-body-simulation">Baraff, Non-penetrating rigid body simulation</a>, abstract.</td></tr>
+<tr><td>[S2]</td><td><a href="https://mujoco.readthedocs.io/en/stable/computation/index.html">MuJoCo computation</a>, Contact and Collision detection.</td></tr>
+<tr><td>[S3]</td><td><a href="https://robosuite.ai/docs/source/robosuite.utils.html">robosuite utilities</a>, UniformRandomSampler.</td></tr>
+<tr><td>[E1]</td><td>check.py and results.txt, seed 552 state logs and run summaries.</td></tr>
+<tr><td>[E2]</td><td>sample.py, as_is.txt and corrected.txt.</td></tr>
+<tr><td>[E3]</td><td>key.mp4, side camera.</td></tr>
+<tr><td>[E4]</td><td>Pinned pick_place.py lines 440–450, objects.py lines 531–535 and placement_samplers.py lines 281–295.</td></tr></table></section></main></body></html>

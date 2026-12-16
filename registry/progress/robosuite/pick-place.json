@@ -1,0 +1,658 @@
+{
+  "schema_version": 2,
+  "benchmark": "robosuite",
+  "case": "pick-place",
+  "scene": "pickplace",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-16-tomirendo-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.2.0",
+        "commit": "54c3eb1e30ed65d5956313a028acf6f9907c0735"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "codex",
+          "model": "gpt-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "codex-desktop",
+          "model": "gpt-6",
+          "tested_template": false,
+          "note": "several: codex/gpt-6, codex-desktop/gpt-6"
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "codex-desktop",
+          "model": "gpt-6",
+          "tested_template": false,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "codex-desktop",
+          "model": "gpt-6",
+          "tested_template": false,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "codex-desktop",
+          "model": "gpt-6",
+          "tested_template": false,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "codex-desktop",
+          "model": "gpt-6",
+          "tested_template": false,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "codex-desktop",
+          "model": "gpt-6",
+          "tested_template": false,
+          "note": null
+        }
+      },
+      "contributor": "tomirendo",
+      "status": "finished",
+      "started": "2026-12-16T21:06:46Z",
+      "updated": "2026-12-16T21:52:32Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.9.0",
+        "python": "3.12.12"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "failed",
+          "started": "2026-12-16T21:06:46Z",
+          "ended": "2026-12-16T21:06:48Z",
+          "duration_s": 2.1,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6",
+            "tested_template": false
+          },
+          "outcome": null,
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6",
+                "tested_template": false
+              },
+              "start": "2026-12-16T21:06:46Z",
+              "end": "2026-12-16T21:06:48Z",
+              "duration_s": 2.1,
+              "exit": 1,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-16T21:07:02Z",
+          "ended": "2026-12-16T21:11:49Z",
+          "duration_s": 287.3,
+          "agent": {
+            "cli": "codex-desktop",
+            "model": "gpt-6",
+            "tested_template": false
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "codex-desktop",
+                "model": "gpt-6",
+                "tested_template": false
+              },
+              "start": "2026-12-16T21:07:02Z",
+              "end": "2026-12-16T21:11:49Z",
+              "duration_s": 287.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-16T21:11:58Z",
+          "ended": "2026-12-16T21:13:57Z",
+          "duration_s": 119.6,
+          "agent": {
+            "cli": "codex-desktop",
+            "model": "gpt-6",
+            "tested_template": false
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "codex-desktop",
+                "model": "gpt-6",
+                "tested_template": false
+              },
+              "start": "2026-12-16T21:11:58Z",
+              "end": "2026-12-16T21:13:57Z",
+              "duration_s": 119.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "pickplace-R01",
+          "status": "done",
+          "started": "2026-12-16T21:14:08Z",
+          "ended": "2026-12-16T21:17:43Z",
+          "duration_s": 215.0,
+          "agent": {
+            "cli": "codex-desktop",
+            "model": "gpt-6",
+            "tested_template": false
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "codex-desktop",
+                "model": "gpt-6",
+                "tested_template": false
+              },
+              "start": "2026-12-16T21:14:08Z",
+              "end": "2026-12-16T21:17:43Z",
+              "duration_s": 215.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "pickplace-R01",
+          "status": "done",
+          "started": "2026-12-16T21:17:47Z",
+          "ended": "2026-12-16T21:19:31Z",
+          "duration_s": 103.5,
+          "agent": {
+            "cli": "codex-desktop",
+            "model": "gpt-6",
+            "tested_template": false
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "codex-desktop",
+                "model": "gpt-6",
+                "tested_template": false
+              },
+              "start": "2026-12-16T21:17:47Z",
+              "end": "2026-12-16T21:19:31Z",
+              "duration_s": 103.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "pickplace-R01",
+          "status": "done",
+          "started": "2026-12-16T21:19:36Z",
+          "ended": "2026-12-16T21:20:48Z",
+          "duration_s": 72.3,
+          "agent": {
+            "cli": "codex-desktop",
+            "model": "gpt-6",
+            "tested_template": false
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "codex-desktop",
+                "model": "gpt-6",
+                "tested_template": false
+              },
+              "start": "2026-12-16T21:19:36Z",
+              "end": "2026-12-16T21:20:48Z",
+              "duration_s": 72.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "pickplace-R01",
+          "status": "done",
+          "started": "2026-12-16T21:20:52Z",
+          "ended": "2026-12-16T21:21:44Z",
+          "duration_s": 52.2,
+          "agent": {
+            "cli": "codex-desktop",
+            "model": "gpt-6",
+            "tested_template": false
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "codex-desktop",
+                "model": "gpt-6",
+                "tested_template": false
+              },
+              "start": "2026-12-16T21:20:52Z",
+              "end": "2026-12-16T21:21:44Z",
+              "duration_s": 52.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "pickplace-R01",
+          "status": "done",
+          "started": "2026-12-16T21:23:15Z",
+          "ended": "2026-12-16T21:23:30Z",
+          "duration_s": 15.1,
+          "agent": {
+            "cli": "codex-desktop",
+            "model": "gpt-6",
+            "tested_template": false
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "codex-desktop",
+                "model": "gpt-6",
+                "tested_template": false
+              },
+              "start": "2026-12-16T21:23:15Z",
+              "end": "2026-12-16T21:23:30Z",
+              "duration_s": 15.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "pickplace-R01",
+          "status": "done",
+          "started": "2026-12-16",
+          "ended": "2026-12-16",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "pickplace-R01",
+          "status": "done",
+          "started": "2026-12-16T21:23:36Z",
+          "ended": "2026-12-16T21:35:41Z",
+          "duration_s": 725.3,
+          "agent": {
+            "cli": "codex-desktop",
+            "model": "gpt-6",
+            "tested_template": false
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "codex-desktop",
+                "model": "gpt-6",
+                "tested_template": false
+              },
+              "start": "2026-12-16T21:23:36Z",
+              "end": "2026-12-16T21:35:41Z",
+              "duration_s": 725.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "pickplace-R01",
+          "status": "done",
+          "started": "2026-12-16T21:35:46Z",
+          "ended": "2026-12-16T21:47:25Z",
+          "duration_s": 699.3,
+          "agent": {
+            "cli": "codex-desktop",
+            "model": "gpt-6",
+            "tested_template": false
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "codex-desktop",
+                "model": "gpt-6",
+                "tested_template": false
+              },
+              "start": "2026-12-16T21:35:46Z",
+              "end": "2026-12-16T21:47:25Z",
+              "duration_s": 699.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 1,
+          "finding": "pickplace-R01",
+          "status": "done",
+          "started": "2026-12-16",
+          "ended": "2026-12-16",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "improve",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-16T21:52:32Z",
+          "ended": "2026-12-16T21:52:32Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6",
+            "tested_template": null
+          },
+          "outcome": "proposal",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "pickplace-R01",
+          "title": "Undersized placement radii",
+          "claim": "PickPlace starts the can partly inside the cereal box because it reserves too little space for the groceries.",
+          "status": "sent",
+          "explanation": "contributions/robosuite/pick-place/2026-12-16-tomirendo-r1/cases/pickplace-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robosuite/pick-place/2026-12-16-tomirendo-r1/fixes/pickplace-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": null,
+            "finding_real": true,
+            "finding_date": "2026-12-16",
+            "correction_ok": true,
+            "correction_date": "2026-12-16",
+            "note": null
+          },
+          "correction": {
+            "id": "pickplace-F01",
+            "status": "approved",
+            "diff": "contributions/robosuite/pick-place/2026-12-16-tomirendo-r1/fixes/pickplace-F01/fix.diff",
+            "branch": "pjl/pickplace-F01",
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes"
+            },
+            "cost_pct": 0.87,
+            "level": "Model defaults for upright mesh placement radii"
+          },
+          "upstream_pr": {
+            "url": "https://github.com/ARISE-Initiative/robosuite/pull/877",
+            "state": "open",
+            "created_at": "2026-12-16T21:52:27Z",
+            "merged_at": null,
+            "closed_at": null,
+            "author": "tomirendo",
+            "last_checked": "2026-12-16T21:53:08Z"
+          },
+          "contributor": "tomirendo",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robosuite/pick-place/2026-12-16-tomirendo-r1/cases/pickplace-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robosuite/pick-place/2026-12-16-tomirendo-r1/cases/pickplace-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robosuite/pick-place/2026-12-16-tomirendo-r1/fixes/pickplace-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robosuite/pick-place/2026-12-16-tomirendo-r1/fixes/pickplace-F01/fix_review.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "Undersized placement radii"
+        },
+        {
+          "id": "C02",
+          "title": "Inconsistent support heights"
+        },
+        {
+          "id": "C03",
+          "title": "Excessive torsional friction"
+        },
+        {
+          "id": "C04",
+          "title": "Free-body spin damping"
+        },
+        {
+          "id": "C05",
+          "title": "Milk mass inconsistent with filled carton"
+        },
+        {
+          "id": "C06",
+          "title": "Panda wrist and hand inertia"
+        },
+        {
+          "id": "C07",
+          "title": "Panda motor torque limits"
+        },
+        {
+          "id": "C08",
+          "title": "Independent finger slides"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": null,
+            "title": "Undersized placement radii",
+            "rank": 1,
+            "kind": "wrong parameter + wrong modeling",
+            "parts": [
+              "P1 Cereal corners extend beyond the exclusion disk",
+              "P2 Other groceries also breach their disks"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": null,
+            "title": "Inconsistent support heights",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 The bin reference is the slab center",
+              "P2 Bottom sites compensate inconsistently"
+            ],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": null,
+            "title": "Excessive torsional friction",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": null,
+            "title": "Free-body spin damping",
+            "rank": 4,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C05",
+            "round": null,
+            "title": "Milk mass inconsistent with filled carton",
+            "rank": 7,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C06",
+            "round": null,
+            "title": "Panda wrist and hand inertia",
+            "rank": 6,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 Link seven has a large radius of gyration",
+              "P2 Hand inertia implies even wider mass distribution"
+            ],
+            "top": false
+          },
+          {
+            "id": "C07",
+            "round": null,
+            "title": "Panda motor torque limits",
+            "rank": 8,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 Joint five",
+              "P2 Proximal group"
+            ],
+            "top": false
+          },
+          {
+            "id": "C08",
+            "round": null,
+            "title": "Independent finger slides",
+            "rank": 5,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "pickplace-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "wrong parameter + wrong modeling",
+            "bug_location": "robosuite/models/assets/objects/cereal.xml:14; robosuite/models/assets/objects/milk.xml:14; robosuite/models/assets/objects/bread.xml:14; robosuite/models/assets/objects/can.xml:14; robosuite/models/objects/objects.py:535; robosuite/utils/placement_samplers.py:287; robosuite/environments/manipulation/pick_place.py:448",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base yes"
+          }
+        ],
+        "fixes": [
+          {
+            "id": "pickplace-F01",
+            "case": "pickplace-R01",
+            "status": "approved",
+            "level": "Model defaults for upright mesh placement radii",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": false,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/robosuite/pick-place/2026-12-16-tomirendo-r1",
+      "note": null
+    }
+  ]
+}
