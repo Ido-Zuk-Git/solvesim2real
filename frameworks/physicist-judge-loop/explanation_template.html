@@ -5,49 +5,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CASE-ID explanation</title>
 <!--
-  TEMPLATE. Everything visible below is a WORKED PLACEHOLDER, an EXAMPLE (a block sliding on an incline).
-  Keep the structure, the section ids and the CSS; replace every figure, equation, number and sentence.
-  Its kind of physics (a contact with friction) and its figures are not required: a claim about anything
-  else (an integrator, an actuator, a sensor, a fluid) states its own governing relations and draws its own
-  system. Only the section ids and the rules below are required.
-  Rules (full list: pjl/formats.md, "explanation.html"):
-  - Each section opens with a display: figure, diagram, equation, table, listing or animation.
-  - At most THREE sentences of prose between two displays; about 600 words (explanation_prose_words in
-    pjl/config.json) of running prose in total
-    (captions, tables and the notation table do not count).
-  - Formal, complete sentences. Every symbol is in the notation table, with its unit, before it is used,
-    and the same symbol is used in diagrams, equations and plot axes.
-  - No file names, paths or commands in running prose: they go in captions and in "Sources".
-  - Nothing is used that is not defined in a diagram: every symbol on the page appears in a diagram with the same
-    spelling and subscripts, or is defined by a numbered relation to symbols that do. Walk the page symbol by
-    symbol against the diagrams before finishing.
-  - A bulleted list counts as prose (each item one sentence at least); use a table for lists.
-  - Every real-world number cites a source [S#] (or says "estimate:" and its basis); evidence is [E#].
-  - Diagrams: inline SVG, drawn to scale from logged numbers; arrowheads drawn as paths (no <marker>, no id references).
-  - Every derivation is explained. No equation stands with only "the geometry gives" or "it follows that". Under each equation
-    one line (class "why") says where it comes from: the law used, or the numbered equations it combines, or the figure it is
-    read from. Logical direction is explicit: what is assumed, what is required, what follows, and where the converse is false.
-  - Geometry is read from a diagram. If an equation uses geometry, a construction figure shows the triangle or path, the right
-    angles, the angle marked where it is used, and each length labelled with the symbol of the equation, so the equation can be
-    checked from the figure alone. If the main diagram would get crowded, use a separate construction figure.
-  - Diagrams are clear: no overlapping labels or arrows; every arrow labelled next to its head; legible at 400 px width and in
-    dark mode; one idea per figure; the positive sense of every angle, moment and axis drawn; the figure or caption shows which
-    way each force turns the body.
-  - A symbol that is not a geometric object (time, a coefficient, a moment of inertia) is still attached to a figure, where it
-    acts or applies (the coefficient at its contact, the inertia at the body's axis, the time on the animation's clock).
-  - Look at the page: render it with pjl/render.py (light, dark, --phone, animations with --at), open the PNGs, fix what is wrong.
-  - Animations: SVG <animate>/<animateTransform> or CSS keyframes with values sampled from the logs, or a short mp4
-    from evidence/. No JavaScript, no external resources. Only where a still figure cannot show the point.
+  TEMPLATE: copy it and replace everything between the "example" and "/example" markers, keeping the section ids,
+  the CSS classes and the structure of each step. The rules are in pjl/formats.md, "explanation.html".
+  Short form:
+  - Reader: a first-year physics / CS / math student. Anything beyond Newton, vectors, torque, derivatives and units
+    gets a Background expander at its first use.
+  - Figure 1 (#map) is the scene map: every body, axis, force, torque, length, angle and parameter of the page, with
+    its symbol and value; measured quantities marked with the measured marker; insets (a), (b), ... for zooms.
+    A symbol that is not in Figure 1 or defined by a numbered equation does not exist on the page.
+  - #roadmap: the argument in 4-6 numbered steps, each naming the section that proves it.
+  - #see opens with the key video evidence/key.mp4 (as is and corrected side by side); its caption says which side is
+    which, the camera, the time span and playback speed, and what to watch when.
+  - Each derivation step: <div class="step"> with a plain claim line, the numbered equation, and under it
+    .why (where it comes from), .dir (assumed / required / follows; converse), .num (this scene's numbers, units);
+    then <details class="steps"> with every algebra step, and, for an idea beyond first year, <details class="bg">.
+    Reading with every expander closed must give the whole argument.
+  - Level 0 prose: at most three sentences between displays, about 1000 words in total (expanders, captions,
+    tables and the step lines are not counted).
+  - Inline SVG, arrowheads as paths (no <marker>, no id references), CSS colours only; no scripts.
+  - Before finishing: render (light, dark, phone, --open-details), walk the symbols, read Level 0 cold, run reader.py.
 -->
 <style>
 :root, :host {
   --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
-  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0; --param: #7b3fb0;
 }
 @media (prefers-color-scheme: dark) {
   :root, :host {
     --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
-    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8; --param: #d0a8ff;
   }
 }
 body { margin: 0; background: var(--bg); }
@@ -63,7 +49,30 @@ main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16p
 .pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
 .pjl .eq math { font-size: 1.15rem; }
 .pjl .eq .n { color: var(--muted); }
-.pjl .eq .why { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.4rem; }
+.pjl .eq .why, .pjl .eq .dir, .pjl .eq .num { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.3rem; }
+.pjl .eq .why::before { content: "Why: "; font-weight: 600; }
+.pjl .eq .dir::before { content: "Logic: "; font-weight: 600; }
+.pjl .eq .num::before { content: "Numbers: "; font-weight: 600; }
+/* derivation steps: Level 0 (claim + .eq), Level 1 (details.steps), Level 2 (details.bg) */
+.pjl .step { margin: 1.6rem 0; }
+.pjl .step > .claim { font-weight: 600; margin: 0 0 .2rem; }
+.pjl details { margin: .4rem 0 .6rem; border-left: 3px solid var(--rule); padding: .1rem 0 .1rem .8rem; }
+.pjl details > summary { cursor: pointer; color: var(--accent); font-size: .95rem; }
+.pjl details.bg { border-left-color: var(--param); }
+.pjl details.bg > summary { color: var(--param); }
+.pjl details[open] { background: var(--box); border-radius: 0 4px 4px 0; padding: .3rem .8rem .5rem; }
+.pjl details ol.lines { padding-left: 1.4rem; }
+.pjl details ol.lines li { margin: .35rem 0; }
+.pjl details ol.lines .r { color: var(--muted); font-size: .88rem; }
+/* the roadmap: numbered steps drawn as boxes with arrows */
+.pjl figure.roadmap ol { list-style: none; margin: 0; padding: 0; counter-reset: rm; }
+.pjl figure.roadmap li { counter-increment: rm; border: 1.5px solid var(--fg); border-radius: 6px; padding: .45rem .7rem;
+  margin: 0 0 1.6rem; position: relative; background: var(--bg); }
+.pjl figure.roadmap li::before { content: counter(rm) ". "; font-weight: 600; }
+.pjl figure.roadmap li:not(:last-child)::after { content: "\2193"; position: absolute; left: 50%; bottom: -1.55rem;
+  color: var(--muted); font-size: 1.2rem; }
+.pjl figure.roadmap li a { font-size: .88rem; margin-left: .3rem; }
+.pjl .lede { margin: .3rem 0 1rem; }
 .pjl var { font-style: italic; }
 .pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
 .pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
@@ -71,7 +80,8 @@ main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16p
 .pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
 .pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
 .pjl th { font-weight: 600; }
-.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; overflow-wrap: anywhere; }
+.pjl .meas { color: var(--motion); }
 .pjl a { color: var(--accent); }
 /* SVG diagrams */
 .pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
@@ -84,255 +94,828 @@ main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16p
 .pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
 .pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
 .pjl svg .head { stroke: none; }
+.pjl svg .p { fill: var(--param); font-style: italic; } .pjl svg .pl { stroke: var(--param); stroke-width: 2; fill: none; }
+.pjl svg .meas { fill: var(--motion); font-style: normal; }  /* the measured marker ◉ */
 .pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+/* added for the worked example: label colours, data curves, upright labels of at least 15 units */
+.pjl svg text.lab { font-style: normal; font-size: 15px; fill: var(--muted); }
+.pjl svg text.ft { fill: var(--force); } .pjl svg text.vt { fill: var(--motion); } .pjl svg text.rt { fill: var(--ref); }
+.pjl svg .pad { fill: var(--rule); stroke: var(--fg); stroke-width: 1.5; }
+.pjl svg .vs { stroke: var(--motion); stroke-width: 2.5; fill: none; }
+.pjl svg .rs { stroke: var(--ref); stroke-width: 2.5; fill: none; }
+.pjl svg .rsd { stroke: var(--ref); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .pld { stroke: var(--param); stroke-width: 2.5; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .vd { fill: var(--motion); stroke: none; }
+.pjl svg .dim.head { fill: var(--muted); } .pjl svg .pl.head { fill: var(--param); } .pjl svg .ref.head { fill: var(--ref); }
+.pjl figure svg.inset { max-width: 560px; margin-bottom: .6rem; }
+.pjl figure svg.plot { max-width: 560px; }
+.pjl td.sym { white-space: nowrap; }
+.pjl ul.src li { overflow-wrap: anywhere; } /* long URLs must wrap on a phone */
 </style>
 </head>
 <body>
-<!-- example: the worked placeholder; replace all of it, keeping the section ids -->
 <main class="pjl">
-<h1>The simulated block slides three times faster than its materials allow</h1>
-<p class="lede">CASE-ID · SIMULATOR VERSION (pinned commit + accepted fixes) · Derivation of the expected motion, the computed motion, and the difference.</p>
-
-<section id="symbols">
-<h2>Notation</h2>
+<!-- example -->
+<h1>A cube held still in a closed gripper turns at 3° per second, because the simulated friction can push back only while it slips</h1>
+<p class="lede">The cube turns 24.4° in 8.1 s between still fingers, though the grip needs a friction ratio of at most 0.95 and its contacts offer at least 1.79. MuJoCo's friction is a stiff damper that must slip to push; raising impratio from 20 to 3000 while an object is held cuts the turning from 2.93 to 0.024 °/s.</p>
+<p class="lede"><small>cube_lifting-R01 · robosuite 1.5.2 (commit 5ce6643f) · MuJoCo 3.9.0 · seed 1 · correction: robosuite pull request of fix cube_lifting-F01</small></p>
+<section id="map"><h2>1. The scene</h2>
+<figure id="fig1">
+<svg viewBox="0 0 480 372" class="inset" role="img" aria-label="Figure 1 inset: side view" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">(a) side view</text>
+<polygon points="225.0,6.0 255.0,6.0 255.0,36.2 225.0,36.2" class="body"/>
+<polygon points="160.0,36.2 320.0,36.2 320.0,111.2 160.0,111.2" class="body"/>
+<text x="240.0" y="80.0" text-anchor="middle" class="lab">hand (still)</text>
+<polygon points="277.6,111.2 292.6,111.2 292.6,182.5 277.6,182.5" class="body"/>
+<polygon points="187.2,111.2 202.2,111.2 202.2,182.5 187.2,182.5" class="body"/>
+<polygon points="267.6,152.0 277.6,152.0 277.6,172.0 267.6,172.0" class="pad"/>
+<polygon points="202.2,152.0 212.2,152.0 212.2,172.0 202.2,172.0" class="pad"/>
+<text x="299.6" y="150.0" class="lab">finger 1</text>
+<text x="180.2" y="150.0" text-anchor="end" class="lab">finger 2</text>
+<polygon points="212.2,154.5 267.6,154.5 267.6,205.3 212.2,205.3" class="body"/>
+<circle cx="240.0" cy="179.9" r="7" class="body"/>
+<path d="M240,179.87499999999997 L247,179.87499999999997 A7,7 0 0 1 240,186.87499999999997 Z M240,179.87499999999997 L233,179.87499999999997 A7,7 0 0 1 240,172.87499999999997 Z" style="fill:var(--fg)"/>
+<line x1="219.2" y1="201.3" x2="219.2" y2="173.3" class="f"/>
+<path d="M219.2,164.5 L223.9,175.5 L214.6,175.5 Z" class="f head"/>
+<line x1="260.6" y1="201.3" x2="260.6" y2="173.3" class="f"/>
+<path d="M260.6,164.5 L265.2,175.5 L256.0,175.5 Z" class="f head"/>
+<text x="240.0" y="142.0" text-anchor="middle" class="ft">m g/2</text>
+<line x1="240.0" y1="187.9" x2="240.0" y2="241.2" class="f"/>
+<path d="M240.0,250.0 L235.4,239.0 L244.6,239.0 Z" class="f head"/>
+<text x="251.0" y="256.0" class="ft">m g = 0.733 N</text>
+<text x="228.0" y="236.0" text-anchor="end" class="p">m = 0.0747 kg</text>
+<polygon points="60.0,330.0 450.0,330.0 450.0,345.0 60.0,345.0" class="ground"/>
+<text x="445.0" y="364.0" text-anchor="end" class="lab">table</text>
+<line x1="271.6" y1="205.3" x2="426.0" y2="205.3" class="guide"/>
+<line x1="420.0" y1="212.5" x2="420.0" y2="322.8" class="dim"/>
+<path d="M420.0,330.0 L416.2,321.0 L423.8,321.0 Z" class="dim head"/>
+<path d="M420.0,205.3 L423.8,214.3 L416.2,214.3 Z" class="dim head"/>
+<text x="412.0" y="282.0" text-anchor="end" class="lab">lifted 99.7 mm <tspan class="meas">◉</tspan></text>
+<line x1="40.0" y1="300.0" x2="40.0" y2="256.8" class="ax"/>
+<path d="M40.0,248.0 L44.6,259.0 L35.4,259.0 Z" class="ax head"/>
+<line x1="40.0" y1="300.0" x2="83.2" y2="300.0" class="ax"/>
+<path d="M92.0,300.0 L81.0,304.6 L81.0,295.4 Z" class="ax head"/>
+<circle cx="40.0" cy="300.0" r="6" class="ax"/>
+<circle cx="40" cy="300" r="2" style="fill:var(--muted)"/>
+<text x="52.0" y="260.0">z<tspan dy="5" font-size="15">w</tspan></text>
+<text x="98.0" y="306.0">y<tspan dy="5" font-size="15">w</tspan></text>
+<text x="32.0" y="326.0" text-anchor="end">x<tspan dy="5" font-size="15">w</tspan></text>
+</svg>
+<svg viewBox="0 0 480 380" class="inset" role="img" aria-label="Figure 1 inset: top view with fingers" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">(b) top view, 11.0 s, to scale</text>
+<polygon points="308.2,261.6 384.0,276.0 397.1,207.7 321.2,193.2" class="body"/>
+<polygon points="128.7,227.6 141.8,159.2 65.9,144.7 52.9,213.1" class="body"/>
+<polygon points="306.0,258.3 337.4,264.3 349.4,201.4 318.0,195.4" class="pad"/>
+<polygon points="132.0,225.3 144.0,162.4 112.5,156.4 100.6,219.3" class="pad"/>
+<polygon points="140.9,124.4 309.1,124.4 309.1,299.6 140.9,299.6" class="body"/>
+<circle cx="225.0" cy="212.0" r="7" class="body"/>
+<path d="M225,212 L232,212 A7,7 0 0 1 225,219 Z M225,212 L218,212 A7,7 0 0 1 225,205 Z" style="fill:var(--fg)"/>
+<circle cx="307.6" cy="258.4" r="4" style="fill:var(--fg)"/>
+<circle cx="142.4" cy="162.4" r="4" style="fill:var(--fg)"/>
+<text x="319.6" y="294.4">P<tspan dy="5" font-size="15">1</tspan></text>
+<text x="152.4" y="148.4">P<tspan dy="5" font-size="15">2</tspan></text>
+<text x="254.0" y="260.0" class="lab">cube</text>
+<text x="318.0" y="326.0" class="lab">finger 1</text>
+<text x="56.0" y="124.0" class="lab">finger 2</text>
+<line x1="233.0" y1="212.0" x2="278.2" y2="212.0" class="ax"/>
+<path d="M287.0,212.0 L276.0,216.6 L276.0,207.4 Z" class="ax head"/>
+<text x="271.0" y="192.0">x<tspan dy="5" font-size="15">c</tspan></text>
+<line x1="225.0" y1="204.0" x2="225.0" y2="42.8" class="ax"/>
+<path d="M225.0,34.0 L229.6,45.0 L220.4,45.0 Z" class="ax head"/>
+<text x="213.0" y="44.0" text-anchor="end">y<tspan dy="5" font-size="15">c</tspan></text>
+<line x1="226.7" y1="203.2" x2="257.1" y2="43.0" class="guide"/>
+<text x="263.1" y="41.0">hand line ∥ x<tspan dy="5" font-size="15">w</tspan></text>
+<path d="M253.0,64.6 A150,150 0 0 0 225.0,62.0" class="dim"/>
+<path d="M225.0,62.0 L234.0,58.2 L234.0,65.8 Z" class="dim head"/>
+<text x="270.0" y="78.0">ψ = 10.8° <tspan class="meas">◉</tspan></text>
+<path d="M210.0,186.0 A30,30 0 0 1 248.0,231.3" class="v"/>
+<path d="M248.0,231.3 L251.2,220.9 L257.6,226.3 Z" class="v head"/>
+<text x="148.0" y="284.0" class="vt">ω = −2.98 °/s <tspan class="meas">◉</tspan></text>
+<line x1="62.0" y1="300.0" x2="98.5" y2="307.0" class="ax"/>
+<path d="M107.2,308.6 L95.5,311.1 L97.2,302.0 Z" class="ax head"/>
+<line x1="62.0" y1="300.0" x2="55.0" y2="336.5" class="ax"/>
+<path d="M53.4,345.2 L50.9,333.5 L60.0,335.2 Z" class="ax head"/>
+<text x="112.0" y="330.0">y<tspan dy="5" font-size="15">w</tspan></text>
+<text x="68.0" y="360.0">x<tspan dy="5" font-size="15">w</tspan></text>
+<circle cx="62.0" cy="300.0" r="6" class="ax"/>
+<circle cx="62" cy="300" r="2" style="fill:var(--muted)"/>
+<text x="62.0" y="276.0" text-anchor="middle">z<tspan dy="5" font-size="15">w</tspan><tspan dy="-5">, </tspan>z<tspan dy="5" font-size="15">c</tspan><tspan dy="-5"> up</tspan></text>
+</svg>
+<svg viewBox="0 0 480 360" class="inset" role="img" aria-label="Figure 1 inset: forces on the cube" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">(c) forces on the cube, top view, 11.0 s</text>
+<polygon points="135.9,112.4 304.1,112.4 304.1,287.6 135.9,287.6" class="body"/>
+<circle cx="220.0" cy="200.0" r="7" class="body"/>
+<path d="M220,200 L227,200 A7,7 0 0 1 220,207 Z M220,200 L213,200 A7,7 0 0 1 220,193 Z" style="fill:var(--fg)"/>
+<text x="210.0" y="186.0" text-anchor="end">C</text>
+<circle cx="302.6" cy="246.7" r="4" style="fill:var(--fg)"/>
+<circle cx="137.4" cy="150.0" r="4" style="fill:var(--fg)"/>
+<line x1="137.9" y1="200.0" x2="289.2" y2="200.0" class="ax"/>
+<path d="M298.0,200.0 L287.0,204.6 L287.0,195.4 Z" class="ax head"/>
+<text x="276.0" y="226.0">x<tspan dy="5" font-size="15">c</tspan></text>
+<line x1="220.0" y1="192.0" x2="220.0" y2="54.8" class="ax"/>
+<path d="M220.0,46.0 L224.6,57.0 L215.4,57.0 Z" class="ax head"/>
+<text x="208.0" y="54.0" text-anchor="end">y<tspan dy="5" font-size="15">c</tspan></text>
+<line x1="150.0" y1="246.7" x2="296.6" y2="246.7" class="guide"/>
+<line x1="143.4" y1="150.0" x2="298.0" y2="150.0" class="guide"/>
+<line x1="364.3" y1="246.7" x2="312.4" y2="246.7" class="f"/>
+<path d="M303.6,246.7 L314.6,242.1 L314.6,251.3 Z" class="f head"/>
+<text x="310.6" y="274.7" class="ft">N<tspan dy="5" font-size="15">1</tspan><tspan dy="-5"> = 17.6 N</tspan></text>
+<line x1="309.6" y1="238.7" x2="309.6" y2="211.5" class="f"/>
+<path d="M309.6,202.7 L314.3,213.7 L305.0,213.7 Z" class="f head"/>
+<text x="321.6" y="208.7" class="ft">T<tspan dy="5" font-size="15">1</tspan><tspan dy="-5"> = 10.3 N</tspan></text>
+<line x1="75.7" y1="150.0" x2="127.6" y2="150.0" class="f"/>
+<path d="M136.4,150.0 L125.4,154.7 L125.4,145.4 Z" class="f head"/>
+<text x="125.4" y="128.0" text-anchor="end" class="ft">N<tspan dy="5" font-size="15">2</tspan><tspan dy="-5"> = 17.6 N</tspan></text>
+<line x1="130.4" y1="158.0" x2="130.4" y2="185.3" class="f"/>
+<path d="M130.4,194.1 L125.7,183.1 L135.0,183.1 Z" class="f head"/>
+<text x="118.4" y="190.1" text-anchor="end" class="ft">T<tspan dy="5" font-size="15">2</tspan><tspan dy="-5"> = 10.3 N</tspan></text>
+<text x="292.6" y="272.7" text-anchor="end">P<tspan dy="5" font-size="15">1</tspan></text>
+<text x="147.4" y="132.0">P<tspan dy="5" font-size="15">2</tspan></text>
+<line x1="160.0" y1="206.4" x2="160.0" y2="240.3" class="dim"/>
+<path d="M160.0,246.7 L156.6,238.7 L163.4,238.7 Z" class="dim head"/>
+<path d="M160.0,200.0 L163.4,208.0 L156.6,208.0 Z" class="dim head"/>
+<text x="170.0" y="230.0">s<tspan dy="5" font-size="15">1</tspan><tspan dy="-5"> </tspan><tspan class="meas">◉</tspan></text>
+<line x1="290.0" y1="156.4" x2="290.0" y2="193.6" class="dim"/>
+<path d="M290.0,200.0 L286.6,192.0 L293.4,192.0 Z" class="dim head"/>
+<path d="M290.0,150.0 L293.4,158.0 L286.6,158.0 Z" class="dim head"/>
+<text x="280.0" y="180.0" text-anchor="end">s<tspan dy="5" font-size="15">2</tspan><tspan dy="-5"> </tspan><tspan class="meas">◉</tspan></text>
+<line x1="302.6" y1="108.4" x2="302.6" y2="100.0" class="guide"/>
+<line x1="302.6" y1="88.0" x2="302.6" y2="93.0" class="guide"/>
+<line x1="226.4" y1="94.0" x2="296.2" y2="94.0" class="dim"/>
+<path d="M302.6,94.0 L294.6,97.4 L294.6,90.6 Z" class="dim head"/>
+<path d="M220.0,94.0 L228.0,90.6 L228.0,97.4 Z" class="dim head"/>
+<text x="228.0" y="80.0">h <tspan class="meas">◉</tspan></text>
+<path d="M224.5,225.6 A26,26 0 0 0 245.6,204.5" class="dim"/>
+<path d="M245.6,204.5 L247.5,213.0 L240.9,211.8 Z" class="dim head"/>
+<text x="252.0" y="230.0">+</text>
+</svg>
+<svg viewBox="0 0 480 516" class="inset" role="img" aria-label="Figure 1 inset: zoom on the contact" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">(d) zoom on P<tspan dy="5" font-size="15">1</tspan><tspan dy="-5">, top view, not to scale</tspan></text>
+<line x1="250.0" y1="40.0" x2="250.0" y2="360.0" class="body"/>
+<text x="40.0" y="70.0" class="lab">cube</text>
+<polygon points="250.0,310.0 300.5,44.8 408.5,65.3 358.1,330.6" class="body"/>
+<polygon points="250.0,160.0 270.6,51.9 319.7,61.3 299.1,169.3" class="pad"/>
+<text x="268.0" y="120.0" class="lab">pad</text>
+<text x="282.0" y="292.0" class="lab">finger 1</text>
+<circle cx="250" cy="160" r="4" style="fill:var(--fg)"/>
+<circle cx="250" cy="310" r="4" style="fill:var(--fg)"/>
+<line x1="242.0" y1="160.0" x2="168.8" y2="160.0" class="f"/>
+<path d="M160.0,160.0 L171.0,155.4 L171.0,164.6 Z" class="f head"/>
+<text x="152.0" y="166.0" text-anchor="end" class="ft">N<tspan dy="5" font-size="15">p,1</tspan><tspan dy="-5"> = 15.6 N</tspan></text>
+<line x1="242.0" y1="152.0" x2="242.0" y2="104.8" class="f"/>
+<path d="M242.0,96.0 L246.6,107.0 L237.4,107.0 Z" class="f head"/>
+<text x="230.0" y="104.0" text-anchor="end" class="ft">T<tspan dy="5" font-size="15">p,1</tspan><tspan dy="-5"> = 2 f = 8.30 N</tspan></text>
+<text x="230.0" y="138.0" text-anchor="end" class="p">P<tspan dy="5" font-size="15">1</tspan><tspan dy="-5">: μ</tspan><tspan dy="5" font-size="15">p</tspan><tspan dy="-5"> = 2</tspan></text>
+<line x1="236.0" y1="178.0" x2="236.0" y2="225.2" class="v"/>
+<path d="M236.0,234.0 L231.4,223.0 L240.6,223.0 Z" class="v head"/>
+<text x="224.0" y="230.0" text-anchor="end" class="vt">v = 1.19 mm/s <tspan class="meas">◉</tspan></text>
+<text x="224.0" y="256.0" text-anchor="end" class="vt">a = dv/dt ≈ 0</text>
+<line x1="242.0" y1="310.0" x2="210.8" y2="310.0" class="f"/>
+<path d="M202.0,310.0 L213.0,305.4 L213.0,314.6 Z" class="f head"/>
+<text x="194.0" y="316.0" text-anchor="end" class="ft">N<tspan dy="5" font-size="15">b,1</tspan><tspan dy="-5"> = 2.01 N</tspan></text>
+<line x1="242.0" y1="302.0" x2="242.0" y2="278.8" class="f"/>
+<path d="M242.0,270.0 L246.6,281.0 L237.4,281.0 Z" class="f head"/>
+<text x="230.0" y="282.0" text-anchor="end" class="ft">T<tspan dy="5" font-size="15">b,1</tspan><tspan dy="-5"> = 2.01 N</tspan></text>
+<text x="230.0" y="350.0" text-anchor="end" class="p">body point: μ<tspan dy="5" font-size="15">b</tspan><tspan dy="-5"> = 1</tspan></text>
+<line x1="425.0" y1="330.0" x2="456.2" y2="330.0" class="ax"/>
+<path d="M465.0,330.0 L454.0,334.6 L454.0,325.4 Z" class="ax head"/>
+<line x1="425.0" y1="330.0" x2="425.0" y2="298.8" class="ax"/>
+<path d="M425.0,290.0 L429.6,301.0 L420.4,301.0 Z" class="ax head"/>
+<text x="441.0" y="354.0">x<tspan dy="5" font-size="15">c</tspan></text>
+<text x="439.0" y="300.0">y<tspan dy="5" font-size="15">c</tspan></text>
+<line x1="8.0" y1="372.0" x2="472.0" y2="372.0" class="guide"/>
+<text x="8.0" y="394.0" class="lab">Solver rows of one pad point at P<tspan dy="5" font-size="15">1</tspan><tspan dy="-5">:</tspan></text>
+<text x="16.0" y="422.0" class="p">ρ = 20 (impratio)</text>
+<text x="250.0" y="422.0" class="p">τ = 0.015 s</text>
+<text x="16.0" y="449.0" class="p">R<tspan dy="5" font-size="15">n</tspan><tspan dy="-5"> = 0.809 kg</tspan><tspan dy="-7" font-size="15">−1</tspan></text>
+<text x="250.0" y="449.0" class="p">d<tspan dy="5" font-size="15">max</tspan><tspan dy="-5"> = 0.95</tspan></text>
+<text x="16.0" y="476.0" class="p">R = 0.0404 kg<tspan dy="-7" font-size="15">−1</tspan></text>
+<text x="250.0" y="476.0" class="p">A = 50.6 kg<tspan dy="-7" font-size="15">−1</tspan></text>
+<text x="16.0" y="503.0" class="p">b = 140.35 s<tspan dy="-7" font-size="15">−1</tspan></text>
+<text x="250.0" y="503.0" class="p">a<tspan dy="5" font-size="15">u</tspan><tspan dy="-5"> = −3.32 m/s²</tspan></text>
+</svg>
+<figcaption>Figure 1. The scene map at <var>t</var> = 11.0 s of seed 1, as is (no correction). <b>(a)</b> Side view, looking along −<var>x</var><sub>w</sub>: the hand holds the cube 99.7 mm above the table; gravity <var>m g</var> acts at the centre of mass <var>C</var> (quartered circle); the fingers carry the weight by vertical friction, <var>m g</var>/2 each. Heights to scale (1.25 units per mm), widths schematic. <b>(b)</b> Top view drawn in the cube's axes, to scale (4 units per mm), from the logged contact geometry: cube, pads (grey) and finger outlines. <var>ψ</var> is the angle from a line fixed in the hand (parallel to <var>x</var><sub>w</sub>) to the cube axis <var>y</var><sub>c</sub>, positive counter-clockwise seen from above; the cube turns clockwise (<var>ω</var> &lt; 0). The hand does not move, so the world axes serve as the hand's axes. <b>(c)</b> Free-body diagram of the cube in the horizontal plane: lengths 4 units per mm, forces 3.5 units per N; <var>s</var><sub>1</sub> = 11.68 mm, <var>s</var><sub>2</sub> = 12.49 mm, <var>h</var> = 20.66 mm. Dashed: lines of action of <var>N</var><sub>1</sub> and <var>N</var><sub>2</sub>. The friction arrows are drawn just outside the face on which they act. + marks the positive sense of turning. <b>(d)</b> Zoom on <var>P</var><sub>1</sub>, not to scale: finger 1 touches the cube with its pad (two contact points stacked vertically, each carrying friction <var>f</var> = 4.15 N) and, 0.7 mm away, with the edge of its body; below the line, the solver quantities of one pad point (section 5). Arrows are labelled with magnitudes; the sign of a component follows from the arrow's direction against the axis. Colours: forces red, motion green, parameters purple, reference blue, geometry grey; ◉ = measured from the log. Data [E1], [E2], [E5], [E6].</figcaption>
+</figure>
 <div class="scroll"><table>
-<thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene</th></tr></thead>
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene</th><th>Where in Figure 1</th><th>Source</th></tr></thead>
 <tbody>
-<tr><td><var>x</var>, <var>y</var>, <var>z</var></td><td>axes: <var>x</var> down the slope, <var>y</var> normal to the plane, outward, <var>z</var> = <var>x</var> × <var>y</var> into the page; positive rotation about <var>z</var> is clockwise as drawn; <var>x</var> is also the position of the block along its axis</td><td>m</td><td>Figures 2, 3, 4</td></tr>
-<tr><td><var>t</var></td><td>time since release</td><td>s</td><td>Figures 1, 5, 6; clock in Figure 6</td></tr>
-<tr><td><var>C</var></td><td>centre of mass of the block</td><td>–</td><td>Figure 2</td></tr>
-<tr><td><var>m</var></td><td>mass of the block</td><td>kg</td><td>1.12 [S1]; Figure 2</td></tr>
-<tr><td><var>h</var></td><td>height of the block</td><td>m</td><td>0.080 [S1]; Figure 4</td></tr>
-<tr><td><var>g</var></td><td>gravitational acceleration</td><td>m s<sup>−2</sup></td><td>9.81 [S3]; Figure 2</td></tr>
-<tr><td><var>θ</var></td><td>inclination of the plane</td><td>rad</td><td>0.436 (25°) [E2]</td></tr>
-<tr><td><var>μ</var></td><td>coefficient of sliding friction of the real materials</td><td>1</td><td>0.40 [S2]; at the contact, Figure 2</td></tr>
-<tr><td><var>μ</var><sub>sim</sub></td><td>coefficient of sliding friction the simulator applies: <var>μ</var> in eq. (3) replaced by <var>μ</var><sub>sim</sub></td><td>1</td><td>0.25 [E2]; Figure 6</td></tr>
-<tr><td><var>N</var>, <var>F</var><sub>f</sub></td><td>normal force and friction force on the block</td><td>N</td><td>Figure 2; eqs. (2), (3)</td></tr>
-<tr><td><var>d</var></td><td>distance along <var>x</var> from the foot of the perpendicular from <var>C</var> to the line of action of <var>N</var> (the lever arm of <var>N</var> about <var>C</var>)</td><td>m</td><td>Figure 4; eq. (6)</td></tr>
-<tr><td><var>ω</var>, <math><mover accent="true"><mi>ω</mi><mo>˙</mo></mover></math></td><td>angular velocity and angular acceleration of the block about <var>z</var>, positive clockwise</td><td>rad s<sup>−1</sup>, rad s<sup>−2</sup></td><td>0 at every instant [E1]; Figure 4</td></tr>
-<tr><td><var>I</var><sub>C</sub></td><td>moment of inertia of the block about the axis <var>z</var> through <var>C</var></td><td>kg m<sup>2</sup></td><td>Figure 4; cancels in eq. (6)</td></tr>
-<tr><td><var>v</var>, <var>a</var></td><td>velocity and acceleration of the block along <var>x</var>, real materials</td><td>m s<sup>−1</sup>, m s<sup>−2</sup></td><td>Figure 2; eq. (4)</td></tr>
-<tr><td><var>a</var><sub>sim</sub></td><td>acceleration along <var>x</var> in the simulation</td><td>m s<sup>−2</sup></td><td>1.92 measured [E1]; eq. (7); Figure 6</td></tr>
-<tr><td>Δ<var>a</var></td><td>difference <var>a</var><sub>sim</sub> − <var>a</var></td><td>m s<sup>−2</sup></td><td>eqs. (8), (9)</td></tr>
-</tbody>
-</table></div>
+<tr><td class="sym"><var>x</var><sub>w</sub>, <var>y</var><sub>w</sub>, <var>z</var><sub>w</sub></td><td>world axes; <var>z</var><sub>w</sub> up. The hand is fixed in them during the hold, so they are also the hand's axes</td><td>–</td><td>hand turns ≤ 0.11 °/s <span style="color:var(--motion)">◉</span></td><td>(a), (b)</td><td>[E1], [E7]</td></tr>
+<tr><td class="sym"><var>x</var><sub>c</sub>, <var>y</var><sub>c</sub>, <var>z</var><sub>c</sub></td><td>cube axes: <var>x</var><sub>c</sub> normal to the gripped faces, toward finger 1; <var>z</var><sub>c</sub> up</td><td>–</td><td>–</td><td>(b), (c), (d)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>C</var></td><td>centre of mass of the cube</td><td>–</td><td>–</td><td>(a), (c)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>m</var></td><td>mass of the cube</td><td>kg</td><td>0.0747</td><td>(a), at <var>C</var></td><td>[E2]</td></tr>
+<tr><td class="sym"><var>g</var></td><td>gravitational acceleration</td><td>m s<sup>−2</sup></td><td>9.81</td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>t</var></td><td>simulation time</td><td>s</td><td>11.0 for Figure 1</td><td>caption; plot axes</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>ψ</var></td><td>turning angle of the cube relative to the hand: from the hand line ∥ <var>x</var><sub>w</sub> to <var>y</var><sub>c</sub>, counter-clockwise positive seen from above</td><td>°</td><td>27.3 at 5.7 s; 10.77 at 11.0 s <span style="color:var(--motion)">◉</span></td><td>(b)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>ω</var></td><td>turning rate d<var>ψ</var>/d<var>t</var></td><td>° s<sup>−1</sup> (rad s<sup>−1</sup> in eqs. (9), (10))</td><td>−2.98 at 11.0 s <span style="color:var(--motion)">◉</span></td><td>(b)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>P</var><sub>1</sub>, <var>P</var><sub>2</sub></td><td>points where fingers 1 and 2 press on the cube (<var>k</var> = 1, 2 is the finger index)</td><td>–</td><td>–</td><td>(b), (c), (d)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>N</var><sub>k</sub>, <var>T</var><sub>k</sub></td><td>normal force and friction force (along ±<var>y</var><sub>c</sub>) of finger <var>k</var> on the cube, summed over its contacts</td><td>N</td><td>17.63, 10.30 <span style="color:var(--motion)">◉</span></td><td>(c)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>N</var>, <var>T</var></td><td>the common magnitudes of the two fingers' forces</td><td>N</td><td>17.63, 10.30</td><td>eq. (1)</td><td>eq. (1)</td></tr>
+<tr><td class="sym"><var>h</var></td><td>distance from <var>C</var> to the line of action of <var>T</var><sub>k</sub> (the gripped face)</td><td>mm</td><td>20.66 <span style="color:var(--motion)">◉</span></td><td>(c)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>s</var><sub>1</sub>, <var>s</var><sub>2</sub></td><td>distance from <var>C</var> to the line of action of <var>N</var><sub>1</sub>, <var>N</var><sub>2</sub></td><td>mm</td><td>11.68, 12.49 <span style="color:var(--motion)">◉</span></td><td>(c)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>μ</var><sub>p</sub>, <var>μ</var><sub>b</sub></td><td>friction coefficient of the pad–cube and of the finger-body–cube contacts</td><td>1</td><td>2, 1</td><td>(d)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>N</var><sub>p,k</sub>, <var>T</var><sub>p,k</sub></td><td>the parts of <var>N</var><sub>k</sub>, <var>T</var><sub>k</sub> carried by the pad of finger <var>k</var></td><td>N</td><td>15.62, 8.30 for <var>k</var> = 1 <span style="color:var(--motion)">◉</span></td><td>(d)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>N</var><sub>b,k</sub>, <var>T</var><sub>b,k</sub></td><td>the parts carried by the edge of the finger body</td><td>N</td><td>2.01, 2.01 for <var>k</var> = 1 <span style="color:var(--motion)">◉</span></td><td>(d)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>μ̄</var><sub>k</sub></td><td>average friction coefficient of finger <var>k</var>, weighted by normal force</td><td>1</td><td>1.886 at 11.0 s; ≥ 1.794 from 5.7 s</td><td>eq. (3)</td><td>eq. (3), [E5]</td></tr>
+<tr><td class="sym"><var>f</var></td><td>friction force on the cube at one pad point of finger 1, component along <var>y</var><sub>c</sub></td><td>N</td><td>+4.15 <span style="color:var(--motion)">◉</span></td><td>(d)</td><td>[E6]</td></tr>
+<tr><td class="sym"><var>v</var></td><td>slip velocity of the cube's surface relative to the pad at <var>P</var><sub>1</sub>, component along <var>y</var><sub>c</sub></td><td>mm s<sup>−1</sup></td><td>−1.195 <span style="color:var(--motion)">◉</span></td><td>(d)</td><td>[E1], [E6]</td></tr>
+<tr><td class="sym"><var>a</var></td><td>slip acceleration that the solver produces for that friction row (d<var>v</var>/d<var>t</var>)</td><td>m s<sup>−2</sup></td><td>7 × 10<sup>−5</sup></td><td>(d)</td><td>[E6]</td></tr>
+<tr><td class="sym"><var>ρ</var></td><td>MuJoCo's option impratio: normal softness divided by friction softness</td><td>1</td><td>20 (robosuite); 3000 while held (fix)</td><td>(d)</td><td>[E2], [E8]</td></tr>
+<tr><td class="sym"><var>R</var><sub>n</sub></td><td>regulariser (softness) of the pad point's normal row</td><td>kg<sup>−1</sup> (= m s<sup>−2</sup> N<sup>−1</sup>)</td><td>0.809</td><td>(d)</td><td>[E5]</td></tr>
+<tr><td class="sym"><var>R</var></td><td>regulariser of its friction rows</td><td>kg<sup>−1</sup></td><td>0.0404</td><td>(d)</td><td>[E5], eq. (8)</td></tr>
+<tr><td class="sym"><var>b</var></td><td>damping rate of the solver's target acceleration</td><td>s<sup>−1</sup></td><td>140.35</td><td>(d)</td><td>[E6]</td></tr>
+<tr><td class="sym"><var>τ</var>, <var>d</var><sub>max</sub></td><td>the contact's time constant and maximum impedance (MuJoCo's solref and solimp), which set <var>b</var></td><td>s, 1</td><td>0.015, 0.95</td><td>(d)</td><td>[E2], [E6]</td></tr>
+<tr><td class="sym"><var>A</var>, <var>a</var><sub>u</sub></td><td>inverse inertia that the friction row sees (diagonal entry), and the row's acceleration if no constraint force acted</td><td>kg<sup>−1</sup>, m s<sup>−2</sup></td><td>50.6, −3.32</td><td>(d)</td><td>[E6]</td></tr>
+<tr><td class="sym"><var>a</var><sub>ref</sub></td><td>target acceleration of a friction row</td><td>m s<sup>−2</sup></td><td>0.168</td><td>eq. (6)</td><td>eq. (6)</td></tr>
+<tr><td class="sym"><var>γ</var></td><td>damping coefficient of the soft friction, <var>b</var>/<var>R</var></td><td>N s m<sup>−1</sup></td><td>3471 (3.47 N per mm s<sup>−1</sup>)</td><td>eq. (7)</td><td>eq. (7)</td></tr>
+<tr><td class="sym"><var>ω</var>′, <var>R</var>′</td><td><var>ω</var> and <var>R</var> just after a change made from the same state</td><td>as <var>ω</var>, <var>R</var></td><td>Figure 7</td><td>eq. (11)</td><td>eq. (11)</td></tr>
+<tr><td class="sym"><var>ω</var><sub>fix</sub></td><td><var>ω</var> with the fix</td><td>° s<sup>−1</sup></td><td>−0.024 in the hold <span style="color:var(--motion)">◉</span></td><td>eq. (12)</td><td>[E8]</td></tr>
+</tbody></table></div>
 </section>
-
-<section id="see">
-<h2>1. What is observed</h2>
-<figure><img src="evidence/FIGURE-1.png" alt="Position x of the block against time t, simulation and prediction">
-<figcaption>Figure 1. Position <var>x</var> of the block against time <var>t</var>: simulation (solid) and the prediction of eq. (4) (dashed). Source: [E1].</figcaption></figure>
-<p>Released from rest, the block accelerates at 1.92 m s<sup>−2</sup>. Section 2 shows that the real block would accelerate at 0.59 m s<sup>−2</sup>.</p>
+<section id="roadmap"><h2>2. The argument in five steps</h2>
+<figure class="roadmap"><ol>
+<li>The held cube turns steadily at about −3 °/s while the hand and fingers stay still. <a href="#see">§3</a></li>
+<li>Real dry friction would hold it: the grip needs a friction ratio of at most 0.95 and the contacts offer at least 1.79; a contact that did slide would use all of its friction, not 27 %. <a href="#physics">§4</a></li>
+<li>The simulator's friction is a stiff damper: to carry a force <var>f</var> it must slip at |<var>v</var>| = <var>R</var>|<var>f</var>|/<var>b</var>, here 1.2 mm/s, and its softness <var>R</var> is the normal softness divided by impratio. <a href="#algorithm">§5</a></li>
+<li>That slip is the turning: it predicts −3.3 °/s (measured −2.98); removing the softness in the same state stops the turning, and a 5-fold impratio slows it 4.6-fold. <a href="#gap">§6</a></li>
+<li>Raising impratio 150-fold while an object is held slows the turning 124-fold, to 0.024 °/s. <a href="#fix">§8</a></li>
+</ol>
+<figcaption>Figure 2. The argument. Each box names the section that proves it.</figcaption></figure>
 </section>
-
-<section id="physics">
-<h2>2. The physics, from first principles</h2>
+<section id="see"><h2>3. What is observed</h2>
 <figure>
-<svg viewBox="0 0 560 340" role="img" aria-label="Free-body diagram of a block sliding down an incline">
-  <polygon class="ground" points="60,300 495,97.1 495,300"/>
-  <path class="dim" d="M120,300 A60,60 0 0 0 114.4,274.6"/><text x="128" y="292">θ</text>
-  <polygon class="body" points="313.8,181.7 205.0,232.4 171.2,159.9 280.0,109.2"/>
-  <circle cx="242.5" cy="170.8" r="3.5" fill="currentColor"/><text x="237" y="160">C</text>
-  <!-- m at the body, mu at the contact it belongs to, g as an arrow -->
-  <text x="270" y="152">m</text>
-  <line class="guide" x1="300" y1="238" x2="272" y2="207"/>
-  <text x="304" y="252">μ<tspan font-size="13" font-style="normal"> at the contact</tspan></text>
-  <line class="ax" x1="450" y1="232" x2="450" y2="266"/><path class="ax head" d="M450,275 L445.5,266 L454.5,266 Z"/><text x="458" y="258">g</text>
-  <!-- z into the page and the positive sense of rotation and of moments -->
-  <circle class="ax" cx="70.0" cy="60.0" r="9"/><line class="ax" x1="63.7" y1="53.7" x2="76.3" y2="66.3"/><line class="ax" x1="63.7" y1="66.3" x2="76.3" y2="53.7"/>
-  <text x="62.0" y="92.0">z</text>
-  <path class="ax" d="M50.9,49.0 A22,22 0 0 1 91.9,58.1"/><path class="ax head" d="M91.9,58.1 L87.2,50.5 L95.2,49.8 Z"/>
-  <text x="64.0" y="30.0">ω</text>
-  <!-- forces, to scale: 10 px = 1 N -->
-  <line class="f" x1="242.5" y1="170.8" x2="242.5" y2="271.8"/><path class="f head" d="M242.5,280.8 L238.4,271.8 L246.5,271.8 Z"/>
-  <text x="250" y="288">mg</text>
-  <line class="f" x1="244.9" y1="213.8" x2="206.6" y2="131.6"/><path class="f head" d="M202.8,123.4 L210.2,129.9 L202.9,133.3 Z"/>
-  <text x="188" y="114">N</text>
-  <line class="f" x1="259.4" y1="207.0" x2="287.4" y2="194.0"/><path class="f head" d="M295.5,190.2 L289.1,197.6 L285.7,190.3 Z"/>
-  <text x="298" y="212">F<tspan font-size="12" dy="4">f</tspan></text>
-  <!-- direction of motion -->
-  <line class="v" x1="177.2" y1="201.2" x2="140.1" y2="218.5"/><path class="v head" d="M131.9,222.3 L138.4,214.9 L141.8,222.2 Z"/>
-  <text x="140" y="200">v</text>
-  <!-- axes -->
-  <line class="ax" x1="409.8" y1="103.8" x2="372.7" y2="121.1"/><path class="ax head" d="M364.5,124.9 L371.0,117.4 L374.4,124.8 Z"/>
-  <text x="350" y="122">x</text>
-  <line class="ax" x1="409.8" y1="103.8" x2="392.5" y2="66.6"/><path class="ax head" d="M388.7,58.4 L396.2,64.9 L388.8,68.3 Z"/>
-  <text x="396" y="52">y</text>
-  <!-- force scale -->
-  <line class="f" x1="60" y1="326" x2="110" y2="326"/><text class="up" x="118" y="330">5 N</text>
+<video src="evidence/key.mp4" poster="evidence/key_poster.png" controls muted loop playsinline preload="metadata"></video>
+<figcaption>Video 1. The key moment, seen from the top camera: left as is, right corrected (the demo correction, no-slip pass on), the same seed and commands; run time 5.0–13.85 s, played in real time (8.9 s); the still shown before it plays is run time 11.0 s. Watch the cube between the two pads: on the left it turns steadily clockwise, about 25° by the end; on the right it stays put. The turning is measured in Figure 3 [E1].</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 480 350" class="plot" role="img" aria-label="psi against time" xmlns="http://www.w3.org/2000/svg">
+<line x1="60.0" y1="300.0" x2="460.0" y2="300.0" class="ax"/>
+<line x1="60.0" y1="40.0" x2="60.0" y2="300.0" class="ax"/>
+<line x1="104.4" y1="300.0" x2="104.4" y2="305.0" class="ax"/>
+<text x="104.4" y="322.0" text-anchor="middle" class="lab">6</text>
+<line x1="193.3" y1="300.0" x2="193.3" y2="305.0" class="ax"/>
+<text x="193.3" y="322.0" text-anchor="middle" class="lab">8</text>
+<line x1="282.2" y1="300.0" x2="282.2" y2="305.0" class="ax"/>
+<text x="282.2" y="322.0" text-anchor="middle" class="lab">10</text>
+<line x1="371.1" y1="300.0" x2="371.1" y2="305.0" class="ax"/>
+<text x="371.1" y="322.0" text-anchor="middle" class="lab">12</text>
+<line x1="460.0" y1="300.0" x2="460.0" y2="305.0" class="ax"/>
+<text x="460.0" y="322.0" text-anchor="middle" class="lab">14</text>
+<line x1="55.0" y1="300.0" x2="60.0" y2="300.0" class="ax"/>
+<text x="51.0" y="305.0" text-anchor="end" class="lab">0</text>
+<line x1="55.0" y1="218.8" x2="60.0" y2="218.8" class="ax"/>
+<text x="51.0" y="223.8" text-anchor="end" class="lab">10</text>
+<line x1="55.0" y1="137.5" x2="60.0" y2="137.5" class="ax"/>
+<text x="51.0" y="142.5" text-anchor="end" class="lab">20</text>
+<line x1="55.0" y1="56.2" x2="60.0" y2="56.2" class="ax"/>
+<text x="51.0" y="61.2" text-anchor="end" class="lab">30</text>
+<text x="460.0" y="344.0" text-anchor="end">t (s)</text>
+<text x="14.0" y="22.0">ψ (°)</text>
+<line x1="193.3" y1="160.0" x2="193.3" y2="300.0" class="guide"/>
+<line x1="231.1" y1="160.0" x2="231.1" y2="300.0" class="guide"/>
+<text x="187.3" y="290.0" text-anchor="end" class="lab">lifts off</text>
+<text x="237.1" y="290.0" class="lab">hold starts</text>
+<polyline points="60.0,66.6 62.2,66.7 64.4,66.7 66.7,66.8 68.9,66.8 71.1,66.6 73.3,68.7 75.6,69.4 77.8,70.1 80.0,71.5 82.2,72.8 84.4,74.1 86.7,75.5 88.9,76.8 91.1,78.0 93.3,79.3 95.6,80.6 97.8,81.8 100.0,83.1 102.2,84.4 104.4,85.7 106.7,86.9 108.9,88.2 111.1,89.5 113.3,90.7 115.6,92.0 117.8,93.3 120.0,94.6 122.2,95.8 124.4,97.1 126.7,98.4 128.9,99.6 131.1,100.9 133.3,102.2 135.6,103.4 137.8,104.7 140.0,106.0 142.2,107.3 144.4,108.5 146.7,109.8 148.9,111.1 151.1,112.3 153.3,113.6 155.6,114.9 157.8,116.1 160.0,117.4 162.2,118.7 164.4,119.9 166.7,121.2 168.9,122.4 171.1,123.7 173.3,125.0 175.6,126.2 177.8,127.5 180.0,128.8 182.2,130.0 184.4,131.3 186.7,132.5 188.9,133.8 191.1,135.0 193.3,136.3 195.6,137.6 197.8,138.9 200.0,140.2 202.2,141.5 204.4,142.9 206.7,144.2 208.9,145.5 211.1,146.8 213.3,148.1 215.6,149.4 217.8,150.7 220.0,152.0 222.2,153.3 224.4,154.6 226.7,155.9 228.9,157.2 231.1,158.4 233.3,159.7 235.6,161.0 237.8,162.3 240.0,163.6 242.2,164.9 244.4,166.2 246.7,167.5 248.9,168.8 251.1,170.0 253.3,171.3 255.6,172.6 257.8,173.9 260.0,175.1 262.2,176.4 264.4,177.7 266.7,179.0 268.9,180.2 271.1,181.5 273.3,182.8 275.6,184.0 277.8,185.3 280.0,186.6 282.2,187.8 284.4,189.1 286.7,190.3 288.9,191.6 291.1,192.8 293.3,194.1 295.6,195.3 297.8,196.6 300.0,197.8 302.2,199.0 304.4,200.3 306.7,201.5 308.9,202.7 311.1,204.0 313.3,205.2 315.6,206.4 317.8,207.6 320.0,208.9 322.2,210.1 324.4,211.3 326.7,212.5 328.9,213.7 331.1,214.9 333.3,216.1 335.6,217.3 337.8,218.5 340.0,219.7 342.2,220.9 344.4,222.1 346.7,223.3 348.9,224.5 351.1,225.6 353.3,226.8 355.6,228.0 357.8,229.2 360.0,230.3 362.2,231.5 364.4,232.7 366.7,233.8 368.9,235.0 371.1,236.1 373.3,237.3 375.6,238.4 377.8,239.6 380.0,240.7 382.2,241.8 384.4,243.0 386.7,244.1 388.9,245.2 391.1,246.4 393.3,247.5 395.6,248.6 397.8,249.7 400.0,250.9 402.2,252.0 404.4,253.2 406.7,254.3 408.9,255.5 411.1,256.6 413.3,257.8 415.6,258.9 417.8,260.0 420.0,261.2 422.2,262.3 424.4,263.4 426.7,264.5 428.9,265.6 431.1,266.8 433.3,267.9 435.6,269.0 437.8,270.1 440.0,271.2 442.2,272.2 444.4,273.3 446.7,274.4 448.9,275.5 451.1,276.5" class="vs"/>
+<line x1="91.1" y1="78.0" x2="453.3" y2="78.0" class="ref"/>
+<text x="453.3" y="66.0" text-anchor="end" class="rt">Coulomb: ψ stays at 27.3°</text>
+<circle cx="91.1" cy="78.0" r="4.5" class="vd"/>
+<circle cx="451.1" cy="276.5" r="4.5" class="vd"/>
+<text x="322.9" y="190.2" class="vt">ω ≈ −3 °/s <tspan class="meas">◉</tspan></text>
 </svg>
-<figcaption>Figure 2. Free-body diagram of the block while it slides. Forces to scale (bar: 5 N) from the values in the notation table; the coefficient <var>μ</var> belongs to the contact, <var>m</var> to the block, <var>g</var> points down. <var>z</var> points into the page and the arc marks the positive sense of rotation <var>ω</var>. The lever arms of <var>N</var> and <var>F</var><sub>f</sub> about <var>C</var> are drawn in Figure 4.</figcaption>
+<figcaption>Figure 3. Turning angle <var>ψ</var> of the cube relative to the hand, seed 1, as is, every 0.05 s from the state log [E1]. The grip forms at 5.0–5.7 s; the cube lifts off at 8.0 s; from 8.85 s the last command is held. Dots: 27.3° at 5.7 s and 2.9° at 13.8 s ◉. Blue dashed: what Coulomb friction predicts (section 4), <var>ψ</var> constant. The case's video of this run is evidence/key.mp4 (top camera, real speed).</figcaption>
 </figure>
-<figure>
-<svg viewBox="0 0 560 300" role="img" aria-label="Construction: components of the weight on the incline">
-  <polygon class="ground" points="40.0,270.0 500.0,55.5 500,270"/>
-  <path class="dim" d="M110,270 A70,70 0 0 0 103.4,240.4"/>
-  <text x="120.0" y="262.0">θ</text>
-  <line class="f" x1="250.0" y1="62.2" x2="250.0" y2="163.2"/><path class="f head" d="M250.0,172.2 L245.5,163.2 L254.5,163.2 Z"/>
-  <line class="f" x1="250.0" y1="62.2" x2="288.3" y2="144.3"/><path class="f head" d="M292.1,152.5 L284.2,146.2 L292.4,142.4 Z"/>
-  <line class="f" x1="292.1" y1="152.5" x2="258.1" y2="168.4"/><path class="f head" d="M250.0,172.2 L256.2,164.3 L260.1,172.5 Z"/>
-  <circle cx="250.0" cy="62.2" r="3.5" fill="currentColor"/>
-  <text x="242.0" y="54.2">C</text>
-  <path class="dim" d="M287.4,142.5 L277.5,147.1 L282.1,157.1"/>
-  <path class="dim" d="M250.0,108.2 A46,46 0 0 0 269.4,103.9"/>
-  <text x="259.0" y="128.2">θ</text>
-  <text x="188.0" y="122.2">mg</text>
-  <text x="292.0" y="92.0">mg cos θ</text>
-  <text x="237.0" y="196.3">mg sin θ</text>
-  <line class="ax" x1="120.0" y1="95.0" x2="88.3" y2="109.8"/><path class="ax head" d="M80.1,113.6 L86.4,105.7 L90.2,113.9 Z"/>
-  <line class="ax" x1="120.0" y1="95.0" x2="105.2" y2="63.3"/><path class="ax head" d="M101.4,55.1 L109.3,61.4 L101.1,65.2 Z"/>
-  <text x="58.1" y="129.6">x</text>
-  <text x="95.4" y="47.1">y</text>
-</svg>
-<figcaption>Figure 3. Construction for eqs. (1) and (2), drawn for <var>θ</var> = 25°. The weight <var>mg</var> at <var>C</var> is the hypotenuse of a right triangle whose right angle lies on the plane; its legs are <var>mg</var> cos <var>θ</var> along −<var>y</var> and <var>mg</var> sin <var>θ</var> along +<var>x</var>. The angle at <var>C</var> equals the incline angle <var>θ</var> at the base, because the sides of the two angles are pairwise perpendicular (vertical and horizontal, plane normal and plane).</figcaption>
-</figure>
-<p>Figure 3 resolves the weight along the axes. Newton's second law along <var>x</var> and along <var>y</var> then gives:</p>
-<div class="eq"><math display="block"><mi>m</mi><mi>a</mi><mo>=</mo><mi>m</mi><mi>g</mi><mi>sin</mi><mo>&#x2061;</mo><mi>θ</mi><mo>−</mo><msub><mi>F</mi><mtext>f</mtext></msub></math><span class="n">(1)</span><span class="why">Newton's second law along <var>x</var>; the weight component along +<var>x</var> is <var>mg</var> sin <var>θ</var>, read from Figure 3.</span></div>
-<div class="eq"><math display="block"><mn>0</mn><mo>=</mo><mi>N</mi><mo>−</mo><mi>m</mi><mi>g</mi><mi>cos</mi><mo>&#x2061;</mo><mi>θ</mi></math><span class="n">(2)</span><span class="why">Newton's second law along <var>y</var>. Assumed: the block stays on the plane, so its acceleration along <var>y</var> is zero; the weight component along −<var>y</var> is <var>mg</var> cos <var>θ</var>, read from Figure 3.</span></div>
-<p>For a sliding contact, Coulomb's law of friction holds [S2]:</p>
-<div class="eq"><math display="block"><msub><mi>F</mi><mtext>f</mtext></msub><mo>=</mo><mi>μ</mi><mi>N</mi></math><span class="n">(3)</span><span class="why">Coulomb's law of sliding friction [S2]. Assumed: the surfaces slide (<var>v</var> ≠ 0); a sticking contact only satisfies <var>F</var><sub>f</sub> ≤ <var>μN</var>, so (3) is not available there.</span></div>
-<p>The acceleration of the real block follows:</p>
-<div class="eq"><math display="block"><mi>a</mi><mo>=</mo><mi>g</mi><mo>(</mo><mi>sin</mi><mo>&#x2061;</mo><mi>θ</mi><mo>−</mo><mi>μ</mi><mi>cos</mi><mo>&#x2061;</mo><mi>θ</mi><mo>)</mo><mo>=</mo><mn>0.59</mn><mtext> m s</mtext><msup><mrow/><mrow><mo>−</mo><mn>2</mn></mrow></msup></math><span class="n">(4)</span><span class="why">Eq. (1) with <var>N</var> eliminated by (2) and <var>F</var><sub>f</sub> by (3); numbers from the notation table.</span></div>
-<figure>
-<svg viewBox="0 0 560 400" role="img" aria-label="Construction: lever arms and turning senses of the forces about the centre of mass">
-  <polygon class="ground" points="20,380.6 540,138.1 540,395 20,395"/>
-  <polygon class="body" points="150.0,320.0 411.0,198.3 329.9,24.3 68.9,146.0"/>
-  <line class="guide" x1="239.9" y1="172.1" x2="280.5" y2="259.1"/>
-  <path class="dim" d="M275.9,249.2 L285.8,244.5 L290.5,254.5"/>
-  <line class="dim" x1="279.8" y1="153.5" x2="320.4" y2="240.5"/>
-  <line class="dim" x1="275.3" y1="155.7" x2="284.3" y2="151.4"/>
-  <line class="dim" x1="315.9" y1="242.7" x2="324.9" y2="238.4"/>
-  <line class="guide" x1="239.9" y1="172.1" x2="285.3" y2="151.0"/>
-  <text x="308.1" y="203.0">h<tspan class="up" font-style="normal">/2</tspan></text>
-  <text x="215.9" y="177.1">C</text>
-  <line class="f" x1="245.7" y1="275.4" x2="224.2" y2="229.1"/><path class="f head" d="M220.3,221.0 L228.2,227.2 L220.1,231.1 Z"/>
-  <text x="198.3" y="217.0">N</text>
-  <line class="f" x1="280.5" y1="259.1" x2="294.1" y2="252.8"/><path class="f head" d="M302.3,249.0 L296.0,256.9 L292.2,248.7 Z"/>
-  <text x="310.3" y="269.0">F<tspan font-size="12" dy="4">f</tspan></text>
-  <line class="dim" x1="255.0" y1="295.3" x2="289.8" y2="279.1"/>
-  <line class="dim" x1="257.1" y1="299.8" x2="252.9" y2="290.8"/>
-  <line class="dim" x1="291.9" y1="283.6" x2="287.7" y2="274.6"/>
-  <line class="guide" x1="245.7" y1="275.4" x2="257.5" y2="300.7"/>
-  <line class="guide" x1="280.5" y1="259.1" x2="292.3" y2="284.5"/>
-  <text x="264.4" y="311.2">d</text>
-  <line class="dim" x1="126.4" y1="331.0" x2="45.3" y2="157.0"/>
-  <line class="dim" x1="131.0" y1="328.9" x2="121.9" y2="333.1"/>
-  <line class="dim" x1="49.8" y1="154.9" x2="40.8" y2="159.1"/>
-  <line class="guide" x1="150.0" y1="320.0" x2="121.0" y2="333.5"/>
-  <line class="guide" x1="68.9" y1="146.0" x2="39.9" y2="159.5"/>
-  <text x="96.4" y="248.0">h</text>
-  <line class="ax" x1="470.0" y1="78.0" x2="432.8" y2="95.3"/><path class="ax head" d="M424.7,99.1 L430.9,91.2 L434.7,99.4 Z"/>
-  <line class="ax" x1="470.0" y1="78.0" x2="452.7" y2="40.8"/><path class="ax head" d="M448.9,32.7 L456.8,38.9 L448.6,42.7 Z"/>
-  <text x="402.7" y="115.1">x</text>
-  <text x="442.9" y="24.7">y</text>
-  <circle class="ax" cx="239.9" cy="172.1" r="6"/><line class="ax" x1="235.7" y1="167.9" x2="244.1" y2="176.3"/><line class="ax" x1="235.7" y1="176.3" x2="244.1" y2="167.9"/>
-  <path class="ax" d="M225.2,163.6 A17,17 0 0 1 256.9,170.7"/><path class="ax head" d="M256.9,170.7 L252.2,163.0 L260.2,162.3 Z"/>
-  <text x="231.9" y="148.1">ω</text>
-  <text x="147.9" y="177.1">z, I<tspan font-size="12" dy="4">C</tspan></text>
-  <path class="f" d="M270.7,345.9 A12,12 0 0 1 294.0,349.0"/><path class="f head" d="M294.0,349.0 L289.3,341.3 L297.2,340.6 Z"/>
-  <text x="304.0" y="356.0">N turns the block clockwise (+)</text>
-  <path class="f" d="M293.3,375.9 A12,12 0 0 0 270.0,379.0"/><path class="f head" d="M270.0,379.0 L266.8,370.6 L274.7,371.3 Z"/>
-  <text x="304.0" y="386.0">F<tspan font-size="12" dy="4">f</tspan><tspan dy="-4"> turns it counter-clockwise (−)</tspan></text>
-</svg>
-<figcaption>Figure 4. Construction for eqs. (5) and (6). Lengths <var>h</var>, <var>h</var>/2 and <var>d</var> at 2.4 px per mm; forces not to scale. <var>C</var> lies <var>h</var>/2 above the plane on a perpendicular (right angle at its foot). The line of action of <var>F</var><sub>f</sub> is the plane itself, so its lever arm about <var>C</var> is <var>h</var>/2; the line of action of <var>N</var> is parallel to the perpendicular at the distance <var>d</var> down the slope, so its lever arm is <var>d</var>; <var>mg</var> acts at <var>C</var> and has no moment. The axis <var>z</var> (into the page) passes through <var>C</var>; <var>I</var><sub>C</sub> is the moment of inertia about it and <var>ω</var> the rotation about it, positive clockwise.</figcaption>
-</figure>
-<p>Assumed: the block does not rotate, <var>ω</var> = 0 at every instant (logged, [E1]). It follows that <math><mover accent="true"><mi>ω</mi><mo>˙</mo></mover></math> = 0 and hence that the moments about <var>C</var> balance. The converse is false: a block turning at a constant rate also has balanced moments, so balance alone would not show that it does not rotate.</p>
-<div class="eq"><math display="block"><msub><mi>I</mi><mtext>C</mtext></msub><mover accent="true"><mi>ω</mi><mo>˙</mo></mover><mo>=</mo><mi>N</mi><mi>d</mi><mo>−</mo><msub><mi>F</mi><mtext>f</mtext></msub><mfrac><mi>h</mi><mn>2</mn></mfrac></math><span class="n">(5)</span><span class="why">Law of rotation about the axis <var>z</var> through <var>C</var>, moments positive clockwise; the lever arms <var>d</var> and <var>h</var>/2 and the turning senses are read from Figure 4; <var>mg</var> acts at <var>C</var> and has no moment.</span></div>
-<p>With <math><mover accent="true"><mi>ω</mi><mo>˙</mo></mover></math> = 0 the unknown <var>I</var><sub>C</sub> drops out, and the normal force acts a distance <var>d</var> ahead of <var>C</var>:</p>
-<div class="eq"><math display="block"><mi>d</mi><mo>=</mo><mfrac><mrow><msub><mi>F</mi><mtext>f</mtext></msub><mi>h</mi></mrow><mrow><mn>2</mn><mi>N</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>μ</mi><mi>h</mi></mrow><mn>2</mn></mfrac><mo>=</mo><mn>16</mn><mtext> mm</mtext></math><span class="n">(6)</span><span class="why">Eq. (5) with <math><mover accent='true'><mi>ω</mi><mo>˙</mo></mover></math> = 0 solved for <var>d</var>; then <var>F</var><sub>f</sub>/<var>N</var> = <var>μ</var> from (3); 0.40 × 80 mm / 2 = 16 mm.</span></div>
+<p>From 5.7 s, when the grip has formed, to the end of the run, <var>ψ</var> falls from 27.3° to 2.9° at a nearly constant rate, through the lift and the hold. The hand turns at most 0.11 °/s in the hold, and the cube is still lifted at the end. At 11.0 s, the instant drawn in Figure 1, the turning rate is <var>ω</var> = −2.98 °/s.</p>
 </section>
-
-<section id="algorithm">
-<h2>3. What the simulator computes</h2>
+<section id="physics"><h2>4. What the real system does</h2>
 <figure>
-<pre>friction = DEFAULT_FRICTION   # placeholder: quote the code exactly</pre>
-<figcaption>Listing 1. path/to/file.py:LINE, quoted exactly from the pinned commit.</figcaption>
-</figure>
-<p>In the notation of Section 2, the simulator replaces <var>μ</var> in eq. (3) by its own coefficient <var>μ</var><sub>sim</sub>:</p>
-<div class="eq"><math display="block"><msub><mi>a</mi><mtext>sim</mtext></msub><mo>=</mo><mi>g</mi><mo>(</mo><mi>sin</mi><mo>&#x2061;</mo><mi>θ</mi><mo>−</mo><msub><mi>μ</mi><mtext>sim</mtext></msub><mi>cos</mi><mo>&#x2061;</mo><mi>θ</mi><mo>)</mo></math><span class="n">(7)</span><span class="why">Eq. (4) with <var>μ</var> replaced by <var>μ</var><sub>sim</sub>, as in the sentence above; (1) and (2) are unchanged because they do not involve friction coefficients.</span></div>
-<p>The value of <var>μ</var><sub>sim</sub> is the default in Listing 1; no property of the materials enters it.</p>
-</section>
-
-<section id="gap">
-<h2>4. Where they part ways</h2>
-<div class="eq"><math display="block"><mi>Δ</mi><mi>a</mi><mo>=</mo><msub><mi>a</mi><mtext>sim</mtext></msub><mo>−</mo><mi>a</mi><mo>=</mo><mi>g</mi><mi>cos</mi><mo>&#x2061;</mo><mi>θ</mi><mo>(</mo><mi>μ</mi><mo>−</mo><msub><mi>μ</mi><mtext>sim</mtext></msub><mo>)</mo></math><span class="n">(8)</span><span class="why">Difference of (7) and (4): the <var>g</var> sin <var>θ</var> terms cancel.</span></div>
-<p>With the values of the notation table,</p>
-<div class="eq"><math display="block"><mi>Δ</mi><mi>a</mi><mo>=</mo><mn>9.81</mn><mo>×</mo><mn>0.906</mn><mo>×</mo><mo>(</mo><mn>0.40</mn><mo>−</mo><mn>0.25</mn><mo>)</mo><mo>=</mo><mn>1.33</mn><mtext> m s</mtext><msup><mrow/><mrow><mo>−</mo><mn>2</mn></mrow></msup></math><span class="n">(9)</span><span class="why">Eq. (8) with <var>g</var>, <var>θ</var>, <var>μ</var> and <var>μ</var><sub>sim</sub> from the notation table (cos 25° = 0.906).</span></div>
-<figure><img src="evidence/FIGURE-5.png" alt="Acceleration a against time t: as is, corrected and eq. (4)">
-<figcaption>Figure 5. Acceleration along <var>x</var> against <var>t</var>: as is, with the demonstration correction, and eq. (4). Measured Δ<var>a</var> = 1.33 ± 0.01 m s<sup>−2</sup>. Source: [E1].</figcaption></figure>
-<p>The measured difference agrees with eq. (9). Figure 6 shows its consequence for the position of the block.</p>
-<figure>
-<svg viewBox="0 0 560 250" role="img" aria-label="Animation: simulated block and predicted block sliding down the incline">
-  <polygon class="ground" points="30,50 428.8,236 30,236"/>
-  <g transform="translate(30 50) rotate(25)">
-    <line class="dim" x1="135" y1="0" x2="135" y2="8"/><text class="up" x="122" y="24">0.5 m</text>
-    <line class="dim" x1="260" y1="0" x2="260" y2="8"/><text class="up" x="247" y="24">1.0 m</text>
-    <g><rect class="body" x="10" y="-28" width="40" height="28"/>
-      <animateTransform attributeName="transform" type="translate" dur="3.6s" repeatCount="indefinite"
-        values="0 0;2 0;10 0;22 0;38 0;60 0;87 0;118 0;154 0;195 0;240 0;291 0;346 0;346 0;346 0;346 0;346 0;346 0;346 0"/></g>
-    <g><rect class="ref" x="10" y="-28" width="40" height="28"/>
-      <animateTransform attributeName="transform" type="translate" dur="3.6s" repeatCount="indefinite"
-        values="0 0;1 0;3 0;7 0;12 0;18 0;27 0;36 0;47 0;60 0;74 0;89 0;106 0;106 0;106 0;106 0;106 0;106 0;106 0"/></g>
-  </g>
-  <rect class="body" x="370" y="20" width="22" height="14"/><text class="up" x="400" y="32">simulation: <tspan font-style="italic">μ</tspan><tspan font-size="10" dy="3">sim</tspan><tspan dy="-3" font-style="italic">, a</tspan><tspan font-size="10" dy="3">sim</tspan></text>
-  <rect class="ref" x="370" y="44" width="22" height="14"/><text class="up" x="400" y="56">eq. (4): <tspan font-style="italic">μ, a</tspan></text>
-  <text x="446" y="130">t</text>
-  <rect class="ref" x="446" y="138" width="100" height="8" style="stroke-dasharray:none"/>
-  <rect x="446" y="138" height="8" width="0" style="fill:var(--accent);stroke:none"><animate attributeName="width" dur="3.6s" repeatCount="indefinite" keyTimes="0;0.6667;1" values="0;100;100"/></rect>
-  <text class="up" x="446" y="164">0</text><text class="up" x="520" y="164">1.2 s</text>
+<svg viewBox="0 0 480 350" class="plot" role="img" aria-label="Coulomb law and simulated pad" xmlns="http://www.w3.org/2000/svg">
+<line x1="70.0" y1="280.0" x2="460.0" y2="280.0" class="ax"/>
+<line x1="70.0" y1="40.0" x2="70.0" y2="280.0" class="ax"/>
+<line x1="105.5" y1="280.0" x2="105.5" y2="285.0" class="ax"/>
+<text x="105.5" y="302.0" text-anchor="middle" class="lab">0</text>
+<line x1="176.4" y1="280.0" x2="176.4" y2="285.0" class="ax"/>
+<text x="176.4" y="302.0" text-anchor="middle" class="lab">0.5</text>
+<line x1="247.3" y1="280.0" x2="247.3" y2="285.0" class="ax"/>
+<text x="247.3" y="302.0" text-anchor="middle" class="lab">1</text>
+<line x1="318.2" y1="280.0" x2="318.2" y2="285.0" class="ax"/>
+<text x="318.2" y="302.0" text-anchor="middle" class="lab">1.5</text>
+<line x1="389.1" y1="280.0" x2="389.1" y2="285.0" class="ax"/>
+<text x="389.1" y="302.0" text-anchor="middle" class="lab">2</text>
+<line x1="460.0" y1="280.0" x2="460.0" y2="285.0" class="ax"/>
+<text x="460.0" y="302.0" text-anchor="middle" class="lab">2.5</text>
+<line x1="65.0" y1="280.0" x2="70.0" y2="280.0" class="ax"/>
+<text x="61.0" y="285.0" text-anchor="end" class="lab">0</text>
+<line x1="65.0" y1="175.7" x2="70.0" y2="175.7" class="ax"/>
+<text x="61.0" y="180.7" text-anchor="end" class="lab">0.5</text>
+<line x1="65.0" y1="71.3" x2="70.0" y2="71.3" class="ax"/>
+<text x="61.0" y="76.3" text-anchor="end" class="lab">1</text>
+<text x="460.0" y="324.0" text-anchor="end">|v| (mm/s)</text>
+<text x="8.0" y="22.0">T<tspan dy="5" font-size="15">p,1</tspan><tspan dy="-5"> / (μ</tspan><tspan dy="5" font-size="15">p</tspan><tspan dy="-5"> N</tspan><tspan dy="5" font-size="15">p,1</tspan><tspan dy="-5">)</tspan></text>
+<line x1="105.5" y1="280.0" x2="105.5" y2="71.3" class="rs"/>
+<line x1="105.5" y1="71.3" x2="460.0" y2="71.3" class="rs"/>
+<text x="115.5" y="150.6" class="rt">sticking:</text>
+<text x="115.5" y="172.6" class="rt">v = 0, use ≤ 1</text>
+<text x="460.0" y="59.3" text-anchor="end" class="rt">sliding: use = 1</text>
+<circle cx="345.0" cy="186.0" r="3.5" class="vd"/>
+<circle cx="341.5" cy="188.4" r="3.5" class="vd"/>
+<circle cx="337.5" cy="190.8" r="3.5" class="vd"/>
+<circle cx="333.5" cy="193.2" r="3.5" class="vd"/>
+<circle cx="329.5" cy="195.6" r="3.5" class="vd"/>
+<circle cx="325.5" cy="197.9" r="3.5" class="vd"/>
+<circle cx="321.6" cy="200.1" r="3.5" class="vd"/>
+<circle cx="317.7" cy="202.3" r="3.5" class="vd"/>
+<circle cx="313.9" cy="204.3" r="3.5" class="vd"/>
+<circle cx="310.2" cy="206.3" r="3.5" class="vd"/>
+<circle cx="439.4" cy="204.5" r="3.5" class="vd"/>
+<circle cx="329.7" cy="206.7" r="3.5" class="vd"/>
+<circle cx="310.8" cy="208.6" r="3.5" class="vd"/>
+<circle cx="304.8" cy="210.6" r="3.5" class="vd"/>
+<circle cx="300.8" cy="212.4" r="3.5" class="vd"/>
+<circle cx="297.1" cy="214.2" r="3.5" class="vd"/>
+<circle cx="293.5" cy="216.0" r="3.5" class="vd"/>
+<circle cx="289.8" cy="217.7" r="3.5" class="vd"/>
+<circle cx="286.2" cy="219.4" r="3.5" class="vd"/>
+<circle cx="282.6" cy="221.1" r="3.5" class="vd"/>
+<circle cx="279.1" cy="222.7" r="3.5" class="vd"/>
+<circle cx="275.5" cy="224.2" r="3.5" class="vd"/>
+<circle cx="272.0" cy="225.8" r="3.5" class="vd"/>
+<circle cx="268.6" cy="227.2" r="3.5" class="vd"/>
+<circle cx="265.1" cy="228.7" r="3.5" class="vd"/>
+<circle cx="261.7" cy="230.1" r="3.5" class="vd"/>
+<circle cx="258.3" cy="231.5" r="3.5" class="vd"/>
+<circle cx="255.0" cy="232.8" r="3.5" class="vd"/>
+<circle cx="264.8" cy="231.4" r="3.5" class="vd"/>
+<circle cx="261.2" cy="232.8" r="3.5" class="vd"/>
+<circle cx="257.7" cy="234.1" r="3.5" class="vd"/>
+<circle cx="254.2" cy="235.3" r="3.5" class="vd"/>
+<circle cx="250.7" cy="236.6" r="3.5" class="vd"/>
+<text x="356.5" y="176.1" class="vt">5.7 s <tspan class="meas">◉</tspan></text>
+<text x="241.5" y="260.2" text-anchor="end" class="vt">13.8 s <tspan class="meas">◉</tspan></text>
+<text x="460.0" y="255.0" text-anchor="end" class="vt">simulated pad</text>
 </svg>
-<figcaption>Figure 6. Position of the block from rest to <var>t</var> = 1.2 s, at half speed, with the clock <var>t</var> at the right: simulation (solid, <var>μ</var><sub>sim</sub>, <var>a</var><sub>sim</sub>, logged <var>x</var> every 0.1 s) and eq. (4) (dashed, <var>μ</var>, <var>a</var>). Source: [E1].</figcaption>
+<figcaption>Figure 4. Coulomb's law at the pad of finger 1 (blue): at zero slip the friction may use any fraction of its limit <var>μ</var><sub>p</sub><var>N</var><sub>p,1</sub> up to 1 (sticking); while sliding it uses exactly 1. Green dots: the simulated pad every 0.25 s from 5.7 s to 13.8 s [E1]. It slides at 1.0–1.7 mm/s while using 0.21–0.45 of its limit, which Coulomb's law does not allow (the one sample at 2.35 mm/s is from the lift, 8.2 s).</figcaption>
 </figure>
+<p>Could a real grip, with these forces and this geometry, hold the cube still? Steps 1–4 answer with Newton's laws and Coulomb's law of friction, using Figure 1(c); step 5 checks the simulated pad against the same law.</p>
+<div class="step" id="s1">
+<p class="claim">Step 1. The two fingers push equally hard, and their friction forces are equal and opposite.</p>
+<div class="eq"><math display="block"><msub><mi>N</mi><mn>1</mn></msub><mo>=</mo><msub><mi>N</mi><mn>2</mn></msub><mo>≡</mo><mi>N</mi><mo>,</mo><mspace width="1em"/><msub><mi>T</mi><mn>1</mn></msub><mo>=</mo><msub><mi>T</mi><mn>2</mn></msub><mo>≡</mo><mi>T</mi></math><span class="n">(1)</span>
+<span class="why">Newton's second law along <var>x</var><sub>c</sub> and along <var>y</var><sub>c</sub> for the cube, whose centre of mass does not accelerate; the horizontal forces are those of Figure 1(c).</span>
+<span class="dir">Assumed: <var>C</var> does not accelerate horizontally. Follows: (1). It holds both for a cube at rest and for one turning steadily.</span>
+<span class="num">Here: <var>N</var><sub>1</sub> = 17.632 N, <var>N</var><sub>2</sub> = 17.632 N; <var>T</var><sub>1</sub> = 10.304 N, <var>T</var><sub>2</sub> = 10.305 N. From 5.7 s to 13.8 s they agree within 2.5 % and 1.6 % [E5]. Units: N = N.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Horizontal forces on the cube (Figure 1c): <var>N</var><sub>1</sub> along −<var>x</var><sub>c</sub>, <var>N</var><sub>2</sub> along +<var>x</var><sub>c</sub>, <var>T</var><sub>1</sub> along +<var>y</var><sub>c</sub>, <var>T</var><sub>2</sub> along −<var>y</var><sub>c</sub>. <span class="r">— read from the figure</span></li>
+<li>Gravity <var>m g</var> and the vertical friction act along <var>z</var><sub>c</sub> and have no horizontal component; air drag is negligible (estimate: ½ × 1.2 kg/m³ × (0.02 m)² × (0.002 m/s)² ≈ 10<sup>−9</sup> N, for a face of a few cm² moving at a few mm/s). <span class="r">— they drop out</span></li>
+<li>Along <var>x</var><sub>c</sub>: <var>m</var> × (acceleration of <var>C</var> along <var>x</var><sub>c</sub>) = <var>N</var><sub>2</sub> − <var>N</var><sub>1</sub>. <span class="r">— Newton's second law</span></li>
+<li>The centre of mass moves at most 0.04 mm/s at 11.0 s and does not accelerate measurably, so <var>N</var><sub>2</sub> − <var>N</var><sub>1</sub> = 0. <span class="r">— logged velocity of <var>C</var> [E6]</span></li>
+<li>Along <var>y</var><sub>c</sub>: <var>m</var> × (acceleration along <var>y</var><sub>c</sub>) = <var>T</var><sub>1</sub> − <var>T</var><sub>2</sub> = 0, so <var>T</var><sub>1</sub> = <var>T</var><sub>2</sub>. <span class="r">— same law, same reason</span></li>
+<li>Call the common values <var>N</var> and <var>T</var>. <span class="r">— definition</span></li>
+</ol></details>
+</div>
+<div class="step" id="s2">
+<p class="claim">Step 2. To keep the cube from turning faster or slower, the friction must be a fixed fraction of the squeeze, set by the geometry alone.</p>
+<div class="eq"><math display="block"><mfrac><mrow><mi>T</mi></mrow><mrow><mi>N</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub></mrow></mrow><mrow><mrow><mn>2</mn><mi>h</mi></mrow></mrow></mfrac></math><span class="n">(2)</span>
+<span class="why">Newton's second law for rotation about <var>C</var> (sum of moments = moment of inertia × angular acceleration), with zero angular acceleration; lever arms <var>s</var><sub>k</sub> and <var>h</var> read from Figure 1(c); eq. (1).</span>
+<span class="dir">Assumed: <var>ω</var> constant (true at rest, and nearly true in the run: <var>ω</var> changes by less than 0.1 °/s per second). Follows: the friction ratio the grip must supply. It does not say whether the friction can supply it: that is step 4.</span>
+<span class="num">Here: (11.68 + 12.49) mm / (2 × 20.66 mm) = 0.585; logged <var>T</var>/<var>N</var> = 0.584 [E5]. From 5.7 s on, the largest value is 0.951 (at 5.7 s, when <var>ψ</var> is largest). Units: N/N = mm/mm.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Coordinates in Figure 1(c), origin <var>C</var>: <var>P</var><sub>1</sub> = (<var>h</var>, −<var>s</var><sub>1</sub>), <var>P</var><sub>2</sub> = (−<var>h</var>, <var>s</var><sub>2</sub>). <span class="r">— read from the figure</span></li>
+<li>Moment about <var>C</var> of a force (<var>F</var><sub>x</sub>, <var>F</var><sub>y</sub>) at (<var>x</var>, <var>y</var>): <var>x F</var><sub>y</sub> − <var>y F</var><sub>x</sub>, counter-clockwise positive. <span class="r">— definition of torque about the vertical axis (here <var>F</var>, <var>x</var>, <var>y</var> are generic)</span></li>
+<li><var>N</var><sub>1</sub> = (−<var>N</var>, 0) at (<var>h</var>, −<var>s</var><sub>1</sub>): <var>h</var>·0 − (−<var>s</var><sub>1</sub>)(−<var>N</var>) = −<var>N</var><var>s</var><sub>1</sub>. <span class="r">— substitute</span></li>
+<li><var>T</var><sub>1</sub> = (0, <var>T</var>) at (<var>h</var>, −<var>s</var><sub>1</sub>): <var>h T</var>. <span class="r">— substitute</span></li>
+<li><var>N</var><sub>2</sub> = (<var>N</var>, 0) at (−<var>h</var>, <var>s</var><sub>2</sub>): −<var>N</var><var>s</var><sub>2</sub>; <var>T</var><sub>2</sub> = (0, −<var>T</var>): (−<var>h</var>)(−<var>T</var>) = <var>h T</var>. <span class="r">— substitute</span></li>
+<li>Sum: 2<var>h T</var> − <var>N</var>(<var>s</var><sub>1</sub> + <var>s</var><sub>2</sub>) = (moment of inertia) × (angular acceleration). <span class="r">— law of rotation; vertical forces have no moment about a vertical axis</span></li>
+<li>The cube's moment of inertia is 2.30 × 10<sup>−5</sup> kg m² [E2] and its angular acceleration at most 0.0017 rad/s², so the right side is below 4 × 10<sup>−5</sup> N mm: zero. <span class="r">— numbers</span></li>
+<li>2<var>h T</var> = <var>N</var>(<var>s</var><sub>1</sub> + <var>s</var><sub>2</sub>), divide by 2<var>h N</var>: (2). <span class="r">— rearrange</span></li>
+<li>Check: 2 × 20.66 × 10.30 = 425.8 N mm and 17.63 × (11.68 + 12.49) = 426.1 N mm. Only the sum balances: each finger alone does not (212.9 vs 205.9 and 220.2 N mm). <span class="r">— logged forces [E5]</span></li>
+</ol></details>
+</div>
+<div class="step" id="s3">
+<p class="claim">Step 3. Each finger can supply friction up to its average coefficient times its squeeze.</p>
+<div class="eq"><math display="block"><mo>|</mo><msub><mi>T</mi><mi>k</mi></msub><mo>|</mo><mo>≤</mo><msub><mi>μ</mi><mi>p</mi></msub><msub><mi>N</mi><mrow><mi>p</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>+</mo><msub><mi>μ</mi><mi>b</mi></msub><msub><mi>N</mi><mrow><mi>b</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>≡</mo><msub><mover accent="true"><mi>μ</mi><mo>‾</mo></mover><mi>k</mi></msub><msub><mi>N</mi><mi>k</mi></msub></math><span class="n">(3)</span>
+<span class="why">Coulomb's law of static friction at each contact of finger <var>k</var> (Figure 1d), added; <var>N</var><sub>k</sub> = <var>N</var><sub>p,k</sub> + <var>N</var><sub>b,k</sub> and <var>T</var><sub>k</sub> = <var>T</var><sub>p,k</sub> + <var>T</var><sub>b,k</sub> split each finger's force into its pad and body parts.</span>
+<span class="dir">Assumed: dry friction with the model's coefficients. Follows: the largest friction finger <var>k</var> can give; the last relation defines <var>μ̄</var><sub>k</sub>.</span>
+<span class="num">Here, finger 1: <var>μ̄</var><sub>1</sub> = (2 × 15.62 + 1 × 2.01) N / 17.63 N = 1.886 [E5]; from 5.7 s on, never below 1.794. Since both coefficients are at least 1, <var>μ̄</var><sub>k</sub> ≥ 1 always. Units: N ≤ N.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Pad: |<var>T</var><sub>p,k</sub>| ≤ <var>μ</var><sub>p</sub><var>N</var><sub>p,k</sub>; body edge: |<var>T</var><sub>b,k</sub>| ≤ <var>μ</var><sub>b</sub><var>N</var><sub>b,k</sub>. <span class="r">— Coulomb's static law at each contact</span></li>
+<li>|<var>T</var><sub>k</sub>| = |<var>T</var><sub>p,k</sub> + <var>T</var><sub>b,k</sub>| ≤ |<var>T</var><sub>p,k</sub>| + |<var>T</var><sub>b,k</sub>| ≤ <var>μ</var><sub>p</sub><var>N</var><sub>p,k</sub> + <var>μ</var><sub>b</sub><var>N</var><sub>b,k</sub>. <span class="r">— triangle inequality, then the two bounds</span></li>
+<li>Divide the right side by <var>N</var><sub>k</sub> and call it <var>μ̄</var><sub>k</sub>: a weighted average of <var>μ</var><sub>p</sub> = 2 and <var>μ</var><sub>b</sub> = 1, so 1 ≤ <var>μ̄</var><sub>k</sub> ≤ 2. <span class="r">— definition</span></li>
+<li>The vertical friction that carries the weight (<var>m g</var>/2 = 0.37 N per finger, Figure 1a) uses the same limit: √(10.30² + 0.37²) = 10.31 N, 0.07 % more than <var>T</var>. <span class="r">— negligible here</span></li>
+</ol></details>
+<details class="bg"><summary>Background: Coulomb's law of friction and the friction cone</summary>
+<p>Press a block onto a table and push it sideways. Coulomb's law of dry friction says: as long as the sideways push is smaller than <var>μ</var> times the normal force (<var>μ</var>, the friction coefficient, is a property of the pair of materials), the block does not move, and the friction force cancels the push exactly. Static friction takes whatever value is needed, up to that limit. Once the block slides, the friction force has magnitude <var>μ</var> times the normal force (for some materials a slightly smaller kinetic coefficient) and points against the sliding.</p>
+<p>In three dimensions the friction force is a vector in the contact plane, and the rule is: its magnitude is at most <var>μ</var> times the normal force. The allowed total forces (normal plus friction) then fill a cone around the normal, whose half-angle is arctan <var>μ</var>: the <i>friction cone</i>. A contact force strictly inside the cone means sticking; sliding is possible only on its surface. Figure 4 draws the law as a graph: a vertical segment at zero slip (sticking) and a horizontal line at the limit (sliding). Nothing in between is allowed. MuJoCo uses one coefficient for both regimes, so <var>μ</var> here is <var>μ</var><sub>p</sub> or <var>μ</var><sub>b</sub>.</p>
+</details>
+</div>
+<div class="step" id="s4">
+<p class="claim">Step 4. The grip can hold the cube: the friction it needs is well inside what the fingers can give.</p>
+<div class="eq"><math display="block"><mfrac><mrow><mrow><msub><mi>s</mi><mn>1</mn></msub><mo>+</mo><msub><mi>s</mi><mn>2</mn></msub></mrow></mrow><mrow><mrow><mn>2</mn><mi>h</mi></mrow></mrow></mfrac><mo>≤</mo><msub><mover accent="true"><mi>μ</mi><mo>‾</mo></mover><mi>k</mi></msub><mspace width="0.6em"/><mtext>(k = 1, 2)</mtext></math><span class="n">(4)</span>
+<span class="why">Eq. (2) inserted into eq. (3), with eq. (1).</span>
+<span class="dir">Assumed: Coulomb friction, and the cube at rest relative to the fingers once gripped. Follows: static friction can supply the needed <var>T</var> at every instant, so nothing starts the turning: <var>ψ</var> stays constant and <var>ω</var> = 0. Converse: if (4) failed, the cube would have to turn.</span>
+<span class="num">Here: 0.585 ≤ 1.886 at 11.0 s; over 5.7–13.8 s the largest left side is 0.951 and the smallest right side 1.794 [E5]. Even <var>μ</var><sub>p</sub> = <var>μ</var><sub>b</sub> = 1 would hold the cube.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>From (2): <var>T</var> = <var>N</var>(<var>s</var><sub>1</sub> + <var>s</var><sub>2</sub>)/(2<var>h</var>). <span class="r">— the friction needed</span></li>
+<li>From (3) with (1): <var>T</var> ≤ <var>μ̄</var><sub>k</sub><var>N</var>. <span class="r">— the friction available</span></li>
+<li>Combine and divide by <var>N</var> &gt; 0: (4). <span class="r">— algebra</span></li>
+<li>Numbers at 11.0 s: 24.17/41.32 = 0.585 ≤ 1.886. <span class="r">— [E5]</span></li>
+</ol></details>
+</div>
+<div class="step" id="s5">
+<p class="claim">Step 5. The simulated pad slides while using only a quarter of its friction, which Coulomb's law forbids.</p>
+<div class="eq"><math display="block"><mi>v</mi><mo>≠</mo><mn>0</mn><mspace width="0.5em"/><mo>⇒</mo><mspace width="0.5em"/><mo>|</mo><msub><mi>T</mi><mrow><mi>p</mi><mo>,</mo><mn>1</mn></mrow></msub><mo>|</mo><mo>=</mo><msub><mi>μ</mi><mi>p</mi></msub><msub><mi>N</mi><mrow><mi>p</mi><mo>,</mo><mn>1</mn></mrow></msub></math><span class="n">(5)</span>
+<span class="why">Coulomb's law of sliding friction at the pad of finger 1 (Figure 1d; the Background of step 3).</span>
+<span class="dir">Assumed: the pad slides. Required by Coulomb: (5). The converse is false: (5) can also hold at the start of sliding.</span>
+<span class="num">Here: <var>v</var> = −1.195 mm/s, but |<var>T</var><sub>p,1</sub>| = 8.30 N while <var>μ</var><sub>p</sub><var>N</var><sub>p,1</sub> = 2 × 15.62 N = 31.25 N: a ratio of 0.266. Over the hold (8.85–13.8 s) the ratio is 0.19–0.34 [E5]; Figure 4.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Coulomb, sliding: friction magnitude = <var>μ</var><sub>p</sub> × normal force, against the slip. <span class="r">— kinetic law, one coefficient in the model</span></li>
+<li>Logged at 11.0 s: |<var>T</var><sub>p,1</sub>|/(<var>μ</var><sub>p</sub><var>N</var><sub>p,1</sub>) = 8.30/31.25 = 0.266. <span class="r">— [E1]</span></li>
+<li>The finger body's edge contacts are on their limit (ratio 1.000), as sliding contacts must be [E1]. But the finger is rigid: its body edge cannot slide along the cube while its pad, 0.7 mm away, sticks. So in Coulomb's model the pad must either stick (<var>v</var> = 0) or use its full limit. <span class="r">— rigid finger</span></li>
+<li>Neither is the case: the simulated pad is in a state Coulomb's law does not have. <span class="r">— conclusion</span></li>
+</ol></details>
+</div>
 </section>
-
-<section id="alternatives">
-<h2>5. Other explanations, and how each was ruled out</h2>
+<section id="algorithm"><h2>5. What the simulator computes</h2>
+<figure><pre>&lt;option impratio="20"
+        cone="elliptic"
+        density="1.2"
+        viscosity="0.00002"/&gt;</pre>
+<figcaption>Listing 1. The global physics options of every robosuite model, robosuite/models/assets/base.xml line 4 at the pinned commit (one line there; wrapped here) [E2]. impratio sets <var>ρ</var> = 20; the elliptic cone gives each contact one normal and two friction rows; noslip_iterations is absent, so MuJoCo's default 0 applies and its no-slip pass is off [S2].</figcaption></figure>
+<figure>
+<svg viewBox="0 0 480 350" class="plot" role="img" aria-label="MuJoCo friction law" xmlns="http://www.w3.org/2000/svg">
+<line x1="70.0" y1="280.0" x2="460.0" y2="280.0" class="ax"/>
+<line x1="70.0" y1="40.0" x2="70.0" y2="280.0" class="ax"/>
+<line x1="92.1" y1="280.0" x2="92.1" y2="285.0" class="ax"/>
+<text x="92.1" y="302.0" text-anchor="middle" class="lab">0</text>
+<line x1="165.7" y1="280.0" x2="165.7" y2="285.0" class="ax"/>
+<text x="165.7" y="302.0" text-anchor="middle" class="lab">1</text>
+<line x1="239.2" y1="280.0" x2="239.2" y2="285.0" class="ax"/>
+<text x="239.2" y="302.0" text-anchor="middle" class="lab">2</text>
+<line x1="312.8" y1="280.0" x2="312.8" y2="285.0" class="ax"/>
+<text x="312.8" y="302.0" text-anchor="middle" class="lab">3</text>
+<line x1="386.4" y1="280.0" x2="386.4" y2="285.0" class="ax"/>
+<text x="386.4" y="302.0" text-anchor="middle" class="lab">4</text>
+<line x1="460.0" y1="280.0" x2="460.0" y2="285.0" class="ax"/>
+<text x="460.0" y="302.0" text-anchor="middle" class="lab">5</text>
+<line x1="65.0" y1="280.0" x2="70.0" y2="280.0" class="ax"/>
+<text x="61.0" y="285.0" text-anchor="end" class="lab">0</text>
+<line x1="65.0" y1="213.3" x2="70.0" y2="213.3" class="ax"/>
+<text x="61.0" y="218.3" text-anchor="end" class="lab">5</text>
+<line x1="65.0" y1="146.7" x2="70.0" y2="146.7" class="ax"/>
+<text x="61.0" y="151.7" text-anchor="end" class="lab">10</text>
+<line x1="65.0" y1="80.0" x2="70.0" y2="80.0" class="ax"/>
+<text x="61.0" y="85.0" text-anchor="end" class="lab">15</text>
+<text x="460.0" y="324.0" text-anchor="end">|v| (mm/s)</text>
+<text x="14.0" y="22.0">|f| (N)</text>
+<line x1="92.1" y1="72.2" x2="460.0" y2="72.2" class="guide"/>
+<text x="460.0" y="56.2" text-anchor="end" class="lab">limit μ<tspan dy="5" font-size="15">p</tspan><tspan dy="-5"> × (normal force) = 15.6 N</tspan></text>
+<line x1="92.1" y1="280.0" x2="92.1" y2="72.2" class="ref"/>
+<text x="102.1" y="100.0" class="rt">Coulomb: sticks</text>
+<line x1="92.1" y1="280.0" x2="422.4" y2="72.2" class="pl"/>
+<text x="150.0" y="132.0" class="p">ρ = 20: |f| = γ|v|</text>
+<text x="312.0" y="168.0" class="p">γ = 3.47 N·s/mm</text>
+<circle cx="180.0" cy="224.7" r="4.5" class="vd"/>
+<text x="194.0" y="246.0" class="vt">11.0 s <tspan class="meas">◉</tspan></text>
+<text x="194.0" y="268.0" class="vt">|v| = 1.195 mm/s, |f| = 4.15 N</text>
+</svg>
+<figcaption>Figure 5. MuJoCo's friction law for one pad point at 11.0 s (purple): in steady slip |<var>f</var>| = <var>γ</var>|<var>v</var>| with <var>γ</var> = <var>b</var>/<var>R</var> = 3.47 N per mm/s, eq. (7), up to the friction limit (grey). Coulomb's law (blue dashed) allows any friction up to the limit at zero slip. The logged point (green ◉, [E6]) lies on MuJoCo's line: the simulated friction is a damper, which can push only while it moves.</figcaption>
+</figure>
+<p>MuJoCo does not solve Coulomb's law. It turns each contact into constraint rows (one normal row and two friction rows here, Figure 1d) and makes every row slightly soft. Steps 6–8 follow one friction row of a pad point through that rule, with the row's logged numbers.</p>
+<div class="step" id="s6">
+<p class="claim">Step 6. MuJoCo's rule for a friction row: its acceleration falls short of a damping target by the softness times the force.</p>
+<div class="eq"><math display="block"><mi>R</mi><mi>f</mi><mo>=</mo><msub><mi>a</mi><mi>ref</mi></msub><mo>−</mo><mi>a</mi><mo>,</mo><mspace width="1em"/><msub><mi>a</mi><mi>ref</mi></msub><mo>=</mo><mo>−</mo><mi>b</mi><mi>v</mi></math><span class="n">(6)</span>
+<span class="why">MuJoCo's soft-constraint model [S4], Computation, "Constraint solver", eqs. (10), (11) and (13); the row's quantities are in Figure 1(d). The second relation defines the target.</span>
+<span class="dir">Holds for every friction row strictly inside its friction limit, such as the pad points (27 % of the limit). A row on its limit, such as the finger body's edge, follows the limit instead.</span>
+<span class="num">Here: <var>R f</var> = 0.04043 kg<sup>−1</sup> × 4.148 N = 0.1677 m/s²; <var>a</var><sub>ref</sub> − <var>a</var> = 140.35 s<sup>−1</sup> × 1.1953 × 10<sup>−3</sup> m/s − 0.00007 m/s² = 0.1677 m/s² [E6]. Units: kg<sup>−1</sup> N = m s<sup>−2</sup>.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>[S4] eq. (10): the solver picks the vector of row forces <b>f</b> that minimises ½ <b>f</b><sup>T</sup>(<b>A</b> + <b>R</b>)<b>f</b> + <b>f</b><sup>T</sup>(<b>a</b><sub>u</sub> − <b>a</b><sub>ref</sub>) over the forces allowed by the friction cones. Here <b>A</b> is the matrix of inverse inertias the rows see (diagonal entry <var>A</var> = 50.6 kg<sup>−1</sup> for our row), <b>R</b> the diagonal matrix of regularisers, <b>a</b><sub>u</sub> the rows' accelerations without constraint forces (<var>a</var><sub>u</sub> = −3.32 m/s² for our row). <span class="r">— the source's definition</span></li>
+<li>Our row is strictly inside its cone, so at the minimum the derivative with respect to its force is zero: [(<b>A</b> + <b>R</b>)<b>f</b>]<sub>row</sub> + <var>a</var><sub>u</sub> − <var>a</var><sub>ref</sub> = 0. <span class="r">— minimum of a smooth function</span></li>
+<li>[S4] eq. (11): the resulting acceleration is <b>a</b> = <b>a</b><sub>u</sub> + <b>A f</b>; for our row, <var>a</var> = <var>a</var><sub>u</sub> + [<b>A f</b>]<sub>row</sub>. <span class="r">— the source's definition</span></li>
+<li>Subtract: <var>R f</var> = <var>a</var><sub>ref</sub> − <var>a</var>, because <b>R</b> is diagonal. <span class="r">— algebra; <b>A</b> drops out</span></li>
+<li>[S4] eq. (13): the target is −<var>b</var> × (velocity) − (a stiffness) × (position error). For friction rows of elliptic cones the position error is defined as zero, "so the reference acceleration reduces to pure damping": <var>a</var><sub>ref</sub> = −<var>b v</var>. <span class="r">— the source, quoted</span></li>
+<li>Check of the first relation with all rows: −3.32 m/s² + [<b>A f</b>]<sub>row</sub> = 0.00007 m/s² = <var>a</var> [E6]. <span class="r">— numbers</span></li>
+</ol></details>
+<details class="bg"><summary>Background: soft constraints, or why simulated friction behaves like a damper</summary>
+<p>In a mechanics textbook a sticking contact is a <i>constraint</i>: the two touching points must not move relative to each other, and the contact force is whatever makes their relative acceleration exactly zero. MuJoCo treats each direction of a constraint (a <i>row</i>) as <i>soft</i> instead. It gives the row a target acceleration <var>a</var><sub>ref</sub>, which acts like a spring and damper pulling any error back to zero, and it lets the actual acceleration <var>a</var> fall short of the target by an amount proportional to the force: <var>a</var> = <var>a</var><sub>ref</sub> − <var>R f</var>, eq. (6). The number <var>R</var>, the regulariser, measures the softness; <var>R</var> = 0 would be a hard constraint.</p>
+<p>Why do this? With <var>R</var> &gt; 0 the contact forces are the unique minimum of a smooth bowl-shaped function (eq. (10) of [S4]), which is fast and robust to compute. MuJoCo's documentation is explicit about the price: gradual slip "cannot be avoided … not because the solver is unable to prevent slip … but because it is not trying to prevent slip" [S1].</p>
+<p>For a normal row the target has a spring part (proportional to the overlap of the bodies) and a damping part. For a friction row there is no position error to correct, because nothing marks where a point "should" be along the surface, so only damping remains: <var>a</var><sub>ref</sub> = −<var>b v</var> [S4, eq. (13)]. Put the two together in steady slip (<var>a</var> = 0) and the friction force is <var>f</var> = −(<var>b</var>/<var>R</var>)<var>v</var>: the law of a viscous damper, like a car's shock absorber, whose force is proportional and opposite to its velocity. A damper transmits force only while it moves. Here its coefficient is <var>γ</var> = 3.47 N per mm/s, so carrying 4.15 N takes 1.2 mm/s of slip.</p>
+</details>
+</div>
+<div class="step" id="s7">
+<p class="claim">Step 7. In steady slip the soft friction is a damper: to carry any force, the pad must slip.</p>
+<div class="eq"><math display="block"><mi>a</mi><mo>=</mo><mn>0</mn><mspace width="0.5em"/><mo>⇒</mo><mspace width="0.5em"/><mi>v</mi><mo>=</mo><mo>−</mo><mfrac><mrow><mi>f</mi></mrow><mrow><mi>γ</mi></mrow></mfrac><mo>,</mo><mspace width="1em"/><mi>γ</mi><mo>≡</mo><mfrac><mrow><mi>b</mi></mrow><mrow><mi>R</mi></mrow></mfrac></math><span class="n">(7)</span>
+<span class="why">Eq. (6) with <var>a</var> = 0: the slip speed is constant (the turning rate changes by less than 0.1 °/s per second).</span>
+<span class="dir">Assumed: steady slip. Follows: the slip velocity is proportional and opposite to the friction force, so |<var>f</var>| &gt; 0 requires |<var>v</var>| &gt; 0. A soft friction row cannot hold a load without slipping; Coulomb's static friction can.</span>
+<span class="num">Here: <var>γ</var> = 140.35 s<sup>−1</sup> / 0.04043 kg<sup>−1</sup> = 3471 N s/m; <var>v</var> = −4.148 N / 3471 N s/m = −1.195 mm/s; logged −1.195 mm/s [E6]. Units: N / (N s m<sup>−1</sup>) = m s<sup>−1</sup>.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Logged <var>a</var> = 7 × 10<sup>−5</sup> m/s², 0.04 % of <var>b</var>|<var>v</var>| = 0.168 m/s²: set <var>a</var> = 0. <span class="r">— [E6]</span></li>
+<li>(6): <var>R f</var> = −<var>b v</var>. <span class="r">— substitute</span></li>
+<li>Divide by <var>b</var>: <var>v</var> = −(<var>R</var>/<var>b</var>)<var>f</var> = −<var>f</var>/<var>γ</var> with <var>γ</var> = <var>b</var>/<var>R</var>. <span class="r">— algebra</span></li>
+<li>Where <var>b</var> comes from: <var>b</var> = 2/(<var>d</var><sub>max</sub> <var>τ</var>) [S3, "Solver parameters"], with the contact's time constant <var>τ</var> = 0.015 s (between the pad's 0.01 s and the cube's 0.02 s) and <var>d</var><sub>max</sub> = 0.95: 2/(0.95 × 0.015 s) = 140.35 s<sup>−1</sup>, as logged. <span class="r">— [S3], [E2], [E6]</span></li>
+<li>Numbers: 0.04043 × 4.148 / 140.35 = 1.195 × 10<sup>−3</sup> m/s. <span class="r">— arithmetic</span></li>
+</ol></details>
+</div>
+<div class="step" id="s8">
+<p class="claim">Step 8. The friction softness is the normal softness divided by impratio, so the slip falls as 1/ρ but never reaches zero.</p>
+<div class="eq"><math display="block"><mi>R</mi><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>n</mi></msub></mrow><mrow><mi>ρ</mi></mrow></mfrac><mspace width="0.5em"/><mo>⇒</mo><mspace width="0.5em"/><mo>|</mo><mi>v</mi><mo>|</mo><mo>=</mo><mfrac><mrow><mrow><msub><mi>R</mi><mi>n</mi></msub><mo>|</mo><mi>f</mi><mo>|</mo></mrow></mrow><mrow><mrow><mi>ρ</mi><mi>b</mi></mrow></mrow></mfrac></math><span class="n">(8)</span>
+<span class="why">MuJoCo source: friction rows of an elliptic-cone contact get the normal row's regulariser divided by impratio, "set R[1] = R[0]/impratio" [S5]; inserted into (7).</span>
+<span class="dir"><var>R</var><sub>n</sub> and <var>b</var> do not involve <var>ρ</var>, and <var>f</var> is set by the mechanics, eq. (2). So at a given state |<var>v</var>| ∝ 1/<var>ρ</var>, and no finite <var>ρ</var> gives <var>v</var> = 0.</span>
+<span class="num">Here: 0.809 kg<sup>−1</sup>/20 = 0.0404 kg<sup>−1</sup>; logged <var>R</var><sub>n</sub>/<var>R</var> = 20.00 [E5].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>(7) in magnitudes: |<var>v</var>| = <var>R</var>|<var>f</var>|/<var>b</var>. <span class="r">— from (7)</span></li>
+<li>Substitute <var>R</var> = <var>R</var><sub>n</sub>/<var>ρ</var>. <span class="r">— [S5]</span></li>
+<li><var>R</var><sub>n</sub> is computed from the normal row's impedance and inertia [S4, eq. (12)]; <var>b</var> from <var>τ</var> and <var>d</var><sub>max</sub> (step 7). Neither contains <var>ρ</var>. <span class="r">— the sources</span></li>
+</ol></details>
+<details class="bg"><summary>Background: what impratio is</summary>
+<p>MuJoCo's option impratio, <var>ρ</var>, is the ratio of a contact's normal softness to its friction softness: the friction rows get <var>R</var> = <var>R</var><sub>n</sub>/<var>ρ</var> [S5]. Its default is 1; robosuite sets 20 for every model (Listing 1). A larger <var>ρ</var> makes the friction stiffer (<var>γ</var> = <var>b ρ</var>/<var>R</var><sub>n</sub> grows) without touching the normal rows, the friction cone or <var>μ</var><sub>p</sub>, <var>μ</var><sub>b</sub>. MuJoCo calls "the Newton solver with elliptic friction cones and large value of impratio … the recommended way of reducing slip" [S1], and says it reduces slow slippage "without … guaranteeing exact sticking" [S2]. Eq. (8) shows why: <var>v</var> shrinks as 1/<var>ρ</var> but is never zero.</p>
+</details>
+</div>
+</section>
+<section id="gap"><h2>6. Where they part ways</h2>
+<figure>
+<svg viewBox="0 0 480 330" class="plot" role="img" aria-label="slip from turning" xmlns="http://www.w3.org/2000/svg">
+<line x1="217.1" y1="20.0" x2="217.1" y2="320.0" class="body"/>
+<text x="209.1" y="316.0" text-anchor="end" class="lab">cube face</text>
+<circle cx="70.0" cy="70.0" r="7" class="body"/>
+<path d="M70,70 L77,70 A7,7 0 0 1 70,77 Z M70,70 L63,70 A7,7 0 0 1 70,63 Z" style="fill:var(--fg)"/>
+<text x="60.0" y="58.0" text-anchor="end">C</text>
+<line x1="78.0" y1="70.0" x2="151.2" y2="70.0" class="ax"/>
+<path d="M160.0,70.0 L149.0,74.6 L149.0,65.4 Z" class="ax head"/>
+<text x="146.0" y="50.0">x<tspan dy="5" font-size="15">c</tspan></text>
+<line x1="162.0" y1="70.0" x2="186.0" y2="70.0" class="guide"/>
+<line x1="70.0" y1="62.0" x2="70.0" y2="26.8" class="ax"/>
+<path d="M70.0,18.0 L74.6,29.0 L65.4,29.0 Z" class="ax head"/>
+<text x="56.0" y="30.0" text-anchor="end">y<tspan dy="5" font-size="15">c</tspan></text>
+<circle cx="214.6" cy="151.8" r="4" style="fill:var(--fg)"/>
+<text x="228.6" y="137.8">P<tspan dy="5" font-size="15">1</tspan></text>
+<line x1="76.0" y1="73.4" x2="209.6" y2="149.0" class="guide"/>
+<line x1="76.4" y1="276.0" x2="208.2" y2="276.0" class="dim"/>
+<path d="M214.6,276.0 L206.6,279.4 L206.6,272.6 Z" class="dim head"/>
+<path d="M70.0,276.0 L78.0,272.6 L78.0,279.4 Z" class="dim head"/>
+<line x1="70.0" y1="78.0" x2="70.0" y2="282.0" class="guide"/>
+<line x1="214.6" y1="157.8" x2="214.6" y2="282.0" class="guide"/>
+<text x="90.0" y="266.0">h</text>
+<line x1="180.0" y1="76.4" x2="180.0" y2="145.4" class="dim"/>
+<path d="M180.0,151.8 L176.6,143.8 L183.4,143.8 Z" class="dim head"/>
+<path d="M180.0,70.0 L183.4,78.0 L176.6,78.0 Z" class="dim head"/>
+<line x1="174.0" y1="151.8" x2="206.6" y2="151.8" class="guide"/>
+<text x="186.0" y="112.0">s<tspan dy="5" font-size="15">1</tspan></text>
+<line x1="214.6" y1="151.8" x2="176.4" y2="219.3" class="v"/>
+<path d="M172.1,227.0 L173.5,215.1 L181.5,219.7 Z" class="v head"/>
+<text x="160.1" y="231.0" text-anchor="end" class="vt">ω × (C→P<tspan dy="5" font-size="15">1</tspan><tspan dy="-5">)</tspan></text>
+<line x1="225.1" y1="151.8" x2="225.1" y2="218.2" class="v"/>
+<path d="M225.1,227.0 L220.5,216.0 L229.8,216.0 Z" class="v head"/>
+<text x="239.1" y="231.0" class="vt">ω h = −1.07 mm/s</text>
+<line x1="178.1" y1="227.0" x2="215.1" y2="227.0" class="guide"/>
+<polyline points="199.8,143.4 191.5,158.2 206.3,166.6" class="dim" style="fill:none"/>
+<path d="M98.2,80.3 A30,30 0 0 1 41.8,80.3" class="v"/>
+<path d="M41.8,80.3 L48.4,87.4 L41.3,90.0 Z" class="v head"/>
+<text x="80.0" y="130.0" class="vt">ω <tspan class="meas">◉</tspan></text>
+</svg>
+<figcaption>Figure 6. Why the slip at <var>P</var><sub>1</sub> is the cube's turning: a body turning at rate <var>ω</var> about <var>C</var> moves its material at <var>P</var><sub>1</sub> with velocity <var>ω</var> × (<var>C</var>→<var>P</var><sub>1</sub>), perpendicular to <var>C</var>→<var>P</var><sub>1</sub> (right angle marked); its component along <var>y</var><sub>c</sub> is <var>ω h</var>. With <var>ω</var> &lt; 0 it points along −<var>y</var><sub>c</sub>. Lengths 7 units per mm, velocities 70 units per mm/s, at 11.0 s [E1], [E6].</figcaption>
+</figure>
+<p>Coulomb's law says the cube should not turn at all, eq. (4). MuJoCo's rows say the pad must slip at 1.2 mm/s, eq. (7). Steps 9 and 10 turn that slip into a turning rate.</p>
+<div class="step" id="s9">
+<p class="claim">Step 9. The slip at the pad is the cube turning about its centre, seen at the contact point.</p>
+<div class="eq"><math display="block"><mi>v</mi><mo>≈</mo><mi>ω</mi><mi>h</mi></math><span class="n">(9)</span>
+<span class="why">Velocity of a point of a turning rigid body, read from Figure 6: the component along <var>y</var><sub>c</sub> of <var>ω</var> × (<var>C</var>→<var>P</var><sub>1</sub>).</span>
+<span class="dir">An approximation: the exact slip also contains the small motions of <var>C</var> and of the pad along <var>y</var><sub>c</sub>.</span>
+<span class="num">Here: <var>ω h</var> = −0.0520 rad/s × 20.66 mm = −1.074 mm/s; adding the motion of <var>C</var> (+0.013 mm/s) and subtracting that of the pad (+0.135 mm/s) gives −1.196 mm/s, against the logged <var>v</var> = −1.195 mm/s [E6]. So <var>v</var>/<var>h</var> overstates |<var>ω</var>| by 11 %.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li><var>C</var>→<var>P</var><sub>1</sub> = (<var>h</var>, −<var>s</var><sub>1</sub>) in the cube's axes (Figure 6); the turning vector is <var>ω</var> along <var>z</var><sub>c</sub>. <span class="r">— read from the figure</span></li>
+<li><var>ω</var> × (<var>h</var>, −<var>s</var><sub>1</sub>) = (<var>ω</var><var>s</var><sub>1</sub>, <var>ω h</var>). <span class="r">— cross product of (0, 0, <var>ω</var>) with (<var>h</var>, −<var>s</var><sub>1</sub>, 0)</span></li>
+<li>The <var>y</var><sub>c</sub> component, <var>ω h</var>, is the sliding of the cube's material along the face; the <var>x</var><sub>c</sub> component, <var>ω</var><var>s</var><sub>1</sub> = −0.61 mm/s, moves it away from the pad, and the finger follows by closing at 0.66 mm/s. <span class="r">— interpretation [E6]</span></li>
+<li><var>v</var> = (velocity of the cube's material at <var>P</var><sub>1</sub>) − (velocity of the pad there), along <var>y</var><sub>c</sub>. <span class="r">— definition of <var>v</var></span></li>
+<li>The pad's component is +0.135 mm/s (the finger closes along <var>y</var><sub>w</sub>, which is tilted by <var>ψ</var> from <var>x</var><sub>c</sub>: 0.66 × sin 10.77° = 0.12 mm/s, plus the hand's slight motion); that of <var>C</var> is +0.013 mm/s. <span class="r">— logged [E6]</span></li>
+<li>Convert: −2.98 °/s × π/180 = −0.0520 rad/s. <span class="r">— units</span></li>
+</ol></details>
+</div>
+<div class="step" id="s10">
+<p class="claim">Step 10. Combining the two: the simulator predicts a steady turn of a few degrees per second, proportional to the friction softness.</p>
+<div class="eq"><math display="block"><mi>ω</mi><mo>≈</mo><mo>−</mo><mfrac><mrow><mrow><msub><mi>R</mi><mi>n</mi></msub><mi>f</mi></mrow></mrow><mrow><mrow><mi>ρ</mi><mi>b</mi><mi>h</mi></mrow></mrow></mfrac></math><span class="n">(10)</span>
+<span class="why">Eqs. (7) and (8) inserted into (9).</span>
+<span class="dir">Follows: <var>ω</var> ≠ 0 whenever the grip must resist the squeeze of eq. (2) (<var>f</var> ≠ 0), at any finite <var>ρ</var>. Coulomb's model gives <var>ω</var> = 0 for the same forces, eq. (4): this is where the two part ways.</span>
+<span class="num">Here: −0.809 × 4.148 / (20 × 140.35 × 0.02066) = −0.0578 rad/s = −3.31 °/s; measured −2.98 °/s (11 % lower, step 9). Units: kg<sup>−1</sup> N / (s<sup>−1</sup> m) = s<sup>−1</sup>.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>(9): <var>ω</var> ≈ <var>v</var>/<var>h</var>. <span class="r">— rearranged</span></li>
+<li>(7): <var>v</var> = −<var>R f</var>/<var>b</var>; (8): <var>R</var> = <var>R</var><sub>n</sub>/<var>ρ</var>. <span class="r">— substitute</span></li>
+<li><var>ω</var> ≈ −<var>R</var><sub>n</sub><var>f</var>/(<var>ρ b h</var>). <span class="r">— algebra</span></li>
+<li>Numerator 0.809 × 4.148 = 3.354; denominator 20 × 140.35 × 0.02066 = 57.99; ratio 0.0578 s<sup>−1</sup>; × 180/π = 3.31 °/s. <span class="r">— arithmetic</span></li>
+</ol></details>
+</div>
+<figure>
+<svg viewBox="0 0 480 350" class="plot" role="img" aria-label="same-state switches" xmlns="http://www.w3.org/2000/svg">
+<line x1="56.0" y1="290.0" x2="290.0" y2="290.0" class="ax"/>
+<line x1="56.0" y1="40.0" x2="56.0" y2="290.0" class="ax"/>
+<line x1="104.2" y1="290.0" x2="104.2" y2="295.0" class="ax"/>
+<text x="104.2" y="312.0" text-anchor="middle" class="lab">10</text>
+<line x1="152.5" y1="290.0" x2="152.5" y2="295.0" class="ax"/>
+<text x="152.5" y="312.0" text-anchor="middle" class="lab">11</text>
+<line x1="200.7" y1="290.0" x2="200.7" y2="295.0" class="ax"/>
+<text x="200.7" y="312.0" text-anchor="middle" class="lab">12</text>
+<line x1="249.0" y1="290.0" x2="249.0" y2="295.0" class="ax"/>
+<text x="249.0" y="312.0" text-anchor="middle" class="lab">13</text>
+<line x1="51.0" y1="290.0" x2="56.0" y2="290.0" class="ax"/>
+<text x="47.0" y="295.0" text-anchor="end" class="lab">0</text>
+<line x1="51.0" y1="211.9" x2="56.0" y2="211.9" class="ax"/>
+<text x="47.0" y="216.9" text-anchor="end" class="lab">10</text>
+<line x1="51.0" y1="133.8" x2="56.0" y2="133.8" class="ax"/>
+<text x="47.0" y="138.8" text-anchor="end" class="lab">20</text>
+<line x1="51.0" y1="55.6" x2="56.0" y2="55.6" class="ax"/>
+<text x="47.0" y="60.6" text-anchor="end" class="lab">30</text>
+<text x="290.0" y="334.0" text-anchor="end">t (s)</text>
+<text x="12.0" y="22.0">ψ (°)</text>
+<line x1="104.2" y1="40.0" x2="104.2" y2="290.0" class="guide"/>
+<text x="110.2" y="54.0" class="lab">switch at 10.0 s</text>
+<polyline points="56.0,157.6 58.4,158.8 60.8,160.0 63.2,161.3 65.6,162.5 68.1,163.8 70.5,165.0 72.9,166.2 75.3,167.4 77.7,168.7 80.1,169.9 82.5,171.1 84.9,172.4 87.4,173.6 89.8,174.8 92.2,176.0 94.6,177.2 97.0,178.4 99.4,179.7 101.8,180.9 104.2,182.1 106.7,183.3 109.1,184.5 111.5,185.7 113.9,186.9 116.3,188.1 118.7,189.3 121.1,190.5 123.5,191.7 126.0,192.9 128.4,194.1 130.8,195.2 133.2,196.4 135.6,197.6 138.0,198.8 140.4,200.0 142.8,201.1 145.3,202.3 147.7,203.5 150.1,204.6 152.5,205.8 154.9,207.0 157.3,208.1 159.7,209.3 162.1,210.4 164.6,211.6 167.0,212.7 169.4,213.9 171.8,215.0 174.2,216.2 176.6,217.3 179.0,218.4 181.4,219.6 183.9,220.7 186.3,221.8 188.7,223.0 191.1,224.1 193.5,225.2 195.9,226.3 198.3,227.4 200.7,228.5 203.2,229.6 205.6,230.7 208.0,231.8 210.4,232.9 212.8,234.0 215.2,235.1 217.6,236.2 220.0,237.3 222.5,238.4 224.9,239.5 227.3,240.5 229.7,241.6 232.1,242.7 234.5,243.8 236.9,245.0 239.3,246.1 241.8,247.2 244.2,248.3 246.6,249.4 249.0,250.4 251.4,251.5 253.8,252.6 256.2,253.7 258.6,254.8 261.1,255.9 263.5,256.9 265.9,258.0 268.3,259.1 270.7,260.1 273.1,261.2 275.5,262.2 277.9,263.3 280.4,264.3 282.8,265.4 285.2,266.4 287.6,267.4 290.0,268.3" class="vs"/>
+<polyline points="56.0,157.6 58.4,158.8 60.8,160.0 63.2,161.3 65.6,162.5 68.1,163.8 70.5,165.0 72.9,166.2 75.3,167.4 77.7,168.7 80.1,169.9 82.5,171.1 84.9,172.4 87.4,173.6 89.8,174.8 92.2,176.0 94.6,177.2 97.0,178.4 99.4,179.7 101.8,180.9 104.2,182.1 106.7,182.2 109.1,182.2 111.5,182.2 113.9,182.2 116.3,182.2 118.7,182.2 121.1,182.2 123.5,182.2 126.0,182.2 128.4,182.2 130.8,182.2 133.2,182.2 135.6,182.2 138.0,182.2 140.4,182.2 142.8,182.2 145.3,182.2 147.7,182.2 150.1,182.2 152.5,182.2 154.9,182.2 157.3,182.2 159.7,182.2 162.1,182.2 164.6,182.2 167.0,182.2 169.4,182.2 171.8,182.2 174.2,182.2 176.6,182.2 179.0,182.2 181.4,182.2 183.9,182.2 186.3,182.2 188.7,182.2 191.1,182.2 193.5,182.2 195.9,182.2 198.3,182.2 200.7,182.2 203.2,182.2 205.6,182.2 208.0,182.2 210.4,182.2 212.8,182.2 215.2,182.2 217.6,182.2 220.0,182.2 222.5,182.2 224.9,182.2 227.3,182.2 229.7,182.2 232.1,182.2 234.5,182.2 236.9,182.2 239.3,182.2 241.8,182.2 244.2,182.2 246.6,182.2 249.0,182.2 251.4,182.2 253.8,182.2 256.2,182.2 258.6,182.2 261.1,182.2 263.5,182.2 265.9,182.2 268.3,182.2 270.7,182.2 273.1,182.2 275.5,182.2 277.9,182.2 280.4,182.2 282.8,182.2 285.2,182.2 287.6,182.2 290.0,182.2" class="v"/>
+<polyline points="56.0,157.6 58.4,158.8 60.8,160.0 63.2,161.3 65.6,162.5 68.1,163.8 70.5,165.0 72.9,166.2 75.3,167.4 77.7,168.7 80.1,169.9 82.5,171.1 84.9,172.4 87.4,173.6 89.8,174.8 92.2,176.0 94.6,177.2 97.0,178.4 99.4,179.7 101.8,180.9 104.2,182.1 106.7,182.4 109.1,182.6 111.5,182.9 113.9,183.1 116.3,183.4 118.7,183.6 121.1,183.9 123.5,184.1 126.0,184.4 128.4,184.6 130.8,184.9 133.2,185.1 135.6,185.4 138.0,185.6 140.4,185.9 142.8,186.1 145.3,186.3 147.7,186.6 150.1,186.8 152.5,187.1 154.9,187.3 157.3,187.6 159.7,187.8 162.1,188.1 164.6,188.3 167.0,188.6 169.4,188.8 171.8,189.0 174.2,189.3 176.6,189.5 179.0,189.8 181.4,190.0 183.9,190.3 186.3,190.5 188.7,190.8 191.1,191.0 193.5,191.3 195.9,191.5 198.3,191.7 200.7,192.0 203.2,192.2 205.6,192.5 208.0,192.7 210.4,193.0 212.8,193.2 215.2,193.4 217.6,193.7 220.0,193.9 222.5,194.2 224.9,194.4 227.3,194.7 229.7,194.9 232.1,195.2 234.5,195.4 236.9,195.6 239.3,195.9 241.8,196.1 244.2,196.4 246.6,196.6 249.0,196.8 251.4,197.1 253.8,197.3 256.2,197.6 258.6,197.8 261.1,198.1 263.5,198.3 265.9,198.5 268.3,198.8 270.7,199.0 273.1,199.3 275.5,199.5 277.9,199.7 280.4,200.0 282.8,200.2 285.2,200.5 287.6,200.7 290.0,200.9" class="pld"/>
+<polyline points="56.0,64.5 58.4,64.5 60.8,64.5 63.2,64.5 65.6,64.5 68.1,64.5 70.5,64.5 72.9,64.5 75.3,64.6 77.7,64.6 80.1,64.6 82.5,64.6 84.9,64.6 87.4,64.6 89.8,64.6 92.2,64.6 94.6,64.6 97.0,64.6 99.4,64.6 101.8,64.6 104.2,64.6 106.7,66.2 109.1,67.9 111.5,70.2 113.9,71.5 116.3,72.7 118.7,74.0 121.1,75.3 123.5,76.5 126.0,77.8 128.4,79.0 130.8,80.3 133.2,81.6 135.6,82.8 138.0,84.1 140.4,85.4 142.8,86.6 145.3,87.9 147.7,89.1 150.1,90.4 152.5,91.7 154.9,92.9 157.3,94.2 159.7,95.5 162.1,96.7 164.6,98.0 167.0,99.3 169.4,100.5 171.8,101.8 174.2,103.1 176.6,104.3 179.0,105.6 181.4,106.9 183.9,108.1 186.3,109.4 188.7,110.7 191.1,111.9 193.5,113.2 195.9,114.5 198.3,115.7 200.7,117.0 203.2,118.3 205.6,119.5 208.0,120.8 210.4,122.1 212.8,123.3 215.2,124.6 217.6,125.9 220.0,127.1 222.5,128.4 224.9,129.6 227.3,130.9 229.7,132.2 232.1,133.4 234.5,134.7 236.9,135.9 239.3,137.2 241.8,138.5 244.2,139.7 246.6,141.0 249.0,142.2 251.4,143.5 253.8,144.7 256.2,146.0 258.6,147.2 261.1,148.5 263.5,149.7 265.9,151.0 268.3,152.2 270.7,153.5 273.1,154.7 275.5,155.9 277.9,157.2 280.4,158.4 282.8,159.7 285.2,160.9 287.6,162.1 290.0,163.4" class="rsd"/>
+<polyline points="56.0,64.5 58.4,64.5 60.8,64.5 63.2,64.5 65.6,64.5 68.1,64.5 70.5,64.5 72.9,64.5 75.3,64.6 77.7,64.6 80.1,64.6 82.5,64.6 84.9,64.6 87.4,64.6 89.8,64.6 92.2,64.6 94.6,64.6 97.0,64.6 99.4,64.6 101.8,64.6 104.2,64.6 106.7,64.6 109.1,64.6 111.5,64.6 113.9,64.6 116.3,64.6 118.7,64.6 121.1,64.6 123.5,64.6 126.0,64.6 128.4,64.6 130.8,64.7 133.2,64.7 135.6,64.7 138.0,64.7 140.4,64.7 142.8,64.7 145.3,64.7 147.7,64.7 150.1,64.7 152.5,64.7 154.9,64.7 157.3,64.7 159.7,64.7 162.1,64.7 164.6,64.7 167.0,64.7 169.4,64.7 171.8,64.7 174.2,64.7 176.6,64.7 179.0,64.7 181.4,64.7 183.9,64.7 186.3,64.7 188.7,64.8 191.1,64.8 193.5,64.8 195.9,64.8 198.3,64.8 200.7,64.8 203.2,64.8 205.6,64.8 208.0,64.8 210.4,64.8 212.8,64.8 215.2,64.8 217.6,64.8 220.0,64.8 222.5,64.8 224.9,64.8 227.3,64.8 229.7,64.8 232.1,64.8 234.5,64.8 236.9,64.8 239.3,64.8 241.8,64.8 244.2,64.8 246.6,64.8 249.0,64.8 251.4,64.8 253.8,64.8 256.2,64.8 258.6,64.8 261.1,64.8 263.5,64.8 265.9,64.8 268.3,64.8 270.7,64.8 273.1,64.8 275.5,64.8 277.9,64.8 280.4,64.9 282.8,64.9 285.2,64.9 287.6,64.9 290.0,64.9" class="rs"/>
+<line x1="293.0" y1="268.3" x2="312.0" y2="275.0" class="guide"/>
+<text x="316.0" y="280.0" class="vt">soft (as is)</text>
+<line x1="293.0" y1="182.2" x2="312.0" y2="185.0" class="guide"/>
+<text x="316.0" y="190.0" class="vt">soft → no-slip</text>
+<line x1="293.0" y1="200.9" x2="312.0" y2="211.0" class="guide"/>
+<text x="316.0" y="216.0" class="p">ρ 20 → 100</text>
+<line x1="293.0" y1="163.4" x2="312.0" y2="157.0" class="guide"/>
+<text x="316.0" y="162.0" class="rt">no-slip → soft</text>
+<line x1="293.0" y1="64.9" x2="312.0" y2="57.0" class="guide"/>
+<text x="316.0" y="62.0" class="rt">no-slip throughout</text>
+</svg>
+<figcaption>Figure 7. Same-state switches [E3]. Runs drawn in one colour family start from one state: the three green/purple runs are bit-identical until <var>t</var> = 10.0 s, and so are the two blue runs; at 10.0 s only the friction softness changes. Green: soft friction from the start (as is); blue: the no-slip pass on from the start (the case's demonstration correction, Background of step 11); dashed: switched at 10.0 s; purple dotted: <var>ρ</var> raised from 20 to 100.</figcaption>
+</figure>
 <div class="scroll"><table>
-<thead><tr><th>Alternative</th><th>If it were true, one would observe</th><th>Observed</th><th>Result</th></tr></thead>
+<thead><tr><th>From one state at <var>t</var> = 10.0 s</th><th><var>ω</var> over 10.5–13.85 s ◉</th><th>change of <var>ψ</var>, 10.0–13.85 s ◉</th><th>eq. (11) predicts</th></tr></thead>
 <tbody>
-<tr><td>Intended or documented behaviour</td><td>the coefficient documented as a deliberate choice</td><td>documentation silent; upstream issue reports it [S4]</td><td>refuted</td></tr>
-<tr><td>An artefact of this scene, controller or recording</td><td>Δ<var>a</var> changes with the scene's own settings</td><td>Δ<var>a</var> = 1.33 ± 0.01 m s<sup>−2</sup> for 10 seeds [E3]</td><td>refuted</td></tr>
-<tr><td>The real system would do the same</td><td><var>μ</var> of the real materials near 0.25</td><td><var>μ</var> = 0.40 (range 0.35–0.45) [S2]</td><td>refuted</td></tr>
-<tr><td>Numerical error of the integrator</td><td>Δ<var>a</var> shrinks with the time step</td><td>Δ<var>a</var> unchanged at half the time step, Figure 5 [E4]</td><td>refuted</td></tr>
-</tbody>
-</table></div>
+<tr><td>soft friction throughout (as is)</td><td>−2.84 °/s</td><td>−11.03°</td><td>–</td></tr>
+<tr><td>soft → no-slip pass at 10.0 s</td><td>−0.0004 °/s</td><td>−0.02°</td><td>0</td></tr>
+<tr><td>soft, <var>ρ</var> 20 → 100 at 10.0 s</td><td>−0.62 °/s</td><td>−2.42°</td><td>−0.57 °/s</td></tr>
+<tr><td>no-slip pass throughout</td><td>−0.008 °/s</td><td>−0.03°</td><td>0</td></tr>
+<tr><td>no-slip pass → soft at 10.0 s</td><td>−3.23 °/s</td><td>−12.64°</td><td>back to the soft value</td></tr>
+</tbody></table></div>
+<div class="step" id="s11">
+<p class="claim">Step 11. Changing only the softness, from the same state, changes the turning rate in the same proportion.</p>
+<div class="eq"><math display="block"><mfrac><mrow><msup><mi>ω</mi><mo>′</mo></msup></mrow><mrow><mi>ω</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><msup><mi>R</mi><mo>′</mo></msup></mrow><mrow><mi>R</mi></mrow></mfrac></math><span class="n">(11)</span>
+<span class="why">Eq. (10) at one instant, where <var>f</var>, <var>b</var> and <var>h</var> are those of the shared state; <var>R</var> = <var>R</var><sub>n</sub>/<var>ρ</var> by (8).</span>
+<span class="dir">Predicts the effect of changing <var>R</var> alone. The two switches change only <var>R</var>: the no-slip pass sets it to 0 for the friction rows, and <var>ρ</var> 20 → 100 divides it by 5. If the turning had another cause, it would not follow.</span>
+<span class="num">Here: no-slip, predicted 0, measured −0.0004/−2.84 = 0.0001; <var>ρ</var> = 100, predicted 0.20, measured 0.62/2.84 = 0.22 (Figure 7, table) [E3].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>(10) before the switch: <var>ω</var> ≈ −<var>R f</var>/(<var>b h</var>); just after: <var>ω</var>′ ≈ −<var>R</var>′<var>f</var>/(<var>b h</var>). <span class="r">— same state, same <var>f</var>, <var>b</var>, <var>h</var></span></li>
+<li>Divide: <var>ω</var>′/<var>ω</var> = <var>R</var>′/<var>R</var>. <span class="r">— algebra</span></li>
+<li><var>ρ</var> 20 → 100: <var>R</var>′/<var>R</var> = 20/100 = 0.20 by (8). <span class="r">— substitute</span></li>
+<li>No-slip pass: <var>R</var>′ = 0 in its re-solve of the friction rows [S4], so <var>ω</var>′ = 0. <span class="r">— substitute</span></li>
+</ol></details>
+<details class="bg"><summary>Background: the no-slip pass</summary>
+<p>MuJoCo can follow its main solve with a second pass that "re-solves the friction dimensions only … with <var>R</var> = 0 (hard constraints)" while holding the normal forces fixed [S4]. With <var>R</var> = 0, eq. (6) leaves no room for slip in a sticking row. The pass is off by default (noslip_iterations = 0 [S2]) and robosuite leaves it off (Listing 1). The case switched it on (10 iterations) as its demonstration correction; MuJoCo warns that with it "the simulation may become less robust" [S1].</p>
+</details>
+</div>
+<p>Only the friction softness was changed, from identical states, and the turning followed eq. (11) in both directions. The simulated cube turns because its friction rows are soft (eq. (10)), while a real cube with the same forces would stay still (eq. (4)).</p>
 </section>
-
-<section id="fix">
-<h2>6. The correction and why it works</h2>
-<div class="eq"><math display="block"><msub><mi>μ</mi><mtext>sim</mtext></msub><mo>→</mo><mi>μ</mi><mspace width="1em"/><mo>⇒</mo><mspace width="1em"/><mi>Δ</mi><mi>a</mi><mo>=</mo><mn>0</mn></math><span class="n">(10)</span><span class="why">Replacing <var>μ</var><sub>sim</sub> by <var>μ</var> turns (7) into (4), so the right-hand side of (8) vanishes.</span></div>
-<p>Hence using the coefficient of the real materials removes the difference. With the demonstration correction the measured acceleration is 0.59 m s<sup>−2</sup> (Figure 5).</p>
+<section id="alternatives"><h2>7. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table>
+<thead><tr><th>Alternative</th><th>If it were true, we would see</th><th>Test and result</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Intended or documented behaviour</td><td>robosuite documenting that held objects creep, or a stated reason for its options</td><td>MuJoCo: slow slip is expected in its soft model, and a large impratio is the recommended reduction [S1, S3, S6]. robosuite follows that route (<var>ρ</var> = 20) but documents no choice about the 2.84 °/s that remains, and has no rationale for its options [S7].</td><td>refuted as a choice of robosuite</td></tr>
+<tr><td>An artefact of this scene, controller or recording</td><td>turning tied to the commands or to the hand's motion</td><td>The hand turns at most 0.11 °/s. Same state and commands, only the softness switched: −2.84 vs −0.0004 °/s, and back (Figure 7) [E3]. Seed 0 also turns 3.28° in its hold [E4].</td><td>refuted</td></tr>
+<tr><td>The real system would do the same</td><td>friction needed above the limit, or real contacts creeping at a constant rate</td><td>Needed at most 0.951, offered at least 1.794, eq. (4). A sliding Coulomb contact uses its full limit; the pad uses 0.19–0.34, eq. (5) [E5].</td><td>refuted</td></tr>
+<tr><td>The no-slip pass acts through the finger joints' friction, not the contacts</td><td>no effect of the no-slip pass once the finger joints have no friction</td><td>Joint friction 0: 14.64° in the hold; plus no-slip: 0.04° [E4].</td><td>refuted</td></tr>
+<tr><td>The pad's contact time constant is the cause</td><td>a stiffer pad removes the turning</td><td>Pad time constant 0.02 s, same state: 2.25 °/s [E3]; 0.004 s on pad and finger body, whole run: 1.93 °/s [E4]; as is 2.84–2.93 °/s.</td><td>refuted</td></tr>
+<tr><td>Too small a <var>ρ</var> is a separate cause</td><td>some <var>ρ</var> that stops the turning</td><td><var>ρ</var> = 1000: 0.074 °/s, still nonzero; the rate follows eq. (8) (Figure 8) [E4].</td><td>part of the mechanism, not a separate cause</td></tr>
+<tr><td>The solver did not converge</td><td>a different rate with a tighter tolerance</td><td>Tolerance 10<sup>−15</sup>, 1000 iterations, same state: 2.8396 °/s, unchanged [E7].</td><td>refuted</td></tr>
+<tr><td>The time step is too large</td><td>a different rate with a smaller step</td><td>0.5 ms instead of 2 ms, same state: 3.01 °/s [E7].</td><td>refuted</td></tr>
+<tr><td>The integrator</td><td>a different rate with another integrator</td><td>implicitfast, same state: 2.8396 °/s [E7].</td><td>refuted</td></tr>
+</tbody></table></div>
 </section>
+<section id="fix"><h2>8. The correction and why it works</h2>
+<figure><pre>GRASP_IMPRATIO = 3e3
 
-<section id="open">
-<h2>7. What remains open</h2>
+def step(self, action):
+    opt = self.sim.model.opt
+    model_impratio = opt.impratio
+    if self._object_held():
+        opt.impratio = max(model_impratio,
+                           GRASP_IMPRATIO)
+    try:
+        return super().step(action)
+    finally:
+        opt.impratio = model_impratio</pre>
+<figcaption>Listing 2. The core of the pull request: ManipulationEnv.step in robosuite/environments/manipulation/manipulation_env.py, from fix cube_lifting-F01 [E8]; docstring left out, class indentation removed and one line wrapped. _object_held() is true when a movable body that is not part of a robot touches both the left and the right finger of a gripper.</figcaption></figure>
+<p>The pull request applies MuJoCo's recommended remedy only where the bug occurs: while a gripper holds an object, it raises <var>ρ</var> from 20 to 3000 for that step and then restores it, so nothing changes while nothing is held. A second part, unrelated to the physics, takes objects parked outside the workspace out of collision checking, so that the change costs no run time.</p>
+<div class="step" id="s12">
+<p class="claim">Step 12. Raising ρ 150-fold while the object is held should slow the turning 150-fold; it slows it 124-fold.</p>
+<div class="eq"><math display="block"><mfrac><mrow><msub><mi>ω</mi><mi>fix</mi></msub></mrow><mrow><mi>ω</mi></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>20</mn></mrow><mrow><mn>3000</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>150</mn></mrow></mfrac></math><span class="n">(12)</span>
+<span class="why">Eq. (11) with <var>R</var>′/<var>R</var> = 20/3000 from eq. (8): the fix changes only <var>ρ</var>.</span>
+<span class="dir">Predicts a 150-fold slowdown, not a stop: a residual creep remains, as eq. (8) says it must.</span>
+<span class="num">Here: predicted 2.93 °/s / 150 = 0.0195 °/s; measured 0.024 °/s over the 5 s hold (14.65° → 0.118°), a 124-fold slowdown [E8]; the cube is still lifted (100.0 mm).</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>As is, hold rate 2.93 °/s (14.65° in 5 s) [E8]. <span class="r">— measured</span></li>
+<li>Eq. (8): <var>R</var> ∝ 1/<var>ρ</var>, so <var>R</var>′/<var>R</var> = 20/3000. <span class="r">— the fix's only change</span></li>
+<li>Eq. (11): <var>ω</var><sub>fix</sub> = 2.93 × 20/3000 = 0.0195 °/s. <span class="r">— arithmetic</span></li>
+<li>Measured 0.118°/5 s = 0.024 °/s. The prediction holds the cube's state fixed; in the fixed run the cube stays near <var>ψ</var> = 28.6°, where the grip needs more friction (eq. (2)), which plausibly accounts for the remaining factor 1.2 (not traced). <span class="r">— comparison</span></li>
+</ol></details>
+</div>
+<figure>
+<svg viewBox="0 0 480 360" class="plot" role="img" aria-label="creep against impratio" xmlns="http://www.w3.org/2000/svg">
+<line x1="70.0" y1="290.0" x2="460.0" y2="290.0" class="ax"/>
+<line x1="70.0" y1="40.0" x2="70.0" y2="290.0" class="ax"/>
+<line x1="160.7" y1="290.0" x2="160.7" y2="295.0" class="ax"/>
+<text x="160.7" y="312.0" text-anchor="middle" class="lab">100</text>
+<line x1="251.4" y1="290.0" x2="251.4" y2="295.0" class="ax"/>
+<text x="251.4" y="312.0" text-anchor="middle" class="lab">10³</text>
+<line x1="342.1" y1="290.0" x2="342.1" y2="295.0" class="ax"/>
+<text x="342.1" y="312.0" text-anchor="middle" class="lab">10⁴</text>
+<line x1="432.8" y1="290.0" x2="432.8" y2="295.0" class="ax"/>
+<text x="432.8" y="312.0" text-anchor="middle" class="lab">10⁵</text>
+<line x1="65.0" y1="290.0" x2="70.0" y2="290.0" class="ax"/>
+<text x="61.0" y="295.0" text-anchor="end" class="lab">0.001</text>
+<line x1="65.0" y1="227.5" x2="70.0" y2="227.5" class="ax"/>
+<text x="61.0" y="232.5" text-anchor="end" class="lab">0.01</text>
+<line x1="65.0" y1="165.0" x2="70.0" y2="165.0" class="ax"/>
+<text x="61.0" y="170.0" text-anchor="end" class="lab">0.1</text>
+<line x1="65.0" y1="102.5" x2="70.0" y2="102.5" class="ax"/>
+<text x="61.0" y="107.5" text-anchor="end" class="lab">1</text>
+<line x1="65.0" y1="40.0" x2="70.0" y2="40.0" class="ax"/>
+<text x="61.0" y="45.0" text-anchor="end" class="lab">10</text>
+<text x="460.0" y="334.0" text-anchor="end">ρ (impratio)</text>
+<text x="8.0" y="22.0">|ω| in the hold (°/s)</text>
+<line x1="70.0" y1="54.5" x2="411.8" y2="290.0" class="ref"/>
+<text x="337.9" y="205.1" class="rt">eq. (8): ∝ 1/ρ</text>
+<circle cx="97.3" cy="73.3" r="4.5" class="vd"/>
+<circle cx="160.7" cy="113.4" r="4.5" class="vd"/>
+<circle cx="251.4" cy="173.1" r="4.5" class="vd"/>
+<rect x="290.2" y="199.7" width="9.0" height="9.0" class="vd"/>
+<rect x="337.6" y="218.5" width="9.0" height="9.0" class="vd"/>
+<rect x="380.9" y="240.7" width="9.0" height="9.0" class="vd"/>
+<rect x="428.3" y="152.6" width="9.0" height="9.0" class="vd"/>
+<text x="109.3" y="63.3" class="vt">as is, ρ = 20: 2.93 <tspan class="meas">◉</tspan></text>
+<text x="282.7" y="226.2" text-anchor="end" class="vt">PR, ρ = 3000: 0.024 <tspan class="meas">◉</tspan></text>
+<text x="420.8" y="147.1" text-anchor="end" class="vt">10⁵: 0.13 <tspan class="meas">◉</tspan></text>
+</svg>
+<figcaption>Figure 8. Turning rate in the hold against <var>ρ</var>, log–log, seed 1. Circles: <var>ρ</var> set for the whole run (the case's probes) [E4]; squares: <var>ρ</var> raised only while the cube is held (the fix's sweep: rotation relative to the hand over the 5 s hold, divided by 5 s) [E8]. Blue dashed: eq. (8), scaled from <var>ρ</var> = 20. Up to <var>ρ</var> = 3000 the points follow 1/<var>ρ</var> within 26 %; above 10<sup>4</sup> they leave it, and at 10<sup>5</sup> the turning is faster again (not traced).</figcaption>
+</figure>
+<p>The case's own demonstration correction, the no-slip pass, stops the turning entirely (−0.008 °/s, Figure 7). The pull request chose <var>ρ</var> instead, because the no-slip pass breaks grippers whose fingers are coupled by equality constraints and costs about twice as much [E8]. The friction coefficients are unchanged, so a grip that cannot hold an object still lets it slide at the friction limit.</p>
+</section>
+<section id="open"><h2>9. What remains open</h2>
 <div class="scroll"><table>
 <thead><tr><th>Open point</th><th>Bearing on the result</th></tr></thead>
 <tbody>
-<tr><td>The coefficient <var>μ</var> varies by about ±0.05 with surface finish [S2]</td><td>Δ<var>a</var> remains above 0.8 m s<sup>−2</sup> across that range</td></tr>
-<tr><td>Rolling and static friction were not examined</td><td>not covered by this result</td></tr>
-</tbody>
-</table></div>
+<tr><td>The fix leaves a residual creep: 0.024 °/s here; the largest found is 3.36° per 5 s hold (Kinova3 robot, seed 0) [E8].</td><td>expected from eq. (8); reduced, not removed</td></tr>
+<tr><td>Above <var>ρ</var> ≈ 10<sup>4</sup> the creep stops falling as 1/<var>ρ</var> (Figure 8); not traced.</td><td>why the fix stops at 3000</td></tr>
+<tr><td>Softening the pad's contact (its solref 0.01, 0.5 → 0.02, 1, so <var>τ</var> 0.015 → 0.02 s) slowed the turning to 2.25 °/s, although <var>b</var> = 2/(<var>d</var><sub>max</sub><var>τ</var>) in eq. (7) predicts a faster turn; not traced.</td><td>none on the fix: the <var>ρ</var> scaling it relies on is tested directly (Figures 7, 8)</td></tr>
+<tr><td>Real fingertip friction is unknown: the gripper maker gives no material [S8]; rubber or plastic on wood is 0.4–0.95 [S9], the model's <var>μ</var><sub>p</sub> = 2 is high. Below 0.95 a real cube would first turn quickly until wedged [S10], then stop.</td><td>does not rescue a steady creep: eq. (5) forbids sliding below the limit for any <var>μ</var><sub>p</sub></td></tr>
+<tr><td>The real grasping force is larger: 30–70 N continuous [S8] against 17.6 N simulated.</td><td>a larger <var>N</var> only makes holding easier in eq. (4)</td></tr>
+<tr><td>Some grasps of other grippers change with the fix: a three-finger gripper lifts 15/30 instead of 19/30; two two-finger grasps slide more, started by that gripper's linkage [E8].</td><td>outside this scene; reported in the pull request</td></tr>
+</tbody></table></div>
 </section>
-
-<section id="sources">
-<h2>Sources</h2>
-<p><b>References</b></p>
+<section id="sources"><h2>Sources</h2>
+<p><b>References</b> (numbers as in the case)</p>
 <ul class="src">
-<li>[S1] Manufacturer datasheet, URL — table 2, p. 4: mass and dimensions.</li>
-<li>[S2] Handbook or paper on the materials, URL — table 5.1, row "material A on material B": sliding coefficient.</li>
-<li>[S3] Standard reference for <var>g</var>, URL — section 2.</li>
-<li>[S4] Upstream issue or documentation page, URL — what it states.</li>
+<li>[S1] MuJoCo documentation, Overview, "Softness and slip", https://mujoco.readthedocs.io/en/stable/overview.html#soft: gradual slip "cannot be avoided … not because the solver is unable to prevent slip … but because it is not trying to prevent slip"; "using the Newton solver with elliptic friction cones and large value of impratio is the recommended way of reducing slip"; NoSlip "for situations where stronger slip suppression is required", "the simulation may become less robust".</li>
+<li>[S2] MuJoCo XML reference, option/noslip_iterations ("The default setting 0 disables this post-processing step") and option/impratio (reduces slow slippage "without … guaranteeing exact sticking"), https://mujoco.readthedocs.io/en/stable/XMLreference.html</li>
+<li>[S3] MuJoCo documentation, Modeling, "Solver parameters" (<var>b</var> = 2/(<var>d</var><sub>max</sub><var>τ</var>)) and "Slow slippage" ("This is expected behavior"), https://mujoco.readthedocs.io/en/stable/modeling.html#csolver</li>
+<li>[S4] MuJoCo documentation, Computation, "Constraint solver": eqs. (10)–(13); for friction dimensions of elliptic cones "the reference acceleration reduces to pure damping"; NoSlip "re-solves the friction dimensions only, using PGS sweeps with R = 0 (hard constraints)", https://mujoco.readthedocs.io/en/stable/computation/index.html</li>
+<li>[S5] MuJoCo source, src/engine/engine_core_constraint.c, mj_makeImpedance: "set R[1] = R[0]/impratio" for the friction rows of an elliptic-cone contact (same rule in 3.9.0), https://github.com/google-deepmind/mujoco/blob/3.3.0/src/engine/engine_core_constraint.c</li>
+<li>[S6] MuJoCo issue #3328: a pinched object creeps inside the friction cone, ∝ 1/impratio; maintainer: "This is WAI" (working as intended), https://github.com/google-deepmind/mujoco/issues/3328</li>
+<li>[S7] robosuite repository, https://github.com/ARISE-Initiative/robosuite: issues, pull requests and documentation searched; no mention of noslip, impratio="20" since the initial release, no documented rationale.</li>
+<li>[S8] Franka Hand product manual R50010 v1.2, §5.1: grasping force (continuous) 30–70 N; no fingertip material stated, https://franka.de/hubfs/Product%20Manual%20Franka%20Hand_R50010_1.2_EN.pdf</li>
+<li>[S9] University of Florida design lab, static friction coefficients: soft rubber on dry wood 0.95, hard rubber 0.7, soft plastic 0.7, hard plastic 0.4, https://web.mae.ufl.edu/designlab/Class%20Projects/Background%20Information/Friction%20coefficients.htm</li>
+<li>[S10] K. Y. Goldberg, "Orienting polygonal parts without sensors", Algorithmica 10 (1993), §3: a squeezed part rotates to reduce its diameter; jaw friction can wedge it, https://goldberg.berkeley.edu/Orienting-Polygonal-Parts-without-Sensors-Algorithmica-1993.pdf</li>
 </ul>
-<p><b>Evidence</b> (in the case directory)</p>
+<p><b>Evidence</b> (paths in the case directory, or in the fix directory for [E8])</p>
 <ul class="src">
-<li>[E1] evidence/FILE: logged position and acceleration, as is and corrected, seed N.</li>
-<li>[E2] code path/to/file.py:LINE and the compiled model of the run.</li>
-<li>[E3] evidence/FILE: Δ<var>a</var> over seeds 0–9.</li>
-<li>[E4] evidence/FILE: run at half the time step.</li>
+<li>[E1] runs/as_is and runs/corrected, seed 1: state logs and run.json (cube height 99.74 mm); evidence/forces_as_is.json, forces_corrected.json (per finger <var>N</var><sub>k</sub>, <var>T</var><sub>k</sub>, <var>s</var><sub>k</sub>, <var>h</var>, pad forces, pad slip, <var>ψ</var>, <var>ω</var> every 0.05 s); evidence/key.mp4.</li>
+<li>[E2] robosuite/models/assets/base.xml:4 and robosuite/models/assets/grippers/panda_gripper.xml at the pinned commit; the compiled model stored in the log (mass, inertia, friction coefficients, solref, solimp, time step 2 ms, gravity).</li>
+<li>[E3] evidence/toggle_on.json/.npz, toggle_off.json/.npz, probes/toggle_impratio100.json, probes/toggle_padsolref.json: same-state switches at 10.0 s.</li>
+<li>[E4] evidence/probes/s*_*.json: whole-run probes (impratio 100 and 1000, joint friction 0, pad time constants, seed 0).</li>
+<li>[E5] evidence/review_checks.json: force balance, required ratio, <var>μ̄</var><sub>k</sub>, pad friction use in the hold, and the regularisers of finger 1's pad points at 11.0 s.</li>
+<li>[E6] The rows of finger 1's two pad points at 11.0 s, recomputed for this page with mj_forward from the logged as-is state: efc_force (<var>f</var>), efc_vel (<var>v</var>), efc_R (<var>R</var>, <var>R</var><sub>n</sub>), efc_KBIP (<var>b</var>), efc_aref, the row acceleration <var>a</var> (efc_J times qacc), the diagonal entry <var>A</var> of the rows' inverse-inertia matrix (efc_J with mj_solveM), <var>a</var><sub>u</sub> = efc_b + efc_aref; contact solref (0.015, 0.75); point velocities of cube and pad at P<sub>1</sub> with mj_jac.</li>
+<li>[E7] ruling.md of the case: the Judge's same-state tests of solver tolerance, time step and integrator; hand turning rate in the hold.</li>
+<li>[E8] Fix cube_lifting-F01: fix.md (sections correctness, generality, level, pr_text) and evidence/impratio_sweep.md; the fixed run runs/final_s1.</li>
 </ul>
 </section>
-</main>
 <!-- /example -->
+</main>
 </body>
 </html>

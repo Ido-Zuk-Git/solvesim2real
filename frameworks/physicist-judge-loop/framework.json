@@ -1,7 +1,7 @@
 {
   "id": "physicist-judge-loop",
   "name": "Physicist–Judge Loop",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Coding agents in fixed roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer) hand off through files to find a sim-to-real bug, prove it to a skeptical Judge and a human, and prepare a general, measured upstream fix that a human verifies before it is sent.",
   "simulator_agnostic": true,
   "input": "SIMULATION.json: a pointer to one simulation of the SolveSim2Real registry (benchmark, simulator, engine, case), written by tools/init_workspace.py --benchmark --case",
@@ -18,6 +18,10 @@
     {
       "path": "examples/robosuite-lift",
       "note": "Example output of the Uplift for the only simulation run so far (robosuite Lift on MuJoCo). Not part of the core."
+    },
+    {
+      "path": "examples/explanations",
+      "note": "Worked example explanation pages besides explanation_template.html: a block on an incline (geometry and friction) and a spring integrated with explicit Euler (an algorithm). Illustrative, hypothetical simulators."
     }
   ],
   "agent_signature": [

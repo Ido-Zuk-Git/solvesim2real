@@ -282,72 +282,180 @@ a number with no source is written `estimate: <value>, <basis>`.
 
 ## explanation.html
 
-A page from a good textbook: led by equations, figures, diagrams and animations; prose only
-connects them. Copy `pjl/explanation_template.html`; it is a worked placeholder of these rules.
-- Sections, in this order, with these ids: `symbols` (notation table), `see`, `physics`,
-  `algorithm`, `gap`, `alternatives`, `fix`, `open`, `sources`.
-- Text limit: each section opens with a display (figure, diagram, equation, table, code listing,
-  animation); at most three sentences of prose between two displays; about 600 words of
-  running prose in total (default `explanation_prose_words`; captions and tables not counted). A bulleted list is prose, not a
-  display: every item counts as at least one sentence. Put lists of open points or alternatives
-  in a table.
-- Language: formal and clear, complete sentences, no lab-notebook jargon or shorthand. No file
-  names, paths or commands in running prose; they go in captions and in `sources`.
-- Notation: every symbol in the `symbols` table, with meaning, unit and value in this scene,
-  before its first use. The same symbols in diagrams, equations and plot axes.
-- Nothing undefined: every symbol used anywhere on the page (equations, plot axes, tables,
-  captions, sentences) either appears in a diagram with exactly the same spelling and subscripts,
-  or is defined by an explicit numbered relation to symbols that do (for example a per-contact
-  quantity written with index i and the diagram labelled to match, or a stated equality with the
-  measured values that justify it). A quantity that does not live in the main diagram (for
-  instance an internal quantity of a solver or controller) gets its own small schematic showing
-  where each acts. The notation table, diagrams, equations and plots agree exactly. The
-  Investigator finishes by walking the page symbol by symbol against the diagrams.
-- Equations numbered (1), (2), …; each follows from the one before or from a named law or
-  definition. MathML (preferred) or plain HTML (`<sub>`, `<sup>`, Unicode).
-- Every derivation is explained. Each equation has directly under it one line (`<span class="why">` inside its
-  `.eq`; part of the display, not counted as prose) saying where it comes from: the law used (with `[S#]` if it is from a
-  source), or the numbered equations it combines, or the figure it is read from. "The geometry gives" and "it follows
-  that" never stand as the only reason. The logical direction is explicit: what is assumed, what is required, what
-  follows, and where the converse is false. Example of the standard (from a rigid-body case): "held still means zero
-  angular velocity at all times, hence zero angular acceleration, hence the moments balance; the converse is false,
-  since a constant-rate turn also balances the moments."
-- Geometry is read from the diagram. Where an equation uses geometry (components, distances, angles, areas, paths), a
-  figure shows the construction itself: the triangle or path, the right angles marked, the angle marked where it is
-  used, each length labelled with the symbol in the equation, so that the equation can be verified from the figure
-  alone. If the main diagram would get crowded, add a separate construction figure.
+The page that explains the case to a human who is not an expert. Copy `pjl/explanation_template.html`: it is a complete
+worked example of these rules, from a real case. Two more worked examples show other kinds of claim:
+`pjl/examples/explanations/incline.html` (geometry and friction: a block on an incline) and
+`pjl/examples/explanations/spring_euler.html` (an algorithm: explicit Euler adds energy to a mass on a spring). Open the
+one closest to your case; copy their structure, not their physics.
+
+### The reader
+A first-year physics, computer-science or mathematics student, or an engineer from another field. They know: Newton's
+laws, vectors and their components, torque, derivatives, units, reading code. They do not know: the simulator, the
+physics engine, contact solvers, controllers, robotics terms, this codebase. Anything beyond the first list is taught
+on the page, in a Background expander (Level 2 below), before it is used. The test of the page: such a reader, reading
+only what is always visible, can say in their own words what was observed, why it is wrong, what causes it and what
+fixes it, and can check every step if they open the expanders.
+
+### Page order
+Sections in this order, with these ids (a `<section id="...">` each):
+
+| id | content |
+|---|---|
+| (top) | Title: the claim as one plain sentence. Lede: at most three sentences: what is observed, why it is wrong, what fixes it, one number each. |
+| `map` | **Figure 1, the scene map** (rules below), and under it the notation table. |
+| `roadmap` | The argument in 4–6 numbered steps, drawn as a small flow diagram (boxes and arrows, no prose paragraphs). Each step is one plain sentence and names the section that proves it. |
+| `see` | What is observed. It opens with **the key video** (rules below), so the reader sees the behaviour before any number; then a plot of the logged data, with the measured numbers. |
+| `physics` | What the real system does, derived from first principles and sources. |
+| `algorithm` | What the simulator computes instead: the code path or model as coded, with its own schematic. |
+| `gap` | The two side by side: why the simulator's result differs from reality, with this scene's numbers. |
+| `alternatives` | One table row per other explanation: alternative / what we would see if it were true / test / result. |
+| `fix` | What the demo correction changes, why it closes the gap, the number before and after. |
+| `open` | What remains open (a table). |
+| `sources` | `[S#]` sources (same numbers as `## sources` in `case.md`) and `[E#]` evidence files. |
+
+### Figure 1, the scene map
+One figure, at the top, that shows the whole physical scene and is the index of every symbol on the page.
+- The bodies, drawn to scale from logged numbers (the caption states the scale), with their names; the world axes and
+  every body or joint frame the page uses, each axis with its positive direction.
+- Every force, torque, velocity and other vector the page uses, as an arrow with its symbol and its value in this scene,
+  labelled next to its head. Every angle and signed quantity with its positive sense drawn.
+- Every length and angle the page uses, as a dimension line or arc with its symbol.
+- Every parameter attached where it acts: a coefficient at its contact or element, a mass at the centre of mass, an
+  inertia or armature at its body or joint, a gain at the actuator it drives, a time step on a clock badge.
+- Quantities that are measured (read from the logs of a run, of the simulator or of the real system) are marked with
+  the measured marker `◉` (class `meas`), so the reader sees what was observed and what is derived.
+- One colour code on the whole page, from the CSS variables: forces and torques `--force`, motion `--motion`,
+  geometry `--muted`, parameters `--param`, reference or ideal values `--ref`. A legend in the figure or its caption.
+- Insets are allowed inside the figure, labelled (a), (b), (c): a zoom on a contact, a side view, a joint. A crowded
+  map is split into insets, not into a second scene figure.
+- Under the figure, the notation table: symbol | meaning | unit | value in this scene | where in Figure 1 (inset, or
+  "eq. (n)" for a symbol defined by an equation) | source (`[S#]`, `[E#]`, or "eq. (n)").
+
+**Nothing exists that is not on the map.** Every symbol used anywhere on the page (equations, plot axes, tables,
+captions, sentences) appears in Figure 1 with exactly the same spelling and subscripts, or is defined by a numbered
+equation from symbols that do. The one exception: a local symbol used only inside one expander (an integration
+variable, a dummy index, a helper in one proof) is defined where it is used and goes on neither. A quantity that lives inside the solver or controller (a solver parameter, an internal
+force, a gain) is still placed on the map where it acts; a scalar of the solver that acts nowhere in space goes in a
+small labelled panel beside the inset of the place it belongs to (for example "solver values of one contact"). The
+`algorithm` section adds its own schematic of how such quantities are computed. Verbatim quotations of sources and
+the source list are not covered by this rule. The notation table, Figure 1, the equations and the plots agree exactly.
+
+### The derivation step
+Every derivation on the page (in `physics`, `algorithm`, `gap`, `fix`) is a chain of steps. One step is one claim and
+one numbered display (a pair of equations that belong together, such as the two lines of an update rule, may share a
+number):
+
+```html
+<div class="step" id="s3">
+  <p class="claim">Step 3. The block should stay at rest: the friction it needs is below the limit.</p>
+  <div class="eq"><math display="block">…</math><span class="n">(3)</span>
+    <span class="why">Coulomb's law of static friction [S2], at the contact of Figure 1(b); F<sub>t</sub> from (2), F<sub>n</sub> from (1).</span>
+    <span class="dir">Assumed: the block is at rest. Required: (3). The converse is false: (3) alone does not prove that it is at rest.</span>
+    <span class="num">Here: 2.45 N ≤ 0.60 × 4.25 N = 2.55 N. Units: N ≤ N.</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary> … </details>
+  <details class="bg"><summary>Background: static and kinetic friction</summary> … </details>
+</div>
+```
+
+Three levels:
+- **Level 0, always visible: the argument.** The claim line (plain words), the equation with its number, and three
+  lines under it:
+  - `why`: where it comes from: the law used (with `[S#]` if from a source), the numbered equations it combines, or
+    the figure it is read from. "The geometry gives", "it follows that" or "by definition" never stand alone.
+  - `dir`: the logical direction: what is assumed, what is required, what follows; where the converse is false, say so.
+    Omit only for a pure definition, and then the `why` line says "definition".
+  - `num`: the equation with this scene's numbers put in, and the units checked. Omit only where no number applies.
+  Reading only Level 0 must give the whole argument: no step of the logic may live only inside an expander.
+- **Level 1, `<details class="steps">` "Show every step": the check.** The full algebra from the previous equations
+  to this one, one operation per line (substitute, expand, cancel, take a limit, read off a figure), each line with
+  its reason in a few words. A reader who opens it can check the step with pen and paper and nothing else.
+- **Level 2, `<details class="bg">` "Background: …": the lesson.** Only where the step uses an idea beyond the first
+  list of "The reader" (for example a friction cone, a constraint solver, a controller's gain, a joint-space inertia
+  matrix). A short first-year lesson, with its own small figure where it helps, built from what the reader knows. Each
+  idea gets one Background, at its first use (under the step, or under the figure where the idea first appears); later
+  steps link to it.
+
+Geometry is read from a figure. Where a step uses geometry (components, distances, angles, areas, paths), a figure
+shows the construction itself: the triangle or path, the right angles marked, the angle marked where it is used, each
+length labelled with the symbol in the equation, so the equation can be checked from the figure alone. Use an inset of
+Figure 1 or a separate construction figure next to the step.
+
+### Displays and prose
+- The page is led by displays (figures, diagrams, equations, tables, code listings, animations; a step counts as one);
+  prose connects them. Each section except `sources` opens with a display.
+- Level 0 text: at most three sentences of prose between two displays; at most about `explanation_prose_words`
+  (default 1000) words of running prose in total (fewer is better when the argument is complete). Claim lines, `why`/`dir`/`num` lines, captions, tables and everything inside
+  `<details>` are not counted; the lede counts, the roadmap figure does not. A bulleted list is prose: each item counts as at least one sentence. Put lists of open
+  points or alternatives in a table.
+- Inside `<details>` there is no word limit, but the same standard: complete, plain sentences, every symbol on the map.
+- Numbering: number joints, bodies, contacts and steps from 1 on the page; where the code counts from 0, say so once in
+  the notation table (for example "joint i is the code's index i − 1").
+- Language: formal, plain, complete sentences; no lab-notebook jargon or shorthand; a technical term is explained at
+  its first use (or in a Background). No file names, paths or commands in running prose: they go in captions and in
+  `sources`.
+
+### Figures and animations
+- **The key video** opens `see`: `evidence/key.mp4` (the as-is and corrected runs side by side, the same as on the
+  card), embedded as `<figure><video src="evidence/key.mp4" poster="evidence/key_poster.png" controls muted loop
+  playsinline preload="metadata"></video><figcaption>…</figcaption></figure>`. The poster is the video's frame at
+  the key moment (`ffmpeg -ss <seconds into the video> -i evidence/key.mp4 -frames:v 1 evidence/key_poster.png`), so
+  the page shows that moment before it is played, in screenshots and in print; the caption says which run time it is. The caption says, in plain words: which side is as is and which is
+  corrected, the camera, the time span of the run it shows and the playback speed (for example "real time" or "4×
+  slower"), what to watch and when (the moment where the two differ, with its time in the video and in the run), and
+  the number that measures it (`[E#]`). A reader who watches it should know what the rest of the page explains. An
+  illustrative example with no run (the worked examples in `pjl/examples/explanations/`) has no video.
 - Diagrams must be clear: no overlapping labels or arrows; every arrow labelled next to its head; legible at 400 px
-  width and in dark mode (colours from the CSS variables; a plot image needs a transparent or dark-aware background);
-  one idea per figure; the positive sense of every axis, angle and signed quantity drawn, so that the sign of each
-  term can be read from the figure.
-- Symbols that cannot be drawn as a geometric object (time, a material coefficient, an inertia, a rate) are still
-  attached to a figure: annotate them where they act or apply (a coefficient at the interface or element it belongs
-  to, an inertia at its body or axis, time on the plot axis or on the animation's clock).
-- Look at the page: render it with `pjl/render.py` (light, `--dark`, `--phone`; animations with `--at` at several
-  times; `--select` for each figure), open the PNGs and fix what is wrong before finishing. The Judge does the same.
-- Diagrams: the governing relations of the claim are stated, and wherever geometry, axes or
-  directions matter, a labelled diagram of the system shows every quantity they use: the bodies
-  (or fields, fluids, signals), the coordinate axes, every vector quantity as an arrow with its
-  symbol, the distances and angles the relations use, the direction of the motion or flow
-  explained. For a contact or manipulation case that is a free-body diagram with the forces,
-  torques and lever arms; other claims (an integrator, a sensor model, an actuator, a fluid) draw
-  their own system in the same spirit. To scale from logged numbers where practical; the caption
-  states the scale. Inline SVG preferred; draw arrowheads as paths (no `<marker>`,
-  no `url(#id)` or `<use>` references).
-- Animations, when they show something a still figure cannot (a mechanism evolving in time,
-  measured quantities drawn onto a diagram): SVG `<animate>`/`<animateTransform>` or CSS
-  keyframes with values sampled from the logs, or a short mp4 (≤ 3 MB) rendered from logged
-  data (at most `video_max_mb`), as `<video src="evidence/<file>.mp4" controls muted loop playsinline>`. The caption
-  states the playback speed and the data source. Never decoration.
-- The template's content is a worked placeholder (marked as an example in its source); only its
-  section ids and display rules are required, not its kind of physics or its figures.
-- Content: derive from first principles, for an undergraduate physics major, why the observed
-  behaviour is wrong and what the fix could be, with a worked number from this scene; one table
-  row per alternative with the figure or number that refutes it; what remains open.
-- Citations: figures, equations and table rows that use a real-world number cite it `[S#]`
-  (same numbers as `## sources` in `case.md`); evidence is cited `[E#]`, listed in `sources`.
-- Self-contained: inline CSS, no scripts, no external fonts or network; images and videos as
+  width (there a figure is about 370 px wide, so SVG text of size ≥ W/32 user units, W the viewBox width, shows at
+  ≥ 11 px: 15 units for W = 480, 20 for W = 640; inside an expander a figure is narrower, use ≥ W/28; in practice
+  W = 480 suits most figures) and in dark mode (colours from the CSS variables; a plot image needs a transparent or dark-aware background);
+  one idea per figure (Figure 1 is the one exception: it is the map, with insets); the positive sense of every axis,
+  angle and signed quantity drawn, so the sign of each term can be read from the figure.
+- Equations at phone width: an equation wider than about 360 px is broken into rows (at an "=" or a "+"), so
+  that its `why`/`dir`/`num` lines never scroll out of view; put space (`<mspace width="0.2em"/>`) around
+  function names (sin, cos, tan) in MathML; write a case distinction as rows, not with a stretched brace. A wide
+  table or listing scrolls inside its own `.scroll` box, never the page.
+- Inline SVG preferred; draw arrowheads as paths (no `<marker>`, no `url(#id)` or `<use>` references). To scale from
+  logged numbers where practical; the caption states the scale.
+- A quantity that is not a geometric object (time, a coefficient, an inertia, a rate, a gain) is attached to the
+  figure where it acts or applies (time on the plot axis or the animation's clock).
+- Animations only where a still figure cannot show the point (a mechanism evolving in time, measured quantities drawn
+  onto a diagram): SVG `<animate>`/`<animateTransform>` or CSS keyframes with values sampled from the logs, or a short
+  mp4 rendered from logged data (at most `video_max_mb`) as `<video src="evidence/<file>.mp4" controls muted loop
+  playsinline>`. The caption states the playback speed and the data source. Never decoration.
+
+### Content
+- Derive from first principles why the observed behaviour is wrong and what the fix could be, with a worked number from
+  this scene at each step; one table row per alternative with the figure or number that refutes it; what remains open.
+- Citations: figures, equations and table rows that use a real-world number cite it `[S#]`; evidence is cited `[E#]`.
+  A number computed only for this page (a recomputation from the logs, a figure's data) is evidence too: save the
+  script and its output in `evidence/` and cite them `[E#]`.
+- Self-contained: inline CSS, no scripts (`<details>` needs none), no external fonts or network; images and videos as
   relative paths into `evidence/` (the card inlines them).
+
+### Checks before finishing (the Investigator; the Judge repeats the first three)
+1. **Look at the page.** Render with `pjl/render.py` (light, `--dark`, `--phone`; animations with `--at` at several
+   times; `--select` for each figure), open the PNGs and fix every overlap, clipped label, broken glyph, unreadable
+   diagram and missing image. Judge the page from the images, not from the source. `render.py` shows the page as
+   loaded, with every `<details>` closed; add `--open-details` to see their content.
+2. **Walk the symbols.** Go through the page symbol by symbol (equations, axes, tables, captions, sentences, expanders)
+   and find each in Figure 1 or in a numbered equation; check the notation table against both.
+3. **Read Level 0 cold.** Read the page with every expander closed, as the reader of "The reader": for every symbol,
+   sign and step ask "where is this drawn or defined, and why does it follow?". Fix every answer that lives only in an
+   expander, the logs, the code or your own head.
+4. **First-year reader test.** `python3 pjl/reader.py <casedir>` (see `reader.md`) gives the page to a separate, small
+   model that plays the reader and writes `<casedir>/runs/reader/reader-NN.md`: the argument retold in its own words,
+   and every place where it got lost. **Its report is a one-sided test.** Every place where it got lost, and every
+   point its retelling gets wrong, is a signal: fix the page, or, if the page is right and the reader misread it, make
+   that passage harder to misread. A report with no problems proves nothing: it does not show the page is clear, and
+   it is never cited as evidence of clarity. Its reports vary a lot from run to run (different items, different counts on the same page):
+   treat each item on its merits, and an item that recurs in two runs as a strong signal. Run it after the page is
+   finished and again after each round of fixes, at most three times in all; each run takes a few minutes.
+   When you fix an item, search the page for every other place with the same wording or number (title, lede,
+   roadmap, steps, captions, closing lines) and fix those too; when a caption describes a plot, check it against how
+   the plot is actually drawn. Answer
+   every item in `<casedir>/runs/reader/response.md`: `<item> | fixed: <what changed> | or kept: <why the page is right
+   and what was changed so it is harder to misread>`.
 
 ## verdict.md (orchestrator: the human's reply to the card, verbatim)
 

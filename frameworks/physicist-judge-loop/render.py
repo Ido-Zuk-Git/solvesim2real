@@ -7,6 +7,8 @@
 Writes DIR/page_01.png, page_02.png, ... : the full page cut into tiles of at most 1600 px height, in order from the
 top, so each can be opened with an image reader.  --phone renders at 400 px width; --dark emulates
 prefers-color-scheme: dark (light otherwise); --width sets the width (default 1100, ignored with --phone).
+--open-details opens every <details> expander before capturing (by default the page is captured as loaded, with them
+closed, which is how a reader first sees it).
 --at 0 1.5 3 freezes every animation at exactly those times after load (SVG SMIL via setCurrentTime, CSS animations and
 transitions via Animation.currentTime, also inside shadow roots) and writes page_t<sec>_NN.png per time; without --at
 the page is captured once, as loaded, with animations running (timing then arbitrary).  <video> elements are not
@@ -55,6 +57,8 @@ def parse_args(argv=None):
     ap.add_argument("--phone", action="store_true", help="width 400 px")
     ap.add_argument("--dark", action="store_true", help="emulate prefers-color-scheme: dark")
     ap.add_argument("--at", type=float, nargs="+", metavar="S", help="freeze animations at these seconds after load")
+    ap.add_argument("--open-details", action="store_true",
+                    help="open every <details> expander (also inside shadow roots) before capturing")
     ap.add_argument("--select", nargs="?", const=DEFAULT_SELECT, metavar="CSS",
                     help=f"also one PNG per matching element (default selector: {DEFAULT_SELECT!r})")
     a = ap.parse_args(argv)
@@ -202,6 +206,10 @@ for (const r of roots) for (const an of (r.getAnimations ? r.getAnimations({{sub
 return n; }})()"""
 
 
+OPEN_DETAILS_JS = ("(() => { let n = 0; const walk = r => { r.querySelectorAll('details').forEach(d => { d.open = true; n++; });"
+                   " r.querySelectorAll('*').forEach(e => { if (e.shadowRoot) walk(e.shadowRoot); }); }; walk(document); return n; })()")
+
+
 def select_js(css):
     return "(()=>{" + JS_ROOTS + f"""
 const out = []; const seen = new Set();
@@ -242,6 +250,8 @@ def main(argv=None):
             ch.call("Page.navigate", {"url": url})
             ch.wait_event("Page.loadEventFired")
             ch.js("document.fonts.ready.then(() => 1)")
+            if a.open_details:
+                ch.js(OPEN_DETAILS_JS)
             time.sleep(0.3)
             dims = ch.js("({w: document.documentElement.scrollWidth, h: Math.max(document.documentElement.scrollHeight,"
                          " document.body ? document.body.scrollHeight : 0)})")

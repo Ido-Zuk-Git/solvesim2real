@@ -158,7 +158,7 @@ no role's work.
 | Contract item | Here |
 |---|---|
 | One finding | one case, `pjl/cases/<scene>-RNN/`; its correction is the fix of the same round |
-| Explanation file | `explanation.html` of the case (Investigator, from `explanation_template.html`; checked by the Judge): the claim and evidence in `#see`, why it is unreal in `#physics`, the cause in `#gap`, the correction in `#fix`; self-contained, no scripts |
+| Explanation file | `explanation.html` of the case (Investigator, from `explanation_template.html`; checked by the Judge and by a first-year reader test): written for a first-year student; the scene map (Figure 1) in `#map`, the argument's steps in `#roadmap`, the claim and evidence in `#see`, why it is unreal in `#physics`, the cause in `#gap`, the correction in `#fix`; derivations in expandable steps; self-contained, no scripts |
 | Before / after videos | `pjl/fixes/<fix-id>/evidence/key.mp4`, as is (left) and with the fix (right), made by the Corrector with the same camera, seed and time window as the case; until then the case's `evidence/key.mp4` (demo correction) is shown as provisional |
 | Human verification | the finding: `verdict.md` (`ACCEPT`); the correction: `send_verdict.md` (`SEND`); `pjl/export.py --verifier <GitHub user>` may name the verifier (optional) |
 | Upstream PR | never opened by an agent on its own; only after `SEND` |
@@ -422,7 +422,7 @@ memory; with more memory, raise `PJL_CAP_MAX` and `PJL_SLOTS` together.
 (`budget_minutes`), the run-time limit of a fix (`runtime_limit_pct`, default 5), the number of
 seeds of a cost measurement (`cost_seeds`) and of the Uplift's logged comparison
 (`uplift_logged_seeds`), the Scout's minimum number of candidates, the size limit of a video, the
-prose limit of an explanation, and the language of the written records. The roles read it; the numbers in the role files are these defaults.
+prose limit of an explanation, the agent and model of the first-year reader test (`reader`), and the language of the written records. The roles read it; the numbers in the role files are these defaults.
 
 ## Layout
 ```
@@ -434,6 +434,8 @@ pjl/improve.py             end of a run: the improvement proposal and a prepared
 pjl/improvement.md         improve.py: the proposal (read and edit it before sending)
 pjl/proposals/             proposals collected from earlier runs (in the SolveSim2Real repository)
 pjl/config.json            workspace settings (budgets, limits, language); see "Workspace settings"
+pjl/reader.py, reader.md   the first-year reader test of an explanation (a small model reads the rendered page)
+pjl/examples/explanations/  worked example explanations besides the template (incline; spring with explicit Euler)
 pjl/examples/              labelled example output of the Uplift for simulations already run (not part of the core)
 pjl/current.diff           orchestrator: the current version, cumulative from the pinned commit (Uplift: carried to a new pin)
 pjl/history.md             orchestrator: one entry per round, append only

@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>spring_euler explanation (illustrative example)</title>
+<!--
+  TEMPLATE: copy it and replace everything between the "example" and "/example" markers, keeping the section ids,
+  the CSS classes and the structure of each step. The rules are in pjl/formats.md, "explanation.html".
+  Short form:
+  - Reader: a first-year physics / CS / math student. Anything beyond Newton, vectors, torque, derivatives and units
+    gets a Background expander at its first use.
+  - Figure 1 (#map) is the scene map: every body, axis, force, torque, length, angle and parameter of the page, with
+    its symbol and value; measured quantities marked with the measured marker; insets (a), (b), ... for zooms.
+    A symbol that is not in Figure 1 or defined by a numbered equation does not exist on the page.
+  - #roadmap: the argument in 4-6 numbered steps, each naming the section that proves it.
+  - Each derivation step: <div class="step"> with a plain claim line, the numbered equation, and under it
+    .why (where it comes from), .dir (assumed / required / follows; converse), .num (this scene's numbers, units);
+    then <details class="steps"> with every algebra step, and, for an idea beyond first year, <details class="bg">.
+    Reading with every expander closed must give the whole argument.
+  - Level 0 prose: at most three sentences between displays, about 1000 words in total (expanders, captions,
+    tables and the step lines are not counted).
+  - Inline SVG, arrowheads as paths (no <marker>, no id references), CSS colours only; no scripts.
+  - Before finishing: render (light, dark, phone, --open-details), walk the symbols, read Level 0 cold, run reader.py.
+-->
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0; --param: #7b3fb0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8; --param: #d0a8ff;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why, .pjl .eq .dir, .pjl .eq .num { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.3rem; }
+.pjl .eq .why::before { content: "Why: "; font-weight: 600; }
+.pjl .eq .dir::before { content: "Logic: "; font-weight: 600; }
+.pjl .eq .num::before { content: "Numbers: "; font-weight: 600; }
+/* derivation steps: Level 0 (claim + .eq), Level 1 (details.steps), Level 2 (details.bg) */
+.pjl .step { margin: 1.6rem 0; }
+.pjl .step > .claim { font-weight: 600; margin: 0 0 .2rem; }
+.pjl details { margin: .4rem 0 .6rem; border-left: 3px solid var(--rule); padding: .1rem 0 .1rem .8rem; }
+.pjl details > summary { cursor: pointer; color: var(--accent); font-size: .95rem; }
+.pjl details.bg { border-left-color: var(--param); }
+.pjl details.bg > summary { color: var(--param); }
+.pjl details[open] { background: var(--box); border-radius: 0 4px 4px 0; padding: .3rem .8rem .5rem; }
+.pjl details ol.lines { padding-left: 1.4rem; }
+.pjl details ol.lines li { margin: .35rem 0; }
+.pjl details ol.lines .r { color: var(--muted); font-size: .88rem; }
+/* the roadmap: numbered steps drawn as boxes with arrows */
+.pjl figure.roadmap ol { list-style: none; margin: 0; padding: 0; counter-reset: rm; }
+.pjl figure.roadmap li { counter-increment: rm; border: 1.5px solid var(--fg); border-radius: 6px; padding: .45rem .7rem;
+  margin: 0 0 1.6rem; position: relative; background: var(--bg); }
+.pjl figure.roadmap li::before { content: counter(rm) ". "; font-weight: 600; }
+.pjl figure.roadmap li:not(:last-child)::after { content: "\2193"; position: absolute; left: 50%; bottom: -1.55rem;
+  color: var(--muted); font-size: 1.2rem; }
+.pjl figure.roadmap li a { font-size: .88rem; margin-left: .3rem; }
+.pjl .lede { margin: .3rem 0 1rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .p { fill: var(--param); font-style: italic; } .pjl svg .pl { stroke: var(--param); stroke-width: 2; fill: none; }
+.pjl svg .meas { fill: var(--motion); font-style: normal; }  /* the measured marker ◉ */
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+</style>
+</head>
+<body>
+<main class="pjl">
+<!-- example -->
+<h1>Explicit Euler makes a frictionless spring gain energy: 2.7 times as much after one second</h1>
+<p class="lede">Observed: released at 0.10 m, the simulated mass swings out to 0.160 m within 1 s.
+Expected: a frictionless spring keeps its energy, so the swing stays 0.10 m.
+Cause and fix: explicit Euler multiplies the energy by 1.01 per step; updating the velocity first keeps the swing within 0.13 %.</p>
+<p class="lede"><small>Illustrative teaching example with a hypothetical simulator, not a real case: a model page for a case about an algorithm. Every number is computed in [E1].</small></p>
+
+<section id="map">
+<h2>1. The scene</h2>
+<figure>
+<svg viewBox="0 0 640 730" role="img" aria-label="Scene map: a mass on a frictionless track held by a spring to a wall, with its axis, force, parameters and clock; and the phase plane with the real circle and the outward spiral of the simulator">
+  <text x="8.0" y="26.0" style="font-size:21px;font-style:normal">(a)</text>
+  <circle class="pl" cx="610.0" cy="48.0" r="22"/>
+  <line class="pl" x1="610.0" y1="48.0" x2="610.0" y2="33.0"/>
+  <line class="pl" x1="610.0" y1="48.0" x2="621.0" y2="54.0"/>
+  <text class="p" x="578.0" y="36.0" text-anchor="end" style="font-size:21px">Δt = 0.01 s</text>
+  <text class="p" x="578.0" y="64.0" text-anchor="end" style="font-size:21px">n = 0, 1, …, 100</text>
+  <text class="p" x="578.0" y="94.0" text-anchor="end" style="font-size:21px">t<tspan dy="6" style="font-size:20px">n</tspan><tspan dy="-6"> = n Δt</tspan></text>
+  <rect class="ground" x="22" y="120" width="18" height="85" rx="0"/>
+  <rect class="ground" x="22" y="205" width="608" height="10" rx="0"/>
+  <rect class="body" x="370.0" y="150" width="60" height="55" rx="0"/>
+  <circle cx="400.0" cy="177.5" r="3.5" fill="currentColor"/>
+  <text class="p" x="400.0" y="138.0" text-anchor="middle" style="font-size:21px">m = 1.0 kg</text>
+  <polyline class="body" points="40.0,190.0 55.0,190.0 65.7,199.0 87.1,181.0 108.6,199.0 130.0,181.0 151.4,199.0 172.9,181.0 194.3,199.0 215.7,181.0 237.1,199.0 258.6,181.0 280.0,199.0 301.4,181.0 322.9,199.0 344.3,181.0 355.0,190.0 370.0,190.0" style="fill:none"/>
+  <text class="p" x="52.0" y="128.0" style="font-size:21px">k = 100 N/m</text>
+  <line class="guide" x1="110.0" y1="134.0" x2="110.0" y2="176.0"/>
+  <line class="f" x1="370.0" y1="163.0" x2="302.0" y2="163.0"/>
+  <path class="f head" d="M290.0,163.0 L302.0,157.6 L302.0,168.4 Z"/>
+  <text x="282.0" y="170.0" text-anchor="end" style="font-size:21px">F = −10 N</text>
+  <line class="v" x1="430.0" y1="172.0" x2="480.0" y2="172.0"/>
+  <path class="v head" d="M492.0,172.0 L480.0,177.4 L480.0,166.6 Z"/>
+  <text x="500.0" y="179.0" style="font-size:21px">v, v<tspan dy="6" style="font-size:20px">0</tspan><tspan dy="-6"> = 0</tspan></text>
+  <line class="ax" x1="50.0" y1="250.0" x2="613.0" y2="250.0"/>
+  <path class="ax head" d="M625.0,250.0 L613.0,255.4 L613.0,244.6 Z"/>
+  <text x="618.0" y="280.0" text-anchor="middle" style="font-size:21px">x</text>
+  <line class="ax" x1="140.0" y1="245.0" x2="140.0" y2="255.0"/>
+  <line class="ax" x1="200.0" y1="245.0" x2="200.0" y2="255.0"/>
+  <text class="up" x="200.0" y="277.0" text-anchor="middle" style="font-size:20px;font-style:normal">−0.10</text>
+  <line class="ax" x1="300.0" y1="245.0" x2="300.0" y2="255.0"/>
+  <text x="300.0" y="277.0" text-anchor="middle" style="font-size:20px;font-style:normal">O</text>
+  <line class="ax" x1="400.0" y1="245.0" x2="400.0" y2="255.0"/>
+  <text class="up" x="400.0" y="277.0" text-anchor="middle" style="font-size:20px;font-style:normal">0.10</text>
+  <line class="ax" x1="460.0" y1="245.0" x2="460.0" y2="255.0"/>
+  <line class="ref" x1="200.0" y1="219.0" x2="200.0" y2="241.0"/>
+  <line class="ref" x1="400.0" y1="219.0" x2="400.0" y2="241.0"/>
+  <circle class="v head" cx="139.7" cy="250" r="5"/>
+  <line class="dim" x1="300.0" y1="300.0" x2="400.0" y2="300.0"/>
+  <line class="dim" x1="300.0" y1="294.0" x2="300.0" y2="306.0"/>
+  <line class="dim" x1="400.0" y1="294.0" x2="400.0" y2="306.0"/>
+  <line class="dim" x1="139.7" y1="300.0" x2="300.0" y2="300.0"/>
+  <line class="dim" x1="139.7" y1="294.0" x2="139.7" y2="306.0"/>
+  <line class="dim" x1="300.0" y1="294.0" x2="300.0" y2="306.0"/>
+  <text x="362.0" y="330.0" text-anchor="middle" style="font-size:21px">x<tspan dy="6" style="font-size:20px">0</tspan><tspan dy="-6"> = 0.10 m</tspan></text>
+  <text x="290.0" y="330.0" text-anchor="end" style="font-size:21px"><tspan class="meas">◉</tspan> x<tspan dy="6" style="font-size:20px">95</tspan><tspan dy="-6"> = −0.160 m</tspan></text>
+  <line class="guide" x1="0.0" y1="352.0" x2="640.0" y2="352.0"/>
+  <text x="8.0" y="382.0" style="font-size:21px;font-style:normal">(b) phase plane</text>
+  <line class="ax" x1="20.0" y1="545.0" x2="350.0" y2="545.0"/>
+  <path class="ax head" d="M362.0,545.0 L350.0,550.4 L350.0,539.6 Z"/>
+  <text x="368.0" y="552.0" style="font-size:21px">ωx</text>
+  <line class="ax" x1="190.0" y1="712.0" x2="190.0" y2="408.0"/>
+  <path class="ax head" d="M190.0,396.0 L195.4,408.0 L184.6,408.0 Z"/>
+  <text x="200.0" y="412.0" style="font-size:21px">v</text>
+  <circle class="ref" cx="190.0" cy="545.0" r="85.0"/>
+  <polyline class="v" points="275.0,545.0 275.0,553.5 274.1,562.0 272.4,570.4 269.9,578.7 266.5,586.7 262.4,594.3 257.4,601.5 251.8,608.3 245.5,614.5 238.5,620.0 231.0,624.9 223.0,629.0 214.6,632.3 205.9,634.7 196.9,636.3 187.8,637.0 178.6,636.8 169.4,635.7 160.4,633.6 151.5,630.6 142.9,626.8 134.8,622.1 127.0,616.6 119.9,610.3 113.4,603.2 107.5,595.6 102.5,587.3 98.2,578.6 94.9,569.4 92.4,559.9 91.0,550.1 90.4,540.2 90.9,530.3 92.4,520.4 94.9,510.6 98.3,501.1 102.7,491.9 108.0,483.2 114.2,475.0 121.2,467.4 128.9,460.5 137.4,454.4 146.4,449.2 156.0,444.8 166.0,441.4 176.4,439.0 187.0,437.7 197.7,437.3 208.5,438.1 219.2,440.0 229.7,442.9 239.9,446.9 249.7,451.9 259.0,457.8 267.7,464.7 275.8,472.5 283.0,481.1 289.4,490.4 294.9,500.3 299.3,510.8 302.8,521.7 305.1,533.0 306.3,544.5 306.3,556.2 305.2,567.8 302.9,579.3 299.5,590.6 294.9,601.6 289.3,612.1 282.6,622.0 274.9,631.2 266.3,639.7 256.8,647.4 246.6,654.0 235.7,659.7 224.2,664.3 212.3,667.7 200.0,669.9 187.5,670.9 174.9,670.7 162.3,669.1 149.9,666.4 137.8,662.4 126.1,657.1 114.8,650.8 104.3,643.2 94.4,634.7 85.5,625.1 77.5,614.7 70.5,603.4 64.7,591.5 60.0,578.9 56.6,565.9 54.5,552.6 53.8,539.0 54.4,525.4 56.3,511.9 59.6,498.5 64.3,485.4 70.2,472.9" style="stroke-dasharray:none;stroke-width:2"/>
+  <path class="v head" d="M241.3,617.6 L246.7,605.6 L253.9,613.7 Z"/>
+  <circle cx="275.0" cy="545.0" r="4" fill="currentColor"/>
+  <text x="261.0" y="572.0" text-anchor="end" style="font-size:20px">n = 0</text>
+  <circle class="v head" cx="70.2" cy="472.9" r="5"/>
+  <text x="14.0" y="446.0" style="font-size:20px"><tspan class="meas">◉</tspan> n = 100</text>
+  <line class="dim" x1="190.0" y1="545.0" x2="250.1" y2="484.9"/>
+  <text x="234.0" y="534.0" style="font-size:21px">r</text>
+  <line class="ref" x1="400.0" y1="424.0" x2="435.0" y2="424.0"/>
+  <text x="445.0" y="430.0" style="font-size:20px">real motion</text>
+  <text x="400.0" y="458.0" style="font-size:20px">r = ωx<tspan dy="6" style="font-size:20px">0</tspan><tspan dy="-6"> = 1.0 m/s</tspan></text>
+  <line class="v" x1="400.0" y1="494.0" x2="435.0" y2="494.0" style="stroke-dasharray:none"/>
+  <text x="445.0" y="500.0" style="font-size:20px">explicit Euler</text>
+  <text x="445.0" y="527.0" style="font-size:20px">n = 0 … 100</text>
+  <circle class="v head" cx="417" cy="596" r="5"/>
+  <text x="445.0" y="602.0" style="font-size:20px">n = 100:</text>
+  <text x="400.0" y="630.0" style="font-size:20px">r = 1.64 m/s</text>
+  <line class="ax" x1="400.0" y1="676.0" x2="485.0" y2="676.0"/>
+  <line class="ax" x1="400.0" y1="670.0" x2="400.0" y2="682.0"/>
+  <line class="ax" x1="485.0" y1="670.0" x2="485.0" y2="682.0"/>
+  <text class="up" x="495.0" y="682.0" style="font-size:20px;font-style:normal">1 m/s</text>
+</svg>
+<figcaption>Figure 1. The scene map. (a) A block of mass <var>m</var> on a frictionless track, held to a wall by a spring of
+stiffness <var>k</var>, at its release position <var>x</var> = <var>x</var><sub>0</sub>. The position <var>x</var> of the block's centre is measured from
+O, where the spring has its rest length, positive to the right (tick labels in metres). Positions are to scale (100 units = 0.10 m);
+the block's size and the number of coils are not. The spring force <var>F</var> is drawn at release (scale: 8 units = 1 N); the green
+arrow gives the positive sense of the velocity <var>v</var>, which is zero at release. The clock badge carries the simulator's time step
+Δ<var>t</var> and step counter <var>n</var>. Blue dashed ticks: the real turning points ±<var>x</var><sub>0</sub>. <span class="meas">◉</span> Measured in the
+simulation: the farthest swing in the first second, <var>x</var><sub>95</sub> = −0.160 m, at step <var>n</var> = 95. (b) The phase plane: each state of
+the block is one point with horizontal coordinate <var>ωx</var> and vertical coordinate <var>v</var>, both in m/s (<var>ω</var> from eq. (3)).
+The real motion stays on the blue dashed circle of radius <var>r</var> = <var>ω</var><var>x</var><sub>0</sub> = 1.0 m/s; the simulator's states for
+<var>n</var> = 0 to 100 (green, joined by straight lines) spiral outward, clockwise, to <var>r</var> = 1.64 m/s at <var>n</var> = 100
+(<span class="meas">◉</span>). Scale bar: 1 m/s on both axes. Colours: red forces, green motion and simulated states, purple parameters,
+blue real (reference) values, grey geometry.</figcaption>
+</figure>
+<details class="bg"><summary>Background: the phase plane</summary>
+<p>For a block moving along a line, the position <var>x</var> and the velocity <var>v</var> at one instant together are called its
+<em>state</em>. Given the state and the forces, Newton's second law fixes the whole future motion; given only the position, it does not
+(the block could be passing through at any speed). So the state, not the position alone, is what a simulator stores and advances.</p>
+<p>The phase plane draws each state as one point, position on one axis and velocity on the other; as time passes, the point traces a path.
+Here the horizontal coordinate is <var>ωx</var> instead of <var>x</var>: multiplying by <var>ω</var> (unit 1/s) gives it the same unit as
+<var>v</var>, m/s. With this choice the real motion is a circle (eq. (6) shows why) and the distance <var>r</var> of the point from the
+origin measures the energy. A path that spirals outward is a motion whose energy grows.</p>
+</details>
+<div class="scroll"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene</th><th>Where in Figure 1</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td>O</td><td>origin of <var>x</var>: the block's centre when the spring has its rest length</td><td>–</td><td>–</td><td>(a), on the axis</td><td>definition</td></tr>
+<tr><td><var>x</var></td><td>position of the block's centre along the track, positive to the right</td><td>m</td><td><var>x</var><sub>0</sub> at release</td><td>(a), axis; (b), horizontal axis as <var>ωx</var></td><td>definition</td></tr>
+<tr><td><var>v</var></td><td>velocity of the block, <var>v</var> = d<var>x</var>/d<var>t</var>, positive to the right</td><td>m/s</td><td><var>v</var><sub>0</sub> = 0 at release</td><td>(a), green arrow; (b), vertical axis</td><td>definition</td></tr>
+<tr><td><var>t</var></td><td>time since release</td><td>s</td><td>0 to 1.0</td><td>(a), clock</td><td>definition</td></tr>
+<tr><td><var>m</var></td><td>mass of the block</td><td>kg</td><td>1.0</td><td>(a), at the block</td><td>given (illustrative)</td></tr>
+<tr><td><var>k</var></td><td>stiffness of the spring</td><td>N/m</td><td>100</td><td>(a), at the spring</td><td>given (illustrative)</td></tr>
+<tr><td><var>x</var><sub>0</sub></td><td>release position; the block starts from rest</td><td>m</td><td>0.10</td><td>(a), dimension line</td><td>given (illustrative)</td></tr>
+<tr><td><var>F</var></td><td>force of the spring on the block, positive to the right</td><td>N</td><td>−10 at release</td><td>(a), red arrow</td><td>eq. (1)</td></tr>
+<tr><td><var>ω</var></td><td>angular frequency of the real oscillation</td><td>rad/s</td><td>10</td><td>(b), axis <var>ωx</var></td><td>eq. (3)</td></tr>
+<tr><td><var>E</var></td><td>mechanical energy of block and spring</td><td>J</td><td>0.50, constant in reality</td><td>(b), through <var>r</var></td><td>eq. (5)</td></tr>
+<tr><td><var>r</var></td><td>distance of the state point (<var>ωx</var>, <var>v</var>) from the origin of the phase plane</td><td>m/s</td><td>1.0 in reality</td><td>(b), radius</td><td>eq. (6)</td></tr>
+<tr><td>Δ<var>t</var></td><td>the simulator's time step</td><td>s</td><td>0.01</td><td>(a), clock</td><td>Listing 1</td></tr>
+<tr><td><var>n</var></td><td>step counter of the simulator</td><td>–</td><td>0 to 100</td><td>(a), clock; (b), labels</td><td>Listing 1</td></tr>
+<tr><td><var>t</var><sub>n</sub></td><td>time after <var>n</var> steps</td><td>s</td><td><var>t</var><sub>100</sub> = 1.0</td><td>(a), clock</td><td>eq. (7)</td></tr>
+<tr><td><var>x</var><sub>n</sub>, <var>v</var><sub>n</sub></td><td>position and velocity computed by the simulator after <var>n</var> steps (explicit Euler in sections 5–7, symplectic Euler in section 8)</td><td>m, m/s</td><td><span class="meas">◉</span> <var>x</var><sub>95</sub> = −0.160 (measured)</td><td>(a) ◉; (b), green spiral</td><td>eqs. (8), (9), (14); [E1]</td></tr>
+<tr><td><var>E</var><sub>n</sub>, <var>r</var><sub>n</sub></td><td><var>E</var> and <var>r</var> of the simulator's state after <var>n</var> steps</td><td>J, m/s</td><td><span class="meas">◉</span> <var>E</var><sub>100</sub> = 1.352, <var>r</var><sub>100</sub> = 1.64 (measured)</td><td>(b) ◉</td><td>eq. (10); [E1]</td></tr>
+<tr><td><var>A</var><sub>n</sub></td><td>swing (largest distance from O) that the energy <var>E</var><sub>n</sub> allows</td><td>m</td><td><var>A</var><sub>100</sub> = 0.164</td><td>eq. (12)</td><td>eq. (12)</td></tr>
+<tr><td><var>Q</var><sub>n</sub></td><td>the quantity that symplectic Euler keeps exactly (a modified energy, in m²/s²)</td><td>m²/s²</td><td>1.0</td><td>eq. (15)</td><td>eq. (15)</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="roadmap">
+<h2>2. The argument in six steps</h2>
+<figure class="roadmap">
+<ol>
+<li>A real frictionless spring keeps its energy, 0.50 J, so the block swings between −0.10 m and +0.10 m forever. <a href="#physics">section 4</a></li>
+<li>The simulator computes each new position and velocity from the old position and the old velocity only (explicit Euler, time step 0.01 s). <a href="#algorithm">section 5</a></li>
+<li>Each such step multiplies the energy by exactly 1 + <var>ω</var>²Δ<var>t</var>² = 1.01. <a href="#gap">section 6</a></li>
+<li>After 100 steps (1 s) the energy is 1.01<sup>100</sup> = 2.70 times larger and the swing 0.164 m, which matches what is observed. <a href="#gap">section 6</a>, <a href="#see">section 3</a></li>
+<li>Negative damping, a stability threshold and rounding errors each predict something the tests do not show. <a href="#alternatives">section 7</a></li>
+<li>Updating the velocity first, and moving with the new velocity, keeps a nearby energy exactly: the swing stays within 0.13 % of 0.10 m. <a href="#fix">section 8</a></li>
+</ol>
+<figcaption>Figure 2. The argument. Each box is one claim and names the section that proves it.</figcaption>
+</figure>
+</section>
+
+<section id="see">
+<h2>3. What is observed</h2>
+<figure>
+<svg viewBox="0 0 640 410" role="img" aria-label="Position against time over one second: real cosine with amplitude 0.10 m, and the simulator's values swinging further each half-oscillation">
+  <line class="ax" x1="80.0" y1="360.0" x2="463.0" y2="360.0"/>
+  <path class="ax head" d="M475.0,360.0 L463.0,365.4 L463.0,354.6 Z"/>
+  <text x="488.0" y="390.0" style="font-size:21px">t (s)</text>
+  <line class="ax" x1="80.0" y1="360.0" x2="80.0" y2="24.0"/>
+  <path class="ax head" d="M80.0,12.0 L85.4,24.0 L74.6,24.0 Z"/>
+  <text x="92.0" y="24.0" style="font-size:21px">x (m)</text>
+  <line class="ax" x1="154.0" y1="355.0" x2="154.0" y2="365.0"/>
+  <text class="up" x="154.0" y="390.0" text-anchor="middle" style="font-size:20px;font-style:normal">0.2</text>
+  <line class="ax" x1="228.0" y1="355.0" x2="228.0" y2="365.0"/>
+  <text class="up" x="228.0" y="390.0" text-anchor="middle" style="font-size:20px;font-style:normal">0.4</text>
+  <line class="ax" x1="302.0" y1="355.0" x2="302.0" y2="365.0"/>
+  <text class="up" x="302.0" y="390.0" text-anchor="middle" style="font-size:20px;font-style:normal">0.6</text>
+  <line class="ax" x1="376.0" y1="355.0" x2="376.0" y2="365.0"/>
+  <text class="up" x="376.0" y="390.0" text-anchor="middle" style="font-size:20px;font-style:normal">0.8</text>
+  <line class="ax" x1="450.0" y1="355.0" x2="450.0" y2="365.0"/>
+  <text class="up" x="450.0" y="390.0" text-anchor="middle" style="font-size:20px;font-style:normal">1.0</text>
+  <text class="up" x="80.0" y="390.0" text-anchor="middle" style="font-size:20px;font-style:normal">0</text>
+  <line class="ax" x1="75.0" y1="323.3" x2="85.0" y2="323.3"/>
+  <text class="up" x="68.0" y="330.3" text-anchor="end" style="font-size:20px;font-style:normal">−0.2</text>
+  <line class="ax" x1="75.0" y1="250.0" x2="85.0" y2="250.0"/>
+  <text class="up" x="68.0" y="257.0" text-anchor="end" style="font-size:20px;font-style:normal">−0.1</text>
+  <line class="ax" x1="75.0" y1="176.7" x2="85.0" y2="176.7"/>
+  <text class="up" x="68.0" y="183.7" text-anchor="end" style="font-size:20px;font-style:normal">0.0</text>
+  <line class="ax" x1="75.0" y1="103.3" x2="85.0" y2="103.3"/>
+  <text class="up" x="68.0" y="110.3" text-anchor="end" style="font-size:20px;font-style:normal">0.1</text>
+  <line class="ax" x1="75.0" y1="30.0" x2="85.0" y2="30.0"/>
+  <text class="up" x="68.0" y="37.0" text-anchor="end" style="font-size:20px;font-style:normal">0.2</text>
+  <line class="guide" x1="80.0" y1="250.0" x2="450.0" y2="250.0"/>
+  <line class="guide" x1="80.0" y1="176.7" x2="450.0" y2="176.7"/>
+  <line class="guide" x1="80.0" y1="103.3" x2="450.0" y2="103.3"/>
+  <polyline class="ref" points="80.0,103.3 80.9,103.4 81.8,103.4 82.8,103.5 83.7,103.7 84.6,103.9 85.5,104.2 86.5,104.5 87.4,104.8 88.3,105.2 89.2,105.6 90.2,106.1 91.1,106.6 92.0,107.2 93.0,107.8 93.9,108.4 94.8,109.1 95.7,109.9 96.7,110.6 97.6,111.5 98.5,112.3 99.4,113.2 100.3,114.1 101.3,115.1 102.2,116.1 103.1,117.2 104.0,118.3 105.0,119.4 105.9,120.6 106.8,121.8 107.8,123.0 108.7,124.3 109.6,125.6 110.5,126.9 111.5,128.3 112.4,129.7 113.3,131.1 114.2,132.5 115.2,134.0 116.1,135.5 117.0,137.0 117.9,138.6 118.8,140.2 119.8,141.8 120.7,143.4 121.6,145.0 122.6,146.7 123.5,148.4 124.4,150.1 125.3,151.8 126.2,153.5 127.2,155.3 128.1,157.1 129.0,158.8 129.9,160.6 130.9,162.4 131.8,164.2 132.7,166.0 133.7,167.8 134.6,169.7 135.5,171.5 136.4,173.3 137.3,175.1 138.3,177.0 139.2,178.8 140.1,180.6 141.1,182.5 142.0,184.3 142.9,186.1 143.8,187.9 144.8,189.7 145.7,191.5 146.6,193.3 147.5,195.1 148.4,196.9 149.4,198.6 150.3,200.4 151.2,202.1 152.2,203.8 153.1,205.5 154.0,207.2 154.9,208.8 155.8,210.5 156.8,212.1 157.7,213.7 158.6,215.3 159.6,216.8 160.5,218.3 161.4,219.8 162.3,221.3 163.2,222.7 164.2,224.1 165.1,225.5 166.0,226.9 166.9,228.2 167.9,229.5 168.8,230.7 169.7,232.0 170.6,233.2 171.6,234.3 172.5,235.4 173.4,236.5 174.4,237.5 175.3,238.5 176.2,239.5 177.1,240.4 178.1,241.3 179.0,242.2 179.9,243.0 180.8,243.7 181.8,244.4 182.7,245.1 183.6,245.8 184.5,246.4 185.4,246.9 186.4,247.4 187.3,247.9 188.2,248.3 189.1,248.7 190.1,249.0 191.0,249.3 191.9,249.5 192.8,249.7 193.8,249.8 194.7,249.9 195.6,250.0 196.6,250.0 197.5,250.0 198.4,249.9 199.3,249.7 200.2,249.6 201.2,249.3 202.1,249.1 203.0,248.8 203.9,248.4 204.9,248.0 205.8,247.6 206.7,247.1 207.6,246.5 208.6,246.0 209.5,245.3 210.4,244.7 211.3,244.0 212.3,243.2 213.2,242.4 214.1,241.6 215.0,240.7 216.0,239.8 216.9,238.9 217.8,237.9 218.8,236.8 219.7,235.8 220.6,234.7 221.5,233.5 222.5,232.4 223.4,231.1 224.3,229.9 225.2,228.6 226.2,227.3 227.1,226.0 228.0,224.6 228.9,223.2 229.9,221.8 230.8,220.3 231.7,218.8 232.6,217.3 233.5,215.8 234.5,214.2 235.4,212.6 236.3,211.0 237.2,209.4 238.2,207.7 239.1,206.1 240.0,204.4 240.9,202.7 241.9,200.9 242.8,199.2 243.7,197.5 244.7,195.7 245.6,193.9 246.5,192.1 247.4,190.3 248.3,188.5 249.3,186.7 250.2,184.9 251.1,183.1 252.1,181.2 253.0,179.4 253.9,177.6 254.8,175.7 255.8,173.9 256.7,172.1 257.6,170.3 258.5,168.4 259.4,166.6 260.4,164.8 261.3,163.0 262.2,161.2 263.1,159.4 264.1,157.6 265.0,155.9 265.9,154.1 266.9,152.4 267.8,150.7 268.7,148.9 269.6,147.3 270.6,145.6 271.5,143.9 272.4,142.3 273.3,140.7 274.2,139.1 275.2,137.6 276.1,136.0 277.0,134.5 278.0,133.0 278.9,131.6 279.8,130.1 280.7,128.7 281.6,127.3 282.6,126.0 283.5,124.7 284.4,123.4 285.4,122.2 286.3,121.0 287.2,119.8 288.1,118.7 289.0,117.5 290.0,116.5 290.9,115.5 291.8,114.5 292.8,113.5 293.7,112.6 294.6,111.7 295.5,110.9 296.4,110.1 297.4,109.4 298.3,108.7 299.2,108.0 300.1,107.4 301.1,106.8 302.0,106.3 302.9,105.8 303.9,105.3 304.8,104.9 305.7,104.6 306.6,104.2 307.5,104.0 308.5,103.8 309.4,103.6 310.3,103.5 311.2,103.4 312.2,103.3 313.1,103.3 314.0,103.4 315.0,103.5 315.9,103.6 316.8,103.8 317.7,104.1 318.6,104.4 319.6,104.7 320.5,105.1 321.4,105.5 322.4,105.9 323.3,106.4 324.2,107.0 325.1,107.6 326.1,108.2 327.0,108.9 327.9,109.6 328.8,110.4 329.8,111.2 330.7,112.0 331.6,112.9 332.5,113.8 333.5,114.8 334.4,115.8 335.3,116.8 336.2,117.9 337.1,119.0 338.1,120.2 339.0,121.4 339.9,122.6 340.8,123.9 341.8,125.1 342.7,126.5 343.6,127.8 344.6,129.2 345.5,130.6 346.4,132.1 347.3,133.5 348.2,135.0 349.2,136.5 350.1,138.1 351.0,139.7 351.9,141.3 352.9,142.9 353.8,144.5 354.7,146.2 355.6,147.8 356.6,149.5 357.5,151.2 358.4,153.0 359.4,154.7 360.3,156.5 361.2,158.2 362.1,160.0 363.1,161.8 364.0,163.6 364.9,165.4 365.8,167.2 366.8,169.1 367.7,170.9 368.6,172.7 369.5,174.5 370.4,176.4 371.4,178.2 372.3,180.0 373.2,181.9 374.2,183.7 375.1,185.5 376.0,187.3 376.9,189.1 377.9,190.9 378.8,192.7 379.7,194.5 380.6,196.3 381.5,198.1 382.5,199.8 383.4,201.5 384.3,203.3 385.2,205.0 386.2,206.6 387.1,208.3 388.0,209.9 388.9,211.6 389.9,213.2 390.8,214.7 391.7,216.3 392.6,217.8 393.6,219.3 394.5,220.8 395.4,222.3 396.3,223.7 397.3,225.1 398.2,226.4 399.1,227.8 400.1,229.1 401.0,230.3 401.9,231.6 402.8,232.8 403.8,233.9 404.7,235.1 405.6,236.1 406.5,237.2 407.4,238.2 408.4,239.2 409.3,240.1 410.2,241.0 411.2,241.9 412.1,242.7 413.0,243.5 413.9,244.2 414.9,244.9 415.8,245.6 416.7,246.2 417.6,246.7 418.6,247.2 419.5,247.7 420.4,248.2 421.3,248.5 422.2,248.9 423.2,249.2 424.1,249.4 425.0,249.6 426.0,249.8 426.9,249.9 427.8,250.0 428.7,250.0 429.6,250.0 430.6,249.9 431.5,249.8 432.4,249.6 433.3,249.4 434.3,249.2 435.2,248.9 436.1,248.5 437.1,248.1 438.0,247.7 438.9,247.2 439.8,246.7 440.8,246.2 441.7,245.5 442.6,244.9 443.5,244.2 444.4,243.5 445.4,242.7 446.3,241.9 447.2,241.0 448.1,240.1 449.1,239.2 450.0,238.2"/>
+  <polyline class="v" points="80.0,103.3 83.7,103.3 87.4,104.1 91.1,105.5 94.8,107.7 98.5,110.6 102.2,114.2 105.9,118.5 109.6,123.4 113.3,128.8 117.0,134.8 120.7,141.3 124.4,148.2 128.1,155.4 131.8,162.9 135.5,170.7 139.2,178.6 142.9,186.5 146.6,194.4 150.3,202.2 154.0,209.9 157.7,217.3 161.4,224.3 165.1,231.0 168.8,237.2 172.5,242.8 176.2,247.8 179.9,252.2 183.6,255.8 187.3,258.7 191.0,260.8 194.7,262.1 198.4,262.6 202.1,262.1 205.8,260.9 209.5,258.8 213.2,255.8 216.9,252.0 220.6,247.4 224.3,242.1 228.0,236.0 231.7,229.4 235.4,222.1 239.1,214.3 242.8,206.0 246.5,197.3 250.2,188.4 253.9,179.3 257.6,170.0 261.3,160.7 265.0,151.5 268.7,142.4 272.4,133.6 276.1,125.1 279.8,117.1 283.5,109.6 287.2,102.7 290.9,96.4 294.6,90.9 298.3,86.2 302.0,82.3 305.7,79.4 309.4,77.4 313.1,76.3 316.8,76.3 320.5,77.3 324.2,79.2 327.9,82.2 331.6,86.1 335.3,91.0 339.0,96.8 342.7,103.4 346.4,110.9 350.1,119.0 353.8,127.9 357.5,137.3 361.2,147.2 364.9,157.5 368.6,168.0 372.3,178.8 376.0,189.7 379.7,200.5 383.4,211.2 387.1,221.7 390.8,231.8 394.5,241.5 398.2,250.6 401.9,259.1 405.6,266.8 409.3,273.8 413.0,279.8 416.7,284.8 420.4,288.8 424.1,291.7 427.8,293.5 431.5,294.2 435.2,293.7 438.9,292.0 442.6,289.1 446.3,285.1 450.0,280.0" style="stroke-dasharray:none"/>
+  <text x="460.0" y="245.2" style="font-size:20px">real</text>
+  <text x="460.0" y="287.0" style="font-size:20px">explicit Euler</text>
+  <circle class="v head" cx="431.5" cy="294.2" r="5"/>
+  <text x="423.5" y="338.0" text-anchor="end" style="font-size:20px"><tspan class="meas">◉</tspan> x<tspan dy="6" style="font-size:20px">95</tspan><tspan dy="-6"> = −0.160 m</tspan></text>
+</svg>
+<figcaption>Figure 3. Position <var>x</var> against time <var>t</var> over the first second. Blue dashed: the real motion
+<var>x</var> = <var>x</var><sub>0</sub> cos <var>ωt</var> (eq. (4)). Green: the simulator's positions <var>x</var><sub>n</sub> at the times <var>t</var><sub>n</sub> = <var>n</var>Δ<var>t</var>,
+101 points joined by straight lines [E1]. Grey dashed lines: <var>x</var> = 0 and ±<var>x</var><sub>0</sub> = ±0.10 m. The time axis is drawn at
+<var>x</var> = −0.25 m. To scale on both axes.</figcaption>
+</figure>
+<p>The simulated block swings farther at every half-oscillation; its farthest swing in the first second is <var>x</var><sub>95</sub> = −0.160 m, at <var>t</var> = 0.95 s.
+Its energy, computed from the simulator's own position and velocity (eq. (6) below), is <var>E</var><sub>100</sub> = 1.352 J at <var>t</var> = 1 s, 2.70 times the 0.50 J at release.</p>
+<div class="scroll"><table>
+<thead><tr><th>Quantity, first second</th><th>Real (eq. (4), (5))</th><th>Simulator (measured, [E1])</th></tr></thead>
+<tbody>
+<tr><td>farthest swing from O</td><td>0.100 m</td><td><span class="meas">◉</span> 0.160 m (step 95)</td></tr>
+<tr><td>position at <var>t</var> = 1 s</td><td>−0.084 m</td><td>−0.141 m</td></tr>
+<tr><td>energy at <var>t</var> = 1 s</td><td>0.500 J</td><td><span class="meas">◉</span> 1.352 J</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="physics">
+<h2>4. What the real system does</h2>
+<figure>
+<svg viewBox="0 0 640 280" role="img" aria-label="Hooke's law: the spring force F against the position x is a straight line of slope minus k through the origin">
+  <line class="ax" x1="70.0" y1="150.0" x2="488.0" y2="150.0"/>
+  <path class="ax head" d="M500.0,150.0 L488.0,155.4 L488.0,144.6 Z"/>
+  <text x="508.0" y="157.0" style="font-size:21px">x (m)</text>
+  <line class="ax" x1="280.0" y1="270.0" x2="280.0" y2="26.0"/>
+  <path class="ax head" d="M280.0,14.0 L285.4,26.0 L274.6,26.0 Z"/>
+  <text x="292.0" y="30.0" style="font-size:21px">F (N)</text>
+  <line class="f" x1="80.0" y1="50.0" x2="480.0" y2="250.0"/>
+  <text x="118.0" y="44.0" style="font-size:21px">F = −kx</text>
+  <line class="guide" x1="380.0" y1="150.0" x2="380.0" y2="200.0"/>
+  <line class="guide" x1="280.0" y1="200.0" x2="380.0" y2="200.0"/>
+  <circle cx="380.0" cy="200.0" r="4" fill="currentColor"/>
+  <line class="ax" x1="380.0" y1="145.0" x2="380.0" y2="155.0"/>
+  <text x="388.0" y="132.0" style="font-size:21px">x<tspan dy="6" style="font-size:20px">0</tspan><tspan dy="-6"> = 0.10</tspan></text>
+  <line class="ax" x1="275.0" y1="200.0" x2="285.0" y2="200.0"/>
+  <text class="up" x="268.0" y="207.0" text-anchor="end" style="font-size:20px;font-style:normal">−10</text>
+  <text x="394.0" y="188.0" style="font-size:21px">F = −10 N at release</text>
+  <text class="p" x="300.0" y="84.0" style="font-size:21px">slope −k = −100 N/m</text>
+</svg>
+<figcaption>Figure 4. Hooke's law, eq. (1): the spring force <var>F</var> against the position <var>x</var> is a straight line through O
+with slope −<var>k</var>. At release (<var>x</var> = <var>x</var><sub>0</sub>) the force is −10 N, the red arrow of Figure 1(a). Scales: 100 units = 0.10 m, 50 units = 10 N.</figcaption>
+</figure>
+<p>Steps 1 to 6 derive the real motion from Hooke's law and Newton's second law.</p>
+<div class="step" id="s1">
+  <p class="claim">Step 1. The spring pulls the block back toward O with a force proportional to its displacement.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><mi>F</mi><mo>=</mo><mo>−</mo><mi>k</mi><mi>x</mi></math></div><span class="n">(1)</span>
+    <span class="why">Hooke's law for an ideal spring [S1]; <var>x</var> and <var>F</var> are both positive to the right, Figure 1(a).</span>
+    <span class="dir">Assumed: an ideal spring (linear, massless). The minus sign: a stretched spring (<var>x</var> &gt; 0) pulls left (<var>F</var> &lt; 0), a compressed one pushes right.</span>
+    <span class="num">at release <var>F</var> = −100 N/m × 0.10 m = −10 N, the arrow in Figure 1(a). Units: N/m × m = N.</span>
+  </div>
+</div>
+<div class="step" id="s2">
+  <p class="claim">Step 2. Newton's second law turns this force into an equation of motion.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><mi>m</mi><mfrac><mrow><msup><mi mathvariant="normal">d</mi><mn>2</mn></msup><mi>x</mi></mrow><mrow><mi mathvariant="normal">d</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mo>−</mo><mi>k</mi><mi>x</mi></math></div><span class="n">(2)</span>
+    <span class="why">Newton's second law along <var>x</var>, with the force from (1). The weight and the push of the track are vertical and cancel; the track is frictionless.</span>
+    <span class="dir">Assumed: the spring force is the only horizontal force. Follows: (2) holds at every instant.</span>
+    <span class="num">at release d²<var>x</var>/d<var>t</var>² = −100 × 0.10 / 1.0 = −10 m/s². Units: (N/m × m)/kg = m/s².</span>
+  </div>
+</div>
+<div class="step" id="s3">
+  <p class="claim">Step 3. One combination of the parameters sets how fast the block oscillates.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><mtable columnalign="left"><mtr><mtd><mi>ω</mi><mo>=</mo><msqrt><mfrac><mi>k</mi><mi>m</mi></mfrac></msqrt></mtd></mtr><mtr><mtd><mtext>so (2) reads</mtext><mspace width="0.5em"/><mfrac><mrow><msup><mi mathvariant="normal">d</mi><mn>2</mn></msup><mi>x</mi></mrow><mrow><mi mathvariant="normal">d</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mi>x</mi></mtd></mtr></mtable></math></div><span class="n">(3)</span>
+    <span class="why">Definition of <var>ω</var>; then (2) divided by <var>m</var>.</span>
+    <span class="dir">Definition, then a rewriting of (2): no new assumption.</span>
+    <span class="num"><var>ω</var> = √(100/1.0) = 10 rad/s. Units: √((N/m)/kg) = √(1/s²) = 1/s.</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary><ol class="lines">
+    <li><div class="scroll"><math display="block"><mfrac><mrow><mi>m</mi><mfrac><mrow><msup><mi mathvariant="normal">d</mi><mn>2</mn></msup><mi>x</mi></mrow><mrow><mi mathvariant="normal">d</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac></mrow><mi>m</mi></mfrac><mo>=</mo><mo>−</mo><mfrac><mi>k</mi><mi>m</mi></mfrac><mi>x</mi></math></div><span class="r">divide both sides of (2) by m</span></li>
+    <li><div class="scroll"><math display="block"><mfrac><mrow><msup><mi mathvariant="normal">d</mi><mn>2</mn></msup><mi>x</mi></mrow><mrow><mi mathvariant="normal">d</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mi>x</mi></math></div><span class="r">k/m = ω², by squaring the definition of ω</span></li>
+  </ol></details>
+</div>
+<div class="step" id="s4">
+  <p class="claim">Step 4. The real block oscillates for ever with the same swing <var>x</var><sub>0</sub>.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><mtable columnalign="left"><mtr><mtd><mi>x</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><mo>cos</mo><mrow><mo>(</mo><mi>ω</mi><mi>t</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mi>v</mi><mrow><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mi>ω</mi><msub><mi>x</mi><mn>0</mn></msub><mo>sin</mo><mrow><mo>(</mo><mi>ω</mi><mi>t</mi><mo>)</mo></mrow></mtd></mtr></mtable></math></div><span class="n">(4)</span>
+    <span class="why">the solution of (3) that starts from rest at <var>x</var><sub>0</sub> [S1]; checked by substitution in "Show every step".</span>
+    <span class="dir">Assumed: (3) and the start <var>x</var>(0) = <var>x</var><sub>0</sub>, <var>v</var>(0) = 0. Follows: (4), and it is the only motion with this start (Background). Hence |<var>x</var>| ≤ <var>x</var><sub>0</sub> at all times.</span>
+    <span class="num">the swing is 0.10 m; one oscillation takes 2π/<var>ω</var> = 0.628 s, so the first second holds 1.59 oscillations; <var>x</var>(1 s) = 0.10 cos 10 = −0.084 m.</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary><ol class="lines">
+    <li><div class="scroll"><math display="block"><mi>v</mi><mo>=</mo><mfrac><mrow><mi mathvariant="normal">d</mi><mi>x</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mi>ω</mi><msub><mi>x</mi><mn>0</mn></msub><mo>sin</mo><mrow><mo>(</mo><mi>ω</mi><mi>t</mi><mo>)</mo></mrow></math></div><span class="r">differentiate x(t) = x₀ cos ωt (chain rule): the second half of (4)</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><mfrac><mrow><msup><mi mathvariant="normal">d</mi><mn>2</mn></msup><mi>x</mi></mrow><mrow><mi mathvariant="normal">d</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><msub><mi>x</mi><mn>0</mn></msub><mo>cos</mo><mrow><mo>(</mo><mi>ω</mi><mi>t</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mi>x</mi></mtd></mtr></mtable></math></div><span class="r">differentiate once more; the result is −ω² times x, so (3) holds</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><mi>x</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><mo>cos</mo><mn>0</mn></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><mo>,</mo><mspace width="1em"/><mi>v</mi><mrow><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mo>=</mo><mo>−</mo><mi>ω</mi><msub><mi>x</mi><mn>0</mn></msub><mo>sin</mo><mn>0</mn><mo>=</mo><mn>0</mn></mtd></mtr></mtable></math></div><span class="r">cos 0 = 1, sin 0 = 0: the start matches</span></li>
+  </ol></details>
+  <details class="bg"><summary>Background: why there is no other motion</summary><p>Suppose two motions both satisfy (3) and both start at <var>x</var><sub>0</sub> from rest. Their difference <var>D</var>(<var>t</var>) also satisfies (3) (the equation is linear: differences of solutions are solutions) and starts with <var>D</var> = 0 and d<var>D</var>/d<var>t</var> = 0. Step 5 below shows that for any solution of (3) the quantity ½<var>m</var>(d<var>D</var>/d<var>t</var>)² + ½<var>k</var><var>D</var>² never changes. It is zero at the start, so it is zero for ever; a sum of two squares is zero only if both are, so <var>D</var> = 0 at all times: the two motions are the same.</p></details>
+</div>
+<div class="step" id="s5">
+  <p class="claim">Step 5. The energy of block and spring never changes.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>k</mi><msup><mi>x</mi><mn>2</mn></msup><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>k</mi><msup><msub><mi>x</mi><mn>0</mn></msub><mn>2</mn></msup></math></div><span class="n">(5)</span>
+    <span class="why">the energy of the block (kinetic, ½<var>mv</var>²) plus that of the spring (potential, ½<var>kx</var>²); its rate of change is zero by (2), see "Show every step".</span>
+    <span class="dir">Assumed: (2), that is, only the spring force acts along <var>x</var>, no friction. Follows: d<var>E</var>/d<var>t</var> = 0, so <var>E</var> keeps its value at release.</span>
+    <span class="num"><var>E</var> = ½ × 100 × 0.10² = 0.50 J. Units: N/m × m² = N m = J.</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary><ol class="lines">
+    <li><div class="scroll"><math display="block"><mfrac><mrow><mi mathvariant="normal">d</mi><mi>E</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>m</mi><mi>v</mi><mfrac><mrow><mi mathvariant="normal">d</mi><mi>v</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>+</mo><mi>k</mi><mi>x</mi><mfrac><mrow><mi mathvariant="normal">d</mi><mi>x</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac></math></div><span class="r">differentiate E; chain rule on v² and on x²</span></li>
+    <li><div class="scroll"><math display="block"><mfrac><mrow><mi mathvariant="normal">d</mi><mi>E</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>v</mi><mrow><mo>(</mo><mi>m</mi><mfrac><mrow><msup><mi mathvariant="normal">d</mi><mn>2</mn></msup><mi>x</mi></mrow><mrow><mi mathvariant="normal">d</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mo>+</mo><mi>k</mi><mi>x</mi><mo>)</mo></mrow></math></div><span class="r">dx/dt = v and dv/dt = d²x/dt²; take v out of both terms</span></li>
+    <li><div class="scroll"><math display="block"><mfrac><mrow><mi mathvariant="normal">d</mi><mi>E</mi></mrow><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>v</mi><mo>×</mo><mn>0</mn><mo>=</mo><mn>0</mn></math></div><span class="r">the bracket is zero by (2)</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msup><mn>0</mn><mn>2</mn></msup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>k</mi><msup><msub><mi>x</mi><mn>0</mn></msub><mn>2</mn></msup></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>k</mi><msup><msub><mi>x</mi><mn>0</mn></msub><mn>2</mn></msup></mtd></mtr></mtable></math></div><span class="r">evaluate at release, v = 0 and x = x₀</span></li>
+  </ol></details>
+  <details class="bg"><summary>Background: why a spring conserves energy</summary><p>A force does work <var>F</var> d<var>x</var> on a small displacement d<var>x</var>, and this work changes the kinetic energy (work–energy theorem). The spring force depends only on where the block is, not on how fast or in which direction it moves. Its work from a position <var>x</var><sub>a</sub> to <var>x</var><sub>b</sub> is therefore the same on every path: the integral of −<var>kx</var> d<var>x</var>, which is −(½<var>kx</var><sub>b</sub>² − ½<var>kx</var><sub>a</sub>²). Kinetic energy gained equals spring energy ½<var>kx</var>² lost, and the sum stays fixed. Friction is different: it always opposes the motion, so its work is negative on every path and the energy leaks away as heat. This track has none.</p></details>
+</div>
+<div class="step" id="s6">
+  <p class="claim">Step 6. In the phase plane the energy is the squared distance from the origin, so the real state moves on a circle.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><mtable columnalign="left"><mtr><mtd><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><mrow><mo>(</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup><mo>)</mo></mrow><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msup><mi>r</mi><mn>2</mn></msup></mtd></mtr><mtr><mtd><mi>r</mi><mo>=</mo><msqrt><mrow><msup><mrow><mo>(</mo><mi>ω</mi><mi>x</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup></mrow></msqrt></mtd></mtr></mtable></math></div><span class="n">(6)</span>
+    <span class="why">(5) with <var>k</var> = <var>mω</var>² from (3); <var>r</var> is the distance of the point (<var>ωx</var>, <var>v</var>) from the origin in Figure 1(b) (Pythagoras).</span>
+    <span class="dir">Definition of <var>r</var>; with (5) it follows that constant <var>E</var> and constant <var>r</var> are the same statement. The same formula, applied to the simulator's state, defines <var>E</var><sub>n</sub> and <var>r</var><sub>n</sub>.</span>
+    <span class="num">real motion: <var>r</var> = <var>ωx</var><sub>0</sub> = 10 × 0.10 = 1.0 m/s and <var>E</var> = ½ × 1.0 × 1.0² = 0.50 J, as in (5). Units: kg × (m/s)² = J.</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary><ol class="lines">
+    <li><div class="scroll"><math display="block"><mi>k</mi><mo>=</mo><mi>m</mi><msup><mi>ω</mi><mn>2</mn></msup></math></div><span class="r">square ω = √(k/m) from (3) and multiply by m</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup><mo>+</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msup><mi>ω</mi><mn>2</mn></msup><msup><mi>x</mi><mn>2</mn></msup></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><mrow><mo>(</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup><mo>)</mo></mrow></mtd></mtr></mtable></math></div><span class="r">substitute in (5) and take ½m out</span></li>
+    <li><div class="scroll"><math display="block"><msup><mi>r</mi><mn>2</mn></msup><mo>=</mo><msup><mrow><mo>(</mo><mi>ω</mi><mi>x</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mi>v</mi><mn>2</mn></msup></math></div><span class="r">Pythagoras: the point has coordinates ωx and v</span></li>
+    <li><div class="scroll"><math display="block"><mi>E</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><msup><mi>r</mi><mn>2</mn></msup></math></div><span class="r">combine the two lines above</span></li>
+  </ol></details>
+</div>
+</section>
+
+<section id="algorithm">
+<h2>5. What the simulator computes</h2>
+<figure>
+<pre><span>1</span>  def step(x, v, dt, k, m):
+<span>2</span>      a = -(k / m) * x    # OLD x
+<span>3</span>      x_new = x + dt * v  # OLD v
+<span>4</span>      v_new = v + dt * a  # OLD a
+<span>5</span>      return x_new, v_new
+<span>6</span>
+<span>7</span>  x, v, dt = 0.10, 0.0, 0.01
+<span>8</span>  for n in range(100):    # 1 s
+<span>9</span>      x, v = step(x, v, dt, 100.0, 1.0)</pre>
+<figcaption>Listing 1. The integrator of the hypothetical simulator (Python; k = 100 N/m, m = 1.0 kg, released from rest at 0.10 m, 100 steps of 0.01 s = 1 s). Both updates, lines 3 and 4, use the state from the start of the step: the OLD position, velocity and acceleration.</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 640 262" role="img" aria-label="One explicit Euler step: the old state gives the slopes, the slopes times the time step are added to the old state, and the clock advances">
+  <rect class="body" x="6" y="50" width="180" height="100" rx="6"/>
+  <text x="96.0" y="36.0" text-anchor="middle" style="font-size:20px;font-style:normal">step n</text>
+  <text x="96.0" y="92.0" text-anchor="middle" style="font-size:21px">x<tspan dy="6" style="font-size:20px">n</tspan></text>
+  <text x="96.0" y="128.0" text-anchor="middle" style="font-size:21px">v<tspan dy="6" style="font-size:20px">n</tspan></text>
+  <rect class="body" x="230" y="50" width="180" height="100" rx="6"/>
+  <text x="320.0" y="36.0" text-anchor="middle" style="font-size:20px;font-style:normal">slopes (OLD state)</text>
+  <text x="320.0" y="92.0" text-anchor="middle" style="font-size:21px">dx/dt ≈ v<tspan dy="6" style="font-size:20px">n</tspan></text>
+  <text x="320.0" y="128.0" text-anchor="middle" style="font-size:21px">dv/dt ≈ −ω<tspan dy="-9" style="font-size:20px">2</tspan><tspan dy="9">x</tspan><tspan dy="6" style="font-size:20px">n</tspan></text>
+  <rect class="body" x="454" y="50" width="180" height="100" rx="6"/>
+  <text x="544.0" y="36.0" text-anchor="middle" style="font-size:20px;font-style:normal">step n + 1</text>
+  <text x="544.0" y="92.0" text-anchor="middle" style="font-size:21px">x<tspan dy="6" style="font-size:20px">n</tspan><tspan dy="-6"> + Δt v</tspan><tspan dy="6" style="font-size:20px">n</tspan></text>
+  <text x="544.0" y="128.0" text-anchor="middle" style="font-size:21px">v<tspan dy="6" style="font-size:20px">n</tspan><tspan dy="-6"> − Δt ω</tspan><tspan dy="-9" style="font-size:20px">2</tspan><tspan dy="9">x</tspan><tspan dy="6" style="font-size:20px">n</tspan></text>
+  <line class="ax" x1="186.0" y1="100.0" x2="216.0" y2="100.0"/>
+  <path class="ax head" d="M228.0,100.0 L216.0,105.4 L216.0,94.6 Z"/>
+  <line class="ax" x1="410.0" y1="100.0" x2="440.0" y2="100.0"/>
+  <path class="ax head" d="M452.0,100.0 L440.0,105.4 L440.0,94.6 Z"/>
+  <text x="431.0" y="182.0" text-anchor="middle" style="font-size:20px;font-style:normal">× Δt, add</text>
+  <polyline class="ax" points="544.0,150.0 544.0,218.0 96.0,218.0" style="fill:none"/>
+  <line class="ax" x1="96.0" y1="218.0" x2="96.0" y2="164.0"/>
+  <path class="ax head" d="M96.0,152.0 L101.4,164.0 L90.6,164.0 Z"/>
+  <text class="p" x="320.0" y="250.0" text-anchor="middle" style="font-size:20px">n → n + 1: clock advances by Δt</text>
+</svg>
+<figcaption>Figure 5. One step of explicit Euler, eqs. (8) and (9). The slopes d<var>x</var>/d<var>t</var> and d<var>v</var>/d<var>t</var> are
+evaluated at the old state, multiplied by Δ<var>t</var> and added to it; nothing computed in this step is used again within it. Then <var>n</var>
+increases by 1 and the clock of Figure 1(a) advances by Δ<var>t</var>.</figcaption>
+</figure>
+<p>Steps 7 to 9 write Listing 1 as equations.</p>
+<div class="step" id="s7">
+  <p class="claim">Step 7. The simulator moves time forward in equal steps.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><msub><mi>t</mi><mi>n</mi></msub><mo>=</mo><mi>n</mi><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></math></div><span class="n">(7)</span>
+    <span class="why">definition: the loop of Listing 1, lines 7–9; the clock badge of Figure 1(a).</span>
+    <span class="num">Δ<var>t</var> = 0.01 s, so <var>t</var><sub>100</sub> = 100 × 0.01 s = 1.0 s.</span>
+  </div>
+  <details class="bg"><summary>Background: what a time-stepping integrator does</summary><p>A computer cannot follow a continuous motion; it stores the state (<var>x</var>, <var>v</var>) at the times 0, Δ<var>t</var>, 2Δ<var>t</var>, … and computes each state from the one before. The rule that does this is the <em>integrator</em>. The simplest one starts from the definition of the derivative, d<var>x</var>/d<var>t</var> = lim (<var>x</var>(<var>t</var> + Δ<var>t</var>) − <var>x</var>(<var>t</var>))/Δ<var>t</var> as Δ<var>t</var> → 0, and simply drops the limit: <var>x</var>(<var>t</var> + Δ<var>t</var>) ≈ <var>x</var>(<var>t</var>) + Δ<var>t</var> · d<var>x</var>/d<var>t</var>, with the slope taken at the <em>start</em> of the step. This is the <em>explicit</em> (or forward) Euler method; "explicit" means that the new state is given directly by a formula in the old one. It treats the slope as constant over the whole step, which is exact only in the limit Δ<var>t</var> → 0.</p></details>
+</div>
+<div class="step" id="s8">
+  <p class="claim">Step 8. The new position is the old position moved with the old velocity.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>v</mi><mi>n</mi></msub></math></div><span class="n">(8)</span>
+    <span class="why">Listing 1, line 3: explicit Euler applied to d<var>x</var>/d<var>t</var> = <var>v</var> (Background of Step 7).</span>
+    <span class="dir">As coded; no assumption. It agrees with the real motion only in the limit Δ<var>t</var> → 0.</span>
+    <span class="num">first step: <var>x</var><sub>1</sub> = 0.10 + 0.01 × 0 = 0.10 m. Units: m + s × m/s = m.</span>
+  </div>
+</div>
+<div class="step" id="s9">
+  <p class="claim">Step 9. The new velocity is the old velocity changed with the acceleration at the old position.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>v</mi><mi>n</mi></msub><mo>−</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msup><mi>ω</mi><mn>2</mn></msup><msub><mi>x</mi><mi>n</mi></msub></math></div><span class="n">(9)</span>
+    <span class="why">Listing 1, lines 2 and 4: explicit Euler applied to d<var>v</var>/d<var>t</var> = −<var>ω</var>²<var>x</var>, eq. (3).</span>
+    <span class="dir">As coded. Together with (8): both updates read only the old state (<var>x</var><sub>n</sub>, <var>v</var><sub>n</sub>), Figure 5.</span>
+    <span class="num">first step: <var>v</var><sub>1</sub> = 0 − 0.01 × 100 × 0.10 = −0.10 m/s. Units: s × 1/s² × m = m/s.</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary><ol class="lines">
+    <li><div class="scroll"><math display="block"><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>v</mi><mi>n</mi></msub><mo>+</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><mrow><mo>(</mo><mo>−</mo><mfrac><mi>k</mi><mi>m</mi></mfrac><msub><mi>x</mi><mi>n</mi></msub><mo>)</mo></mrow></math></div><span class="r">line 4, with the acceleration of line 2 written out</span></li>
+    <li><div class="scroll"><math display="block"><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>v</mi><mi>n</mi></msub><mo>−</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msup><mi>ω</mi><mn>2</mn></msup><msub><mi>x</mi><mi>n</mi></msub></math></div><span class="r">k/m = ω², from (3)</span></li>
+  </ol></details>
+</div>
+</section>
+
+<section id="gap">
+<h2>6. Where they part ways</h2>
+<figure>
+<svg viewBox="0 0 640 320" role="img" aria-label="Construction: one explicit Euler step moves the state point perpendicular to its radius, so the new radius is the hypotenuse of a right triangle">
+  <line class="ax" x1="40.0" y1="285.0" x2="388.0" y2="285.0"/>
+  <path class="ax head" d="M400.0,285.0 L388.0,290.4 L388.0,279.6 Z"/>
+  <text x="406.0" y="292.0" style="font-size:21px">ωx</text>
+  <line class="ax" x1="60.0" y1="300.0" x2="60.0" y2="26.0"/>
+  <path class="ax head" d="M60.0,14.0 L65.4,26.0 L54.6,26.0 Z"/>
+  <text x="72.0" y="28.0" style="font-size:21px">v</text>
+  <polyline class="ref" points="195.0,124.1 200.5,128.9 205.9,133.9 211.1,139.1 216.1,144.5 220.9,150.0 225.5,155.7 229.9,161.6 234.1,167.6 238.1,173.7 241.9,180.0 245.4,186.4 248.7,192.9 251.8,199.6 254.7,206.3 257.3,213.2 259.7,220.1 261.9,227.1 263.8,234.2 265.4,241.3 266.8,248.5 268.0,255.8 268.8,263.0 269.5,270.4 269.9,277.7 270.0,285.0"/>
+  <line class="dim" x1="60.0" y1="285.0" x2="195.0" y2="124.1"/>
+  <line class="dim" x1="60.0" y1="285.0" x2="275.4" y2="191.6"/>
+  <line class="v" x1="195.0" y1="124.1" x2="266.2" y2="183.9" style="stroke-dasharray:none"/>
+  <path class="v head" d="M275.4,191.6 L262.8,188.0 L269.7,179.8 Z"/>
+  <polyline class="dim" points="186.0,134.9 196.7,143.9 205.7,133.1" style="fill:none"/>
+  <circle cx="195.0" cy="124.1" r="4" fill="currentColor"/>
+  <circle cx="275.4" cy="191.6" r="4" fill="currentColor"/>
+  <text x="113.5" y="200.6" text-anchor="end" style="font-size:21px">r<tspan dy="6" style="font-size:20px">n</tspan></text>
+  <text x="251.2" y="149.9" style="font-size:21px">ωΔt r<tspan dy="6" style="font-size:20px">n</tspan></text>
+  <text x="189.7" y="264.3" style="font-size:21px">r<tspan dy="6" style="font-size:20px">n+1</tspan></text>
+  <text x="183.0" y="112.1" text-anchor="end" style="font-size:21px">(ωx<tspan dy="6" style="font-size:20px">n</tspan><tspan dy="-6">, v</tspan><tspan dy="6" style="font-size:20px">n</tspan><tspan dy="-6">)</tspan></text>
+  <text x="289.4" y="193.6" style="font-size:21px">(ωx<tspan dy="6" style="font-size:20px">n+1</tspan><tspan dy="-6">, v</tspan><tspan dy="6" style="font-size:20px">n+1</tspan><tspan dy="-6">)</tspan></text>
+  <text x="50.0" y="311.0" text-anchor="end" style="font-size:21px;font-style:normal">O</text>
+  <text x="300.0" y="228.0" style="font-size:20px">real path: circle</text>
+  <text x="300.0" y="254.0" style="font-size:20px">of radius r<tspan dy="6" style="font-size:20px">n</tspan></text>
+</svg>
+<figcaption>Figure 6. One explicit Euler step, read in the phase plane of Figure 1(b). By (8) and (9) the state point moves by
+(<var>ω</var>Δ<var>t</var> <var>v</var><sub>n</sub>, −<var>ω</var>Δ<var>t</var> · <var>ω</var><var>x</var><sub>n</sub>): this displacement (green) is
+perpendicular to the radius <var>r</var><sub>n</sub> (their dot product is <var>ω</var>²Δ<var>t</var> <var>x</var><sub>n</sub><var>v</var><sub>n</sub> − <var>ω</var>²Δ<var>t</var> <var>x</var><sub>n</sub><var>v</var><sub>n</sub> = 0)
+and its length is <var>ω</var>Δ<var>t</var> <var>r</var><sub>n</sub>. Pythagoras gives <var>r</var><sub>n+1</sub>² = (1 + <var>ω</var>²Δ<var>t</var>²) <var>r</var><sub>n</sub>², which is eq. (10)
+because <var>E</var> = ½<var>mr</var>² (6). The real state follows the blue dashed circle. Drawn with <var>ω</var>Δ<var>t</var> = 0.5 so that the step is visible; here <var>ω</var>Δ<var>t</var> = 0.1.</figcaption>
+</figure>
+<p>The real motion keeps <var>r</var> fixed (Step 6); the simulator steps along the tangent of the circle and lands outside it, every time.
+Steps 10 to 13 turn this picture into numbers.</p>
+<div class="step" id="s10">
+  <p class="claim">Step 10. Every step multiplies the simulator's energy by exactly 1 + <var>ω</var>²Δ<var>t</var>².</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><mtable columnalign="left"><mtr><mtd><msub><mi>E</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><msub><mi>E</mi><mi>n</mi></msub></mtd></mtr><mtr><mtd><msub><mi>E</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><mrow><mo>(</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup><mo>)</mo></mrow></mtd></mtr></mtable></math></div><span class="n">(10)</span>
+    <span class="why">(8) and (9) put into the simulator's energy, defined by (6); every algebra line in "Show every step". Figure 6 shows the same result as Pythagoras.</span>
+    <span class="dir">Uses only (6), (8) and (9). Holds for every state and every Δ<var>t</var> &gt; 0, so the energy grows at every step (unless the block sits at rest at O, where <var>E</var><sub>n</sub> = 0).</span>
+    <span class="num">1 + 10² × 0.01² = 1.01. First step: <var>E</var><sub>1</sub> = 1.01 × 0.50 = 0.505 J; check from <var>x</var><sub>1</sub> = 0.10 m, <var>v</var><sub>1</sub> = −0.10 m/s: ½ × 1.0 × (100 × 0.01 + 0.01) = 0.505 J. Units of <var>ω</var>²Δ<var>t</var>²: 1/s² × s² = 1.</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary><ol class="lines">
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msub><mi>E</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>m</mi><mrow><mo>(</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup><mo>)</mo></mrow></mtd></mtr></mtable></math></div><span class="r">the simulator's energy after step n + 1, as in (6)</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><mrow><mo>(</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>v</mi><mi>n</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>+</mo><mn>2</mn><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>x</mi><mi>n</mi></msub><msub><mi>v</mi><mi>n</mi></msub><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup></mtd></mtr></mtable></math></div><span class="r">substitute (8) and expand the square</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msup><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup><mo>=</mo><msup><mrow><mo>(</mo><msub><mi>v</mi><mi>n</mi></msub><mo>−</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msup><mi>ω</mi><mn>2</mn></msup><msub><mi>x</mi><mi>n</mi></msub><mo>)</mo></mrow><mn>2</mn></msup></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup><mo>−</mo><mn>2</mn><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>x</mi><mi>n</mi></msub><msub><mi>v</mi><mi>n</mi></msub><mo>+</mo><msup><mi>ω</mi><mn>4</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup></mtd></mtr></mtable></math></div><span class="r">substitute (9) and expand the square</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup><mo>+</mo><msup><mi>ω</mi><mn>4</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup></mtd></mtr></mtable></math></div><span class="r">add the two lines: the cross terms +2ω²Δt xₙvₙ and −2ω²Δt xₙvₙ cancel</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup><mo>+</mo><msup><mi>ω</mi><mn>4</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><mrow><mo>(</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup><mo>)</mo></mrow></mtd></mtr></mtable></math></div><span class="r">take ω²Δt² out of the last two terms</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><mrow><mo>(</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup><mo>)</mo></mrow></mtd></mtr></mtable></math></div><span class="r">combine the two lines above</span></li>
+    <li><div class="scroll"><math display="block"><msub><mi>E</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><msub><mi>E</mi><mi>n</mi></msub></math></div><span class="r">multiply both sides by ½m and use the definition of Eₙ: this is (10)</span></li>
+  </ol></details>
+</div>
+<div class="step" id="s11">
+  <p class="claim">Step 11. After <var>n</var> steps the energy has been multiplied <var>n</var> times.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><msub><mi>E</mi><mi>n</mi></msub><mo>=</mo><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><mi>n</mi></msup><msub><mi>E</mi><mn>0</mn></msub></math></div><span class="n">(11)</span>
+    <span class="why">(10) applied at steps 0, 1, …, <var>n</var> − 1; <var>E</var><sub>0</sub> = 0.50 J from (5).</span>
+    <span class="dir">Follows from (10) by induction (Show every step).</span>
+    <span class="num"><var>n</var> = 100 (<var>t</var> = 1 s): 1.01<sup>100</sup> = 2.705, so <var>E</var><sub>100</sub> = 2.705 × 0.50 J = 1.352 J; the simulator's own state gives <span class="meas">◉</span> 1.352 J [E1].</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary><ol class="lines">
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msub><mi>E</mi><mn>1</mn></msub><mo>=</mo><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><msub><mi>E</mi><mn>0</mn></msub></mtd></mtr><mtr><mtd><msub><mi>E</mi><mn>2</mn></msub><mo>=</mo><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><msub><mi>E</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><mn>2</mn></msup><msub><mi>E</mi><mn>0</mn></msub></mtd></mtr></mtable></math></div><span class="r">(10) with n = 0, then with n = 1</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><mtext>if</mtext><mspace width="0.5em"/><msub><mi>E</mi><mi>n</mi></msub><mo>=</mo><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><mi>n</mi></msup><msub><mi>E</mi><mn>0</mn></msub></mtd></mtr><mtr><mtd><mtext>then</mtext><mspace width="0.5em"/><msub><mi>E</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><msub><mi>E</mi><mi>n</mi></msub></mtd></mtr><mtr><mtd><mspace width='2em'/><mo>=</mo><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msup><msub><mi>E</mi><mn>0</mn></msub></mtd></mtr></mtable></math></div><span class="r">(10) once more: the pattern holds for every n (induction)</span></li>
+  </ol></details>
+</div>
+<div class="step" id="s12">
+  <p class="claim">Step 12. The swing grows by the square root of the energy factor.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><msub><mi>A</mi><mi>n</mi></msub><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><msub><mi>E</mi><mi>n</mi></msub></mrow><mi>k</mi></mfrac></msqrt><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><mrow><mi>n</mi><mo>/</mo><mn>2</mn></mrow></msup></math></div><span class="n">(12)</span>
+    <span class="why"><var>A</var><sub>n</sub> is the distance from O at which a spring with energy <var>E</var><sub>n</sub> turns (<var>v</var> = 0 in (5)); then (11), with <var>E</var><sub>0</sub> = ½<var>k</var><var>x</var><sub>0</sub>².</span>
+    <span class="dir">Definition of <var>A</var><sub>n</sub>, then algebra. The simulated block reaches |<var>x</var><sub>n</sub>| ≈ <var>A</var><sub>n</sub> at its turning points, where its velocity is near zero.</span>
+    <span class="num"><var>A</var><sub>100</sub> = 0.10 × √2.705 = 0.164 m. At the observed turning point <var>n</var> = 95: <var>A</var><sub>95</sub> = 0.10 × 1.01<sup>47.5</sup> = 0.1604 m, against the measured <span class="meas">◉</span> |<var>x</var><sub>95</sub>| = 0.1603 m (Figure 3).</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary><ol class="lines">
+    <li><div class="scroll"><math display="block"><msub><mi>E</mi><mi>n</mi></msub><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>k</mi><msup><msub><mi>A</mi><mi>n</mi></msub><mn>2</mn></msup></math></div><span class="r">at a turning point v = 0, so (5) leaves only the spring term</span></li>
+    <li><div class="scroll"><math display="block"><msub><mi>A</mi><mi>n</mi></msub><mo>=</mo><msqrt><mfrac><mrow><mn>2</mn><msub><mi>E</mi><mi>n</mi></msub></mrow><mi>k</mi></mfrac></msqrt></math></div><span class="r">solve for Aₙ</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><mfrac><mrow><mn>2</mn><msub><mi>E</mi><mi>n</mi></msub></mrow><mi>k</mi></mfrac><mo>=</mo><mfrac><mrow><mn>2</mn><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><mi>n</mi></msup></mrow><mi>k</mi></mfrac><mfrac><mn>1</mn><mn>2</mn></mfrac><mi>k</mi><msup><msub><mi>x</mi><mn>0</mn></msub><mn>2</mn></msup></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><mi>n</mi></msup><msup><msub><mi>x</mi><mn>0</mn></msub><mn>2</mn></msup></mtd></mtr></mtable></math></div><span class="r">substitute (11) and E₀ = ½kx₀²; k cancels</span></li>
+    <li><div class="scroll"><math display="block"><msub><mi>A</mi><mi>n</mi></msub><mo>=</mo><msub><mi>x</mi><mn>0</mn></msub><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><mrow><mi>n</mi><mo>/</mo><mn>2</mn></mrow></msup></math></div><span class="r">take the square root</span></li>
+  </ol></details>
+</div>
+<div class="step" id="s13">
+  <p class="claim">Step 13. A smaller time step slows the growth but never stops it.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><msub><mi>E</mi><mi>n</mi></msub><mo>≈</mo><msub><mi>E</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>t</mi><mi>n</mi></msub></mrow></msup></math></div><span class="n">(13)</span>
+    <span class="why">(11) with <var>n</var> = <var>t</var><sub>n</sub>/Δ<var>t</var> from (7), and ln(1 + <var>ω</var>²Δ<var>t</var>²) ≈ <var>ω</var>²Δ<var>t</var>² because <var>ω</var>²Δ<var>t</var>² = 0.01 is small (Show every step).</span>
+    <span class="dir">Approximation, valid when <var>ω</var>²Δ<var>t</var>² ≪ 1. Follows: the energy grows at the rate <var>ω</var>²Δ<var>t</var> per unit time, which is positive for every Δ<var>t</var> &gt; 0 and only proportional to Δ<var>t</var>.</span>
+    <span class="num">at <var>t</var> = 1 s: e<sup>100 × 0.01 × 1</sup> = e = 2.718, against the exact 2.705 of (11). With Δ<var>t</var> = 0.001 s: e<sup>0.1</sup> = 1.105 (exact (11): 1.105). Units of the exponent: 1/s² × s × s = 1.</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary><ol class="lines">
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msup><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><mi>n</mi></msup></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><msup><mi>e</mi><mrow><mi>n</mi><mo>ln</mo><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow></mrow></msup></mtd></mtr></mtable></math></div><span class="r">a positive number equals e raised to its natural logarithm, and the logarithm of an n-th power is n times the logarithm</span></li>
+    <li><div class="scroll"><math display="block"><mo>ln</mo><mrow><mo>(</mo><mrow><mn>1</mn><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mrow><mo>)</mo></mrow><mo>≈</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></math></div><span class="r">Taylor series of the logarithm, ln(1 + u) = u − u²/2 + …, with u = ω²Δt² = 0.01; the next term, 0.00005, is negligible</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><mi>n</mi><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><mo>=</mo><mfrac><msub><mi>t</mi><mi>n</mi></msub><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow></mfrac><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>t</mi><mi>n</mi></msub></mtd></mtr></mtable></math></div><span class="r">n = tₙ/Δt from (7); one Δt cancels</span></li>
+    <li><div class="scroll"><math display="block"><msub><mi>E</mi><mi>n</mi></msub><mo>≈</mo><msub><mi>E</mi><mn>0</mn></msub><msup><mi>e</mi><mrow><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>t</mi><mi>n</mi></msub></mrow></msup></math></div><span class="r">put the three lines into (11)</span></li>
+  </ol></details>
+</div>
+</section>
+
+<section id="alternatives">
+<h2>7. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table>
+<thead><tr><th>Alternative</th><th>What we would see if it were true</th><th>Test</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>The model contains negative damping: a force along the velocity that pushes energy in.</td><td>A velocity term in the force; growth per second that does not depend on Δ<var>t</var>.</td><td>Read Listing 1; rerun with Δ<var>t</var> = 0.001 s.</td><td>Listing 1, line 2 has no velocity term. The growth over 1 s falls from 2.705 to 1.105, exactly (11) with Δ<var>t</var> = 0.001 s [E1]. Ruled out.</td></tr>
+<tr><td>Δ<var>t</var> is only above a stability threshold; below it, the method would be fine.</td><td>No growth at all for Δ<var>t</var> below some value.</td><td>Factor of (10) for any Δ<var>t</var>; runs with Δ<var>t</var> = 0.001 s and 0.0001 s.</td><td>1 + <var>ω</var>²Δ<var>t</var>² &gt; 1 for every Δ<var>t</var> &gt; 0; the energy grows by 1.105 and 1.010 in 1 s [E1]. Smaller steps slow the growth (13) but never stop it. Ruled out.</td></tr>
+<tr><td>Rounding errors of floating-point arithmetic.</td><td>Random changes of either sign, of relative size about 10<sup>−16</sup> per step.</td><td>Compute <var>E</var><sub>n+1</sub>/<var>E</var><sub>n</sub> at every step; run symplectic Euler with the same arithmetic.</td><td>The ratio equals 1.01 to 12 digits at all 100 steps; symplectic Euler keeps <var>Q</var><sub>n</sub> (15) constant to 10<sup>−15</sup> [E1]. Ruled out.</td></tr>
+<tr><td>A plotting artefact: the joined points misrepresent the swing.</td><td>The energy computed from each state stays 0.50 J.</td><td>Compute <var>E</var><sub>n</sub> from (<var>x</var><sub>n</sub>, <var>v</var><sub>n</sub>) by (6).</td><td><span class="meas">◉</span> <var>E</var><sub>100</sub> = 1.352 J [E1]. Ruled out.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="fix">
+<h2>8. The correction and why it works</h2>
+<figure>
+<pre><span>1</span>  def step(x, v, dt, k, m):
+<span>2</span>      a = -(k / m) * x        # OLD x
+<span>3</span>      v_new = v + dt * a      # v first
+<span>4</span>      x_new = x + dt * v_new  # NEW v
+<span>5</span>      return x_new, v_new</pre>
+<figcaption>Listing 2. The corrected integrator: lines 3 and 4 of Listing 1 swapped, and the position update reads the new velocity.</figcaption>
+</figure>
+<div class="step" id="s14">
+  <p class="claim">Step 14. The correction updates the velocity first and moves the block with the new velocity.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><mtable columnalign="left"><mtr><mtd><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>v</mi><mi>n</mi></msub><mo>−</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msup><mi>ω</mi><mn>2</mn></msup><msub><mi>x</mi><mi>n</mi></msub></mtd></mtr><mtr><mtd><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></mtd></mtr></mtable></math></div><span class="n">(14)</span>
+    <span class="why">Listing 2, lines 2–4, with <var>k</var>/<var>m</var> = <var>ω</var>² from (3). This is the symplectic (semi-implicit) Euler method [S2, S3].</span>
+    <span class="dir">As coded. Same cost and same Δ<var>t</var> as (8)–(9); only the order changes: the position update now reads <var>v</var><sub>n+1</sub>, not <var>v</var><sub>n</sub>.</span>
+    <span class="num">first step: <var>v</var><sub>1</sub> = −0.10 m/s as before, but <var>x</var><sub>1</sub> = 0.10 + 0.01 × (−0.10) = 0.099 m.</span>
+  </div>
+</div>
+<div class="step" id="s15">
+  <p class="claim">Step 15. This order keeps a modified energy exactly constant.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><mtable columnalign="left"><mtr><mtd><msub><mi>Q</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>Q</mi><mi>n</mi></msub></mtd></mtr><mtr><mtd><msub><mi>Q</mi><mi>n</mi></msub><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>x</mi><mi>n</mi></msub><msub><mi>v</mi><mi>n</mi></msub></mtd></mtr></mtable></math></div><span class="n">(15)</span>
+    <span class="why">(14), by the algebra in "Show every step"; the result is known for this method [S3].</span>
+    <span class="dir">Follows from (14) for every Δ<var>t</var>. <var>Q</var><sub>n</sub> differs from 2<var>E</var><sub>n</sub>/<var>m</var> of (6) only by the term <var>ω</var>²Δ<var>t</var> <var>x</var><sub>n</sub><var>v</var><sub>n</sub>, which is small when <var>ω</var>Δ<var>t</var> is small; so the energy cannot drift away.</span>
+    <span class="num"><var>Q</var><sub>0</sub> = 100 × 0.10² + 0 − 0 = 1.0 m²/s²; in the run, <var>Q</var><sub>n</sub> stays 1.0 to within 10<sup>−15</sup> for all 100 steps [E1]. Units: 1/s² × m² = m²/s².</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary><ol class="lines">
+    <li><div class="scroll"><math display="block"><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>v</mi><mi>n</mi></msub><mo>=</mo><mo>−</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msup><mi>ω</mi><mn>2</mn></msup><msub><mi>x</mi><mi>n</mi></msub></math></div><span class="r">first half of (14)</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msup><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup><mo>−</mo><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><mo>−</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msup><mi>ω</mi><mn>2</mn></msup><msub><mi>x</mi><mi>n</mi></msub><mrow><mo>(</mo><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>v</mi><mi>n</mi></msub><mo>)</mo></mrow></mtd></mtr></mtable></math></div><span class="r">multiply by (vₙ₊₁ + vₙ); left side: difference of squares</span></li>
+    <li><div class="scroll"><math display="block"><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>n</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></math></div><span class="r">second half of (14)</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msup><mi>ω</mi><mn>2</mn></msup><mrow><mo>(</mo><msup><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup><mo>−</mo><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msup><mi>ω</mi><mn>2</mn></msup><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mrow><mo>(</mo><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>x</mi><mi>n</mi></msub><mo>)</mo></mrow></mtd></mtr></mtable></math></div><span class="r">multiply by ω²(xₙ₊₁ + xₙ); difference of squares again</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup></mtd></mtr><mtr><mtd><mspace width="1em"/><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>−</mo><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup></mtd></mtr><mtr><mtd><mspace width="1em"/><mo>=</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msup><mi>ω</mi><mn>2</mn></msup><mo>(</mo><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>x</mi><mi>n</mi></msub><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></mtd></mtr><mtr><mtd><mspace width='3em'/><mo>−</mo><msub><mi>x</mi><mi>n</mi></msub><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>n</mi></msub><msub><mi>v</mi><mi>n</mi></msub><mo>)</mo></mtd></mtr></mtable></math></div><span class="r">add the second and fourth lines; collect Δt ω²</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><mo>…</mo></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msup><mi>ω</mi><mn>2</mn></msup><mrow><mo>(</mo><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>n</mi></msub><msub><mi>v</mi><mi>n</mi></msub><mo>)</mo></mrow></mtd></mtr></mtable></math></div><span class="r">the middle terms +xₙvₙ₊₁ and −xₙvₙ₊₁ cancel</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mn>2</mn></msup><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>+</mo><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>x</mi><mi>n</mi></msub><msub><mi>v</mi><mi>n</mi></msub></mtd></mtr></mtable></math></div><span class="r">move the term with n + 1 to the left and the term with n to the right: Qₙ₊₁ = Qₙ</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><mo>…</mo><mo>=</mo><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msup><mi>ω</mi><mn>2</mn></msup><mrow><mo>(</mo><msub><mi>v</mi><mi>n</mi></msub><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>x</mi><mi>n</mi></msub><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mspace width="1em"/><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><mrow><mo>(</mo><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup><mo>+</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>)</mo></mrow></mtd></mtr></mtable></math></div><span class="r">cross-check, explicit Euler: the same two moves applied to (8)–(9) instead, the right side does not cancel; it is the energy gain of (10)</span></li>
+  </ol></details>
+  <details class="bg"><summary>Background: why the order matters: symplectic integrators</summary><p>Both methods are linear maps of the state: (<var>x</var><sub>n+1</sub>, <var>v</var><sub>n+1</sub>) is a fixed 2 × 2 matrix times (<var>x</var><sub>n</sub>, <var>v</var><sub>n</sub>). The determinant of a 2 × 2 matrix is the factor by which it scales areas. For explicit Euler, (8)–(9), the matrix has rows (1, Δ<var>t</var>) and (−<var>ω</var>²Δ<var>t</var>, 1); its determinant is 1 + <var>ω</var>²Δ<var>t</var>², so every step inflates any patch of the phase plane by that factor, the same factor as the energy in (10). For symplectic Euler, (14) written out is <var>x</var><sub>n+1</sub> = (1 − <var>ω</var>²Δ<var>t</var>²)<var>x</var><sub>n</sub> + Δ<var>t</var> <var>v</var><sub>n</sub> and <var>v</var><sub>n+1</sub> = −<var>ω</var>²Δ<var>t</var> <var>x</var><sub>n</sub> + <var>v</var><sub>n</sub>; its determinant is (1 − <var>ω</var>²Δ<var>t</var>²) · 1 − Δ<var>t</var> · (−<var>ω</var>²Δ<var>t</var>) = 1, so areas are kept.</p><p>The real motion keeps phase-plane areas too (a property of every frictionless mechanical system). An integrator that keeps them is called <em>symplectic</em>. Such integrators do not conserve the true energy exactly, but they conserve a nearby modified energy (here <var>Q</var><sub>n</sub>, exactly, because the spring is linear; for general forces, very nearly, over very long times). That is why the energy cannot drift, and why the orbit closes instead of spiralling [S2, chapter I].</p></details>
+</div>
+<div class="step" id="s16">
+  <p class="claim">Step 16. So the swing of the corrected simulator can exceed <var>x</var><sub>0</sub> by at most 0.13 %.</p>
+  <div class="eq"><div class="scroll" style="min-width:0"><math display="block"><mo>|</mo><msub><mi>x</mi><mi>n</mi></msub><mo>|</mo><mo>≤</mo><mfrac><msub><mi>x</mi><mn>0</mn></msub><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><mo>/</mo><mn>4</mn></mrow></msqrt></mfrac></math></div><span class="n">(16)</span>
+    <span class="why">(15) with <var>Q</var><sub>n</sub> = <var>Q</var><sub>0</sub> = <var>ω</var>²<var>x</var><sub>0</sub>²: read as an equation for <var>v</var><sub>n</sub>, it has a real solution only if its discriminant is ≥ 0.</span>
+    <span class="dir">Follows from (15) when <var>ω</var>Δ<var>t</var> &lt; 2 (here 0.1). A bound, not an equality: the swing stays between <var>x</var><sub>0</sub> and this value.</span>
+    <span class="num">0.10 m / √(1 − 0.01/4) = 0.100125 m, 0.13 % above <var>x</var><sub>0</sub>. In the run: largest |<var>x</var><sub>n</sub>| = 0.100121 m in 1 s and 0.100125 m in 100 s [E1].</span>
+  </div>
+  <details class="steps"><summary>Show every step</summary><ol class="lines">
+    <li><div class="scroll"><math display="block"><msub><mi>Q</mi><mi>n</mi></msub><mo>=</mo><msub><mi>Q</mi><mn>0</mn></msub><mo>=</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mn>0</mn></msub><mn>2</mn></msup></math></div><span class="r">(15) at every step; at release v₀ = 0</span></li>
+    <li><div class="scroll"><math display="block"><mtable columnalign="left"><mtr><mtd><msup><msub><mi>v</mi><mi>n</mi></msub><mn>2</mn></msup><mo>−</mo><mrow><mo>(</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>x</mi><mi>n</mi></msub><mo>)</mo></mrow><msub><mi>v</mi><mi>n</mi></msub><mo>+</mo><mrow><mo>(</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mn>0</mn></msub><mn>2</mn></msup><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mspace width="2em"/><mo>=</mo><mn>0</mn></mtd></mtr></mtable></math></div><span class="r">write Qₙ = ω²x₀² as a quadratic equation for vₙ</span></li>
+    <li><div class="scroll"><math display="block"><msup><mrow><mo>(</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><mi>t</mi></mrow><msub><mi>x</mi><mi>n</mi></msub><mo>)</mo></mrow><mn>2</mn></msup><mo>−</mo><mn>4</mn><mrow><mo>(</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><msup><msub><mi>x</mi><mn>0</mn></msub><mn>2</mn></msup><mo>)</mo></mrow><mo>≥</mo><mn>0</mn></math></div><span class="r">a real vₙ exists only if the discriminant b² − 4ac is ≥ 0</span></li>
+    <li><div class="scroll"><math display="block"><msup><msub><mi>x</mi><mi>n</mi></msub><mn>2</mn></msup><mrow><mo>(</mo><mn>4</mn><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><mo>)</mo></mrow><mo>≤</mo><mn>4</mn><msup><msub><mi>x</mi><mn>0</mn></msub><mn>2</mn></msup></math></div><span class="r">divide by ω² and collect the xₙ² terms</span></li>
+    <li><div class="scroll"><math display="block"><mo>|</mo><msub><mi>x</mi><mi>n</mi></msub><mo>|</mo><mo>≤</mo><mfrac><msub><mi>x</mi><mn>0</mn></msub><msqrt><mrow><mn>1</mn><mo>−</mo><msup><mi>ω</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Δ</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><mo>/</mo><mn>4</mn></mrow></msqrt></mfrac></math></div><span class="r">divide by 4 − ω²Δt² (positive because ωΔt < 2) and take the square root</span></li>
+  </ol></details>
+</div>
+<figure>
+<svg viewBox="0 0 640 360" role="img" aria-label="Energy against time over one second: constant 0.50 J in reality, growing to 1.35 J with explicit Euler, wobbling between 0.476 and 0.526 J with symplectic Euler">
+  <line class="ax" x1="70.0" y1="310.0" x2="443.0" y2="310.0"/>
+  <path class="ax head" d="M455.0,310.0 L443.0,315.4 L443.0,304.6 Z"/>
+  <text x="470.0" y="340.0" style="font-size:21px">t (s)</text>
+  <line class="ax" x1="70.0" y1="310.0" x2="70.0" y2="24.0"/>
+  <path class="ax head" d="M70.0,12.0 L75.4,24.0 L64.6,24.0 Z"/>
+  <text x="82.0" y="24.0" style="font-size:21px">E (J)</text>
+  <line class="ax" x1="142.0" y1="305.0" x2="142.0" y2="315.0"/>
+  <text class="up" x="142.0" y="340.0" text-anchor="middle" style="font-size:20px;font-style:normal">0.2</text>
+  <line class="ax" x1="214.0" y1="305.0" x2="214.0" y2="315.0"/>
+  <text class="up" x="214.0" y="340.0" text-anchor="middle" style="font-size:20px;font-style:normal">0.4</text>
+  <line class="ax" x1="286.0" y1="305.0" x2="286.0" y2="315.0"/>
+  <text class="up" x="286.0" y="340.0" text-anchor="middle" style="font-size:20px;font-style:normal">0.6</text>
+  <line class="ax" x1="358.0" y1="305.0" x2="358.0" y2="315.0"/>
+  <text class="up" x="358.0" y="340.0" text-anchor="middle" style="font-size:20px;font-style:normal">0.8</text>
+  <line class="ax" x1="430.0" y1="305.0" x2="430.0" y2="315.0"/>
+  <text class="up" x="430.0" y="340.0" text-anchor="middle" style="font-size:20px;font-style:normal">1.0</text>
+  <text class="up" x="70.0" y="340.0" text-anchor="middle" style="font-size:20px;font-style:normal">0</text>
+  <line class="ax" x1="65.0" y1="216.7" x2="75.0" y2="216.7"/>
+  <text class="up" x="58.0" y="223.7" text-anchor="end" style="font-size:20px;font-style:normal">0.5</text>
+  <line class="ax" x1="65.0" y1="123.3" x2="75.0" y2="123.3"/>
+  <text class="up" x="58.0" y="130.3" text-anchor="end" style="font-size:20px;font-style:normal">1.0</text>
+  <line class="ax" x1="65.0" y1="30.0" x2="75.0" y2="30.0"/>
+  <text class="up" x="58.0" y="37.0" text-anchor="end" style="font-size:20px;font-style:normal">1.5</text>
+  <line class="ref" x1="70.0" y1="216.7" x2="430.0" y2="216.7"/>
+  <polyline class="v" points="70.0,216.7 73.6,215.7 77.2,214.8 80.8,213.8 84.4,212.9 88.0,211.9 91.6,210.9 95.2,209.9 98.8,208.9 102.4,207.9 106.0,206.9 109.6,205.9 113.2,204.8 116.8,203.8 120.4,202.7 124.0,201.6 127.6,200.6 131.2,199.5 134.8,198.4 138.4,197.2 142.0,196.1 145.6,195.0 149.2,193.8 152.8,192.7 156.4,191.5 160.0,190.3 163.6,189.1 167.2,187.9 170.8,186.7 174.4,185.4 178.0,184.2 181.6,182.9 185.2,181.7 188.8,180.4 192.4,179.1 196.0,177.8 199.6,176.5 203.2,175.1 206.8,173.8 210.4,172.4 214.0,171.0 217.6,169.6 221.2,168.2 224.8,166.8 228.4,165.4 232.0,164.0 235.6,162.5 239.2,161.0 242.8,159.5 246.4,158.0 250.0,156.5 253.6,155.0 257.2,153.4 260.8,151.8 264.4,150.3 268.0,148.7 271.6,147.1 275.2,145.4 278.8,143.8 282.4,142.1 286.0,140.4 289.6,138.7 293.2,137.0 296.8,135.3 300.4,133.6 304.0,131.8 307.6,130.0 311.2,128.2 314.8,126.4 318.4,124.6 322.0,122.7 325.6,120.8 329.2,118.9 332.8,117.0 336.4,115.1 340.0,113.1 343.6,111.2 347.2,109.2 350.8,107.2 354.4,105.2 358.0,103.1 361.6,101.0 365.2,98.9 368.8,96.8 372.4,94.7 376.0,92.6 379.6,90.4 383.2,88.2 386.8,86.0 390.4,83.7 394.0,81.5 397.6,79.2 401.2,76.9 404.8,74.5 408.4,72.2 412.0,69.8 415.6,67.4 419.2,65.0 422.8,62.5 426.4,60.1 430.0,57.6" style="stroke-dasharray:none"/>
+  <polyline class="body" points="70.0,216.7 73.6,217.6 77.2,218.5 80.8,219.3 84.4,219.9 88.0,220.5 91.6,220.9 95.2,221.1 98.8,221.1 102.4,220.9 106.0,220.6 109.6,220.1 113.2,219.4 116.8,218.6 120.4,217.8 124.0,216.9 127.6,215.9 131.2,215.0 134.8,214.1 138.4,213.4 142.0,212.7 145.6,212.2 149.2,211.9 152.8,211.8 156.4,211.8 160.0,212.0 163.6,212.4 167.2,213.0 170.8,213.7 174.4,214.5 178.0,215.4 181.6,216.3 185.2,217.2 188.8,218.1 192.4,219.0 196.0,219.7 199.6,220.3 203.2,220.7 206.8,221.0 210.4,221.1 214.0,221.0 217.6,220.7 221.2,220.3 224.8,219.7 228.4,219.0 232.0,218.1 235.6,217.2 239.2,216.3 242.8,215.4 246.4,214.5 250.0,213.7 253.6,213.0 257.2,212.4 260.8,212.0 264.4,211.8 268.0,211.8 271.6,211.9 275.2,212.2 278.8,212.7 282.4,213.4 286.0,214.1 289.6,215.0 293.2,215.9 296.8,216.8 300.4,217.8 304.0,218.6 307.6,219.4 311.2,220.1 314.8,220.6 318.4,220.9 322.0,221.1 325.6,221.1 329.2,220.9 332.8,220.5 336.4,220.0 340.0,219.3 343.6,218.5 347.2,217.6 350.8,216.7 354.4,215.7 358.0,214.8 361.6,214.0 365.2,213.2 368.8,212.6 372.4,212.2 376.0,211.9 379.6,211.8 383.2,211.8 386.8,212.1 390.4,212.5 394.0,213.1 397.6,213.8 401.2,214.6 404.8,215.5 408.4,216.5 412.0,217.4 415.6,218.3 419.2,219.1 422.8,219.8 426.4,220.4 430.0,220.8" style="fill:none;stroke-width:2"/>
+  <text x="440.0" y="53.6" style="font-size:20px">explicit:</text>
+  <text x="440.0" y="79.6" style="font-size:20px">1.35 J</text>
+  <text x="440.0" y="198.7" style="font-size:20px">real: 0.50 J</text>
+  <text x="440.0" y="242.7" style="font-size:20px">symplectic:</text>
+  <text x="440.0" y="269.7" style="font-size:20px">0.476–</text>
+  <text x="440.0" y="296.7" style="font-size:20px">0.526 J</text>
+</svg>
+<figcaption>Figure 7. Energy <var>E</var> against time <var>t</var> over the first second: real (blue dashed, eq. (5)), explicit Euler
+(green, eq. (11)) and symplectic Euler (black), each computed from the simulator's state by (6) at <var>t</var><sub>n</sub> = <var>n</var>Δ<var>t</var> [E1].
+The symplectic energy wobbles by ±5 % within each oscillation (by (15), <var>E</var><sub>n</sub> = ½<var>m</var>(<var>Q</var><sub>0</sub> + <var>ω</var>²Δ<var>t</var> <var>x</var><sub>n</sub><var>v</var><sub>n</sub>)) but does not drift. To scale.</figcaption>
+</figure>
+<div class="scroll"><table>
+<thead><tr><th>Quantity</th><th>Real</th><th>Explicit Euler (as is)</th><th>Symplectic Euler (corrected)</th></tr></thead>
+<tbody>
+<tr><td>farthest swing in 1 s</td><td>0.100 m</td><td>0.160 m</td><td>0.1001 m</td></tr>
+<tr><td>energy at <var>t</var> = 1 s</td><td>0.500 J</td><td>1.352 J</td><td>0.478 J</td></tr>
+<tr><td>energy range over 1 s</td><td>0.500 J</td><td>0.500 to 1.352 J</td><td>0.476 to 0.526 J</td></tr>
+<tr><td>farthest swing in 100 s</td><td>0.100 m</td><td>about 4 × 10<sup>20</sup> m (eq. (12))</td><td>0.1001 m</td></tr>
+</tbody></table></div>
+<p>The correction costs nothing and changes one line; the swing now stays within the bound of (16) for as long as the simulation runs.</p>
+</section>
+
+<section id="open">
+<h2>9. What remains open</h2>
+<div class="scroll"><table>
+<thead><tr><th>Open point</th><th>Size in this scene</th><th>What would settle it</th></tr></thead>
+<tbody>
+<tr><td>Phase error: symplectic Euler oscillates slightly too fast.</td><td>10.0042 rad/s instead of 10; 0.0042 rad ahead after 1 s [E1], [S3].</td><td>A second-order method (Störmer–Verlet, also called leapfrog) [S2]; or a smaller Δ<var>t</var>.</td></tr>
+<tr><td>Energy wobble within each oscillation.</td><td>±5 %, bounded (Figure 7).</td><td>Störmer–Verlet shrinks it in proportion to Δ<var>t</var>² instead of Δ<var>t</var> [S2].</td></tr>
+<tr><td>Stability limit of the corrected method.</td><td>(16) needs <var>ω</var>Δ<var>t</var> &lt; 2: here 0.1; a spring stiffer than <var>k</var> = 40 000 N/m would break it at Δ<var>t</var> = 0.01 s.</td><td>Check <var>ω</var>Δ<var>t</var> for the stiffest spring or contact in the model.</td></tr>
+<tr><td>Keeping explicit Euler with a smaller Δ<var>t</var>.</td><td>Δ<var>t</var> = 0.001 s: energy × 1.105 per second (13), at 10 times the cost; still unbounded.</td><td>Not a fix; listed for comparison.</td></tr>
+<tr><td>Models with friction.</td><td>The Euler gain, rate <var>ω</var>²Δ<var>t</var> = 1 per second (13), partly cancels real damping, so a damped spring would decay too slowly.</td><td>The same derivation with a damping term; not done here.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="sources">
+<h2>Sources</h2>
+<ul class="src">
+<li>[S1] OpenStax, <em>University Physics Volume 1</em>, section 15.1 "Simple Harmonic Motion" (Hooke's law, the equation of motion of a mass on a spring and its solution, <var>ω</var> = √(<var>k</var>/<var>m</var>)). <a href="https://openstax.org/books/university-physics-volume-1/pages/15-1-simple-harmonic-motion">openstax.org/books/university-physics-volume-1/pages/15-1-simple-harmonic-motion</a></li>
+<li>[S2] E. Hairer, C. Lubich, G. Wanner, <em>Geometric Numerical Integration: Structure-Preserving Algorithms for Ordinary Differential Equations</em>, 2nd ed., Springer Series in Computational Mathematics 31, Springer, 2006; chapter I, "Examples and Numerical Experiments" (explicit Euler spirals outward, symplectic Euler stays on closed curves; Störmer–Verlet).</li>
+<li>[S3] Wikipedia, "Semi-implicit Euler method" (update order; for the harmonic oscillator a modified energy is conserved exactly and the frequency is shifted by the factor 1 + <var>ω</var>²Δ<var>t</var>²/24 + …). <a href="https://en.wikipedia.org/wiki/Semi-implicit_Euler_method">en.wikipedia.org/wiki/Semi-implicit_Euler_method</a>, read 2026-12-17.</li>
+<li>[E1] The computation behind every number on this page: plain Python 3, double precision; 100 steps of each method from the release state, plus the checks listed. The script is below; expected outputs are in its comments.</li>
+</ul>
+<details class="steps"><summary>[E1] the script</summary>
+<pre>import math
+m, k, x0, dt = 1.0, 100.0, 0.10, 0.01
+w = math.sqrt(k / m)
+E = lambda x, v: 0.5 * m * v * v + 0.5 * k * x * x
+
+def run(n_steps, dt, velocity_first):
+    x, v, xs, vs = x0, 0.0, [x0], [0.0]
+    for _ in range(n_steps):
+        if velocity_first:                      # symplectic Euler, Listing 2
+            v = v - dt * (k / m) * x; x = x + dt * v
+        else:                                   # explicit Euler, Listing 1
+            x, v = x + dt * v, v - dt * (k / m) * x
+        xs.append(x); vs.append(v)
+    return xs, vs
+
+xs, vs = run(100, dt, False)
+print(E(xs[100], vs[100]), max(abs(a) for a in xs))           # 1.3524 J, 0.16027 m (n = 95)
+print({round(E(xs[i+1], vs[i+1]) / E(xs[i], vs[i]), 12) for i in range(100)})   # {1.01}
+print(1.01 ** 100, x0 * math.sqrt(1.01 ** 100))               # 2.7048, 0.16446 m
+sx, sv = run(100, dt, True)
+print(max(abs(a) for a in sx), min(E(a, b) for a, b in zip(sx, sv)),
+      max(E(a, b) for a, b in zip(sx, sv)))                   # 0.100121 m, 0.476 J, 0.526 J
+Q = [w*w*a*a + b*b - w*w*dt*a*b for a, b in zip(sx, sv)]
+print(min(Q), max(Q))                                         # 1.0, 1.0 (to 1e-15)
+for h in (0.001, 0.0001):
+    print(h, (1 + w*w*h*h) ** round(1 / h))                   # 1.105, 1.010
+print(math.acos(1 - w*w*dt*dt/2) / dt)                        # 10.0042 rad/s, symplectic Euler</pre>
+</details>
+</section>
+<!-- /example -->
+</main>
+</body>
+</html>
