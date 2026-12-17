@@ -1,0 +1,11 @@
+--- a/robosuite/models/assets/robots/panda/robot.xml
++++ b/robosuite/models/assets/robots/panda/robot.xml
+@@ -206,7 +206,7 @@
+                     <geom mesh="link6_vis_16" material="Shell012_002_002_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                     <geom type="mesh" group="0" mesh="link6" name="link6_collision"/>
+                     <body name="link7" pos="0.088 0 0" quat="0.707107 0.707107 0 0">
+-                      <inertial pos="0 0 0.08" mass="0.5" diaginertia="0.05 0.05 0.05"/>
++                      <inertial pos="0.0128283526 -0.0042959401 0.0957453911" mass="0.6271432862" fullinertia="0.00184722253 0.00035082927 0.00210906839 -0.00056787386 -0.00000984227 0.00000248742"/>
+                       <joint name="joint7" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.01"/>
+                       <geom mesh="link7_vis_0" material="Part__Mirroring004_004_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+                       <geom mesh="link7_vis_1" material="Part__Mirroring001_004_002" type="mesh" contype="0" conaffinity="0" group="1"/>

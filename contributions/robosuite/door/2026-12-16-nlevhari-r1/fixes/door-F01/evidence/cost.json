@@ -1,0 +1,6562 @@
+{
+ "Door0": {
+  "A": [
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 739.4,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_00A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40264746418342556,
+     "latch_angle_rad": 1.0028101455281277,
+     "peak_hinge_angle_rad": 0.4029691333176177,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.99,
+    "wall_seconds": 4.421067672999925
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 739.3,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_01A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40264746418342556,
+     "latch_angle_rad": 1.0028101455281277,
+     "peak_hinge_angle_rad": 0.4029691333176177,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.8,
+    "wall_seconds": 3.2655526359994838
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 755.4,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_02A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40264746418342556,
+     "latch_angle_rad": 1.0028101455281277,
+     "peak_hinge_angle_rad": 0.4029691333176177,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.77,
+    "wall_seconds": 3.293586353996943
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 756.7,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_03A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40264746418342556,
+     "latch_angle_rad": 1.0028101455281277,
+     "peak_hinge_angle_rad": 0.4029691333176177,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.85,
+    "wall_seconds": 3.368998770001781
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 738.7,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_04A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40264746418342556,
+     "latch_angle_rad": 1.0028101455281277,
+     "peak_hinge_angle_rad": 0.4029691333176177,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.55,
+    "wall_seconds": 3.769660475998535
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 764.8,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_05A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40264746418342556,
+     "latch_angle_rad": 1.0028101455281277,
+     "peak_hinge_angle_rad": 0.4029691333176177,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.79,
+    "wall_seconds": 3.313571871000022
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 741.8,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_06A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40264746418342556,
+     "latch_angle_rad": 1.0028101455281277,
+     "peak_hinge_angle_rad": 0.4029691333176177,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.06,
+    "wall_seconds": 3.438391320003575
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 739.1,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_07A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40264746418342556,
+     "latch_angle_rad": 1.0028101455281277,
+     "peak_hinge_angle_rad": 0.4029691333176177,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.77,
+    "wall_seconds": 3.2018671590012673
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 774.6,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_08A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40264746418342556,
+     "latch_angle_rad": 1.0028101455281277,
+     "peak_hinge_angle_rad": 0.4029691333176177,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.74,
+    "wall_seconds": 3.266803621998406
+   }
+  ],
+  "B": [
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 749.1,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_00B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.008933959611894892,
+     "latch_angle_rad": -0.0012754151951677435,
+     "peak_hinge_angle_rad": 0.008933959611894892,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "6b322a0bd59f2566caba5e319ae8b26eee30be14a81981fcd7b890477509557f",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 7.25,
+    "wall_seconds": 3.9737215189998096
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 741.7,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_01B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.008933959611894892,
+     "latch_angle_rad": -0.0012754151951677435,
+     "peak_hinge_angle_rad": 0.008933959611894892,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "6b322a0bd59f2566caba5e319ae8b26eee30be14a81981fcd7b890477509557f",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.86,
+    "wall_seconds": 3.4198098969973216
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 733.8,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_02B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.008933959611894892,
+     "latch_angle_rad": -0.0012754151951677435,
+     "peak_hinge_angle_rad": 0.008933959611894892,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "6b322a0bd59f2566caba5e319ae8b26eee30be14a81981fcd7b890477509557f",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.89,
+    "wall_seconds": 3.3896982289988955
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 745.5,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_03B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.008933959611894892,
+     "latch_angle_rad": -0.0012754151951677435,
+     "peak_hinge_angle_rad": 0.008933959611894892,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "6b322a0bd59f2566caba5e319ae8b26eee30be14a81981fcd7b890477509557f",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.48,
+    "wall_seconds": 3.8686530039994977
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 741.7,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_04B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.008933959611894892,
+     "latch_angle_rad": -0.0012754151951677435,
+     "peak_hinge_angle_rad": 0.008933959611894892,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "6b322a0bd59f2566caba5e319ae8b26eee30be14a81981fcd7b890477509557f",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.71,
+    "wall_seconds": 3.6598053259986045
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 759.8,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_05B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.008933959611894892,
+     "latch_angle_rad": -0.0012754151951677435,
+     "peak_hinge_angle_rad": 0.008933959611894892,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "6b322a0bd59f2566caba5e319ae8b26eee30be14a81981fcd7b890477509557f",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.77,
+    "wall_seconds": 3.32051787599994
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 747.6,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_06B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.008933959611894892,
+     "latch_angle_rad": -0.0012754151951677435,
+     "peak_hinge_angle_rad": 0.008933959611894892,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "6b322a0bd59f2566caba5e319ae8b26eee30be14a81981fcd7b890477509557f",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.21,
+    "wall_seconds": 3.467014116999053
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 752.4,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_07B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.008933959611894892,
+     "latch_angle_rad": -0.0012754151951677435,
+     "peak_hinge_angle_rad": 0.008933959611894892,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "6b322a0bd59f2566caba5e319ae8b26eee30be14a81981fcd7b890477509557f",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.92,
+    "wall_seconds": 3.497255660000519
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 743.5,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door0_08B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.008933959611894892,
+     "latch_angle_rad": -0.0012754151951677435,
+     "peak_hinge_angle_rad": 0.008933959611894892,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 0,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "6b322a0bd59f2566caba5e319ae8b26eee30be14a81981fcd7b890477509557f",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.94,
+    "wall_seconds": 3.4446396799976355
+   }
+  ]
+ },
+ "Door1": {
+  "A": [
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 743.8,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door1_00A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40261431374331674,
+     "latch_angle_rad": 1.0076995447116124,
+     "peak_hinge_angle_rad": 0.40296238993385736,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 1,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.14,
+    "wall_seconds": 3.4191670830005023
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 758.7,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door1_01A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40261431374331674,
+     "latch_angle_rad": 1.0076995447116124,
+     "peak_hinge_angle_rad": 0.40296238993385736,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 1,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.62,
+    "wall_seconds": 3.39985592100129
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 756.6,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door1_02A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40261431374331674,
+     "latch_angle_rad": 1.0076995447116124,
+     "peak_hinge_angle_rad": 0.40296238993385736,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 1,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.05,
+    "wall_seconds": 3.4146778709982755
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 782.2,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door1_03A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40261431374331674,
+     "latch_angle_rad": 1.0076995447116124,
+     "peak_hinge_angle_rad": 0.40296238993385736,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 1,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.24,
+    "wall_seconds": 3.587546170998394
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 736.0,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door1_04A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40261431374331674,
+     "latch_angle_rad": 1.0076995447116124,
+     "peak_hinge_angle_rad": 0.40296238993385736,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 1,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.71,
+    "wall_seconds": 3.68863246500041
+   }
+  ],
+  "B": [
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 753.6,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door1_00B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.006409752486425119,
+     "latch_angle_rad": 0.02314392028329459,
+     "peak_hinge_angle_rad": 0.006409752486425119,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 1,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "8fef102b244e71c8df876c7c8b58f8cf6343a1730b9fb8eb958f2b4b6a096ce7",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.44,
+    "wall_seconds": 3.6062635369999043
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 750.7,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door1_01B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.006409752486425119,
+     "latch_angle_rad": 0.02314392028329459,
+     "peak_hinge_angle_rad": 0.006409752486425119,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 1,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "8fef102b244e71c8df876c7c8b58f8cf6343a1730b9fb8eb958f2b4b6a096ce7",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 7.36,
+    "wall_seconds": 4.66491571199731
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 747.0,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door1_02B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.006409752486425119,
+     "latch_angle_rad": 0.02314392028329459,
+     "peak_hinge_angle_rad": 0.006409752486425119,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 1,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "8fef102b244e71c8df876c7c8b58f8cf6343a1730b9fb8eb958f2b4b6a096ce7",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.18,
+    "wall_seconds": 3.589975241000502
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 748.9,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door1_03B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.006409752486425119,
+     "latch_angle_rad": 0.02314392028329459,
+     "peak_hinge_angle_rad": 0.006409752486425119,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 1,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "8fef102b244e71c8df876c7c8b58f8cf6343a1730b9fb8eb958f2b4b6a096ce7",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.42,
+    "wall_seconds": 3.7255561080019106
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 774.2,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door1_04B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.006409752486425119,
+     "latch_angle_rad": 0.02314392028329459,
+     "peak_hinge_angle_rad": 0.006409752486425119,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 1,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "8fef102b244e71c8df876c7c8b58f8cf6343a1730b9fb8eb958f2b4b6a096ce7",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.44,
+    "wall_seconds": 3.7072191449988168
+   }
+  ]
+ },
+ "Door2": {
+  "A": [
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 744.9,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_00A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40258384685435056,
+     "latch_angle_rad": 1.0119038375023681,
+     "peak_hinge_angle_rad": 0.4028987368318699,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.72,
+    "wall_seconds": 3.7907504539980437
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 743.8,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_01A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40258384685435056,
+     "latch_angle_rad": 1.0119038375023681,
+     "peak_hinge_angle_rad": 0.4028987368318699,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.43,
+    "wall_seconds": 3.6294321950008452
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 747.1,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_02A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40258384685435056,
+     "latch_angle_rad": 1.0119038375023681,
+     "peak_hinge_angle_rad": 0.4028987368318699,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.36,
+    "wall_seconds": 3.571434842000599
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 743.9,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_03A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40258384685435056,
+     "latch_angle_rad": 1.0119038375023681,
+     "peak_hinge_angle_rad": 0.4028987368318699,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.41,
+    "wall_seconds": 3.6010636710016115
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 764.5,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_04A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40258384685435056,
+     "latch_angle_rad": 1.0119038375023681,
+     "peak_hinge_angle_rad": 0.4028987368318699,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.73,
+    "wall_seconds": 3.278544878001412
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 759.8,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_05A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40258384685435056,
+     "latch_angle_rad": 1.0119038375023681,
+     "peak_hinge_angle_rad": 0.4028987368318699,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.8,
+    "wall_seconds": 3.300093720001314
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 746.9,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_06A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40258384685435056,
+     "latch_angle_rad": 1.0119038375023681,
+     "peak_hinge_angle_rad": 0.4028987368318699,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.11,
+    "wall_seconds": 3.5631770420004614
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 745.0,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_07A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40258384685435056,
+     "latch_angle_rad": 1.0119038375023681,
+     "peak_hinge_angle_rad": 0.4028987368318699,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.84,
+    "wall_seconds": 3.3214545129994804
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": null,
+    "diff_sha256": null,
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "logs": null,
+    "matches_baseline": true,
+    "peak_rss_mb": 741.7,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_08A/run.json",
+    "scene_metrics": {
+     "final_reward": 1.0,
+     "hinge_angle_rad": 0.40258384685435056,
+     "latch_angle_rad": 1.0119038375023681,
+     "peak_hinge_angle_rad": 0.4028987368318699,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": true
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.92,
+    "wall_seconds": 3.3169441299978644
+   }
+  ],
+  "B": [
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 759.6,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_00B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.00971407526564815,
+     "latch_angle_rad": -0.0035801904825890282,
+     "peak_hinge_angle_rad": 0.00971407526564815,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "00bd5ae11c7074c691651403d870a0726a00f586b9b99a04f9e5d78dbe8e5e12",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.91,
+    "wall_seconds": 3.9402079859974037
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 742.2,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_01B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.00971407526564815,
+     "latch_angle_rad": -0.0035801904825890282,
+     "peak_hinge_angle_rad": 0.00971407526564815,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "00bd5ae11c7074c691651403d870a0726a00f586b9b99a04f9e5d78dbe8e5e12",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.47,
+    "wall_seconds": 3.6205825809993257
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 744.8,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_02B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.00971407526564815,
+     "latch_angle_rad": -0.0035801904825890282,
+     "peak_hinge_angle_rad": 0.00971407526564815,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "00bd5ae11c7074c691651403d870a0726a00f586b9b99a04f9e5d78dbe8e5e12",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.5,
+    "wall_seconds": 3.6279579310030385
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 750.1,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_03B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.00971407526564815,
+     "latch_angle_rad": -0.0035801904825890282,
+     "peak_hinge_angle_rad": 0.00971407526564815,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "00bd5ae11c7074c691651403d870a0726a00f586b9b99a04f9e5d78dbe8e5e12",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.25,
+    "wall_seconds": 3.4515881150000496
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 741.4,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_04B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.00971407526564815,
+     "latch_angle_rad": -0.0035801904825890282,
+     "peak_hinge_angle_rad": 0.00971407526564815,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "00bd5ae11c7074c691651403d870a0726a00f586b9b99a04f9e5d78dbe8e5e12",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 7.33,
+    "wall_seconds": 4.81130693799787
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 745.1,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_05B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.00971407526564815,
+     "latch_angle_rad": -0.0035801904825890282,
+     "peak_hinge_angle_rad": 0.00971407526564815,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "00bd5ae11c7074c691651403d870a0726a00f586b9b99a04f9e5d78dbe8e5e12",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.15,
+    "wall_seconds": 3.4862881660010316
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 757.4,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_06B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.00971407526564815,
+     "latch_angle_rad": -0.0035801904825890282,
+     "peak_hinge_angle_rad": 0.00971407526564815,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "00bd5ae11c7074c691651403d870a0726a00f586b9b99a04f9e5d78dbe8e5e12",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 5.99,
+    "wall_seconds": 3.4398004909999145
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 758.3,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_07B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.00971407526564815,
+     "latch_angle_rad": -0.0035801904825890282,
+     "peak_hinge_angle_rad": 0.00971407526564815,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "00bd5ae11c7074c691651403d870a0726a00f586b9b99a04f9e5d78dbe8e5e12",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.05,
+    "wall_seconds": 3.442430956998578
+   },
+   {
+    "base": null,
+    "base_sha256": null,
+    "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+    "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+    "diff": "<workspace>/pjl/fixes/door-F01/fix.diff",
+    "diff_sha256": "79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "engine": "mujoco",
+    "engine_version": "3.9.0",
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "logs": null,
+    "matches_baseline": false,
+    "peak_rss_mb": 747.5,
+    "run_json": "<workspace>/pjl/fixes/door-F01/runs/cost/Door2_08B/run.json",
+    "scene_metrics": {
+     "final_reward": 0.0,
+     "hinge_angle_rad": 0.00971407526564815,
+     "latch_angle_rad": -0.0035801904825890282,
+     "peak_hinge_angle_rad": 0.00971407526564815,
+     "physics_steps": 5000,
+     "sim_time_s": 10.000000000000009,
+     "success": false
+    },
+    "seed": 2,
+    "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be/robosuite/__init__.py",
+    "sim_package": "robosuite",
+    "state_hash": "00bd5ae11c7074c691651403d870a0726a00f586b9b99a04f9e5d78dbe8e5e12",
+    "version_file": "<workspace>/sim/version.json",
+    "wall_s": 6.14,
+    "wall_seconds": 3.551853826000297
+   }
+  ]
+ },
+ "bare": {
+  "A": [
+   {
+    "types": [
+     [
+      "Panda",
+      "NullGripper"
+     ]
+    ],
+    "task": "bare",
+    "env": "NutAssemblySquare",
+    "steps": 1600,
+    "state_hash": "a48b392d5cd79108b6b94f52bc204acf110bfd25ecddaa455abf82564b748ea4",
+    "warnings": 0,
+    "peak_speed": 11.568188063065035,
+    "action_digest": "0a2a7ce2ed4c35fbf187e3365120cc5236b36377bc06d9edd138717afc978cbe",
+    "max_contacts": 56,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       65.42311352961815,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.26580560868591,
+       81.10620667587762,
+       91.94546014766001,
+       65.2388214098123,
+       14.243803262425214,
+       12.0
+      ],
+      "air5": 0.035882068687949506,
+      "rate": 53955.6878292719,
+      "active": 2036,
+      "first": 80.04948121166186,
+      "u5over": 641
+     }
+    ],
+    "wall_s": 3.921,
+    "peak_rss_mb": 755.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "NullGripper"
+     ]
+    ],
+    "task": "bare",
+    "env": "NutAssemblySquare",
+    "steps": 1600,
+    "state_hash": "a48b392d5cd79108b6b94f52bc204acf110bfd25ecddaa455abf82564b748ea4",
+    "warnings": 0,
+    "peak_speed": 11.568188063065035,
+    "action_digest": "0a2a7ce2ed4c35fbf187e3365120cc5236b36377bc06d9edd138717afc978cbe",
+    "max_contacts": 56,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       65.42311352961815,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.26580560868591,
+       81.10620667587762,
+       91.94546014766001,
+       65.2388214098123,
+       14.243803262425214,
+       12.0
+      ],
+      "air5": 0.035882068687949506,
+      "rate": 53955.6878292719,
+      "active": 2036,
+      "first": 80.04948121166186,
+      "u5over": 641
+     }
+    ],
+    "wall_s": 3.905,
+    "peak_rss_mb": 737.2,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "NullGripper"
+     ]
+    ],
+    "task": "bare",
+    "env": "NutAssemblySquare",
+    "steps": 1600,
+    "state_hash": "a48b392d5cd79108b6b94f52bc204acf110bfd25ecddaa455abf82564b748ea4",
+    "warnings": 0,
+    "peak_speed": 11.568188063065035,
+    "action_digest": "0a2a7ce2ed4c35fbf187e3365120cc5236b36377bc06d9edd138717afc978cbe",
+    "max_contacts": 56,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       65.42311352961815,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.26580560868591,
+       81.10620667587762,
+       91.94546014766001,
+       65.2388214098123,
+       14.243803262425214,
+       12.0
+      ],
+      "air5": 0.035882068687949506,
+      "rate": 53955.6878292719,
+      "active": 2036,
+      "first": 80.04948121166186,
+      "u5over": 641
+     }
+    ],
+    "wall_s": 3.918,
+    "peak_rss_mb": 734.6,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "NullGripper"
+     ]
+    ],
+    "task": "bare",
+    "env": "NutAssemblySquare",
+    "steps": 1600,
+    "state_hash": "a48b392d5cd79108b6b94f52bc204acf110bfd25ecddaa455abf82564b748ea4",
+    "warnings": 0,
+    "peak_speed": 11.568188063065035,
+    "action_digest": "0a2a7ce2ed4c35fbf187e3365120cc5236b36377bc06d9edd138717afc978cbe",
+    "max_contacts": 56,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       65.42311352961815,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.26580560868591,
+       81.10620667587762,
+       91.94546014766001,
+       65.2388214098123,
+       14.243803262425214,
+       12.0
+      ],
+      "air5": 0.035882068687949506,
+      "rate": 53955.6878292719,
+      "active": 2036,
+      "first": 80.04948121166186,
+      "u5over": 641
+     }
+    ],
+    "wall_s": 4.006,
+    "peak_rss_mb": 734.0,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "NullGripper"
+     ]
+    ],
+    "task": "bare",
+    "env": "NutAssemblySquare",
+    "steps": 1600,
+    "state_hash": "a48b392d5cd79108b6b94f52bc204acf110bfd25ecddaa455abf82564b748ea4",
+    "warnings": 0,
+    "peak_speed": 11.568188063065035,
+    "action_digest": "0a2a7ce2ed4c35fbf187e3365120cc5236b36377bc06d9edd138717afc978cbe",
+    "max_contacts": 56,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       65.42311352961815,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.26580560868591,
+       81.10620667587762,
+       91.94546014766001,
+       65.2388214098123,
+       14.243803262425214,
+       12.0
+      ],
+      "air5": 0.035882068687949506,
+      "rate": 53955.6878292719,
+      "active": 2036,
+      "first": 80.04948121166186,
+      "u5over": 641
+     }
+    ],
+    "wall_s": 3.883,
+    "peak_rss_mb": 760.3,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   }
+  ],
+  "B": [
+   {
+    "types": [
+     [
+      "Panda",
+      "NullGripper"
+     ]
+    ],
+    "task": "bare",
+    "env": "NutAssemblySquare",
+    "steps": 1600,
+    "state_hash": "275f320520bef31999f2c8164278d6b01a9b4cbbd33e569b9d28049443721ed2",
+    "warnings": 0,
+    "peak_speed": 11.568188063065035,
+    "action_digest": "0a2a7ce2ed4c35fbf187e3365120cc5236b36377bc06d9edd138717afc978cbe",
+    "max_contacts": 56,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       64.07290188797585,
+       71.86416414554874,
+       72.44472252671665,
+       56.9882315922531,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       64.07290188797585,
+       45.431652420270474,
+       73.81055178365837,
+       44.67434368547601,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.005211307452881672,
+      "rate": 999.9990000000114,
+      "active": 4165,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.025,
+    "peak_rss_mb": 724.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "NullGripper"
+     ]
+    ],
+    "task": "bare",
+    "env": "NutAssemblySquare",
+    "steps": 1600,
+    "state_hash": "275f320520bef31999f2c8164278d6b01a9b4cbbd33e569b9d28049443721ed2",
+    "warnings": 0,
+    "peak_speed": 11.568188063065035,
+    "action_digest": "0a2a7ce2ed4c35fbf187e3365120cc5236b36377bc06d9edd138717afc978cbe",
+    "max_contacts": 56,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       64.07290188797585,
+       71.86416414554874,
+       72.44472252671665,
+       56.9882315922531,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       64.07290188797585,
+       45.431652420270474,
+       73.81055178365837,
+       44.67434368547601,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.005211307452881672,
+      "rate": 999.9990000000114,
+      "active": 4165,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 3.97,
+    "peak_rss_mb": 800.3,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "NullGripper"
+     ]
+    ],
+    "task": "bare",
+    "env": "NutAssemblySquare",
+    "steps": 1600,
+    "state_hash": "275f320520bef31999f2c8164278d6b01a9b4cbbd33e569b9d28049443721ed2",
+    "warnings": 0,
+    "peak_speed": 11.568188063065035,
+    "action_digest": "0a2a7ce2ed4c35fbf187e3365120cc5236b36377bc06d9edd138717afc978cbe",
+    "max_contacts": 56,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       64.07290188797585,
+       71.86416414554874,
+       72.44472252671665,
+       56.9882315922531,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       64.07290188797585,
+       45.431652420270474,
+       73.81055178365837,
+       44.67434368547601,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.005211307452881672,
+      "rate": 999.9990000000114,
+      "active": 4165,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 3.873,
+    "peak_rss_mb": 713.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "NullGripper"
+     ]
+    ],
+    "task": "bare",
+    "env": "NutAssemblySquare",
+    "steps": 1600,
+    "state_hash": "275f320520bef31999f2c8164278d6b01a9b4cbbd33e569b9d28049443721ed2",
+    "warnings": 0,
+    "peak_speed": 11.568188063065035,
+    "action_digest": "0a2a7ce2ed4c35fbf187e3365120cc5236b36377bc06d9edd138717afc978cbe",
+    "max_contacts": 56,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       64.07290188797585,
+       71.86416414554874,
+       72.44472252671665,
+       56.9882315922531,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       64.07290188797585,
+       45.431652420270474,
+       73.81055178365837,
+       44.67434368547601,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.005211307452881672,
+      "rate": 999.9990000000114,
+      "active": 4165,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 3.93,
+    "peak_rss_mb": 727.6,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "NullGripper"
+     ]
+    ],
+    "task": "bare",
+    "env": "NutAssemblySquare",
+    "steps": 1600,
+    "state_hash": "275f320520bef31999f2c8164278d6b01a9b4cbbd33e569b9d28049443721ed2",
+    "warnings": 0,
+    "peak_speed": 11.568188063065035,
+    "action_digest": "0a2a7ce2ed4c35fbf187e3365120cc5236b36377bc06d9edd138717afc978cbe",
+    "max_contacts": 56,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       64.07290188797585,
+       71.86416414554874,
+       72.44472252671665,
+       56.9882315922531,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       64.07290188797585,
+       45.431652420270474,
+       73.81055178365837,
+       44.67434368547601,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.005211307452881672,
+      "rate": 999.9990000000114,
+      "active": 4165,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.0,
+    "peak_rss_mb": 730.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   }
+  ]
+ },
+ "hand": {
+  "A": [
+   {
+    "types": [
+     [
+      "Sawyer",
+      "PandaGripper"
+     ]
+    ],
+    "task": "hand",
+    "env": "Stack",
+    "steps": 1600,
+    "state_hash": "b3f22b03a95c54e152e53ca4bd37f2a5fd7c3eb44358157c07d5a840302cac0a",
+    "warnings": 0,
+    "peak_speed": 0.8532772338612992,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 9,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01
+    ],
+    "arms": [],
+    "wall_s": 5.012,
+    "peak_rss_mb": 822.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "PandaGripper"
+     ]
+    ],
+    "task": "hand",
+    "env": "Stack",
+    "steps": 1600,
+    "state_hash": "b3f22b03a95c54e152e53ca4bd37f2a5fd7c3eb44358157c07d5a840302cac0a",
+    "warnings": 0,
+    "peak_speed": 0.8532772338612992,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 9,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01
+    ],
+    "arms": [],
+    "wall_s": 4.375,
+    "peak_rss_mb": 882.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "PandaGripper"
+     ]
+    ],
+    "task": "hand",
+    "env": "Stack",
+    "steps": 1600,
+    "state_hash": "b3f22b03a95c54e152e53ca4bd37f2a5fd7c3eb44358157c07d5a840302cac0a",
+    "warnings": 0,
+    "peak_speed": 0.8532772338612992,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 9,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01
+    ],
+    "arms": [],
+    "wall_s": 4.013,
+    "peak_rss_mb": 837.6,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "PandaGripper"
+     ]
+    ],
+    "task": "hand",
+    "env": "Stack",
+    "steps": 1600,
+    "state_hash": "b3f22b03a95c54e152e53ca4bd37f2a5fd7c3eb44358157c07d5a840302cac0a",
+    "warnings": 0,
+    "peak_speed": 0.8532772338612992,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 9,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01
+    ],
+    "arms": [],
+    "wall_s": 3.943,
+    "peak_rss_mb": 836.7,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "PandaGripper"
+     ]
+    ],
+    "task": "hand",
+    "env": "Stack",
+    "steps": 1600,
+    "state_hash": "b3f22b03a95c54e152e53ca4bd37f2a5fd7c3eb44358157c07d5a840302cac0a",
+    "warnings": 0,
+    "peak_speed": 0.8532772338612992,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 9,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01
+    ],
+    "arms": [],
+    "wall_s": 3.964,
+    "peak_rss_mb": 865.0,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   }
+  ],
+  "B": [
+   {
+    "types": [
+     [
+      "Sawyer",
+      "PandaGripper"
+     ]
+    ],
+    "task": "hand",
+    "env": "Stack",
+    "steps": 1600,
+    "state_hash": "3fea9127d6ab7a42e2c0db2c2ed2a8e071b76e74fb166b64157cad0673fa4d53",
+    "warnings": 0,
+    "peak_speed": 0.972443456409125,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 9,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [],
+    "wall_s": 4.575,
+    "peak_rss_mb": 807.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "PandaGripper"
+     ]
+    ],
+    "task": "hand",
+    "env": "Stack",
+    "steps": 1600,
+    "state_hash": "3fea9127d6ab7a42e2c0db2c2ed2a8e071b76e74fb166b64157cad0673fa4d53",
+    "warnings": 0,
+    "peak_speed": 0.972443456409125,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 9,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [],
+    "wall_s": 4.022,
+    "peak_rss_mb": 802.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "PandaGripper"
+     ]
+    ],
+    "task": "hand",
+    "env": "Stack",
+    "steps": 1600,
+    "state_hash": "3fea9127d6ab7a42e2c0db2c2ed2a8e071b76e74fb166b64157cad0673fa4d53",
+    "warnings": 0,
+    "peak_speed": 0.972443456409125,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 9,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [],
+    "wall_s": 3.914,
+    "peak_rss_mb": 805.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "PandaGripper"
+     ]
+    ],
+    "task": "hand",
+    "env": "Stack",
+    "steps": 1600,
+    "state_hash": "3fea9127d6ab7a42e2c0db2c2ed2a8e071b76e74fb166b64157cad0673fa4d53",
+    "warnings": 0,
+    "peak_speed": 0.972443456409125,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 9,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [],
+    "wall_s": 3.983,
+    "peak_rss_mb": 814.7,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "PandaGripper"
+     ]
+    ],
+    "task": "hand",
+    "env": "Stack",
+    "steps": 1600,
+    "state_hash": "3fea9127d6ab7a42e2c0db2c2ed2a8e071b76e74fb166b64157cad0673fa4d53",
+    "warnings": 0,
+    "peak_speed": 0.972443456409125,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 9,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [],
+    "wall_s": 3.869,
+    "peak_rss_mb": 847.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   }
+  ]
+ },
+ "mobile": {
+  "A": [
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "d631a01ddbb04bc948551c58ed4cbda7ee21bf1331364dfc327601bb410f2159",
+    "warnings": 0,
+    "peak_speed": 1.3994532371322879,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       61.232409631734065,
+       80.0,
+       59.657093259475495,
+       61.47988840276311,
+       76.79053186784184,
+       12.0,
+       12.0
+      ],
+      "E": [
+       61.232409631734065,
+       73.79639262330872,
+       59.64923001297673,
+       49.86899408589624,
+       76.74643917239015,
+       14.222834802317863,
+       12.000017570176926
+      ],
+      "air5": 6.243314135380894,
+      "rate": 46301.94580944076,
+      "active": 926,
+      "first": 57.10037785942181,
+      "u5over": 770
+     }
+    ],
+    "wall_s": 6.761,
+    "peak_rss_mb": 1030.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "d631a01ddbb04bc948551c58ed4cbda7ee21bf1331364dfc327601bb410f2159",
+    "warnings": 0,
+    "peak_speed": 1.3994532371322879,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       61.232409631734065,
+       80.0,
+       59.657093259475495,
+       61.47988840276311,
+       76.79053186784184,
+       12.0,
+       12.0
+      ],
+      "E": [
+       61.232409631734065,
+       73.79639262330872,
+       59.64923001297673,
+       49.86899408589624,
+       76.74643917239015,
+       14.222834802317863,
+       12.000017570176926
+      ],
+      "air5": 6.243314135380894,
+      "rate": 46301.94580944076,
+      "active": 926,
+      "first": 57.10037785942181,
+      "u5over": 770
+     }
+    ],
+    "wall_s": 4.801,
+    "peak_rss_mb": 1047.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "d631a01ddbb04bc948551c58ed4cbda7ee21bf1331364dfc327601bb410f2159",
+    "warnings": 0,
+    "peak_speed": 1.3994532371322879,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       61.232409631734065,
+       80.0,
+       59.657093259475495,
+       61.47988840276311,
+       76.79053186784184,
+       12.0,
+       12.0
+      ],
+      "E": [
+       61.232409631734065,
+       73.79639262330872,
+       59.64923001297673,
+       49.86899408589624,
+       76.74643917239015,
+       14.222834802317863,
+       12.000017570176926
+      ],
+      "air5": 6.243314135380894,
+      "rate": 46301.94580944076,
+      "active": 926,
+      "first": 57.10037785942181,
+      "u5over": 770
+     }
+    ],
+    "wall_s": 4.844,
+    "peak_rss_mb": 1062.3,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "d631a01ddbb04bc948551c58ed4cbda7ee21bf1331364dfc327601bb410f2159",
+    "warnings": 0,
+    "peak_speed": 1.3994532371322879,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       61.232409631734065,
+       80.0,
+       59.657093259475495,
+       61.47988840276311,
+       76.79053186784184,
+       12.0,
+       12.0
+      ],
+      "E": [
+       61.232409631734065,
+       73.79639262330872,
+       59.64923001297673,
+       49.86899408589624,
+       76.74643917239015,
+       14.222834802317863,
+       12.000017570176926
+      ],
+      "air5": 6.243314135380894,
+      "rate": 46301.94580944076,
+      "active": 926,
+      "first": 57.10037785942181,
+      "u5over": 770
+     }
+    ],
+    "wall_s": 4.928,
+    "peak_rss_mb": 1103.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "d631a01ddbb04bc948551c58ed4cbda7ee21bf1331364dfc327601bb410f2159",
+    "warnings": 0,
+    "peak_speed": 1.3994532371322879,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       61.232409631734065,
+       80.0,
+       59.657093259475495,
+       61.47988840276311,
+       76.79053186784184,
+       12.0,
+       12.0
+      ],
+      "E": [
+       61.232409631734065,
+       73.79639262330872,
+       59.64923001297673,
+       49.86899408589624,
+       76.74643917239015,
+       14.222834802317863,
+       12.000017570176926
+      ],
+      "air5": 6.243314135380894,
+      "rate": 46301.94580944076,
+      "active": 926,
+      "first": 57.10037785942181,
+      "u5over": 770
+     }
+    ],
+    "wall_s": 5.196,
+    "peak_rss_mb": 1081.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "d631a01ddbb04bc948551c58ed4cbda7ee21bf1331364dfc327601bb410f2159",
+    "warnings": 0,
+    "peak_speed": 1.3994532371322879,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       61.232409631734065,
+       80.0,
+       59.657093259475495,
+       61.47988840276311,
+       76.79053186784184,
+       12.0,
+       12.0
+      ],
+      "E": [
+       61.232409631734065,
+       73.79639262330872,
+       59.64923001297673,
+       49.86899408589624,
+       76.74643917239015,
+       14.222834802317863,
+       12.000017570176926
+      ],
+      "air5": 6.243314135380894,
+      "rate": 46301.94580944076,
+      "active": 926,
+      "first": 57.10037785942181,
+      "u5over": 770
+     }
+    ],
+    "wall_s": 4.921,
+    "peak_rss_mb": 1036.3,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "d631a01ddbb04bc948551c58ed4cbda7ee21bf1331364dfc327601bb410f2159",
+    "warnings": 0,
+    "peak_speed": 1.3994532371322879,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       61.232409631734065,
+       80.0,
+       59.657093259475495,
+       61.47988840276311,
+       76.79053186784184,
+       12.0,
+       12.0
+      ],
+      "E": [
+       61.232409631734065,
+       73.79639262330872,
+       59.64923001297673,
+       49.86899408589624,
+       76.74643917239015,
+       14.222834802317863,
+       12.000017570176926
+      ],
+      "air5": 6.243314135380894,
+      "rate": 46301.94580944076,
+      "active": 926,
+      "first": 57.10037785942181,
+      "u5over": 770
+     }
+    ],
+    "wall_s": 5.063,
+    "peak_rss_mb": 1111.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "d631a01ddbb04bc948551c58ed4cbda7ee21bf1331364dfc327601bb410f2159",
+    "warnings": 0,
+    "peak_speed": 1.3994532371322879,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       61.232409631734065,
+       80.0,
+       59.657093259475495,
+       61.47988840276311,
+       76.79053186784184,
+       12.0,
+       12.0
+      ],
+      "E": [
+       61.232409631734065,
+       73.79639262330872,
+       59.64923001297673,
+       49.86899408589624,
+       76.74643917239015,
+       14.222834802317863,
+       12.000017570176926
+      ],
+      "air5": 6.243314135380894,
+      "rate": 46301.94580944076,
+      "active": 926,
+      "first": 57.10037785942181,
+      "u5over": 770
+     }
+    ],
+    "wall_s": 4.671,
+    "peak_rss_mb": 1105.2,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "d631a01ddbb04bc948551c58ed4cbda7ee21bf1331364dfc327601bb410f2159",
+    "warnings": 0,
+    "peak_speed": 1.3994532371322879,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       61.232409631734065,
+       80.0,
+       59.657093259475495,
+       61.47988840276311,
+       76.79053186784184,
+       12.0,
+       12.0
+      ],
+      "E": [
+       61.232409631734065,
+       73.79639262330872,
+       59.64923001297673,
+       49.86899408589624,
+       76.74643917239015,
+       14.222834802317863,
+       12.000017570176926
+      ],
+      "air5": 6.243314135380894,
+      "rate": 46301.94580944076,
+      "active": 926,
+      "first": 57.10037785942181,
+      "u5over": 770
+     }
+    ],
+    "wall_s": 4.668,
+    "peak_rss_mb": 1112.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   }
+  ],
+  "B": [
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "78d5068324242d19d8e2a0b6acbff78958f20c4f5db304b28c4eaa511215387b",
+    "warnings": 0,
+    "peak_speed": 1.6420113452844405,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       38.97132144327785,
+       68.02748299652711,
+       39.53721602692157,
+       73.6021001416713,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       38.97132144327785,
+       53.00938515582958,
+       39.53903518822834,
+       61.46230004294238,
+       12.000000000000002,
+       12.000000000000004,
+       12.0
+      ],
+      "air5": 8.950861803013359,
+      "rate": 999.9990000000114,
+      "active": 2884,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 6.346,
+    "peak_rss_mb": 1042.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "78d5068324242d19d8e2a0b6acbff78958f20c4f5db304b28c4eaa511215387b",
+    "warnings": 0,
+    "peak_speed": 1.6420113452844405,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       38.97132144327785,
+       68.02748299652711,
+       39.53721602692157,
+       73.6021001416713,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       38.97132144327785,
+       53.00938515582958,
+       39.53903518822834,
+       61.46230004294238,
+       12.000000000000002,
+       12.000000000000004,
+       12.0
+      ],
+      "air5": 8.950861803013359,
+      "rate": 999.9990000000114,
+      "active": 2884,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.809,
+    "peak_rss_mb": 1064.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "78d5068324242d19d8e2a0b6acbff78958f20c4f5db304b28c4eaa511215387b",
+    "warnings": 0,
+    "peak_speed": 1.6420113452844405,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       38.97132144327785,
+       68.02748299652711,
+       39.53721602692157,
+       73.6021001416713,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       38.97132144327785,
+       53.00938515582958,
+       39.53903518822834,
+       61.46230004294238,
+       12.000000000000002,
+       12.000000000000004,
+       12.0
+      ],
+      "air5": 8.950861803013359,
+      "rate": 999.9990000000114,
+      "active": 2884,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 5.387,
+    "peak_rss_mb": 1069.3,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "78d5068324242d19d8e2a0b6acbff78958f20c4f5db304b28c4eaa511215387b",
+    "warnings": 0,
+    "peak_speed": 1.6420113452844405,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       38.97132144327785,
+       68.02748299652711,
+       39.53721602692157,
+       73.6021001416713,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       38.97132144327785,
+       53.00938515582958,
+       39.53903518822834,
+       61.46230004294238,
+       12.000000000000002,
+       12.000000000000004,
+       12.0
+      ],
+      "air5": 8.950861803013359,
+      "rate": 999.9990000000114,
+      "active": 2884,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.899,
+    "peak_rss_mb": 1053.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "78d5068324242d19d8e2a0b6acbff78958f20c4f5db304b28c4eaa511215387b",
+    "warnings": 0,
+    "peak_speed": 1.6420113452844405,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       38.97132144327785,
+       68.02748299652711,
+       39.53721602692157,
+       73.6021001416713,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       38.97132144327785,
+       53.00938515582958,
+       39.53903518822834,
+       61.46230004294238,
+       12.000000000000002,
+       12.000000000000004,
+       12.0
+      ],
+      "air5": 8.950861803013359,
+      "rate": 999.9990000000114,
+      "active": 2884,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.743,
+    "peak_rss_mb": 1045.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "78d5068324242d19d8e2a0b6acbff78958f20c4f5db304b28c4eaa511215387b",
+    "warnings": 0,
+    "peak_speed": 1.6420113452844405,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       38.97132144327785,
+       68.02748299652711,
+       39.53721602692157,
+       73.6021001416713,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       38.97132144327785,
+       53.00938515582958,
+       39.53903518822834,
+       61.46230004294238,
+       12.000000000000002,
+       12.000000000000004,
+       12.0
+      ],
+      "air5": 8.950861803013359,
+      "rate": 999.9990000000114,
+      "active": 2884,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 5.302,
+    "peak_rss_mb": 1169.3,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "78d5068324242d19d8e2a0b6acbff78958f20c4f5db304b28c4eaa511215387b",
+    "warnings": 0,
+    "peak_speed": 1.6420113452844405,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       38.97132144327785,
+       68.02748299652711,
+       39.53721602692157,
+       73.6021001416713,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       38.97132144327785,
+       53.00938515582958,
+       39.53903518822834,
+       61.46230004294238,
+       12.000000000000002,
+       12.000000000000004,
+       12.0
+      ],
+      "air5": 8.950861803013359,
+      "rate": 999.9990000000114,
+      "active": 2884,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.817,
+    "peak_rss_mb": 1096.2,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "78d5068324242d19d8e2a0b6acbff78958f20c4f5db304b28c4eaa511215387b",
+    "warnings": 0,
+    "peak_speed": 1.6420113452844405,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       38.97132144327785,
+       68.02748299652711,
+       39.53721602692157,
+       73.6021001416713,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       38.97132144327785,
+       53.00938515582958,
+       39.53903518822834,
+       61.46230004294238,
+       12.000000000000002,
+       12.000000000000004,
+       12.0
+      ],
+      "air5": 8.950861803013359,
+      "rate": 999.9990000000114,
+      "active": 2884,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.68,
+    "peak_rss_mb": 1146.3,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "PandaOmron",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "mobile",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "78d5068324242d19d8e2a0b6acbff78958f20c4f5db304b28c4eaa511215387b",
+    "warnings": 0,
+    "peak_speed": 1.6420113452844405,
+    "action_digest": "2d7fd829ecb0d4fb49041f93cc1c1bcf1f04f4e2917c14a94af093002743a88f",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [
+     {
+      "peak": [
+       38.97132144327785,
+       68.02748299652711,
+       39.53721602692157,
+       73.6021001416713,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       38.97132144327785,
+       53.00938515582958,
+       39.53903518822834,
+       61.46230004294238,
+       12.000000000000002,
+       12.000000000000004,
+       12.0
+      ],
+      "air5": 8.950861803013359,
+      "rate": 999.9990000000114,
+      "active": 2884,
+      "first": 3.552713678800501e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.631,
+    "peak_rss_mb": 1048.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   }
+  ]
+ },
+ "other": {
+  "A": [
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.32,
+    "peak_rss_mb": 907.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.179,
+    "peak_rss_mb": 902.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.148,
+    "peak_rss_mb": 918.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.496,
+    "peak_rss_mb": 906.6,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.36,
+    "peak_rss_mb": 955.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.776,
+    "peak_rss_mb": 904.6,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 5.959,
+    "peak_rss_mb": 1009.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.291,
+    "peak_rss_mb": 963.6,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 5.581,
+    "peak_rss_mb": 973.3,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 6.348,
+    "peak_rss_mb": 954.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.229,
+    "peak_rss_mb": 912.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   }
+  ],
+  "B": [
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.37,
+    "peak_rss_mb": 1035.2,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.18,
+    "peak_rss_mb": 921.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.442,
+    "peak_rss_mb": 956.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.266,
+    "peak_rss_mb": 970.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.314,
+    "peak_rss_mb": 907.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 6.761,
+    "peak_rss_mb": 968.7,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.895,
+    "peak_rss_mb": 989.2,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.298,
+    "peak_rss_mb": 1014.3,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 6.535,
+    "peak_rss_mb": 936.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.472,
+    "peak_rss_mb": 919.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "other",
+    "env": "PickPlaceCan",
+    "steps": 1600,
+    "state_hash": "07ed99216f74e66fff3ef21107acf0d453fb02c286bd4e3c2ec4d44e1bcf9557",
+    "warnings": 0,
+    "peak_speed": 77.76402672985034,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 17,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.667,
+    "peak_rss_mb": 964.0,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   }
+  ]
+ },
+ "pair": {
+  "A": [
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "ff924497e5bf415eb9565d0dcb9e926cb9d4fae75e642e35550e4762299ed211",
+    "warnings": 0,
+    "peak_speed": 1.556273525999117,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       69.7970844662386,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       105.71388515698396,
+       80.90660647259395,
+       92.62344525156706,
+       69.64065168487228,
+       14.370123077697654,
+       12.000213627200619
+      ],
+      "air5": 4.657145782934178,
+      "rate": 58851.364140151505,
+      "active": 1305,
+      "first": 79.91675921116858,
+      "u5over": 457
+     },
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       76.5846827376882,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.68553148887095,
+       80.41964572651318,
+       93.4792089661183,
+       76.57220523358285,
+       14.822231653419427,
+       12.000216290516459
+      ],
+      "air5": 3.6751529824400424,
+      "rate": 62348.28039203312,
+      "active": 1776,
+      "first": 60.30473639444516,
+      "u5over": 501
+     }
+    ],
+    "wall_s": 5.031,
+    "peak_rss_mb": 1099.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "ff924497e5bf415eb9565d0dcb9e926cb9d4fae75e642e35550e4762299ed211",
+    "warnings": 0,
+    "peak_speed": 1.556273525999117,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       69.7970844662386,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       105.71388515698396,
+       80.90660647259395,
+       92.62344525156706,
+       69.64065168487228,
+       14.370123077697654,
+       12.000213627200619
+      ],
+      "air5": 4.657145782934178,
+      "rate": 58851.364140151505,
+      "active": 1305,
+      "first": 79.91675921116858,
+      "u5over": 457
+     },
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       76.5846827376882,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.68553148887095,
+       80.41964572651318,
+       93.4792089661183,
+       76.57220523358285,
+       14.822231653419427,
+       12.000216290516459
+      ],
+      "air5": 3.6751529824400424,
+      "rate": 62348.28039203312,
+      "active": 1776,
+      "first": 60.30473639444516,
+      "u5over": 501
+     }
+    ],
+    "wall_s": 4.904,
+    "peak_rss_mb": 1034.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "ff924497e5bf415eb9565d0dcb9e926cb9d4fae75e642e35550e4762299ed211",
+    "warnings": 0,
+    "peak_speed": 1.556273525999117,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       69.7970844662386,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       105.71388515698396,
+       80.90660647259395,
+       92.62344525156706,
+       69.64065168487228,
+       14.370123077697654,
+       12.000213627200619
+      ],
+      "air5": 4.657145782934178,
+      "rate": 58851.364140151505,
+      "active": 1305,
+      "first": 79.91675921116858,
+      "u5over": 457
+     },
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       76.5846827376882,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.68553148887095,
+       80.41964572651318,
+       93.4792089661183,
+       76.57220523358285,
+       14.822231653419427,
+       12.000216290516459
+      ],
+      "air5": 3.6751529824400424,
+      "rate": 62348.28039203312,
+      "active": 1776,
+      "first": 60.30473639444516,
+      "u5over": 501
+     }
+    ],
+    "wall_s": 4.918,
+    "peak_rss_mb": 1031.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "ff924497e5bf415eb9565d0dcb9e926cb9d4fae75e642e35550e4762299ed211",
+    "warnings": 0,
+    "peak_speed": 1.556273525999117,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       69.7970844662386,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       105.71388515698396,
+       80.90660647259395,
+       92.62344525156706,
+       69.64065168487228,
+       14.370123077697654,
+       12.000213627200619
+      ],
+      "air5": 4.657145782934178,
+      "rate": 58851.364140151505,
+      "active": 1305,
+      "first": 79.91675921116858,
+      "u5over": 457
+     },
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       76.5846827376882,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.68553148887095,
+       80.41964572651318,
+       93.4792089661183,
+       76.57220523358285,
+       14.822231653419427,
+       12.000216290516459
+      ],
+      "air5": 3.6751529824400424,
+      "rate": 62348.28039203312,
+      "active": 1776,
+      "first": 60.30473639444516,
+      "u5over": 501
+     }
+    ],
+    "wall_s": 5.077,
+    "peak_rss_mb": 1042.3,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "ff924497e5bf415eb9565d0dcb9e926cb9d4fae75e642e35550e4762299ed211",
+    "warnings": 0,
+    "peak_speed": 1.556273525999117,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       69.7970844662386,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       105.71388515698396,
+       80.90660647259395,
+       92.62344525156706,
+       69.64065168487228,
+       14.370123077697654,
+       12.000213627200619
+      ],
+      "air5": 4.657145782934178,
+      "rate": 58851.364140151505,
+      "active": 1305,
+      "first": 79.91675921116858,
+      "u5over": 457
+     },
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       76.5846827376882,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.68553148887095,
+       80.41964572651318,
+       93.4792089661183,
+       76.57220523358285,
+       14.822231653419427,
+       12.000216290516459
+      ],
+      "air5": 3.6751529824400424,
+      "rate": 62348.28039203312,
+      "active": 1776,
+      "first": 60.30473639444516,
+      "u5over": 501
+     }
+    ],
+    "wall_s": 4.918,
+    "peak_rss_mb": 1128.0,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "ff924497e5bf415eb9565d0dcb9e926cb9d4fae75e642e35550e4762299ed211",
+    "warnings": 0,
+    "peak_speed": 1.556273525999117,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       69.7970844662386,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       105.71388515698396,
+       80.90660647259395,
+       92.62344525156706,
+       69.64065168487228,
+       14.370123077697654,
+       12.000213627200619
+      ],
+      "air5": 4.657145782934178,
+      "rate": 58851.364140151505,
+      "active": 1305,
+      "first": 79.91675921116858,
+      "u5over": 457
+     },
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       76.5846827376882,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.68553148887095,
+       80.41964572651318,
+       93.4792089661183,
+       76.57220523358285,
+       14.822231653419427,
+       12.000216290516459
+      ],
+      "air5": 3.6751529824400424,
+      "rate": 62348.28039203312,
+      "active": 1776,
+      "first": 60.30473639444516,
+      "u5over": 501
+     }
+    ],
+    "wall_s": 7.68,
+    "peak_rss_mb": 1061.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "ff924497e5bf415eb9565d0dcb9e926cb9d4fae75e642e35550e4762299ed211",
+    "warnings": 0,
+    "peak_speed": 1.556273525999117,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       69.7970844662386,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       105.71388515698396,
+       80.90660647259395,
+       92.62344525156706,
+       69.64065168487228,
+       14.370123077697654,
+       12.000213627200619
+      ],
+      "air5": 4.657145782934178,
+      "rate": 58851.364140151505,
+      "active": 1305,
+      "first": 79.91675921116858,
+      "u5over": 457
+     },
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       76.5846827376882,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.68553148887095,
+       80.41964572651318,
+       93.4792089661183,
+       76.57220523358285,
+       14.822231653419427,
+       12.000216290516459
+      ],
+      "air5": 3.6751529824400424,
+      "rate": 62348.28039203312,
+      "active": 1776,
+      "first": 60.30473639444516,
+      "u5over": 501
+     }
+    ],
+    "wall_s": 5.23,
+    "peak_rss_mb": 1088.7,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "ff924497e5bf415eb9565d0dcb9e926cb9d4fae75e642e35550e4762299ed211",
+    "warnings": 0,
+    "peak_speed": 1.556273525999117,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       69.7970844662386,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       105.71388515698396,
+       80.90660647259395,
+       92.62344525156706,
+       69.64065168487228,
+       14.370123077697654,
+       12.000213627200619
+      ],
+      "air5": 4.657145782934178,
+      "rate": 58851.364140151505,
+      "active": 1305,
+      "first": 79.91675921116858,
+      "u5over": 457
+     },
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       76.5846827376882,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.68553148887095,
+       80.41964572651318,
+       93.4792089661183,
+       76.57220523358285,
+       14.822231653419427,
+       12.000216290516459
+      ],
+      "air5": 3.6751529824400424,
+      "rate": 62348.28039203312,
+      "active": 1776,
+      "first": 60.30473639444516,
+      "u5over": 501
+     }
+    ],
+    "wall_s": 5.115,
+    "peak_rss_mb": 1065.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "ff924497e5bf415eb9565d0dcb9e926cb9d4fae75e642e35550e4762299ed211",
+    "warnings": 0,
+    "peak_speed": 1.556273525999117,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.01,
+     0.01,
+     0.01,
+     0.01
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       69.7970844662386,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       105.71388515698396,
+       80.90660647259395,
+       92.62344525156706,
+       69.64065168487228,
+       14.370123077697654,
+       12.000213627200619
+      ],
+      "air5": 4.657145782934178,
+      "rate": 58851.364140151505,
+      "active": 1305,
+      "first": 79.91675921116858,
+      "u5over": 457
+     },
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       76.5846827376882,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       100.68553148887095,
+       80.41964572651318,
+       93.4792089661183,
+       76.57220523358285,
+       14.822231653419427,
+       12.000216290516459
+      ],
+      "air5": 3.6751529824400424,
+      "rate": 62348.28039203312,
+      "active": 1776,
+      "first": 60.30473639444516,
+      "u5over": 501
+     }
+    ],
+    "wall_s": 5.316,
+    "peak_rss_mb": 1031.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   }
+  ],
+  "B": [
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "6500ce452eb34d6583637722df81fba9beacea78e3d99517f8da9b6fc3f78552",
+    "warnings": 0,
+    "peak_speed": 2.022391978667551,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       53.41611020840342,
+       77.312889621781,
+       46.48592802602355,
+       62.46636182002182,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       53.41611020840342,
+       52.9917497480813,
+       47.10716142442156,
+       55.58850850331594,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0003081786392393036,
+      "rate": 999.9990000000158,
+      "active": 2785,
+      "first": 2.1316282072803006e-14,
+      "u5over": 0
+     },
+     {
+      "peak": [
+       71.32714600577386,
+       67.07422132105008,
+       60.39018637446508,
+       60.68198944116823,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       71.32714600577386,
+       50.53765710269114,
+       60.40259865919715,
+       48.06405588251469,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0004165750850896935,
+      "rate": 999.9990000000132,
+      "active": 3468,
+      "first": 1.0658141036401503e-14,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.922,
+    "peak_rss_mb": 1106.6,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "6500ce452eb34d6583637722df81fba9beacea78e3d99517f8da9b6fc3f78552",
+    "warnings": 0,
+    "peak_speed": 2.022391978667551,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       53.41611020840342,
+       77.312889621781,
+       46.48592802602355,
+       62.46636182002182,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       53.41611020840342,
+       52.9917497480813,
+       47.10716142442156,
+       55.58850850331594,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0003081786392393036,
+      "rate": 999.9990000000158,
+      "active": 2785,
+      "first": 2.1316282072803006e-14,
+      "u5over": 0
+     },
+     {
+      "peak": [
+       71.32714600577386,
+       67.07422132105008,
+       60.39018637446508,
+       60.68198944116823,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       71.32714600577386,
+       50.53765710269114,
+       60.40259865919715,
+       48.06405588251469,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0004165750850896935,
+      "rate": 999.9990000000132,
+      "active": 3468,
+      "first": 1.0658141036401503e-14,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 5.029,
+    "peak_rss_mb": 1110.2,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "6500ce452eb34d6583637722df81fba9beacea78e3d99517f8da9b6fc3f78552",
+    "warnings": 0,
+    "peak_speed": 2.022391978667551,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       53.41611020840342,
+       77.312889621781,
+       46.48592802602355,
+       62.46636182002182,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       53.41611020840342,
+       52.9917497480813,
+       47.10716142442156,
+       55.58850850331594,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0003081786392393036,
+      "rate": 999.9990000000158,
+      "active": 2785,
+      "first": 2.1316282072803006e-14,
+      "u5over": 0
+     },
+     {
+      "peak": [
+       71.32714600577386,
+       67.07422132105008,
+       60.39018637446508,
+       60.68198944116823,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       71.32714600577386,
+       50.53765710269114,
+       60.40259865919715,
+       48.06405588251469,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0004165750850896935,
+      "rate": 999.9990000000132,
+      "active": 3468,
+      "first": 1.0658141036401503e-14,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 5.0,
+    "peak_rss_mb": 1085.7,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "6500ce452eb34d6583637722df81fba9beacea78e3d99517f8da9b6fc3f78552",
+    "warnings": 0,
+    "peak_speed": 2.022391978667551,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       53.41611020840342,
+       77.312889621781,
+       46.48592802602355,
+       62.46636182002182,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       53.41611020840342,
+       52.9917497480813,
+       47.10716142442156,
+       55.58850850331594,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0003081786392393036,
+      "rate": 999.9990000000158,
+      "active": 2785,
+      "first": 2.1316282072803006e-14,
+      "u5over": 0
+     },
+     {
+      "peak": [
+       71.32714600577386,
+       67.07422132105008,
+       60.39018637446508,
+       60.68198944116823,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       71.32714600577386,
+       50.53765710269114,
+       60.40259865919715,
+       48.06405588251469,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0004165750850896935,
+      "rate": 999.9990000000132,
+      "active": 3468,
+      "first": 1.0658141036401503e-14,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 5.06,
+    "peak_rss_mb": 1042.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "6500ce452eb34d6583637722df81fba9beacea78e3d99517f8da9b6fc3f78552",
+    "warnings": 0,
+    "peak_speed": 2.022391978667551,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       53.41611020840342,
+       77.312889621781,
+       46.48592802602355,
+       62.46636182002182,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       53.41611020840342,
+       52.9917497480813,
+       47.10716142442156,
+       55.58850850331594,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0003081786392393036,
+      "rate": 999.9990000000158,
+      "active": 2785,
+      "first": 2.1316282072803006e-14,
+      "u5over": 0
+     },
+     {
+      "peak": [
+       71.32714600577386,
+       67.07422132105008,
+       60.39018637446508,
+       60.68198944116823,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       71.32714600577386,
+       50.53765710269114,
+       60.40259865919715,
+       48.06405588251469,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0004165750850896935,
+      "rate": 999.9990000000132,
+      "active": 3468,
+      "first": 1.0658141036401503e-14,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 5.163,
+    "peak_rss_mb": 1027.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "6500ce452eb34d6583637722df81fba9beacea78e3d99517f8da9b6fc3f78552",
+    "warnings": 0,
+    "peak_speed": 2.022391978667551,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       53.41611020840342,
+       77.312889621781,
+       46.48592802602355,
+       62.46636182002182,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       53.41611020840342,
+       52.9917497480813,
+       47.10716142442156,
+       55.58850850331594,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0003081786392393036,
+      "rate": 999.9990000000158,
+      "active": 2785,
+      "first": 2.1316282072803006e-14,
+      "u5over": 0
+     },
+     {
+      "peak": [
+       71.32714600577386,
+       67.07422132105008,
+       60.39018637446508,
+       60.68198944116823,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       71.32714600577386,
+       50.53765710269114,
+       60.40259865919715,
+       48.06405588251469,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0004165750850896935,
+      "rate": 999.9990000000132,
+      "active": 3468,
+      "first": 1.0658141036401503e-14,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 5.535,
+    "peak_rss_mb": 1036.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "6500ce452eb34d6583637722df81fba9beacea78e3d99517f8da9b6fc3f78552",
+    "warnings": 0,
+    "peak_speed": 2.022391978667551,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       53.41611020840342,
+       77.312889621781,
+       46.48592802602355,
+       62.46636182002182,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       53.41611020840342,
+       52.9917497480813,
+       47.10716142442156,
+       55.58850850331594,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0003081786392393036,
+      "rate": 999.9990000000158,
+      "active": 2785,
+      "first": 2.1316282072803006e-14,
+      "u5over": 0
+     },
+     {
+      "peak": [
+       71.32714600577386,
+       67.07422132105008,
+       60.39018637446508,
+       60.68198944116823,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       71.32714600577386,
+       50.53765710269114,
+       60.40259865919715,
+       48.06405588251469,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0004165750850896935,
+      "rate": 999.9990000000132,
+      "active": 3468,
+      "first": 1.0658141036401503e-14,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 5.425,
+    "peak_rss_mb": 1019.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "6500ce452eb34d6583637722df81fba9beacea78e3d99517f8da9b6fc3f78552",
+    "warnings": 0,
+    "peak_speed": 2.022391978667551,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       53.41611020840342,
+       77.312889621781,
+       46.48592802602355,
+       62.46636182002182,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       53.41611020840342,
+       52.9917497480813,
+       47.10716142442156,
+       55.58850850331594,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0003081786392393036,
+      "rate": 999.9990000000158,
+      "active": 2785,
+      "first": 2.1316282072803006e-14,
+      "u5over": 0
+     },
+     {
+      "peak": [
+       71.32714600577386,
+       67.07422132105008,
+       60.39018637446508,
+       60.68198944116823,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       71.32714600577386,
+       50.53765710269114,
+       60.40259865919715,
+       48.06405588251469,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0004165750850896935,
+      "rate": 999.9990000000132,
+      "active": 3468,
+      "first": 1.0658141036401503e-14,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 5.043,
+    "peak_rss_mb": 1043.3,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ],
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "pair",
+    "env": "TwoArmLift",
+    "steps": 1600,
+    "state_hash": "6500ce452eb34d6583637722df81fba9beacea78e3d99517f8da9b6fc3f78552",
+    "warnings": 0,
+    "peak_speed": 2.022391978667551,
+    "action_digest": "7fe68bf6246cc5192706516fc4155ffc88c9fa2c6e8b580b3f7b48d647eaf1bb",
+    "max_contacts": 20,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0,
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       53.41611020840342,
+       77.312889621781,
+       46.48592802602355,
+       62.46636182002182,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       53.41611020840342,
+       52.9917497480813,
+       47.10716142442156,
+       55.58850850331594,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0003081786392393036,
+      "rate": 999.9990000000158,
+      "active": 2785,
+      "first": 2.1316282072803006e-14,
+      "u5over": 0
+     },
+     {
+      "peak": [
+       71.32714600577386,
+       67.07422132105008,
+       60.39018637446508,
+       60.68198944116823,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       71.32714600577386,
+       50.53765710269114,
+       60.40259865919715,
+       48.06405588251469,
+       12.000000000000002,
+       12.000000000000002,
+       12.0
+      ],
+      "air5": 0.0004165750850896935,
+      "rate": 999.9990000000132,
+      "active": 3468,
+      "first": 1.0658141036401503e-14,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 5.042,
+    "peak_rss_mb": 996.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   }
+  ]
+ },
+ "sawyer": {
+  "A": [
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 5.983,
+    "peak_rss_mb": 929.0,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.145,
+    "peak_rss_mb": 985.7,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 5.31,
+    "peak_rss_mb": 920.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.139,
+    "peak_rss_mb": 925.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.163,
+    "peak_rss_mb": 998.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 5.143,
+    "peak_rss_mb": 917.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 6.156,
+    "peak_rss_mb": 925.7,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 9.259,
+    "peak_rss_mb": 971.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 5.632,
+    "peak_rss_mb": 989.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.557,
+    "peak_rss_mb": 924.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 5.04,
+    "peak_rss_mb": 971.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   }
+  ],
+  "B": [
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.204,
+    "peak_rss_mb": 925.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.064,
+    "peak_rss_mb": 972.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.268,
+    "peak_rss_mb": 1044.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.034,
+    "peak_rss_mb": 965.7,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.439,
+    "peak_rss_mb": 929.2,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 5.132,
+    "peak_rss_mb": 946.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 11.89,
+    "peak_rss_mb": 923.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 6.108,
+    "peak_rss_mb": 918.0,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 5.211,
+    "peak_rss_mb": 929.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 4.806,
+    "peak_rss_mb": 928.2,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Sawyer",
+      "RethinkGripper"
+     ]
+    ],
+    "task": "sawyer",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "c4f54c20055f284b7541ca96c1728154e00b2364892c75b70b270d0ef365a171",
+    "warnings": 0,
+    "peak_speed": 1.143687613572063,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 5,
+    "reward": 0.0,
+    "pads": [],
+    "arms": [],
+    "wall_s": 5.034,
+    "peak_rss_mb": 982.6,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   }
+  ]
+ },
+ "varied": {
+  "A": [
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "89f59b03ea96a97a741ecf5a2dd9e4296d05d279cf3ee99fe494ae9af3883e53",
+    "warnings": 0,
+    "peak_speed": 1.6872092142662203,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.009854989881658494,
+     0.010090399194140181
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       51.0264401183275,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       96.72218336006051,
+       80.44701399927418,
+       85.68061838839324,
+       50.783073470779236,
+       14.55424740458963,
+       12.000340158897838
+      ],
+      "air5": 3.6154911190961103,
+      "rate": 49921.8544275819,
+      "active": 1280,
+      "first": 79.96458880260376,
+      "u5over": 345
+     }
+    ],
+    "wall_s": 4.491,
+    "peak_rss_mb": 737.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "89f59b03ea96a97a741ecf5a2dd9e4296d05d279cf3ee99fe494ae9af3883e53",
+    "warnings": 0,
+    "peak_speed": 1.6872092142662203,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.009854989881658494,
+     0.010090399194140181
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       51.0264401183275,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       96.72218336006051,
+       80.44701399927418,
+       85.68061838839324,
+       50.783073470779236,
+       14.55424740458963,
+       12.000340158897838
+      ],
+      "air5": 3.6154911190961103,
+      "rate": 49921.8544275819,
+      "active": 1280,
+      "first": 79.96458880260376,
+      "u5over": 345
+     }
+    ],
+    "wall_s": 4.188,
+    "peak_rss_mb": 743.0,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "89f59b03ea96a97a741ecf5a2dd9e4296d05d279cf3ee99fe494ae9af3883e53",
+    "warnings": 0,
+    "peak_speed": 1.6872092142662203,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.009854989881658494,
+     0.010090399194140181
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       51.0264401183275,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       96.72218336006051,
+       80.44701399927418,
+       85.68061838839324,
+       50.783073470779236,
+       14.55424740458963,
+       12.000340158897838
+      ],
+      "air5": 3.6154911190961103,
+      "rate": 49921.8544275819,
+      "active": 1280,
+      "first": 79.96458880260376,
+      "u5over": 345
+     }
+    ],
+    "wall_s": 6.333,
+    "peak_rss_mb": 738.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "89f59b03ea96a97a741ecf5a2dd9e4296d05d279cf3ee99fe494ae9af3883e53",
+    "warnings": 0,
+    "peak_speed": 1.6872092142662203,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.009854989881658494,
+     0.010090399194140181
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       51.0264401183275,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       96.72218336006051,
+       80.44701399927418,
+       85.68061838839324,
+       50.783073470779236,
+       14.55424740458963,
+       12.000340158897838
+      ],
+      "air5": 3.6154911190961103,
+      "rate": 49921.8544275819,
+      "active": 1280,
+      "first": 79.96458880260376,
+      "u5over": 345
+     }
+    ],
+    "wall_s": 4.51,
+    "peak_rss_mb": 739.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "89f59b03ea96a97a741ecf5a2dd9e4296d05d279cf3ee99fe494ae9af3883e53",
+    "warnings": 0,
+    "peak_speed": 1.6872092142662203,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.009854989881658494,
+     0.010090399194140181
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       51.0264401183275,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       96.72218336006051,
+       80.44701399927418,
+       85.68061838839324,
+       50.783073470779236,
+       14.55424740458963,
+       12.000340158897838
+      ],
+      "air5": 3.6154911190961103,
+      "rate": 49921.8544275819,
+      "active": 1280,
+      "first": 79.96458880260376,
+      "u5over": 345
+     }
+    ],
+    "wall_s": 5.274,
+    "peak_rss_mb": 737.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "89f59b03ea96a97a741ecf5a2dd9e4296d05d279cf3ee99fe494ae9af3883e53",
+    "warnings": 0,
+    "peak_speed": 1.6872092142662203,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.009854989881658494,
+     0.010090399194140181
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       51.0264401183275,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       96.72218336006051,
+       80.44701399927418,
+       85.68061838839324,
+       50.783073470779236,
+       14.55424740458963,
+       12.000340158897838
+      ],
+      "air5": 3.6154911190961103,
+      "rate": 49921.8544275819,
+      "active": 1280,
+      "first": 79.96458880260376,
+      "u5over": 345
+     }
+    ],
+    "wall_s": 4.275,
+    "peak_rss_mb": 767.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "89f59b03ea96a97a741ecf5a2dd9e4296d05d279cf3ee99fe494ae9af3883e53",
+    "warnings": 0,
+    "peak_speed": 1.6872092142662203,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.009854989881658494,
+     0.010090399194140181
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       51.0264401183275,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       96.72218336006051,
+       80.44701399927418,
+       85.68061838839324,
+       50.783073470779236,
+       14.55424740458963,
+       12.000340158897838
+      ],
+      "air5": 3.6154911190961103,
+      "rate": 49921.8544275819,
+      "active": 1280,
+      "first": 79.96458880260376,
+      "u5over": 345
+     }
+    ],
+    "wall_s": 4.253,
+    "peak_rss_mb": 758.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "89f59b03ea96a97a741ecf5a2dd9e4296d05d279cf3ee99fe494ae9af3883e53",
+    "warnings": 0,
+    "peak_speed": 1.6872092142662203,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.009854989881658494,
+     0.010090399194140181
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       51.0264401183275,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       96.72218336006051,
+       80.44701399927418,
+       85.68061838839324,
+       50.783073470779236,
+       14.55424740458963,
+       12.000340158897838
+      ],
+      "air5": 3.6154911190961103,
+      "rate": 49921.8544275819,
+      "active": 1280,
+      "first": 79.96458880260376,
+      "u5over": 345
+     }
+    ],
+    "wall_s": 4.578,
+    "peak_rss_mb": 739.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "89f59b03ea96a97a741ecf5a2dd9e4296d05d279cf3ee99fe494ae9af3883e53",
+    "warnings": 0,
+    "peak_speed": 1.6872092142662203,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.009854989881658494,
+     0.010090399194140181
+    ],
+    "arms": [
+     {
+      "peak": [
+       80.0,
+       80.0,
+       80.0,
+       80.0,
+       51.0264401183275,
+       12.0,
+       12.0
+      ],
+      "E": [
+       80.0,
+       96.72218336006051,
+       80.44701399927418,
+       85.68061838839324,
+       50.783073470779236,
+       14.55424740458963,
+       12.000340158897838
+      ],
+      "air5": 3.6154911190961103,
+      "rate": 49921.8544275819,
+      "active": 1280,
+      "first": 79.96458880260376,
+      "u5over": 345
+     }
+    ],
+    "wall_s": 4.191,
+    "peak_rss_mb": 752.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+    "side": "A"
+   }
+  ],
+  "B": [
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "3459aabc47bc33aafcc3d00eac872b331bf2bfdacd6e0eba505a9d3df403784b",
+    "warnings": 0,
+    "peak_speed": 1.8809324605653437,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       74.6289560108585,
+       77.67785640833257,
+       71.12707786922824,
+       54.03619123853375,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       74.6289560108585,
+       46.49194808753587,
+       72.2906269909401,
+       42.745657291705704,
+       12.071314250350499,
+       12.000000000000005,
+       12.0
+      ],
+      "air5": 0.0006625409895361697,
+      "rate": 999.9990000000149,
+      "active": 2848,
+      "first": 8.881784197001252e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.507,
+    "peak_rss_mb": 746.7,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "3459aabc47bc33aafcc3d00eac872b331bf2bfdacd6e0eba505a9d3df403784b",
+    "warnings": 0,
+    "peak_speed": 1.8809324605653437,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       74.6289560108585,
+       77.67785640833257,
+       71.12707786922824,
+       54.03619123853375,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       74.6289560108585,
+       46.49194808753587,
+       72.2906269909401,
+       42.745657291705704,
+       12.071314250350499,
+       12.000000000000005,
+       12.0
+      ],
+      "air5": 0.0006625409895361697,
+      "rate": 999.9990000000149,
+      "active": 2848,
+      "first": 8.881784197001252e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.223,
+    "peak_rss_mb": 806.4,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "3459aabc47bc33aafcc3d00eac872b331bf2bfdacd6e0eba505a9d3df403784b",
+    "warnings": 0,
+    "peak_speed": 1.8809324605653437,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       74.6289560108585,
+       77.67785640833257,
+       71.12707786922824,
+       54.03619123853375,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       74.6289560108585,
+       46.49194808753587,
+       72.2906269909401,
+       42.745657291705704,
+       12.071314250350499,
+       12.000000000000005,
+       12.0
+      ],
+      "air5": 0.0006625409895361697,
+      "rate": 999.9990000000149,
+      "active": 2848,
+      "first": 8.881784197001252e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.455,
+    "peak_rss_mb": 758.1,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "3459aabc47bc33aafcc3d00eac872b331bf2bfdacd6e0eba505a9d3df403784b",
+    "warnings": 0,
+    "peak_speed": 1.8809324605653437,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       74.6289560108585,
+       77.67785640833257,
+       71.12707786922824,
+       54.03619123853375,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       74.6289560108585,
+       46.49194808753587,
+       72.2906269909401,
+       42.745657291705704,
+       12.071314250350499,
+       12.000000000000005,
+       12.0
+      ],
+      "air5": 0.0006625409895361697,
+      "rate": 999.9990000000149,
+      "active": 2848,
+      "first": 8.881784197001252e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 5.812,
+    "peak_rss_mb": 738.8,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "3459aabc47bc33aafcc3d00eac872b331bf2bfdacd6e0eba505a9d3df403784b",
+    "warnings": 0,
+    "peak_speed": 1.8809324605653437,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       74.6289560108585,
+       77.67785640833257,
+       71.12707786922824,
+       54.03619123853375,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       74.6289560108585,
+       46.49194808753587,
+       72.2906269909401,
+       42.745657291705704,
+       12.071314250350499,
+       12.000000000000005,
+       12.0
+      ],
+      "air5": 0.0006625409895361697,
+      "rate": 999.9990000000149,
+      "active": 2848,
+      "first": 8.881784197001252e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.251,
+    "peak_rss_mb": 779.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "3459aabc47bc33aafcc3d00eac872b331bf2bfdacd6e0eba505a9d3df403784b",
+    "warnings": 0,
+    "peak_speed": 1.8809324605653437,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       74.6289560108585,
+       77.67785640833257,
+       71.12707786922824,
+       54.03619123853375,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       74.6289560108585,
+       46.49194808753587,
+       72.2906269909401,
+       42.745657291705704,
+       12.071314250350499,
+       12.000000000000005,
+       12.0
+      ],
+      "air5": 0.0006625409895361697,
+      "rate": 999.9990000000149,
+      "active": 2848,
+      "first": 8.881784197001252e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.29,
+    "peak_rss_mb": 765.9,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "3459aabc47bc33aafcc3d00eac872b331bf2bfdacd6e0eba505a9d3df403784b",
+    "warnings": 0,
+    "peak_speed": 1.8809324605653437,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       74.6289560108585,
+       77.67785640833257,
+       71.12707786922824,
+       54.03619123853375,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       74.6289560108585,
+       46.49194808753587,
+       72.2906269909401,
+       42.745657291705704,
+       12.071314250350499,
+       12.000000000000005,
+       12.0
+      ],
+      "air5": 0.0006625409895361697,
+      "rate": 999.9990000000149,
+      "active": 2848,
+      "first": 8.881784197001252e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.494,
+    "peak_rss_mb": 786.7,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "3459aabc47bc33aafcc3d00eac872b331bf2bfdacd6e0eba505a9d3df403784b",
+    "warnings": 0,
+    "peak_speed": 1.8809324605653437,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       74.6289560108585,
+       77.67785640833257,
+       71.12707786922824,
+       54.03619123853375,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       74.6289560108585,
+       46.49194808753587,
+       72.2906269909401,
+       42.745657291705704,
+       12.071314250350499,
+       12.000000000000005,
+       12.0
+      ],
+      "air5": 0.0006625409895361697,
+      "rate": 999.9990000000149,
+      "active": 2848,
+      "first": 8.881784197001252e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.482,
+    "peak_rss_mb": 795.7,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   },
+   {
+    "types": [
+     [
+      "Panda",
+      "PandaGripper"
+     ]
+    ],
+    "task": "varied",
+    "env": "Lift",
+    "steps": 1600,
+    "state_hash": "3459aabc47bc33aafcc3d00eac872b331bf2bfdacd6e0eba505a9d3df403784b",
+    "warnings": 0,
+    "peak_speed": 1.8809324605653437,
+    "action_digest": "4c576bd8bca40fe3a77da4c4e545fb48ff2824f0b952a7f3a09cb359df056d7b",
+    "max_contacts": 4,
+    "reward": 0.0,
+    "pads": [
+     0.0,
+     0.0
+    ],
+    "arms": [
+     {
+      "peak": [
+       74.6289560108585,
+       77.67785640833257,
+       71.12707786922824,
+       54.03619123853375,
+       12.0,
+       12.0,
+       12.0
+      ],
+      "E": [
+       74.6289560108585,
+       46.49194808753587,
+       72.2906269909401,
+       42.745657291705704,
+       12.071314250350499,
+       12.000000000000005,
+       12.0
+      ],
+      "air5": 0.0006625409895361697,
+      "rate": 999.9990000000149,
+      "active": 2848,
+      "first": 8.881784197001252e-15,
+      "u5over": 0
+     }
+    ],
+    "wall_s": 4.351,
+    "peak_rss_mb": 773.5,
+    "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-79c006e5ddd58fd359ab4123c6ed0665c99a6e39afa3e9a48244d8b6482706be",
+    "side": "B"
+   }
+  ]
+ }
+}

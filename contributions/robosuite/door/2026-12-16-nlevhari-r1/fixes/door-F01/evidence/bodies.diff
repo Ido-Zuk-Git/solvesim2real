@@ -1,0 +1,118 @@
+--- a/robosuite/models/assets/robots/panda/robot.xml
++++ b/robosuite/models/assets/robots/panda/robot.xml
+@@ -137,7 +137,8 @@
+       <!-- mount attached here -->
+       <body name="link0" pos="0 0 0">
+         <site name="right_center" pos="0 0 0" size="0.01" rgba="1 0.3 0.3 1" group="2"/>
+-        <inertial pos="0 0 0.05" mass="4" diaginertia="0.4 0.4 0.4"/>
++        <!-- Masses from franka_description robots/fr3 (7aeeddc4), as advised in issue 23. -->
++        <inertial pos="-0.0172 0.0004 0.0745" mass="2.3966" fullinertia="0.0090 0.0115 0.0085 0.0000 0.0020 0.0000"/>
+         <geom mesh="link0_vis_0" material="Shell010_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+         <geom mesh="link0_vis_1" material="Shell009_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+         <geom mesh="link0_vis_2" material="Shell003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+@@ -152,17 +153,18 @@
+         <geom mesh="link0_vis_11" material="Part__Feature017_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+         <geom type="mesh" group="0" mesh="link0" name="link0_collision"/>
+         <body name="link1" pos="0 0 0.333">
+-          <inertial pos="0 0 -0.07" mass="3" diaginertia="0.3 0.3 0.3"/>
++          <!-- Gaz et al. (doi:10.1109/LRA.2019.2931248) link dynamics fitted inside the collision hulls. -->
++          <inertial pos="0.0018978275 -0.0151893791 -0.0595103057" mass="2.9274653454" fullinertia="0.01629056555 0.01685273823 0.00251209084 -0.00004372522 0.00035936818 0.00013471525"/>
+           <joint name="joint1" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.1"/>
+           <geom material="Part__Feature_001" mesh="link1_vis" type="mesh" contype="0" conaffinity="0" group="1"/>
+           <geom type="mesh" group="0" mesh="link1" name="link1_collision"/>
+           <body name="link2" pos="0 0 0" quat="0.707107 -0.707107 0 0">
+-            <inertial pos="0 -0.1 0" mass="3" diaginertia="0.3 0.3 0.3"/>
++            <inertial pos="-0.0008263800 -0.0444365469 0.0373726165" mass="2.9355370338" fullinertia="0.03809929353 0.01366410338 0.03637774153 -0.00179982785 0.00475080353 -0.00478266762"/>
+             <joint name="joint2" pos="0 0 0" axis="0 0 1" limited="true" range="-1.7628 1.7628" damping="0.1"/>
+             <geom material="Part__Feature024" mesh="link2_vis" type="mesh" contype="0" conaffinity="0" group="1"/>
+             <geom type="mesh" group="0" mesh="link2" name="link2_collision"/>
+             <body name="link3" pos="0 -0.316 0" quat="0.707107 0.707107 0 0">
+-              <inertial pos="0.04 0 -0.05" mass="2" diaginertia="0.2 0.2 0.2"/>
++              <inertial pos="0.0336208241 0.0544651955 -0.0311581042" mass="2.2449013699" fullinertia="0.01932795001 0.01759320575 0.01240884861 -0.00473221446 -0.00720182696 -0.00762034587"/>
+               <joint name="joint3" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.1"/>
+               <geom mesh="link3_vis_0" material="Part__Feature003_004_001_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+               <geom mesh="link3_vis_1" material="Part__Feature002_007_001_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+@@ -170,7 +172,7 @@
+               <geom mesh="link3_vis_3" material="Part__Feature_001_001_001_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+               <geom type="mesh" group="0" mesh="link3" name="link3_collision"/>
+               <body name="link4" pos="0.0825 0 0" quat="0.707107 0.707107 0 0">
+-                <inertial pos="-0.04 0.05 0" mass="2" diaginertia="0.2 0.2 0.2"/>
++                <inertial pos="-0.0370337885 0.0591172963 0.0358881537" mass="2.6155955791" fullinertia="0.01600507164 0.01405147715 0.01912698104 0.00475357158 -0.00031822728 0.00373123913"/>
+                 <joint name="joint4" pos="0 0 0" axis="0 0 1" limited="true" range="-3.0718 -0.0698" damping="0.1"/>
+                 <geom mesh="link4_vis_0" material="Part__Feature001_001_003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                 <geom mesh="link4_vis_1" material="Part__Feature003_001_003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+@@ -178,14 +180,14 @@
+                 <geom mesh="link4_vis_3" material="Part__Feature_002_003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                 <geom type="mesh" group="0" mesh="link4" name="link4_collision"/>
+                 <body name="link5" pos="-0.0825 0.384 0" quat="0.707107 -0.707107 0 0">
+-                  <inertial pos="0 0 -0.15" mass="2" diaginertia="0.2 0.2 0.2"/>
++                  <inertial pos="-0.0063459767 0.0354030706 -0.1144695325" mass="2.3271207594" fullinertia="0.04429446462 0.03946525606 0.00859671747 -0.00180718188 -0.00301103734 -0.00731611533"/>
+                   <joint name="joint5" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.1"/>
+                   <geom mesh="link5_vis_0" material="Shell001_001_001_003" type="mesh" contype="0" conaffinity="0" group="1"/>
+                   <geom mesh="link5_vis_1" material="Shell_001_001_003" type="mesh" contype="0" conaffinity="0" group="1"/>
+                   <geom mesh="link5_vis_2" material="Part__Feature_002_004_003" type="mesh" contype="0" conaffinity="0" group="1"/>
+                   <geom type="mesh" group="0" mesh="link5" name="link5_collision"/>
+                   <body name="link6" pos="0 0 0" quat="0.707107 0.707107 0 0">
+-                    <inertial pos="0.06 0 0" mass="1.5" diaginertia="0.1 0.1 0.1"/>
++                    <inertial pos="0.0602132465 -0.0047687732 0.0080297888" mass="1.8170376524" fullinertia="0.00749781952 0.00754826484 0.01201848401 0.00014595717 0.00063395494 0.00003957939"/>
+                     <joint name="joint6" pos="0 0 0" axis="0 0 1" limited="true" range="-0.0175 3.7525" damping="0.01"/>
+                     <geom mesh="link6_vis_0" material="Shell006_003_002_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                     <geom mesh="link6_vis_1" material="Shell011_002_002_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+@@ -206,7 +208,7 @@
+                     <geom mesh="link6_vis_16" material="Shell012_002_002_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                     <geom type="mesh" group="0" mesh="link6" name="link6_collision"/>
+                     <body name="link7" pos="0.088 0 0" quat="0.707107 0.707107 0 0">
+-                      <inertial pos="0 0 0.08" mass="0.5" diaginertia="0.05 0.05 0.05"/>
++                      <inertial pos="0.0128283526 -0.0042959401 0.0957453911" mass="0.6271432862" fullinertia="0.00184722253 0.00035082927 0.00210906839 -0.00056787386 -0.00000984227 0.00000248742"/>
+                       <joint name="joint7" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.01"/>
+                       <geom mesh="link7_vis_0" material="Part__Mirroring004_004_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+                       <geom mesh="link7_vis_1" material="Part__Mirroring001_004_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+@@ -219,7 +221,7 @@
+                       <!-- rotate 135deg to align physically to the tool-->
+                       <geom type="mesh" group="0" mesh="link7" name="link7_collision"/>
+                       <body name="right_hand" pos="0 0 0.1065" quat="0.924 0 0 -0.383">
+-                        <inertial pos="0 0 0" mass="0.5" diaginertia="0.05 0.05 0.05"/>
++                        <!-- The tool frame has no payload of its own. -->
+                         <!-- This camera points out from the eef. -->
+                         <camera mode="fixed" name="eye_in_hand" pos="0.05 0 0" quat="0 0.707108 0.707108 0" fovy="75"/>
+                         <!-- to add gripper -->
+--- a/robosuite/models/assets/grippers/panda_gripper.xml
++++ b/robosuite/models/assets/grippers/panda_gripper.xml
+@@ -13,7 +13,8 @@
+     <worldbody>
+         <body name="right_gripper" pos="0 0 0" quat="0.707107 0 0 -0.707107">
+             <site name="ft_frame" pos="0 0 0" size="0.01 0.01 0.01" rgba="1 0 0 1" type="sphere" group="1"/>
+-            <inertial pos="0 0 0.17" quat="0.707107 0.707107 0 0" mass="0.3" diaginertia="0.09 0.07 0.05" />
++            <!-- franka_description, end_effectors/franka_hand/inertials.yaml (7aeeddc4). Rotate with hand mesh (+90 deg). -->
++            <inertial pos="-0.0119128 -0.0000376 0.0207260" mass="0.6544" fullinertia="0.00030 0.00186 0.00174 0.00000 2e-05 0"/>
+             <geom pos="0 0 0." quat="0.707107 0 0 0.707107" type="mesh" contype="0" conaffinity="0" group="1" mesh="hand_vis" name="hand_visual" rgba="1 1 1 1" />
+             <geom pos="0 0 0." quat="0.707107 0 0 0.707107" type="mesh" mesh="hand"  group="0" name="hand_collision"/>
+             <!-- This site was added for visualization. -->
+@@ -26,22 +27,23 @@
+                 <site name="grip_site_cylinder" pos="0 0 0" size="0.005 10" rgba="0 1 0 0.3" type="cylinder" group="1"/>
+             </body>
+             <body name="leftfinger" pos="0 0 0.0524" quat="0.707107 0 0 0.707107">
+-                <inertial pos="0 0 0.05" mass="0.1" diaginertia="0.01 0.01 0.005" />
++                <!-- Finger inertias include the fixed pads. The right mesh is rotated 180 deg about z. -->
++                <inertial pos="0 0.0152850 0.0219675" mass="0.0291" fullinertia="0.00000849 0.00000853 0.00000177 0.00000000 0.00000000 -0.00000106"/>
+                 <joint name="finger_joint1" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="0.0 0.04" damping="100" armature="1.0" frictionloss="1.0"/>
+                 <geom type="mesh" contype="0" conaffinity="0" group="1" mesh="finger_vis" name="finger1_visual" rgba="0.499 0.499 0.499 1" />
+                 <geom type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger" name="finger1_collision"/>
+                 <body name="finger_joint1_tip" pos="0 0.0085 0.056">
+-                    <inertial pos="0 0 0" quat="0 0 0 1" mass="0.01" diaginertia="0.01 0.01 0.01" />
++                    <inertial pos="0 0 0" mass="0" diaginertia="0 0 0"/>
+                     <geom size="0.008 0.004 0.008" pos="0 -0.005 -0.015" quat="0 0 0 1" type="box" group="0" solref="0.01 0.5" friction = "2 0.05 0.0001" conaffinity="1" contype="1" name="finger1_pad_collision"/>
+                 </body>
+             </body>
+             <body name="rightfinger" pos="0 0 0.0524" quat="0.707107 0 0 0.707107">
+-                <inertial pos="0 0 0.05" mass="0.1" diaginertia="0.01 0.01 0.005" />
++                <inertial pos="0 -0.015285 0.0219675" mass="0.0291" fullinertia="0.00000849 0.00000853 0.00000177 0.00000000 0.00000000 1.06e-06"/>
+                 <joint name="finger_joint2" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="-0.04 0.0" damping="100" armature="1.0" frictionloss="1.0"/>
+                 <geom quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="1" mesh="finger_vis" name="finger2_visual" rgba="0.499 0.499 0.499 1" />
+                 <geom quat="0 0 0 1" type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger" name="finger2_collision"/>
+                 <body name="finger_joint2_tip" pos="0 -0.0085 0.056">
+-                    <inertial pos="0 0 0" quat="0 0 0 1" mass="0.01" diaginertia="0.01 0.01 0.01" />
++                    <inertial pos="0 0 0" mass="0" diaginertia="0 0 0"/>
+                     <geom size="0.008 0.004 0.008" pos="0 0.005 -0.015" quat="0 0 0 1" type="box" group="0" solref="0.01 0.5" friction = "2 0.05 0.0001" conaffinity="1" contype="1" name="finger2_pad_collision"/>
+                 </body>
+             </body>

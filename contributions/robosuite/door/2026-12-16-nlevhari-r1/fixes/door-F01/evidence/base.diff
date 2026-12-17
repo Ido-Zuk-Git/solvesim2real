@@ -1,0 +1,12 @@
+--- a/robosuite/models/assets/robots/panda/robot.xml
++++ b/robosuite/models/assets/robots/panda/robot.xml
+@@ -137,7 +137,8 @@
+       <!-- mount attached here -->
+       <body name="link0" pos="0 0 0">
+         <site name="right_center" pos="0 0 0" size="0.01" rgba="1 0.3 0.3 1" group="2"/>
+-        <inertial pos="0 0 0.05" mass="4" diaginertia="0.4 0.4 0.4"/>
++        <!-- Masses from franka_description robots/fr3 (7aeeddc4), as advised in issue 23. -->
++        <inertial pos="-0.0172 0.0004 0.0745" mass="2.3966" fullinertia="0.0090 0.0115 0.0085 0.0000 0.0020 0.0000"/>
+         <geom mesh="link0_vis_0" material="Shell010_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+         <geom mesh="link0_vis_1" material="Shell009_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+         <geom mesh="link0_vis_2" material="Shell003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
