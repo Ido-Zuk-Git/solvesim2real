@@ -227,7 +227,11 @@ HERO = """<figure id="grasp" role="img" aria-label="@@LABEL@@">
         <use href="#g-stock" mask="url(#g-solid-mask)"/>
         <use id="g-contact" href="#g-cut" mask="url(#g-weld-mask)"/>
       </g>
-      <g id="g-right"><use href="#g-stock"/></g>
+      <g id="g-right">
+        <use href="#g-arm"/>
+        <use id="g-real-upper" href="#g-jaw-upper"/>
+        <use id="g-real-lower" href="#g-jaw-lower"/>
+      </g>
       <g id="g-cube"></g>
       <g id="g-arrivals"></g>
     </g>
