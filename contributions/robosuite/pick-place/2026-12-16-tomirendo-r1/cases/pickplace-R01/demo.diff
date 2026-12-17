@@ -1,0 +1,55 @@
+diff --git a/robosuite/models/assets/objects/bread.xml b/robosuite/models/assets/objects/bread.xml
+index a5796c2..7cf053a 100644
+--- a/robosuite/models/assets/objects/bread.xml
++++ b/robosuite/models/assets/objects/bread.xml
+@@ -11,7 +11,7 @@
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.045" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.03" name="top_site"/>
+-      <site rgba="0 0 0 0" size="0.005" pos="0.03 0.03 0" name="horizontal_radius_site"/>
++      <site rgba="0 0 0 0" size="0.005" pos="0.0313 0.03 0" name="horizontal_radius_site"/>
+     </body>
+   </worldbody>
+ </mujoco>
+\ No newline at end of file
+diff --git a/robosuite/models/assets/objects/can.xml b/robosuite/models/assets/objects/can.xml
+index d9c222b..b868f1c 100644
+--- a/robosuite/models/assets/objects/can.xml
++++ b/robosuite/models/assets/objects/can.xml
+@@ -11,7 +11,7 @@
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.06" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.04" name="top_site"/>
+-      <site rgba="0 0 0 0" size="0.005" pos="0.025 0.025 0" name="horizontal_radius_site"/>
++      <site rgba="0 0 0 0" size="0.005" pos="0.0251 0.025 0" name="horizontal_radius_site"/>
+     </body>
+   </worldbody>
+ </mujoco>
+\ No newline at end of file
+diff --git a/robosuite/models/assets/objects/cereal.xml b/robosuite/models/assets/objects/cereal.xml
+index 708de0f..86212e9 100644
+--- a/robosuite/models/assets/objects/cereal.xml
++++ b/robosuite/models/assets/objects/cereal.xml
+@@ -11,7 +11,7 @@
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.10" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.03" name="top_site"/>
+-      <site rgba="0 0 0 0" size="0.005" pos="0.04 0.03 0" name="horizontal_radius_site"/>
++      <site rgba="0 0 0 0" size="0.005" pos="0.0523 0.03 0" name="horizontal_radius_site"/>
+     </body>
+   </worldbody>
+ </mujoco>
+diff --git a/robosuite/models/assets/objects/milk.xml b/robosuite/models/assets/objects/milk.xml
+index c6a2404..028e915 100644
+--- a/robosuite/models/assets/objects/milk.xml
++++ b/robosuite/models/assets/objects/milk.xml
+@@ -11,7 +11,7 @@
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.085" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.075" name="top_site"/>
+-      <site rgba="0 0 0 0" size="0.005" pos="0.025 0.025 0" name="horizontal_radius_site"/>
++      <site rgba="0 0 0 0" size="0.005" pos="0.0281 0.025 0" name="horizontal_radius_site"/>
+     </body>
+   </worldbody>
+ </mujoco>
+\ No newline at end of file
