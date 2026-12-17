@@ -1,0 +1,91 @@
+diff --git a/robosuite/models/assets/objects/door.xml b/robosuite/models/assets/objects/door.xml
+index 5ef1c5a6..482c5483 100644
+--- a/robosuite/models/assets/objects/door.xml
++++ b/robosuite/models/assets/objects/door.xml
+@@ -19,11 +19,15 @@
+               <geom size="0.03 0.3" pos="0.555 0 0" type="cylinder" rgba="1 1 1 1" group="1" name="r_frame"/>
+               <geom size="0.03 0.3" pos="0.045 0 0" type="cylinder" rgba="1 1 1 1" group="1" name="l_frame"/>
+               <body name="door" pos="0.3 0 0">
+-                  <inertial pos="0.0296816 -0.00152345 0" quat="0.701072 0 0 0.713091" mass="2.43455" diaginertia="0.0913751 0.0521615 0.043714" />
++                  <!-- Two equal plates (half-sizes 110, 4.5, 115 mm), centered 13.5 mm either side
++                       of the COM along y. Leave room for independent 2% inertia perturbations. -->
++                  <inertial pos="0.0296816 -0.00152345 0" mass="2.43455" fullinertia="0.011192437866666669 0.020551659583333336 0.01027948161666667 0 0 0" />
+                   <joint name="hinge" pos="0.255 0 0" axis="0 0 1" range="0.0 0.4" damping="1" frictionloss="1" limited="true"/>
+                   <geom size="0.22 0.02 .29" type="box" friction="1 1 1" group="1" name="panel" material="MatDarkWood"/>
+                   <body name="latch" pos="-0.175 0 -0.025">
+-                      <inertial pos="-0.017762 0.0138544 0" quat="0.365653 0.605347 -0.36522 0.605365" mass="0.1" diaginertia="0.0483771 0.0410001 0.0111013" />
++                      <!-- No tongue or rear spindle. Estimate COM and inertia from equal-density box cores in mm
++                           (center / half-sizes). Lever (85,-100,0)/(60,14,19), shaft (0,-62.5,0)/(17,60,17). -->
++                      <inertial pos="0.0407387387387387 -0.080472972972973 0" mass="0.1" fullinertia="0.000111497254281308 0.000253628189270351 0.000343558236344453 0.0000795506452398344 0 0" />
+                       <geom fromto="0 0 0 0 -0.125 0" size="0.025" type="cylinder" group="1" name="handle_base" material="MatMetal"/>
+                       <geom size="0.075 0.015 0.02" pos="0.075 -0.10 0" type="box" group="1" name="handle" material="MatMetal"/>
+                       <!-- Don't render the door handle site by default -->
+diff --git a/robosuite/models/assets/objects/door_lock.xml b/robosuite/models/assets/objects/door_lock.xml
+index 5337073f..3507bcca 100644
+--- a/robosuite/models/assets/objects/door_lock.xml
++++ b/robosuite/models/assets/objects/door_lock.xml
+@@ -19,11 +19,16 @@
+               <geom size="0.03 0.3" pos="0.555 0 0" type="cylinder" rgba="1 1 1 1" group="0" name="r_frame"/>
+               <geom size="0.03 0.3" pos="0.045 0 0" type="cylinder" rgba="1 1 1 1" group="0" name="l_frame"/>
+               <body name="door" pos="0.3 0 0">
+-                  <inertial pos="0.0296816 -0.00152345 0" quat="0.701072 0 0 0.713091" mass="2.43455" diaginertia="0.0913751 0.0521615 0.043714" />
++                  <!-- Two equal plates (half-sizes 110, 4.5, 115 mm), centered 13.5 mm either side
++                       of the COM along y. Leave room for independent 2% inertia perturbations. -->
++                  <inertial pos="0.0296816 -0.00152345 0" mass="2.43455" fullinertia="0.011192437866666669 0.020551659583333336 0.01027948161666667 0 0 0" />
+                   <joint name="hinge" pos="0.255 0 0" axis="0 0 1" range="0.0 0.4" damping="1" frictionloss="1" limited="true"/>
+                   <geom size="0.22 0.02 .29" type="box" friction="1 1 1" group="0" name="panel" material="MatDarkWood"/>
+                   <body name="latch" pos="-0.175 0 -0.025">
+-                      <inertial pos="-0.017762 0.0138544 0" quat="0.365653 0.605347 -0.36522 0.605365" mass="0.1" diaginertia="0.0483771 0.0410001 0.0111013" />
++                      <!-- Grip-weighted handle. Estimated box cores in mm (center / half-sizes) and mass.
++                           Grip (120,-100,0)/(29,14,19) 85 g, tongue (-44,50,0)/(16,11,22) 5 g,
++                           spindle (0,-30,0)/(17,65,17) 10 g. -->
++                      <inertial pos="0.0998 -0.0855 0" mass="0.1" fullinertia="0.00017231166666666672 0.0002748926666666667 0.0004232076666666667 0.00017771 0 0" />
+                       <joint name="latch_joint" pos="0 0 0" axis="0 1 0" range="-1.57 1.57" frictionloss="0.1" damping="0" limited="true" springref="0" stiffness="1" />
+                       <geom fromto="0 0.0625 0 0 -0.125 0" size="0.025" type="cylinder" group="0" name="handle_base" material="MatMetal"/>
+                       <geom size="0.075 0.015 0.02" pos="0.075 -0.10 0" type="box" group="0" name="handle" material="MatMetal"/>
+diff --git a/tests/test_environments/test_door_inertia.py b/tests/test_environments/test_door_inertia.py
+new file mode 100644
+index 00000000..be662c4c
+--- /dev/null
++++ b/tests/test_environments/test_door_inertia.py
+@@ -0,0 +1,40 @@
++"""Check that the compiled door mass properties respect the size of each part."""
++
++from itertools import product
++
++import mujoco
++import numpy as np
++import pytest
++
++from robosuite.models.objects import DoorObject
++
++
++@pytest.mark.parametrize("lock", [True, False])
++def test_door_inertia(lock):
++    door = DoorObject(name="Door", lock=lock)
++    model = door.get_model()
++
++    # For each body axis, E[x²] = (trace(I)/2 - Ixx)/mass + COM_x².
++    # Use body axes even when the principal axes have rotated.
++    for name in (door.door_body, door.latch_body):
++        body = model.body(name)
++        rotation = np.empty(9)
++        mujoco.mju_quat2Mat(rotation, body.iquat)
++        if name == door.door_body:
++            extent = model.geom("Door_panel").size
++        else:
++            # Conservative bounds include the slightly tilted tongue and tip.
++            extent = [0.15, 0.125, 0.026]
++            if not lock:
++                # The fixed handle has no material behind the panel.
++                assert -0.125 <= body.ipos[1] <= 0
++
++        # DynamicsModder varies the three moments and mass independently by 2%.
++        # Variance numerators are linear, so extrema occur at corners. The
++        # smallest mass gives the largest spread for any nonnegative numerator.
++        for scale in product((0.98, 1.02), repeat=3):
++            inertia = body.inertia * scale
++            variance = (inertia.sum() / 2 - inertia) / (0.98 * body.mass[0])
++            assert np.all(variance >= 0)
++            second = rotation.reshape(3, 3) ** 2 @ variance + body.ipos**2
++            assert np.all(second <= np.square(extent))
