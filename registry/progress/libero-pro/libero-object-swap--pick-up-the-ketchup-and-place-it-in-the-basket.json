@@ -1,0 +1,606 @@
+{
+  "schema_version": 2,
+  "benchmark": "libero-pro",
+  "case": "libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket",
+  "scene": "ketchup_swap",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-16-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.2.0",
+        "commit": "861c1eb498116913221e29537ed5fe475af27db5"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "Ido-Zuk-Git",
+      "status": "finished",
+      "started": "2026-12-16T08:07:49Z",
+      "updated": "2026-12-17T07:10:50Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.9.0",
+        "python": "3.12.3"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-16T08:07:49Z",
+          "ended": "2026-12-16T08:47:18Z",
+          "duration_s": 2369.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-16T08:07:49Z",
+              "end": "2026-12-16T08:47:18Z",
+              "duration_s": 2369.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-16T08:47:36Z",
+          "ended": "2026-12-16T08:57:11Z",
+          "duration_s": 574.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-16T08:47:36Z",
+              "end": "2026-12-16T08:57:11Z",
+              "duration_s": 574.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "ketchup_swap-R01",
+          "status": "done",
+          "started": "2026-12-16T08:57:21Z",
+          "ended": "2026-12-16T09:14:11Z",
+          "duration_s": 1009.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-16T08:57:21Z",
+              "end": "2026-12-16T09:14:11Z",
+              "duration_s": 1009.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "ketchup_swap-R01",
+          "status": "done",
+          "started": "2026-12-16T09:14:16Z",
+          "ended": "2026-12-16T09:28:10Z",
+          "duration_s": 834.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-16T09:14:16Z",
+              "end": "2026-12-16T09:28:10Z",
+              "duration_s": 834.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "ketchup_swap-R01",
+          "status": "done",
+          "started": "2026-12-16T09:28:17Z",
+          "ended": "2026-12-16T09:38:16Z",
+          "duration_s": 599.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-16T09:28:17Z",
+              "end": "2026-12-16T09:38:16Z",
+              "duration_s": 599.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "ketchup_swap-R01",
+          "status": "done",
+          "started": "2026-12-16T09:38:22Z",
+          "ended": "2026-12-16T09:42:46Z",
+          "duration_s": 264.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-16T09:38:22Z",
+              "end": "2026-12-16T09:42:46Z",
+              "duration_s": 264.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "ketchup_swap-R01",
+          "status": "done",
+          "started": "2026-12-16T12:25:06Z",
+          "ended": "2026-12-16T12:25:28Z",
+          "duration_s": 21.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-16T12:25:06Z",
+              "end": "2026-12-16T12:25:28Z",
+              "duration_s": 21.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "ketchup_swap-R01",
+          "status": "done",
+          "started": "2026-12-16",
+          "ended": "2026-12-16",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "ketchup_swap-R01",
+          "status": "done",
+          "started": "2026-12-16T12:25:30Z",
+          "ended": "2026-12-16T15:46:26Z",
+          "duration_s": 12054.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-16T12:25:30Z",
+              "end": "2026-12-16T15:46:26Z",
+              "duration_s": 12054.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "ketchup_swap-R01",
+          "status": "done",
+          "started": "2026-12-16T15:46:35Z",
+          "ended": "2026-12-16T18:47:08Z",
+          "duration_s": 4982.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-16T15:46:35Z",
+              "end": "2026-12-16T18:47:08Z",
+              "duration_s": 4982.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 1,
+          "finding": "ketchup_swap-R01",
+          "status": "done",
+          "started": "2026-12-17",
+          "ended": "2026-12-17",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "improve",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-17T07:10:50Z",
+          "ended": "2026-12-17T07:10:50Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": null
+          },
+          "outcome": "proposal",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "ketchup_swap-R01",
+          "title": "Panda joint-space dynamics are placeholders (armature, link/hand inertias, and the air drag they cause)",
+          "claim": "The simulated Panda arm is 4–7 times harder to turn at the wrist than the real one (invented motor and hand inertias), so it needs torques the real arm does not need, hits its 12 N·m wrist torque limit, and is braked by air drag a real arm does not feel.",
+          "status": "sent",
+          "explanation": "contributions/libero-pro/libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket/2026-12-16-r1/cases/ketchup_swap-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/libero-pro/libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket/2026-12-16-r1/fixes/ketchup_swap-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": null,
+            "finding_real": true,
+            "finding_date": "2026-12-16",
+            "correction_ok": true,
+            "correction_date": "2026-12-17",
+            "note": null
+          },
+          "correction": {
+            "id": "ketchup_swap-F01",
+            "status": "approved",
+            "diff": "contributions/libero-pro/libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket/2026-12-16-r1/fixes/ketchup_swap-F01/fix.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes"
+            },
+            "cost_pct": null,
+            "level": "Cause: the Panda model files (`robots/panda/robot.xml`, `grippers/panda_gripper.xml`) carry no armature and placeholder inertials, so `RobotModel.__init__` f..."
+          },
+          "upstream_pr": {
+            "url": "https://github.com/ARISE-Initiative/robosuite/pull/878",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "Ido-Zuk-Git",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/libero-pro/libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket/2026-12-16-r1/cases/ketchup_swap-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/libero-pro/libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket/2026-12-16-r1/cases/ketchup_swap-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/libero-pro/libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket/2026-12-16-r1/fixes/ketchup_swap-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/libero-pro/libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket/2026-12-16-r1/fixes/ketchup_swap-F01/fix_review.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "Panda joint-space dynamics are placeholders (armature, link/hand inertias, and the air drag they cause)"
+        },
+        {
+          "id": "C02",
+          "title": "Panda gripper finger drive: heavy, damped, 20 N, independent fingers"
+        },
+        {
+          "id": "C03",
+          "title": "Panda joint 5 torque limit is 80 N·m instead of 12 N·m (and joints 1–4 are 80 instead of 87)"
+        },
+        {
+          "id": "C04",
+          "title": "The Panda's TCP and pad positions sit 6–10 mm closer to the flange than on the real hand"
+        },
+        {
+          "id": "C05",
+          "title": "The Panda's torque rate, velocity and acceleration limits are absent"
+        },
+        {
+          "id": "C06",
+          "title": "Panda finger pad contact: μ = 2, torsional friction silently off, underdamped"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Panda joint-space dynamics are placeholders (armature, link/hand inertias, and the air drag they cause)",
+            "rank": 1,
+            "kind": "wrong parameter + wrong modeling",
+            "parts": [
+              "P1 default armature 5/(i+1) kg·m² on every robot joint that has none (Panda: 5.0, 2.5, 1.67, 1.25, 1.0, 0.83, 0.71)",
+              "P2 default joint frictionloss 0.1 N·m and damping 0.1 (j6, j7: 0.01) N·m·s/rad, not from the real robot",
+              "P3 arm link inertials are round numbers (link1 3 kg, diag 0.3/0.3/0.3; link7 0.5 kg, 0.05)",
+              "P4 hand/finger inertials: phantom flange body `right_hand` 0.5 kg with I = 0.05; gripper body 0.3 kg with I = (0.09, 0.07, 0.05) and its COM 0.17 m from the fla",
+              "P5 base.xml enables MuJoCo's inertia-box fluid model (density 1.2, viscosity 2e-5) for every body. With P3/P4 the equivalent boxes are 0.78 m (each link), 1.5 m"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "Panda gripper finger drive: heavy, damped, 20 N, independent fingers",
+            "rank": 2,
+            "kind": "wrong parameter + wrong modeling",
+            "parts": [
+              "P1 finger joints armature 1.0 kg, damping 100 N·s/m, frictionloss 1 N (real fingers 0.015 kg; franka_hand.xacro damping 0.3)",
+              "P2 position actuators kp 1000 with forcerange ±20 N (real hand 70 N continuous, 140 N max)",
+              "P3 two independent finger actuators; the real hand's fingers are mechanically coupled"
+            ],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "Panda joint 5 torque limit is 80 N·m instead of 12 N·m (and joints 1–4 are 80 instead of 87)",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 1,
+            "title": "The Panda's TCP and pad positions sit 6–10 mm closer to the flange than on the real hand",
+            "rank": 4,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C05",
+            "round": 1,
+            "title": "The Panda's torque rate, velocity and acceleration limits are absent",
+            "rank": 5,
+            "kind": "absent physics",
+            "parts": [
+              "P1 no torque-rate limit",
+              "P2 no joint velocity/acceleration limits"
+            ],
+            "top": false
+          },
+          {
+            "id": "C06",
+            "round": 1,
+            "title": "Panda finger pad contact: μ = 2, torsional friction silently off, underdamped",
+            "rank": 6,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 friction 2.0",
+              "P2 condim 3 drops the torsional coefficient 0.05",
+              "P3 solref (0.01, 0.5) underdamped"
+            ],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "ketchup_swap-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "wrong parameter + wrong modeling",
+            "bug_location": "robosuite/models/robots/robot_model.py:78-80; robosuite/models/assets/robots/panda/robot.xml:155-222; robosuite/models/assets/grippers/panda_gripper.xml:16,29,34,39,44; robosuite/models/assets/base.xml:4",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base yes"
+          }
+        ],
+        "fixes": [
+          {
+            "id": "ketchup_swap-F01",
+            "case": "ketchup_swap-R01",
+            "status": "approved",
+            "level": "Cause: the Panda model files (`robots/panda/robot.xml`, `grippers/panda_gripper.xml`) carry no armature and placeholder inertials, so `RobotModel.__init__` f...",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": false,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/libero-pro/libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket/2026-12-16-r1",
+      "note": null
+    }
+  ]
+}

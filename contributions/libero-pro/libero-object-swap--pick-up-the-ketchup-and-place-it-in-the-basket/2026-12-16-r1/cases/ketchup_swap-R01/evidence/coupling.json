@@ -1,0 +1,67 @@
+{
+ "Cpo_max_abs_m_asis": 0.304,
+ "Cop_max_abs_per_m_asis": 4.333,
+ "Cpo_median_max_abs_m_asis": 0.258,
+ "Cop_median_max_abs_per_m_asis": 2.97,
+ "nullspace_task_effect_max_asis": 9.62e-15,
+ "Cpo_max_abs_m_corr": 0.221,
+ "Cop_max_abs_per_m_corr": 4.47,
+ "Cpo_median_max_abs_m_corr": 0.212,
+ "Cop_median_max_abs_per_m_corr": 3.615,
+ "nullspace_task_effect_max_corr": 4.85e-14,
+ "Cpo_max_abs_diff_models_m": 0.093,
+ "Cop_max_abs_diff_models_per_m": 1.201,
+ "coupling_states": 458,
+ "limit_intervals_j2_asis [t0,t1,steps]": [
+  [
+   0.25,
+   0.254,
+   3
+  ],
+  [
+   4.05,
+   4.078,
+   15
+  ],
+  [
+   8.0,
+   8.014,
+   8
+  ]
+ ],
+ "limit_intervals_j6_asis [t0,t1,steps]": [
+  [
+   0.25,
+   0.306,
+   29
+  ],
+  [
+   4.95,
+   4.976,
+   14
+  ]
+ ],
+ "limit_intervals_j2_corr [t0,t1,steps]": [
+  [
+   4.05,
+   4.058,
+   5
+  ]
+ ],
+ "limit_intervals_j6_corr [t0,t1,steps]": [],
+ "first_replay_t": 0.252,
+ "gripper_z_max_3.8_8.6s_asis": {
+  "t": 5.35,
+  "z_m": 0.433
+ },
+ "gripper_z_asis": {
+  "3.8": 0.217,
+  "4.5": 0.332,
+  "4.9": 0.409,
+  "4.95": 0.412,
+  "5.0": 0.414,
+  "5.5": 0.431,
+  "6.5": 0.414,
+  "8.0": 0.334
+ }
+}

@@ -1,0 +1,8 @@
+gripper0_right_gripper mass xml 0.6544
+  mesh-based inertia diag (scaled to xml mass) [x y z]: [0.0004464 0.0022207 0.0020095]  off-diag max 4.03e-05
+  xml inertia diag [x y z]:                             [0.0003  0.00186 0.00174]
+  largest moment about axis: mesh y  xml y ; smallest: mesh x  xml x
+gripper0_leftfinger mass xml 0.0291
+  mesh-based inertia diag (scaled to xml mass) [x y z]: [7.6e-06 7.2e-06 2.2e-06]  off-diag max 9e-07
+  xml inertia diag [x y z]:                             [8.5e-06 8.5e-06 1.8e-06]
+  largest moment about axis: mesh x  xml y ; smallest: mesh z  xml z

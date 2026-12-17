@@ -1,0 +1,6 @@
+== nodiff
+max per robot dof [rad/s^2]: {'robot0_joint1': np.float64(19.2), 'robot0_joint2': np.float64(16.0), 'robot0_joint3': np.float64(28.5), 'robot0_joint4': np.float64(36.2), 'robot0_joint5': np.float64(18.8), 'robot0_joint6': np.float64(23.2), 'robot0_joint7': np.float64(25.2)}
+largest: (36.23107516245805, 'robot0_joint4', 8.55, 'contacts:', [], 'limits active:', ['robot0_joint4'], 'qpos:', {'robot0_joint4': -0.052})
+== 91b50c7827b22513
+max per robot dof [rad/s^2]: {'robot0_joint1': np.float64(109.7), 'robot0_joint2': np.float64(21.1), 'robot0_joint3': np.float64(28.1), 'robot0_joint4': np.float64(233.9), 'robot0_joint5': np.float64(78.3), 'robot0_joint6': np.float64(135.6), 'robot0_joint7': np.float64(38.5)}
+largest: (233.91762149445017, 'robot0_joint4', 8.25, 'contacts:', [], 'limits active:', ['robot0_joint4'], 'qpos:', {'robot0_joint4': -0.041})
