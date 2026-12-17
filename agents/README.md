@@ -11,7 +11,7 @@ tool list). An agent can do anything your user account can. Run a workspace in a
 virtual machine or a separate user account with no access to your other files and credentials.
 
 - `agents.json`: one entry per agent CLI: `id`, `name`, `program`, `template` (one command line,
-  split like a shell would, no shell used), `output` (how to find the final message), `model_hint`,
+  split like a shell would, no shell used), `output` (how to find the final message), `model_hint`, `small_model_hint` (optional: a small, cheap model of the same agent, used for checks such as the Physicist–Judge Loop's first-year reader),
   `tested`, `notes`. Placeholders: `{prompt}` (the whole prompt, one argument), `{model}`,
   `{workspace}` (absolute path), `{final}` (a file for the final message; optional).
 - `agentlib.py`: builds the command from a template, runs it with a lock and numbered log files

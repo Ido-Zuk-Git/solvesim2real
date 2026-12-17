@@ -70,40 +70,31 @@ In the case directory, following `formats.md` exactly:
 - `case.md` — every heading, in order; short fields, numbers and pointers, no essay text.
   `## claim` is one plain line a non-expert can read. `## alternatives` has every alternative
   you tested, all refuted.
-- `explanation.html` — copy `pjl/explanation_template.html` and replace its worked placeholder,
-  keeping the structure. It reads like a good textbook, led by equations, figures, diagrams and
-  animations; prose only connects them. **Limit: each section opens with a display (figure,
-  diagram, equation, table, listing, animation); at most three sentences of prose between two
-  displays; about `explanation_prose_words` (default 600) words of running prose in total.** Define every symbol, with its unit,
-  before use. **Nothing is used that is not defined in a diagram:** every symbol anywhere on the
-  page (equations, plot axes, tables, captions, sentences) must appear in a diagram with exactly the
-  same spelling and subscripts, or be defined by an explicit numbered relation to symbols that do
-  (for example a per-contact quantity written with index i and the diagram labelled to match, or a
-  stated equality with the measured values that justify it). A quantity that does not live in the main
-  diagram (for instance an internal quantity of a solver or controller) gets its own small
-  schematic showing where each acts. The notation table, diagrams, equations and plots agree
-  exactly. Before you finish, walk the page symbol by symbol against the diagrams. State the
-  governing relations of the claim, and wherever geometry, axes or directions matter, draw a
-  labelled diagram of the system with every quantity they use (for a contact case: a free-body
-  diagram with every force, torque and lever arm), to scale from logged numbers. Derive from first principles, for an undergraduate physics major,
-  why the observed behaviour is wrong and what the fix could be; refute each alternative with a
-  figure or number; state what remains open; cite `[S#]` from the figures and equations that use
-  a source. All rules: `formats.md`, "explanation.html". The Judge checks every diagram against
-  the logs and every equation against the one before it. In particular:
-  1. **Every derivation is explained.** Under each equation, one line says where it comes from: the law used, or the
-     numbered equations it combines, or the figure it is read from; never only "the geometry gives" or "it follows that".
-     State the logical direction: what is assumed, what is required, what follows, and where the converse is false.
-  2. **Geometry is read from the diagram.** Where an equation uses geometry, a figure shows the construction itself: the
-     triangle or path, the right angles, the angle marked where it is used, each length labelled with the symbol in the
-     equation, so that the equation can be verified from the figure alone. A crowded main diagram gets a separate construction figure.
-  3. **Diagrams are clear.** No overlapping labels or arrows; every arrow labelled next to its head; legible at phone width
-     and in dark mode; one idea per figure; the positive sense of every axis, angle and signed quantity drawn, so that
-     the sign of each term can be read from the figure.
-  4. **Symbols that cannot be drawn as a geometric object** (time, a material coefficient, an inertia, a rate) are
-     attached to a figure where they act or apply (a coefficient at its interface or element, an inertia at its body).
-  5. **Look at the page.** Before you finish, render `explanation.html` with `pjl/render.py` (light, `--dark`, `--phone`;
-     animations with `--at` at several times; `--select` for each figure), open the PNGs, and fix every overlap, clipped
-     label, broken glyph, unreadable diagram and missing image you see. Judge the page from the images, not from the source.
+- `explanation.html` — the page that explains the case to a non-expert: a first-year physics,
+  computer-science or mathematics student. Follow `formats.md`, "explanation.html", exactly. Copy
+  `pjl/explanation_template.html` (a complete worked example) and replace its content, keeping its structure;
+  open the example in `pjl/examples/explanations/` closest to your case when its kind of claim differs. In short:
+  1. **Figure 1 is the scene map:** the whole scene in one figure (insets allowed): bodies to scale, axes, every
+     force, torque, length, angle and parameter the page uses, with symbol and value; measured quantities marked.
+     A symbol that is not in Figure 1 or defined by a numbered equation does not exist on the page.
+  2. **A roadmap** of the argument in 4–6 numbered steps, then `see` (opening with the key video `evidence/key.mp4`,
+     its caption saying which side is which, the speed, and what to watch when), `physics`, `algorithm`, `gap`,
+     `alternatives`, `fix`, `open`, `sources`.
+  3. **Every derivation is a chain of steps,** each with a plain claim line, the numbered equation, and the lines
+     `why` (the law, the equations combined, or the figure read), `dir` (assumed, required, follows; where the
+     converse is false) and `num` (this scene's numbers and units); under it `Show every step` (all the algebra,
+     one operation per line) and, for an idea beyond first year, a `Background` lesson. With every expander closed
+     the page must still give the whole argument.
+  4. **Geometry is read from a figure;** diagrams are clear at phone width and in dark mode.
+  Derive from first principles why the observed behaviour is wrong and what the fix could be; refute each
+  alternative with a figure or number; state what remains open; cite `[S#]` from the figures and equations that
+  use a source. The Judge checks every diagram against the logs and every equation against the one before it.
+  **Before you finish**, do the four checks of `formats.md` ("Checks before finishing"): look at the rendered
+  page (closed and `--open-details`, light, dark, phone), walk the symbols against Figure 1, read Level 0 cold,
+  and run the first-year reader test `python3 pjl/reader.py <casedir>` (after the page is done, and again after
+  your fixes). Act on every place where the reader got lost or retold the argument wrongly, and answer each item
+  in `<casedir>/runs/reader/response.md`. A report with no problems proves nothing about clarity; never cite it
+  as evidence that the page is clear.
 - `## reproduce` — exact commands that regenerate the key evidence from scratch. The Judge
   will run them: every command takes its output path as an argument (see `formats.md`), so the
   Judge can redirect it to `runs/judge/` without overwriting your `evidence/`.

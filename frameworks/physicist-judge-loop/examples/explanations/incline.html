@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>example-incline explanation</title>
+<!--
+  TEMPLATE: copy it and replace everything between the "example" and "/example" markers, keeping the section ids,
+  the CSS classes and the structure of each step. The rules are in pjl/formats.md, "explanation.html".
+  Short form:
+  - Reader: a first-year physics / CS / math student. Anything beyond Newton, vectors, torque, derivatives and units
+    gets a Background expander at its first use.
+  - Figure 1 (#map) is the scene map: every body, axis, force, torque, length, angle and parameter of the page, with
+    its symbol and value; measured quantities marked with the measured marker; insets (a), (b), ... for zooms.
+    A symbol that is not in Figure 1 or defined by a numbered equation does not exist on the page.
+  - #roadmap: the argument in 4-6 numbered steps, each naming the section that proves it.
+  - Each derivation step: <div class="step"> with a plain claim line, the numbered equation, and under it
+    .why (where it comes from), .dir (assumed / required / follows; converse), .num (this scene's numbers, units);
+    then <details class="steps"> with every algebra step, and, for an idea beyond first year, <details class="bg">.
+    Reading with every expander closed must give the whole argument.
+  - Level 0 prose: at most three sentences between displays, about 1000 words in total (expanders, captions,
+    tables and the step lines are not counted).
+  - Inline SVG, arrowheads as paths (no <marker>, no id references), CSS colours only; no scripts.
+  - Before finishing: render (light, dark, phone, --open-details), walk the symbols, read Level 0 cold, run reader.py.
+-->
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0; --param: #7b3fb0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8; --param: #d0a8ff;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why, .pjl .eq .dir, .pjl .eq .num { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.3rem; }
+.pjl .eq .why::before { content: "Why: "; font-weight: 600; }
+.pjl .eq .dir::before { content: "Logic: "; font-weight: 600; }
+.pjl .eq .num::before { content: "Numbers: "; font-weight: 600; }
+/* derivation steps: Level 0 (claim + .eq), Level 1 (details.steps), Level 2 (details.bg) */
+.pjl .step { margin: 1.6rem 0; }
+.pjl .step > .claim { font-weight: 600; margin: 0 0 .2rem; }
+.pjl details { margin: .4rem 0 .6rem; border-left: 3px solid var(--rule); padding: .1rem 0 .1rem .8rem; }
+.pjl details > summary { cursor: pointer; color: var(--accent); font-size: .95rem; }
+.pjl details.bg { border-left-color: var(--param); }
+.pjl details.bg > summary { color: var(--param); }
+.pjl details[open] { background: var(--box); border-radius: 0 4px 4px 0; padding: .3rem .8rem .5rem; }
+.pjl details ol.lines { padding-left: 1.4rem; }
+.pjl details ol.lines li { margin: .35rem 0; }
+.pjl details ol.lines .r { color: var(--muted); font-size: .88rem; }
+/* the roadmap: numbered steps drawn as boxes with arrows */
+.pjl figure.roadmap ol { list-style: none; margin: 0; padding: 0; counter-reset: rm; }
+.pjl figure.roadmap li { counter-increment: rm; border: 1.5px solid var(--fg); border-radius: 6px; padding: .45rem .7rem;
+  margin: 0 0 1.6rem; position: relative; background: var(--bg); }
+.pjl figure.roadmap li::before { content: counter(rm) ". "; font-weight: 600; }
+.pjl figure.roadmap li:not(:last-child)::after { content: "\2193"; position: absolute; left: 50%; bottom: -1.55rem;
+  color: var(--muted); font-size: 1.2rem; }
+.pjl figure.roadmap li a { font-size: .88rem; margin-left: .3rem; }
+.pjl .lede { margin: .3rem 0 1rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .p { fill: var(--param); font-style: italic; } .pjl svg .pl { stroke: var(--param); stroke-width: 2; fill: none; }
+.pjl svg .meas { fill: var(--motion); font-style: normal; }  /* the measured marker ◉ */
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+</style>
+</head>
+<body>
+<main class="pjl">
+<!-- example -->
+<h1>A simulated block slides down a 30° slope on which the real block stays at rest</h1>
+<p class="lede">Observed: in the simulation, a block released at rest on a 30° slope slides 0.755 m in 1 s. Wrong: to stay put the
+real block needs 2.45 N of friction, and its contact can give up to 2.55 N. Cause and fix: the simulator uses the sliding
+coefficient <var>μ</var><sub>k</sub> = 0.40 even while the block is at rest; using <var>μ</var><sub>s</sub> = 0.60 there keeps it still (0.755 m → 0 m).</p>
+<p class="lede"><small>Illustrative teaching example: the simulator, its code and its logs are hypothetical; this is not a real case.
+The physics and every number are worked exactly. · example-incline · simulator: hypothetical</small></p>
+<section id="map">
+<h2>1. The scene</h2>
+<figure>
+<svg viewBox="0 0 480 1006" role="img" aria-label="Scene map: a block on a 30 degree slope, its forces, the contact and the simulated position after 1 s">
+  <polygon class="ground" points="10,92 422.2,330 10,330"/>
+  <line class="dim" x1="10" y1="330" x2="474" y2="330"/>
+  <path class="dim" d="M366.2,330 A56,56 0 0 1 373.7,302"/>
+  <text x="348.2" y="316" text-anchor="end" style="font-size:18px">θ = 30°</text>
+  <polygon class="body" points="101.8,145 122.6,157 134.6,136.2 113.8,124.2"/>
+  <circle cx="118.2" cy="140.6" r="3" style="fill:var(--fg)"/>
+  <line class="guide" x1="118.2" y1="140.6" x2="98.2" y2="92"/>
+  <text x="92.2" y="84" style="font-size:18px">C:</text>
+  <text x="117.7" y="84" class="p" style="font-size:18px">m = 0.50 kg</text>
+  <text x="14" y="26" style="font-size:18px">real block: s = 0</text>
+  <circle class="guide" cx="112.2" cy="151" r="8"/>
+  <line class="guide" x1="108.2" y1="159" x2="80" y2="236"/>
+  <text x="24" y="254" class="p" style="font-size:18px">μ<tspan dy="5" style="font-size:15px;font-style:normal">s</tspan><tspan dy="-5"> = 0.60, μ</tspan><tspan dy="5" style="font-size:15px;font-style:normal">k</tspan><tspan dy="-5"> = 0.40</tspan></text>
+  <text x="24" y="278" class="up" style="font-size:15px;font-style:normal">at the contact, see (c)</text>
+  <polygon class="v" points="258.7,235.6 279.5,247.6 291.5,226.8 270.7,214.8"/>
+  <line class="v" x1="285.5" y1="237.2" x2="317.8" y2="255.9"/>
+  <path class="v head" d="M327.4,261.4 L315.6,259.8 L320.1,252 Z"/>
+  <text x="316" y="230" style="font-size:18px">v<tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> = 1.51 m/s</tspan></text>
+  <text x="316" y="204" class="up" style="font-size:15px;font-style:normal">simulated, t = 1 s</text>
+  <line class="guide" x1="136.6" y1="132.8" x2="149.1" y2="111.1"/>
+  <line class="guide" x1="293.5" y1="223.4" x2="306" y2="201.7"/>
+  <line class="dim" x1="224" y1="162.5" x2="294.7" y2="203.3"/>
+  <path class="ax head" d="M302.5,207.8 L292.7,206.7 L296.7,199.8 Z"/>
+  <line class="dim" x1="224" y1="162.5" x2="153.4" y2="121.7"/>
+  <path class="ax head" d="M145.6,117.2 L155.4,118.2 L151.4,125.1 Z"/>
+  <text x="236" y="146.5" style="font-size:18px">s<tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> = 0.755 m </tspan><tspan class="meas">◉</tspan></text>
+  <line class="ax" x1="410" y1="64" x2="444.6" y2="84"/>
+  <path class="ax head" d="M453.3,89 L442.6,87.5 L446.6,80.5 Z"/>
+  <line class="ax" x1="410" y1="64" x2="427" y2="34.6"/>
+  <path class="ax head" d="M432,25.9 L430.5,36.6 L423.5,32.6 Z"/>
+  <text x="459.3" y="101" style="font-size:18px">x</text>
+  <text x="440" y="33.9" style="font-size:18px">y</text>
+  <line class="pl" x1="330" y1="14" x2="330" y2="57"/>
+  <path class="p head" d="M330,68 L325.5,57 L334.5,57 Z"/>
+  <text x="315" y="48" text-anchor="end" class="p" style="font-size:18px">g = 9.81 m/s<tspan dy="-7" style="font-size:15px">2</tspan></text>
+  <circle class="pl" cx="36" cy="308" r="13"/>
+  <line class="pl" x1="36" y1="308" x2="36" y2="299"/>
+  <line class="pl" x1="36" y1="308" x2="42" y2="311"/>
+  <text x="58" y="314" style="font-size:18px">t,</text>
+  <text x="76.7" y="314" class="p" style="font-size:18px">Δt = 0.002 s</text>
+  <line class="guide" x1="0" y1="340" x2="480" y2="340"/>
+  <text x="8" y="368" class="up" style="font-size:15px;font-style:normal">(a) forces on the block</text>
+  <line class="dim" x1="134.5" y1="467.4" x2="240.2" y2="528.4"/>
+  <polygon class="body" points="153.6,478.4 212.4,512.4 246.4,453.6 187.6,419.6"/>
+  <circle cx="200" cy="466" r="3" style="fill:var(--fg)"/>
+  <line class="f" x1="200" y1="466" x2="200" y2="551.1"/>
+  <path class="f head" d="M200,564.1 L194.5,551.1 L205.5,551.1 Z"/>
+  <line class="f" x1="200" y1="466" x2="236" y2="403.7"/>
+  <path class="f head" d="M242.5,392.4 L240.7,406.4 L231.2,400.9 Z"/>
+  <line class="f" x1="200" y1="466" x2="168.8" y2="448"/>
+  <path class="f head" d="M157.5,441.5 L171.5,443.2 L166,452.7 Z"/>
+  <text x="186" y="562.1" text-anchor="end" style="font-size:18px">mg = 4.91 N</text>
+  <text x="250.5" y="398.4" style="font-size:18px">F<tspan dy="5" style="font-size:15px;font-style:normal">n</tspan><tspan dy="-5"> = 4.25 N</tspan></text>
+  <text x="147.5" y="437.5" text-anchor="end" style="font-size:18px">F<tspan dy="5" style="font-size:15px;font-style:normal">t</tspan><tspan dy="-5"> = 2.45 N</tspan></text>
+  <text x="207" y="483" style="font-size:18px">C</text>
+  <line class="f" x1="330" y1="558" x2="370" y2="558"/>
+  <text x="378" y="564" class="up" style="font-size:15px;font-style:normal">2 N</text>
+  <line class="guide" x1="0" y1="576" x2="480" y2="576"/>
+  <text x="8" y="604" class="up" style="font-size:15px;font-style:normal">(b) components of the weight</text>
+  <line class="f" x1="250" y1="642" x2="250" y2="751.6"/>
+  <path class="f head" d="M250,764.6 L244.5,751.6 L255.5,751.6 Z"/>
+  <line class="f" x1="250" y1="642" x2="203.4" y2="722.7" style="stroke-dasharray:7 4"/>
+  <path class="f head" d="M196.9,734 L198.6,720 L208.2,725.5 Z"/>
+  <line class="f" x1="196.9" y1="734" x2="238.7" y2="758.1" style="stroke-dasharray:7 4"/>
+  <path class="f head" d="M250,764.6 L236,762.9 L241.5,753.4 Z"/>
+  <polyline class="dim" points="202.4,724.4 211.9,729.9 206.4,739.5"/>
+  <path class="dim" d="M250,702 A60,60 0 0 1 220,694"/>
+  <text x="228" y="724" text-anchor="middle" style="font-size:18px">θ</text>
+  <circle cx="250" cy="642" r="3" style="fill:var(--fg)"/>
+  <text x="258" y="636" style="font-size:18px">C</text>
+  <text x="262" y="710" style="font-size:18px">mg = 4.91 N</text>
+  <text x="194" y="698" text-anchor="end" style="font-size:18px">mg cos θ = 4.25 N</text>
+  <text x="220" y="788" text-anchor="end" style="font-size:18px">mg sin θ = 2.45 N</text>
+  <line class="guide" x1="0" y1="812" x2="480" y2="812"/>
+  <text x="8" y="838" class="up" style="font-size:15px;font-style:normal">(c) the contact, turned so the plane is horizontal</text>
+  <rect class="body" x="10" y="852" width="460" height="96"/>
+  <polygon class="ground" points="10,948 470,948 470,996 10,996"/>
+  <text x="20" y="876" class="up" style="font-size:15px;font-style:normal">block</text>
+  <text x="20" y="980" class="up" style="font-size:15px;font-style:normal">plane</text>
+  <line class="f" x1="340" y1="920" x2="254.9" y2="920"/>
+  <path class="f head" d="M241.9,920 L254.9,914.5 L254.9,925.5 Z"/>
+  <line class="f" x1="340" y1="882" x2="285" y2="882" style="stroke-dasharray:7 4"/>
+  <path class="f head" d="M272,882 L285,876.5 L285,887.5 Z"/>
+  <text x="233.9" y="926" text-anchor="end" style="font-size:18px">F<tspan dy="5" style="font-size:15px;font-style:normal">t</tspan><tspan dy="-5"> = 2.45 N</tspan></text>
+  <text x="264" y="888" text-anchor="end" style="font-size:18px">F<tspan dy="5" style="font-size:15px;font-style:normal">t,sim</tspan><tspan dy="-5"> = 1.70 N</tspan></text>
+  <text x="250" y="978" text-anchor="middle" class="p" style="font-size:18px">μ<tspan dy="5" style="font-size:15px;font-style:normal">s</tspan><tspan dy="-5"> = 0.60, μ</tspan><tspan dy="5" style="font-size:15px;font-style:normal">k</tspan><tspan dy="-5"> = 0.40</tspan></text>
+  <line class="ax" x1="392" y1="922" x2="438" y2="922"/>
+  <path class="ax head" d="M448,922 L438,926 L438,918 Z"/>
+  <line class="ax" x1="392" y1="922" x2="392" y2="884"/>
+  <path class="ax head" d="M392,874 L396,884 L388,884 Z"/>
+  <text x="450" y="906" style="font-size:18px">x</text>
+  <text x="402" y="886" style="font-size:18px">y</text>
+</svg>
+<figcaption>Figure 1. The scene map. <b>Main view</b>, to scale (240 units = 1 m; the block is 0.10 m wide): the plane, inclined at
+<var>θ</var> = 30°, and the block released at rest at <var>t</var> = 0 (solid). <var>x</var> points down the slope and <var>y</var> out of the plane; <var>C</var> is
+the centre of mass. <var>s</var> is the displacement of <var>C</var> along <var>x</var> since release: the real block stays, <var>s</var> = 0. The dashed green
+block is where the simulated block is at <var>t</var> = 1 s, <var>s</var><sub>sim</sub> = 0.755 m <span class="meas">◉</span>, with velocity <var>v</var><sub>sim</sub> (32 units = 1 m/s). The clock carries the
+time <var>t</var> and the simulator's time step Δ<var>t</var>. <b>(a)</b> Forces on the real block at rest, drawn from <var>C</var> (free-body diagram;
+20 units = 1 N; the block is enlarged): the weight <var>mg</var>, the normal force <var>F</var><sub>n</sub> and the friction <var>F</var><sub>t</sub>, which points up the slope.
+<b>(b)</b> The weight resolved along the axes (25 units = 1 N): <var>mg</var> cos <var>θ</var> along −<var>y</var> and <var>mg</var> sin <var>θ</var> along +<var>x</var>; the right angle and
+the angle <var>θ</var> at <var>C</var> are marked (Figure 4 shows why that angle is <var>θ</var>). <b>(c)</b> The contact between block and plane, turned by <var>θ</var>
+so that the plane is horizontal (<var>x</var> to the right is down the slope); 40 units = 1 N. The friction on the real block, <var>F</var><sub>t</sub>, and the
+friction the simulator applies, <var>F</var><sub>t,sim</sub> (dashed), both point up the slope; the coefficients <var>μ</var><sub>s</sub> and <var>μ</var><sub>k</sub> belong to this contact.
+Colours: red forces, green motion, grey geometry, purple parameters, blue dashed reference values; <span class="meas">◉</span> marks a value measured in the
+simulated run [E1].</figcaption>
+</figure>
+<div class="scroll"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene</th><th>Where in Figure 1</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td><var>x</var>, <var>y</var></td><td>axes: <var>x</var> along the slope, positive down the slope; <var>y</var> normal to the plane, positive away from it</td><td>–</td><td>–</td><td>main view, axes; (c)</td><td>definition</td></tr>
+<tr><td><var>C</var></td><td>centre of mass of the block</td><td>–</td><td>–</td><td>main view, (a), (b)</td><td>definition</td></tr>
+<tr><td><var>t</var></td><td>time since release</td><td>s</td><td>0 to 1</td><td>main view, clock</td><td>definition</td></tr>
+<tr><td>Δ<var>t</var></td><td>time step of the simulator</td><td>s</td><td>0.002</td><td>main view, clock</td><td>[E2]</td></tr>
+<tr><td><var>m</var></td><td>mass of the block</td><td>kg</td><td>0.50</td><td>main view, at <var>C</var></td><td>[E1]</td></tr>
+<tr><td><var>g</var></td><td>gravitational acceleration, pointing down</td><td>m/s²</td><td>9.81</td><td>main view, arrow</td><td>[S3]</td></tr>
+<tr><td><var>θ</var></td><td>angle of the plane to the horizontal</td><td>°</td><td>30</td><td>main view, at the foot; (b), at <var>C</var></td><td>[E1]</td></tr>
+<tr><td><var>μ</var><sub>s</sub></td><td>coefficient of static friction (contact at rest)</td><td>1</td><td>0.60</td><td>main view, at the contact; (c)</td><td>[S1] estimate</td></tr>
+<tr><td><var>μ</var><sub>k</sub></td><td>coefficient of kinetic friction (contact sliding)</td><td>1</td><td>0.40</td><td>main view, at the contact; (c)</td><td>[S1] estimate</td></tr>
+<tr><td><var>mg</var></td><td>weight of the block, pointing down</td><td>N</td><td>4.91</td><td>(a), (b)</td><td><var>m</var> × <var>g</var></td></tr>
+<tr><td><var>mg</var> cos <var>θ</var>, <var>mg</var> sin <var>θ</var></td><td>components of the weight along −<var>y</var> and along +<var>x</var></td><td>N</td><td>4.25, 2.45</td><td>(b)</td><td>Figure 4</td></tr>
+<tr><td><var>F</var><sub>n</sub></td><td>normal force of the plane on the block, along +<var>y</var></td><td>N</td><td>4.25</td><td>(a)</td><td>eq. (1)</td></tr>
+<tr><td><var>F</var><sub>t</sub></td><td>friction force of the plane on the real block, along −<var>x</var> (up the slope)</td><td>N</td><td>2.45</td><td>(a), (c)</td><td>eq. (2)</td></tr>
+<tr><td><var>F</var><sub>t,sim</sub></td><td>friction force the simulator applies to the block, along −<var>x</var></td><td>N</td><td>1.70</td><td>(c), dashed</td><td>eq. (5)</td></tr>
+<tr><td><var>s</var></td><td>displacement of <var>C</var> along <var>x</var> since release, real block</td><td>m</td><td>0 at all times</td><td>main view, top left</td><td>eq. (4)</td></tr>
+<tr><td><var>s</var><sub>sim</sub></td><td>the same, in the simulation</td><td>m</td><td>0.755 at <var>t</var> = 1 s <span class="meas">◉</span></td><td>main view, dimension line</td><td>[E1]; eq. (8)</td></tr>
+<tr><td><var>v</var><sub>sim</sub></td><td>velocity of <var>C</var> along <var>x</var> in the simulation</td><td>m/s</td><td>1.51 at <var>t</var> = 1 s</td><td>main view, green arrow</td><td>eq. (8)</td></tr>
+<tr><td><var>a</var><sub>sim</sub></td><td>acceleration of <var>C</var> along <var>x</var> in the simulation</td><td>m/s²</td><td>1.51</td><td>eq. (7)</td><td>eq. (7)</td></tr>
+</tbody></table></div>
+</section>
+<section id="roadmap">
+<h2>2. The argument in six steps</h2>
+<figure class="roadmap">
+<ol>
+<li>In the simulation, the block released at rest slides 0.755 m down the slope in 1 s. <a href="#see">Section 3</a></li>
+<li>A real block stays at rest: it needs 2.45 N of friction, and the contact can give up to 2.55 N. <a href="#physics">Section 4</a></li>
+<li>The simulator computes friction with the sliding coefficient <var>μ</var><sub>k</sub> at every step, which gives only 1.70 N, even at rest. <a href="#algorithm">Section 5</a></li>
+<li>1.70 N cannot hold the block: the unbalanced 0.75 N gives 1.51 m/s² and 0.75 m in 1 s, as observed. <a href="#gap">Section 6</a></li>
+<li>A steeper slope, a too large time step and a wrong <var>μ</var><sub>s</sub> setting are ruled out by tests. <a href="#alternatives">Section 7</a></li>
+<li>Using <var>μ</var><sub>s</sub> while the block is at rest makes the simulated block stay put: 0.755 m becomes 0 m. <a href="#fix">Section 8</a></li>
+</ol>
+<figcaption>Figure 2. The argument. Each box is proved in the section it names.</figcaption>
+</figure>
+</section>
+<section id="see">
+<h2>3. What is observed</h2>
+<figure>
+<svg viewBox="0 0 480 340" role="img" aria-label="Plot of the displacement along the slope against time, simulated and real">
+  <line class="ax" x1="70" y1="290" x2="456" y2="290"/>
+  <path class="ax head" d="M466,290 L456,294 L456,286 Z"/>
+  <line class="ax" x1="70" y1="290" x2="70" y2="28"/>
+  <path class="ax head" d="M70,18 L74,28 L66,28 Z"/>
+  <line class="ax" x1="70" y1="290" x2="70" y2="296"/>
+  <text x="70" y="314" text-anchor="middle" class="up" style="font-size:15px;font-style:normal">0</text>
+  <line class="ax" x1="157.5" y1="290" x2="157.5" y2="296"/>
+  <text x="157.5" y="314" text-anchor="middle" class="up" style="font-size:15px;font-style:normal">0.25</text>
+  <line class="ax" x1="245" y1="290" x2="245" y2="296"/>
+  <text x="245" y="314" text-anchor="middle" class="up" style="font-size:15px;font-style:normal">0.5</text>
+  <line class="ax" x1="332.5" y1="290" x2="332.5" y2="296"/>
+  <text x="332.5" y="314" text-anchor="middle" class="up" style="font-size:15px;font-style:normal">0.75</text>
+  <line class="ax" x1="420" y1="290" x2="420" y2="296"/>
+  <text x="420" y="314" text-anchor="middle" class="up" style="font-size:15px;font-style:normal">1</text>
+  <line class="ax" x1="64" y1="270" x2="70" y2="270"/>
+  <text x="58" y="275" text-anchor="end" class="up" style="font-size:15px;font-style:normal">0</text>
+  <line class="ax" x1="64" y1="212" x2="70" y2="212"/>
+  <text x="58" y="217" text-anchor="end" class="up" style="font-size:15px;font-style:normal">0.2</text>
+  <line class="ax" x1="64" y1="154" x2="70" y2="154"/>
+  <text x="58" y="159" text-anchor="end" class="up" style="font-size:15px;font-style:normal">0.4</text>
+  <line class="ax" x1="64" y1="96" x2="70" y2="96"/>
+  <text x="58" y="101" text-anchor="end" class="up" style="font-size:15px;font-style:normal">0.6</text>
+  <line class="ax" x1="64" y1="38" x2="70" y2="38"/>
+  <text x="58" y="43" text-anchor="end" class="up" style="font-size:15px;font-style:normal">0.8</text>
+  <text x="470" y="316" text-anchor="end" style="font-size:18px">t (s)</text>
+  <text x="80" y="24" style="font-size:18px">s, s<tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> (m)</tspan></text>
+  <line class="ref" x1="70" y1="270" x2="420" y2="270"/>
+  <text x="420" y="258" text-anchor="end" style="font-size:18px">s = 0 (real block)</text>
+  <polyline class="v" points="70,270 73.5,270 77,269.9 80.5,269.8 84,269.6 87.5,269.4 91,269.2 94.5,268.9 98,268.6 101.5,268.2 105,267.8 108.5,267.3 112,266.8 115.5,266.3 119,265.7 122.5,265 126,264.3 129.5,263.6 133,262.8 136.5,262 140,261.2 143.5,260.3 147,259.3 150.5,258.3 154,257.3 157.5,256.2 161,255.1 164.5,254 168,252.7 171.5,251.5 175,250.2 178.5,248.9 182,247.5 185.5,246.1 189,244.6 192.5,243.1 196,241.5 199.5,239.9 203,238.3 206.5,236.6 210,234.9 213.5,233.1 217,231.3 220.5,229.4 224,227.5 227.5,225.6 231,223.6 234.5,221.5 238,219.5 241.5,217.3 245,215.2 248.5,213 252,210.7 255.5,208.4 259,206.1 262.5,203.7 266,201.2 269.5,198.8 273,196.3 276.5,193.7 280,191.1 283.5,188.4 287,185.7 290.5,183 294,180.2 297.5,177.4 301,174.5 304.5,171.6 308,168.7 311.5,165.7 315,162.6 318.5,159.6 322,156.4 325.5,153.3 329,150 332.5,146.8 336,143.5 339.5,140.1 343,136.7 346.5,133.3 350,129.8 353.5,126.3 357,122.7 360.5,119.1 364,115.5 367.5,111.8 371,108 374.5,104.3 378,100.4 381.5,96.6 385,92.6 388.5,88.7 392,84.7 395.5,80.6 399,76.5 402.5,72.4 406,68.2 409.5,64 413,59.7 416.5,55.4 420,51.1"/>
+  <text x="105" y="272.8" text-anchor="middle" style="font-size:15px"><tspan class="meas">◉</tspan></text>
+  <text x="140" y="266.2" text-anchor="middle" style="font-size:15px"><tspan class="meas">◉</tspan></text>
+  <text x="175" y="255.2" text-anchor="middle" style="font-size:15px"><tspan class="meas">◉</tspan></text>
+  <text x="210" y="239.9" text-anchor="middle" style="font-size:15px"><tspan class="meas">◉</tspan></text>
+  <text x="245" y="220.2" text-anchor="middle" style="font-size:15px"><tspan class="meas">◉</tspan></text>
+  <text x="280" y="196.1" text-anchor="middle" style="font-size:15px"><tspan class="meas">◉</tspan></text>
+  <text x="315" y="167.6" text-anchor="middle" style="font-size:15px"><tspan class="meas">◉</tspan></text>
+  <text x="350" y="134.8" text-anchor="middle" style="font-size:15px"><tspan class="meas">◉</tspan></text>
+  <text x="385" y="97.6" text-anchor="middle" style="font-size:15px"><tspan class="meas">◉</tspan></text>
+  <text x="420" y="56.1" text-anchor="middle" style="font-size:15px"><tspan class="meas">◉</tspan></text>
+  <text x="380" y="70" text-anchor="end" style="font-size:18px">s<tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> </tspan><tspan class="meas">◉</tspan>: 0.755 m at t = 1 s</text>
+</svg>
+<figcaption>Figure 3. Displacement along the slope against time. Green dashed line and <span class="meas">◉</span>: the simulated block, <var>s</var><sub>sim</sub>, measured in the
+simulated run every step and marked every 0.1 s [E1] (illustrative). Blue dashed line: the real block, <var>s</var> = 0 (eq. (4)).</figcaption>
+</figure>
+<p>Released at rest at <var>t</var> = 0, the simulated block slides down the slope with growing speed and is 0.755 m from its start
+at <var>t</var> = 1 s. Section 4 shows that the real block would not move at all.</p>
+</section>
+<section id="physics">
+<h2>4. What the real block does</h2>
+<figure>
+<svg viewBox="0 0 480 300" role="img" aria-label="Construction: the weight resolved into components along the slope and normal to it">
+  <polygon class="ground" points="10,60 408.4,290 10,290"/>
+  <line class="dim" x1="10" y1="290" x2="474" y2="290"/>
+  <path class="dim" d="M358.4,290 A50,50 0 0 1 365.1,265"/>
+  <text x="346.4" y="278" text-anchor="end" style="font-size:18px">θ = 30°</text>
+  <line class="f" x1="189.5" y1="129" x2="189.5" y2="238.6"/>
+  <path class="f head" d="M189.5,251.6 L184,238.6 L195,238.6 Z"/>
+  <line class="f" x1="189.5" y1="129" x2="142.9" y2="209.7" style="stroke-dasharray:7 4"/>
+  <path class="f head" d="M136.4,221 L138.2,207 L147.7,212.5 Z"/>
+  <line class="f" x1="136.4" y1="221" x2="178.3" y2="245.1" style="stroke-dasharray:7 4"/>
+  <path class="f head" d="M189.5,251.6 L175.5,249.9 L181,240.4 Z"/>
+  <polyline class="dim" points="141.4,212.3 150.1,217.3 145.1,226"/>
+  <polyline class="dim" points="179.5,146.3 188.2,151.3 183.2,160"/>
+  <line class="guide" x1="189.5" y1="255.6" x2="189.5" y2="290"/>
+  <polyline class="dim" points="189.5,280 199.5,280 199.5,290"/>
+  <path class="dim" d="M189.5,189 A60,60 0 0 1 159.5,181"/>
+  <text x="168.5" y="213" text-anchor="middle" style="font-size:18px">θ</text>
+  <circle cx="189.5" cy="129" r="3" style="fill:var(--fg)"/>
+  <text x="181.5" y="121" text-anchor="end" style="font-size:18px">C</text>
+  <text x="201.5" y="143" style="font-size:18px">mg = 4.91 N</text>
+  <text x="126" y="169" text-anchor="end" style="font-size:18px">mg cos θ</text>
+  <text x="126" y="191" text-anchor="end" style="font-size:18px">= 4.25 N</text>
+  <text x="181.5" y="271.6" text-anchor="end" style="font-size:18px">mg sin θ = 2.45 N</text>
+  <line class="ax" x1="404" y1="60" x2="438.6" y2="80"/>
+  <path class="ax head" d="M447.3,85 L436.6,83.5 L440.6,76.5 Z"/>
+  <line class="ax" x1="404" y1="60" x2="421" y2="30.6"/>
+  <path class="ax head" d="M426,21.9 L424.5,32.6 L417.5,28.6 Z"/>
+  <text x="453.3" y="97" style="font-size:18px">x</text>
+  <text x="434" y="29.9" style="font-size:18px">y</text>
+</svg>
+<figcaption>Figure 4. Construction for Steps 1 and 2 (to scale: 25 units = 1 N). The weight <var>mg</var> at <var>C</var> is split into
+<var>mg</var> cos <var>θ</var> along −<var>y</var> and <var>mg</var> sin <var>θ</var> along +<var>x</var> (dashed, tip to tail): a right triangle with its right angle where the two
+dashed arrows meet. The angle at <var>C</var> between <var>mg</var> and −<var>y</var> equals the slope angle <var>θ</var>: <var>mg</var> is perpendicular to the floor and −<var>y</var> is
+perpendicular to the plane (right angles marked), and two angles whose sides are pairwise perpendicular are equal (Figure 5).</figcaption>
+</figure>
+<p>Four steps decide what a real block does when it is let go on this slope. Steps 1 and 2 balance the forces; Step 3 compares the
+friction needed with the friction available.</p>
+<div class="step" id="s1">
+<p class="claim">Step 1. The plane pushes on the block with a force equal to the part of the weight that presses into the plane.</p>
+<div class="eq"><math display="block"><msub><mi>F</mi><mtext>n</mtext></msub><mo>=</mo><mi>m</mi><mi>g</mi><mspace width="0.22em"/><mi>cos</mi><mo>&#x2061;</mo><mspace width="0.12em"/><mi>θ</mi></math><span class="n">(1)</span>
+  <span class="why">Newton's second law along <var>y</var> [S2]; the forces along <var>y</var> are <var>F</var><sub>n</sub> (Figure 1(a)) and the weight's component <var>mg</var> cos <var>θ</var> along −<var>y</var>, read from Figure 4.</span>
+  <span class="dir">Assumed: the block stays on the plane, so its acceleration along <var>y</var> is zero. Follows: (1). It holds whether the block is at rest or sliding.</span>
+  <span class="num"><var>F</var><sub>n</sub> = 0.50 kg × 9.81 m/s² × cos 30° = 0.50 × 9.81 × 0.866 = 4.25 N. Units: kg · m/s² = N.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+  <li>The forces with a component along <var>y</var>: the normal force, +<var>F</var><sub>n</sub> (Figure 1(a)), and the weight's component, −<var>mg</var> cos <var>θ</var> (Figure 4). Friction lies along the plane and has no <var>y</var> component. <span class="r">(read from the figures)</span></li>
+  <li>Newton's second law along <var>y</var>: <var>m</var> × (acceleration along <var>y</var>) = <var>F</var><sub>n</sub> − <var>mg</var> cos <var>θ</var>. <span class="r">(sum of the forces along y)</span></li>
+  <li>The block neither lifts off nor sinks into the plane, so its acceleration along <var>y</var> is 0: 0 = <var>F</var><sub>n</sub> − <var>mg</var> cos <var>θ</var>. <span class="r">(assumption)</span></li>
+  <li>Add <var>mg</var> cos <var>θ</var> to both sides: <var>F</var><sub>n</sub> = <var>mg</var> cos <var>θ</var>, which is (1). <span class="r">(algebra)</span></li>
+  <li>Numbers: <var>m</var><var>g</var> = 0.50 × 9.81 = 4.905 N; cos 30° = √3/2 = 0.866; 4.905 × 0.866 = 4.248 N ≈ 4.25 N. <span class="r">(arithmetic)</span></li>
+</ol>
+</details>
+<details class="bg"><summary>Background: resolving a vector into components on a slope</summary>
+<p><b>Why tilted axes.</b> The block can only move along the slope. With <var>x</var> along the slope and <var>y</var> across it, its motion is along
+<var>x</var> alone, its acceleration along <var>y</var> is zero, and each axis gives one short equation: (1) along <var>y</var>, (2) along <var>x</var>.</p>
+<p><b>Components.</b> The component of a vector along an axis is its length times the cosine of the angle between the vector and the axis.
+In a right triangle this is the definition of cosine and sine: the side next to the angle is (hypotenuse) × cos, the side opposite
+is (hypotenuse) × sin. In Figure 4 the hypotenuse is <var>mg</var>, the angle at <var>C</var> is <var>θ</var>, so the side along −<var>y</var> is <var>mg</var> cos <var>θ</var> and the
+side along +<var>x</var> is <var>mg</var> sin <var>θ</var>.</p>
+<figure>
+<svg viewBox="0 0 480 270" role="img" aria-label="Two pairs of perpendicular axes turned by the angle theta">
+  <line class="guide" x1="40" y1="126" x2="440" y2="126"/>
+  <line class="guide" x1="230" y1="16" x2="230" y2="256"/>
+  <line class="ax" x1="230" y1="126" x2="359.9" y2="201"/>
+  <path class="ax head" d="M368.6,206 L357.9,204.5 L361.9,197.5 Z"/>
+  <line class="ax" x1="230" y1="126" x2="277" y2="44.6"/>
+  <path class="ax head" d="M282,35.9 L280.5,46.6 L273.5,42.6 Z"/>
+  <line class="guide" x1="230" y1="126" x2="170" y2="229.9"/>
+  <line class="f" x1="230" y1="126" x2="230" y2="205"/>
+  <path class="f head" d="M230,218 L224.5,205 L235.5,205 Z"/>
+  <path class="dim" d="M306,126 A76,76 0 0 1 295.8,164"/>
+  <text x="334" y="160" text-anchor="middle" style="font-size:21px">θ</text>
+  <path class="dim" d="M230,190 A64,64 0 0 1 198,181.4"/>
+  <text x="208" y="216" text-anchor="middle" style="font-size:21px">θ</text>
+  <text x="440" y="113" text-anchor="end" class="up" style="font-size:18px;font-style:normal">horizontal</text>
+  <text x="222" y="30" text-anchor="end" class="up" style="font-size:18px;font-style:normal">vertical</text>
+  <text x="374.6" y="220" style="font-size:21px">x</text>
+  <text x="290" y="45.9" style="font-size:21px">y</text>
+  <text x="162" y="231.9" text-anchor="end" style="font-size:21px">−y</text>
+  <text x="240" y="184" style="font-size:21px">mg</text>
+</svg>
+<figcaption>Figure 5. Why the angle at <var>C</var> is <var>θ</var>. The axes <var>x</var> and <var>y</var> are the horizontal and the vertical turned by
+the slope angle <var>θ</var>. Turning a pair of perpendicular lines turns both by the same angle, so the angle from the vertical (the direction of
+<var>mg</var>) to −<var>y</var> is also <var>θ</var>.</figcaption>
+</figure>
+<p><b>Check with the extremes.</b> On a flat floor (<var>θ</var> = 0): <var>mg</var> cos 0 = <var>mg</var> presses fully into the floor and <var>mg</var> sin 0 = 0 pulls along it.
+On a vertical wall (<var>θ</var> = 90°): nothing presses into the wall and the whole weight pulls along it. The formulas give both.</p>
+</details>
+</div>
+<div class="step" id="s2">
+<p class="claim">Step 2. To keep the block at rest, friction must exactly cancel the pull of gravity down the slope.</p>
+<div class="eq"><math display="block"><msub><mi>F</mi><mtext>t</mtext></msub><mo>=</mo><mi>m</mi><mi>g</mi><mspace width="0.22em"/><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.12em"/><mi>θ</mi></math><span class="n">(2)</span>
+  <span class="why">Newton's second law along <var>x</var> [S2]; the weight's component along +<var>x</var> is <var>mg</var> sin <var>θ</var> (Figure 4) and friction <var>F</var><sub>t</sub> acts along −<var>x</var> (Figure 1(a)).</span>
+  <span class="dir">Assumed: the block is at rest, so its acceleration along <var>x</var> is zero. Follows: the friction needed is (2). This is what the contact must supply, not the most it can supply; the limit is Step 3.</span>
+  <span class="num"><var>F</var><sub>t</sub> = 0.50 kg × 9.81 m/s² × sin 30° = 0.50 × 9.81 × 0.500 = 2.45 N. Units: N.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+  <li>The forces with a component along <var>x</var>: the weight's component +<var>mg</var> sin <var>θ</var> (Figure 4) and friction −<var>F</var><sub>t</sub> (Figure 1(a)). <var>F</var><sub>n</sub> is along <var>y</var> and has no <var>x</var> component. <span class="r">(read from the figures)</span></li>
+  <li>Newton's second law along <var>x</var>: <var>m</var> × (acceleration along <var>x</var>) = <var>mg</var> sin <var>θ</var> − <var>F</var><sub>t</sub>. <span class="r">(sum of the forces along x)</span></li>
+  <li>At rest the acceleration is 0: 0 = <var>mg</var> sin <var>θ</var> − <var>F</var><sub>t</sub>. <span class="r">(assumption)</span></li>
+  <li>Add <var>F</var><sub>t</sub> to both sides: <var>F</var><sub>t</sub> = <var>mg</var> sin <var>θ</var>, which is (2). <span class="r">(algebra)</span></li>
+  <li>Numbers: sin 30° = 0.500; 4.905 N × 0.500 = 2.4525 N ≈ 2.45 N. <span class="r">(arithmetic)</span></li>
+</ol>
+</details>
+</div>
+<div class="step" id="s3">
+<p class="claim">Step 3. The block should stay at rest: the friction it needs is below the limit.</p>
+<div class="eq"><math display="block"><msub><mi>F</mi><mtext>t</mtext></msub><mo>≤</mo><msub><mi>μ</mi><mtext>s</mtext></msub><msub><mi>F</mi><mtext>n</mtext></msub></math><span class="n">(3)</span>
+  <span class="why">Coulomb's law of static friction [S2], at the contact of Figure 1(c); <var>F</var><sub>t</sub> from (2), <var>F</var><sub>n</sub> from (1).</span>
+  <span class="dir">Assumed: the block is at rest. Required: (3). The converse is false: (3) alone does not prove that it is at rest.</span>
+  <span class="num">Here: 2.45 N ≤ 0.60 × 4.25 N = 2.55 N. Units: N ≤ N.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+  <li>Static friction is not a fixed force: it takes whatever value is needed to prevent sliding, up to the limit <var>μ</var><sub>s</sub> <var>F</var><sub>n</sub> (Background below). <span class="r">(law, [S2])</span></li>
+  <li>The needed value is <var>F</var><sub>t</sub> = <var>mg</var> sin <var>θ</var> (2); the limit is <var>μ</var><sub>s</sub> <var>F</var><sub>n</sub> = <var>μ</var><sub>s</sub> <var>mg</var> cos <var>θ</var> (1). <span class="r">(substitute (1), (2))</span></li>
+  <li>So the condition is <var>mg</var> sin <var>θ</var> ≤ <var>μ</var><sub>s</sub> <var>mg</var> cos <var>θ</var>. <span class="r">(substitute into (3))</span></li>
+  <li>Divide both sides by <var>mg</var> cos <var>θ</var>, which is positive: tan <var>θ</var> ≤ <var>μ</var><sub>s</sub>. The mass and <var>g</var> cancel: only the slope and the materials matter. <span class="r">(algebra; tan = sin/cos)</span></li>
+  <li>Numbers: 2.45 N ≤ 2.55 N; equivalently tan 30° = 0.577 ≤ 0.60. <span class="r">(arithmetic)</span></li>
+</ol>
+</details>
+<details class="bg"><summary>Background: static and kinetic friction</summary>
+<p>When two dry surfaces touch, friction acts along the contact, in two regimes [S2]:</p>
+<p><b>At rest (static friction).</b> The contact pushes along the surface with whatever force is needed to stop sliding, but no more
+than a limit proportional to how hard the surfaces are pressed together: <var>F</var><sub>t</sub> ≤ <var>μ</var><sub>s</sub> <var>F</var><sub>n</sub>. It is a range, not a value.</p>
+<p><b>Sliding (kinetic friction).</b> The force has a fixed size, <var>μ</var><sub>k</sub> <var>F</var><sub>n</sub>, and points against the sliding.</p>
+<p>For most pairs of materials <var>μ</var><sub>k</sub> is smaller than <var>μ</var><sub>s</sub>: a stuck object needs a harder push to start than to keep it moving. The
+textbook experiment pulls a block along a table with a slowly growing force: the block stays put while the pull is below
+<var>μ</var><sub>s</sub> <var>F</var><sub>n</sub>, then jerks into motion, and the friction drops to <var>μ</var><sub>k</sub> <var>F</var><sub>n</sub> (Figure 6). Both coefficients are measured for each pair of
+materials; the law is a summary of experiments, not a consequence of Newton's laws.</p>
+<figure>
+<svg viewBox="0 0 480 342" role="img" aria-label="Friction supplied by a contact against the friction needed: static and kinetic">
+  <line class="ax" x1="70" y1="270" x2="456" y2="270"/>
+  <path class="ax head" d="M466,270 L456,274 L456,266 Z"/>
+  <line class="ax" x1="70" y1="270" x2="70" y2="34"/>
+  <path class="ax head" d="M70,24 L74,34 L66,34 Z"/>
+  <line class="ax" x1="70" y1="270" x2="70" y2="276"/>
+  <text x="70" y="297" text-anchor="middle" class="up" style="font-size:18px;font-style:normal">0</text>
+  <line class="ax" x1="190" y1="270" x2="190" y2="276"/>
+  <text x="190" y="297" text-anchor="middle" class="up" style="font-size:18px;font-style:normal">1</text>
+  <line class="ax" x1="310" y1="270" x2="310" y2="276"/>
+  <text x="310" y="297" text-anchor="middle" class="up" style="font-size:18px;font-style:normal">2</text>
+  <line class="ax" x1="430" y1="270" x2="430" y2="276"/>
+  <text x="430" y="297" text-anchor="middle" class="up" style="font-size:18px;font-style:normal">3</text>
+  <line class="ax" x1="64" y1="200" x2="70" y2="200"/>
+  <text x="58" y="205" text-anchor="end" class="up" style="font-size:18px;font-style:normal">1</text>
+  <line class="ax" x1="64" y1="130" x2="70" y2="130"/>
+  <text x="58" y="135" text-anchor="end" class="up" style="font-size:18px;font-style:normal">2</text>
+  <text x="70" y="332" class="up" style="font-size:18px;font-style:normal">friction needed to hold the block (N)</text>
+  <text x="80" y="30" style="font-size:21px">F<tspan dy="5" style="font-size:18px;font-style:normal">t</tspan><tspan dy="-5"> (N)</tspan></text>
+  <line class="guide" x1="70" y1="91.6" x2="375.9" y2="91.6"/>
+  <line class="guide" x1="70" y1="151.1" x2="375.9" y2="151.1"/>
+  <line class="f" x1="70" y1="270" x2="375.9" y2="91.6"/>
+  <line class="guide" x1="375.9" y1="91.6" x2="375.9" y2="151.1"/>
+  <line class="f" x1="375.9" y1="151.1" x2="454" y2="151.1"/>
+  <text x="78" y="72.6" style="font-size:21px">μ<tspan dy="5" style="font-size:18px;font-style:normal">s</tspan><tspan dy="-5"> F</tspan><tspan dy="5" style="font-size:18px;font-style:normal">n</tspan><tspan dy="-5"> = 2.55 N</tspan></text>
+  <text x="78" y="132.1" style="font-size:21px">μ<tspan dy="5" style="font-size:18px;font-style:normal">k</tspan><tspan dy="-5"> F</tspan><tspan dy="5" style="font-size:18px;font-style:normal">n</tspan><tspan dy="-5"> = 1.70 N</tspan></text>
+  <text x="280" y="181.5" class="up" style="font-size:18px;font-style:normal">sticks</text>
+  <text x="384.4" y="177.1" class="up" style="font-size:18px;font-style:normal">slides</text>
+</svg>
+<figcaption>Figure 6. Friction <var>F</var><sub>t</sub> supplied by a contact against the friction needed to hold the block, with <var>F</var><sub>n</sub> fixed at
+4.25 N (scale: 120 units = 1 N horizontally, 70 units = 1 N vertically). While sticking, the contact supplies exactly what is needed, up to
+<var>μ</var><sub>s</sub> <var>F</var><sub>n</sub>; beyond it the block slides and friction falls to <var>μ</var><sub>k</sub> <var>F</var><sub>n</sub>. After [S2].</figcaption>
+</figure>
+<p>The <b>stick rule</b> used in Step 4 follows: a contact at rest stays at rest as long as the friction needed is at most <var>μ</var><sub>s</sub> <var>F</var><sub>n</sub>.</p>
+</details>
+</div>
+<div class="step" id="s4">
+<p class="claim">Step 4. Released at rest, the real block stays at rest: it does not move at all.</p>
+<div class="eq"><math display="block"><mi>s</mi><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mn>0</mn><mtext>&#x2003;for all&#x2003;</mtext><mi>t</mi><mo>≥</mo><mn>0</mn></math><span class="n">(4)</span>
+  <span class="why">The stick rule of static friction [S2] (Background in Step 3): a contact at rest starts to slide only when the friction needed exceeds <var>μ</var><sub>s</sub> <var>F</var><sub>n</sub>; by (3) it does not.</span>
+  <span class="dir">Assumed: the block is released at rest at <var>t</var> = 0, and <var>m</var>, <var>θ</var> and <var>μ</var><sub>s</sub> do not change. Follows: (3) holds at <var>t</var> = 0, so the block stays at rest; then the forces stay the same and (3) keeps holding, at every later time.</span>
+  <span class="num">Margin: <var>μ</var><sub>s</sub> <var>F</var><sub>n</sub> − <var>F</var><sub>t</sub> = 2.55 N − 2.45 N = 0.10 N > 0, about 4 % of the limit.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+  <li>At <var>t</var> = 0 the block is at rest, and the friction needed, 2.45 N (2), is below the limit 2.55 N (3). <span class="r">(given; Step 3)</span></li>
+  <li>By the stick rule the contact sticks: friction equals 2.45 N, the forces along <var>x</var> cancel and the acceleration is 0. <span class="r">(stick rule; (2))</span></li>
+  <li>With zero acceleration and zero starting speed the block is still at rest an instant later, with the same forces, so the same argument applies again. <span class="r">(repeat)</span></li>
+  <li>Hence the block never moves: <var>s</var>(<var>t</var>) = 0 for all <var>t</var> ≥ 0, which is (4). <span class="r">(conclusion)</span></li>
+  <li>The margin is small: by Step 3 the real block would slide on any slope steeper than arctan 0.60 = 31.0°. <span class="r">(tan <var>θ</var> ≤ <var>μ</var><sub>s</sub>)</span></li>
+</ol>
+</details>
+</div>
+</section>
+<section id="algorithm">
+<h2>5. What the simulator computes</h2>
+<figure>
+<pre><code> 1  def step(block, plane, dt):
+ 2      # forces along the plane: x down the slope, y out of it
+ 3      normal_force = block.m * g * cos(plane.theta)
+ 4      friction = plane.mu_kinetic * normal_force  # at rest or sliding
+ 5      driving = block.m * g * sin(plane.theta)  # down the slope
+ 6      direction = -sign(block.v) if block.v != 0 else -sign(driving)
+ 7      block.a = (driving + direction * friction) / block.m
+ 8      block.v += block.a * dt
+ 9      block.s += block.v * dt</code></pre>
+<figcaption>Listing 1. The simulator's friction routine, hypothetical, written for this example [E2]. Names: normal_force = <var>F</var><sub>n</sub>,
+friction = the size of <var>F</var><sub>t,sim</sub>, driving = <var>mg</var> sin <var>θ</var>, block.v = <var>v</var><sub>sim</sub>, block.s = <var>s</var><sub>sim</sub>, block.a = <var>a</var><sub>sim</sub>, dt = Δ<var>t</var>,
+plane.mu_kinetic = <var>μ</var><sub>k</sub>. The model also stores plane.mu_static = <var>μ</var><sub>s</sub> = 0.60, which this routine never reads.</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 480 452" role="img" aria-label="Flow of one time step of the simulator">
+  <text x="36" y="22" style="font-size:18px">start: v<tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> = 0, s</tspan><tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> = 0 at t = 0</tspan></text>
+  <line class="ax" x1="76" y1="40" x2="76" y2="51"/>
+  <path class="ax head" d="M76,60 L72,51 L80,51 Z"/>
+  <rect class="dim" x="36" y="60" width="330" height="44" rx="4"/>
+  <text x="48" y="88" style="font-size:18px">F<tspan dy="5" style="font-size:15px;font-style:normal">n</tspan><tspan dy="-5"> = m g cos θ</tspan></text>
+  <text x="376" y="88" class="up" style="font-size:15px;font-style:normal">line 3</text>
+  <line class="ax" x1="76" y1="104" x2="76" y2="117"/>
+  <path class="ax head" d="M76,126 L72,117 L80,117 Z"/>
+  <rect class="f" x="36" y="126" width="330" height="44" rx="4"/>
+  <text x="48" y="154" style="font-size:18px">F<tspan dy="5" style="font-size:15px;font-style:normal">t,sim</tspan><tspan dy="-5"> = μ</tspan><tspan dy="5" style="font-size:15px;font-style:normal">k</tspan><tspan dy="-5"> F</tspan><tspan dy="5" style="font-size:15px;font-style:normal">n</tspan></text>
+  <text x="376" y="154" class="up" style="font-size:15px;font-style:normal">line 4</text>
+  <line class="ax" x1="76" y1="170" x2="76" y2="183"/>
+  <path class="ax head" d="M76,192 L72,183 L80,183 Z"/>
+  <rect class="dim" x="36" y="192" width="330" height="44" rx="4"/>
+  <text x="48" y="220" style="font-size:18px">a<tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> = (m g sin θ − F</tspan><tspan dy="5" style="font-size:15px;font-style:normal">t,sim</tspan><tspan dy="-5">) / m</tspan></text>
+  <text x="376" y="220" class="up" style="font-size:15px;font-style:normal">line 7</text>
+  <line class="ax" x1="76" y1="236" x2="76" y2="249"/>
+  <path class="ax head" d="M76,258 L72,249 L80,249 Z"/>
+  <rect class="dim" x="36" y="258" width="330" height="44" rx="4"/>
+  <text x="48" y="286" style="font-size:18px">v<tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> ← v</tspan><tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> + a</tspan><tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> Δt</tspan></text>
+  <text x="376" y="286" class="up" style="font-size:15px;font-style:normal">line 8</text>
+  <line class="ax" x1="76" y1="302" x2="76" y2="315"/>
+  <path class="ax head" d="M76,324 L72,315 L80,315 Z"/>
+  <rect class="dim" x="36" y="324" width="330" height="44" rx="4"/>
+  <text x="48" y="352" style="font-size:18px">s<tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> ← s</tspan><tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> + v</tspan><tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> Δt</tspan></text>
+  <text x="376" y="352" class="up" style="font-size:15px;font-style:normal">line 9</text>
+  <polyline class="ax" points="36,346 14,346 14,82"/>
+  <line class="ax" x1="14" y1="82" x2="27" y2="82"/>
+  <path class="ax head" d="M36,82 L27,86 L27,78 Z"/>
+  <text x="36" y="396" class="up" style="font-size:15px;font-style:normal">repeat: next step, Δt = 0.002 s later</text>
+  <text x="36" y="426" class="p" style="font-size:18px">μ<tspan dy="5" style="font-size:15px;font-style:normal">s</tspan><tspan dy="-5"> = 0.60 is in the model but never read</tspan></text>
+</svg>
+<figcaption>Figure 7. One time step of Listing 1 (line numbers at the right), repeated every Δ<var>t</var>. The red box is where the simulator
+departs from reality: it uses <var>μ</var><sub>k</sub> even while the block is at rest.</figcaption>
+</figure>
+<div class="step" id="s5">
+<p class="claim">Step 5. The simulator computes friction with <var>μ</var><sub>k</sub> at every step, whether the block slides or is at rest.</p>
+<div class="eq"><math display="block"><msub><mi>F</mi><mtext>t,sim</mtext></msub><mo>=</mo><msub><mi>μ</mi><mtext>k</mtext></msub><msub><mi>F</mi><mtext>n</mtext></msub></math><span class="n">(5)</span>
+  <span class="why">Line 4 of Listing 1 [E2]: friction = mu_kinetic × normal_force, where normal_force is <var>F</var><sub>n</sub> of (1) (line 3).</span>
+  <span class="dir">Assumed: Listing 1 is the friction routine that runs; it is the only one [E2]. Follows: (5) at every step; <var>μ</var><sub>s</sub> appears nowhere in the routine, so the model's <var>μ</var><sub>s</sub> = 0.60 has no effect. In reality (5) holds only while sliding.</span>
+  <span class="num"><var>F</var><sub>t,sim</sub> = 0.40 × 4.25 N = 1.70 N. Units: N.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+  <li>Line 3: normal_force = <var>m</var> <var>g</var> cos <var>θ</var> = <var>F</var><sub>n</sub>, the same as (1). <span class="r">(read from Listing 1)</span></li>
+  <li>Line 4: friction = <var>μ</var><sub>k</sub> × normal_force = <var>μ</var><sub>k</sub> <var>F</var><sub>n</sub>; this is <var>F</var><sub>t,sim</sub>, (5). <span class="r">(read from Listing 1)</span></li>
+  <li>Line 6: at rest (block.v = 0) the direction is −sign(driving) = −1, i.e. up the slope, along −<var>x</var>. <span class="r">(driving = 2.45 N > 0)</span></li>
+  <li>Line 7: block.a = (driving − friction)/<var>m</var> = (<var>mg</var> sin <var>θ</var> − <var>F</var><sub>t,sim</sub>)/<var>m</var>; Step 7 evaluates it. <span class="r">(direction = −1)</span></li>
+  <li>No line reads mu_static, so nothing in the routine changes between sticking and sliding. <span class="r">(read from Listing 1)</span></li>
+</ol>
+</details>
+<details class="bg"><summary>Background: how a simulator moves time forward</summary>
+<p>A simulator does not solve the motion as a formula. It advances in small time steps Δ<var>t</var>: in each step it computes the forces from the
+present state (lines 3–6), the acceleration from Newton's second law (line 7), and then updates the velocity and the position (lines 8–9):
+<var>v</var><sub>sim</sub> ← <var>v</var><sub>sim</sub> + <var>a</var><sub>sim</sub> Δ<var>t</var>, then <var>s</var><sub>sim</sub> ← <var>s</var><sub>sim</sub> + <var>v</var><sub>sim</sub> Δ<var>t</var>. The arrow ← means "replace by". This update is the semi-implicit
+(symplectic) Euler method [S4]. With Δ<var>t</var> = 0.002 s there are 500 steps in one second; as Δ<var>t</var> shrinks, the steps approach the exact
+motion. Step 8 computes how close they are here.</p>
+</details>
+</div>
+</section>
+<section id="gap">
+<h2>6. Where they part ways</h2>
+<figure>
+<svg viewBox="0 0 480 300" role="img" aria-label="Friction needed, real limit and simulator friction in this scene, to scale">
+  <text x="38" y="38" style="font-size:18px">needed: mg sin θ = 2.45 N</text>
+  <line class="f" x1="30" y1="60" x2="384.8" y2="60"/>
+  <path class="f head" d="M397.8,60 L384.8,65.5 L384.8,54.5 Z"/>
+  <text x="38" y="108" style="font-size:18px">real limit: μ<tspan dy="5" style="font-size:15px;font-style:normal">s</tspan><tspan dy="-5"> F</tspan><tspan dy="5" style="font-size:15px;font-style:normal">n</tspan><tspan dy="-5"> = 2.55 N</tspan></text>
+  <line class="ref" x1="30" y1="130" x2="412.3" y2="130"/>
+  <line class="ref" x1="412.3" y1="122" x2="412.3" y2="138"/>
+  <text x="38" y="178" style="font-size:18px">simulator: F<tspan dy="5" style="font-size:15px;font-style:normal">t,sim</tspan><tspan dy="-5"> = 1.70 N</tspan></text>
+  <line class="f" x1="30" y1="200" x2="271.9" y2="200" style="stroke-dasharray:7 4"/>
+  <path class="f head" d="M284.9,200 L271.9,205.5 L271.9,194.5 Z"/>
+  <line class="ax" x1="30" y1="30" x2="30" y2="266"/>
+  <line class="guide" x1="284.9" y1="210" x2="284.9" y2="250"/>
+  <line class="guide" x1="397.8" y1="70" x2="397.8" y2="250"/>
+  <line class="dim" x1="340.5" y1="240" x2="386.8" y2="240"/>
+  <path class="ax head" d="M397.8,240 L386.8,245 L386.8,235 Z"/>
+  <line class="dim" x1="340.5" y1="240" x2="295.9" y2="240"/>
+  <path class="ax head" d="M284.9,240 L295.9,235 L295.9,245 Z"/>
+  <text x="340.5" y="266" text-anchor="middle" style="font-size:18px">0.75 N</text>
+  <line class="f" x1="30" y1="286" x2="330" y2="286"/>
+  <text x="338" y="292" class="up" style="font-size:15px;font-style:normal">2 N</text>
+</svg>
+<figcaption>Figure 8. The friction in this scene, to scale (150 units = 1 N). Row 1: the friction needed to hold the block, (2). Row 2: the most the
+real contact can give, (3), more than enough. Row 3: what the simulator gives, (5), 0.75 N short.</figcaption>
+</figure>
+<p>Reality and the simulator agree on every force except friction at rest. The simulator's 1.70 N is less than the 2.45 N needed, so the block
+starts to slide; from then on both use kinetic friction.</p>
+<div class="step" id="s6">
+<p class="claim">Step 6. The simulator's friction is too weak to hold the block, so the simulated block starts to slide.</p>
+<div class="eq"><math display="block"><msub><mi>F</mi><mtext>t,sim</mtext></msub><mo>&lt;</mo><mi>m</mi><mi>g</mi><mspace width="0.22em"/><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.12em"/><mi>θ</mi><mo>&#x2003;⟺&#x2003;</mo><msub><mi>μ</mi><mtext>k</mtext></msub><mo>&lt;</mo><mspace width="0.22em"/><mi>tan</mi><mo>&#x2061;</mo><mspace width="0.12em"/><mi>θ</mi></math><span class="n">(6)</span>
+  <span class="why">(5) compared with the friction needed, (2); dividing by <var>mg</var> cos <var>θ</var> as in Step 3. Figure 8, rows 1 and 3.</span>
+  <span class="dir">Assumed: the simulated block is at rest at <var>t</var> = 0. Follows: the forces along <var>x</var> do not cancel; the net force <var>mg</var> sin <var>θ</var> − <var>F</var><sub>t,sim</sub> points down the slope, so the block accelerates. The simulator gets every slope with <var>μ</var><sub>k</sub> &lt; tan <var>θ</var> ≤ <var>μ</var><sub>s</sub>, between 21.8° and 31.0°, wrong; 30° is inside.</span>
+  <span class="num">1.70 N &lt; 2.45 N; equivalently 0.40 &lt; tan 30° = 0.577. Net force: 2.45 N − 1.70 N = 0.75 N.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+  <li>At rest the simulator applies <var>F</var><sub>t,sim</sub> = <var>μ</var><sub>k</sub> <var>F</var><sub>n</sub> = <var>μ</var><sub>k</sub> <var>mg</var> cos <var>θ</var>. <span class="r">((5), (1))</span></li>
+  <li>Holding the block needs <var>mg</var> sin <var>θ</var> (2). The simulator holds it only if <var>μ</var><sub>k</sub> <var>mg</var> cos <var>θ</var> ≥ <var>mg</var> sin <var>θ</var>. <span class="r">((2))</span></li>
+  <li>Divide by <var>mg</var> cos <var>θ</var> &gt; 0: it holds only if tan <var>θ</var> ≤ <var>μ</var><sub>k</sub>; it slides if <var>μ</var><sub>k</sub> &lt; tan <var>θ</var>, which is (6). <span class="r">(algebra)</span></li>
+  <li>The real block slides only if tan <var>θ</var> &gt; <var>μ</var><sub>s</sub> (Step 3). The two disagree for <var>μ</var><sub>k</sub> &lt; tan <var>θ</var> ≤ <var>μ</var><sub>s</sub>. <span class="r">(compare with (3))</span></li>
+  <li>Angles: arctan 0.40 = 21.8°, arctan 0.60 = 31.0°; tan 30° = 0.577 lies between 0.40 and 0.60. <span class="r">(arithmetic)</span></li>
+</ol>
+</details>
+</div>
+<div class="step" id="s7">
+<p class="claim">Step 7. The simulated block accelerates down the slope at 1.51 m/s².</p>
+<div class="eq"><math display="block"><msub><mi>a</mi><mtext>sim</mtext></msub><mo>=</mo><mfrac><mrow><mi>m</mi><mi>g</mi><mspace width="0.22em"/><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.12em"/><mi>θ</mi><mo>−</mo><msub><mi>F</mi><mtext>t,sim</mtext></msub></mrow><mi>m</mi></mfrac><mo>=</mo><mi>g</mi><mo>(</mo><mspace width="0.22em"/><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.12em"/><mi>θ</mi><mo>−</mo><msub><mi>μ</mi><mtext>k</mtext></msub><mspace width="0.22em"/><mi>cos</mi><mo>&#x2061;</mo><mspace width="0.12em"/><mi>θ</mi><mo>)</mo></math><span class="n">(7)</span>
+  <span class="why">Newton's second law along <var>x</var> [S2], as in line 7 of Listing 1, with <var>F</var><sub>t,sim</sub> from (5) and <var>F</var><sub>n</sub> from (1).</span>
+  <span class="dir">Assumed: the block slides from the first step on (Step 6). Follows: <var>a</var><sub>sim</sub> is constant, because <var>m</var>, <var>g</var>, <var>θ</var> and <var>μ</var><sub>k</sub> do not change. While sliding, real friction is also <var>μ</var><sub>k</sub> <var>F</var><sub>n</sub>: the error is only that the simulated block starts to slide at all.</span>
+  <span class="num"><var>a</var><sub>sim</sub> = 9.81 m/s² × (0.500 − 0.40 × 0.866) = 9.81 × 0.154 = 1.51 m/s². Units: m/s².</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+  <li>Net force along <var>x</var>: <var>mg</var> sin <var>θ</var> − <var>F</var><sub>t,sim</sub>. <span class="r">(Figure 1(a) with <var>F</var><sub>t</sub> replaced by <var>F</var><sub>t,sim</sub>)</span></li>
+  <li>Newton's second law: <var>m</var> <var>a</var><sub>sim</sub> = <var>mg</var> sin <var>θ</var> − <var>F</var><sub>t,sim</sub>; divide by <var>m</var>: first form of (7). <span class="r">(algebra)</span></li>
+  <li>Substitute <var>F</var><sub>t,sim</sub> = <var>μ</var><sub>k</sub> <var>m</var> <var>g</var> cos <var>θ</var>: <var>a</var><sub>sim</sub> = (<var>m</var><var>g</var> sin <var>θ</var> − <var>μ</var><sub>k</sub> <var>m</var><var>g</var> cos <var>θ</var>)/<var>m</var>. <span class="r">((5), (1))</span></li>
+  <li>Cancel <var>m</var> and take <var>g</var> out: <var>a</var><sub>sim</sub> = <var>g</var> (sin <var>θ</var> − <var>μ</var><sub>k</sub> cos <var>θ</var>), second form of (7). <span class="r">(algebra)</span></li>
+  <li>Numbers: 0.40 × 0.866 = 0.346; 0.500 − 0.346 = 0.154; 9.81 × 0.154 = 1.507 m/s² ≈ 1.51 m/s². Check: 0.75 N / 0.50 kg = 1.51 m/s². <span class="r">(arithmetic)</span></li>
+</ol>
+</details>
+</div>
+<div class="step" id="s8">
+<p class="claim">Step 8. In 1 s the simulated block slides 0.75 m, which is what was observed.</p>
+<div class="eq"><math display="block"><msub><mi>v</mi><mtext>sim</mtext></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><msub><mi>a</mi><mtext>sim</mtext></msub><mi>t</mi><mo>,</mo><mo>&#x2003;</mo><msub><mi>s</mi><mtext>sim</mtext></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac><msub><mi>a</mi><mtext>sim</mtext></msub><msup><mi>t</mi><mn>2</mn></msup></math><span class="n">(8)</span>
+  <span class="why">Motion with constant acceleration <var>a</var><sub>sim</sub> (7), starting at rest from <var>s</var><sub>sim</sub> = 0 [S2].</span>
+  <span class="dir">Assumed: <var>a</var><sub>sim</sub> constant, release at rest. Follows: (8). The prediction matches the measurement; this supports (5) as the cause, but does not by itself exclude other causes: Section 7 tests them.</span>
+  <span class="num">At <var>t</var> = 1 s: <var>v</var><sub>sim</sub> = 1.51 m/s; <var>s</var><sub>sim</sub> = ½ × 1.51 m/s² × (1 s)² = 0.753 m. Measured <span class="meas">◉</span>: 0.755 m [E1]; the 0.002 m difference is the time stepping (Show every step).</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+  <li>The velocity changes at the constant rate <var>a</var><sub>sim</sub> and starts at 0, so <var>v</var><sub>sim</sub>(<var>t</var>) = <var>a</var><sub>sim</sub> <var>t</var>. <span class="r">(constant acceleration)</span></li>
+  <li>The position changes at the rate <var>v</var><sub>sim</sub> = <var>a</var><sub>sim</sub> <var>t</var> and starts at 0; the function whose derivative is <var>a</var><sub>sim</sub> <var>t</var> and which is 0 at <var>t</var> = 0 is ½ <var>a</var><sub>sim</sub> <var>t</var>². <span class="r">(integrate)</span></li>
+  <li>Numbers: ½ × 1.507 × 1² = 0.753 m. <span class="r">(arithmetic)</span></li>
+  <li>Time stepping (Listing 1, lines 8–9): after the first step <var>v</var><sub>sim</sub> = <var>a</var><sub>sim</sub> Δ<var>t</var> and <var>s</var><sub>sim</sub> = <var>a</var><sub>sim</sub> Δ<var>t</var>²; after the second <var>v</var><sub>sim</sub> = 2 <var>a</var><sub>sim</sub> Δ<var>t</var> and <var>s</var><sub>sim</sub> = (1 + 2) <var>a</var><sub>sim</sub> Δ<var>t</var>². <span class="r">(apply lines 8–9)</span></li>
+  <li>After 500 steps (<var>t</var> = 1 s): <var>s</var><sub>sim</sub> = (1 + 2 + … + 500) <var>a</var><sub>sim</sub> Δ<var>t</var>² = 125 250 × 1.507 m/s² × (0.002 s)² = 0.755 m. <span class="r">(1 + … + 500 = 500 × 501 / 2)</span></li>
+  <li>Ratio to the exact 0.753 m: 125 250 / 125 000 = 1.002 = 1 + Δ<var>t</var>/<var>t</var>: the stepping adds 0.2 %, which matches the measured 0.755 m. <span class="r">(compare)</span></li>
+</ol>
+</details>
+</div>
+</section>
+<section id="alternatives">
+<h2>7. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table>
+<thead><tr><th>Alternative</th><th>What we would see if it were true</th><th>Test</th><th>Result</th></tr></thead>
+<tbody>
+<tr><td>The simulated slope is steeper than 30°.</td><td>A real block slides only if tan <var>θ</var> &gt; <var>μ</var><sub>s</sub>, i.e. <var>θ</var> &gt; 31.0° (Step 3); the log would show such an angle.</td><td>Read the plane's angle from the simulated run's log [E1].</td><td>30.0°. Ruled out.</td></tr>
+<tr><td>The time step Δ<var>t</var> is too large and the stepping drifts.</td><td>The displacement would change when Δ<var>t</var> is made smaller.</td><td>Rerun with Δ<var>t</var> = 0.001 s [E4].</td><td><var>s</var><sub>sim</sub>(1 s) = 0.754 m instead of 0.755 m: a 0.1 % change, as Step 8 predicts; the slide remains. Ruled out.</td></tr>
+<tr><td>The model's <var>μ</var><sub>s</sub> is set too low.</td><td>Raising <var>μ</var><sub>s</sub> in the model would stop the slide.</td><td>Rerun with <var>μ</var><sub>s</sub> = 0.90 in the model [E4].</td><td><var>s</var><sub>sim</sub>(1 s) = 0.755 m, unchanged: the routine never reads <var>μ</var><sub>s</sub> (Listing 1). Ruled out.</td></tr>
+<tr><td>The real materials have <var>μ</var><sub>s</sub> below tan 30° = 0.577, so the real block slides too.</td><td>A real block on the real plane would slide at 30°.</td><td>Tilt the real plane slowly until the block starts to slide; the tangent of that angle is <var>μ</var><sub>s</sub>.</td><td>Not run in this illustrative example: <var>μ</var><sub>s</sub> = 0.60 is an estimate [S1]. Open (Section 9).</td></tr>
+</tbody></table></div>
+<p>All results in this table are illustrative, like the rest of the example.</p>
+</section>
+<section id="fix">
+<h2>8. The correction and why it works</h2>
+<figure>
+<pre><code> 1  def step(block, plane, dt):
+ 2      normal_force = block.m * g * cos(plane.theta)
+ 3      driving = block.m * g * sin(plane.theta)
+ 4      if block.v == 0 and abs(driving) <= plane.mu_static * normal_force:
+ 5          friction = abs(driving)  # sticks: what is needed
+ 6      else:
+ 7          friction = plane.mu_kinetic * normal_force  # slides
+ 8      direction = -sign(block.v) if block.v != 0 else -sign(driving)
+ 9      block.a = (driving + direction * friction) / block.m
+10      block.v += block.a * dt
+11      block.s += block.v * dt</code></pre>
+<figcaption>Listing 2. The corrected routine (hypothetical). Lines 4–7 choose the coefficient: <var>μ</var><sub>s</sub> as a limit while the block is at rest,
+<var>μ</var><sub>k</sub> while it slides. Same names as Listing 1.</figcaption>
+</figure>
+<div class="step" id="s9">
+<p class="claim">Step 9. With <var>μ</var><sub>s</sub> used while the block is at rest, the simulated block stays at rest.</p>
+<div class="eq"><math display="block" style="font-size:1rem"><mtable columnalign="left left"><mtr><mtd><mrow><msub><mi>F</mi><mtext>t,sim</mtext></msub><mo>=</mo><mi>m</mi><mi>g</mi><mspace width="0.22em"/><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.12em"/><mi>θ</mi><mo>,</mo></mrow></mtd><mtd><mrow><mtext>if&#x2002;</mtext><msub><mi>v</mi><mtext>sim</mtext></msub><mo>=</mo><mn>0</mn><mtext>&#x2002;and</mtext></mrow></mtd></mtr><mtr><mtd></mtd><mtd><mrow><mi>m</mi><mi>g</mi><mspace width="0.22em"/><mi>sin</mi><mo>&#x2061;</mo><mspace width="0.12em"/><mi>θ</mi><mo>≤</mo><msub><mi>μ</mi><mtext>s</mtext></msub><msub><mi>F</mi><mtext>n</mtext></msub><mo>;</mo></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>F</mi><mtext>t,sim</mtext></msub><mo>=</mo><msub><mi>μ</mi><mtext>k</mtext></msub><msub><mi>F</mi><mtext>n</mtext></msub><mo>,</mo></mrow></mtd><mtd><mtext>otherwise.</mtext></mtd></mtr></mtable></math><span class="n">(9)</span>
+  <span class="why">Coulomb's law of static and kinetic friction [S2] (Background in Step 3), as coded in lines 4–7 of Listing 2.</span>
+  <span class="dir">Assumed: released at rest (<var>v</var><sub>sim</sub> = 0). Follows: in this scene the first line applies, <var>F</var><sub>t,sim</sub> equals the needed <var>F</var><sub>t</sub> of (2), the forces cancel, <var>a</var><sub>sim</sub> = 0, <var>v</var><sub>sim</sub> stays 0, and the first line applies again at the next step. On a slope with tan <var>θ</var> &gt; <var>μ</var><sub>s</sub> the second line applies and the block slides, as a real one would.</span>
+  <span class="num">2.45 N ≤ 2.55 N, so <var>F</var><sub>t,sim</sub> = 2.45 N; <var>a</var><sub>sim</sub> = (2.45 − 2.45) N / 0.50 kg = 0; rerun: <var>s</var><sub>sim</sub>(1 s) = 0.000 m <span class="meas">◉</span> [E3]. Before → after: 0.755 m → 0.000 m.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+  <li>First step: <var>v</var><sub>sim</sub> = 0 and <var>mg</var> sin <var>θ</var> = 2.45 N ≤ <var>μ</var><sub>s</sub> <var>F</var><sub>n</sub> = 2.55 N, so the first line of (9) applies. <span class="r">(Listing 2, line 4)</span></li>
+  <li>Friction = 2.45 N up the slope; net force along <var>x</var> = 2.45 N − 2.45 N = 0; <var>a</var><sub>sim</sub> = 0. <span class="r">(lines 5, 8, 9)</span></li>
+  <li><var>v</var><sub>sim</sub> ← 0 + 0 × Δ<var>t</var> = 0 and <var>s</var><sub>sim</sub> ← 0 + 0 × Δ<var>t</var> = 0: the next step starts from the same state. <span class="r">(lines 10, 11)</span></li>
+  <li>So all 500 steps of the first second leave <var>s</var><sub>sim</sub> = 0. <span class="r">(repeat)</span></li>
+  <li>Steeper check, 35°: tan 35° = 0.700 &gt; 0.60, so the second line applies and <var>a</var><sub>sim</sub> = 9.81 × (0.574 − 0.40 × 0.819) = 2.41 m/s², the kinetic-friction value a real block would have. <span class="r">((7) with 35°)</span></li>
+</ol>
+</details>
+</div>
+<div class="scroll"><table>
+<thead><tr><th>Quantity</th><th>Before (Listing 1)</th><th>After (Listing 2)</th><th>Real block (Section 4)</th></tr></thead>
+<tbody>
+<tr><td>friction at rest</td><td><var>F</var><sub>t,sim</sub> = 1.70 N</td><td><var>F</var><sub>t,sim</sub> = 2.45 N</td><td><var>F</var><sub>t</sub> = 2.45 N</td></tr>
+<tr><td>acceleration</td><td><var>a</var><sub>sim</sub> = 1.51 m/s²</td><td><var>a</var><sub>sim</sub> = 0</td><td>0</td></tr>
+<tr><td>displacement at <var>t</var> = 1 s</td><td><var>s</var><sub>sim</sub> = 0.755 m <span class="meas">◉</span></td><td><var>s</var><sub>sim</sub> = 0.000 m <span class="meas">◉</span></td><td><var>s</var> = 0</td></tr>
+</tbody></table></div>
+</section>
+<section id="open">
+<h2>9. What remains open</h2>
+<div class="scroll"><table>
+<thead><tr><th>Open point</th><th>Why it matters</th><th>How to settle it</th></tr></thead>
+<tbody>
+<tr><td><var>μ</var><sub>s</sub> and <var>μ</var><sub>k</sub> are estimates [S1].</td><td>The margin in Step 4 is 0.10 N (4 %); a real <var>μ</var><sub>s</sub> below 0.577 would reverse it.</td><td>A tilt test of the real pair of materials.</td></tr>
+<tr><td>Listing 1 on gentle slopes, tan <var>θ</var> &lt; <var>μ</var><sub>k</sub> (below 21.8°).</td><td>At rest its friction <var>μ</var><sub>k</sub> <var>F</var><sub>n</sub> is larger than the needed <var>mg</var> sin <var>θ</var>, so it would push the block up the slope and make it jitter. Not tested.</td><td>Run a 15° slope and log <var>s</var><sub>sim</sub>.</td></tr>
+<tr><td>Listing 2 tests <var>v</var><sub>sim</sub> = 0 exactly.</td><td>A block that slides and then slows down rarely lands on exactly 0 at the end of a step, so it may never stick. Real engines use a small speed threshold or a contact solver.</td><td>Push a block, let it stop, and log <var>v</var><sub>sim</sub>.</td></tr>
+<tr><td>One block, one contact, one slope.</td><td>Several contact points or rolling bodies are not covered.</td><td>Further scenes.</td></tr>
+</tbody></table></div>
+</section>
+<section id="sources">
+<h2>Sources</h2>
+<ul class="src">
+<li>[S1] Estimate: <var>μ</var><sub>s</sub> = 0.60 and <var>μ</var><sub>k</sub> = 0.40 are illustrative values, of the size that textbook tables of friction coefficients list for dry everyday pairs of materials (for example R. A. Serway and J. W. Jewett, <i>Physics for Scientists and Engineers</i>, table of coefficients of friction in the chapter on Newton's laws). Not measured for this example.</li>
+<li>[S2] D. Halliday, R. Resnick and J. Walker, <i>Fundamentals of Physics</i>, Wiley: chapter 5 (Newton's laws) and chapter 6 (friction: properties of static and kinetic friction; block on an incline); chapter 2 (motion with constant acceleration).</li>
+<li>[S3] Standard acceleration of gravity, 9.806 65 m/s² (3rd CGPM, 1901), rounded to 9.81 m/s².</li>
+<li>[S4] E. Hairer, C. Lubich and G. Wanner, <i>Geometric Numerical Integration</i>, 2nd ed., Springer, 2006, section I.1 (the symplectic Euler method).</li>
+<li>[E1] Simulated run log (illustrative; in a real case a file in <code>evidence/</code>): <var>s</var><sub>sim</sub> every step, plane angle 30.0°, <var>m</var> = 0.50 kg, Δ<var>t</var> = 0.002 s.</li>
+<li>[E2] Simulator source, the friction routine (Listing 1; hypothetical). It is the only friction routine of the hypothetical simulator.</li>
+<li>[E3] Rerun with Listing 2 (illustrative): <var>s</var><sub>sim</sub>(1 s) = 0.000 m.</li>
+<li>[E4] Reruns for Section 7 (illustrative): Δ<var>t</var> = 0.001 s gives <var>s</var><sub>sim</sub>(1 s) = 0.754 m; <var>μ</var><sub>s</sub> = 0.90 in the model gives 0.755 m.</li>
+</ul>
+</section>
+<!-- /example -->
+</main>
+</body>
+</html>

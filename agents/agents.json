@@ -9,7 +9,8 @@
       "model_hint": "opus",
       "output": "claude-stream-json",
       "tested": true,
-      "notes": "Used for every role of the Physicist–Judge Loop's example run. --allowedTools uses '=' and a comma list so that the prompt is not swallowed by the variadic option."
+      "notes": "Used for every role of the Physicist–Judge Loop's example run. --allowedTools uses '=' and a comma list so that the prompt is not swallowed by the variadic option.",
+      "small_model_hint": "haiku"
     },
     {
       "id": "codex",

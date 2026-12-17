@@ -26,8 +26,8 @@ MAXVID, MAXIMG, MAXTOTAL = 12_000_000, 2_000_000, 15_000_000  # card clips, <=2 
 MAXEXPLVID, MAXEXPLIMG = 3_000_000, 2_000_000                  # media inside the explanation
 HARD_LIMIT = 16_000_000
 MISSING = '<span class="miss">missing</span>'
-SECTION_IDS = ("symbols", "see", "physics", "algorithm", "gap", "alternatives", "fix", "open", "sources")
-WORD_LIMIT, RUN_LIMIT = 600, 3
+SECTION_IDS = ("map", "roadmap", "see", "physics", "algorithm", "gap", "alternatives", "fix", "open", "sources")
+WORD_LIMIT, RUN_LIMIT = 1000, 3
 IMG_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
             ".svg": "image/svg+xml"}
 VID_MIME = {".mp4": "video/mp4", ".webm": "video/webm"}
@@ -241,7 +241,7 @@ def scope_css(css, cls="pjl-expl", kf="pjl-"):
 
 # ----------------------------------------------------------------------------- the explanation: checks
 class Prose(HTMLParser):
-    """Counts words of running prose (<p>, <li> outside figure, table, #symbols, #sources) and the longest run of prose
+    """Counts words of running prose (<p>, <li> outside figure, table, details, .claim, #map, #sources) and the longest run of prose
     sentences between displays (figure, .eq, table, pre, svg, video, img, block math)."""
     VOID = {"img", "br", "hr", "meta", "link", "input", "source", "wbr", "col", "area", "base", "embed", "track"}
     ABBR = r"(?<!\beq)(?<!\beqs)(?<!\bFig)(?<!\bFigs)(?<!\bSec)(?<!\bcf)(?<!\bvs)(?<!\bapprox)(?<!\bal)(?<!\bNo)(?<!\bEq)"
@@ -278,7 +278,9 @@ class Prose(HTMLParser):
             self.handle_endtag(tag)  # implicit close
         is_disp = (tag in ("figure", "table", "pre", "svg", "video") or "eq" in (a.get("class") or "").split()
                    or (tag == "math" and (a.get("display") or "").lower() == "block"))
-        add_excl = tag in ("figure", "table") or (a.get("id") or "") in ("symbols", "sources")
+        cls = (a.get("class") or "").split()
+        add_excl = (tag in ("figure", "table", "details") or (a.get("id") or "") in ("map", "sources")
+                    or "claim" in cls)   # expanders, claim lines and the notation table are not running prose
         is_skip = tag in ("math", "svg", "style", "script") and not (tag == "math" and is_disp)
         if is_disp:
             self.display()

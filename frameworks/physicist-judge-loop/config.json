@@ -13,6 +13,11 @@
   "uplift_logged_seeds": 3,
   "scout_min_candidates": 8,
   "video_max_mb": 3,
-  "explanation_prose_words": 600,
-  "language": "English"
+  "explanation_prose_words": 1000,
+  "language": "English",
+  "reader": {
+    "agent": null,
+    "model": null,
+    "_comment": "the first-year reader test of an explanation (pjl/reader.py): null agent = the investigator's agent; null model = that agent's small_model_hint (Claude Code: haiku)"
+  }
 }
