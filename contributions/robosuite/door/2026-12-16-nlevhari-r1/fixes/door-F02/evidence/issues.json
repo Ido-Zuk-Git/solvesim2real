@@ -1,0 +1,247 @@
+{
+  "repo:ARISE-Initiative/robosuite door in:title,body": [
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/384",
+      "wrong comment at \"models/objects/xml_objects.py\""
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/799",
+      "Publish Datasets for Robosuite-specific tasks on Huggingface?"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/396",
+      "env.render() offline viewer is None"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/450",
+      "can't import shadowhand.xml into robosuite"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/329",
+      "[Error] GymWrapper and gym.utils.env_checker.check_env"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/323",
+      "Failed to load XML from string. mj_loadXML error: b'XML parse error at line 0, column 0:\\nFailed to open file\\n'"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/469",
+      "AttributeError: 'MjRenderContextOffscreen' object has no attribute 'con' on local Ubuntu machine"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/652",
+      "Demo Playback for robocasa Broken"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/721",
+      "Mujoco compatibility issue"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/657",
+      "Inconsistent Task Success Determination in robosuite"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/671",
+      "AssertionError: JOINT_POSITION controller is specified, but not imported or loaded"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/316",
+      "[iGibson renderer] Is robosuite supposed to support moving cameras?"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/562",
+      "OSC controller with control_delta=False does not work in 1.5.0"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/648",
+      "Robot XML:unknown default class name"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/576",
+      "AttributeError: module 'robosuite' has no attribute 'make'"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/569",
+      "Newer version of Python (3.12) breaks the way that offscreen rendering works"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/506",
+      "Error in quick start example"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/428",
+      "Which observables are in world frame?"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/432",
+      "Error After Initial Installation"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/300",
+      "Enviroment stepping for faster than real time simulation"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/182",
+      "Converting Observations from Human Demos to OpenAI observations"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/165",
+      "how to create 12 \"brick\"s for the Panda arm to build into a wall?"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/123",
+      "Agentview camera position adjustment"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/172",
+      "Anyone interested in coding the robot arms to build a wall of bricks for a home?"
+    ]
+  ],
+  "repo:ARISE-Initiative/robosuite latch in:title,body": [],
+  "repo:ARISE-Initiative/robosuite inertia in:title,body": [
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/853",
+      "Panda fingertip inertia causes excessive air drag"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/871",
+      "Tiago: every body in tiago/robot.xml uses diaginertia 0.4 0.4 0.4"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/411",
+      "Error: eigenvalue of mesh inertia too small"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/842",
+      "[Feature]: New robot model: UFACTORY 850"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/817",
+      "Mujoco 3.10.0 breaks the controllers"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/780",
+      "Error when using Sawyer robot"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/735",
+      "Error message running Sawyer in Example script"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/486",
+      "Add an object for visual only"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/431",
+      "Error: eigenvalue of mesh inertia too small: robot0_link6_vis_7"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/170",
+      "Support for MuJoCo composite objects"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/239",
+      "Robot model precision"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/241",
+      "Calculation of torques in the osc.py control "
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/185",
+      "Visual only objects"
+    ],
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/57",
+      "Gripper tests are broken with MuJoCo 2.0"
+    ]
+  ],
+  "repo:ARISE-Initiative/robosuite drag in:title,body": [
+    [
+      "https://github.com/ARISE-Initiative/robosuite/issues/853",
+      "Panda fingertip inertia causes excessive air drag"
+    ]
+  ],
+  "repo:google-deepmind/mujoco door inertia in:title,body": [],
+  "repo:google-deepmind/mujoco latch in:title,body": [],
+  "repo:google-deepmind/mujoco fluid inertia in:title,body": [
+    [
+      "https://github.com/google-deepmind/mujoco/issues/3553",
+      "Extend implicitfast gyroscopic stabilization to free bodies with fixed descendants"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/3452",
+      "Declare the environment as spatial fields over convex cells, to lift the single-medium restriction"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/2931",
+      "request for fluid inertia model description"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/1676",
+      "Possible to use different fluid force configuration among different links?"
+    ]
+  ],
+  "repo:google-deepmind/mujoco \"fullinertia\" in:title,body": [
+    [
+      "https://github.com/google-deepmind/mujoco/issues/3932",
+      "USD decoder applies newton:inertia without clearing physics:diagonalInertia and physics:principalAxes"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/3559",
+      "URDF inertial origin rotation is lost during compilation, changing rotational dynamics"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/2688",
+      "Negative signed distances computed for nonpenetrating bodies"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/2370",
+      "MjSpec.to_xml does not write inertial properties"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/2173",
+      "MJX equality eq_active not working (?)"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/1801",
+      "Where is the reference point of `fullinertia` in `body/inertia`?"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/1851",
+      "Setting `fullinertia` to `body/inertia` results in unexpected inertia configuration (X and Z may be inverted?)"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/2210",
+      "Body-twist: Which frame are they being calculated in?"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/1888",
+      "\"XML error: multiple orientation specifiers are not allowed\" But only single specifier used?"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/1652",
+      "Understanding the relationship between body frame and inertial properties."
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/1572",
+      "Using `copy.deepcopy` to mjData seems to  cause memory leaks"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/2113",
+      "Flex element gives `range[0] should be smaller than range[1] in joint`"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/1484",
+      "[MJX] Function pipeline_step() returns data raising NaN values error"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/1252",
+      "force sensor data error"
+    ],
+    [
+      "https://github.com/google-deepmind/mujoco/issues/1172",
+      "Need help in simulating a robot with closed kinematic loop in MuJoCo"
+    ]
+  ]
+}
