@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ketchup_swap-R01 explanation</title>
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq .m { font-size: 1.12rem; text-align: center; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.4rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; overflow-wrap: anywhere; }
+.pjl p, .pjl figcaption, .pjl .why { overflow-wrap: anywhere; }
+.pjl a { color: var(--accent); }
+.pjl img.plot { background: transparent; }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg text.bx { font-style: normal; font-size: 14px; fill: var(--fg); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .blk { fill: var(--box); stroke: var(--fg); stroke-width: 1.5; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .sig { stroke: var(--fg); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+.pjl svg .sig.head { fill: var(--fg); } .pjl svg .ref.head { fill: var(--ref); }
+.pjl svg .barA { fill: var(--force); } .pjl svg .barB { fill: var(--ref); } .pjl svg .barR { fill: var(--motion); }
+</style>
+</head>
+<body>
+<main class="pjl">
+<h1>The simulated Panda's joint inertia is 1.9 to 6.5 times the real arm's (4.3 to 6.5 at the wrist)</h1>
+<p class="lede">ketchup_swap-R01 · robosuite 1.5.2 (commit 5ce6643f3092, no accepted fixes) · MuJoCo 3.9.0 · seed 0 · Why the joint inertia of the simulated Franka Panda is wrong, what it does to the torques, and what the identified values change.</p>
+
+<section id="symbols">
+<h2>Notation</h2>
+<div class="scroll"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene / where drawn</th></tr></thead>
+<tbody>
+<tr><td><var>i</var></td><td>joint index, 1 (base) to 7 (wrist flange)</td><td>–</td><td>Figures 2, 3, 4</td></tr>
+<tr><td><var>q<sub>i</sub></var>, <var>q̇<sub>i</sub></var>, <var>q̈<sub>i</sub></var></td><td>angle of joint <var>i</var> (positive right-handed about the axis <var>ẑ<sub>i</sub></var>) and its first and second time derivatives; <var>q</var>, <var>q̇</var>, <var>q̈</var> are the 7-vectors</td><td>rad, rad s<sup>−1</sup>, rad s<sup>−2</sup></td><td>Figures 2, 4, 5</td></tr>
+<tr><td><var>q</var><sub>0</sub></td><td>arm pose at the start of the episode</td><td>rad</td><td>(0, −0.161, 0, −2.445, 0, 2.227, 0.785) [E2]; Figure 3</td></tr>
+<tr><td><var>t</var></td><td>simulation time</td><td>s</td><td>axis of Figure 1</td></tr>
+<tr><td><var>τ<sub>i</sub></var></td><td>torque the actuator applies to joint <var>i</var> (vector <var>τ</var>)</td><td>N m</td><td>Figures 1, 2, 4</td></tr>
+<tr><td><var>τ</var><sub>c</sub>, <var>τ</var><sub>c,<var>i</var></sub></td><td>torque computed by the controller, before the clip to ±<var>τ<sub>i</sub></var><sub>,max</sub>; its entry <var>i</var></td><td>N m</td><td>Figures 4, 5</td></tr>
+<tr><td><var>τ<sub>i</sub></var><sub>,max</sub></td><td>torque limit of joint <var>i</var></td><td>N m</td><td>real 87 (<var>i</var> ≤ 4), 12 (<var>i</var> ≥ 5) [S1]; simulated 80 (<var>i</var> ≤ 5), 12 [E2]; Figures 1, 4</td></tr>
+<tr><td><var>M</var>(<var>q</var>), <var>M<sub>ii</sub></var></td><td>joint-space inertia matrix and its diagonal entries</td><td>kg m<sup>2</sup></td><td>Figures 3, 4, 5</td></tr>
+<tr><td><var>M</var><sub>L,<var>ii</var></sub></td><td>part of <var>M<sub>ii</sub></var> due to the link bodies (masses and inertias of the links, hand and fingers)</td><td>kg m<sup>2</sup></td><td>Figures 2, 3</td></tr>
+<tr><td><var>I</var><sub>a,<var>i</var></sub></td><td>armature of joint <var>i</var>: inertia added to <var>M<sub>ii</sub></var>, not due to a body</td><td>kg m<sup>2</sup></td><td>as is 5/<var>i</var> [E2]; Figures 2, 3</td></tr>
+<tr><td><var>I</var><sub>r,<var>i</var></sub>, <var>N<sub>i</sub></var></td><td>inertia of the motor rotor of joint <var>i</var>, gear ratio of its transmission</td><td>kg m<sup>2</sup>, 1</td><td>4.2·10<sup>−5</sup> / 3.2·10<sup>−5</sup>; 120 (<var>i</var> ≤ 4), 80 [S3]; Figure 2</td></tr>
+<tr><td><var>c</var>(<var>q</var>, <var>q̇</var>)</td><td>bias torques: gravity, Coriolis and centrifugal</td><td>N m</td><td>Figures 4, 5</td></tr>
+<tr><td><var>τ</var><sub>p</sub></td><td>passive torques: joint damping, joint friction loss and air drag</td><td>N m</td><td>Figure 4</td></tr>
+<tr><td><var>τ</var><sub>I</sub></td><td>inertial torque, eq. (4)</td><td>N m</td><td>Table 1</td></tr>
+<tr><td><var>x</var>, <var>ẋ</var>, <var>x</var><sub>g</sub>, <var>e</var></td><td>pose of the grip site, its velocity (6-vector), its goal pose, and the pose error <var>x</var><sub>g</sub> ⊖ <var>x</var>; <var>ẍ</var> = d<var>ẋ</var>/d<var>t</var></td><td>m, rad; m s<sup>−1</sup>, rad s<sup>−1</sup></td><td>Figures 4 (<var>x</var><sub>g</sub>), 5</td></tr>
+<tr><td><var>J</var>, <var>J</var><sub>p</sub>, <var>J</var><sub>o</sub></td><td>Jacobian of the grip site (<var>ẋ</var> = <var>J</var><var>q̇</var>); its position rows and its orientation rows</td><td>m, 1</td><td>Figures 4, 5</td></tr>
+<tr><td><var>Λ</var>, <var>Λ</var><sub>p</sub>, <var>Λ</var><sub>o</sub></td><td>operational-space inertia: full, position only, orientation only, eqs. (6), (7)</td><td>mixed; kg; kg m<sup>2</sup></td><td>Figure 5</td></tr>
+<tr><td><var>a</var>, <var>a</var><sub>p</sub>, <var>a</var><sub>o</sub></td><td>desired task acceleration computed by the controller, eq. (6); its position and orientation parts</td><td>m s<sup>−2</sup>, rad s<sup>−2</sup></td><td>Figure 5</td></tr>
+<tr><td><var>τ</var><sub>n</sub>, <var>P</var>, <var>q</var><sub>n</sub>, <var>I</var></td><td>nullspace torque of the controller, eq. (7); its projector; the joint pose it holds; the 7 × 7 identity</td><td>N m; 1; rad; 1</td><td>Figure 5</td></tr>
+<tr><td><var>k</var><sub>n</sub>, <var>k</var><sub>v</sub></td><td>nullspace stiffness and damping gains</td><td>s<sup>−2</sup>, s<sup>−1</sup></td><td>10, 6.32 [E3]; Figure 5</td></tr>
+<tr><td><var>C</var><sub>po</sub>, <var>C</var><sub>op</sub></td><td>coupling blocks of the task acceleration, eq. (10): orientation command into position, position command into orientation</td><td>m; m<sup>−1</sup></td><td>Table 2</td></tr>
+<tr><td><var>k</var><sub>p</sub>, <var>k</var><sub>d</sub></td><td>controller stiffness and damping gains</td><td>s<sup>−2</sup>, s<sup>−1</sup></td><td>150, 24.5 [E2]; Figure 5</td></tr>
+<tr><td><var>m</var><sub>t</sub>, <var>I</var><sub>t</sub>, <var>r</var><sub>t</sub></td><td>mass and principal inertia (equal about all three axes) of one fingertip pad body; largest distance from its centre of mass to any point of its pad</td><td>kg, kg m<sup>2</sup>, m</td><td>as is 0.01, 0.01, 0.026 [E2], [E3]; Figures 6, 7</td></tr>
+<tr><td><var>k</var><sub>t</sub>, <var>b</var><sub>t</sub></td><td>radius of gyration of the pad body, eq. (12); side of its equivalent inertia box, eq. (13)</td><td>m</td><td>Figure 6</td></tr>
+<tr><td><var>ρ</var>, <var>β</var></td><td>density and viscosity of the air</td><td>kg m<sup>−3</sup>, Pa s</td><td>1.2, 2·10<sup>−5</sup> [E2]; Figure 6</td></tr>
+</tbody>
+</table></div>
+</section>
+
+<section id="see">
+<h2>1. What is observed</h2>
+<figure><img class="plot" src="evidence/fig_torque.png" alt="Torques of joints 2 and 6 against time, as is and corrected, with the torque limits">
+<figcaption>Figure 1. Actuator torques <var>τ</var><sub>2</sub> and <var>τ</var><sub>6</sub> against time <var>t</var>, seed 0, as is (red) and with the identified inertias (blue). Dashed: the limits ±<var>τ<sub>i</sub></var><sub>,max</sub> of the simulation. As is, <var>τ</var><sub>6</sub> is on its 12 N m limit at the first replay action (<var>t</var> = 0.250–0.306 s, 29 physics steps) and at <var>t</var> = 4.950–4.976 s (14 steps), near the top of the lift (gripper 0.41 m high; highest, 0.43 m, at 5.35 s); <var>τ</var><sub>2</sub> is on its limit at 0.250–0.254 s (3 steps), 4.050–4.078 s (15) and 8.000–8.014 s (8). Corrected: <var>τ</var><sub>6</sub> never; <var>τ</var><sub>2</sub> at 4.050–4.058 s (5). Between 0.4 s and 1.4 s, <var>τ</var><sub>6</sub> swings by 9.6 N m peak to peak as is and by 2.3 N m corrected. Source: [E1], [E2], [E5].</figcaption></figure>
+<p>The same recorded commands drive both runs. As is, the wrist actuator saturates during the lift and the gripper ends up to 75 mm away from where the corrected arm takes it [E2].</p>
+</section>
+
+<section id="physics">
+<h2>2. The physics, from first principles</h2>
+<figure>
+<svg viewBox="0 0 560 400" role="img" aria-label="Schematic of one joint: real geared drive and simulated joint with armature">
+  <text class="up" x="20" y="22">(a) real joint i: motor, gear, torque sensor, link</text>
+  <line class="guide" x1="20" y1="110" x2="520" y2="110"/>
+  <line class="ax" x1="500" y1="110" x2="526" y2="110"/><path class="ax head" d="M536,110 L526,105 L526,115 Z"/>
+  <text x="526" y="96">ẑ<tspan font-size="12" dy="4">i</tspan></text>
+  <rect class="body" x="40" y="82" width="66" height="56"/>
+  <text x="56" y="164">I<tspan font-size="12" dy="4">r,i</tspan></text>
+  <line class="body" x1="106" y1="110" x2="160" y2="110"/>
+  <rect class="body" x="160" y="90" width="38" height="40"/>
+  <text x="168" y="164">N<tspan font-size="12" dy="4">i</tspan></text>
+  <line class="body" x1="198" y1="110" x2="246" y2="110"/>
+  <rect class="body" x="246" y="98" width="22" height="24"/>
+  <line class="body" x1="268" y1="110" x2="340" y2="110"/>
+  <path class="f" d="M300,86 A9,24 0 0 1 300,134"/><path class="f head" d="M292,134 L301,129 L301,139 Z"/>
+  <text x="312" y="80">τ<tspan font-size="12" dy="4">i</tspan></text>
+  <rect class="body" x="340" y="92" width="30" height="36"/>
+  <rect class="body" x="347" y="32" width="16" height="60"/>
+  <text x="374" y="56">M<tspan font-size="12" dy="4">L,ii</tspan></text>
+  <path class="v" d="M440,86 A9,24 0 0 1 440,134"/><path class="v head" d="M432,134 L441,129 L441,139 Z"/>
+  <text x="452" y="80">q<tspan font-size="12" dy="4">i</tspan></text>
+  <text class="up" x="400" y="164">link side</text>
+  
+  <text class="up" x="20" y="222">(b) simulated joint i: the link plus a flywheel on the axis</text>
+  <line class="guide" x1="20" y1="310" x2="520" y2="310"/>
+  <line class="ax" x1="500" y1="310" x2="526" y2="310"/><path class="ax head" d="M536,310 L526,305 L526,315 Z"/>
+  <text x="526" y="296">ẑ<tspan font-size="12" dy="4">i</tspan></text>
+  <path class="f" d="M90,286 A9,24 0 0 1 90,334"/><path class="f head" d="M82,334 L91,329 L91,339 Z"/>
+  <text x="102" y="280">τ<tspan font-size="12" dy="4">i</tspan></text>
+  <ellipse class="body" cx="190" cy="310" rx="12" ry="52"/>
+  <text x="210" y="262">I<tspan font-size="12" dy="4">a,i</tspan></text>
+  <line class="body" x1="202" y1="310" x2="340" y2="310"/>
+  <rect class="body" x="340" y="292" width="30" height="36"/>
+  <rect class="body" x="347" y="232" width="16" height="60"/>
+  <text x="374" y="256">M<tspan font-size="12" dy="4">L,ii</tspan></text>
+  <path class="v" d="M440,286 A9,24 0 0 1 440,334"/><path class="v head" d="M432,334 L441,329 L441,339 Z"/>
+  <text x="452" y="280">q<tspan font-size="12" dy="4">i</tspan></text>
+  </svg>
+<figcaption>Figure 2. One joint <var>i</var>, schematic (not to scale). (a) Real Franka drive: the motor rotor (box, inertia <var>I</var><sub>r,<var>i</var></sub>) turns <var>N<sub>i</sub></var> times faster than the link; the gear (box <var>N<sub>i</sub></var>) and a link-side torque sensor (small box) [S7] carry the torque <var>τ<sub>i</sub></var> to the link (inertia <var>M</var><sub>L,<var>ii</var></sub>). (b) MuJoCo: the armature <var>I</var><sub>a,<var>i</var></sub> is a flywheel on the joint axis that turns with the link [S5]. Red arcs: positive <var>τ<sub>i</sub></var>; green arcs: positive <var>q<sub>i</sub></var>, both right-handed about <var>ẑ<sub>i</sub></var> (the front of the arc moves downward).</figcaption>
+</figure>
+<p>Newton's law for the seven joints of the arm is the equation MuJoCo integrates:</p>
+<div class="eq"><span class="m"><var>M</var>(<var>q</var>) <var>q̈</var> + <var>c</var>(<var>q</var>, <var>q̇</var>) = <var>τ</var> + <var>τ</var><sub>p</sub></span><span class="n">(1)</span><span class="why">MuJoCo's equation of motion [S11] (with the arm's hinge velocities <var>q̇</var>): its bias force <var>c</var> is gravity, Coriolis and centrifugal; its applied force is split here into the actuator torque <var>τ</var> and the passive <var>τ</var><sub>p</sub>, which also takes the joint friction loss from its constraint forces; contact forces on the hand are left out. <var>τ</var> and <var>τ</var><sub>p</sub> act as drawn in Figure 4.</span></div>
+<div class="eq"><span class="m"><var>M<sub>ii</sub></var>(<var>q</var>) = <var>I</var><sub>a,<var>i</var></sub> + <var>M</var><sub>L,<var>ii</var></sub>(<var>q</var>)</span><span class="n">(2)</span><span class="why">Definition of armature: MuJoCo adds <var>I</var><sub>a,<var>i</var></sub> to the diagonal of <var>M</var> [S5]; the rest of <var>M<sub>ii</sub></var> comes from the link inertials (Figure 2b).</span></div>
+<p>A rotor that turns at <var>N<sub>i</sub></var><var>q̇<sub>i</sub></var> stores the kinetic energy ½ <var>I</var><sub>r,<var>i</var></sub>(<var>N<sub>i</sub></var><var>q̇<sub>i</sub></var>)<sup>2</sup>, which is that of a flywheel turning at <var>q̇<sub>i</sub></var> with inertia</p>
+<div class="eq"><span class="m"><var>I</var><sub>a,<var>i</var></sub> = <var>N<sub>i</sub></var><sup>2</sup> <var>I</var><sub>r,<var>i</var></sub> = 0.61, 0.61, 0.46, 0.46, 0.21, 0.21, 0.21 kg m<sup>2</sup></span><span class="n">(3)</span><span class="why">Equal kinetic energy of Figure 2a and 2b (reflected inertia [S5]); numbers from Franka's motor inertias and gear ratios [S3]. This is an upper bound for what the link side feels: the real torque loop closes on the link-side sensor [S7] and may hide part of it; the converse (a larger armature) has no physical basis.</span></div>
+<figure><img class="plot" src="evidence/fig_inertial.png" alt="Diagonal of the joint-space inertia at the start pose, split into armature and links, as is and corrected">
+<figcaption>Figure 3. Diagonal <var>M<sub>ii</sub></var>(<var>q</var><sub>0</sub>) at the start pose, split by eq. (2) into armature <var>I</var><sub>a,<var>i</var></sub> (light) and links <var>M</var><sub>L,<var>ii</var></sub> (dark). Red: as is (armature 5/<var>i</var>, round-number inertials); blue: Franka's reflected rotor inertia [S3] and the identified inertials [S2]. As is, the wrist entries <var>i</var> = 5, 6, 7 are 6.5, 4.7 and 4.3 times the corrected ones. Source: [E2].</figcaption></figure>
+<p>The torque needed to accelerate the arm is the inertial part of eq. (1). Table 1 evaluates it on one and the same motion, the logged as-is trajectory, with both models.</p>
+<div class="eq"><span class="m"><var>τ</var><sub>I</sub> = <var>M</var>(<var>q</var>) <var>q̈</var></span><span class="n">(4)</span><span class="why">Inertial term of eq. (1); <var>q</var>, <var>q̈</var> taken from the as-is log, <var>M</var> from each compiled model.</span></div>
+<div class="scroll"><table>
+<thead><tr><th>Table 1: max |<var>τ</var><sub>I,<var>i</var></sub>| over the episode [N m]</th><th><var>i</var>=1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr></thead>
+<tbody>
+<tr><td>as-is model</td><td>45.3</td><td>61.1</td><td>33.8</td><td>30.0</td><td>11.7</td><td><b>14.0</b></td><td>2.33</td></tr>
+<tr><td>identified model [S2, S3]</td><td>25.0</td><td>36.0</td><td>16.4</td><td>19.6</td><td>2.38</td><td>2.90</td><td>0.66</td></tr>
+<tr><td>real limit <var>τ<sub>i</sub></var><sub>,max</sub> [S1]</td><td>87</td><td>87</td><td>87</td><td>87</td><td>12</td><td>12</td><td>12</td></tr>
+</tbody></table></div>
+<p>As is, joint 6 alone needs 14.0 N m to perform a motion for which the real arm needs 2.9 N m, more than its 12 N m limit allows.</p>
+</section>
+
+<section id="algorithm">
+<h2>3. Where the inertia enters the computation</h2>
+<figure>
+<svg viewBox="0 0 380 300" role="img" aria-label="Control loop: recorded command, controller, torque clip, simulated arm">
+  <rect class="blk" x="120" y="6" width="190" height="38"/><text class="bx" x="134" y="30">recorded command</text>
+  <line class="sig" x1="215" y1="44" x2="215" y2="68"/><path class="sig head" d="M215,76 L210.5,67 L219.5,67 Z"/>
+  <text x="224" y="66">x<tspan font-size="12" dy="4">g</tspan></text>
+  <rect class="blk" x="120" y="76" width="190" height="42"/><text class="bx" x="134" y="102">controller, eqs. (5)–(7)</text>
+  <line class="sig" x1="215" y1="118" x2="215" y2="140"/><path class="sig head" d="M215,148 L210.5,139 L219.5,139 Z"/>
+  <text x="224" y="140">τ<tspan font-size="12" dy="4">c</tspan></text>
+  <rect class="blk" x="120" y="148" width="190" height="38"/><text class="bx" x="134" y="172">clip to ±<tspan font-style="italic">τ</tspan><tspan font-size="12" dy="4" font-style="italic">i</tspan><tspan font-size="12">,max</tspan></text>
+  <line class="sig" x1="215" y1="186" x2="215" y2="208"/><path class="sig head" d="M215,216 L210.5,207 L219.5,207 Z"/>
+  <text x="224" y="208">τ</text>
+  <rect class="blk" x="96" y="216" width="238" height="64"/>
+  <text class="bx" x="106" y="241">simulated arm, eq. (1):</text>
+  <text x="106" y="268">M q̈ + c = τ + τ<tspan font-size="12" dy="4">p</tspan></text>
+  <line class="sig" x1="376" y1="248" x2="350" y2="248"/><path class="sig head" d="M342,248 L351,243.5 L351,252.5 Z"/>
+  <text x="346" y="236">τ<tspan font-size="12" dy="4">p</tspan></text>
+  <line class="sig" x1="96" y1="248" x2="14" y2="248"/><line class="sig" x1="14" y1="248" x2="14" y2="97"/>
+  <line class="sig" x1="14" y1="97" x2="112" y2="97"/><path class="sig head" d="M120,97 L111,92.5 L111,101.5 Z"/>
+  <text x="22" y="68">q, q̇,</text><text x="22" y="89">J, M, c</text>
+</svg>
+<figcaption>Figure 4. The control loop of this scene. The controller (Figure 5) reads the state <var>q</var>, <var>q̇</var> of the simulated arm and the quantities <var>J</var>, <var>M</var>, <var>c</var> that MuJoCo computes from it, so it uses the same <var>M</var> as the plant, armature included. Its torque <var>τ</var><sub>c</sub> is clipped to ±<var>τ<sub>i</sub></var><sub>,max</sub> before it is applied as <var>τ</var>; the passive <var>τ</var><sub>p</sub> (damping, friction loss, air drag) enters the plant and is not compensated. Code: robosuite robots/fixed_base_robot.py:148–153 [E3].</figcaption>
+</figure>
+<p>Inside the controller, the inertia enters three blocks.</p>
+<figure>
+<svg viewBox="0 0 380 456" role="img" aria-label="Block diagram of the operational-space controller with uncoupled position and orientation and a nullspace term">
+  <line class="sig" x1="94" y1="4" x2="94" y2="26"/><path class="sig head" d="M94,34 L89.5,25 L98.5,25 Z"/>
+  <text x="102" y="22">x, ẋ, x<tspan font-size="12" dy="4">g</tspan></text>
+  <rect class="blk" x="8" y="34" width="172" height="70"/>
+  <text x="18" y="62">a = k<tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> e − k</tspan><tspan font-size="12" dy="4">d</tspan><tspan dy="-4"> ẋ</tspan></text>
+  <text x="18" y="90">e = x<tspan font-size="12" dy="4">g</tspan><tspan dy="-4"> ⊖ x</tspan></text>
+  <line class="sig" x1="283" y1="4" x2="283" y2="26"/><path class="sig head" d="M283,34 L278.5,25 L287.5,25 Z"/>
+  <text x="276" y="22" text-anchor="end">J<tspan font-size="12" dy="4">p</tspan><tspan dy="-4">, J</tspan><tspan font-size="12" dy="4">o</tspan><tspan dy="-4">, M</tspan></text>
+  <rect class="blk" x="192" y="34" width="182" height="70"/>
+  <text x="200" y="62">Λ<tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> = (J</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> M</tspan><tspan font-size="11" dy="-7">−1</tspan><tspan dy="7"> J</tspan><tspan font-size="12" dy="4">p</tspan><tspan font-size="11" dy="-11">T</tspan><tspan dy="7">)</tspan><tspan font-size="11" dy="-7">−1</tspan></text>
+  <text x="200" y="90">Λ<tspan font-size="12" dy="4">o</tspan><tspan dy="-4"> = (J</tspan><tspan font-size="12" dy="4">o</tspan><tspan dy="-4"> M</tspan><tspan font-size="11" dy="-7">−1</tspan><tspan dy="7"> J</tspan><tspan font-size="12" dy="4">o</tspan><tspan font-size="11" dy="-11">T</tspan><tspan dy="7">)</tspan><tspan font-size="11" dy="-7">−1</tspan></text>
+  <line class="sig" x1="94" y1="104" x2="94" y2="142"/><path class="sig head" d="M94,150 L89.5,141 L98.5,141 Z"/>
+  <text x="102" y="132">a</text>
+  <line class="sig" x1="190" y1="116" x2="190" y2="142"/><path class="sig head" d="M190,150 L185.5,141 L194.5,141 Z"/>
+  <text x="198" y="134">J</text>
+  <line class="sig" x1="283" y1="104" x2="283" y2="142"/><path class="sig head" d="M283,150 L278.5,141 L287.5,141 Z"/>
+  <text x="291" y="132">Λ<tspan font-size="12" dy="4">p</tspan><tspan dy="-4">, Λ</tspan><tspan font-size="12" dy="4">o</tspan></text>
+  <rect class="blk" x="30" y="150" width="280" height="46"/>
+  <text x="44" y="179">J<tspan font-size="11" dy="-7">T</tspan><tspan dy="7"> [Λ</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> a</tspan><tspan font-size="12" dy="4">p</tspan><tspan dy="-4"> ; Λ</tspan><tspan font-size="12" dy="4">o</tspan><tspan dy="-4"> a</tspan><tspan font-size="12" dy="4">o</tspan><tspan dy="-4">]</tspan></text>
+  <line class="sig" x1="310" y1="173" x2="350" y2="173"/><line class="sig" x1="350" y1="173" x2="350" y2="396"/>
+  <line class="sig" x1="350" y1="396" x2="320" y2="396"/><path class="sig head" d="M312,396 L321,391.5 L321,400.5 Z"/>
+  <line class="sig" x1="240" y1="216" x2="240" y2="242"/><path class="sig head" d="M240,250 L235.5,241 L244.5,241 Z"/>
+  <text x="232" y="236" text-anchor="end">q, q̇, q<tspan font-size="12" dy="4">n</tspan><tspan dy="-4">, J, M</tspan></text>
+  <rect class="blk" x="8" y="250" width="318" height="70"/>
+  <text x="16" y="278">τ<tspan font-size="12" dy="4">n</tspan><tspan dy="-4"> = P</tspan><tspan font-size="11" dy="-7">T</tspan><tspan dy="7"> M (k</tspan><tspan font-size="12" dy="4">n</tspan><tspan dy="-4"> (q</tspan><tspan font-size="12" dy="4">n</tspan><tspan dy="-4"> − q) − k</tspan><tspan font-size="12" dy="4">v</tspan><tspan dy="-4"> q̇)</tspan></text>
+  <text x="16" y="306">P = I − M<tspan font-size="11" dy="-7">−1</tspan><tspan dy="7"> J</tspan><tspan font-size="11" dy="-7">T</tspan><tspan dy="7"> Λ J,  Λ = (J M</tspan><tspan font-size="11" dy="-7">−1</tspan><tspan dy="7"> J</tspan><tspan font-size="11" dy="-7">T</tspan><tspan dy="7">)</tspan><tspan font-size="11" dy="-7">−1</tspan></text>
+  <line class="sig" x1="150" y1="320" x2="150" y2="396"/><line class="sig" x1="150" y1="396" x2="280" y2="396"/>
+  <path class="sig head" d="M288,396 L279,391.5 L279,400.5 Z"/>
+  <text x="158" y="362">τ<tspan font-size="12" dy="4">n</tspan></text>
+  <line class="sig" x1="300" y1="350" x2="300" y2="376"/><path class="sig head" d="M300,384 L295.5,375 L304.5,375 Z"/>
+  <text x="308" y="370">c</text>
+  <circle class="sig" cx="300" cy="396" r="12"/><text class="bx" x="294" y="401">+</text>
+  <line class="sig" x1="300" y1="408" x2="300" y2="436"/><path class="sig head" d="M300,444 L295.5,435 L304.5,435 Z"/>
+  <text x="308" y="436">τ<tspan font-size="12" dy="4">c</tspan></text>
+</svg>
+<figcaption>Figure 5. The controller of Figure 4 as coded in robosuite, with uncoupled position and orientation (uncouple_pos_ori = true, the setting of this scene). Short arrows bring signals from Figure 4: the recorded goal <var>x</var><sub>g</sub>; the pose <var>x</var>, velocity <var>ẋ</var> and Jacobian <var>J</var> of the grip site, whose first three rows are <var>J</var><sub>p</sub> (position) and last three <var>J</var><sub>o</sub> (orientation); <var>M</var>, <var>q</var>, <var>q̇</var>; and the fixed joint pose <var>q</var><sub>n</sub> held by the nullspace term. Square brackets with a semicolon stack two 3-vectors into one 6-vector: <var>a</var> = [<var>a</var><sub>p</sub> ; <var>a</var><sub>o</sub>], position part first. Code: controllers/parts/arm/osc.py:454–490, utils/control_utils.py:8–80, controllers/config/robots/default_panda.json:18 [E3].</figcaption>
+</figure>
+<div class="eq"><span class="m"><var>τ</var><sub>c</sub> = <var>J</var><sup>T</sup> [<var>Λ</var><sub>p</sub><var>a</var><sub>p</sub> ; <var>Λ</var><sub>o</sub><var>a</var><sub>o</sub>] + <var>c</var> + <var>τ</var><sub>n</sub>,<br><var>τ<sub>i</sub></var> = clip(<var>τ</var><sub>c,<var>i</var></sub>, ±<var>τ<sub>i</sub></var><sub>,max</sub>)</span><span class="n">(5)</span><span class="why">The control law as coded (Figure 5, the sum node) and the clip of Figure 4 [E3].</span></div>
+<div class="eq"><span class="m"><var>a</var> = <var>k</var><sub>p</sub><var>e</var> − <var>k</var><sub>d</sub><var>ẋ</var>,<br><var>Λ</var><sub>p</sub> = (<var>J</var><sub>p</sub><var>M</var><sup>−1</sup><var>J</var><sub>p</sub><sup>T</sup>)<sup>−1</sup>,<br><var>Λ</var><sub>o</sub> = (<var>J</var><sub>o</sub><var>M</var><sup>−1</sup><var>J</var><sub>o</sub><sup>T</sup>)<sup>−1</sup></span><span class="n">(6)</span><span class="why">The two upper blocks of Figure 5: the desired task acceleration and the separate position and orientation inertias [E3].</span></div>
+<div class="eq"><span class="m"><var>τ</var><sub>n</sub> = <var>P</var><sup>T</sup><var>M</var> (<var>k</var><sub>n</sub>(<var>q</var><sub>n</sub> − <var>q</var>) − <var>k</var><sub>v</sub><var>q̇</var>),<br><var>P</var> = <var>I</var> − <var>M</var><sup>−1</sup><var>J</var><sup>T</sup><var>Λ</var><var>J</var>,<br><var>Λ</var> = (<var>J</var><var>M</var><sup>−1</sup><var>J</var><sup>T</sup>)<sup>−1</sup></span><span class="n">(7)</span><span class="why">The nullspace block of Figure 5 [E3]; <var>k</var><sub>n</sub> = 10 s<sup>−2</sup>, <var>k</var><sub>v</sub> = 2√<var>k</var><sub>n</sub>; <var>I</var> is the 7 × 7 identity.</span></div>
+<div class="eq"><span class="m"><var>ẍ</var> = <var>J</var><var>q̈</var> = <var>J</var><var>M</var><sup>−1</sup>(<var>τ</var> − <var>c</var> + <var>τ</var><sub>p</sub>)</span><span class="n">(8)</span><span class="why">Time derivative of <var>ẋ</var> = <var>J</var><var>q̇</var> with the term in d<var>J</var>/d<var>t</var> neglected, as the controller does; <var>q̈</var> from eq. (1).</span></div>
+<div class="eq"><span class="m"><var>J</var><var>M</var><sup>−1</sup><var>P</var><sup>T</sup> = <var>J</var><var>M</var><sup>−1</sup> − (<var>J</var><var>M</var><sup>−1</sup><var>J</var><sup>T</sup>) <var>Λ</var> <var>J</var><var>M</var><sup>−1</sup> = 0</span><span class="n">(9)</span><span class="why">Transpose of <var>P</var> in eq. (7) (<var>M</var> and <var>Λ</var> are symmetric), then <var>Λ</var> = (<var>J</var><var>M</var><sup>−1</sup><var>J</var><sup>T</sup>)<sup>−1</sup>; measured: largest entry below 10<sup>−13</sup> on the logged states [E5]. So <var>τ</var><sub>n</sub> does not accelerate <var>x</var>.</span></div>
+<div class="eq"><span class="m"><var>ẍ</var> = [<var>a</var><sub>p</sub> + <var>C</var><sub>po</sub><var>a</var><sub>o</sub> ; <var>C</var><sub>op</sub><var>a</var><sub>p</sub> + <var>a</var><sub>o</sub>] + <var>J</var><var>M</var><sup>−1</sup><var>τ</var><sub>p</sub>,<br><var>C</var><sub>po</sub> = <var>J</var><sub>p</sub><var>M</var><sup>−1</sup><var>J</var><sub>o</sub><sup>T</sup><var>Λ</var><sub>o</sub>,<br><var>C</var><sub>op</sub> = <var>J</var><sub>o</sub><var>M</var><sup>−1</sup><var>J</var><sub>p</sub><sup>T</sup><var>Λ</var><sub>p</sub></span><span class="n">(10)</span><span class="why">Eq. (5) with no limit reached (<var>τ</var> = <var>τ</var><sub>c</sub>, assumed) inserted into eq. (8); eq. (9) removes <var>τ</var><sub>n</sub>, and eq. (6) turns the diagonal blocks <var>J</var><sub>p</sub><var>M</var><sup>−1</sup><var>J</var><sub>p</sub><sup>T</sup><var>Λ</var><sub>p</sub> and <var>J</var><sub>o</sub><var>M</var><sup>−1</sup><var>J</var><sub>o</sub><sup>T</sup><var>Λ</var><sub>o</sub> into identities. <var>M</var> cancels only there: <var>ẍ</var> = <var>a</var> for every <var>M</var> requires <var>C</var><sub>po</sub> = <var>C</var><sub>op</sub> = 0 and <var>τ</var><sub>p</sub> = 0, which Table 2 and section 4 contradict.</span></div>
+<div class="scroll"><table>
+<thead><tr><th>Table 2: coupling of eq. (10) on 458 as-is states (<var>t</var> &gt; 0.3 s, every 10th step) [E5]</th><th>as-is model</th><th>corrected model</th></tr></thead>
+<tbody>
+<tr><td>largest |entry| of <var>C</var><sub>po</sub> [m]; median over the states</td><td>0.30; 0.26</td><td>0.22; 0.21</td></tr>
+<tr><td>largest |entry| of <var>C</var><sub>op</sub> [m<sup>−1</sup>]; median over the states</td><td>4.33; 2.97</td><td>4.47; 3.62</td></tr>
+<tr><td>largest |entry| of the difference as-is − corrected, same state: <var>C</var><sub>po</sub> [m]; <var>C</var><sub>op</sub> [m<sup>−1</sup>]</td><td colspan="2">0.093; 1.20</td></tr>
+</tbody></table></div>
+<p>Even with no limit reached, a position command therefore also turns the hand and an orientation command also moves it, by amounts that depend on <var>M</var>: on the same states the coupling of the two models differs by up to 0.093 m and 1.20 m<sup>−1</sup> (Table 2). Where a limit is reached, the clip of eq. (5) cuts the torque that the inflated <var>M</var> asks for, since <var>Λ</var><sub>p</sub>, <var>Λ</var><sub>o</sub> and <var>τ</var><sub>n</sub> scale with <var>M</var> (Figure 1). The passive <var>τ</var><sub>p</sub> is never compensated.</p>
+</section>
+
+<section id="gap">
+<h2>4. Inertias of the hand: the second gap</h2>
+<figure>
+<svg viewBox="0 0 560 250" role="img" aria-label="Lengths of the fingertip pad on a logarithmic scale">
+  <text class="up" x="10" y="18">fingertip pad body (one per finger): mass <tspan font-style="italic">m</tspan><tspan font-size="10" dy="3">t</tspan><tspan dy="-3">, inertia </tspan><tspan font-style="italic">I</tspan><tspan font-size="10" dy="3">t</tspan><tspan dy="-3">; in air: density </tspan><tspan font-style="italic">ρ</tspan><tspan>, viscosity </tspan><tspan font-style="italic">β</tspan></text>
+  <line class="ax" x1="150" y1="200" x2="540" y2="200"/>
+  <line class="dim" x1="150" y1="196" x2="150" y2="204"/><text class="up" x="136" y="222">1 mm</text>
+  <line class="dim" x1="261" y1="196" x2="261" y2="204"/><text class="up" x="247" y="222">1 cm</text>
+  <line class="dim" x1="373" y1="196" x2="373" y2="204"/><text class="up" x="357" y="222">10 cm</text>
+  <line class="dim" x1="484" y1="196" x2="484" y2="204"/><text class="up" x="474" y="222">1 m</text>
+  <text class="up" x="300" y="244">length, logarithmic scale</text>
+  <rect class="barR" x="150" y="32" width="158" height="18"/><text x="10" y="46">r<tspan font-size="12" dy="4">t</tspan></text><text class="up" x="40" y="46">pad extent</text>
+  <rect class="barA" x="150" y="62" width="334" height="18"/><text x="10" y="76">k<tspan font-size="12" dy="4">t</tspan></text><text class="up" x="40" y="76">as is</text>
+  <rect class="barA" x="150" y="92" width="377" height="18"/><text x="10" y="106">b<tspan font-size="12" dy="4">t</tspan></text><text class="up" x="40" y="106">as is</text>
+  <rect class="barB" x="150" y="128" width="111" height="18"/><text x="10" y="142">k<tspan font-size="12" dy="4">t</tspan></text><text class="up" x="40" y="142">corrected</text>
+  <rect class="barB" x="150" y="158" width="154" height="18"/><text x="10" y="172">b<tspan font-size="12" dy="4">t</tspan></text><text class="up" x="40" y="172">corrected</text>
+  <text class="up" x="316" y="46">0.026 m</text>
+  <text class="up" x="492" y="76">1.0 m</text>
+  <text class="up" x="474" y="106" style="fill: var(--bg)">2.45 m</text>
+  <text class="up" x="268" y="142">0.010 m</text>
+  <text class="up" x="312" y="172">0.024 m</text>
+</svg>
+<figcaption>Figure 6. One fingertip pad body (<var>m</var><sub>t</sub>, <var>I</var><sub>t</sub>) of the Panda gripper. Green: the largest distance <var>r</var><sub>t</sub> from its centre of mass to its pad (pad box 16 × 8 × 16 mm, centred at (0, −5, −15) mm from the centre of mass; construction in Figure 7 [E3]). Red, as is (<var>m</var><sub>t</sub> = 0.01 kg, <var>I</var><sub>t</sub> = 0.01 kg m<sup>2</sup>): radius of gyration <var>k</var><sub>t</sub> and side <var>b</var><sub>t</sub> of the box MuJoCo uses for air drag. Blue: with <var>m</var><sub>t</sub> = 0.001 kg, <var>I</var><sub>t</sub> = 10<sup>−7</sup> kg m<sup>2</sup>. Logarithmic scale, 111 px per decade. Source: [E2].</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 380 410" role="img" aria-label="Construction of the largest distance from the pad body's centre of mass to its pad box">
+  <text class="up" x="8" y="14">(a) body y–z plane, 8 px per mm</text>
+  <line class="ax" x1="190" y1="56" x2="236" y2="56"/><path class="ax head" d="M246,56 L236,51 L236,61 Z"/>
+  <text class="up" x="250" y="60">body y</text>
+  <line class="ax" x1="190" y1="56" x2="190" y2="34"/><path class="ax head" d="M190,24 L185,34 L195,34 Z"/>
+  <text class="up" x="198" y="30">body z</text>
+  <rect class="body" x="118" y="112" width="64" height="128"/>
+  <circle cx="150" cy="176" r="3" fill="var(--muted)"/>
+  <text class="up" x="188" y="232">pad box</text>
+  <line class="dim" x1="190" y1="56" x2="118" y2="56"/>
+  <line class="dim" x1="150" y1="51" x2="150" y2="61"/>
+  <text class="up" x="166" y="74">5</text><text class="up" x="130" y="74">4</text>
+  <text class="up" x="132" y="46">9 mm</text>
+  <line class="dim" x1="118" y1="56" x2="118" y2="240"/>
+  <line class="dim" x1="113" y1="176" x2="123" y2="176"/>
+  <path class="guide" d="M118,64 L126,64 L126,56"/>
+  <text class="up" x="98" y="122">15</text><text class="up" x="104" y="214">8</text>
+  <text class="up" x="44" y="152">23 mm</text>
+  <line class="f" x1="190" y1="56" x2="118" y2="240"/>
+  <circle cx="190" cy="56" r="4" fill="var(--fg)"/>
+  <text class="up" x="198" y="86">centre of mass</text>
+  <text class="up" x="188" y="150" style="fill: var(--force)">24.7 mm</text>
+  <circle cx="118" cy="240" r="4" fill="var(--force)"/>
+  <text class="up" x="20" y="262">farthest corner</text>
+  <text class="up" x="8" y="300">(b) body x, perpendicular to the plane of (a)</text>
+  <line class="f" x1="60" y1="380" x2="258" y2="380"/>
+  <text class="up" x="130" y="400" style="fill: var(--force)">24.7 mm</text>
+  <line class="dim" x1="258" y1="380" x2="258" y2="316"/>
+  <text class="up" x="266" y="352">8 mm</text>
+  <path class="guide" d="M250,380 L250,372 L258,372"/>
+  <line class="v" x1="60" y1="380" x2="258" y2="316"/>
+  <text x="40" y="330">r<tspan font-size="12" dy="4">t</tspan><tspan dy="-4"> = 25.96 mm</tspan></text>
+</svg>
+<figcaption>Figure 7. Construction of <var>r</var><sub>t</sub> for the pad body of Figure 6, to scale (8 px per mm). (a) Side view: the pad box (half-sizes 8, 4, 8 mm along body x, y, z) is centred (dot) at 5 mm along −y and 15 mm along −z from the centre of mass, so its farthest corner lies 5 + 4 = 9 mm and 15 + 8 = 23 mm away along these axes (right angle marked); red: the distance 24.7 mm in this plane. (b) The third component, 8 mm along body x, is perpendicular to that plane (right angle marked); green: <var>r</var><sub>t</sub>. Geometry: models/assets/grippers/panda_gripper.xml:34–35 [E3].</figcaption>
+</figure>
+<div class="eq"><span class="m"><var>r</var><sub>t</sub> = √(9<sup>2</sup> + 23<sup>2</sup> + 8<sup>2</sup>) mm = √(24.7<sup>2</sup> + 8<sup>2</sup>) mm = 25.96 mm ≈ 0.026 m</span><span class="n">(11)</span><span class="why">Pythagoras in the right triangle of Figure 7a (legs 9 and 23 mm, hypotenuse 24.7 mm), then in Figure 7b (legs 24.7 and 8 mm). No point of the pad box is farther, since each component is at its largest at this corner.</span></div>
+<div class="eq"><span class="m"><var>k</var><sub>t</sub> = √(<var>I</var><sub>t</sub> / <var>m</var><sub>t</sub>) = √(0.01 / 0.01) m = 1.0 m ≫ <var>r</var><sub>t</sub> = 0.026 m</span><span class="n">(12)</span><span class="why">Definition of the radius of gyration; <var>r</var><sub>t</sub> from eq. (11). Every mass element of a rigid body lies within <var>r</var><sub>t</sub> of the centre of mass, so <var>I</var><sub>t</sub> ≤ <var>m</var><sub>t</sub><var>r</var><sub>t</sub><sup>2</sup> and <var>k</var><sub>t</sub> ≤ <var>r</var><sub>t</sub> are required; 1.0 m violates this 38-fold. The converse is false: <var>k</var><sub>t</sub> ≤ <var>r</var><sub>t</sub> does not make a value right.</span></div>
+<div class="eq"><span class="m"><var>b</var><sub>t</sub> = √(6 (<var>I</var><sub>t</sub> + <var>I</var><sub>t</sub> − <var>I</var><sub>t</sub>) / <var>m</var><sub>t</sub>) = √6 <var>k</var><sub>t</sub> = 2.45 m</span><span class="n">(13)</span><span class="why">MuJoCo's equivalent inertia box [S6]: side = 2 × half-side, half-side √(3(<var>I</var><sub>t</sub> + <var>I</var><sub>t</sub> − <var>I</var><sub>t</sub>)/(2<var>m</var><sub>t</sub>)) for the three equal principal inertias <var>I</var><sub>t</sub>; then eq. (12).</span></div>
+<p>The drag on a box grows with its face area and arm length [S6], so the 2.45 m boxes on the fingertips, and 0.8 m to 1.5 m boxes on the links and hand [E2], brake the arm with air drag of up to 1.60 N m at joint 6. With the identified inertias the same motion meets 0.0004 N m [E2].</p>
+<div class="scroll"><table>
+<thead><tr><th>Table 3: parameter</th><th>as is [E2]</th><th>real</th></tr></thead>
+<tbody>
+<tr><td>armature <var>I</var><sub>a,<var>i</var></sub>, <var>i</var> = 1…7 [kg m<sup>2</sup>]</td><td>5.0, 2.5, 1.67, 1.25, 1.0, 0.83, 0.71</td><td>≤ 0.61, 0.61, 0.46, 0.46, 0.21, 0.21, 0.21 [S3]</td></tr>
+<tr><td>hand: mass [kg]; inertia [kg m<sup>2</sup>]</td><td>0.3 + 0.5 (flange); 0.05–0.09</td><td>0.73; 0.001–0.0025 [S2]</td></tr>
+<tr><td>finger: mass [kg]; inertia [kg m<sup>2</sup>]</td><td>0.1 + 0.01 (pad); 0.005–0.01</td><td>0.015; 7.5·10<sup>−7</sup>–2.4·10<sup>−6</sup> [S2]</td></tr>
+<tr><td>link 1 / link 7 mass [kg]</td><td>3.0 / 0.5</td><td>4.97 / 0.74 [S2]</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="alternatives">
+<h2>5. Other explanations, and why they fail</h2>
+<div class="scroll"><table>
+<thead><tr><th>Alternative</th><th>If it were true</th><th>Test and result</th></tr></thead>
+<tbody>
+<tr><td>Intended or documented behaviour</td><td>a cited measurement, or a statement that the values model the Franka</td><td>The code comment calls the armature "small"; it was raised from 0.01 to 5/<var>i</var> in a commit titled "update default gains" with no source [S8]. A maintainer wrote that the dynamics model is simplified and that the controller removes its effect [S9]; eq. (10) and Table 2 show that <var>M</var> still enters the task motion through the coupling, and Figure 1 shows the clip acting at the limits. The fingertip drag is reported upstream as a defect, still open [S10].</td></tr>
+<tr><td>An artifact of this scene, controller or recording</td><td>the difference disappears when the motion is held fixed</td><td>Table 1 holds the motion fixed: 14.0 versus 2.9 N m at joint 6. The armature and inertials compiled into this run are robosuite's own (5/<var>i</var>, Table 3), not the benchmark's [E2].</td></tr>
+<tr><td>The real arm does the same</td><td>real reflected inertia ≈ 5/<var>i</var> kg m<sup>2</sup></td><td>Franka's motor data give 0.21–0.61 kg m<sup>2</sup> [S3]; identified hand and finger inertias are 20–6700 times smaller [S2]; eq. (12) is impossible for any real body.</td></tr>
+<tr><td>A large armature is needed for numerical stability</td><td>the corrected run diverges or warns</td><td>Corrected: no MuJoCo warning, at most 19 solver iterations (as is 25), success in all 10 seeds, final ketchup position moved by 12–18.5 mm [E2], [E4]; MuJoCo notes that even a small armature stabilises [S5].</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="fix">
+<h2>6. A correction</h2>
+<div class="scroll"><table>
+<thead><tr><th>Table 4: seed 0</th><th>as is</th><th>corrected</th></tr></thead>
+<tbody>
+<tr><td>physics steps at a torque limit, joint 2 / joint 6: at the first replay action (0.25–0.31 s); later (4.05–8.01 s)</td><td>3 / 29; 23 / 14</td><td>0 / 0; 5 / 0</td></tr>
+<tr><td>peak-to-peak <var>τ</var><sub>6</sub>, 0.4–1.4 s [N m]</td><td>9.6</td><td>2.3</td></tr>
+<tr><td>max |<var>τ</var><sub>I,6</sub>| on the as-is motion, eq. (4) [N m]</td><td>14.0</td><td>2.9</td></tr>
+<tr><td>max air-drag torque, joint 6, as-is motion [N m]</td><td>1.60</td><td>0.0004</td></tr>
+<tr><td>median tracking error |<var>x</var><sub>g</sub> − <var>x</var>| during the replay [mm]</td><td>19.3</td><td>19.0</td></tr>
+<tr><td>task success; final ketchup distance to the basket centre [mm]</td><td>yes; 34.8</td><td>yes; 27.2</td></tr>
+</tbody></table></div>
+<p>The demonstration sets each Panda joint's armature to Franka's reflected rotor inertia, eq. (3), and replaces the inertials of the links, hand and fingers by the identified values [S2, S3]. A general fix must still decide the default for robots without such data and the joint-5 limit of 80 N m.</p>
+</section>
+
+<section id="open">
+<h2>7. What remains open</h2>
+<div class="scroll"><table>
+<thead><tr><th>Open point</th><th>Why it is open</th></tr></thead>
+<tbody>
+<tr><td>How much of <var>N<sub>i</sub></var><sup>2</sup><var>I</var><sub>r,<var>i</var></sub> the real link side feels</td><td>The real torque loop closes on link-side sensors [S7]; no Franka document states whether it hides the rotor. An identified MuJoCo model of the newer FR3 uses 0.074–0.195 kg m<sup>2</sup> [S4].</td></tr>
+<tr><td>Joint damping and friction loss (0.1 N m s rad<sup>−1</sup>, 0.1 N m)</td><td>Not tested here; kept unchanged.</td></tr>
+<tr><td>Joint-5 torque limit 80 N m against the real 12 N m [S1]</td><td>A separate defect; as is, joint 5 peaks at 11.9 N m in this episode [E2].</td></tr>
+<tr><td>Corrected joint accelerations exceed the real limits [S1] during 40 physics steps (as is: 8)</td><td>The recorded commands change abruptly near 1.7, 4.0, 4.95, 6.5 and 8.0 s; the heavy as-is arm filters these changes [E2]. The real arm's own limits would act there.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="sources">
+<h2>Sources</h2>
+<p><b>References</b></p>
+<ul class="src">
+<li>[S1] Franka robotics, robot specifications, https://frankarobotics.github.io/docs/robot_specifications.html — "Limits for Franka Emika Robot (FER), joint-space limits": tau_j_max 87, 87, 87, 87, 12, 12, 12 N m; ddq_max 15, 7.5, 10, 12.5, 15, 20, 20 rad s<sup>−2</sup>.</li>
+<li>[S2] franka_ros, franka_description/robots/common/inertial.yaml, https://raw.githubusercontent.com/frankaemika/franka_ros/develop/franka_description/robots/common/inertial.yaml — identified inertials (Gaz et al.): link1 4.970684 kg, link7 0.735522 kg, hand 0.73 kg with 0.001/0.0025/0.0017 kg m<sup>2</sup>, finger 0.015 kg with 2.375·10<sup>−6</sup>/7.5·10<sup>−7</sup> kg m<sup>2</sup>; same values in MuJoCo Menagerie franka_emika_panda/panda.xml.</li>
+<li>[S3] franka_description, robots/fer/dynamics.yaml, https://github.com/frankarobotics/franka_description/blob/main/robots/fer/dynamics.yaml — motor_inertia 4.206399·10<sup>−5</sup> kg m<sup>2</sup> (joints 1–2), 3.211626·10<sup>−5</sup> (3–7); gear_ratio 120 (1–4), 80 (5–7).</li>
+<li>[S4] MuJoCo Menagerie, franka_fr3/fr3.xml, https://github.com/google-deepmind/mujoco_menagerie/blob/main/franka_fr3/fr3.xml — default armature 0.195, joints 5–7 armature 0.074 ("identified in torque control", CHANGELOG 2025-04-25).</li>
+<li>[S5] MuJoCo XML reference, joint/armature, https://mujoco.readthedocs.io/en/stable/XMLreference.html#body-joint-armature — "additional inertia … usually due to a rotor … the inertia of the spinning body multiplied by the square of the gear ratio"; "positive armature significantly improves simulation stability, even for small values".</li>
+<li>[S6] MuJoCo computation, fluid forces, inertia model, https://mujoco.readthedocs.io/en/stable/computation/fluid.html#inertia-model — equivalent inertia box half-sizes r<sub>x</sub> = √(3/(2𝓜)(I<sub>yy</sub>+I<sub>zz</sub>−I<sub>xx</sub>)), quadratic drag f<sub>D,i</sub> = −2ρ r<sub>j</sub> r<sub>k</sub>|v<sub>i</sub>|v<sub>i</sub>.</li>
+<li>[S7] libfranka, include/franka/robot_state.h, https://github.com/frankarobotics/libfranka/blob/main/include/franka/robot_state.h — tau_J "Measured link-side joint torque sensor signals"; tau_J_d "Desired link-side joint torque sensor signals without gravity".</li>
+<li>[S8] robosuite commit 241387d9 (2021-02-01, "update default gains for robot joints"), https://github.com/ARISE-Initiative/robosuite/commit/241387d9e20ce2cf81f3f73993b650e1007f7801 — armature default 0.01 → 5.0/(i+1).</li>
+<li>[S9] robosuite issue #239 "Robot model precision", https://github.com/ARISE-Initiative/robosuite/issues/239 — maintainer: the dynamics model is "even more simple than … the official Franka repository … fine … because we subtract the effect of the dynamics by using the OSC formalism, and our tasks are quasi-static".</li>
+<li>[S10] robosuite issue #853 "Panda fingertip inertia causes excessive air drag" and pull request #855, https://github.com/ARISE-Initiative/robosuite/issues/853 — open, unmerged.</li>
+<li>[S11] MuJoCo computation chapter, "General framework", https://mujoco.readthedocs.io/en/stable/computation/index.html#equation-eq-motion — equation of motion M v̇ + c = τ + J<sup>T</sup>f; "The bias force c includes Coriolis, centrifugal and gravitational forces"; "The applied force τ includes passive forces from spring-dampers and fluid dynamics, actuation forces, and additional forces specified by the user."</li>
+</ul>
+<p><b>Evidence</b> (in the case directory)</p>
+<ul class="src">
+<li>[E1] evidence/fig_torque.png: logged actuator torques, as is and corrected, seed 0 (runs/as_is, runs/corrected).</li>
+<li>[E2] evidence/measurements.json from evidence/analyze.py: compiled armature and inertials, <var>M<sub>ii</sub></var>(<var>q</var><sub>0</sub>), eq. (4) on the as-is motion, torque-limit steps, air drag, equivalent boxes, tracking error, path difference, metrics, warnings.</li>
+<li>[E3] code: robosuite/models/robots/robot_model.py:75–80 (armature default), controllers/parts/arm/osc.py:454–490, utils/control_utils.py:8–80, controllers/config/robots/default_panda.json:18, robots/fixed_base_robot.py:148–153, models/assets/base.xml:4 (air), models/assets/grippers/panda_gripper.xml:15–45, models/assets/robots/panda/robot.xml:155–222.</li>
+<li>[E4] evidence/seeds.csv from evidence/seeds.py: seeds 0–9, as is and corrected.</li>
+<li>[E5] evidence/coupling.json from evidence/coupling.py: <var>C</var><sub>po</sub>, <var>C</var><sub>op</sub> and eq. (9) on the as-is states with both models; torque-limit intervals; gripper height.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

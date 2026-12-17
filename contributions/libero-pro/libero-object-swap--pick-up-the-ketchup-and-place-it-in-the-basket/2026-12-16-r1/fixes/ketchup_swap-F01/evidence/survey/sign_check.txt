@@ -1,0 +1,14 @@
+link1 sign+1 official off-diag [ 1.00e-05 -4.00e-05 -2.48e-03]  mesh [-1.00e-05 -2.00e-05  4.18e-03]  cos -1.00
+link1 sign-1 official off-diag [-1.00e-05  4.00e-05  2.48e-03]  mesh [-1.00e-05 -2.00e-05  4.18e-03]  cos +1.00
+link2 sign+1 official off-diag [3.00e-05 1.00e-05 3.56e-03]  mesh [ 2.00e-05  1.00e-05 -3.63e-03]  cos -1.00
+link2 sign-1 official off-diag [-3.00e-05 -1.00e-05 -3.56e-03]  mesh [ 2.00e-05  1.00e-05 -3.63e-03]  cos +1.00
+link3 sign+1 official off-diag [0.00097 0.00293 0.00093]  mesh [-0.00127 -0.00252 -0.00114]  cos -0.99
+link3 sign-1 official off-diag [-0.00097 -0.00293 -0.00093]  mesh [-0.00127 -0.00252 -0.00114]  cos +0.99
+link4 sign+1 official off-diag [-0.0034   0.00159 -0.00181]  mesh [ 0.0029  -0.00158  0.0016 ]  cos -1.00
+link4 sign-1 official off-diag [ 0.0034  -0.00159  0.00181]  mesh [ 0.0029  -0.00158  0.0016 ]  cos +1.00
+link5 sign+1 official off-diag [-1.00e-05 -2.00e-05  3.82e-03]  mesh [-1.00e-05 -3.00e-05 -3.88e-03]  cos -1.00
+link5 sign-1 official off-diag [ 1.00e-05  2.00e-05 -3.82e-03]  mesh [-1.00e-05 -3.00e-05 -3.88e-03]  cos +1.00
+link6 sign+1 official off-diag [-2.1e-04 -1.2e-04  1.0e-05]  mesh [ 6.0e-05  3.7e-04 -4.0e-05]  cos -0.62
+link6 sign-1 official off-diag [ 2.1e-04  1.2e-04 -1.0e-05]  mesh [ 6.0e-05  3.7e-04 -4.0e-05]  cos +0.62
+link7 sign+1 official off-diag [ 0.  0. -0.]  mesh [-1.4e-04 -9.0e-05 -1.1e-04]  cos -0.46
+link7 sign-1 official off-diag [-0. -0.  0.]  mesh [-1.4e-04 -9.0e-05 -1.1e-04]  cos +0.46

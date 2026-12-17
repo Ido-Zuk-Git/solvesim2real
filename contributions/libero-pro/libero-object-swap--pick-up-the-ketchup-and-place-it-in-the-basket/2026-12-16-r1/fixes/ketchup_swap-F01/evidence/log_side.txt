@@ -1,0 +1,2 @@
+as is: warnings {'INERTIA': 0, 'CONTACTFULL': 0, 'CNSTRFULL': 0, 'BADQPOS': 0, 'BADQVEL': 0, 'BADQACC': 0, 'BADCTRL': 0}; solver_niter median 7, max 25; kinetic energy max 2.900 J; ketchup z max 0.290 m; gripper opening min/max 0.0333/0.0797 m
+fixed: warnings {'INERTIA': 0, 'CONTACTFULL': 0, 'CNSTRFULL': 0, 'BADQPOS': 0, 'BADQVEL': 0, 'BADQACC': 0, 'BADCTRL': 0}; solver_niter median 8, max 25; kinetic energy max 0.875 J; ketchup z max 0.283 m; gripper opening min/max 0.0317/0.0798 m

@@ -1,0 +1,4 @@
+files envs.jsonl envs_more.jsonl envs_more2.jsonl envs_more3.jsonl envs_more4.jsonl: runs 1010; MuJoCo warnings total 0; NaN runs 0; one state hash per config and side: True
+fix active=yes: pairs 455, pooled paired wall_s diff median +0.34 % [95 % CI -0.33 .. +0.97]
+fix active=no: pairs 50, pooled paired wall_s diff median -1.58 % [95 % CI -2.49 .. +0.18]
+peak RSS per-config median diff range -1.9 .. +1.1 %
