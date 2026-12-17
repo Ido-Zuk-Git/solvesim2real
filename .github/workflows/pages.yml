@@ -1,13 +1,18 @@
 # Builds the website from registry/ and deploys it to GitHub Pages (custom domain from site/build.py: CNAME).
+# Open "Claim: <benchmark> / <case>" issues are read at build time, and opening, editing or closing an issue rebuilds
+# the site, so a claimed case shows as started on the coverage map within minutes (site/build.py: load_claims).
 # Repository settings: Pages -> Source: GitHub Actions; DNS for solvesim2real.com must point to GitHub Pages.
 name: pages
 on:
   push:
     branches: [main]
     paths: [registry/**, frameworks/**, site/**, contributions/**, tools/ss2r_registry.py, START_PROMPT.md]
+  issues:
+    types: [opened, edited, closed, reopened, deleted]
   workflow_dispatch:
 permissions:
   contents: read
+  issues: read
 concurrency:
   group: pages
   cancel-in-progress: true
@@ -19,7 +24,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python3 site/build.py --out site/dist
+      - name: Open issues (the claims)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          if ! gh api --paginate "repos/$REPO/issues?state=open&per_page=100" \
+              --jq '.[] | {number, title, html_url, state, user: .user.login, pull_request}' > /tmp/issues.jsonl; then
+            echo "::warning::Could not read the open issues; building without claims"
+            : > /tmp/issues.jsonl
+          fi
+      - run: python3 site/build.py --out site/dist --claims /tmp/issues.jsonl
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/dist

@@ -113,7 +113,9 @@
   var casesBox = $("cases"), crows = $("rows"), more = $("more"), ccount = $("ccount"), shown = 100;
   var LEDGER_HEAD = document.querySelector("#cases thead").outerHTML;
   function state() { var r = document.querySelector('input[name="fs"]:checked'); return r ? r.value : ""; }
-  function strip(d) {
+  function strip(d, c) {
+    if (!d && c) return '<div class="phs zero" aria-label="Claimed"></div><span class="fw">claimed by ' +
+      c.map(function (x) { return link(x[1], "@" + esc(x[0])); }).join(", ") + "</span>";
     if (!d) return '<div class="phs zero" aria-label="Not started"></div><span class="fw none">not started</span>';
     var cells = d.strip.map(function (p) { return '<li class="' + p[1] + '" title="' + esc(p[3]) + '"><i>' + esc(p[0]) + "</i><b>" + esc(p[2]) + "</b></li>"; }).join("");
     var fw = d.fw != null && idx.frameworks[d.fw] ? idx.frameworks[d.fw][1] : "";
@@ -125,7 +127,7 @@
     return '<tr><td class="c-scene"><span class="scene">' + (h ? link(h, esc(r[1])) : esc(r[1])) + '</span><span class="sub">' +
       esc(bm[1]) + (su ? " · " + esc(su) : "") + "</span></td>" +
       '<td class="c-sim mono">' + esc(bm[2]) + (bm[3] ? ' <span class="tag closed">engine closed</span>' : "") + "</td>" +
-      '<td class="c-ph">' + strip(d) + "</td>" +
+      '<td class="c-ph">' + strip(d, idx.claims && idx.claims[i]) + "</td>" +
       '<td class="n" data-l="Findings">' + (nn ? nn[0] : "–") + '</td><td class="n" data-l="Verified">' + (nn ? nn[1] : "–") +
       '</td><td class="n" data-l="PRs sent/merged">' + (nn ? nn[2] + " / " + nn[3] : "–") + "</td>" +
       '<td class="c-st"><span class="st ' + STATE_CLASS[r[3]] + '">' + esc(idx.states[r[3]]) + "</span></td></tr>";
