@@ -2,7 +2,7 @@
 """Build the static website from registry/ into site/dist/ (stdlib only, no build dependencies).
 
     python3 site/build.py [--root DIR] [--out DIR] [--cname solvesim2real.com | --no-cname] [--repo-url URL]
-                          [--single-file DIR [--page REL=NAME ...]]
+                          [--claims FILE] [--single-file DIR [--page REL=NAME ...]]
 
 Pages:
   index.html                          the animated hero (static/hero.js; driven by the PRs sent and merged per benchmark)
@@ -16,7 +16,9 @@ Pages:
   frameworks/index.html
 The home page ends with the start prompt (START_PROMPT.md), section #correct.
 Data: data/index.json (the Ledger), the hero's per-benchmark PR counts inline in index.html (#hero-data).  The site's
-state of a case (STATES) is read from the registry's counters: a PR closed without merging counts as sent.  Contract files
+state of a case (STATES) is read from the registry's counters: a PR closed without merging counts as sent.  A case with
+no progress record but an open "Claim: <benchmark> / <case>" issue (--claims, see load_claims()) counts as work started
+and its Ledger row names who claimed it.  Contract files
 (explanations with their media, videos, diffs) are copied from contributions/ to files/.  Writes CNAME and .nojekyll.
 All markup is in site/templates.py, all styling in site/static/style.css, all script in site/static/site.js (the table)
 and site/static/hero.js (the home page hero).
@@ -84,15 +86,50 @@ def case_state(rec: dict | None, cn: dict | None) -> str:
     return "PR merged" if cn["prs_merged"] else "PR sent" if cn["prs"] else "work started"
 
 
+CLAIM_TITLE = re.compile(r"^\s*Claim:\s*(?P<b>[^/]+?)\s*/\s*(?P<c>.+?)\s*$", re.I)   # the "Claim a simulation" issue title
+
+
+def load_claims(path: Path | None, repo_url: str) -> list[dict]:
+    """The open issues of this repository, as the GitHub REST API gives them (a JSON array, or one object per line:
+    {number, title, html_url, user (login or {login}), state, pull_request}), reduced to the claims: open issues, not pull
+    requests, titled "Claim: <benchmark> / <case>" by a plain GitHub user.  -> [{benchmark, case, title, user, url}]"""
+    if not path:
+        return []
+    text = Path(path).read_text(encoding="utf-8").strip()
+    if not text:
+        return []
+    items = json.loads(text) if text.startswith("[") else [json.loads(x) for x in text.splitlines() if x.strip()]
+    out = []
+    for it in sorted(items, key=lambda x: int(x.get("number") or 0)):   # oldest claim first
+        user = it.get("user")
+        user = user.get("login") if isinstance(user, dict) else user
+        url = str(it.get("html_url") or "")
+        m = CLAIM_TITLE.match(str(it.get("title") or ""))
+        if (not m or it.get("pull_request") or (it.get("state") or "open") != "open" or not GITHUB_USER.match(str(user or ""))
+                or not url.startswith(repo_url.rstrip("/") + "/issues/")):
+            continue
+        out.append({"benchmark": m["b"], "case": m["c"], "title": it["title"], "user": user, "url": url})
+    return out
+
+
 def bench_order(items):
     """Newest benchmark first (year, then name)."""
     return sorted(items, key=lambda kv: (-int(kv[1].get("year") or 0), str(kv[1].get("name") or kv[0]).lower()))
 
 
 class Site:
-    def __init__(self, root: Path, out: Path, repo_url: str):
+    def __init__(self, root: Path, out: Path, repo_url: str, claims: list[dict] | None = None):
         self.root, self.out, self.repo_url = root, out, repo_url.rstrip("/")
         self.reg = R.Registry(root).load()
+        self.claims: dict[tuple, list[list[str]]] = {}   # (benchmark, case id) -> [[user, issue url], ...]
+        self.claims_unmatched: list[str] = []
+        for c in claims or []:
+            cases = {k: str(x.get("id")) for x in self.reg.cases(c["benchmark"]) for k in (str(x.get("id")), R.slug(str(x.get("id"))))}
+            cid = cases.get(c["case"]) or cases.get(R.slug(c["case"]))
+            if cid is None:
+                self.claims_unmatched.append(c["title"])
+            else:
+                self.claims.setdefault((c["benchmark"], cid), []).append([c["user"], c["url"]])
         self.copied: set[str] = set()
         self.sent: list[dict] = []   # findings with an upstream PR, gathered by sim_pages() for examples()
 
@@ -204,7 +241,8 @@ class Site:
         fw_legend = " · ".join(f'{p.get("short") or p["name"][:1]} {p["name"]}' for _, m in fws[:1] for p in m.get("phases", [])) + \
             " · PR upstream PR · M merged"
         idx = {"states": states, "benchmarks": [], "suites": [], "frameworks": [[fid, m["name"]] for fid, m in fws],
-               "rows": [], "detail": {}}
+               "rows": [], "detail": {}, "claims": {}}
+        n_claimed = 0
         suite_i: dict[str, int] = {}
         counts = {s: 0 for s in states}
         totals = dict(simulations=0, benchmarks=0, findings=0, verified=0, prs=0, prs_merged=0, cases_pr=0, cases_verified=0)
@@ -223,6 +261,10 @@ class Site:
                 rec = self.reg.progress.get((bid, cid))
                 cn = R.counters(rec) if rec else None
                 st = case_state(rec, cn)
+                claim = self.claims.get((bid, cid)) if st == "not started" else None   # a record, once there, says more
+                if claim:
+                    st = "work started"
+                    n_claimed += 1
                 bcount[st] += 1
                 n = None
                 if cn:
@@ -245,6 +287,8 @@ class Site:
                     idx["suites"].append(s)
                 ri = len(idx["rows"])
                 idx["rows"].append([bi, cid, suite_i[s], states.index(st), 1 if rec else 0])
+                if claim:
+                    idx["claims"][ri] = claim
                 if rec:
                     idx["detail"][ri] = {"fw": fw_index.get(fw_id), "strip": [[p["short"], p["cls"], p["code"], p["title"]] for p in strip],
                                          "n": [n["findings"], n["verified"], n["prs"], n["prs_merged"]]}
@@ -282,7 +326,8 @@ class Site:
                 "bytes": sum(p.stat().st_size for p in files), "simulations": totals["simulations"],
                 "states": counts, "index_bytes": (self.out / "data/index.json").stat().st_size,
                 "home_bytes": (self.out / "index.html").stat().st_size, "benchmarks": bstats,
-                "prs": {"sent": totals["prs"], "merged": totals["prs_merged"], "cases": totals["cases_pr"]}}
+                "prs": {"sent": totals["prs"], "merged": totals["prs_merged"], "cases": totals["cases_pr"]},
+                "claims": {"shown": n_claimed, "unmatched": self.claims_unmatched}}
 
     def examples(self, root: str) -> list[dict]:
         """The findings sent upstream that have before/after videos, oldest PR first (upstream_pr.created_at), each PR
@@ -488,12 +533,14 @@ def main(argv=None) -> int:
     ap.add_argument("--cname", default=CNAME, help=f"custom domain written to CNAME (default {CNAME})")
     ap.add_argument("--no-cname", action="store_true", help="write no CNAME (e.g. a preview build)")
     ap.add_argument("--repo-url", default=REPO_URL)
+    ap.add_argument("--claims", type=Path, metavar="FILE",
+                    help="this repository's open issues from the GitHub API (JSON array or lines): claimed cases count as started")
     ap.add_argument("--single-file", metavar="DIR", type=Path,
                     help="also write self-contained copies of pages (no network, no other files) to DIR: home.html, plus --page")
     ap.add_argument("--page", action="append", default=[], metavar="REL=NAME",
                     help="with --single-file: another built page, e.g. sim/robosuite/lift.html=lift.html")
     a = ap.parse_args(argv)
-    s = Site(a.root.resolve(), a.out.resolve(), a.repo_url)
+    s = Site(a.root.resolve(), a.out.resolve(), a.repo_url, load_claims(a.claims, a.repo_url))
     stats = s.build()
     if not a.no_cname:
         (s.out / "CNAME").write_text(a.cname.strip() + "\n")

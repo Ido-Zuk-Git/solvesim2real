@@ -658,6 +658,9 @@ class Tools(unittest.TestCase):
         self.assertNotIn("pages: write", top)
         self.assertIn("pages: write", deploy)
         self.assertIn("id-token: write", deploy)
+        self.assertIn("--claims", top)                        # claims are read at build time ...
+        self.assertIn("issues:", pg.split("permissions:")[0])   # ... and an issue change rebuilds the site
+        self.assertNotIn("issues: write", pg)
 
     def test_compile_all(self):
         for p in REPO.rglob("*.py"):
@@ -1082,6 +1085,46 @@ class Site(unittest.TestCase):
                 self.assertIn(needle, fpage)
             self.assertNotIn("Latest verified finding", home)
             self.assertNotIn("one per case", home)
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
+
+    def test_claims(self):
+        """An open "Claim: <benchmark> / <case>" issue makes a case without a record count as work started and names who
+        claimed it; a case with a record keeps its own state; pull requests, closed issues, other titles, foreign URLs and
+        unknown cases are not claims (unknown ones are reported)."""
+        tmp = sandbox(Path(tempfile.mkdtemp(prefix="ss2r-claims-")))
+        out, issues = tmp / "dist", tmp / "issues.jsonl"
+        u = "https://github.com/Ido-Zuk-Git/solvesim2real/issues/"
+        rows = [
+            {"number": 3, "title": f"Claim: {TB} / {TC}", "html_url": u + "3", "state": "open", "user": "rotemov", "pull_request": None},
+            {"number": 4, "title": f"claim: {TB} / {TS}", "html_url": u + "4", "state": "open", "user": {"login": "nlevhari"}},
+            {"number": 1, "title": "Claim: robosuite / lift", "html_url": u + "1", "state": "open", "user": "Ido-Zuk-Git"},
+            {"number": 5, "title": f"Claim: {TB} / place-the-cube", "html_url": u + "5", "state": "open", "user": "a",
+             "pull_request": {"url": "x"}},
+            {"number": 6, "title": f"Claim: {TB} / place-the-cube", "html_url": u + "6", "state": "closed", "user": "a"},
+            {"number": 7, "title": f"Claim: {TB} / place-the-cube", "html_url": "https://evil.example/6", "state": "open", "user": "a"},
+            {"number": 8, "title": "Site: typo", "html_url": u + "8", "state": "open", "user": "a"},
+            {"number": 9, "title": f"Claim: {TB} / no-such-case", "html_url": u + "9", "state": "open", "user": "a"},
+        ]
+        issues.write_text("\n".join(json.dumps(r) for r in rows) + "\n")
+        try:
+            r = subprocess.run([PY, str(REPO / "site/build.py"), "--root", str(tmp), "--out", str(out), "--no-cname",
+                                "--claims", str(issues)], **NO_TTY)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            stats = json.loads(r.stdout)
+            self.assertEqual(stats["claims"], {"shown": 1, "unmatched": [f"Claim: {TB} / no-such-case"]})
+            self.assertEqual((stats["states"]["work started"], stats["states"]["PR sent"]), (1, 1))   # Lift keeps its PR
+            idx = json.loads((out / "data/index.json").read_text())
+            (ri, claim), = idx["claims"].items()
+            row = idx["rows"][int(ri)]
+            self.assertEqual((idx["benchmarks"][row[0]][0], row[1], idx["states"][row[3]], row[4]), (TB, TC, "work started", 0))
+            self.assertEqual(claim, [["rotemov", u + "3"], ["nlevhari", u + "4"]])   # oldest first; by id or by slug
+            self.assertIn("claimed by", (REPO / "site/static/site.js").read_text())
+            # without --claims (or with an empty file) nothing is claimed
+            issues.write_text("")
+            r = subprocess.run([PY, str(REPO / "site/build.py"), "--root", str(tmp), "--out", str(out), "--no-cname",
+                                "--claims", str(issues)], **NO_TTY)
+            self.assertEqual(json.loads(r.stdout)["claims"], {"shown": 0, "unmatched": []})
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
 

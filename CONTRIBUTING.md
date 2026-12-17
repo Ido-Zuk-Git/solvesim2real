@@ -9,6 +9,9 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
 1. Pick an open simulation on [solvesim2real.com](https://solvesim2real.com) (or in
    `registry/benchmarks/`). Check `registry/progress/` and the open issues and pull requests, so two
    people do not work on the same case; open an issue ("Claim a simulation") to say you are on it.
+   Keep its title `Claim: <benchmark> / <case>`: the website then shows the case as started, claimed
+   by you, until your progress record is merged; closing the issue without a record takes the claim
+   off the site.
    A case whose record has an **active** run is taken. A case whose runs all ended (finished,
    rejected, or ruled not a bug) may get a new run: add yours to the same record; earlier runs are
    kept.
