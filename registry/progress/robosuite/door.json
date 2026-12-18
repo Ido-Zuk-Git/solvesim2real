@@ -51,22 +51,22 @@
         "corrector": {
           "status": "recorded",
           "cli": "codex",
-          "model": "gpt-6.3-astra",
+          "model": "gpt-6.2-sol",
           "tested_template": false,
-          "note": null
+          "note": "several: codex/gpt-6.2-sol, codex/gpt-6.3-astra"
         },
         "reviewer": {
           "status": "recorded",
           "cli": "codex",
-          "model": "gpt-6.3-astra",
+          "model": "gpt-6.2-sol",
           "tested_template": false,
-          "note": null
+          "note": "several: codex/gpt-6.2-sol, codex/gpt-6.3-astra"
         }
       },
       "contributor": "nlevhari",
       "status": "active",
       "started": "2026-12-16T17:07:43Z",
-      "updated": "2026-12-16T23:17:18Z",
+      "updated": "2026-12-17T22:53:06Z",
       "simulator": {
         "name": "robosuite",
         "version": "1.5.2",
@@ -467,6 +467,130 @@
             }
           ],
           "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "door-R01",
+          "status": "done",
+          "started": "2026-12-17T14:17:22Z",
+          "ended": "2026-12-17T16:07:42Z",
+          "duration_s": 6640.5,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.2-sol",
+            "tested_template": false
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 7,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.2-sol",
+                "tested_template": false
+              },
+              "start": "2026-12-17T14:17:22Z",
+              "end": "2026-12-17T16:07:42Z",
+              "duration_s": 6640.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "door-R01",
+          "status": "done",
+          "started": "2026-12-17T16:07:58Z",
+          "ended": "2026-12-17T17:36:19Z",
+          "duration_s": 5338.4,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.2-sol",
+            "tested_template": false
+          },
+          "outcome": "return",
+          "launches": [
+            {
+              "nn": 8,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.2-sol",
+                "tested_template": false
+              },
+              "start": "2026-12-17T16:07:58Z",
+              "end": "2026-12-17T17:36:19Z",
+              "duration_s": 5338.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "door-R01",
+          "status": "done",
+          "started": "2026-12-17T18:13:56Z",
+          "ended": "2026-12-17T21:30:53Z",
+          "duration_s": 11899.8,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.2-sol",
+            "tested_template": false
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 8,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.2-sol",
+                "tested_template": false
+              },
+              "start": "2026-12-17T18:13:56Z",
+              "end": "2026-12-17T21:30:53Z",
+              "duration_s": 11899.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": "Verification resumed on the same frozen revision after a VM interruption."
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "door-R01",
+          "status": "done",
+          "started": "2026-12-17T21:31:27Z",
+          "ended": "2026-12-17T22:53:06Z",
+          "duration_s": 4972.2,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.2-sol",
+            "tested_template": false
+          },
+          "outcome": "reject",
+          "launches": [
+            {
+              "nn": 9,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.2-sol",
+                "tested_template": false
+              },
+              "start": "2026-12-17T21:31:27Z",
+              "end": "2026-12-17T22:53:06Z",
+              "duration_s": 4972.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
         }
       ],
       "findings": [
@@ -497,10 +621,10 @@
             "review": {
               "outcome": "reject",
               "by": "Reviewer (agent)",
-              "summary": "F1 no F2 yes F3 yes F4 no F5 yes; returned once before"
+              "summary": "Both motor regressions passed. Joint mass and inertia variation failed at seed 46. Door seed 1 exceeded the 5% runtime limit."
             },
             "cost_pct": null,
-            "level": "The MJCF assigns too much second moment to compact bodies. That distorts both the air loads and the mass matrix used in operational space control (OSC). The ..."
+            "level": "Robosuite Panda assets and arm control"
           },
           "upstream_pr": null,
           "contributor": "nlevhari",
@@ -665,9 +789,9 @@
             "id": "door-F01",
             "case": "door-R01",
             "status": "rejected",
-            "level": "The MJCF assigns too much second moment to compact bodies. That distorts both the air loads and the mass matrix used in operational space control (OSC). The ...",
+            "level": "Robosuite Panda assets and arm control",
             "reviewer": "reject",
-            "reviewer_answers": "F1 no F2 yes F3 yes F4 no F5 yes",
+            "reviewer_answers": "F1 no F2 no F3 yes F4 no F5 yes",
             "returned_once": true,
             "send_verdict": null
           }

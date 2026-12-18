@@ -1,5 +1,5 @@
 diff --git a/robosuite/controllers/composite/composite_controller.py b/robosuite/controllers/composite/composite_controller.py
-index 423f368c..51174b14 100644
+index 423f368c..46d0f27f 100644
 --- a/robosuite/controllers/composite/composite_controller.py
 +++ b/robosuite/controllers/composite/composite_controller.py
 @@ -3,12 +3,14 @@ import re
@@ -17,19 +17,41 @@ index 423f368c..51174b14 100644
  from robosuite.utils.ik_utils import IKSolver, get_nullspace_gains
  from robosuite.utils.log_utils import ROBOSUITE_DEFAULT_LOGGER
  
-@@ -49,6 +51,7 @@ class CompositeController:
+@@ -49,6 +51,8 @@ class CompositeController:
          self.arms = self.robot_model.arms
  
          self._applied_action_dict = {}
-+        self._last_arm_command = {}
++        self._arm_motor_indexes = {}
++        self._last_arm_gravity = {}
  
      def load_controller_config(
          self, part_controller_config, composite_controller_specific_config: Optional[Dict] = None
-@@ -103,15 +106,54 @@ class CompositeController:
+@@ -66,6 +70,20 @@ class CompositeController:
+         self.part_controllers.clear()
+         self._action_split_indexes.clear()
+         self._init_controllers()
++        if self.robot_model.arm_torque_rate_limit is not None:
++            model = self.sim.model
++            motors_by_joint = {
++                model.joint_name2id(joint): model.actuator_name2id(motor)
++                for joint, motor in zip(self.robot_model.arm_joints, self.robot_model.arm_actuators)
++            }
++            self._arm_motor_indexes = {
++                arm: np.array([motors_by_joint[joint] for joint in self.part_controllers[arm].joint_index])
++                for arm in self.arms
++                if arm in self.part_controllers
++            }
++            # Forward dynamics may be called again after the step with new limits.
++            if self._arm_motor_indexes and self.sim.last_actuator_force is None:
++                self.sim.last_actuator_force = np.zeros(model.nu)
+         self._validate_composite_controller_specific_config()
+         self.setup_action_split_idx()
+ 
+@@ -103,15 +121,57 @@ class CompositeController:
              controller.set_goal(action)
  
      def reset(self):
-+        self._last_arm_command.clear()
++        self._last_arm_gravity.clear()
          for part_name, controller in self.part_controllers.items():
              controller.reset_goal()
  
@@ -40,20 +62,22 @@ index 423f368c..51174b14 100644
 +        if model.opt.disableflags & mujoco.mjtDisableBit.mjDSBL_GRAVITY:
 +            gravity = np.zeros(3)
 +
-+        # Disabled arms hold their motor torque while gravity can change with pose.
-+        # Track the applied command without calling the controller or writing ctrl.
-+        enabled = torque is not None
-+        if not enabled:
-+            torque = data.qfrc_actuator[controller.qvel_index]
 +        now = data.time
-+        if arm not in self._last_arm_command or now < self._last_arm_command[arm][0]:
-+            self._last_arm_command[arm] = now, np.zeros(len(torque))
-+        previous_time, previous = self._last_arm_command[arm]
++        fresh = arm not in self._last_arm_gravity or now < self._last_arm_gravity[arm][0]
++        motors = self._arm_motor_indexes[arm]
++        if fresh:
++            self._last_arm_gravity[arm] = now, np.zeros(len(motors))
++        previous_time, previous_gravity = self._last_arm_gravity[arm]
 +        output = limit_arm_torques(
-+            torque,
-+            previous,
++            torque if torque is not None else previous_gravity,
++            previous_gravity,
++            self.sim.last_actuator_force,
 +            self.robot_model.arm_torque_rate_limit * min(now - previous_time, model.opt.timestep),
 +            *controller.actuator_limits,
++            motors,
++            model.actuator_ctrlrange,
++            model.actuator_forcelimited,
++            model.actuator_forcerange,
 +            np.asarray(controller.joint_index),
 +            gravity,
 +            model.jnt_bodyid,
@@ -62,9 +86,10 @@ index 423f368c..51174b14 100644
 +            data.xipos,
 +            data.xanchor,
 +            data.xaxis,
-+            enabled,
++            fresh,
++            torque is not None,
 +        )
-+        self._last_arm_command[arm] = now, previous
++        self._last_arm_gravity[arm] = now, previous_gravity
 +        return output
 +
      def run_controller(self, enabled_parts):
@@ -75,7 +100,7 @@ index 423f368c..51174b14 100644
 -                self._applied_action_dict[part_name] = controller.run_controller()
 +            enabled = enabled_parts.get(part_name, False)
 +            action = controller.run_controller() if enabled else None
-+            if self.robot_model.arm_torque_rate_limit is not None and part_name in self.arms:
++            if part_name in self._arm_motor_indexes:
 +                action = self._limit_arm_torque(part_name, controller, action)
 +            if enabled:
 +                self._applied_action_dict[part_name] = action
@@ -171,7 +196,7 @@ index fb946348..810cd0e4 100644
                  </body>
              </body>
 diff --git a/robosuite/models/assets/robots/panda/robot.xml b/robosuite/models/assets/robots/panda/robot.xml
-index 369cd416..37b1dfb2 100644
+index 369cd416..4a928f22 100644
 --- a/robosuite/models/assets/robots/panda/robot.xml
 +++ b/robosuite/models/assets/robots/panda/robot.xml
 @@ -3,11 +3,11 @@
@@ -254,7 +279,7 @@ index 369cd416..37b1dfb2 100644
                      <geom type="mesh" group="0" mesh="link6" name="link6_collision"/>
                      <body name="link7" pos="0.088 0 0" quat="0.707107 0.707107 0 0">
 -                      <inertial pos="0 0 0.08" mass="0.5" diaginertia="0.05 0.05 0.05"/>
-+                      <inertial pos="0.0128283526 -0.0042959401 0.0957453911" mass="0.6271432862" fullinertia="0.00184722253 0.00035082927 0.00210906839 -0.00056787386 -0.00000984227 0.00000248742"/>
++                      <inertial pos="0.0128283526 -0.0042959401 0.0957453911" mass="0.6271432862" quat="0.54399842538676513 0.371727302336054 -0.60168039843251786 0.45151436745331719" diaginertia="0.0021021080136825058 0.0020369033254066522 0.00015108172950082898"/>
                        <joint name="joint7" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.01"/>
                        <geom mesh="link7_vis_0" material="Part__Mirroring004_004_002" type="mesh" contype="0" conaffinity="0" group="1"/>
                        <geom mesh="link7_vis_1" material="Part__Mirroring001_004_002" type="mesh" contype="0" conaffinity="0" group="1"/>
@@ -294,20 +319,78 @@ index c41319f2..2e901ac1 100644
      def __init__(self, fname: str, idn=0):
          super().__init__(fname, idn=idn)
  
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..1de63648 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -1073,6 +1073,7 @@ class MjSim:
+ 
+         # offscreen render context object
+         self._render_context_offscreen = None
++        self.last_actuator_force = None
+ 
+     @classmethod
+     def from_xml_string(cls, xml):
+@@ -1089,6 +1090,8 @@ class MjSim:
+     def reset(self):
+         """Reset simulation."""
+         mujoco.mj_resetData(self.model._model, self.data._data)
++        if self.last_actuator_force is not None:
++            self.last_actuator_force.fill(0)
+ 
+     def forward(self):
+         """Forward call to synchronize derived quantities."""
+@@ -1097,6 +1100,8 @@ class MjSim:
+     def step(self, with_udd=True):
+         """Step simulation."""
+         mujoco.mj_step(self.model._model, self.data._data)
++        if self.last_actuator_force is not None:
++            np.copyto(self.last_actuator_force, self.data.actuator_force)
+ 
+     def step1(self):
+         """Step1 (before actions are set)."""
+@@ -1105,6 +1110,8 @@ class MjSim:
+     def step2(self):
+         """Step2 (after actions are set)."""
+         mujoco.mj_step2(self.model._model, self.data._data)
++        if self.last_actuator_force is not None:
++            np.copyto(self.last_actuator_force, self.data.actuator_force)
+ 
+     def render(
+         self,
 diff --git a/robosuite/utils/control_utils.py b/robosuite/utils/control_utils.py
-index 18cc0a6b..fe579432 100644
+index 18cc0a6b..f904e44a 100644
 --- a/robosuite/utils/control_utils.py
 +++ b/robosuite/utils/control_utils.py
-@@ -4,6 +4,37 @@ import robosuite.utils.transform_utils as trans
+@@ -4,6 +4,64 @@ import robosuite.utils.transform_utils as trans
  from robosuite.utils.numba import jit_decorator
  
  
 +@jit_decorator
 +def limit_arm_torques(
-+    torque, previous, change, low, high, joints, gravity, body_id, parent, mass, com, anchor, axis, enabled
++    torque,
++    previous_gravity,
++    last_force,
++    change,
++    low,
++    high,
++    motors,
++    ctrl_range,
++    force_limited,
++    force_range,
++    joints,
++    gravity,
++    body_id,
++    parent,
++    mass,
++    com,
++    anchor,
++    axis,
++    fresh,
++    enabled,
 +):
-+    """Limit gravity-free hinge commands and motor effort. Update the previous command in place."""
-+    output = np.empty_like(previous)
++    """Limit unit-gear direct motors and record holding torque for the next physics step."""
++    output = np.empty_like(previous_gravity)
 +    gx, gy, gz = gravity
 +    for i, joint in enumerate(joints):
 +        # Sum live first moments about the hinge. DynamicsModder can change
@@ -323,13 +406,21 @@ index 18cc0a6b..fe579432 100644
 +        ax, ay, az = axis[joint]
 +        holding = ax * (gy * z - gz * y) + ay * (gz * x - gx * z) + az * (gx * y - gy * x)
 +        if enabled:
-+            lower = max(low[i], previous[i] - change)
-+            upper = min(high[i], previous[i] + change)
-+            command = min(max(torque[i] - holding, lower), upper)
-+            output[i] = min(max(command + holding, low[i]), high[i])
-+        else:
-+            output[i] = torque[i]
-+        previous[i] = output[i] - holding
++            motor = motors[i]
++            previous = 0.0 if fresh else last_force[motor] - previous_gravity[i]
++            # The recommendation yields to slew. The motor's achievable force is
++            # the control interval (also enforced by Robot) after force clipping.
++            command = min(max(torque[i] - holding, low[i]), high[i])
++            command = min(max(command, previous - change), previous + change)
++            ctrl_low, ctrl_high = ctrl_range[motor]
++            motor_low, motor_high = ctrl_low, ctrl_high
++            if force_limited[motor]:
++                force_low, force_high = force_range[motor]
++                motor_low = min(max(ctrl_low, force_low), force_high)
++                motor_high = min(max(ctrl_high, force_low), force_high)
++            force = min(max(command + holding, motor_low), motor_high)
++            output[i] = min(max(force, ctrl_low), ctrl_high)
++        previous_gravity[i] = holding
 +    return output
 +
 +
@@ -338,10 +429,10 @@ index 18cc0a6b..fe579432 100644
      """
 diff --git a/tests/test_robots/test_panda.py b/tests/test_robots/test_panda.py
 new file mode 100644
-index 00000000..5a7e1af3
+index 00000000..64fd4d74
 --- /dev/null
 +++ b/tests/test_robots/test_panda.py
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,241 @@
 +"""Check the Panda's drive at physics frequency and its finger assembly after compilation."""
 +
 +import mujoco
@@ -349,6 +440,7 @@ index 00000000..5a7e1af3
 +import pytest
 +
 +import robosuite as suite
++from robosuite.controllers import load_composite_controller_config
 +from robosuite.utils.mjmod import DynamicsModder
 +
 +
@@ -405,6 +497,158 @@ index 00000000..5a7e1af3
 +            if scenario == "normal":
 +                np.testing.assert_allclose(peak, limits)
 +            del static, model, data
++    finally:
++        env.close()
++
++
++def test_panda_torque_rate_at_reenable():
++    config = load_composite_controller_config(robot="Panda")
++    limits = np.array([87] * 4 + [12] * 3)
++    config["body_parts"]["right"].update(type="JOINT_TORQUE", output_min=(-limits).tolist(), output_max=limits.tolist())
++    env = suite.make(
++        "Lift",
++        robots="Panda",
++        controller_configs=config,
++        control_freq=10,
++        initialization_noise=None,
++        has_offscreen_renderer=False,
++        use_camera_obs=False,
++        seed=3,
++    )
++    try:
++        env.reset()
++        robot = env.robots[0]
++        model, data = env.sim.model._model, env.sim.data._data
++        dofs = model.jnt_dofadr[robot.arm_joint_indexes]
++        static = mujoco.MjData(model)
++        step2 = env.sim.step2
++        samples = []
++
++        def record_step():
++            static.qpos[:] = data.qpos
++            mujoco.mj_forward(model, static)
++            step2()
++            samples.append((data.qfrc_actuator[dofs], static.qfrc_bias[dofs], robot.enabled("right")))
++
++        env.sim.step2 = record_step
++        for step, value in enumerate([-0.122] * 5 + [1, 0, 0]):
++            robot.enable_parts(right=step != 6)
++            action = np.zeros(env.action_dim)
++            action[1] = value
++            env.step(action)
++
++        motor, gravity, enabled = map(np.array, zip(*samples))
++        command = motor - gravity
++        np.testing.assert_allclose(command[0], 0, atol=1e-10)
++        np.testing.assert_array_equal(np.flatnonzero(~enabled), np.arange(300, 350))
++        np.testing.assert_array_equal(motor[300:350], np.broadcast_to(motor[299], (50, len(limits))))
++        assert np.all(abs(motor) <= limits)
++        # Joint 2 can meet the rate limit after the hold only by exceeding the recommendation.
++        assert command[349, 1] - limits[1] > 1000 * model.opt.timestep
++        assert command[350, 1] > limits[1]
++        assert command[351, 1] <= limits[1]
++        assert np.all(abs(np.diff(command, axis=0)) < 1000 * model.opt.timestep)
++    finally:
++        env.close()
++
++
++@pytest.mark.parametrize("sign,lite_physics", [(1, True), (-1, False)])
++def test_panda_torque_rate_at_live_motor_limits(sign, lite_physics):
++    config = load_composite_controller_config(robot="Panda")
++    limits = np.array([87] * 4 + [12] * 3)
++    config["body_parts"]["right"].update(type="JOINT_TORQUE", output_min=(-limits).tolist(), output_max=limits.tolist())
++    env = suite.make(
++        "Lift",
++        robots="Panda",
++        controller_configs=config,
++        control_freq=500,
++        initialization_noise=None,
++        has_offscreen_renderer=False,
++        use_camera_obs=False,
++        hard_reset=False,
++        lite_physics=lite_physics,
++        seed=3,
++    )
++    try:
++        env.reset()
++        robot = env.robots[0]
++        model, data = env.sim.model._model, env.sim.data._data
++        static = mujoco.MjData(model)
++        actuator = robot._ref_arm_joint_actuator_indexes[4]
++        dof = model.jnt_dofadr[robot.arm_joint_indexes[4]]
++        model.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_GRAVITY
++        action = np.zeros(env.action_dim)
++        action[4] = sign
++        controller = robot.part_controllers["right"]
++        run_controller = controller.run_controller
++        request = None
++
++        def record_request():
++            nonlocal request
++            torque = run_controller()
++            request = torque[4]
++            return torque
++
++        controller.run_controller = record_request
++        previous = 0.0
++
++        def step(ctrl_cap=12, force_cap=None, enabled=True, narrow_control=False):
++            nonlocal previous
++            control = [-ctrl_cap, ctrl_cap]
++            if narrow_control:
++                control = sorted([5 * sign, ctrl_cap * sign])
++            model.actuator_ctrlrange[actuator] = control
++            model.actuator_forcelimited[actuator] = force_cap is not None
++            if force_cap is not None:
++                model.actuator_forcerange[actuator] = [-force_cap, force_cap]
++            reachable = np.clip(control, -force_cap, force_cap) if force_cap is not None else control
++
++            robot.enable_parts(right=enabled)
++            static.qpos[:] = data.qpos
++            mujoco.mj_forward(model, static)
++            gravity = static.qfrc_bias[dof]
++            time, held = data.time, data.ctrl[actuator]
++            env.step(action.copy())
++            np.testing.assert_allclose(data.time - time, model.opt.timestep)
++            applied = data.actuator_force[actuator]
++            np.testing.assert_equal(applied, data.qfrc_actuator[dof])
++            if enabled:
++                radius = (1000 - 1e-3) * model.opt.timestep if time else 0
++                low, high = np.array(reachable) - gravity
++                slew_low, slew_high = np.clip([previous - radius, previous + radius], low, high)
++                goal = np.clip(request - gravity, -limits[4], limits[4])
++                expected = np.clip(goal, slew_low, slew_high) + gravity
++                np.testing.assert_allclose(applied, expected, atol=1e-10, rtol=0)
++            else:
++                assert data.ctrl[actuator] == held
++                expected = (
++                    np.clip(held, *control)
++                    if force_cap is None
++                    else np.clip(np.clip(held, *control), -force_cap, force_cap)
++                )
++                np.testing.assert_equal(applied, expected)
++            previous = applied - gravity
++            return applied
++
++        for _ in range(16):
++            step()
++        for _ in range(2):
++            assert step(ctrl_cap=3) == 3 * sign
++            np.testing.assert_allclose(step(), 4.999998 * sign, atol=1e-10, rtol=0)
++            step()
++            assert step(force_cap=3, narrow_control=True) == 3 * sign
++            assert data.ctrl[actuator] == 5 * sign
++            np.testing.assert_allclose(step(), 4.999998 * sign, atol=1e-10, rtol=0)
++            step()
++        model.opt.disableflags &= ~int(mujoco.mjtDisableBit.mjDSBL_GRAVITY)
++        step()
++        assert step(force_cap=3, enabled=False) == 3 * sign
++        assert abs(data.ctrl[actuator]) > 3
++        step(ctrl_cap=2, enabled=False)
++        # Full forward recomputes force from held ctrl under the restored bounds.
++        # Only the force from the completed derated step belongs in slew history.
++        step()
++        step()
 +    finally:
 +        env.close()
 +
