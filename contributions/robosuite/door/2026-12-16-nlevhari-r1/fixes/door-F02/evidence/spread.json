@@ -1,0 +1,642 @@
+{
+  "Lift-Panda": [
+    {
+      "task": "Lift-Panda",
+      "seed": 0,
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+      "nq": 16,
+      "act_dim": 7,
+      "action_digest": "e73e1e0670a90f675ab7f3426d032b50c15f228300b29cc9d63350920a69ec1c",
+      "hash": "8902a3a8cdcb2e093cd67ca09b94becb36b6ae2387c10c279d110967f9a06e29",
+      "steps": 2000,
+      "reward": 0.0,
+      "success": false,
+      "peak_normal_N": 0.0,
+      "impulse_Ns": 0.0,
+      "max_depth_m": 0.0,
+      "hinge_final": 0.0,
+      "hinge_peak": 0.0,
+      "peak_abs_qvel": 1.6911149410112816,
+      "contact_steps": 1977,
+      "warnings": 0,
+      "solver_max": 6
+    },
+    {
+      "task": "Lift-Panda",
+      "seed": 0,
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "nq": 16,
+      "act_dim": 7,
+      "action_digest": "e73e1e0670a90f675ab7f3426d032b50c15f228300b29cc9d63350920a69ec1c",
+      "hash": "8902a3a8cdcb2e093cd67ca09b94becb36b6ae2387c10c279d110967f9a06e29",
+      "steps": 2000,
+      "reward": 0.0,
+      "success": false,
+      "peak_normal_N": 0.0,
+      "impulse_Ns": 0.0,
+      "max_depth_m": 0.0,
+      "hinge_final": 0.0,
+      "hinge_peak": 0.0,
+      "peak_abs_qvel": 1.6911149410112816,
+      "contact_steps": 1977,
+      "warnings": 0,
+      "solver_max": 6
+    }
+  ],
+  "Locked-IIWA": [
+    {
+      "task": "Locked-IIWA",
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+      "hash": "199013e9ac31aac8cbfe81c107f1151cc2388141c96b85478b7a7ef3771718c0",
+      "seed": 41,
+      "steps": 5000,
+      "action_digest": "692962d98960e940777787dc99c9b0c5b22f150b4ea5f233653805ec4e972497",
+      "initial_J": [
+        [
+          0.22271915835834402,
+          -0.01150489960133544
+        ],
+        [
+          -0.01150489960133544,
+          0.017620666243163923
+        ]
+      ],
+      "peak_speed": 3.414873011551968,
+      "latch_min": -0.018952370467976664,
+      "hinge_final": 0.3856965919559409,
+      "latch_final": -0.018300475964553958,
+      "contact_steps": 10,
+      "solver_max": 8,
+      "warnings": 0,
+      "success": true
+    },
+    {
+      "task": "Locked-IIWA",
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "hash": "df19f91ebd8285cd98b456552fc6b8d408810c2167d977ae6b79a73acf44f980",
+      "seed": 41,
+      "steps": 5000,
+      "action_digest": "692962d98960e940777787dc99c9b0c5b22f150b4ea5f233653805ec4e972497",
+      "initial_J": [
+        [
+          0.15033030926828783,
+          -0.0009609322976322121
+        ],
+        [
+          -0.0009609322976322121,
+          0.0012708966666666694
+        ]
+      ],
+      "peak_speed": 28.720326614729036,
+      "latch_min": -0.8353521129790816,
+      "hinge_final": 0.25182357606477745,
+      "latch_final": 0.09741577217784848,
+      "contact_steps": 0,
+      "solver_max": 8,
+      "warnings": 0,
+      "success": false
+    }
+  ],
+  "Locked-Sawyer": [
+    {
+      "task": "Locked-Sawyer",
+      "seed": 0,
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+      "nq": 11,
+      "act_dim": 7,
+      "hinge_J": 0.23576318234433744,
+      "body_centers": [
+        [
+          0.0296816,
+          -0.00152345,
+          0.0
+        ],
+        [
+          -0.017762,
+          0.0138544,
+          0.0
+        ]
+      ],
+      "principal": [
+        [
+          0.0913751,
+          0.0521615,
+          0.043714
+        ],
+        [
+          0.0483771,
+          0.0410001,
+          0.0111013
+        ]
+      ],
+      "handle_contact_mask": [
+        1,
+        1
+      ],
+      "handle_group": 0,
+      "latch_dofs": 1,
+      "action_digest": "27a90dc0879d45cabf70039c86dc43c8f0e060e0aef24e93f6d97701115fbb8f",
+      "hash": "dae10713fefd70dee2384d979d8828b23d30f9421cbab97913084ce0714fa4f6",
+      "steps": 5000,
+      "reward": 0.0,
+      "success": false,
+      "peak_normal_N": 0.0,
+      "impulse_Ns": 0.0,
+      "max_depth_m": 0.0,
+      "hinge_final": 5.90054440369715e-07,
+      "hinge_peak": 5.90054440369715e-07,
+      "peak_abs_qvel": 1.7056473704192896,
+      "contact_steps": 5000,
+      "warnings": 0,
+      "solver_max": 5
+    },
+    {
+      "task": "Locked-Sawyer",
+      "seed": 0,
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "nq": 11,
+      "act_dim": 7,
+      "hinge_J": 0.1459407315153642,
+      "body_centers": [
+        [
+          0.0296816,
+          -0.00152345,
+          0.0
+        ],
+        [
+          0.0998,
+          -0.0855,
+          0.0
+        ]
+      ],
+      "principal": [
+        [
+          0.020551659583333336,
+          0.011192437866666669,
+          0.01027948161666667
+        ],
+        [
+          0.0004232076666666667,
+          0.00040856583739756996,
+          3.863849593576345e-05
+        ]
+      ],
+      "handle_contact_mask": [
+        1,
+        1
+      ],
+      "handle_group": 0,
+      "latch_dofs": 1,
+      "action_digest": "27a90dc0879d45cabf70039c86dc43c8f0e060e0aef24e93f6d97701115fbb8f",
+      "hash": "2b470c801b4609c38e49ced3d1b497d0179b8411ef6177d6db78d9cb5de81178",
+      "steps": 5000,
+      "reward": 0.0,
+      "success": false,
+      "peak_normal_N": 0.0,
+      "impulse_Ns": 0.0,
+      "max_depth_m": 0.0,
+      "hinge_final": 2.5877011412014895e-07,
+      "hinge_peak": 1.2216576427205673e-05,
+      "peak_abs_qvel": 1.7056473704192896,
+      "contact_steps": 5000,
+      "warnings": 0,
+      "solver_max": 5
+    }
+  ],
+  "Release-Panda": [
+    {
+      "task": "Release-Panda",
+      "seed": 0,
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+      "nq": 11,
+      "act_dim": 7,
+      "hinge_J": 0.23576318234433744,
+      "body_centers": [
+        [
+          0.0296816,
+          -0.00152345,
+          0.0
+        ],
+        [
+          -0.017762,
+          0.0138544,
+          0.0
+        ]
+      ],
+      "principal": [
+        [
+          0.0913751,
+          0.0521615,
+          0.043714
+        ],
+        [
+          0.0483771,
+          0.0410001,
+          0.0111013
+        ]
+      ],
+      "handle_contact_mask": [
+        1,
+        1
+      ],
+      "handle_group": 0,
+      "latch_dofs": 1,
+      "action_digest": "ce42717bcbbbeee78d63ae224a0c97a66776f34f626812076698c178b4622e27",
+      "hash": "c866747ac4b2752fde7c41df118e411c9a2002782d4ed7642f13716f42e82d23",
+      "steps": 5000,
+      "reward": 0.0,
+      "success": false,
+      "peak_normal_N": 43.92446689368274,
+      "impulse_Ns": 176.67765763066296,
+      "max_depth_m": 0.0004867079064965319,
+      "hinge_final": 0.2162407157830854,
+      "hinge_peak": 0.40129670739339635,
+      "peak_abs_qvel": 2.788889541532201,
+      "contact_steps": 2363,
+      "warnings": 0,
+      "solver_max": 7
+    },
+    {
+      "task": "Release-Panda",
+      "seed": 0,
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "nq": 11,
+      "act_dim": 7,
+      "hinge_J": 0.1459407315153642,
+      "body_centers": [
+        [
+          0.0296816,
+          -0.00152345,
+          0.0
+        ],
+        [
+          0.0998,
+          -0.0855,
+          0.0
+        ]
+      ],
+      "principal": [
+        [
+          0.020551659583333336,
+          0.011192437866666669,
+          0.01027948161666667
+        ],
+        [
+          0.0004232076666666667,
+          0.00040856583739756996,
+          3.863849593576345e-05
+        ]
+      ],
+      "handle_contact_mask": [
+        1,
+        1
+      ],
+      "handle_group": 0,
+      "latch_dofs": 1,
+      "action_digest": "ce42717bcbbbeee78d63ae224a0c97a66776f34f626812076698c178b4622e27",
+      "hash": "1c06591ef221e96c71f4339c6c09e81a817bdbe6ff61c428bf791e10eda6eb32",
+      "steps": 5000,
+      "reward": 1.0,
+      "success": true,
+      "peak_normal_N": 42.47225466135103,
+      "impulse_Ns": 178.20915847705322,
+      "max_depth_m": 0.0006678844059431139,
+      "hinge_final": 0.39071300523411373,
+      "hinge_peak": 0.4014502420188618,
+      "peak_abs_qvel": 19.08397450690678,
+      "contact_steps": 2479,
+      "warnings": 0,
+      "solver_max": 7
+    }
+  ],
+  "Stack-Sawyer": [
+    {
+      "task": "Stack-Sawyer",
+      "seed": 0,
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+      "nq": 23,
+      "act_dim": 7,
+      "action_digest": "e73e1e0670a90f675ab7f3426d032b50c15f228300b29cc9d63350920a69ec1c",
+      "hash": "6282eaafd9e76494465ed2a62cd8c54f9f213d87d01452258a3c899380734186",
+      "steps": 2000,
+      "reward": 0.0,
+      "success": false,
+      "peak_normal_N": 0.0,
+      "impulse_Ns": 0.0,
+      "max_depth_m": 0.0,
+      "hinge_final": 0.0,
+      "hinge_peak": 0.0,
+      "peak_abs_qvel": 0.8087010207001296,
+      "contact_steps": 2000,
+      "warnings": 0,
+      "solver_max": 7
+    },
+    {
+      "task": "Stack-Sawyer",
+      "seed": 0,
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "nq": 23,
+      "act_dim": 7,
+      "action_digest": "e73e1e0670a90f675ab7f3426d032b50c15f228300b29cc9d63350920a69ec1c",
+      "hash": "6282eaafd9e76494465ed2a62cd8c54f9f213d87d01452258a3c899380734186",
+      "steps": 2000,
+      "reward": 0.0,
+      "success": false,
+      "peak_normal_N": 0.0,
+      "impulse_Ns": 0.0,
+      "max_depth_m": 0.0,
+      "hinge_final": 0.0,
+      "hinge_peak": 0.0,
+      "peak_abs_qvel": 0.8087010207001296,
+      "contact_steps": 2000,
+      "warnings": 0,
+      "solver_max": 7
+    }
+  ],
+  "Unlocked-Panda": [
+    {
+      "task": "Unlocked-Panda",
+      "seed": 0,
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+      "nq": 10,
+      "act_dim": 7,
+      "hinge_J": 0.23576318234433744,
+      "body_centers": [
+        [
+          0.0296816,
+          -0.00152345,
+          0.0
+        ],
+        [
+          -0.017762,
+          0.0138544,
+          0.0
+        ]
+      ],
+      "principal": [
+        [
+          0.0913751,
+          0.0521615,
+          0.043714
+        ],
+        [
+          0.0483771,
+          0.0410001,
+          0.0111013
+        ]
+      ],
+      "handle_contact_mask": [
+        1,
+        1
+      ],
+      "handle_group": 1,
+      "latch_dofs": 0,
+      "action_digest": "27a90dc0879d45cabf70039c86dc43c8f0e060e0aef24e93f6d97701115fbb8f",
+      "hash": "016a04383ab6b658e7326ad363b5b062a14d48833c8f5914229d0a94b926b355",
+      "steps": 5000,
+      "reward": 1.0,
+      "success": true,
+      "peak_normal_N": 304.42389899533816,
+      "impulse_Ns": 563.4540039762628,
+      "max_depth_m": 0.0005247138226599092,
+      "hinge_final": 0.40301327772249645,
+      "hinge_peak": 0.404265532898867,
+      "peak_abs_qvel": 2.458723305314712,
+      "contact_steps": 3140,
+      "warnings": 0,
+      "solver_max": 8
+    },
+    {
+      "task": "Unlocked-Panda",
+      "seed": 0,
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "nq": 10,
+      "act_dim": 7,
+      "hinge_J": 0.15002687597482367,
+      "body_centers": [
+        [
+          0.0296816,
+          -0.00152345,
+          0.0
+        ],
+        [
+          0.0407387387387387,
+          -0.080472972972973,
+          0.0
+        ]
+      ],
+      "principal": [
+        [
+          0.020551659583333336,
+          0.011192437866666669,
+          0.01027948161666667
+        ],
+        [
+          0.0003435582363444529,
+          0.0002892332698586479,
+          7.589217369301106e-05
+        ]
+      ],
+      "handle_contact_mask": [
+        1,
+        1
+      ],
+      "handle_group": 1,
+      "latch_dofs": 0,
+      "action_digest": "27a90dc0879d45cabf70039c86dc43c8f0e060e0aef24e93f6d97701115fbb8f",
+      "hash": "5606eb8bc97d74566d0b82d1f590f29dfef058a8621dbf38ef41744e92ceb81a",
+      "steps": 5000,
+      "reward": 1.0,
+      "success": true,
+      "peak_normal_N": 335.4961877649431,
+      "impulse_Ns": 564.8342181545099,
+      "max_depth_m": 0.0005873624483250856,
+      "hinge_final": 0.4047304596873005,
+      "hinge_peak": 0.40661460805585553,
+      "peak_abs_qvel": 2.458723305314712,
+      "contact_steps": 3140,
+      "warnings": 0,
+      "solver_max": 8
+    }
+  ],
+  "seed0": [
+    {
+      "base": null,
+      "base_sha256": null,
+      "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+      "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+      "diff": null,
+      "diff_sha256": null,
+      "engine": "mujoco",
+      "engine_version": "3.9.0",
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+      "logs": null,
+      "matches_baseline": true,
+      "run_json": "<workspace>/pjl/fixes/door-F02/runs/cost/seed0/0/base/run.json",
+      "scene_metrics": {
+        "final_reward": 1.0,
+        "hinge_angle_rad": 0.40264746418342556,
+        "latch_angle_rad": 1.0028101455281277,
+        "peak_hinge_angle_rad": 0.4029691333176177,
+        "physics_steps": 5000,
+        "sim_time_s": 10.000000000000009,
+        "success": true
+      },
+      "seed": 0,
+      "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+      "sim_package": "robosuite",
+      "state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+      "version_file": "<workspace>/sim/version.json",
+      "wall_seconds": 2.9611403300004895
+    },
+    {
+      "base": null,
+      "base_sha256": null,
+      "baseline_state_hash": "315c863ea469fc74ee22fb7f358112bb3eb5cf1e66ff8070c4e4311a533c5cac",
+      "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+      "diff": "<workspace>/pjl/fixes/door-F02/fix.diff",
+      "diff_sha256": "75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "engine": "mujoco",
+      "engine_version": "3.9.0",
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "logs": null,
+      "matches_baseline": false,
+      "run_json": "<workspace>/pjl/fixes/door-F02/runs/cost/seed0/0/fixed/run.json",
+      "scene_metrics": {
+        "final_reward": 1.0,
+        "hinge_angle_rad": 0.40420898241475145,
+        "latch_angle_rad": 0.9540694281610655,
+        "peak_hinge_angle_rad": 0.40494913176700614,
+        "physics_steps": 5000,
+        "sim_time_s": 10.000000000000009,
+        "success": true
+      },
+      "seed": 0,
+      "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a/robosuite/__init__.py",
+      "sim_package": "robosuite",
+      "state_hash": "49605a1f005becb4285d3510ce87ba33bcac417fe87c4abe480e10d173e0efba",
+      "version_file": "<workspace>/sim/version.json",
+      "wall_seconds": 3.339690854001674
+    }
+  ],
+  "seed1": [
+    {
+      "base": null,
+      "base_sha256": null,
+      "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+      "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+      "diff": null,
+      "diff_sha256": null,
+      "engine": "mujoco",
+      "engine_version": "3.9.0",
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+      "logs": null,
+      "matches_baseline": true,
+      "run_json": "<workspace>/pjl/fixes/door-F02/runs/cost/seed1/0/base/run.json",
+      "scene_metrics": {
+        "final_reward": 1.0,
+        "hinge_angle_rad": 0.40261431374331674,
+        "latch_angle_rad": 1.0076995447116124,
+        "peak_hinge_angle_rad": 0.40296238993385736,
+        "physics_steps": 5000,
+        "sim_time_s": 10.000000000000009,
+        "success": true
+      },
+      "seed": 1,
+      "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+      "sim_package": "robosuite",
+      "state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+      "version_file": "<workspace>/sim/version.json",
+      "wall_seconds": 2.857948913006112
+    },
+    {
+      "base": null,
+      "base_sha256": null,
+      "baseline_state_hash": "914defa43dd40d6fb7bf1b1e92619d712b9ab6d1c469087d8365b8eb488b61aa",
+      "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+      "diff": "<workspace>/pjl/fixes/door-F02/fix.diff",
+      "diff_sha256": "75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "engine": "mujoco",
+      "engine_version": "3.9.0",
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "logs": null,
+      "matches_baseline": false,
+      "run_json": "<workspace>/pjl/fixes/door-F02/runs/cost/seed1/0/fixed/run.json",
+      "scene_metrics": {
+        "final_reward": 1.0,
+        "hinge_angle_rad": 0.4041588956179906,
+        "latch_angle_rad": 0.965471953574109,
+        "peak_hinge_angle_rad": 0.4048521538215132,
+        "physics_steps": 5000,
+        "sim_time_s": 10.000000000000009,
+        "success": true
+      },
+      "seed": 1,
+      "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a/robosuite/__init__.py",
+      "sim_package": "robosuite",
+      "state_hash": "94224b0a228c5feb4bfe5954f29d57a546f5ca1f12839f026f21cc8aa6a701ae",
+      "version_file": "<workspace>/sim/version.json",
+      "wall_seconds": 2.8924849899995024
+    }
+  ],
+  "seed2": [
+    {
+      "base": null,
+      "base_sha256": null,
+      "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+      "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+      "diff": null,
+      "diff_sha256": null,
+      "engine": "mujoco",
+      "engine_version": "3.9.0",
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff",
+      "logs": null,
+      "matches_baseline": true,
+      "run_json": "<workspace>/pjl/fixes/door-F02/runs/cost/seed2/0/base/run.json",
+      "scene_metrics": {
+        "final_reward": 1.0,
+        "hinge_angle_rad": 0.40258384685435056,
+        "latch_angle_rad": 1.0119038375023681,
+        "peak_hinge_angle_rad": 0.4028987368318699,
+        "physics_steps": 5000,
+        "sim_time_s": 10.000000000000009,
+        "success": true
+      },
+      "seed": 2,
+      "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py",
+      "sim_package": "robosuite",
+      "state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+      "version_file": "<workspace>/sim/version.json",
+      "wall_seconds": 2.8812882979982533
+    },
+    {
+      "base": null,
+      "base_sha256": null,
+      "baseline_state_hash": "da0c1a7f0e713bd0a1754b802cbee496b2c2ef71cd6ac62eaa220d76df917826",
+      "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+      "diff": "<workspace>/pjl/fixes/door-F02/fix.diff",
+      "diff_sha256": "75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "engine": "mujoco",
+      "engine_version": "3.9.0",
+      "export": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a",
+      "logs": null,
+      "matches_baseline": false,
+      "run_json": "<workspace>/pjl/fixes/door-F02/runs/cost/seed2/0/fixed/run.json",
+      "scene_metrics": {
+        "final_reward": 1.0,
+        "hinge_angle_rad": 0.40411220578672014,
+        "latch_angle_rad": 0.9742161958752199,
+        "peak_hinge_angle_rad": 0.40476032623766356,
+        "physics_steps": 5000,
+        "sim_time_s": 10.000000000000009,
+        "success": true
+      },
+      "seed": 2,
+      "sim_file": "<workspace>/sim/exports/robosuite-5ce6643f3092-pinned-75abe86ac827825db6b53dfbe3b7e044c47290a26405939e268f3ca8286ab11a/robosuite/__init__.py",
+      "sim_package": "robosuite",
+      "state_hash": "754213d6c9490d11cfd6b2e39d0d49a46db204bcfe4164417809ca9abc91c710",
+      "version_file": "<workspace>/sim/version.json",
+      "wall_seconds": 2.8711493160008104
+    }
+  ]
+}

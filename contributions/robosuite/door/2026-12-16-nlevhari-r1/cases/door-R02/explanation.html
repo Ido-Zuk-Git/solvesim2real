@@ -1,0 +1,1122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>door-R02 · How far can the mass reach?</title>
+
+<style>
+
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.4rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+
+
+.pjl {font-variant-numeric:tabular-nums}
+.pjl .kicker,.pjl th,.pjl .tag {font:600 .83rem/1.35 system-ui,sans-serif;color:var(--accent)}
+.pjl .kicker {letter-spacing:.09em;text-transform:uppercase;margin-bottom:.7rem}
+.pjl h1 {font-size:clamp(1.7rem,4.3vw,2.45rem);letter-spacing:-.025em}
+.pjl h2 {font-size:1.4rem;line-height:1.3}
+.pjl th {background:var(--box)}
+.pjl table {line-height:1.42}
+.pjl td:first-child {font-weight:600}
+.pjl figure {margin:1.4rem 0}
+.pjl .diagram {max-width:31rem;margin:0 auto}
+.pjl .eq {background:var(--box);padding:.65rem .85rem;border-left:3px solid var(--accent);grid-template-columns:minmax(0,1fr) auto}
+.pjl .eq .expression {font-size:1.12rem;line-height:1.6}
+.pjl .eq .why {margin:0}
+.pjl .eq sub,.pjl td sub {line-height:0}
+.pjl .small {font-size:.9em}
+.pjl svg text{font:italic 16px Georgia,serif}
+.pjl svg text.up{font:13px system-ui,sans-serif;fill:var(--fg)}
+.pjl svg text.strong{font:600 13px system-ui,sans-serif;fill:var(--fg)}
+.pjl svg .sub{font-size:12px}
+.pjl svg .soft{stroke:var(--muted);stroke-width:1.1;fill:var(--box)}
+.pjl svg .outline{stroke:var(--fg);stroke-width:1.2;fill:none}
+.pjl svg .measure{stroke:var(--accent);fill:none;stroke-width:1.6}
+.pjl svg .core{fill:var(--accent);fill-opacity:.22;stroke:var(--accent);stroke-width:1.3}
+.pjl svg .halo{paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.pjl svg .red{fill:var(--force)}
+.pjl svg .blue{fill:var(--accent)}
+.pjl figcaption,.pjl .src td {overflow-wrap:anywhere}
+.pjl figcaption b {color:var(--fg)}
+.pjl #sources a{overflow-wrap:anywhere}
+.pjl .src td {font-size:.88rem}
+.pjl .src :is(td,th):first-child {width:3.2rem;white-space:nowrap;overflow-wrap:normal}
+.pjl svg text.green {fill:var(--motion)}
+.pjl .numbers td:not(:first-child) {white-space:nowrap}
+.pjl .numbers td,.pjl .numbers th {padding-left:.22rem;padding-right:.22rem;text-align:right}
+.pjl .numbers :is(td,th):first-child {text-align:left}
+@media(max-width:520px){
+ .pjl td,.pjl th{padding:.35rem .24rem}
+ .pjl table{font-size:.87rem}
+ .pjl .eq{padding:.55rem .48rem}
+ .pjl .eq .expression{font-size:1rem}
+ .pjl .eq .why{font-size:.88rem}
+ .pjl th{font-size:.77rem}
+ .pjl .ablation {font-size:.81rem}
+ .pjl .kicker{font-size:.74rem;letter-spacing:.05em}
+}
+</style></head><body><main class="pjl">
+<div class="kicker">door-R02 · robosuite 1.5.2 · MuJoCo 3.9.0</div>
+<h1>How far can the door’s mass reach?</h1>
+<p class="lede">The latch has at least 7.60 times the rotational inertia its mass and size allow. The panel’s assigned mass distribution extends beyond its faces.</p>
+
+<section id="symbols"><h2>Notation</h2>
+<div class="scroll"><table class=""><thead><tr><th>Symbol</th><th>Meaning</th><th>Scene value and unit [E1–E3]</th></tr></thead><tbody>
+<tr><td><var>t</var></td><td>Elapsed simulation time</td><td>0–10 s</td></tr>
+<tr><td><var>O</var>, <var>C</var></td><td>Body origin and mass center</td><td>Spindle or panel midpoint, and offset center</td></tr>
+<tr><td><var>x, y, z</var></td><td>Body coordinates from <var>O</var>. At reset they run along the lever, through the panel and up.</td><td>m, Figures 3–4</td></tr>
+<tr><td><var>m</var></td><td>Mass of the body under test</td><td>0.1 kg latch, 2.43455 kg panel</td></tr>
+<tr><td>⟨ ⟩</td><td>Average weighted by mass, including all internal parts</td><td>Same unit as its argument</td></tr>
+<tr><td><var>u, v, w</var></td><td>Offsets along the body axes from <var>C</var></td><td>m, Figures 5a–b</td></tr>
+<tr><td><var>a, b</var></td><td>Conservative latch limits on absolute horizontal and vertical coordinates</td><td>0.150, 0.026 m</td></tr>
+<tr><td><var>h</var></td><td>Panel half-thickness</td><td>0.020 m</td></tr>
+<tr><td>I<sub>x</sub>, I<sub>y</sub>, I<sub>z</sub></td><td>Moments at <var>C</var> about axes parallel to the body axes</td><td>kg·m², Section 3</td></tr>
+<tr><td><var>J, H</var></td><td>Joint inertia entries for spindle and door hinge, respectively</td><td>0.017621, 0.235763 kg·m² at reset</td></tr>
+<tr><td><var>q, α</var></td><td>Latch angle and angular acceleration relative to panel. Positive clockwise viewed from handle.</td><td>1.12268 rad, −159.25 rad/s² at 8.726 s</td></tr>
+<tr><td><var>s, L</var></td><td>Distance with sign from box center along its longest principal direction, and full side length</td><td>m, from −1.084 to +1.084 for the 2.167 m latch proxy</td></tr>
+<tr><td>F<sub>x</sub>, F<sub>z</sub></td><td>Force components along the two axes in the spindle view</td><td>N, −28.46 and +36.66 for the pad</td></tr>
+<tr><td><var>T</var></td><td>Moment of a force about the spindle, positive clockwise</td><td>−1.77565 N·m for the pad</td></tr>
+<tr><td>i, j, k</td><td>Principal axes in cyclic order, starting with the component being evaluated</td><td>1, 2, 3 then 2, 3, 1 then 3, 1, 2 (indices)</td></tr>
+<tr><td>L<sub>i</sub>, L<sub>j</sub>, L<sub>k</sub></td><td>Full box lengths in that order</td><td>0.47271, 1.05295, 2.16715 m for the original latch in order 1, 2, 3</td></tr>
+<tr><td>D</td><td>Mean full length</td><td>1.23094 m for that box</td></tr>
+<tr><td>ρ, μ</td><td>Fluid density and dynamic viscosity</td><td>1.2 kg/m³, 2 × 10⁻⁵ Pa·s</td></tr>
+<tr><td>V<sub>i</sub>, Ω<sub>i</sub></td><td>Components of C’s velocity relative to air and of angular velocity along axis i</td><td>+0.013907 m/s, +0.0004782 rad/s on axis 1 at 6.022 s</td></tr>
+<tr><td>f<sub>i</sub>, g<sub>i</sub></td><td>Air force and direct couple at C along axis i</td><td>−268.02 μN, −0.10324 μN·m on axis 1 at 6.022 s</td></tr>
+<tr><td>f<sub>x</sub>, f<sub>y</sub>, f<sub>z</sub></td><td>Same air force along panel axes</td><td>−241.58, −0.12767, −116.08 μN on latch at 6.022 s</td></tr>
+<tr><td>g<sub>y</sub>, g<sub>z</sub></td><td>Direct couple on latch along panel axes through C</td><td>−49,213.51, +35,823.23 μN·m at 6.022 s</td></tr>
+<tr><td>r<sub>x</sub>, r<sub>y</sub>, r<sub>z</sub></td><td>Signed distances from the selected joint anchor to C in panel axes</td><td>mm in Figure 7c, e.g. −7.697, +13.854, +16.008 from spindle at 6.022 s</td></tr>
+<tr><td>τ<sub>y</sub>, τ<sub>z</sub></td><td>Air torque from one body about spindle and hinge, respectively</td><td>−49,218.27, +35,826.63 μN·m from latch at 6.022 s</td></tr>
+<tr><td>d</td><td>Distance of each panel block center from C along the panel’s horizontal axis</td><td>101.98039 mm</td></tr>
+</tbody></table></div>
+</section>
+<section id="see"><h2>1. The handle returns</h2>
+<figure><video src="evidence/key.mp4" preload="none" poster="evidence/handle.png" muted loop controls playsinline></video>
+<figcaption><b>Figure 1.</b> Seed 0 at one tenth speed, 8.50–8.90 s [E4]. The poster shows 8.710 s. Both runs open the door, ending at hinge angles of 0.40265 and 0.40355 rad [E1].</figcaption></figure>
+<figure><div class="diagram"><svg viewBox="0 0 368 239" role="img" aria-label="Lever return over time in the two logged runs">
+<path class="guide" d="M49,194 L329,194"/>
+<text class="up" x="42" y="198" text-anchor="end">1.00</text>
+<path class="guide" d="M49,164 L329,164"/>
+<text class="up" x="42" y="168" text-anchor="end">1.05</text>
+<path class="guide" d="M49,134 L329,134"/>
+<text class="up" x="42" y="138" text-anchor="end">1.10</text>
+<path class="guide" d="M49,104 L329,104"/>
+<text class="up" x="42" y="108" text-anchor="end">1.15</text>
+<path class="guide" d="M49,74 L329,74"/>
+<text class="up" x="42" y="78" text-anchor="end">1.20</text>
+<path class="guide" d="M49,44 L329,44"/>
+<text class="up" x="42" y="48" text-anchor="end">1.25</text>
+<path class="dim" d="M49,194 L49,199"/>
+<text class="up" x="49" y="216" text-anchor="middle">8.5</text>
+<path class="dim" d="M119,194 L119,199"/>
+<text class="up" x="119" y="216" text-anchor="middle">8.6</text>
+<path class="dim" d="M189,194 L189,199"/>
+<text class="up" x="189" y="216" text-anchor="middle">8.7</text>
+<path class="dim" d="M259,194 L259,199"/>
+<text class="up" x="259" y="216" text-anchor="middle">8.8</text>
+<path class="dim" d="M329,194 L329,199"/>
+<text class="up" x="329" y="216" text-anchor="middle">8.9</text>
+<path d="M49,194 L49,27.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M49,23 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="5" y="17" text-anchor="start">q (rad)</text>
+<path d="M49,194 L348.8,194" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M353,194 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="327" y="185" text-anchor="start">t (s)</text>
+<polyline points="49.00,65.12 50.40,65.42 51.80,65.73 53.20,66.05 54.60,66.38 56.00,66.72 57.40,67.06 58.80,67.41 60.20,67.69 61.60,67.99 63.00,68.32 64.40,68.66 65.80,69.02 67.20,69.38 68.60,69.76 70.00,70.15 71.40,70.54 72.80,70.94 74.20,71.27 75.60,71.61 77.00,71.98 78.40,72.37 79.80,73.07 81.20,73.70 82.60,74.27 84.00,74.73 85.40,75.17 86.80,75.60 88.20,76.01 89.60,76.42 91.00,76.82 92.40,77.22 93.80,77.62 95.20,78.03 96.60,78.35 98.00,78.70 99.40,79.07 100.80,79.47 102.20,79.89 103.60,80.33 105.00,80.78 106.40,81.55 107.80,82.18 109.20,82.70 110.60,83.20 112.00,83.68 113.40,84.16 114.80,84.63 116.20,85.09 117.60,85.55 119.00,86.01 120.40,86.47 121.80,86.93 123.20,87.40 124.60,87.87 126.00,88.25 127.40,88.78 128.80,89.31 130.20,89.83 131.60,90.34 133.00,90.84 134.40,91.33 135.80,91.82 137.20,92.30 138.60,92.78 140.00,93.26 141.40,93.64 142.80,94.06 144.20,94.82 145.60,95.43 147.00,96.02 148.40,96.58 149.80,97.12 151.20,97.64 152.60,98.14 154.00,98.64 155.40,99.13 156.80,99.51 158.20,99.93 159.60,100.70 161.00,101.42 162.40,102.08 163.80,102.61 165.20,103.13 166.60,103.65 168.00,104.16 169.40,104.67 170.80,105.17 172.20,105.57 173.60,106.34 175.00,107.05 176.40,107.72 177.80,108.25 179.20,108.77 180.60,109.29 182.00,109.80 183.40,110.30 184.80,111.16 186.20,111.85 187.60,112.49 189.00,113.09 190.40,113.66 191.80,114.21 193.20,114.64 194.60,115.09 196.00,115.55 197.40,116.39 198.80,117.15 200.20,117.75 201.60,118.33 203.00,118.89 204.40,119.43 205.80,119.97 207.20,120.39 208.60,121.19 210.00,121.93 211.40,122.62 212.80,123.16 214.20,123.69 215.60,124.21 217.00,124.73 218.40,125.61 219.80,126.31 221.20,126.95 222.60,127.56 224.00,128.12 225.40,128.66 226.80,129.08 228.20,129.51 229.60,130.32 231.00,131.04 232.40,131.69 233.80,132.20 235.20,132.69 236.60,133.15 238.00,133.61 239.40,134.05 240.80,134.49 242.20,134.92 243.60,135.71 245.00,136.33 246.40,136.80 247.80,137.27 249.20,137.72 250.60,138.17 252.00,138.61 253.40,139.05 254.80,139.84 256.20,140.55 257.60,141.10 259.00,141.51 260.40,141.92 261.80,142.33 263.20,142.74 264.60,143.52 266.00,144.20 267.40,144.82 268.80,145.29 270.20,145.73 271.60,146.16 273.00,146.57 274.40,146.86 275.80,147.18 277.20,147.87 278.60,148.48 280.00,149.04 281.40,149.54 282.80,149.91 284.20,150.27 285.60,150.63 287.00,150.98 288.40,151.33 289.80,152.03 291.20,152.56 292.60,152.95 294.00,153.32 295.40,153.68 296.80,154.02 298.20,154.35 299.60,154.66 301.00,154.97 302.40,155.27 303.80,155.92 305.20,156.48 306.60,156.97 308.00,157.31 309.40,157.54 310.80,157.77 312.20,158.00 313.60,158.23 315.00,158.46 316.40,158.70 317.80,158.93 319.20,159.17 320.60,159.76 322.00,160.26 323.40,160.68 324.80,161.05 326.20,161.29 327.60,161.52 329.00,161.74" fill="none" stroke="var(--force)" stroke-width="2" /><path stroke="var(--force)" stroke-width="2.5" d="M88,14 h26" />
+<text class="up" x="119" y="19" text-anchor="start">as is</text>
+<polyline points="49.00,79.02 50.40,79.32 51.80,79.63 53.20,79.94 54.60,80.25 56.00,80.57 57.40,80.89 58.80,81.21 60.20,81.53 61.60,81.85 63.00,82.18 64.40,82.50 65.80,82.83 67.20,83.15 68.60,83.48 70.00,83.81 71.40,84.14 72.80,84.47 74.20,84.79 75.60,85.12 77.00,85.45 78.40,85.78 79.80,86.11 81.20,86.43 82.60,86.76 84.00,87.09 85.40,87.42 86.80,87.77 88.20,88.13 89.60,88.49 91.00,88.87 92.40,89.25 93.80,89.64 95.20,90.03 96.60,90.44 98.00,90.85 99.40,91.26 100.80,91.68 102.20,92.10 103.60,92.53 105.00,92.97 106.40,93.40 107.80,93.60 109.20,93.89 110.60,94.23 112.00,94.62 113.40,95.04 114.80,95.48 116.20,95.94 117.60,96.41 119.00,96.89 120.40,97.38 121.80,97.88 123.20,98.39 124.60,98.91 126.00,99.43 127.40,99.96 128.80,100.49 130.20,101.03 131.60,101.28 133.00,101.62 134.40,112.10 135.80,119.18 137.20,123.59 138.60,125.90 140.00,126.62 141.40,126.15 142.80,124.82 144.20,122.92 145.60,121.46 147.00,120.32 148.40,119.41 149.80,118.68 151.20,118.10 152.60,117.66 154.00,117.34 155.40,117.14 156.80,117.05 158.20,117.06 159.60,117.15 161.00,117.32 162.40,117.56 163.80,117.85 165.20,118.20 166.60,118.59 168.00,128.85 169.40,135.72 170.80,139.92 172.20,142.01 173.60,142.50 175.00,141.78 176.40,140.21 177.80,138.06 179.20,135.56 180.60,133.70 182.00,132.31 183.40,131.29 184.80,130.56 186.20,130.08 187.60,129.80 189.00,129.69 190.40,129.73 191.80,139.47 193.20,146.44 194.60,150.74 196.00,152.92 197.40,153.46 198.80,152.78 200.20,151.19 201.60,148.99 203.00,147.29 204.40,145.96 205.80,144.91 207.20,144.08 208.60,143.45 210.00,142.98 211.40,142.66 212.80,142.46 214.20,142.39 215.60,142.41 217.00,142.53 218.40,142.73 219.80,152.42 221.20,158.81 222.60,162.59 224.00,164.33 225.40,164.51 226.80,163.51 228.20,161.68 229.60,159.30 231.00,157.49 232.40,156.12 233.80,155.06 235.20,154.26 236.60,153.67 238.00,153.25 239.40,152.98 240.80,152.85 242.20,152.83 243.60,152.90 245.00,162.32 246.40,168.52 247.80,172.16 249.20,173.82 250.60,173.96 252.00,172.96 253.40,171.16 254.80,168.84 256.20,167.05 257.60,165.64 259.00,164.53 260.40,163.65 261.80,162.96 263.20,162.45 264.60,162.08 266.00,161.83 267.40,161.71 268.80,161.67 270.20,170.83 271.60,176.83 273.00,180.31 274.40,181.84 275.80,181.86 277.20,180.78 278.60,178.90 280.00,176.51 281.40,174.64 282.80,173.15 284.20,171.94 285.60,170.96 287.00,170.18 288.40,169.57 289.80,169.11 291.20,168.77 292.60,168.53 294.00,168.40 295.40,177.36 296.80,183.19 298.20,186.56 299.60,188.00 301.00,187.97 302.40,186.83 303.80,184.92 305.20,182.51 306.60,180.59 308.00,179.04 309.40,177.77 310.80,176.72 312.20,175.86 313.60,175.17 315.00,174.61 316.40,174.18 317.80,173.86 319.20,173.63 320.60,173.49 322.00,182.36 323.40,188.14 324.80,191.47 326.20,192.90 327.60,192.86 329.00,191.74" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 3"/><path stroke="var(--accent)" stroke-width="2.5" d="M205,14 h26" stroke-dasharray="5 3"/>
+<text class="up" x="236" y="19" text-anchor="start">corrected</text>
+<path class="outline" d="M196,115.553 L196,152.919"/>
+<circle cx="196" cy="115.553" r="3" fill="var(--force)"/>
+<circle cx="196" cy="152.919" r="3" fill="var(--accent)"/>
+<path class="dim" d="M197,111.553 L226,65"/>
+<text class="strong" x="230" y="63" text-anchor="start">0.06228 rad</text>
+<text class="up halo" x="230" y="82" text-anchor="start">at 8.710 s</text>
+</svg></div><figcaption><b>Figure 2.</b> Every 2 ms sample over the interval in Figure 1 [E1,E2]. At maximum separation the angles are 1.13075 and 1.06847 rad. The dashed curve uses the demonstration tensors.</figcaption></figure>
+<p>A small difference in angle can hide a large error in load. To test the model independently of the controller, imagine putting all the mass as far from the axis as the part allows.</p>
+</section>
+<section id="physics"><h2>2. Where can the mass be?</h2>
+<figure><div class="diagram"><svg viewBox="0 0 368 246" role="img" aria-label="Spindle projection of the lever, tongue, tip and base, with bounding triangle">
+<path d="M29,60 L51.8,60" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M56,60 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="60" y="64" text-anchor="start">x</text>
+<path d="M29,60 L29,37.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M29,33 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="25" y="28" text-anchor="start">z</text>
+<text class="strong" x="151" y="26" text-anchor="middle">Spindle view</text>
+<text class="up" x="151" y="45" text-anchor="middle">m = 0.100 kg</text>
+<circle cx="258" cy="45" r="6" class="outline"/>
+<path class="outline" d="M254,49 L262,41"/>
+<path class="outline" d="M254,41 L262,49"/>
+<text class="" x="258" y="70" text-anchor="middle">+y</text>
+<path d="M240,45 a18,18 0 0 1 36,0" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M276,45 l-2.82,-6 l5.64,-0 Z"/>
+<text class="" x="283" y="46" text-anchor="start">+q, +α</text>
+<rect class="soft" x="50.5" y="89" width="82.5" height="66"/>
+<circle cx="50.5" cy="122" r="33" class="soft"/>
+<rect class="soft" x="133" y="95.6" width="198" height="52.8"/>
+<circle cx="133" cy="122" r="33" class="soft"/>
+<rect class="ref" x="17.5" y="87.68" width="313.5" height="68.64"/>
+<path class="measure" d="M133,122 L331,122"/>
+<path class="measure" d="M331,122 L331,87.68"/>
+<path class="measure" d="M133,122 L331,87.68"/>
+<path class="measure" d="M323.0,122 v-8 h8"/>
+<path class="guide" d="M331,87.68 L344,87.68"/>
+<path class="guide" d="M331,122 L344,122"/>
+<path class="measure" d="M343,87.68 L343,122"/>
+<path class="measure" d="M339,87.68 L347,87.68"/>
+<path class="measure" d="M339,122 L347,122"/>
+<text class="blue" x="351" y="109.84" text-anchor="start">b</text>
+<text class="blue" x="238" y="141" text-anchor="middle">a</text>
+<circle cx="109.554" cy="122" r="2.8" fill="var(--fg)"/>
+<path class="guide" d="M109.55,117 L91,78"/>
+<text class="" x="89" y="72" text-anchor="middle">C</text>
+<circle cx="133" cy="122" r="6" class="outline"/>
+<path class="outline" d="M129,126 L137,118"/>
+<path class="outline" d="M129,118 L137,126"/>
+<path class="guide" d="M137,114 L163,78"/>
+<text class="" x="169" y="72" text-anchor="middle">O, J</text>
+<path class="guide" d="M109.554,127 L109.554,183"/>
+<path class="guide" d="M133,130 L133,183"/>
+<path class="measure" d="M109.554,183 L133,183"/>
+<path class="measure" d="M109.554,179 L109.554,187"/>
+<path class="measure" d="M133,179 L133,187"/>
+<text class="blue" x="121.277" y="202" text-anchor="middle">⟨x⟩</text>
+<text class="up" x="155" y="186" text-anchor="start">−17.762 mm</text>
+<path class="guide" d="M106,122 H74 L44,174"/>
+<text class="blue" x="43" y="193" text-anchor="middle">⟨z⟩ = 0</text>
+<text class="up" x="184" y="230" text-anchor="middle">a = 150 mm    ·    b = 26 mm</text>
+</svg></div><figcaption><b>Figure 3.</b> View along +<var>y</var> from the handle, 1.32 drawing units per mm [E1]. The dashed envelope includes all four solids, including their visual copies. The tongue and tip tilts are included in the bounds and rounded in the outline. The right triangle reaches a deliberately generous outer corner. At that corner the coordinates are <var>x</var> = <var>a</var> and <var>z</var> = <var>b</var>. The spindle passes through <var>O</var> and the projected <var>C</var> lies to its left.</figcaption></figure>
+<p>Use the latch’s rotating axes. Its most negative horizontal coordinate is −87.5 mm, its most positive is 150 mm, and the largest absolute vertical coordinate is 25.025 mm [E1]. The radius bound can use the right-hand corner even for mass in the left-hand tip.</p>
+<div class="eq"><div class="expression">J = m ⟨x² + z²⟩<br>≤ m (a² + b²)<br>= 0.1 (0.150² + 0.026²) kg·m²<br>= <b>0.0023176 kg·m²</b></div><span class="n">(1)</span><span class="why">The moment about an axis sums mass times squared perpendicular distance [S1]. Figure 3 gives the two perpendicular legs. Each squared coordinate is bounded separately, and nonnegative weights preserve the inequality.</span></div>
+<figure><div class="diagram"><svg viewBox="0 0 368 300" role="img" aria-label="Plan of the panel with hinge and magnified normal section">
+<rect class="soft" x="27.7" y="69.7" width="270.6" height="24.6"/>
+<path class="guide" d="M15,82 L300,82"/>
+<circle cx="163" cy="82" r="2.8" fill="var(--fg)"/>
+<text class="" x="163" y="65" text-anchor="middle">O</text>
+<circle cx="181.254" cy="82.9369" r="2.8" fill="var(--fg)"/>
+<text class="" x="183" y="112" text-anchor="middle">C</text>
+<circle cx="319.825" cy="82" r="5" class="outline"/>
+<circle cx="319.825" cy="82" r="1.7" fill="var(--fg)"/>
+<path d="M334.825,82 a15,15 0 0 0 -30,0" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M304.825,82 l-2.82,-6 l5.64,-0 Z"/>
+<text class="" x="290" y="65" text-anchor="start">H</text>
+<text class="" x="319.825" y="105" text-anchor="middle">+z</text>
+<path class="outline" d="M55.375,48 L55.375,116"/>
+<text class="up" x="15" y="38" text-anchor="start">spindle</text>
+<text class="strong" x="177" y="19" text-anchor="middle">Panel from above</text>
+<text class="up" x="176" y="38" text-anchor="middle">m = 2.43455 kg</text>
+<path d="M265,156 L290.8,156" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M295,156 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="299" y="160" text-anchor="start">x</text>
+<path d="M265,156 L265,130.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M265,126 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="261" y="121" text-anchor="start">y</text>
+<text class="strong" x="120" y="143" text-anchor="middle">Thickness enlarged</text>
+<rect class="soft" x="44" y="170" width="268" height="100"/>
+<path class="guide" d="M33,220 L316,220"/>
+<path class="measure" d="M80,220 L80,171"/>
+<path class="measure" d="M80,220 L200,220"/>
+<path class="measure" d="M80,212 h8 v8"/>
+<path class="measure" d="M51,170 L51,220"/>
+<path class="measure" d="M47,170 L55,170"/>
+<path class="measure" d="M47,220 L55,220"/>
+<text class="blue" x="59" y="200" text-anchor="start">h</text>
+<circle cx="118" cy="223.809" r="2.8" fill="var(--fg)"/>
+<text class="" x="106" y="244" text-anchor="start">C</text>
+<path class="dim" d="M118,224 L153,252"/>
+<text class="up" x="158" y="257" text-anchor="start">⟨y⟩ = −1.52345 mm</text>
+<path class="measure" d="M199,220 L199,187"/>
+<circle cx="199" cy="187" r="2.8" fill="var(--fg)"/>
+<text class="" x="207" y="203" text-anchor="start">y</text>
+<path class="measure" d="M191,220 v-8 h8"/>
+<text class="up" x="184" y="292" text-anchor="middle">h = 20 mm</text>
+</svg></div><figcaption><b>Figure 4.</b> Panel at reset [E1]. The top view uses 0.615 units per mm. Positive hinge rotation is counterclockwise about +<var>z</var>, out of the page. The lower detail uses 2.5 units per mm across the thickness. The dashed midplane is the zero for <var>y</var>. The dot above it illustrates one possible mass element.</figcaption></figure>
+<div class="eq"><div class="expression">⟨y²⟩ ≤ h² = 0.000400 m²</div><span class="n">(2)</span><span class="why">Both faces in Figure 4 lie 0.020 m from the midplane. Squaring the distance removes its sign, so even placing all the mass on the faces cannot exceed this value.</span></div>
+<p>The simulator gives moments about the mass center. To recover the panel’s spread in just one direction, consider the same small piece of mass in three perpendicular views.</p>
+<figure><div class="diagram"><svg viewBox="0 0 368 301" role="img" aria-label="Signed paths along x, y and z from the origin via the center to one mass element">
+<text class="strong" x="184" y="17" text-anchor="middle">Origin, projected center and mass element</text>
+<path d="M25,59 L321.8,59" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M326,59 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="332" y="64" text-anchor="start">+x</text>
+<circle cx="153" cy="59" r="2.8" fill="var(--fg)"/>
+<text class="" x="153" y="49" text-anchor="middle">O</text>
+<circle cx="95" cy="59" r="2.8" fill="var(--fg)"/>
+<text class="" x="95" y="49" text-anchor="middle">C</text>
+<circle cx="227" cy="59" r="2.8" fill="var(--fg)"/>
+<text class="up" x="227" y="49" text-anchor="middle">mass</text>
+<path class="guide" d="M153,63 L153,103"/>
+<path class="guide" d="M227,63 L227,103"/>
+<path class="guide" d="M95,63 L95,80"/>
+<path d="M153,76 L99.2,76" stroke="var(--accent)" stroke-width="1.6"/>
+<path fill="var(--accent)" d="M95,76 l7,-3.29 l0,6.58 Z"/>
+<text class="blue" x="87" y="81" text-anchor="end">⟨x⟩</text>
+<path d="M95,90 L222.8,90" stroke="var(--motion)" stroke-width="1.6"/>
+<path fill="var(--motion)" d="M227,90 l-7,3.29 l0,-6.58 Z"/>
+<text class="green" x="234" y="94" text-anchor="start">u</text>
+<path d="M153,105 L222.8,105" stroke="var(--fg)" stroke-width="1.6"/>
+<path fill="var(--fg)" d="M227,105 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="234" y="110" text-anchor="start">x</text>
+<path d="M25,153 L321.8,153" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M326,153 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="332" y="158" text-anchor="start">+y</text>
+<circle cx="67" cy="153" r="2.8" fill="var(--fg)"/>
+<text class="" x="67" y="143" text-anchor="middle">O</text>
+<circle cx="144" cy="153" r="2.8" fill="var(--fg)"/>
+<text class="" x="144" y="143" text-anchor="middle">C</text>
+<circle cx="252" cy="153" r="2.8" fill="var(--fg)"/>
+<text class="up" x="252" y="143" text-anchor="middle">mass</text>
+<path class="guide" d="M67,157 L67,197"/>
+<path class="guide" d="M252,157 L252,197"/>
+<path class="guide" d="M144,157 L144,174"/>
+<path d="M67,170 L139.8,170" stroke="var(--accent)" stroke-width="1.6"/>
+<path fill="var(--accent)" d="M144,170 l-7,3.29 l0,-6.58 Z"/>
+<text class="blue" x="151" y="175" text-anchor="start">⟨y⟩</text>
+<path d="M144,184 L247.8,184" stroke="var(--motion)" stroke-width="1.6"/>
+<path fill="var(--motion)" d="M252,184 l-7,3.29 l0,-6.58 Z"/>
+<text class="green" x="259" y="188" text-anchor="start">v</text>
+<path d="M67,199 L247.8,199" stroke="var(--fg)" stroke-width="1.6"/>
+<path fill="var(--fg)" d="M252,199 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="259" y="204" text-anchor="start">y</text>
+<path d="M25,247 L321.8,247" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M326,247 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="332" y="252" text-anchor="start">+z</text>
+<circle cx="136" cy="247" r="2.8" fill="var(--fg)"/>
+<text class="" x="136" y="237" text-anchor="middle">O, C</text>
+<circle cx="216" cy="247" r="2.8" fill="var(--fg)"/>
+<text class="up" x="216" y="237" text-anchor="middle">mass</text>
+<path class="guide" d="M136,251 L136,291"/>
+<path class="guide" d="M216,251 L216,291"/>
+<text class="blue" x="125" y="269" text-anchor="end">⟨z⟩ = 0</text>
+<path d="M136,278 L211.8,278" stroke="var(--motion)" stroke-width="1.6"/>
+<path fill="var(--motion)" d="M216,278 l-7,3.29 l0,-6.58 Z"/>
+<text class="green" x="223" y="282" text-anchor="start">w</text>
+<path d="M136,293 L211.8,293" stroke="var(--fg)" stroke-width="1.6"/>
+<path fill="var(--fg)" d="M216,293 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="223" y="298" text-anchor="start">z</text>
+</svg></div><figcaption><b>Figure 5a.</b> Read each row from <var>O</var> to the projection of <var>C</var> (blue), then to the element (green). Black gives the direct displacement. Positive is rightward. The first mean is negative, and the last is zero. Illustrative lengths match the proportions of the three central offsets in Figure 5b [S1].</figcaption></figure>
+<figure><div class="diagram"><svg viewBox="0 0 368 183" role="img" aria-label="Three views of the perpendicular distance to each central axis">
+<text class="" x="61" y="17" text-anchor="middle">I<tspan class="sub" dy="4">x</tspan><tspan dy="-4"> </tspan></text>
+<text class="up" x="61" y="37" text-anchor="middle">along x</text>
+<path class="measure" d="M21,129 L75,89"/>
+<path class="measure" d="M75,89 L75,129"/>
+<path class="measure" d="M21,129 L75,129"/>
+<path class="measure" d="M67,129 v-8 h8"/>
+<path d="M21,129 L21,61.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M21,57 l3.29,7 l-6.58,-0 Z"/>
+<path d="M75,129 L100.8,129" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M105,129 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="107" y="134" text-anchor="start">v</text>
+<text class="" x="28" y="65" text-anchor="start">w</text>
+<circle cx="75" cy="89" r="2.8" fill="var(--fg)"/>
+<circle cx="21" cy="129" r="2.8" fill="var(--fg)"/>
+<text class="blue" x="48" y="145" text-anchor="middle">v</text>
+<text class="blue" x="80" y="113" text-anchor="start">w</text>
+<text class="" x="5" y="145" text-anchor="start">C</text>
+<text class="" x="182" y="17" text-anchor="middle">I<tspan class="sub" dy="4">y</tspan><tspan dy="-4"> </tspan></text>
+<text class="up" x="182" y="37" text-anchor="middle">along y</text>
+<path class="measure" d="M142,129 L208,89"/>
+<path class="measure" d="M208,89 L208,129"/>
+<path class="measure" d="M142,129 L208,129"/>
+<path class="measure" d="M200,129 v-8 h8"/>
+<path d="M142,129 L142,61.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M142,57 l3.29,7 l-6.58,-0 Z"/>
+<path d="M208,129 L221.8,129" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M226,129 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="228" y="134" text-anchor="start">u</text>
+<text class="" x="149" y="65" text-anchor="start">w</text>
+<circle cx="208" cy="89" r="2.8" fill="var(--fg)"/>
+<circle cx="142" cy="129" r="2.8" fill="var(--fg)"/>
+<text class="blue" x="175" y="145" text-anchor="middle">u</text>
+<text class="blue" x="213" y="113" text-anchor="start">w</text>
+<text class="" x="126" y="145" text-anchor="start">C</text>
+<text class="" x="303" y="17" text-anchor="middle">I<tspan class="sub" dy="4">z</tspan><tspan dy="-4"> </tspan></text>
+<text class="up" x="303" y="37" text-anchor="middle">along z</text>
+<path class="measure" d="M263,129 L329,75"/>
+<path class="measure" d="M329,75 L329,129"/>
+<path class="measure" d="M263,129 L329,129"/>
+<path class="measure" d="M321,129 v-8 h8"/>
+<path d="M263,129 L263,61.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M263,57 l3.29,7 l-6.58,-0 Z"/>
+<path d="M329,129 L342.8,129" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M347,129 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="349" y="134" text-anchor="start">u</text>
+<text class="" x="270" y="65" text-anchor="start">v</text>
+<circle cx="329" cy="75" r="2.8" fill="var(--fg)"/>
+<circle cx="263" cy="129" r="2.8" fill="var(--fg)"/>
+<text class="blue" x="296" y="145" text-anchor="middle">u</text>
+<text class="blue" x="334" y="106" text-anchor="start">v</text>
+<text class="" x="247" y="145" text-anchor="start">C</text>
+<text class="up" x="184" y="172" text-anchor="middle">One mass element, three projections</text>
+</svg></div><figcaption><b>Figure 5b.</b> Construction of the central moments [S1,S2]. Each projection starts at <var>C</var> and ends at the same illustrative point. Blue legs show displacements from the mass center. These generic right triangles illustrate the definitions and have no physical scale.</figcaption></figure>
+<div class="eq"><div class="expression">u = x − ⟨x⟩, &nbsp; v = y − ⟨y⟩,<br>w = z − ⟨z⟩</div><span class="n">(3)</span><span class="why">The coordinates of the mass center are the mass-weighted means [S1]. In Figure 5a the two signed steps sum to the direct displacement. Subtract the first step to obtain the second.</span></div>
+<div class="eq"><div class="expression">I<sub>x</sub> = m ⟨v² + w²⟩<br>I<sub>y</sub> = m ⟨u² + w²⟩<br>I<sub>z</sub> = m ⟨u² + v²⟩</div><span class="n">(4)</span><span class="why">Apply the same inertia definition as in (1) to the three hypotenuses of Figure 5b [S1].</span></div>
+<div class="eq"><div class="expression">⟨y²⟩ = (I<sub>x</sub> + I<sub>z</sub> − I<sub>y</sub>) / (2m) + ⟨y⟩²</div><span class="n">(5)</span><span class="why">Add the first and third lines of (4) and subtract the second. Only twice the mean square of <var>v</var> remains after division by mass. Expanding (3) restores the squared mean offset [S2].</span></div>
+<div class="eq"><div class="expression">J = I<sub>y</sub> + m ⟨x⟩²</div><span class="n">(6)</span><span class="why">Expand the two squares in (1) about <var>C</var> using (3) and (4). The centered offsets have zero mean and the latch has ⟨z⟩ = 0 in Figure 3 [E1]. This is the parallel-axis theorem [S1].</span></div>
+<p>These bounds are necessary. Passing them alone cannot establish that one and the same distribution produces every entry of a tensor [S2].</p>
+</section>
+<section id="algorithm"><h2>3. How the asset enters the calculation</h2>
+<figure><div class="diagram"><svg viewBox="0 0 368 207" role="img" aria-label="Mapping the stored principal inertias into joint and fluid calculations">
+<rect class="soft" x="12" y="6" width="344" height="46"/>
+<text class="strong" x="184" y="24" text-anchor="middle">At C   ·   three principal moments and axes</text>
+<text class="up" x="184" y="43" text-anchor="middle">Latch moments   0.0483771   0.0410001   0.0111013</text>
+<path d="M91,52 L91,81.8" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M91,86 l-3.29,-7 l6.58,-0 Z"/>
+<text class="up" x="98" y="76" text-anchor="start">rotate axes</text>
+<path d="M277,52 L277,81.8" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M277,86 l-3.29,-7 l6.58,-0 Z"/>
+<text class="up" x="284" y="76" text-anchor="start">size box</text>
+<rect class="soft" x="3" y="91" width="176" height="40"/>
+<rect class="soft" x="189" y="91" width="176" height="40"/>
+<text class="" x="91" y="116" text-anchor="middle">I<tspan class="sub" dy="4">x</tspan><tspan dy="-4"> </tspan>,  I<tspan class="sub" dy="4">y</tspan><tspan dy="-4"> </tspan>,  I<tspan class="sub" dy="4">z</tspan><tspan dy="-4"> </tspan></text>
+<text class="up" x="277" y="116" text-anchor="middle">equivalent box</text>
+<path d="M91,131 L91,159.8" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M91,164 l-3.29,-7 l6.58,-0 Z"/>
+<text class="up" x="98" y="154" text-anchor="start">sum at joints</text>
+<path d="M277,131 L277,159.8" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M277,164 l-3.29,-7 l6.58,-0 Z"/>
+<text class="up" x="284" y="154" text-anchor="start">fluid model</text>
+<text class="" x="91" y="186" text-anchor="middle">J, H</text>
+<text class="strong" x="277" y="185" text-anchor="middle">air torques</text>
+</svg></div><figcaption><b>Figure 6.</b> Explicit inertial elements in robosuite/models/assets/objects/door_lock.xml:22,26 set the central moments in kg·m². They override geometry inference [S6]. The hinge carries both bodies. The spindle carries only the latch. Both paths use the same input [E1,E3,S7–S9].</figcaption></figure>
+<p>To measure a moment about a body axis, project its unit direction onto each principal axis. The inertia tensor is diagonal in that frame, so the quadratic form weights each principal moment by the square of the corresponding component [S1,S6].</p>
+<figure><div class="diagram"><svg viewBox="0 0 368 532" role="img" aria-label="Unit spindle direction resolved onto the three positive principal axes at the latch center">
+<text class="strong" x="9" y="18" text-anchor="start">0.0483771 kg·m²</text>
+<text class="up" x="229" y="74" text-anchor="start">horizontal ×1,000</text>
+<path d="M40,145 L283.8,145" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M288,145 l-7,3.29 l0,-6.58 Z"/>
+<text class="up" x="295" y="150" text-anchor="start">+ axis 1</text>
+<path class="guide" d="M164.8,30 L164.8,145"/>
+<path class="measure" d="M156.8,145 v-8 h8"/>
+<path d="M103,145 L162.812,33.6996" stroke="var(--motion)" stroke-width="2.3"/>
+<path fill="var(--motion)" d="M164.8,30 l-0.415556,7.72343 l-5.79608,-3.11478 Z"/>
+<text class="green" x="172.8" y="32" text-anchor="start">+y</text>
+<circle cx="103" cy="145" r="2.8" fill="var(--fg)"/>
+<text class="" x="86" y="138" text-anchor="start">C</text>
+<path class="guide" d="M103,148 L103,166"/>
+<path class="guide" d="M164.8,148 L164.8,166"/>
+<path d="M103,162 L160.6,162" stroke="var(--accent)" stroke-width="2.2"/>
+<path fill="var(--accent)" d="M164.8,162 l-7,3.29 l0,-6.58 Z"/>
+<text class="blue" x="172.8" y="167" text-anchor="start">+0.0005374</text>
+<text class="strong" x="9" y="207" text-anchor="start">0.0410001 kg·m²</text>
+<path d="M40,330 L283.8,330" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M288,330 l-7,3.29 l0,-6.58 Z"/>
+<text class="up" x="295" y="335" text-anchor="start">+ axis 2</text>
+<path class="guide" d="M132.43,228.239 L132.43,330"/>
+<path class="measure" d="M140.43,330 v-8 h-8"/>
+<path d="M186,330 L134.387,231.956" stroke="var(--motion)" stroke-width="2.3"/>
+<path fill="var(--motion)" d="M132.43,228.239 l6.17202,4.66158 l-5.82249,3.06512 Z"/>
+<text class="green" x="140.43" y="230.239" text-anchor="start">+y</text>
+<circle cx="186" cy="330" r="2.8" fill="var(--fg)"/>
+<text class="" x="193" y="323" text-anchor="start">C</text>
+<path class="guide" d="M186,333 L186,351"/>
+<path class="guide" d="M132.43,333 L132.43,351"/>
+<path d="M186,347 L136.63,347" stroke="var(--accent)" stroke-width="2.2"/>
+<path fill="var(--accent)" d="M132.43,347 l7,-3.29 l0,6.58 Z"/>
+<text class="blue" x="124.43" y="352" text-anchor="end">−0.4658242</text>
+<text class="strong" x="9" y="390" text-anchor="start">0.0111013 kg·m²</text>
+<path d="M40,489 L283.8,489" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M288,489 l-7,3.29 l0,-6.58 Z"/>
+<text class="up" x="295" y="494" text-anchor="start">+ axis 3</text>
+<path class="guide" d="M116.239,435.43 L116.239,489"/>
+<path class="measure" d="M124.239,489 v-8 h-8"/>
+<path d="M218,489 L119.956,437.387" stroke="var(--motion)" stroke-width="2.3"/>
+<path fill="var(--motion)" d="M116.239,435.43 l7.7267,0.349526 l-3.06513,5.82249 Z"/>
+<text class="green" x="124.239" y="437.43" text-anchor="start">+y</text>
+<circle cx="218" cy="489" r="2.8" fill="var(--fg)"/>
+<text class="" x="225" y="482" text-anchor="start">C</text>
+<path class="guide" d="M218,492 L218,510"/>
+<path class="guide" d="M116.239,492 L116.239,510"/>
+<path d="M218,506 L120.439,506" stroke="var(--accent)" stroke-width="2.2"/>
+<path fill="var(--accent)" d="M116.239,506 l7,-3.29 l0,6.58 Z"/>
+<text class="blue" x="108.239" y="511" text-anchor="end">−0.8848771</text>
+</svg></div><figcaption><b>Figure 6a.</b> Three sections through <var>C</var>, each containing the same unit +<var>y</var> direction and one principal axis in Figure 6 order [E1]. Drop a perpendicular from the green tip to the horizontal axis. The blue component points right for a positive projection. Scale 115 units per unit vector, with the first horizontal component enlarged 1,000 times to show its sign.</figcaption></figure>
+<div class="eq"><div class="expression">I<sub>y</sub> ≈ 0.0483771 (0.0005374)²<br>+ 0.0410001 (−0.4658242)²<br>+ 0.0111013 (−0.8848771)²<br>≈ 0.0175891 kg·m²</div><span class="n">(7)</span><span class="why">Read the signed lengths in Figure 6a. These signed components are the second row of the compiled principal-axis rotation matrix [E1]. The tensor contraction uses both copies of the direction, hence the squares [S1].</span></div>
+<div class="scroll"><table class=""><thead><tr><th>Body axes at <var>C</var> [E1]</th><th>Latch (kg·m²)</th><th>Panel (kg·m²)</th></tr></thead><tbody>
+<tr><td>I<sub>x</sub></td><td>0.03451229</td><td>0.05217283</td></tr>
+<tr><td>I<sub>y</sub></td><td>0.01758912</td><td>0.09136377</td></tr>
+<tr><td>I<sub>z</sub></td><td>0.04837709</td><td>0.04371400</td></tr>
+</tbody></table></div>
+<p>The air model uses a uniform box with the same mass and central principal moments [S8,S9]. Its sides follow from exactly the same second-moment calculation.</p>
+<figure><div class="diagram"><svg viewBox="0 0 368 191" role="img" aria-label="Uniform equivalent box and coordinate along its long side">
+<rect class="soft" x="28" y="31" width="312" height="151.59"/>
+<path class="guide" d="M28,106.795 L181,106.795"/>
+<circle cx="184" cy="106.795" r="2.8" fill="var(--fg)"/>
+<text class="" x="167" y="99" text-anchor="start">C</text>
+<path d="M184,106.795 L292.8,106.795" stroke="var(--accent)" stroke-width="1.6"/>
+<path fill="var(--accent)" d="M297,106.795 l-7,3.29 l0,-6.58 Z"/>
+<text class="blue" x="303" y="111" text-anchor="start">+s</text>
+<path class="guide" d="M184,35 L184,179"/>
+<path class="measure" d="M129,32 L129,182"/>
+<path class="measure" d="M28,19 L340,19"/>
+<path class="measure" d="M28,15 L28,23"/>
+<path class="measure" d="M340,15 L340,23"/>
+<text class="blue" x="184" y="14" text-anchor="middle">L</text>
+<text class="up" x="76" y="138" text-anchor="middle">−L/2 at left</text>
+<text class="up" x="271" y="138" text-anchor="middle">+L/2 at right</text>
+</svg></div><figcaption><b>Figure 7.</b> Latch air proxy in its two longest principal directions [E1,S8]. The rectangle shows 2.167 by 1.053 m at 144 units per meter. The third side is 0.473 m. The vertical slice illustrates equal mass per unit length.</figcaption></figure>
+<div class="eq"><div class="expression">⟨s²⟩ = (1/L) ∫<sub>−L/2</sub><sup>L/2</sup> s² ds = L²/12</div><span class="n">(8)</span><span class="why">Integrate the squared distance along Figure 7 with constant mass per unit length. The antiderivative is the cube divided by three, and both ends contribute equally.</span></div>
+<div class="eq"><div class="expression">L = √[6 (0.0483771 + 0.0410001<br>− 0.0111013) / 0.1] m ≈ <b>2.167 m</b></div><span class="n">(9)</span><span class="why">Use (5) in principal coordinates with zero mean. Subtract the smallest principal moment to obtain the largest variance, then solve (8) for the positive length [E1,S8].</span></div>
+<figure><div class="diagram"><svg viewBox="0 0 368 359" role="img" aria-label="Viscous and quadratic air loads in the principal frame">
+<text class="strong" x="184" y="18" text-anchor="middle">Air at rest   ·   ρ = 1.2 kg/m³   ·   μ = 0.00002 Pa·s</text>
+<rect class="soft" x="39" y="71" width="105.295" height="216.715"/>
+<path class="measure" d="M39,56 L144.295,56"/>
+<path class="measure" d="M39,52 L39,60"/>
+<path class="measure" d="M144.295,52 L144.295,60"/>
+<text class="blue" x="91.6475" y="48" text-anchor="middle">L<tspan class="sub" dy="4">j</tspan><tspan dy="-4"> </tspan></text>
+<path class="measure" d="M26,71 L26,287.715"/>
+<path class="measure" d="M22,71 L30,71"/>
+<path class="measure" d="M22,287.715 L30,287.715"/>
+<text class="blue" x="2" y="184.357" text-anchor="start">L<tspan class="sub" dy="4">k</tspan><tspan dy="-4"> </tspan></text>
+<path class="guide" d="M26,71 L39,71"/>
+<path class="guide" d="M26,287.715 L39,287.715"/>
+<circle cx="91.65" cy="179.36" r="7" class="outline"/>
+<circle cx="91.65" cy="179.36" r="2.6" fill="var(--fg)"/>
+<text class="" x="105" y="184" text-anchor="start">C</text>
+<text class="up" x="91.65" y="209" text-anchor="middle">+i out</text>
+<path d="M66,265 L94.8,265" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M99,265 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="103" y="269" text-anchor="start">+j</text>
+<path d="M66,265 L66,236.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M66,232 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="62" y="227" text-anchor="start">+k</text>
+<text class="strong" x="252" y="57" text-anchor="middle">Motion and drag at C</text>
+<circle cx="206" cy="96" r="7" class="outline"/>
+<circle cx="206" cy="96" r="3" fill="var(--motion)"/>
+<text class="green" x="206" y="124" text-anchor="middle">V<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> </tspan>  out</text>
+<circle cx="301" cy="96" r="6" class="outline"/>
+<path class="outline" d="M297,100 L305,92"/>
+<path class="outline" d="M297,92 L305,100"/>
+<text class="red" x="301" y="124" text-anchor="middle">f<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> </tspan>  in</text>
+<circle cx="206" cy="189" r="5" class="outline"/>
+<circle cx="206" cy="189" r="2" fill="var(--fg)"/>
+<path d="M229,189 A23,23 0 0 0 183,189" fill="none" stroke="var(--motion)" stroke-width="2"/>
+<path fill="var(--motion)" d="M183,189 l-3.29,-7 l6.58,8.05818e-16 Z"/>
+<text class="green" x="161" y="195" text-anchor="start">Ω<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> </tspan></text>
+<circle cx="301" cy="189" r="5" class="outline"/>
+<circle cx="301" cy="189" r="2" fill="var(--fg)"/>
+<path d="M278,189 A23,23 0 0 1 324,189" fill="none" stroke="var(--force)" stroke-width="2"/>
+<path fill="var(--force)" d="M324,189 l-3.29,-7 l6.58,0 Z"/>
+<text class="red" x="331" y="195" text-anchor="start">g<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> </tspan></text>
+<text class="up" x="206" y="218" text-anchor="middle">spin</text>
+<text class="up" x="301" y="218" text-anchor="middle">couple</text>
+<text class="up" x="252" y="257" text-anchor="middle">D = 1.23094 m</text>
+<text class="up" x="252" y="279" text-anchor="middle">mean full side</text>
+<text class="" x="184" y="317" text-anchor="middle">L<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> </tspan> through C, normal to the face</text>
+<text class="up" x="184" y="342" text-anchor="middle">Dot points out   ·   cross points in</text>
+</svg></div><figcaption><b>Figure 7a.</b> Principal frame at <var>C</var> [S8,S9,E1]. For the first component at 6.022 s, the center moves toward the viewer and the positive spin is counterclockwise. The opposing force and couple are red. The end face uses 100 units per meter. Symbols show senses only. The mean side sets the viscous scale.</figcaption></figure>
+<div class="eq"><div class="expression">D = (L<sub>i</sub> + L<sub>j</sub> + L<sub>k</sub>) / 3<br>f<sub>i</sub> = −3π μ D V<sub>i</sub><br>− (ρ/2) L<sub>j</sub> L<sub>k</sub> |V<sub>i</sub>| V<sub>i</sub><br>g<sub>i</sub> = −π μ D³ Ω<sub>i</sub><br>− (ρ/64) L<sub>i</sub> (L<sub>j</sub>⁴ + L<sub>k</sub>⁴) |Ω<sub>i</sub>| Ω<sub>i</sub></div><span class="n">(9a)</span><span class="why">MuJoCo’s inertia-box law [S8,S9] uses the full sides from (8)–(9), cycled through Figure 7a. The first term of each load is viscous. The second uses the transverse area for translation and fourth powers for rotation. Each resists its own signed velocity.</span></div>
+<div class="scroll"><table class="numbers"><thead><tr><th>At 6.022 s [E1]</th><th>Axis 1</th><th>Axis 2</th><th>Axis 3</th></tr></thead><tbody>
+<tr><td>V<sub>i</sub> (mm/s)</td><td>+13.90688</td><td>+0.03483</td><td>+0.05566</td></tr>
+<tr><td>Ω<sub>i</sub> (rad/s)</td><td>+0.0004782</td><td>−0.3646588</td><td>−0.6929602</td></tr>
+<tr><td>f<sub>i</sub> (μN)</td><td>−268.01992</td><td>−0.00883</td><td>−0.01384</td></tr>
+<tr><td>g<sub>i</sub> (μN·m)</td><td>−0.103</td><td>+58081.998</td><td>+25040.209</td></tr>
+</tbody></table></div>
+<figure><div class="diagram"><svg viewBox="0 0 368 322" role="img" aria-label="Direction cosines at the latch center map principal force and couple components to panel axes">
+<text class="strong" x="184" y="16" text-anchor="middle">Latch at C   ·   6.022 s</text>
+<text class="" x="184" y="41" text-anchor="middle">principal components   f<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> </tspan>  or  g<tspan class="sub" dy="4">i</tspan><tspan dy="-4"> </tspan></text>
+<path d="M112,49 L112,65.8" stroke="var(--accent)" stroke-width="1.6"/>
+<path fill="var(--accent)" d="M112,70 l-3.29,-7 l6.58,-0 Z"/>
+<text class="blue" x="112" y="86" text-anchor="middle">i = 1</text>
+<path d="M207,49 L207,65.8" stroke="var(--accent)" stroke-width="1.6"/>
+<path fill="var(--accent)" d="M207,70 l-3.29,-7 l6.58,-0 Z"/>
+<text class="blue" x="207" y="86" text-anchor="middle">i = 2</text>
+<path d="M302,49 L302,65.8" stroke="var(--accent)" stroke-width="1.6"/>
+<path fill="var(--accent)" d="M302,70 l-3.29,-7 l6.58,-0 Z"/>
+<text class="blue" x="302" y="86" text-anchor="middle">i = 3</text>
+<rect class="soft" x="6" y="95" width="356" height="32"/>
+<text class="" x="14" y="117" text-anchor="start">+x</text>
+<text class="up" x="112" y="117" text-anchor="middle">+0.9013546</text>
+<text class="up" x="207" y="117" text-anchor="middle">−0.3829984</text>
+<text class="up" x="302" y="117" text-anchor="middle">+0.2021685</text>
+<text class="" x="14" y="154" text-anchor="start">+y</text>
+<text class="up" x="112" y="154" text-anchor="middle">+0.0005374</text>
+<text class="up" x="207" y="154" text-anchor="middle">−0.4658242</text>
+<text class="up" x="302" y="154" text-anchor="middle">−0.8848771</text>
+<rect class="soft" x="6" y="169" width="356" height="32"/>
+<text class="" x="14" y="191" text-anchor="start">+z</text>
+<text class="up" x="112" y="191" text-anchor="middle">+0.4330815</text>
+<text class="up" x="207" y="191" text-anchor="middle">+0.7976967</text>
+<text class="up" x="302" y="191" text-anchor="middle">−0.4196670</text>
+<text class="up" x="184" y="229" text-anchor="middle">panel direction × principal components</text>
+<path d="M184,238 L184,255.8" stroke="var(--accent)" stroke-width="1.6"/>
+<path fill="var(--accent)" d="M184,260 l-3.29,-7 l6.58,-0 Z"/>
+<text class="up" x="184" y="279" text-anchor="middle">sum the three products in each row</text>
+<text class="" x="84" y="307" text-anchor="middle">force   f<tspan class="sub" dy="4">x</tspan><tspan dy="-4"> </tspan>, f<tspan class="sub" dy="4">y</tspan><tspan dy="-4"> </tspan>, f<tspan class="sub" dy="4">z</tspan><tspan dy="-4"> </tspan></text>
+<text class="" x="255" y="307" text-anchor="middle">direct couple   g<tspan class="sub" dy="4">y</tspan><tspan dy="-4"> </tspan>, g<tspan class="sub" dy="4">z</tspan><tspan dy="-4"> </tspan></text>
+</svg></div><figcaption><b>Figure 7b.</b> Rotation into panel coordinates from the logged pose [E1,E3,S9]. Each entry is a signed projection as in Figure 6a. Rows are panel directions resolved in the principal frame. The middle row is unchanged because the latch rotates about +<var>y</var>. Entries are dimensionless and rounded. The last two rows give the direct couples along the two positive joint axes.</figcaption></figure>
+<div class="eq"><div class="expression">g<sub>y</sub> ≈ 0.0005374 (−0.103)<br>− 0.4658242 (58,081.998)<br>− 0.8848771 (25,040.209)<br>≈ −49,213.5 μN·m<br>g<sub>z</sub> ≈ 0.4330815 (−0.103)<br>+ 0.7976967 (58,081.998)<br>− 0.4196670 (25,040.209)<br>≈ +35,823.2 μN·m</div><span class="n">(9b)</span><span class="why">Dot each joint row in Figure 7b with the principal couples from (9a) [E1,S9]. Both large components act against the spindle motion. At the hinge the positive second contribution outweighs the negative third. Rotate the force in the same way, using all three rows.</span></div>
+<div class="scroll"><table class="numbers"><thead><tr><th>Panel axes [E1]</th><th>f<sub>x</sub> (μN)</th><th>f<sub>y</sub> (μN)</th><th>f<sub>z</sub> (μN)</th></tr></thead><tbody>
+<tr><td>Latch at 6.022 s</td><td>−241.58041</td><td>−0.12767</td><td>−116.07569</td></tr>
+</tbody></table></div>
+<figure><div class="diagram"><svg viewBox="0 0 368 301" role="img" aria-label="Air moment in the spindle view, looking along the positive panel y axis">
+<text class="strong" x="184" y="16" text-anchor="middle">Spindle   ·   panel axes   ·   6.022 s</text>
+<path d="M34,78 L58.8,78" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M63,78 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="67" y="82" text-anchor="start">+x</text>
+<path d="M34,78 L34,53.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M34,49 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="30" y="44" text-anchor="start">+z</text>
+<path class="dim" d="M201,195 L154.817,98.9544"/>
+<path class="measure" d="M201,195 L201,98.9544"/>
+<path class="measure" d="M154.817,98.9544 L201,98.9544"/>
+<path class="measure" d="M194,98.9544 v7 h7"/>
+<path class="guide" d="M154.817,98.9544 L154.817,48"/>
+<path class="guide" d="M201,98.9544 L201,48"/>
+<path class="measure" d="M154.817,48 L201,48"/>
+<path class="measure" d="M154.817,44 L154.817,52"/>
+<path class="measure" d="M201,44 L201,52"/>
+<text class="blue" x="177.909" y="38" text-anchor="middle">r<tspan class="sub" dy="4">x</tspan><tspan dy="-4"> </tspan> = −7.697</text>
+<text class="blue" x="217" y="150.977" text-anchor="start">r<tspan class="sub" dy="4">z</tspan><tspan dy="-4"> </tspan> = +16.008</text>
+<circle cx="154.817" cy="98.9544" r="2.8" fill="var(--fg)"/>
+<text class="" x="135.817" y="88.9544" text-anchor="start">C</text>
+<path d="M154.817,98.9544 L79.0173,98.9544" stroke="var(--force)" stroke-width="2"/>
+<path fill="var(--force)" d="M74.8173,98.9544 l7,-3.29 l0,6.58 Z"/>
+<text class="red" x="68.8173" y="103.954" text-anchor="end">f<tspan class="sub" dy="4">x</tspan><tspan dy="-4"> </tspan></text>
+<path d="M154.817,98.9544 L154.817,133.193" stroke="var(--force)" stroke-width="2"/>
+<path fill="var(--force)" d="M154.817,137.393 l-3.29,-7 l6.58,-0 Z"/>
+<text class="red" x="150.817" y="151.954" text-anchor="end">f<tspan class="sub" dy="4">z</tspan><tspan dy="-4"> </tspan></text>
+<circle cx="201" cy="195" r="6" class="outline"/>
+<path class="outline" d="M197,199 L205,191"/>
+<path class="outline" d="M197,191 L205,199"/>
+<text class="" x="211" y="200" text-anchor="start">O</text>
+<text class="up" x="253" y="200" text-anchor="start">+y in</text>
+<path d="M226.012,160.023 A43,43 0 0 1 239.719,213.704" fill="none" stroke="var(--motion)" stroke-width="2"/>
+<path fill="var(--motion)" d="M239.719,213.704 l0.0822878,-7.73417 l5.92494,2.86207 Z"/>
+<text class="green" x="247" y="219" text-anchor="start">+ spin</text>
+<path d="M102.412,106.875 A53,53 0 0 0 131.802,146.696" fill="none" stroke="var(--force)" stroke-width="2"/>
+<path fill="var(--force)" d="M131.802,146.696 l-7.73423,-0.0761288 l2.85735,-5.92722 Z"/>
+<text class="red" x="118.817" y="153.954" text-anchor="end">g<tspan class="sub" dy="4">y</tspan><tspan dy="-4"> </tspan></text>
+<path d="M158.959,204.031 A43,43 0 0 0 196.314,237.744" fill="none" stroke="var(--force)" stroke-width="2"/>
+<path fill="var(--force)" d="M196.314,237.744 l-7.31687,2.50749 l0.717133,-6.5408 Z"/>
+<text class="red" x="178" y="244" text-anchor="end">τ<tspan class="sub" dy="4">y</tspan><tspan dy="-4"> </tspan></text>
+<text class="up" x="184" y="267" text-anchor="middle">speed  +0.783052 rad/s</text>
+<text class="red" x="184" y="289" text-anchor="middle">τ<tspan class="sub" dy="4">y</tspan><tspan dy="-4"> </tspan>  ≈  −49,218.27 μN·m</text>
+</svg></div><figcaption><b>Figure 7c.</b> Spindle projection [E1]. Distances from the spindle to the latch center are in mm at 6 units per mm. Red force components use 80 units per 241.58 μN. Both turn the latch counterclockwise, as does the direct couple. The green arc follows the actual clockwise motion. Arcs show senses only.</figcaption></figure>
+<figure><div class="diagram"><svg viewBox="0 0 368 325" role="img" aria-label="Air moment about the hinge in the panel top view">
+<text class="strong" x="184" y="16" text-anchor="middle">Hinge   ·   panel axes   ·   6.022 s</text>
+<path d="M30,71 L50.8,71" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M55,71 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="59" y="75" text-anchor="start">+x</text>
+<path d="M30,71 L30,50.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M30,46 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="26" y="41" text-anchor="start">+y</text>
+<path class="dim" d="M291,190 L124.675,106.874"/>
+<path class="measure" d="M124.675,190 L291,190"/>
+<path class="measure" d="M124.675,190 L124.675,106.874"/>
+<path class="measure" d="M131.675,190 v-7 h-7"/>
+<path class="guide" d="M124.675,190 L124.675,230"/>
+<path class="guide" d="M291,197 L291,230"/>
+<path class="measure" d="M124.675,230 L291,230"/>
+<path class="measure" d="M124.675,226 L124.675,234"/>
+<path class="measure" d="M291,226 L291,234"/>
+<text class="blue" x="207.838" y="246" text-anchor="middle">r<tspan class="sub" dy="4">x</tspan><tspan dy="-4"> </tspan> = −437.697</text>
+<text class="blue" x="113.675" y="179" text-anchor="end">r<tspan class="sub" dy="4">y</tspan><tspan dy="-4"> </tspan> = +13.854</text>
+<circle cx="124.675" cy="106.874" r="2.8" fill="var(--fg)"/>
+<text class="" x="107.675" y="96.8736" text-anchor="start">C</text>
+<path d="M124.675,106.874 L61.8751,106.874" stroke="var(--force)" stroke-width="2"/>
+<path fill="var(--force)" d="M57.6751,106.874 l7,-3.29 l0,6.58 Z"/>
+<text class="red" x="52.6751" y="111.874" text-anchor="end">f<tspan class="sub" dy="4">x</tspan><tspan dy="-4"> </tspan></text>
+<path d="M116.675,110.874 L116.675,142.674" stroke="var(--force)" stroke-width="2"/>
+<path fill="var(--force)" d="M116.675,146.874 l-3.29,-7 l6.58,-0 Z"/>
+<text class="red" x="109.675" y="148.874" text-anchor="end">f<tspan class="sub" dy="4">y</tspan><tspan dy="-4"> </tspan></text>
+<circle cx="291" cy="190" r="6" class="outline"/>
+<circle cx="291" cy="190" r="2.1" fill="var(--fg)"/>
+<text class="up" x="300" y="195" text-anchor="start">+z</text>
+<path d="M324,190 A33,33 0 0 0 279.4,159.106" fill="none" stroke="var(--motion)" stroke-width="2"/>
+<path fill="var(--motion)" d="M279.4,159.106 l5.39671,-5.54072 l2.31306,6.16005 Z"/>
+<text class="green" x="277" y="150" text-anchor="end">+ spin</text>
+<path d="M157.675,106.874 A33,33 0 0 0 124.675,73.8736" fill="none" stroke="var(--force)" stroke-width="2"/>
+<path fill="var(--force)" d="M124.675,73.8736 l7,-3.29 l-4.02909e-16,6.58 Z"/>
+<text class="red" x="134.675" y="63.8736" text-anchor="start">g<tspan class="sub" dy="4">z</tspan><tspan dy="-4"> </tspan></text>
+<path d="M354,190 A63,63 0 0 0 275.462,128.946" fill="none" stroke="var(--force)" stroke-width="2"/>
+<path fill="var(--force)" d="M275.462,128.946 l5.97234,-4.9148 l1.62284,6.37674 Z"/>
+<text class="red" x="256" y="118" text-anchor="start">τ<tspan class="sub" dy="4">z</tspan><tspan dy="-4"> </tspan></text>
+<text class="up" x="260" y="60" text-anchor="middle">positive out of page</text>
+<text class="up" x="184" y="280" text-anchor="middle">speed  +0.000133 rad/s</text>
+<text class="red" x="184" y="307" text-anchor="middle">τ<tspan class="sub" dy="4">z</tspan><tspan dy="-4"> </tspan>  ≈  +35,826.63 μN·m</text>
+</svg></div><figcaption><b>Figure 7d.</b> Hinge projection of the same latch load [E1]. Lengths in mm use 0.38 units per mm horizontally and 6 vertically. The leftward force acts above the hinge. The small downward component is drawn beside its line of action and enlarged. Both moments and the direct couple are positive, in the direction of the slow hinge motion. Arrows indicate senses only.</figcaption></figure>
+<div class="eq"><div class="expression">τ<sub>y</sub> = g<sub>y</sub> + r<sub>z</sub> f<sub>x</sub> − r<sub>x</sub> f<sub>z</sub><br>≈ −49,213.51 − 4.76<br>≈ −49,218.27 μN·m<br>τ<sub>z</sub> = g<sub>z</sub> + r<sub>x</sub> f<sub>y</sub> − r<sub>y</sub> f<sub>x</sub><br>≈ +35,823.23 + 3.40<br>≈ +35,826.63 μN·m</div><span class="n">(9c)</span><span class="why">For each joint take the direct couple plus the corresponding component of the arm crossed with force, using Figures 7b–d and distances in meters [S7,S9,E1]. The spindle receives only latch torque. Add the panel’s own hinge torque to obtain the whole hinge result.</span></div>
+<div class="scroll"><table class="numbers"><thead><tr><th>Original air load [E1]</th><th>Direct couple</th><th>Force moment</th><th>Sum (μN·m)</th></tr></thead><tbody>
+<tr><td>Spindle, latch<br>5.722 s</td><td>−49,395.10</td><td>−4.78</td><td>−49,399.87</td></tr>
+<tr><td>Hinge, panel<br>6.022 s</td><td>−0.00037</td><td>−0.00047</td><td>−0.00084</td></tr>
+<tr><td>Hinge, panel<br>6.622 s</td><td>−16.27</td><td>−62.77</td><td>−79.04</td></tr>
+</tbody></table></div>
+<p>The entries in μN·m are rounded independently. At 6.022 s the hinge gains power while the faster spindle loses more, as the products of speed and torque in Figures 7c–d show [E1].</p>
+</section>
+<section id="gap"><h2>4. Two impossible distributions</h2>
+<div class="eq"><div class="expression">J ≈ 0.01758912 + 0.1 (−0.017762)²<br>≈ <b>0.0176207 kg·m²</b></div><span class="n">(10)</span><span class="why">Use (6), the latch row calculation (7) and the signed offset in Figure 3 [E1]. Dividing by the generous limit (1) gives 7.603.</span></div>
+<div class="eq"><div class="expression">⟨y²⟩ ≈ (0.05217283 + 0.04371400<br>− 0.09136377) / (2 × 2.43455)<br>+ (−0.00152345)² ≈ 0.00093125 m²</div><span class="n">(11)</span><span class="why">Use (5) with the panel column in Section 3 and Figure 4. The square root is 30.52 mm, beyond the 20 mm allowed by (2) [E1].</span></div>
+<figure><div class="diagram"><svg viewBox="0 0 368 213" role="img" aria-label="Comparison of required and available root mean square distances">
+<text class="strong" x="4" y="15" text-anchor="start">Latch radius about the spindle</text>
+<text class="up" x="4" y="39" text-anchor="start">as is</text>
+<rect x="85" y="29" width="178.169" height="12" fill="var(--force)"/>
+<text class="up" x="269.169" y="40" text-anchor="start">419.77 mm</text>
+<text class="up" x="4" y="64" text-anchor="start">bound</text>
+<rect x="85" y="54" width="64.616" height="12" fill="var(--muted)"/>
+<text class="up" x="155.616" y="65" text-anchor="start">152.24 mm</text>
+<text class="up" x="4" y="89" text-anchor="start">corrected</text>
+<rect x="85" y="79" width="21.294" height="12" fill="var(--accent)"/>
+<text class="up" x="112.294" y="90" text-anchor="start">50.17 mm</text>
+<path class="dim" d="M85,26 L85,96"/>
+<text class="strong" x="4" y="124" text-anchor="start">Panel distance from midplane</text>
+<text class="up" x="4" y="148" text-anchor="start">as is</text>
+<rect x="85" y="138" width="166.530" height="12" fill="var(--force)"/>
+<text class="up" x="257.53" y="149" text-anchor="start">30.52 mm</text>
+<text class="up" x="4" y="173" text-anchor="start">bound</text>
+<rect x="85" y="163" width="109.143" height="12" fill="var(--muted)"/>
+<text class="up" x="200.143" y="174" text-anchor="start">20.00 mm</text>
+<text class="up" x="4" y="198" text-anchor="start">corrected</text>
+<rect x="85" y="188" width="57.316" height="12" fill="var(--accent)"/>
+<text class="up" x="148.316" y="199" text-anchor="start">10.50 mm</text>
+<path class="dim" d="M85,135 L85,205"/>
+</svg></div><figcaption><b>Figure 8.</b> The upper bars show the square root of spindle moment divided by mass from (1). The lower bars show root-mean-square thickness distances from (5). Both scales start at zero and differ between panels [E1].</figcaption></figure>
+<h3>What turns the handle?</h3>
+<p>The spindle entry agrees with the mass matrix before the robot moves. To see what this means in motion, take the largest absolute latch acceleration in the original run, at 8.726 s. The lever is already returning, so the negative acceleration increases its return speed [E1,E2].</p>
+<figure><div class="diagram"><svg viewBox="0 0 368 254" role="img" aria-label="Pad force, reaction and moment arms at peak original acceleration">
+<path class="soft" d="M280,52 H65 V180 H280"/>
+<path class="measure" d="M65,116 L269.662,116"/>
+<path class="guide" d="M269.662,116 L305,116"/>
+<path class="guide" d="M269.662,179.941 L305,179.941"/>
+<path class="measure" d="M260.662,116 v9 h9"/>
+<text class="blue" x="151" y="107" text-anchor="middle">x</text>
+<path class="measure" d="M300,116 L300,179.941"/>
+<path class="measure" d="M296,116 L304,116"/>
+<path class="measure" d="M296,179.941 L304,179.941"/>
+<text class="blue" x="308" y="152.971" text-anchor="start">z</text>
+<path class="guide" d="M65,116 L269.662,179.941"/>
+<circle cx="65" cy="116" r="6" class="outline"/>
+<path class="outline" d="M61,120 L69,112"/>
+<path class="outline" d="M61,112 L69,120"/>
+<text class="" x="39" y="121" text-anchor="start">O</text>
+<path d="M269.662,179.941 L158.391,36.6373" stroke="var(--force)" stroke-width="2.8"/>
+<path fill="var(--force)" d="M155.815,33.3199 l6.89169,3.51123 l-5.19723,4.03549 Z"/>
+<text class="up red" x="132.815" y="41.3199" text-anchor="middle">pad</text>
+<path d="M269.662,179.941 L269.662,36.9199" stroke="var(--accent)" stroke-width="1.6"/>
+<path fill="var(--accent)" d="M269.662,33.3199 l2.82,6 l-5.64,-0 Z"/>
+<text class="blue" x="277.662" y="38.3199" text-anchor="start">F<tspan class="sub" dy="4">z</tspan><tspan dy="-4"> </tspan></text>
+<path class="guide" d="M269.662,33.3199 L155.815,33.3199"/>
+<path class="guide" d="M269.662,33.3199 L269.662,21.3199"/>
+<path class="guide" d="M155.815,33.3199 L155.815,21.3199"/>
+<path d="M269.662,23.3199 L159.415,23.3199" stroke="var(--accent)" stroke-width="1.6"/>
+<path fill="var(--accent)" d="M155.815,23.3199 l6,-2.82 l0,5.64 Z"/>
+<text class="blue" x="165.815" y="13.3199" text-anchor="start">F<tspan class="sub" dy="4">x</tspan><tspan dy="-4"> </tspan></text>
+<path class="measure" d="M258.662,33.3199 v11 h11"/>
+<circle cx="269.662" cy="179.941" r="3.3" fill="var(--force)"/>
+<text class="up" x="269.662" y="202" text-anchor="middle">pad point</text>
+<path d="M16,62 L36.8,62" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M41,62 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="45" y="66" text-anchor="start">x</text>
+<path d="M16,62 L16,41.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M16,37 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="12" y="32" text-anchor="start">z</text>
+<path d="M68.6163,120.788 L117.625,185.673" stroke="var(--force)" stroke-width="2"/>
+<path fill="var(--force)" d="M120.157,189.024 l-6.84428,-3.60277 l5.25056,-3.96586 Z"/>
+<text class="up red" x="116" y="208" text-anchor="middle">bearing at O</text>
+<path d="M321,63 a15,15 0 0 1 30,0" fill="none" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M351,63 l-2.82,-6 l5.64,-0 Z"/>
+<text class="blue" x="321" y="84" text-anchor="middle">+T</text>
+<text class="up" x="321" y="102" text-anchor="middle">about +y</text>
+<text class="up" x="184" y="239" text-anchor="middle">x = 63.957 mm   ·   z = −19.982 mm</text>
+</svg></div><figcaption><b>Figure 9.</b> Free body in latch coordinates at 8.726 s, enlarged handle detail [E1]. Lengths use 3.2 units per mm. The handle continues to the right. The pad force and its blue components use 4 units per N. The horizontal component is offset upward for clarity. The reaction from the center of the bearing uses 2 units per N. The axial components parallel to +<var>y</var> cannot turn the spindle. The bearing acts through <var>O</var> and its transverse couples have zero spindle projection. Figure 10 completes this projection.</figcaption></figure>
+<div class="eq"><div class="expression">T = z F<sub>x</sub> − x F<sub>z</sub><br>≈ (−0.019982)(−28.462)<br>− (0.063957)(36.655) ≈ −1.776 N·m</div><span class="n">(12)</span><span class="why">Take the spindle component of position crossed with force. In Figure 9 the leftward force below the axis turns clockwise, while the upward force to its right turns counterclockwise. The recorded force acts on the handle, the second geom [S7,E1].</span></div>
+<p>This pad torque agrees with the projected contact constraint, giving a one-step angular impulse of −0.003551 N·m·s over 0.002 s [E1]. The spindle is within its ±1.57 rad range [E1].</p>
+<figure><div class="diagram"><svg viewBox="0 0 368 282" role="img" aria-label="Remaining forces and signed spindle moments at the same instant">
+<path d="M18,61 L40.8,61" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M45,61 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="49" y="65" text-anchor="start">x</text>
+<path d="M18,61 L18,38.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M18,34 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="14" y="29" text-anchor="start">z</text>
+<path class="outline" d="M102,105 L217.453,105"/>
+<path class="guide" d="M102,110 L102,179"/>
+<path class="guide" d="M217.453,112 L217.453,179"/>
+<path class="measure" d="M102,176 L217.453,176"/>
+<path class="measure" d="M102,172 L102,180"/>
+<path class="measure" d="M217.453,172 L217.453,180"/>
+<text class="blue" x="159.726" y="195" text-anchor="middle">⟨x⟩ = −17.762 mm</text>
+<circle cx="102" cy="105" r="2.8" fill="var(--fg)"/>
+<text class="" x="80" y="110" text-anchor="start">C</text>
+<circle cx="217.453" cy="105" r="6" class="outline"/>
+<path class="outline" d="M213.453,109 L221.453,101"/>
+<path class="outline" d="M213.453,101 L221.453,109"/>
+<text class="" x="227.453" y="110" text-anchor="start">O</text>
+<path d="M102,105 L102.018,43.2" stroke="var(--force)" stroke-width="2.3"/>
+<path fill="var(--force)" d="M102.019,39 l3.28798,7.00095 l-6.58,-0.00189424 Z"/>
+<text class="up red" x="112" y="42" text-anchor="start">air force</text>
+<path d="M102,105 L160.105,132.933" stroke="var(--force)" stroke-width="2.3"/>
+<path fill="var(--force)" d="M163.89,134.752 l-7.73431,-0.0677004 l2.85089,-5.93033 Z"/>
+<text class="up red" x="159" y="152" text-anchor="start">weight</text>
+<path class="guide" d="M163.89,107 L163.89,134.752"/>
+<path class="measure" d="M155,105 v8 h8"/>
+<path d="M288,45 a16,16 0 0 1 32,0" fill="none" stroke="var(--accent)" stroke-width="1.6"/>
+<path fill="var(--accent)" d="M320,45 l-2.82,-6 l5.64,-0 Z"/>
+<text class="blue" x="304" y="65" text-anchor="middle">+T</text>
+<text class="up" x="262" y="121" text-anchor="start">+y into page</text>
+<path d="M73,236 a18,18 0 0 0 -36,0" fill="none" stroke="var(--force)" stroke-width="1.6"/>
+<path fill="var(--force)" d="M37,236 l-2.82,-6 l5.64,-0 Z"/>
+<text class="up red" x="55" y="256" text-anchor="middle">− spring at O</text>
+<path d="M160,236 a18,18 0 0 1 36,0" fill="none" stroke="var(--force)" stroke-width="1.6"/>
+<path fill="var(--force)" d="M196,236 l-2.82,-6 l5.64,-0 Z"/>
+<text class="up red" x="178" y="256" text-anchor="middle">+ friction at O</text>
+<path d="M287,236 a18,18 0 0 1 36,0" fill="none" stroke="var(--force)" stroke-width="1.6"/>
+<path fill="var(--force)" d="M323,236 l-2.82,-6 l5.64,-0 Z"/>
+<text class="up red" x="305" y="256" text-anchor="middle">+ air couple at C</text>
+</svg></div><figcaption><b>Figure 10.</b> Remaining loads, 6.5 units per mm. The weight uses 70 units per N. Air force is enlarged to 66 units for 0.00005471 N, with a tiny rightward component. The application point for both forces has zero vertical offset, so only their vertical components contribute. Arcs indicate senses only [E1,S9].</figcaption></figure>
+<div class="scroll"><table class=""><thead><tr><th>Force at 8.726 s</th><th>F<sub>x</sub> (N)</th><th>F<sub>z</sub> (N)</th><th>T (N·m)</th></tr></thead><tbody>
+<tr><td>Pad</td><td>−28.462</td><td>+36.655</td><td>−1.775648</td></tr>
+<tr><td>Bearing</td><td>+27.578</td><td>−36.512</td><td>0</td></tr>
+<tr><td>Weight</td><td>+0.88414</td><td>−0.42503</td><td>−0.007549</td></tr>
+<tr><td>Air</td><td>+1.54 × 10⁻⁸</td><td>+5.47 × 10⁻⁵</td><td>+0.000000972</td></tr>
+</tbody></table></div>
+<p>Add the direct air couple of +0.0099222 N·m in Figure 10 to its force moment [E1].</p>
+<figure><div class="diagram"><svg viewBox="0 0 368 464" role="img" aria-label="Measured latch return seen from the handle and hinge motion from above">
+<text class="strong" x="184" y="20" text-anchor="middle">Latch from the handle   ·   8.726 s</text>
+<circle cx="65" cy="62" r="6" class="outline"/>
+<path class="outline" d="M61,66 L69,58"/>
+<path class="outline" d="M61,58 L69,66"/>
+<text class="" x="57" y="49" text-anchor="start">O</text>
+<text class="up" x="13" y="67" text-anchor="start">+y in</text>
+<path class="guide" d="M72,62 L292,62"/>
+<text class="" x="345" y="67" text-anchor="end">q = 0</text>
+<path class="outline" d="M65,62 L132.156,201.696"/>
+<circle cx="132.156" cy="201.696" r="2.8" fill="var(--fg)"/>
+<path d="M125,62 A60,60 0 0 1 90.996,116.076" fill="none" stroke="var(--accent)" stroke-width="2"/>
+<path fill="var(--accent)" d="M90.996,116.076 l4.88341,-5.99803 l2.85089,5.93033 Z"/>
+<text class="blue" x="101" y="122" text-anchor="start">+q</text>
+<path d="M118.693,168.198 A119,119 0 0 0 177.188,101.685" fill="none" stroke="var(--motion)" stroke-width="2"/>
+<path fill="var(--motion)" d="M177.188,101.685 l0.767253,7.69646 l-6.20333,-2.19435 Z"/>
+<text class="green" x="186" y="105" text-anchor="start">return</text>
+<text class="up" x="185" y="144" text-anchor="start">q = +1.12268 rad</text>
+<text class="up" x="185" y="168" text-anchor="start">speed −0.35126 rad/s</text>
+<text class="up" x="185" y="192" text-anchor="start">α = −159.249 rad/s²</text>
+<text class="up" x="114" y="223" text-anchor="start">lever</text>
+<path class="guide" d="M8,240 L360,240"/>
+<text class="strong" x="184" y="264" text-anchor="middle">Hinge from above   ·   8.726 s</text>
+<circle cx="294" cy="306" r="6" class="outline"/>
+<circle cx="294" cy="306" r="2" fill="var(--fg)"/>
+<text class="up" x="306" y="310" text-anchor="start">+z out</text>
+<path class="guide" d="M46,306 L287,306"/>
+<text class="up" x="46" y="296" text-anchor="start">closed</text>
+<path class="outline" d="M294,306 L87.0097,394.204"/>
+<circle cx="87.0097" cy="394.204" r="2.8" fill="var(--fg)"/>
+<path d="M222,306 A72,72 0 0 0 227.763,334.225" fill="none" stroke="var(--accent)" stroke-width="2"/>
+<path fill="var(--accent)" d="M227.763,334.225 l-5.77079,-5.14995 l6.05332,-2.57949 Z"/>
+<text class="blue" x="233" y="354" text-anchor="start">positive</text>
+<path d="M140.367,371.467 A167,167 0 0 1 127.209,314.347" fill="none" stroke="var(--motion)" stroke-width="2"/>
+<path fill="var(--motion)" d="M127.209,314.347 l3.63574,6.82682 l-6.57178,0.328863 Z"/>
+<text class="green" x="61" y="330" text-anchor="start">return</text>
+<text class="up" x="184" y="424" text-anchor="middle">hinge acceleration  −0.90943 rad/s²</text>
+<text class="up" x="184" y="450" text-anchor="middle">spindle row, hinge column  −0.011124 kg·m²</text>
+</svg></div><figcaption><b>Figure 10a.</b> Blue arcs measure positive displacement from zero. Green arcs show the actual direction of motion and acceleration at both joints [E1,E2]. The latch turns back counterclockwise. The hinge angle is +0.40283 rad and its speed is −0.000137 rad/s. Angles are to scale. Ray lengths are arbitrary. The signed mass-matrix entry couples the two accelerations in the spindle equation.</figcaption></figure>
+<div class="eq"><div class="expression">hinge inertia term<br>≈ (−0.0111239713 kg·m²)<br>× (−0.90943373 rad/s²)<br>≈ +0.0101165 N·m</div><span class="n">(12a)</span><span class="why">Multiply the off-diagonal entry in the spindle row by the hinge acceleration in Figure 10a, retaining extra digits [E1,S7]. The inertial sum is J α plus this term. All applied couples enter separately.</span></div>
+<div class="eq"><div class="expression">J α = pad + spring + friction + air<br>− bias − hinge inertia term<br>≈ −1.775648 − 1.122682<br>+ 0.100000 + 0.009923<br>− 0.007549 − 0.010117<br>≈ <b>−2.80607 N·m</b></div><span class="n">(13)</span><span class="why">Use the spindle row of the joint equations [S7]. Moving the positive inertia term (12a) to the right gives the minus sign. The spring opposes positive displacement and dry friction opposes the return. Bias already accounts for gravity with opposite sign, plus a velocity term below 10⁻⁹ N·m. Figures 9–10 give the applied signs. The logged residual is below 10⁻⁶ N·m [E1].</span></div>
+<div class="eq"><div class="expression"><b>As is</b><br>J α ≈ 0.01762066624<br>× (−159.24898691) N·m<br>≈ −2.80607 N·m<br><b>Within the envelope</b><br>|J α| ≤ 0.0023176<br>× 159.24898691 N·m<br>≈ <b>0.3691 N·m</b></div><span class="n">(14)</span><span class="why">Check (13) with the unrounded inputs to (10) and the logged acceleration, then apply (1) at that same acceleration [E1]. This bounds just the spindle inertia term. At the same imposed acceleration the demo requires −0.04008 N·m in this term [E1]. Contact torque itself need not obey this bound.</span></div>
+<h3>Air torques at identical motion</h3>
+<p>Holding the logged poses and speeds fixed also isolates the second path in Figure 6. Subtracting passive torque with both fluid parameters zero reproduces the engine’s air contribution [E1].</p>
+<div class="scroll"><table class="ablation"><thead><tr><th>Fixed state [E1]</th><th>Original</th><th>Latch only</th><th>Panel only</th><th>Both</th></tr></thead><tbody>
+<tr><td>H at reset (kg·m²)</td><td>0.23576</td><td>0.18785</td><td>0.22161</td><td>0.17370</td></tr>
+<tr><td>J at reset (kg·m²)</td><td>0.017621</td><td>0.000252</td><td>0.017621</td><td>0.000252</td></tr>
+<tr><td>Spindle air, 5.722 s</td><td>−49,400</td><td>−0.734</td><td>−49,400</td><td>−0.734</td></tr>
+<tr><td>Hinge air, 6.022 s</td><td>+35,827</td><td>+0.616</td><td>+35,827</td><td>+0.616</td></tr>
+<tr><td>Panel air on hinge, 6.622 s</td><td>−79.04</td><td>−79.04</td><td>−70.06</td><td>−70.06</td></tr>
+</tbody></table></div>
+<p>Air rows use millionths of a newton-meter. At 6.022 s almost all the hinge air torque comes from the turning latch, even though the hinge turns at only 0.000133 rad/s [E1]. The spindle air torque at the latter instant is −0.04922 N·m against a positive 0.78305 rad/s rotation [E1].</p>
+</section>
+<section id="alternatives"><h2>5. Testing other explanations</h2>
+<div class="scroll"><table class=""><thead><tr><th>Explanation</th><th>Prediction</th><th>What rules it out</th></tr></thead><tbody>
+<tr><td>Deliberate extra load</td><td>The asset or task would specify one.</td><td>The cited task describes dry friction and bias [S4,S5]. The same tensors occur with a 3.53743 kg latch and a 50 mm panel half-thickness [S3]. No matching specification or fix surfaced [E1,S12,S13].</td></tr>
+<tr><td>Controller or recording</td><td>The mismatch would require stepping.</td><td>At reset, J already equals 0.017621 kg·m². The panel fails (2) in the compiled model [E1].</td></tr>
+<tr><td>Real internal weights</td><td>Some arrangement could reach the required distances.</td><td>Even placing all mass at the bounds fails for both bodies in Figure 8 [S1,S2].</td></tr>
+<tr><td>Wrong axes, extra parts or gears</td><td>The joint entry would differ from the shifted moment.</td><td>Agreement within 10⁻¹² kg·m² [E1]. Both armatures are zero [S6]. Visual copies fit the same bounds, the latch has no child and the frame never moves.</td></tr>
+<tr><td>Contact or stop</td><td>The argument would rely on identifying pad torque with J α.</td><td>Equations (12)–(14) separate them. The joint limit supplies zero spindle torque [E1].</td></tr>
+<tr><td>Motion or medium</td><td>The effect would vanish at fixed state and fluid settings.</td><td>The spindle air change persists at 5.722 s. With air disabled, passive torques coincide to 10⁻¹² N·m [E1].</td></tr>
+<tr><td>Other changes</td><td>The demo would alter shape, mass, inputs or still require mass outside.</td><td>The audit finds identical inputs, geometry, mass and centers. All five cores fit with at least 0.476 mm clearance inside their respective solids and remain mutually disjoint [E1,E3].</td></tr>
+</tbody></table></div>
+<p>Robosuite uses a much lighter latch and a thinner panel, yet both inertial frames and all six principal moments match the Adroit file [S3,E1]. No manufacturer or calibrated door is identified by the benchmark [S4,S5].</p>
+</section>
+<section id="fix"><h2>6. Constructing a possible distribution</h2>
+<figure><div class="diagram"><svg viewBox="0 0 368 248" role="img" aria-label="Demonstration masses in plan inside the existing shapes at reset">
+<text class="strong" x="184" y="18" text-anchor="middle">Latch cores from above</text>
+<rect class="soft" x="85.5" y="39.75" width="53" height="198.75"/>
+<rect class="soft" x="112" y="196.1" width="159" height="31.8"/>
+<rect class="soft" x="45.75" y="39.75" width="66.25" height="26.5"/>
+<rect class="soft" x="19.25" y="39.75" width="53" height="26.5"/>
+<rect class="core" x="138.5" y="197.16" width="127.2" height="29.68"/>
+<circle cx="202.1" cy="212" r="2.6" fill="var(--accent)"/>
+<rect class="core" x="29.32" y="41.34" width="48.76" height="23.32"/>
+<circle cx="53.7" cy="53" r="2.6" fill="var(--accent)"/>
+<rect class="core" x="93.98" y="42.4" width="36.04" height="127.2"/>
+<circle cx="112" cy="106" r="2.6" fill="var(--accent)"/>
+<path d="M299,87 L330.8,87" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M335,87 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="339" y="91" text-anchor="start">x</text>
+<path d="M299,87 L299,55.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M299,51 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="295" y="46" text-anchor="start">y</text>
+<text class="up" x="8" y="89" text-anchor="start">tip</text>
+<path class="guide" d="M28,84 L48,63"/>
+<text class="up" x="152" y="112" text-anchor="start">base</text>
+<path class="guide" d="M141,109 L119,106"/>
+<text class="up" x="203" y="186" text-anchor="middle">lever</text>
+
+<circle cx="112" cy="106" r="6" class="outline"/>
+<path class="outline" d="M108,110 L116,102"/>
+<path class="outline" d="M108,102 L116,110"/>
+<path class="guide" d="M105,106 L69,124"/>
+<text class="" x="64" y="131" text-anchor="end">O</text>
+</svg></div><figcaption><b>Figure 11.</b> Latch from above at reset, 1.06 units per mm [E1,E3]. The spindle passes through <var>O</var>. The blue tip core spans two overlapping primitives. Split it at its center and check the corners of each half. Convexity then ensures individual containment.</figcaption></figure>
+<figure><div class="diagram"><svg viewBox="0 0 368 264" role="img" aria-label="Latch core dimensions and positions about the spindle in the x z projection">
+<text class="strong" x="184" y="19" text-anchor="middle">Latch viewed along +y   ·   mm</text>
+<path d="M17,74 L36.8,74" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M41,74 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="45" y="78" text-anchor="start">+x</text>
+<path d="M17,74 L17,54.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M17,50 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="13" y="45" text-anchor="start">+z</text>
+<rect class="core" x="178.75" y="119.39" width="142.8" height="45.22"/>
+<circle cx="250.15" cy="142" r="2.8" fill="var(--fg)"/>
+<path class="guide" d="M250.15,119.39 L250.15,59"/>
+<path class="measure" d="M149,59 L250.15,59"/>
+<path class="measure" d="M149,55 L149,63"/>
+<path class="measure" d="M250.15,55 L250.15,63"/>
+<text class="blue" x="199.575" y="49" text-anchor="middle">+85</text>
+<path class="guide" d="M250.15,164.61 L250.15,194"/>
+<path class="guide" d="M321.55,164.61 L321.55,194"/>
+<path class="measure" d="M250.15,194 L321.55,194"/>
+<path class="measure" d="M250.15,190 L250.15,198"/>
+<path class="measure" d="M321.55,190 L321.55,198"/>
+<text class="blue" x="285.85" y="210" text-anchor="middle">60</text>
+<text class="up" x="250.15" y="234" text-anchor="middle">lever</text>
+<path class="guide" d="M321.55,119.39 L332.55,119.39"/>
+<path class="guide" d="M321.55,142 L332.55,142"/>
+<path class="measure" d="M332.55,119.39 L332.55,142"/>
+<path class="measure" d="M328.55,119.39 L336.55,119.39"/>
+<path class="measure" d="M328.55,142 L336.55,142"/>
+<text class="blue" x="339.55" y="135.695" text-anchor="start">19</text>
+<rect class="core" x="56.18" y="122.96" width="54.74" height="38.08"/>
+<circle cx="83.55" cy="142" r="2.8" fill="var(--fg)"/>
+<path class="guide" d="M83.55,122.96 L83.55,59"/>
+<path class="measure" d="M149,59 L83.55,59"/>
+<path class="measure" d="M149,55 L149,63"/>
+<path class="measure" d="M83.55,55 L83.55,63"/>
+<text class="blue" x="116.275" y="49" text-anchor="middle">−55</text>
+<path class="guide" d="M83.55,161.04 L83.55,194"/>
+<path class="guide" d="M56.18,161.04 L56.18,194"/>
+<path class="measure" d="M83.55,194 L56.18,194"/>
+<path class="measure" d="M83.55,190 L83.55,198"/>
+<path class="measure" d="M56.18,190 L56.18,198"/>
+<text class="blue" x="69.865" y="210" text-anchor="middle">23</text>
+<text class="up" x="83.55" y="234" text-anchor="middle">tip</text>
+<path class="guide" d="M56.18,122.96 L45.18,122.96"/>
+<path class="guide" d="M56.18,142 L45.18,142"/>
+<path class="measure" d="M45.18,122.96 L45.18,142"/>
+<path class="measure" d="M41.18,122.96 L49.18,122.96"/>
+<path class="measure" d="M41.18,142 L49.18,142"/>
+<text class="blue" x="18.18" y="137.48" text-anchor="start">16</text>
+<rect class="core" x="128.77" y="121.77" width="40.46" height="40.46"/>
+<path class="guide" d="M149,121.77 L149,59"/>
+<path class="guide" d="M149,162.23 L149,194"/>
+<path class="guide" d="M128.77,162.23 L128.77,194"/>
+<path class="measure" d="M149,194 L128.77,194"/>
+<path class="measure" d="M149,190 L149,198"/>
+<path class="measure" d="M128.77,190 L128.77,198"/>
+<text class="blue" x="138.885" y="210" text-anchor="middle">17</text>
+<text class="up" x="149" y="234" text-anchor="middle">base</text>
+<path class="measure" d="M138,121.77 L138,142"/>
+<path class="measure" d="M134,121.77 L142,121.77"/>
+<path class="measure" d="M134,142 L142,142"/>
+<text class="blue" x="138" y="136.885" text-anchor="start"></text>
+<path class="guide" d="M138,121.77 L138,106"/>
+<text class="blue" x="132" y="113" text-anchor="end">17</text>
+<path class="guide" d="M56,142 L322,142"/>
+<circle cx="149" cy="142" r="6" class="outline"/>
+<path class="outline" d="M145,146 L153,138"/>
+<path class="outline" d="M145,138 L153,146"/>
+<text class="halo" x="149" y="96" text-anchor="middle">O</text>
+<text class="up" x="184" y="257" text-anchor="middle">All three centers lie on z = 0.</text>
+</svg></div><figcaption><b>Figure 11a.</b> Projected cores at 1.19 units per mm [E1,E3]. Upper dimensions give signed center positions from <var>O</var>. The base is centered on the spindle. Lower dimensions give horizontal half-lengths. Vertical dimensions run from the centerline to the upper edge.</figcaption></figure>
+<figure><div class="diagram"><svg viewBox="0 0 368 302" role="img" aria-label="Panel half width, two equal blocks and separation from the spindle cylinder">
+<text class="strong" x="184" y="19" text-anchor="middle">Panel from above   ·   mm</text>
+<rect class="soft" x="8" y="140" width="352" height="32"/>
+<rect class="ref" x="55.7453" y="142.819" width="304" height="28.8"/>
+<path class="guide" d="M55.7453,140 L55.7453,55"/>
+<path class="guide" d="M207.745,140 L207.745,55"/>
+<path class="measure" d="M55.7453,55 L207.745,55"/>
+<path class="measure" d="M55.7453,51 L55.7453,59"/>
+<path class="measure" d="M207.745,51 L207.745,59"/>
+<text class="blue" x="131.745" y="45" text-anchor="middle">190</text>
+<path d="M294,89 L320.8,89" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M325,89 l-7,3.29 l0,-6.58 Z"/>
+<text class="" x="329" y="93" text-anchor="start">+x</text>
+<path d="M294,89 L294,62.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M294,58 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="290" y="53" text-anchor="start">+y</text>
+<rect class="core" x="70.161" y="142.819" width="112" height="28.8"/>
+<circle cx="126.161" cy="157.219" r="2.8" fill="var(--fg)"/>
+<path class="guide" d="M126.161,94 L126.161,140"/>
+<path class="measure" d="M207.745,94 L126.161,94"/>
+<path class="measure" d="M207.745,90 L207.745,98"/>
+<path class="measure" d="M126.161,90 L126.161,98"/>
+<text class="blue" x="166.953" y="86" text-anchor="middle">−d</text>
+<path class="guide" d="M126.161,172 L126.161,197"/>
+<path class="guide" d="M70.161,172 L70.161,197"/>
+<path class="measure" d="M70.161,197 L126.161,197"/>
+<path class="measure" d="M70.161,193 L70.161,201"/>
+<path class="measure" d="M126.161,193 L126.161,201"/>
+<text class="blue" x="98.161" y="213" text-anchor="middle">70</text>
+<rect class="core" x="233.33" y="142.819" width="112" height="28.8"/>
+<circle cx="289.33" cy="157.219" r="2.8" fill="var(--fg)"/>
+<path class="guide" d="M289.33,94 L289.33,140"/>
+<path class="measure" d="M207.745,94 L289.33,94"/>
+<path class="measure" d="M207.745,90 L207.745,98"/>
+<path class="measure" d="M289.33,90 L289.33,98"/>
+<text class="blue" x="248.537" y="86" text-anchor="middle">+d</text>
+<path class="guide" d="M289.33,172 L289.33,197"/>
+<path class="guide" d="M233.33,172 L233.33,197"/>
+<path class="measure" d="M233.33,197 L289.33,197"/>
+<path class="measure" d="M233.33,193 L233.33,201"/>
+<path class="measure" d="M289.33,193 L289.33,201"/>
+<text class="blue" x="261.33" y="213" text-anchor="middle">70</text>
+<circle cx="207.745" cy="157.219" r="2.8" fill="var(--fg)"/>
+<text class="halo" x="207.745" y="130" text-anchor="middle">C</text>
+<rect class="outline" x="24" y="106" width="40" height="150"/>
+<path class="guide" d="M44,106 L44,256"/>
+<path class="measure" d="M44,120 L64,120"/>
+<path class="measure" d="M44,116 L44,124"/>
+<path class="measure" d="M64,116 L64,124"/>
+<text class="blue" x="54" y="137" text-anchor="middle"></text>
+<text class="up" x="71" y="112" text-anchor="start">radius</text>
+<text class="blue" x="75" y="132" text-anchor="start">25</text>
+<path class="measure" d="M64,217 L70.161,217"/>
+<path class="guide" d="M70.161,173 L70.161,225"/>
+<path class="guide" d="M67,221 L96,243"/>
+<text class="up" x="99" y="248" text-anchor="start">7.701 gap</text>
+<text class="up" x="49" y="275" text-anchor="middle">x = −175</text>
+<text class="up" x="49" y="296" text-anchor="middle">spindle</text>
+<text class="up" x="238" y="275" text-anchor="middle">d ≈ 101.98039 mm</text>
+<text class="up" x="225" y="298" text-anchor="middle">C at x = +29.6816 mm in panel axes</text>
+</svg></div><figcaption><b>Figure 11b.</b> The dashed block starts at −160.3184 mm. The base core reaches −158 mm at reset. The block fits inside the panel but shares 2.3184 × 36 × 34 mm with the base core at reset [E1]. The two shaded blocks have equal masses and clear even the full 25 mm radius cylinder. Scale 0.80 units per mm. The cylinder is centered at −175 mm, so its right edge is at −150 mm. The first block begins at −142.29879 mm [E1,E3].</figcaption></figure>
+<figure><div class="diagram"><svg viewBox="0 0 368 282" role="img" aria-label="Panel faces and common thickness of the two blocks">
+<text class="strong" x="184" y="18" text-anchor="middle">Both panel blocks across y   ·   mm</text>
+<rect class="soft" x="51" y="44" width="114" height="200"/>
+<rect class="core" x="64" y="61.6173" width="86" height="180"/>
+<path d="M36,247 L36,58.2" stroke="var(--muted)" stroke-width="1.6"/>
+<path fill="var(--muted)" d="M36,54 l3.29,7 l-6.58,-0 Z"/>
+<text class="" x="36" y="44" text-anchor="middle">+y</text>
+<path class="guide" d="M48,144 L300,144"/>
+<path class="measure" d="M64,151.617 L189,151.617"/>
+<circle cx="107" cy="151.617" r="2.8" fill="var(--fg)"/>
+<text class="" x="79" y="179" text-anchor="start">C</text>
+<path class="dim" d="M96,164 L105,155"/>
+<path class="guide" d="M150,61.6173 L190,61.6173"/>
+<path class="measure" d="M184,61.6173 L184,151.617"/>
+<path class="measure" d="M180,61.6173 L188,61.6173"/>
+<path class="measure" d="M180,151.617 L188,151.617"/>
+<text class="blue" x="192" y="111.617" text-anchor="start">18</text>
+<path class="guide" d="M165,44 L295,44"/>
+<path class="measure" d="M292,44 L292,144"/>
+<path class="measure" d="M288,44 L296,44"/>
+<path class="measure" d="M288,144 L296,144"/>
+<text class="blue" x="300" y="99" text-anchor="start">h = 20</text>
+<text class="up" x="75" y="39" text-anchor="start">+20 face</text>
+<text class="up" x="75" y="263" text-anchor="start">−20 face</text>
+<path class="dim" d="M205,144 L218,129"/>
+<text class="up" x="216" y="123" text-anchor="start">midplane</text>
+<path class="dim" d="M180,151.617 L239,189"/>
+<text class="blue" x="271" y="208" text-anchor="middle">⟨y⟩ = −1.52345</text>
+<text class="up" x="271" y="228" text-anchor="middle">block center</text>
+</svg></div><figcaption><b>Figure 11c.</b> Only the thickness direction is to scale, 5 units per mm [E1,E3]. Both blocks have the same center coordinate as <var>C</var> along <var>y</var>. The blue interval extends 18 mm on each side of that coordinate.</figcaption></figure>
+<div class="scroll"><table class=""><thead><tr><th>Core [E1,E3]</th><th>Center in mm<br>(x, y, z)</th><th>Half-lengths in mm<br>along x, y, z</th><th>Mass fraction</th></tr></thead><tbody>
+<tr><td>Lever</td><td>85, −100, 0</td><td>60, 14, 19</td><td>0.1008864</td></tr>
+<tr><td>Tip</td><td>−55, 50, 0</td><td>23, 11, 16</td><td>0.4788608</td></tr>
+<tr><td>Base</td><td>0, 0, 0</td><td>17, 60, 17</td><td>0.4202528</td></tr>
+<tr><td>Panel pair</td><td>29.6816 ± d, −1.52345, 0</td><td>70, 18, 285</td><td>0.5 each</td></tr>
+</tbody></table></div>
+<p>Keep each body’s mass and center. The three latch fractions sum to one and reproduce both nonzero coordinates of the center. For each core, average squared distances within it, then add the squared offset of its center from the chosen axis.</p>
+<div class="eq"><div class="expression">J ≈ 0.1 × [0.1008864 × (85²<br>+ (60² + 19²)/3) + 0.4788608 × (55²<br>+ (23² + 16²)/3) + 0.4202528<br>× (17² + 17²)/3] × 10⁻⁶ kg·m²<br>≈ <b>0.00025169 kg·m²</b></div><span class="n">(15)</span><span class="why">Use (1) on each latch core in Figure 11a. The negative tip offset enters squared. Equation (8) gives one third of each squared half-length, and (6) gives the shift. The factor converts mm² to m². The fractions are displayed exactly [E3].</span></div>
+<div class="eq"><div class="expression">⟨u²⟩ = (70 mm)²/3 + d²<br>= (190 mm)²/3<br>d = √[(190² − 70²)/3] mm<br>≈ 101.98039 mm</div><span class="n">(15a)</span><span class="why">In mm², match the horizontal variance of the dashed block in Figure 11b. By (8) each narrow block contributes its own variance plus its squared offset by (3). Equal opposite offsets preserve the mean. Unchanged transverse dimensions and zero mixed central moments preserve the full tensor [S1,E1,E3].</span></div>
+<div class="eq"><div class="expression">√⟨y²⟩ = √(18²/3 + 1.52345²) mm<br>≈ <b>10.50 mm</b></div><span class="n">(16)</span><span class="why">Apply (8) to either block in Figure 11c. Add the squared offset from the midplane as in (5). The two contributions are identical [E1,E3].</span></div>
+<div class="scroll"><table class=""><thead><tr><th>Separation at every angle [E1,E3]</th><th>Minimum gap and reason</th></tr></thead><tbody>
+<tr><td>Blocks and spindle</td><td>7.701 mm along panel x. The spindle cylinder retains its radius during rotation.</td></tr>
+<tr><td>Blocks and lever or tip</td><td>66.476 mm to the lever and 22.523 mm to the tip along y, which spindle rotation preserves.</td></tr>
+<tr><td>Within each body</td><td>At least 15 mm between latch cores and 63.96 mm between panel blocks. Each group moves rigidly.</td></tr>
+</tbody></table></div>
+<p>For the full tensor the calculation also retains the products of offsets between axes [S1]. Compiling the two resulting tensors reproduces every entry to within 10⁻¹⁰ kg·m² [E1]. The longest latch air proxy dimension falls to 0.226 m [E1].</p>
+</section>
+<section id="open"><h2>7. What remains open</h2>
+<div class="scroll"><table class=""><thead><tr><th>Question</th><th>Limit of this result</th></tr></thead><tbody>
+<tr><td>Which internal construction is real?</td><td>Many distributions are possible. The split blocks demonstrate simultaneous mass support. Choosing a unique tensor would require drawings or measurements. The unlocked variant repeats the tags but is absent here [E1,E5].</td></tr>
+<tr><td>Are the impacts right?</td><td>The demo reaches −4,222 rad/s² at 8.620 s [E1,E2]. The smaller inertia makes short impulses important. Neither that peak nor the exact path is a calibrated prediction.</td></tr>
+<tr><td>How large is the actual air torque?</td><td>Real surface forces depend on the exterior motion and flow [S10]. With those histories fixed, internal redistribution alone cannot change traction. Equivalent boxes are approximations [S8]. The measured changes isolate sensitivity to the bad tensors.</td></tr>
+<tr><td>Is the medium unusual?</td><td>Model density is 1.2 kg/m³ and viscosity 2.0 × 10⁻⁵ Pa·s [E1]. For context, air at 20 °C and standard pressure gives 1.20 kg/m³ and 1.81 × 10⁻⁵ Pa·s [S11].</td></tr>
+</tbody></table></div>
+</section>
+<section id="sources"><h2>Sources and evidence</h2>
+<div class="scroll"><table class="src"><thead><tr><th>Ref.</th><th>Source and scope</th></tr></thead><tbody>
+<tr><td>[S1]</td><td><a href="https://ocw.mit.edu/courses/8-09-classical-mechanics-iii-fall-2014/6fe39e8d5ce4ce746ca256dfea665eda_MIT8_09F14_Chapter_2.pdf#page=10">MIT · Rigid Body Dynamics</a> · MIT 8.09, chapter 2, PDF pp. 10–12, equations 2.37–2.40 and 2.45–2.49. Inertia as a mass integral of squared perpendicular distances, tensor components and parallel-axis shift.</td></tr>
+<tr><td>[S2]</td><td><a href="https://arxiv.org/pdf/1701.04395#page=4">Wensing, Kim and Slotine</a> · Wensing, Kim and Slotine, pp. 4–6, equations 14–18 and bounding volumes. Central second moments from inertia, and the distinction between positive inertia and realizability inside a given shape.</td></tr>
+<tr><td>[S3]</td><td><a href="https://raw.githubusercontent.com/Farama-Foundation/D4RL/master/d4rl/hand_manipulation_suite/assets/DAPG_door.xml">D4RL · Adroit door</a> · ADROIT-door v1.5, DOOR block, door and latch inertial, joint and geom elements. Same principal moments, centers and orientations, but 3.53743 kg latch, different shapes and 0.05 m panel half-thickness. Comparison model, not a physical measurement.</td></tr>
+<tr><td>[S4]</td><td><a href="https://arxiv.org/pdf/1709.10087#page=3">Rajeswaran et al.</a> · Rajeswaran et al., p. 3, Fig. 4 caption, referenced by door_lock.xml:3. Dry friction and closing bias. No geared load specified.</td></tr>
+<tr><td>[S5]</td><td><a href="https://robosuite.ai/docs/modules/environments.html#door-opening">robosuite task guide</a> · Door Opening, scene description, goal and start state. A robot turns a handle and opens the randomized door. No specific commercial door or added inertia identified.</td></tr>
+<tr><td>[S6]</td><td><a href="https://mujoco.readthedocs.io/en/stable/XMLreference.html#body-inertial">MuJoCo XML reference</a> · body/inertial, joint/armature, option/density and viscosity. Explicit principal moments about the mass center override geometry inference. Reflected inertia has a separate joint parameter. Zero medium parameters disable fluid forces.</td></tr>
+<tr><td>[S7]</td><td><a href="https://mujoco.readthedocs.io/en/3.9.0/computation/index.html">MuJoCo equations of motion</a> · General framework, equations of motion and notation table, Contact section on the spatial Jacobian. Joint inertia and bias, projected constraint torques, contact acts from first geom towards second.</td></tr>
+<tr><td>[S8]</td><td><a href="https://mujoco.readthedocs.io/en/3.9.0/computation/fluid.html">MuJoCo fluid forces</a> · Inertia model, equivalent box half-dimensions and drag terms. Default approximation infers dimensions from principal moments. Rotational drag involves fourth powers of transverse sizes.</td></tr>
+<tr><td>[S9]</td><td><a href="https://raw.githubusercontent.com/google-deepmind/mujoco/3.9.0/src/engine/engine_passive.c">MuJoCo 3.9.0 source</a> · Fluid dispatch and mj_inertiaBoxFluidModel, lines 772–796 and 966–1016. Full side lengths, local force and torque, and projection at the mass center. Implemented independently in measure.py.</td></tr>
+<tr><td>[S10]</td><td><a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/what-is-drag/">NASA Glenn · Drag</a> · NASA Glenn, mechanical interaction, skin friction and form drag. Relative motion, pressure, surface and fluid properties govern drag.</td></tr>
+<tr><td>[S11]</td><td><a href="https://caee.webhost.utexas.edu/prof/kinnas/FLUIDS/fmnotes/Tables_11e.pdf#page=5">Air properties</a> · Table A.3, mechanical properties of air at standard atmospheric pressure, 20 °C row. 1.20 kg/m³ and 1.81 × 10⁻⁵ Pa·s as context for model settings only.</td></tr>
+<tr><td>[S12]</td><td><a href="https://github.com/ARISE-Initiative/robosuite/issues/384">robosuite issue 384</a> · Issue body on the door damping helper. GitHub issue search for door and latch separately in title and body. A comment confuses damping with friction. No explanation of the tensors found.</td></tr>
+<tr><td>[S13]</td><td><a href="https://github.com/ARISE-Initiative/robosuite/pulls?q=is%3Apr+door+in%3Atitle%2Cbody">robosuite pull requests</a> · GitHub pull request search across states for door and separately latch in title and body. No matching inertia correction found. Pinned file history checked independently in report.json.</td></tr>
+</tbody></table></div>
+<div class="scroll"><table class="src"><thead><tr><th>Ref.</th><th>Case materials</th></tr></thead><tbody>
+<tr><td>[E1]</td><td>evidence/report.json · seed 0. Geometry, run metrics, torque balance, asset history, core containment and separation, and fixed-state air projections.</td></tr>
+<tr><td>[E2]</td><td>evidence/trace.csv · outgoing physics rows from both runs, sampled every 0.002 s.</td></tr>
+<tr><td>[E3]</td><td>evidence/cores.py and evidence/measure.py · split panel construction, separation checks, signed projections and four fixed-state comparisons.</td></tr>
+<tr><td>[E4]</td><td>evidence/key.mp4 and evidence/handle.png · logged poses and compiled models for each run.</td></tr>
+<tr><td>[E5]</td><td>Pinned commit 5ce6643f3092. cases/door/run.py selects the locked model through robosuite/models/objects/xml_objects.py:247–249. The air settings come from robosuite/models/assets/base.xml:4. The two modified elements are shown in demo.diff.</td></tr>
+</tbody></table></div>
+</section>
+</main></body></html>

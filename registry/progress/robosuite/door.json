@@ -66,7 +66,7 @@
       "contributor": "nlevhari",
       "status": "active",
       "started": "2026-12-16T17:07:43Z",
-      "updated": "2026-12-16T23:17:18Z",
+      "updated": "2026-12-17T11:26:16Z",
       "simulator": {
         "name": "robosuite",
         "version": "1.5.2",
@@ -467,6 +467,350 @@
             }
           ],
           "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 2,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-16T23:19:08Z",
+          "ended": "2026-12-16T23:26:57Z",
+          "duration_s": 469.6,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.3-astra",
+            "tested_template": false
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.3-astra",
+                "tested_template": false
+              },
+              "start": "2026-12-16T23:19:08Z",
+              "end": "2026-12-16T23:26:57Z",
+              "duration_s": 469.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 2,
+          "finding": "door-R02",
+          "status": "done",
+          "started": "2026-12-16T23:27:06Z",
+          "ended": "2026-12-16T23:44:19Z",
+          "duration_s": 1039.4,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.3-astra",
+            "tested_template": false
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.3-astra",
+                "tested_template": false
+              },
+              "start": "2026-12-16T23:27:06Z",
+              "end": "2026-12-16T23:44:19Z",
+              "duration_s": 1039.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 2,
+          "finding": "door-R02",
+          "status": "done",
+          "started": "2026-12-16T23:44:27Z",
+          "ended": "2026-12-16T23:53:38Z",
+          "duration_s": 551.8,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.3-astra",
+            "tested_template": false
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.3-astra",
+                "tested_template": false
+              },
+              "start": "2026-12-16T23:44:27Z",
+              "end": "2026-12-16T23:53:38Z",
+              "duration_s": 551.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 2,
+          "finding": "door-R02",
+          "status": "done",
+          "started": "2026-12-16T23:53:48Z",
+          "ended": "2026-12-17T00:05:24Z",
+          "duration_s": 696.0,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.3-astra",
+            "tested_template": false
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.3-astra",
+                "tested_template": false
+              },
+              "start": "2026-12-16T23:53:48Z",
+              "end": "2026-12-17T00:05:24Z",
+              "duration_s": 696.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 2,
+          "finding": "door-R02",
+          "status": "done",
+          "started": "2026-12-17T00:05:32Z",
+          "ended": "2026-12-17T00:11:16Z",
+          "duration_s": 344.1,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.3-astra",
+            "tested_template": false
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 5,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.3-astra",
+                "tested_template": false
+              },
+              "start": "2026-12-17T00:05:32Z",
+              "end": "2026-12-17T00:11:16Z",
+              "duration_s": 344.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 2,
+          "finding": "door-R02",
+          "status": "done",
+          "started": "2026-12-17",
+          "ended": "2026-12-17",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 2,
+          "finding": "door-R02",
+          "status": "done",
+          "started": "2026-12-17T06:49:01Z",
+          "ended": "2026-12-17T06:49:35Z",
+          "duration_s": 34.6,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.3-astra",
+            "tested_template": false
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 6,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.3-astra",
+                "tested_template": false
+              },
+              "start": "2026-12-17T06:49:01Z",
+              "end": "2026-12-17T06:49:35Z",
+              "duration_s": 34.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 2,
+          "finding": "door-R02",
+          "status": "done",
+          "started": "2026-12-17T06:49:47Z",
+          "ended": "2026-12-17T07:56:16Z",
+          "duration_s": 4033.5,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.3-astra",
+            "tested_template": false
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.3-astra",
+                "tested_template": false
+              },
+              "start": "2026-12-17T06:49:47Z",
+              "end": "2026-12-17T07:56:16Z",
+              "duration_s": 4033.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 2,
+          "finding": "door-R02",
+          "status": "done",
+          "started": "2026-12-17T07:56:31Z",
+          "ended": "2026-12-17T09:32:32Z",
+          "duration_s": 5804.9,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.3-astra",
+            "tested_template": false
+          },
+          "outcome": "return",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.3-astra",
+                "tested_template": false
+              },
+              "start": "2026-12-17T07:56:31Z",
+              "end": "2026-12-17T09:32:32Z",
+              "duration_s": 5804.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 2,
+          "finding": "door-R02",
+          "status": "done",
+          "started": "2026-12-17T09:33:07Z",
+          "ended": "2026-12-17T10:19:08Z",
+          "duration_s": 2763.3,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.3-astra",
+            "tested_template": false
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.3-astra",
+                "tested_template": false
+              },
+              "start": "2026-12-17T09:33:07Z",
+              "end": "2026-12-17T10:19:08Z",
+              "duration_s": 2763.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 2,
+          "finding": "door-R02",
+          "status": "done",
+          "started": "2026-12-17T10:19:20Z",
+          "ended": "2026-12-17T11:26:16Z",
+          "duration_s": 4023.9,
+          "agent": {
+            "cli": "codex",
+            "model": "gpt-6.3-astra",
+            "tested_template": false
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "codex",
+                "model": "gpt-6.3-astra",
+                "tested_template": false
+              },
+              "start": "2026-12-17T10:19:20Z",
+              "end": "2026-12-17T11:26:16Z",
+              "duration_s": 4023.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 2,
+          "finding": "door-R02",
+          "status": "done",
+          "started": "2026-12-17",
+          "ended": "2026-12-17",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "hold",
+          "launches": [],
+          "note": null
         }
       ],
       "findings": [
@@ -522,40 +866,125 @@
               "href": "contributions/robosuite/door/2026-12-16-nlevhari-r1/fixes/door-F01/fix_review.md"
             }
           ]
+        },
+        {
+          "id": "door-R02",
+          "title": "The door latch and panel resist rotation like larger bodies",
+          "claim": "The latch has at least 7.60 times the rotational inertia its mass and size allow, and the panel’s assigned mass distribution extends beyond its faces.",
+          "status": "held",
+          "explanation": "contributions/robosuite/door/2026-12-16-nlevhari-r1/cases/door-R02/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robosuite/door/2026-12-16-nlevhari-r1/fixes/door-F02/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": null,
+            "finding_real": true,
+            "finding_date": "2026-12-17",
+            "correction_ok": false,
+            "correction_date": "2026-12-17",
+            "note": null
+          },
+          "correction": {
+            "id": "door-F02",
+            "status": "approved",
+            "diff": "contributions/robosuite/door/2026-12-16-nlevhari-r1/fixes/door-F02/fix.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes; returned once before"
+            },
+            "cost_pct": null,
+            "level": "The XML assets assign explicit mass properties from a differently sized assembly. The door loader chooses one file and can override hinge friction and dampin..."
+          },
+          "upstream_pr": null,
+          "contributor": "nlevhari",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robosuite/door/2026-12-16-nlevhari-r1/cases/door-R02/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robosuite/door/2026-12-16-nlevhari-r1/cases/door-R02/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robosuite/door/2026-12-16-nlevhari-r1/fixes/door-F02/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robosuite/door/2026-12-16-nlevhari-r1/fixes/door-F02/fix_review.md"
+            }
+          ]
         }
       ],
       "candidates": [
         {
-          "id": "C01",
+          "id": "C01 (round 1)",
           "title": "Door inertias exceed the moving parts’ dimensions"
         },
         {
-          "id": "C02",
+          "id": "C02 (round 1)",
           "title": "Panda fingers can lose their mechanical centering"
         },
         {
-          "id": "C03",
+          "id": "C03 (round 1)",
           "title": "Panda wrist torque limits and excessive air resistance"
         },
         {
-          "id": "C04",
+          "id": "C04 (round 1)",
           "title": "Pose observations mix two physics times"
         },
         {
-          "id": "C05",
+          "id": "C05 (round 1)",
           "title": "Policy-step history loses applied torque and misorders velocity"
         },
         {
-          "id": "C06",
+          "id": "C06 (round 1)",
           "title": "Panda rubber contact patch sits too close to the palm"
         },
         {
-          "id": "C07",
+          "id": "C07 (round 1)",
           "title": "Slow pad motion below the sliding threshold"
         },
         {
-          "id": "C08",
+          "id": "C08 (round 1)",
           "title": "OSC rotation feedback may understate large angular errors"
+        },
+        {
+          "id": "C01 (round 2)",
+          "title": "The door latch and panel resist rotation like larger bodies"
+        },
+        {
+          "id": "C02 (round 2)",
+          "title": "The Panda jaws shift sideways together"
+        },
+        {
+          "id": "C03 (round 2)",
+          "title": "The simulated rubber patch starts too far up the finger"
+        },
+        {
+          "id": "C04 (round 2)",
+          "title": "Tool and handle observations lag the encoders"
+        },
+        {
+          "id": "C05 (round 2)",
+          "title": "Missing torque and misordered motion history"
+        },
+        {
+          "id": "C06 (round 2)",
+          "title": "Slow motion inside the friction cone"
+        },
+        {
+          "id": "C07 (round 2)",
+          "title": "OSC rotation feedback falls short of the stated angle"
+        },
+        {
+          "id": "C08 (round 2)",
+          "title": "First arm command uses the closed-hand mass matrix"
         }
       ],
       "framework_detail": {
@@ -645,6 +1074,91 @@
             "kind": "wrong modeling",
             "parts": [],
             "top": false
+          },
+          {
+            "id": "C01",
+            "round": 2,
+            "title": "The door latch and panel resist rotation like larger bodies",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 Latch about the spindle",
+              "P2 Panel across its thickness",
+              "P3 Air resistance from the same inertias"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 2,
+            "title": "The Panda jaws shift sideways together",
+            "rank": 2,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 2,
+            "title": "The simulated rubber patch starts too far up the finger",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 Slide origin",
+              "P2 Rubber location and extent"
+            ],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 2,
+            "title": "Tool and handle observations lag the encoders",
+            "rank": 4,
+            "kind": "wrong modeling",
+            "parts": [
+              "P1 Tool and handle poses",
+              "P2 Arm acceleration"
+            ],
+            "top": false
+          },
+          {
+            "id": "C05",
+            "round": 2,
+            "title": "Missing torque and misordered motion history",
+            "rank": 6,
+            "kind": "wrong modeling",
+            "parts": [
+              "P1 Missing applied torque",
+              "P2 Acceleration across circular buffer wrap"
+            ],
+            "top": false
+          },
+          {
+            "id": "C06",
+            "round": 2,
+            "title": "Slow motion inside the friction cone",
+            "rank": 7,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C07",
+            "round": 2,
+            "title": "OSC rotation feedback falls short of the stated angle",
+            "rank": 8,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C08",
+            "round": 2,
+            "title": "First arm command uses the closed-hand mass matrix",
+            "rank": 5,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
           }
         ],
         "cases": [
@@ -658,6 +1172,17 @@
             "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes",
             "returned_once": true,
             "human_verdict": "accept, base no"
+          },
+          {
+            "id": "door-R02",
+            "round": 2,
+            "candidate": "C01",
+            "kind": "wrong parameter",
+            "bug_location": "robosuite/models/assets/objects/door_lock.xml:22; robosuite/models/assets/objects/door_lock.xml:26; robosuite/models/assets/base.xml:4",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base yes"
           }
         ],
         "fixes": [
@@ -670,6 +1195,16 @@
             "reviewer_answers": "F1 no F2 yes F3 yes F4 no F5 yes",
             "returned_once": true,
             "send_verdict": null
+          },
+          {
+            "id": "door-F02",
+            "case": "door-R02",
+            "status": "approved",
+            "level": "The XML assets assign explicit mass properties from a differently sized assembly. The door loader chooses one file and can override hinge friction and dampin...",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": true,
+            "send_verdict": "hold"
           }
         ]
       },
