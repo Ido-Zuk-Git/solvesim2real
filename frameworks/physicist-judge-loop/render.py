@@ -80,11 +80,20 @@ def find_chrome():
     return c[-1]
 
 
+def _common():
+    """The framework's lib/common.py (memfree_mb works on Linux and macOS)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("pjl_render_common", HERE / "lib" / "common.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def parent(argv):
     """Memory check, one-at-a-time lock, then re-run as a child under capped.sh ($PJL_CAP_RENDER, default 2G)."""
     need = int(os.environ.get("PJL_MIN_FREE_MB") or 4096)
     cap = os.environ.get("PJL_CAP_RENDER") or "2G"
-    avail = next(int(l.split()[1]) // 1024 for l in open("/proc/meminfo") if l.startswith("MemAvailable"))
+    avail = _common().memfree_mb()
     if avail < need:
         print(f"render.py: only {avail} MB available (< {need} MB): refusing to start", file=sys.stderr)
         return 6

@@ -1,13 +1,14 @@
 """Rendering helpers for logged runs (used by video.py): frame renderer, cameras, labels.
 
 States are replayed from the log (qpos, qvel, act, ctrl, warm start) with mj_forward, so any row of any
-logged run can be rendered without re-running the case (the re-solved contacts/forces equal the logged ones).  Needs MUJOCO_GL=egl (set automatically if unset).
+logged run can be rendered without re-running the case (the re-solved contacts/forces equal the logged ones).  Needs MUJOCO_GL=egl, or cgl on macOS (set automatically if unset).
 """
 from __future__ import annotations
 
 import os
+import sys
 
-os.environ.setdefault("MUJOCO_GL", "egl")
+os.environ.setdefault("MUJOCO_GL", "cgl" if sys.platform == "darwin" else "egl")
 
 import numpy as np
 from matplotlib import font_manager

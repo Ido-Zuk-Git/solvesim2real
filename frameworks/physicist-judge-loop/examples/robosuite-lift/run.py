@@ -260,8 +260,8 @@ def parent(a, v) -> int:
     wall_s = time.monotonic() - t0
     # capped.sh and systemd-run --scope exec into the interpreter (one pid), so the only waited children of this process are
     # that simulation process and the few small git/tar processes of get_export; ru_maxrss of RUSAGE_CHILDREN is the largest of
-    # them (a maximum, not a sum), i.e. the simulation's peak resident set (kB on Linux).
-    peak_mb = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024, 1)
+    # them (a maximum, not a sum), i.e. the simulation's peak resident set (kB on Linux, bytes on macOS).
+    peak_mb = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), 1)
     sys.stderr.write(r.stderr)
     out = r.stdout
     if r.returncode == 0:  # add wall_s / peak_rss_mb to run.json and to the JSON line the child printed
