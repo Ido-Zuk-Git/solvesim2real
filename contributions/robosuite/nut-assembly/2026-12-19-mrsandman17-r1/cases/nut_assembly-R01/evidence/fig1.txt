@@ -1,0 +1,20 @@
+seed 0, t = 0, logged qpos through the compiled model (mj_forward); scale 353.8 SVG units per metre
+table top z 0.820 m, half sizes [0.4, 0.4] m
+joint1 anchor [-0.56, 0.0, 1.245]
+joint2 anchor [-0.56, 0.0, 1.245]
+joint3 anchor [-0.506, -0.0, 1.556]
+joint4 anchor [-0.425, -0.002, 1.542]
+joint5 anchor [-0.219, -0.007, 1.208]
+joint6 anchor [-0.219, -0.007, 1.208]
+joint7 anchor [-0.132, -0.008, 1.221]
+joint5 axis (world) [0.335, -0.009, -0.942]
+robot0_base [-0.56, 0.0, 0.912]
+robot0_right_hand [-0.116, -0.008, 1.116]
+gripper0_right_eef [-0.101, -0.009, 1.02]
+SquareNut_main [-0.115, 0.124, 0.89]
+RoundNut_main [-0.112, -0.154, 0.89]
+peg1 [0.23, 0.1, 0.85]
+peg2 [0.23, -0.1, 0.85]
+gripper0_right_finger_joint1_tip [-0.101, -0.038, 1.009]
+gripper0_right_finger_joint2_tip [-0.099, 0.02, 1.009]
+tau5(t=0) -72.98 N m; q5(t=0) -0.0063 rad; q5(t=0.5 s) -0.2521 rad

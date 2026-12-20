@@ -1,0 +1,47 @@
+<svg viewBox="0 0 480 392" class="inset" role="img" aria-label="Figure 1 (b): top view to scale" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="24.0" class="lab" text-anchor="start" style="font-size:19px">(b) top view (looking down −z), same scale</text>
+<rect class="ground" x="151.5" y="51.7" width="283.1" height="283.1"/>
+<text x="428.6" y="326.8" class="lab" text-anchor="end" style="font-size:19px">table</text>
+<circle class="ground" cx="87.8" cy="193.2" r="63.7"/>
+<text x="87.8" y="276.9" class="lab" text-anchor="middle" style="font-size:19px">pedestal</text>
+<polygon class="pad" points="269.9,149.6 273.4,143.1 246.2,128.3 242.7,134.8"/>
+<polygon class="pad" points="260.7,166.4 271.3,146.9 264.8,143.4 254.2,162.8"/>
+<polygon class="pad" points="240.1,155.1 250.7,135.7 244.1,132.1 233.6,151.6"/>
+<polygon class="pad" points="258.6,170.3 262.2,163.7 235.0,148.9 231.4,155.4"/>
+<polygon class="pad" points="244.0,176.6 252.5,160.9 242.6,155.5 234.1,171.2"/>
+<polygon class="pad" points="269.9,149.6 273.4,143.1 246.2,128.3 242.7,134.8"/>
+<polygon class="pad" points="260.7,166.4 271.3,146.9 264.8,143.4 254.2,162.8"/>
+<polygon class="pad" points="240.1,155.1 250.7,135.7 244.1,132.1 233.6,151.6"/>
+<polygon class="pad" points="258.6,170.3 262.2,163.7 235.0,148.9 231.4,155.4"/>
+<polygon class="pad" points="244.0,176.6 252.5,160.9 242.6,155.5 234.1,171.2"/>
+<polygon class="pad" points="256.4,261.1 262.4,266.4 273.0,254.6 267.1,249.2"/>
+<polygon class="pad" points="234.1,241.0 240.0,246.4 250.6,234.5 244.7,229.2"/>
+<polygon class="pad" points="255.0,234.3 266.8,244.9 272.1,239.0 260.3,228.3"/>
+<polygon class="pad" points="234.9,256.6 246.8,267.3 252.1,261.3 240.2,250.7"/>
+<polygon class="pad" points="265.0,255.2 272.9,254.7 272.1,238.8 264.1,239.3"/>
+<polygon class="pad" points="235.0,256.8 242.9,256.4 242.1,240.5 234.1,240.9"/>
+<polygon class="pad" points="245.0,237.2 260.9,236.4 260.4,228.4 244.5,229.3"/>
+<polygon class="pad" points="246.6,267.2 262.5,266.3 262.1,258.4 246.2,259.3"/>
+<polygon class="pad" points="227.3,231.9 240.6,243.8 248.1,235.4 234.8,223.5"/>
+<polygon class="pad" points="256.4,261.1 262.4,266.4 273.0,254.6 267.1,249.2"/>
+<polygon class="pad" points="234.1,241.0 240.0,246.4 250.6,234.5 244.7,229.2"/>
+<polygon class="pad" points="255.0,234.3 266.8,244.9 272.1,239.0 260.3,228.3"/>
+<polygon class="pad" points="234.9,256.6 246.8,267.3 252.1,261.3 240.2,250.7"/>
+<polygon class="pad" points="265.0,255.2 272.9,254.7 272.1,238.8 264.1,239.3"/>
+<polygon class="pad" points="235.0,256.8 242.9,256.4 242.1,240.5 234.1,240.9"/>
+<polygon class="pad" points="245.0,237.2 260.9,236.4 260.4,228.4 244.5,229.3"/>
+<polygon class="pad" points="246.6,267.2 262.5,266.3 262.1,258.4 246.2,259.3"/>
+<polygon class="pad" points="227.3,231.9 240.6,243.8 248.1,235.4 234.8,223.5"/>
+<text x="252.4" y="122.7" class="lab" text-anchor="middle" style="font-size:19px">square nut</text>
+<text x="253.5" y="290.3" class="lab" text-anchor="middle" style="font-size:19px">round nut</text>
+<rect class="body" x="368.8" y="152.2" width="11.3" height="11.3"/>
+<circle class="body" cx="374.5" cy="228.6" r="7.1"/>
+<text x="374.5" y="143.8" class="lab" text-anchor="middle" style="font-size:19px">peg 1 (square)</text>
+<text x="374.5" y="256.6" class="lab" text-anchor="middle" style="font-size:19px">peg 2 (round)</text>
+<polyline class="body" style="fill:none;stroke-width:7;stroke-linejoin:round" points="94.9,193.2 94.9,193.2 114.0,193.3 142.8,193.9 215.7,195.5 246.5,195.9 252.1,196.2 257.2,196.4"/>
+<text x="186.9" y="219.2" class="lab" text-anchor="middle" style="font-size:19px">arm</text>
+<path class="ax" d="M27.7 310.0 L68.2 310.0"/><path class="ax head" d="M80.8 310.0 L68.2 315.4 L68.2 304.6 Z"/>
+<text x="86.8" y="316.0" class="lab" text-anchor="start" style="font-size:19px">x</text>
+<path class="ax" d="M27.7 310.0 L27.7 269.5"/><path class="ax head" d="M27.7 256.9 L33.1 269.5 L22.3 269.5 Z"/>
+<text x="35.7" y="258.9" class="lab" text-anchor="start" style="font-size:19px">y</text>
+</svg>
