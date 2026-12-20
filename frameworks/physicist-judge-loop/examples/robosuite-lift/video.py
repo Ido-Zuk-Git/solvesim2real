@@ -18,7 +18,7 @@ pjl/capped.sh, cap $PJL_CAP_SIM, default 4G; without that file it fails: run the
 MemAvailable < $PJL_MIN_FREE_MB (default 4096), and waits for a free slot (at most $PJL_SLOTS, default 1,
 run.py/video.py jobs at once machine-wide: flock on $PJL_SLOT_DIR/slot_<i>.lock, default <system temp directory>/pjl-slots).  Callers just
 run it; wrapping it in capped.sh as well is harmless.  ffmpeg: $PJL_FFMPEG, else `ffmpeg` on PATH.  MUJOCO_GL defaults
-to egl (headless GPU/EGL rendering); set MUJOCO_GL=osmesa where EGL is not available.
+to egl (headless GPU/EGL rendering; cgl on macOS); set MUJOCO_GL=osmesa where EGL is not available.
 Cameras (these are the cube_lifting example scene's, robosuite Lift with a Panda; a scene without the body cube_main
 gets generic side/front/top cameras on its first key body, and `wide`/`top` must be adapted, see README.md next to this file):
 side, front (both centred on the cube, 0.36 m away), close (between the finger pads, 0.15 m), wide (whole arm, table
@@ -34,7 +34,8 @@ import sys
 import time
 from pathlib import Path
 
-os.environ.setdefault("MUJOCO_GL", "egl")  # must be set before mujoco is imported; osmesa where EGL is missing
+# must be set before mujoco is imported: egl (headless GPU) on Linux, osmesa where EGL is missing; cgl on macOS
+os.environ.setdefault("MUJOCO_GL", "cgl" if sys.platform == "darwin" else "egl")
 HERE = Path(__file__).resolve().parent  # this example's folder: lib/ (rlr_log, rlr_sheets), run.py (the version)
 def find_pjl(here: Path) -> Path:
     """The workspace's framework folder (capped.sh, lib/common.py): the nearest ancestor that is it or holds it as pjl/.
@@ -99,6 +100,15 @@ def start_ffmpeg(out, w, h, fps):
     return subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
 
+def _common():
+    """The framework's lib/common.py."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("pjl_loop_common_mem", PJL / "lib" / "common.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
 def acquire_slot(tool: str):
     """One of the machine-wide slots for a heavy job: the framework's helper (lib/common.py, acquire_slot)."""
     import importlib.util
@@ -122,7 +132,7 @@ def parent(argv):
         return e.code
     need = int(os.environ.get("PJL_MIN_FREE_MB") or 4096)
     cap = os.environ.get("PJL_CAP_SIM") or "4G"
-    avail = next(int(l.split()[1]) // 1024 for l in open("/proc/meminfo") if l.startswith("MemAvailable"))
+    avail = _common().memfree_mb()
     if avail < need:
         print(f"video.py: only {avail} MB available (< {need} MB): refusing to start a heavy job", file=sys.stderr)
         return 6

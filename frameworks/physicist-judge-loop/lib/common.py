@@ -2,7 +2,7 @@
 subprocesses.
 
 Memory settings (environment variables, read at call time; see pjl/README.md, "Requirements", memory settings):
-  PJL_MIN_FREE_MB   refuse to start a heavy job when /proc/meminfo MemAvailable is below this (default 4096)
+  PJL_MIN_FREE_MB   refuse to start a heavy job when available memory (memfree_mb) is below this (default 4096)
   PJL_CAP_SIM       memory cap of one simulation or video process started by the scene commands (default 4G)
   PJL_CAP_RENDER    memory cap of render.py's headless browser (default 2G)
   PJL_CAP_MAX, PJL_CAP_MODE: see capped.sh
@@ -51,11 +51,21 @@ def sha256_file(p: Path) -> str:
 
 
 def memfree_mb() -> int:
-    """MemAvailable in MB (Linux /proc/meminfo)."""
-    for line in open("/proc/meminfo"):
-        if line.startswith("MemAvailable:"):
-            return int(line.split()[1]) // 1024
-    return 0
+    """Available memory in MB: MemAvailable of /proc/meminfo on Linux; on macOS (no /proc) the free, inactive and
+    speculative pages of `vm_stat`, the memory the system can hand out without swapping."""
+    try:
+        for line in open("/proc/meminfo"):
+            if line.startswith("MemAvailable:"):
+                return int(line.split()[1]) // 1024
+        return 0
+    except FileNotFoundError:
+        pass
+    out = subprocess.run(["vm_stat"], text=True, capture_output=True, check=True).stdout
+    page = int(out.split("page size of", 1)[1].split()[0])
+    pages = {k.strip(): int(v.strip().rstrip(".")) for k, v in
+             (line.split(":", 1) for line in out.splitlines()[1:] if ":" in line)}
+    free = sum(pages.get(k, 0) for k in ("Pages free", "Pages inactive", "Pages speculative"))
+    return free * page // (1024 * 1024)
 
 
 def require_memory(min_mb: int | None = None) -> None:

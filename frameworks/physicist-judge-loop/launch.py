@@ -15,12 +15,15 @@ line per launch in launches.jsonl (phase = role, nn, case, fix, slot, agent, pro
 exit, cmd without the prompt, cost_usd and tokens when the agent reports them).  The prompt ends by asking the agent to
 stop its background jobs before its final message: an agent CLI does not exit while a job it started still runs.
 The investigator, judge and corrector need --case, the reviewer --fix; the judge's and corrector's case and the
-reviewer's fix must exist (checked also with --dry-run).
+reviewer's fix must exist (checked also with --dry-run).  The corrector and the reviewer are not launched when the fix's
+review is already final (`## outcome` of pjl/fixes/<fix>/fix_review.md is approve or reject; the corrector's fix is the
+one of its case's round, <scene>-RNN -> <scene>-FNN): there is nothing left for them to do.  --force launches anyway.
 Prints the .txt path; exits with the agent's exit code (2 bad arguments or no agent chosen, 3 another role is running).
 """
 import argparse
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -39,6 +42,31 @@ def check_ids(role, case, fix, pjl):
             have = sorted(d.name for d in (pjl / ("cases" if kind == "case" else "fixes")).glob("*-[RF][0-9][0-9]")
                           if d.is_dir())
             return f"no {kind} '{x}' in pjl/{'cases' if kind == 'case' else 'fixes'}/ (there: {', '.join(have) or 'none yet'})"
+    return None
+
+
+def review_outcome(pjl, fix):
+    """-> the first line of `## outcome` in pjl/fixes/<fix>/fix_review.md, or None when there is no review yet."""
+    f = pjl / "fixes" / fix / "fix_review.md"
+    if not f.is_file():
+        return None
+    lines = f.read_text(encoding="utf-8").splitlines()
+    for i, line in enumerate(lines):
+        if line.strip() == "## outcome":
+            return next((x.strip() for x in lines[i + 1:] if x.strip()), None)
+    return None
+
+
+def check_final(role, case, fix, pjl):
+    """-> an error message, or None: a corrector or reviewer launched on a fix whose review is already final."""
+    if role == "corrector" and case:
+        fix = re.sub(r"-R(\d+)$", r"-F\1", case)
+    if role not in ("corrector", "reviewer") or not fix:
+        return None
+    out = review_outcome(pjl, fix)
+    if out in ("approve", "reject"):
+        return (f"the review of {fix} is final (## outcome: {out} in pjl/fixes/{fix}/fix_review.md): "
+                f"no {role} is needed; --force launches anyway")
     return None
 
 
@@ -70,6 +98,7 @@ def main():
     ap.add_argument("--note", help="extra sentence appended to the prompt")
     ap.add_argument("--agent", help="agent id for this launch only (default: pjl/agent_choice.json)")
     ap.add_argument("--model", help="model for this launch only")
+    ap.add_argument("--force", action="store_true", help="launch even when the fix's review is already final")
     ap.add_argument("--dry-run", action="store_true", help="print the chosen agent, the argv and the prompt, then exit")
     a = ap.parse_args()
     ws = Path.cwd().resolve()
@@ -78,7 +107,7 @@ def main():
         print(f"launch.py: {pjl / (a.role + '.md')} not found (run from the workspace root, the folder that contains pjl/)",
               file=sys.stderr)
         return 2
-    bad = check_ids(a.role, a.case, a.fix, pjl)
+    bad = check_ids(a.role, a.case, a.fix, pjl) or (None if a.force else check_final(a.role, a.case, a.fix, pjl))
     if bad:
         print(f"launch.py: {bad}", file=sys.stderr)
         return 2
