@@ -445,12 +445,12 @@
           },
           "upstream_pr": {
             "url": "https://github.com/ARISE-Initiative/robosuite/pull/878",
-            "state": null,
-            "created_at": null,
+            "state": "open",
+            "created_at": "2026-12-17T07:07:23Z",
             "merged_at": null,
             "closed_at": null,
-            "author": null,
-            "last_checked": null
+            "author": "Ido-Zuk-Git",
+            "last_checked": "2026-12-20T10:13:56Z"
           },
           "contributor": "Ido-Zuk-Git",
           "links": [
