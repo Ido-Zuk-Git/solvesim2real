@@ -26,3 +26,9 @@ The first revision corrected the restart and was returned for live motor limits 
 The corrected replays lost the grasp at all three available starting positions. Physical Door performance remains unknown. The final patch, video and proposed PR text document the experiment.
 
 The first setup launch exited without producing scene files because a local Codex helper was missing. The second launch completed the setup.
+
+### Door round 2
+
+The contributor verified the latch and panel inertia bug and declined the proposed correction. The framework reviewer approved the revised patch after a second review. The human decision was HOLD. No robosuite pull request was opened.
+
+The proposed model places 85 g of the 100 g rotating assembly near the end of the grip. This reduced overlap with the gripper during release, but no measurement or construction specification establishes that mass distribution. The patch also changes the resting angle of the handle. The included patch, comparison videos and review document the attempt. They do not establish how a physical door behaves.
