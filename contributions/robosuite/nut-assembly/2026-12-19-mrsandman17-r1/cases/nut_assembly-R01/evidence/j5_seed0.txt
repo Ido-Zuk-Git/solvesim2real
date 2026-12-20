@@ -1,0 +1,8 @@
+seed 0, as is: tau5(t=0) -72.98 N m, min over 0-1 s -72.98; corrected: tau5(t=0) -12.00
+q5 at 0.1 s: as is -0.1193, corrected -0.0213 rad; at 0.5 s: as is -0.2521, corrected -0.0271 rad
+qvel5 min over 0-0.2 s: as is -1.410, corrected -0.247 rad/s
+corrected, 0-1 s: spells at the limit |tau5| = 12 N m (start, end, tau5): 0.000-0.148 s at -12; 0.300-0.306 s at -12; 0.500-0.508 s at -12; 0.550-0.586 s at -12; 0.600-0.760 s at -12
+t=0.5: eef as is - corrected = [-42.8, 23.8, -30.8] mm; square nut z as is 0.830 m, corrected 0.830 m
+t=3.48: eef as is - corrected = [-86.9, 9.9, -29.0] mm; square nut z as is 0.841 m, corrected 0.830 m
+t=5.86: eef as is - corrected = [-67.0, -0.6, 0.3] mm; square nut z as is 1.007 m, corrected 0.830 m
+square nut max z: as is 1.007 m, corrected 0.890 m

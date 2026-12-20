@@ -1,0 +1,19 @@
+<svg viewBox="0 0 480 310" class="inset" role="img" aria-label="Figure 1 (c): joint 5 seen along its axis" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="24.0" class="lab" text-anchor="start" style="font-size:19px">(c) joint 5 seen along its axis: â<tspan baseline-shift="sub" style="font-size:70%">5</tspan> points at you</text>
+<text x="8.0" y="48.0" class="lab" text-anchor="start" style="font-size:19px">(view from the hand towards the elbow)</text>
+<circle class="body" cx="110" cy="165" r="50"/>
+<circle class="f" cx="110" cy="165" r="7"/><circle class="f head" cx="110" cy="165" r="2.5"/>
+<text x="122.0" y="187.0" class="ft" text-anchor="start" style="font-size:19px">â<tspan baseline-shift="sub" style="font-size:70%">5</tspan></text>
+<path class="ax" d="M110.0 115.0 L110.0 93.0"/>
+<text x="110.0" y="87.0" class="lab" text-anchor="middle" style="font-size:19px">q<tspan baseline-shift="sub" style="font-size:70%">5</tspan> = 0</text>
+<path class="v" style="stroke-dasharray:none;stroke-width:3" d="M119.0 130.1 L126.0 103.0"/>
+<path class="v" d="M40.7 125.0 A80 80 0 0 0 82.6 240.2"/><path class="v head" d="M82.6 240.2 L69.0 240.9 L72.6 230.8 Z"/>
+<text x="8.0" y="298.0" class="vt" text-anchor="start" style="font-size:19px">green arc: +τ<tspan baseline-shift="sub" style="font-size:70%">5</tspan>, +q<tspan baseline-shift="sub" style="font-size:70%">5</tspan></text>
+<path class="f" d="M171.3 113.6 A80 80 0 0 1 150.0 234.3"/><path class="f head" d="M150.0 234.3 L158.2 223.3 L163.6 232.7 Z"/>
+<text x="222.0" y="96.0" class="lab" text-anchor="start" style="font-size:19px">positive sense:</text>
+<text x="222.0" y="122.0" class="lab" text-anchor="start" style="font-size:19px">counter-clockwise</text>
+<text x="222.0" y="164.0" class="ft" text-anchor="start" style="font-size:19px">τ<tspan baseline-shift="sub" style="font-size:70%">5</tspan> ◉ = −72.98 N·m</text>
+<text x="222.0" y="190.0" class="ft" text-anchor="start" style="font-size:19px">at t = 0: clockwise</text>
+<text x="222.0" y="232.0" class="vt" text-anchor="start" style="font-size:19px">q<tspan baseline-shift="sub" style="font-size:70%">5</tspan> ◉ = -0.252 rad</text>
+<text x="222.0" y="258.0" class="vt" text-anchor="start" style="font-size:19px">at t = 0.5 s (as is)</text>
+</svg>

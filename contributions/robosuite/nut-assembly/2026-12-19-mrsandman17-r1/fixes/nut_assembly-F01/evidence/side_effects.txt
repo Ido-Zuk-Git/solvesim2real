@@ -1,0 +1,16 @@
+[as_is] pjl/cases/nut_assembly-R01/runs/as_is
+  peak |tau| per arm joint (N m): robot0_torq_j1=80.00 robot0_torq_j2=80.00 robot0_torq_j3=80.00 robot0_torq_j4=64.84 robot0_torq_j5=72.98 robot0_torq_j6=12.00 robot0_torq_j7=12.00
+  warning_count total (last row, per type): [0, 0, 0, 0, 0, 0, 0]
+  solver_niter max 13, mean 3.46
+  kinetic energy max 3.1027 J; mech energy range [179.8021, 195.7626] J
+  min contact_dist -10.08 mm; max |qvel| arm 1.754 rad/s
+  arm actuator work (cum, last, J): [-0.099, -24.177, 5.299, 23.439, 4.994, -1.538, 19.879]
+  qpos/qvel finite: True
+[fixed] pjl/fixes/nut_assembly-F01/runs/fixed
+  peak |tau| per arm joint (N m): robot0_torq_j1=80.00 robot0_torq_j2=80.00 robot0_torq_j3=80.00 robot0_torq_j4=66.18 robot0_torq_j5=12.00 robot0_torq_j6=12.00 robot0_torq_j7=12.00
+  warning_count total (last row, per type): [0, 0, 0, 0, 0, 0, 0]
+  solver_niter max 12, mean 3.16
+  kinetic energy max 3.7737 J; mech energy range [172.3310, 197.5729] J
+  min contact_dist -7.88 mm; max |qvel| arm 1.534 rad/s
+  arm actuator work (cum, last, J): [0.348, -26.367, 3.301, 23.458, 9.352, 1.429, 20.644]
+  qpos/qvel finite: True

@@ -1,0 +1,17 @@
+seed | wall_s without (r1 r2 r3) | wall_s with | peak_rss_mb without | peak_rss_mb with | matches_baseline without/with | nuts without/with | hash stable
+0 | 2.6 2.54 2.57 | 2.55 2.53 2.56 | 784.5 783.3 774.9 | 781.1 779.8 781.7 | True/False | 2/0 | True
+1 | 2.52 2.52 2.51 | 2.5 2.58 2.5 | 780.7 779.0 786.3 | 780.4 778.7 778.4 | True/False | 2/2 | True
+3 | 2.53 2.56 2.55 | 2.54 2.55 2.59 | 777.9 780.3 781.2 | 783.2 779.0 781.7 | True/False | 2/0 | True
+4 | 2.49 2.49 2.53 | 2.54 2.46 2.49 | 779.1 778.5 782.1 | 782.3 779.1 778.5 | True/False | 2/0 | True
+6 | 2.7 2.72 2.7 | 2.69 2.71 2.68 | 783.1 777.9 778.5 | 779.3 780.9 778.8 | True/False | 2/0 | True
+7 | 2.51 2.52 2.5 | 2.59 2.53 2.52 | 777.3 779.8 779.0 | 781.1 779.4 780.8 | True/False | 2/2 | True
+8 | 2.47 2.47 2.5 | 2.46 2.47 2.57 | 783.6 780.2 778.0 | 780.6 779.8 782.5 | True/False | 2/1 | True
+10 | 2.58 2.57 2.62 | 2.62 2.53 2.53 | 780.0 779.0 779.0 | 779.2 779.5 780.8 | True/False | 2/0 | True
+11 | 2.54 2.5 2.51 | 2.54 2.51 2.54 | 783.5 779.7 779.6 | 780.9 781.1 779.1 | True/False | 2/2 | True
+13 | 2.52 2.56 2.54 | 2.51 2.51 2.52 | 780.4 781.9 781.8 | 780.9 780.4 779.6 | True/False | 2/0 | True
+wall_s: without median 2.530 [min 2.47, max 2.72] n=30; with median 2.535 [min 2.46, max 2.71] n=30; diff +0.20 %
+  per-seed median ratio with/without: median -0.19 %, range [-1.94, +1.20] %
+  noise: spread (max/min-1) of repeats of the same seed and side: median 1.59 %, max 4.47 %
+peak_rss_mb: without median 779.900 [min 774.9, max 786.3] n=30; with median 780.400 [min 778.4, max 783.2] n=30; diff +0.06 %
+  per-seed median ratio with/without: median +0.06 %, range [-0.28, +0.23] %
+  noise: spread (max/min-1) of repeats of the same seed and side: median 0.33 %, max 1.24 %

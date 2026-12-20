@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nut_assembly-R01 explanation</title>
+<!--
+  TEMPLATE: copy it and replace everything between the "example" and "/example" markers, keeping the section ids,
+  the CSS classes and the structure of each step. The rules are in pjl/formats.md, "explanation.html".
+  Short form:
+  - Reader: a first-year physics / CS / math student. Anything beyond Newton, vectors, torque, derivatives and units
+    gets a Background expander at its first use.
+  - Figure 1 (#map) is the scene map: every body, axis, force, torque, length, angle and parameter of the page, with
+    its symbol and value; measured quantities marked with the measured marker; insets (a), (b), ... for zooms.
+    A symbol that is not in Figure 1 or defined by a numbered equation does not exist on the page.
+  - #roadmap: the argument in 4-6 numbered steps, each naming the section that proves it.
+  - #see opens with the key video evidence/key.mp4 (as is and corrected side by side); its caption says which side is
+    which, the camera, the time span and playback speed, and what to watch when.
+  - Each derivation step: <div class="step"> with a plain claim line, the numbered equation, and under it
+    .why (where it comes from), .dir (assumed / required / follows; converse), .num (this scene's numbers, units);
+    then <details class="steps"> with every algebra step, and, for an idea beyond first year, <details class="bg">.
+    Reading with every expander closed must give the whole argument.
+  - Level 0 prose: at most three sentences between displays, about 1000 words in total (expanders, captions,
+    tables and the step lines are not counted).
+  - Inline SVG, arrowheads as paths (no <marker>, no id references), CSS colours only; no scripts.
+  - Before finishing: render (light, dark, phone, --open-details), walk the symbols, read Level 0 cold, run reader.py.
+-->
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0; --param: #7b3fb0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8; --param: #d0a8ff;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why, .pjl .eq .dir, .pjl .eq .num { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.3rem; }
+.pjl .eq .why::before { content: "Why: "; font-weight: 600; }
+.pjl .eq .dir::before { content: "Logic: "; font-weight: 600; }
+.pjl .eq .num::before { content: "Numbers: "; font-weight: 600; }
+/* derivation steps: Level 0 (claim + .eq), Level 1 (details.steps), Level 2 (details.bg) */
+.pjl .step { margin: 1.6rem 0; }
+.pjl .step > .claim { font-weight: 600; margin: 0 0 .2rem; }
+.pjl details { margin: .4rem 0 .6rem; border-left: 3px solid var(--rule); padding: .1rem 0 .1rem .8rem; }
+.pjl details > summary { cursor: pointer; color: var(--accent); font-size: .95rem; }
+.pjl details.bg { border-left-color: var(--param); }
+.pjl details.bg > summary { color: var(--param); }
+.pjl details[open] { background: var(--box); border-radius: 0 4px 4px 0; padding: .3rem .8rem .5rem; }
+.pjl details ol.lines { padding-left: 1.4rem; }
+.pjl details ol.lines li { margin: .35rem 0; }
+.pjl details ol.lines .r { color: var(--muted); font-size: .88rem; }
+/* the roadmap: numbered steps drawn as boxes with arrows */
+.pjl figure.roadmap ol { list-style: none; margin: 0; padding: 0; counter-reset: rm; }
+.pjl figure.roadmap li { counter-increment: rm; border: 1.5px solid var(--fg); border-radius: 6px; padding: .45rem .7rem;
+  margin: 0 0 1.6rem; position: relative; background: var(--bg); }
+.pjl figure.roadmap li::before { content: counter(rm) ". "; font-weight: 600; }
+.pjl figure.roadmap li:not(:last-child)::after { content: "\2193"; position: absolute; left: 50%; bottom: -1.55rem;
+  color: var(--muted); font-size: 1.2rem; }
+.pjl figure.roadmap li a { font-size: .88rem; margin-left: .3rem; }
+.pjl .lede { margin: .3rem 0 1rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; overflow-wrap: anywhere; }
+.pjl .meas { color: var(--motion); }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .p { fill: var(--param); font-style: italic; } .pjl svg .pl { stroke: var(--param); stroke-width: 2; fill: none; }
+.pjl svg .meas { fill: var(--motion); font-style: normal; }  /* the measured marker ◉ */
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+/* added for the worked example: label colours, data curves, upright labels of at least 15 units */
+.pjl svg text.lab { font-style: normal; font-size: 15px; fill: var(--muted); }
+.pjl svg text.ft { fill: var(--force); } .pjl svg text.vt { fill: var(--motion); } .pjl svg text.rt { fill: var(--ref); }
+.pjl svg .pad { fill: var(--rule); stroke: var(--fg); stroke-width: 1.5; }
+.pjl svg .vs { stroke: var(--motion); stroke-width: 2.5; fill: none; }
+.pjl svg .rs { stroke: var(--ref); stroke-width: 2.5; fill: none; }
+.pjl svg .rsd { stroke: var(--ref); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .pld { stroke: var(--param); stroke-width: 2.5; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .vd { fill: var(--motion); stroke: none; }
+.pjl svg .dim.head { fill: var(--muted); } .pjl svg .pl.head { fill: var(--param); } .pjl svg .ref.head { fill: var(--ref); }
+.pjl figure svg.inset { max-width: 560px; margin-bottom: .6rem; }
+.pjl figure svg.plot { max-width: 560px; }
+.pjl td.sym { white-space: nowrap; }
+.pjl ul.src li { overflow-wrap: anywhere; } /* long URLs must wrap on a phone */
+</style>
+</head>
+<body>
+<main class="pjl">
+<h1>The simulated robot's wrist joint 5 can push with up to 80 N·m, but its maker rates the real joint at 12 N·m</h1>
+<p class="lede">In this scene the wrist joint 5 of the simulated Franka Panda pushes with 73 N·m in the run shown, and up to the full 80 N·m in 6 of 20 runs. Franka specifies 12 N·m as that joint's maximum torque, six times less. How far the model goes above 12 N·m also depends on robosuite's placeholder inertias, but it goes above with Franka's inertias too. Setting the limit in the model to 12 N·m keeps the torque at or below 12 N·m in every run.</p>
+<p class="lede"><small>nut_assembly-R01 · robosuite 1.5.2 (commit 5ce6643f) · MuJoCo 3.9.0 · seed 0 · demo correction: one limit value (±80 → ±12 N·m) in the Panda's model file</small></p>
+
+<section id="map"><h2>1. The scene</h2>
+<figure id="fig1">
+<svg viewBox="0 0 480 482" class="inset" role="img" aria-label="Figure 1 (a): side view to scale" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="24.0" class="lab" text-anchor="start" style="font-size:19px">(a) side view (looking along +y), to scale</text>
+<rect class="ground" x="24.2" y="302.2" width="127.4" height="113.9"/>
+<text x="27.7" y="387.8" class="lab" text-anchor="start" style="font-size:19px">pedestal</text>
+<rect class="ground" x="151.5" y="345.4" width="283.1" height="17.7"/>
+<text x="293.1" y="385.1" class="lab" text-anchor="middle" style="font-size:19px">table top, z = 0.82 m</text>
+<rect class="body" x="368.8" y="299.4" width="11.3" height="46.0"/>
+<text x="374.5" y="289.4" class="lab" text-anchor="middle" style="font-size:19px">pegs 1, 2</text>
+<rect class="pad" x="228.9" y="317.1" width="48.5" height="7.1"/>
+<text x="220.9" y="327.6" class="lab" text-anchor="end" style="font-size:19px">nuts</text>
+<rect class="body" x="63.1" y="246.3" width="63.7" height="66.5"/>
+<polyline class="body" style="fill:none;stroke-width:7;stroke-linejoin:round" points="94.9,312.8 94.9,195.0 114.0,84.8 142.8,89.8 215.7,208.1 246.5,203.4 252.1,240.7 257.2,274.6"/>
+<rect class="body" x="250.2" y="240.7" width="14.2" height="37.9"/>
+<text x="273.2" y="242.7" class="lab" text-anchor="start" style="font-size:19px">gripper</text>
+<circle class="body" cx="94.9" cy="195.0" r="7"/>
+<text x="82.9" y="201.0" class="lab" text-anchor="end" style="font-size:19px">1, 2</text>
+<circle class="body" cx="114.0" cy="84.8" r="7"/>
+<text x="108.0" y="72.8" class="lab" text-anchor="end" style="font-size:19px">3</text>
+<circle class="body" cx="142.8" cy="89.8" r="7"/>
+<text x="150.8" y="77.8" class="lab" text-anchor="start" style="font-size:19px">4</text>
+<circle class="body" cx="246.5" cy="203.4" r="7"/>
+<text x="258.5" y="197.4" class="lab" text-anchor="start" style="font-size:19px">7</text>
+<circle class="body" cx="215.7" cy="208.1" r="9" style="stroke:var(--force);stroke-width:3"/>
+<text x="201.7" y="212.1" class="lab" text-anchor="end" style="font-size:19px">5, 6</text>
+<path class="f" style="stroke-dasharray:6 4;stroke-width:2" d="M176.7 98.0 L215.7 208.1"/>
+<path class="f" d="M215.7 208.1 L230.5 249.5"/><path class="f head" d="M234.7 261.4 L225.4 251.4 L235.5 247.7 Z"/>
+<text x="226.7" y="287.4" class="ft" text-anchor="end" style="font-size:19px">joint-5 axis â<tspan baseline-shift="sub" style="font-size:70%">5</tspan></text>
+<path class="ax" d="M335.5 140.2 L376.0 140.2"/><path class="ax head" d="M388.6 140.2 L376.0 145.6 L376.0 134.8 Z"/>
+<text x="394.6" y="146.2" class="lab" text-anchor="start" style="font-size:19px">x</text>
+<path class="ax" d="M335.5 140.2 L335.5 99.7"/><path class="ax head" d="M335.5 87.1 L340.9 99.7 L330.1 99.7 Z"/>
+<text x="329.5" y="83.1" class="lab" text-anchor="end" style="font-size:19px">z</text>
+<circle class="ax" cx="335.5" cy="140.2" r="6"/><path class="ax" d="M331.5 136.2 l8 8 M339.5 136.2 l-8 8"/>
+<text x="345.5" y="166.2" class="lab" text-anchor="start" style="font-size:19px">y into page</text>
+<path class="dim" d="M328.5 468 H399.2 M328.5 462 V474 M399.2 462 V474"/>
+<text x="320.5" y="474.0" class="lab" text-anchor="end" style="font-size:19px">0.2 m</text>
+</svg>
+<svg viewBox="0 0 480 392" class="inset" role="img" aria-label="Figure 1 (b): top view to scale" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="24.0" class="lab" text-anchor="start" style="font-size:19px">(b) top view (looking down −z), same scale</text>
+<rect class="ground" x="151.5" y="51.7" width="283.1" height="283.1"/>
+<text x="428.6" y="326.8" class="lab" text-anchor="end" style="font-size:19px">table</text>
+<circle class="ground" cx="87.8" cy="193.2" r="63.7"/>
+<text x="87.8" y="276.9" class="lab" text-anchor="middle" style="font-size:19px">pedestal</text>
+<polygon class="pad" points="269.9,149.6 273.4,143.1 246.2,128.3 242.7,134.8"/>
+<polygon class="pad" points="260.7,166.4 271.3,146.9 264.8,143.4 254.2,162.8"/>
+<polygon class="pad" points="240.1,155.1 250.7,135.7 244.1,132.1 233.6,151.6"/>
+<polygon class="pad" points="258.6,170.3 262.2,163.7 235.0,148.9 231.4,155.4"/>
+<polygon class="pad" points="244.0,176.6 252.5,160.9 242.6,155.5 234.1,171.2"/>
+<polygon class="pad" points="269.9,149.6 273.4,143.1 246.2,128.3 242.7,134.8"/>
+<polygon class="pad" points="260.7,166.4 271.3,146.9 264.8,143.4 254.2,162.8"/>
+<polygon class="pad" points="240.1,155.1 250.7,135.7 244.1,132.1 233.6,151.6"/>
+<polygon class="pad" points="258.6,170.3 262.2,163.7 235.0,148.9 231.4,155.4"/>
+<polygon class="pad" points="244.0,176.6 252.5,160.9 242.6,155.5 234.1,171.2"/>
+<polygon class="pad" points="256.4,261.1 262.4,266.4 273.0,254.6 267.1,249.2"/>
+<polygon class="pad" points="234.1,241.0 240.0,246.4 250.6,234.5 244.7,229.2"/>
+<polygon class="pad" points="255.0,234.3 266.8,244.9 272.1,239.0 260.3,228.3"/>
+<polygon class="pad" points="234.9,256.6 246.8,267.3 252.1,261.3 240.2,250.7"/>
+<polygon class="pad" points="265.0,255.2 272.9,254.7 272.1,238.8 264.1,239.3"/>
+<polygon class="pad" points="235.0,256.8 242.9,256.4 242.1,240.5 234.1,240.9"/>
+<polygon class="pad" points="245.0,237.2 260.9,236.4 260.4,228.4 244.5,229.3"/>
+<polygon class="pad" points="246.6,267.2 262.5,266.3 262.1,258.4 246.2,259.3"/>
+<polygon class="pad" points="227.3,231.9 240.6,243.8 248.1,235.4 234.8,223.5"/>
+<polygon class="pad" points="256.4,261.1 262.4,266.4 273.0,254.6 267.1,249.2"/>
+<polygon class="pad" points="234.1,241.0 240.0,246.4 250.6,234.5 244.7,229.2"/>
+<polygon class="pad" points="255.0,234.3 266.8,244.9 272.1,239.0 260.3,228.3"/>
+<polygon class="pad" points="234.9,256.6 246.8,267.3 252.1,261.3 240.2,250.7"/>
+<polygon class="pad" points="265.0,255.2 272.9,254.7 272.1,238.8 264.1,239.3"/>
+<polygon class="pad" points="235.0,256.8 242.9,256.4 242.1,240.5 234.1,240.9"/>
+<polygon class="pad" points="245.0,237.2 260.9,236.4 260.4,228.4 244.5,229.3"/>
+<polygon class="pad" points="246.6,267.2 262.5,266.3 262.1,258.4 246.2,259.3"/>
+<polygon class="pad" points="227.3,231.9 240.6,243.8 248.1,235.4 234.8,223.5"/>
+<text x="252.4" y="122.7" class="lab" text-anchor="middle" style="font-size:19px">square nut</text>
+<text x="253.5" y="290.3" class="lab" text-anchor="middle" style="font-size:19px">round nut</text>
+<rect class="body" x="368.8" y="152.2" width="11.3" height="11.3"/>
+<circle class="body" cx="374.5" cy="228.6" r="7.1"/>
+<text x="374.5" y="143.8" class="lab" text-anchor="middle" style="font-size:19px">peg 1 (square)</text>
+<text x="374.5" y="256.6" class="lab" text-anchor="middle" style="font-size:19px">peg 2 (round)</text>
+<polyline class="body" style="fill:none;stroke-width:7;stroke-linejoin:round" points="94.9,193.2 94.9,193.2 114.0,193.3 142.8,193.9 215.7,195.5 246.5,195.9 252.1,196.2 257.2,196.4"/>
+<text x="186.9" y="219.2" class="lab" text-anchor="middle" style="font-size:19px">arm</text>
+<path class="ax" d="M27.7 310.0 L68.2 310.0"/><path class="ax head" d="M80.8 310.0 L68.2 315.4 L68.2 304.6 Z"/>
+<text x="86.8" y="316.0" class="lab" text-anchor="start" style="font-size:19px">x</text>
+<path class="ax" d="M27.7 310.0 L27.7 269.5"/><path class="ax head" d="M27.7 256.9 L33.1 269.5 L22.3 269.5 Z"/>
+<text x="35.7" y="258.9" class="lab" text-anchor="start" style="font-size:19px">y</text>
+</svg>
+<svg viewBox="0 0 480 310" class="inset" role="img" aria-label="Figure 1 (c): joint 5 seen along its axis" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="24.0" class="lab" text-anchor="start" style="font-size:19px">(c) joint 5 seen along its axis: â<tspan baseline-shift="sub" style="font-size:70%">5</tspan> points at you</text>
+<text x="8.0" y="48.0" class="lab" text-anchor="start" style="font-size:19px">(view from the hand towards the elbow)</text>
+<circle class="body" cx="110" cy="165" r="50"/>
+<circle class="f" cx="110" cy="165" r="7"/><circle class="f head" cx="110" cy="165" r="2.5"/>
+<text x="122.0" y="187.0" class="ft" text-anchor="start" style="font-size:19px">â<tspan baseline-shift="sub" style="font-size:70%">5</tspan></text>
+<path class="ax" d="M110.0 115.0 L110.0 93.0"/>
+<text x="110.0" y="87.0" class="lab" text-anchor="middle" style="font-size:19px">q<tspan baseline-shift="sub" style="font-size:70%">5</tspan> = 0</text>
+<path class="v" style="stroke-dasharray:none;stroke-width:3" d="M119.0 130.1 L126.0 103.0"/>
+<path class="v" d="M40.7 125.0 A80 80 0 0 0 82.6 240.2"/><path class="v head" d="M82.6 240.2 L69.0 240.9 L72.6 230.8 Z"/>
+<text x="8.0" y="298.0" class="vt" text-anchor="start" style="font-size:19px">green arc: +τ<tspan baseline-shift="sub" style="font-size:70%">5</tspan>, +q<tspan baseline-shift="sub" style="font-size:70%">5</tspan></text>
+<path class="f" d="M171.3 113.6 A80 80 0 0 1 150.0 234.3"/><path class="f head" d="M150.0 234.3 L158.2 223.3 L163.6 232.7 Z"/>
+<text x="222.0" y="96.0" class="lab" text-anchor="start" style="font-size:19px">positive sense:</text>
+<text x="222.0" y="122.0" class="lab" text-anchor="start" style="font-size:19px">counter-clockwise</text>
+<text x="222.0" y="164.0" class="ft" text-anchor="start" style="font-size:19px">τ<tspan baseline-shift="sub" style="font-size:70%">5</tspan> ◉ = −72.98 N·m</text>
+<text x="222.0" y="190.0" class="ft" text-anchor="start" style="font-size:19px">at t = 0: clockwise</text>
+<text x="222.0" y="232.0" class="vt" text-anchor="start" style="font-size:19px">q<tspan baseline-shift="sub" style="font-size:70%">5</tspan> ◉ = -0.252 rad</text>
+<text x="222.0" y="258.0" class="vt" text-anchor="start" style="font-size:19px">at t = 0.5 s (as is)</text>
+</svg>
+<svg viewBox="0 0 480 380" class="inset" role="img" aria-label="Figure 1 (d): the drive of joint 5" xmlns="http://www.w3.org/2000/svg">
+<text x="8" y="24" class="lab" text-anchor="start" style="font-size:19px">(d) the drive of joint 5: motor → gear → joint</text>
+<rect class="body" x="10" y="44" width="140" height="66"/>
+<text x="80" y="72" class="lab" text-anchor="middle" style="font-size:19px">motor</text>
+<text x="80" y="98" class="p" text-anchor="middle" style="font-size:19px">I<tspan baseline-shift="sub" style="font-size:70%">m</tspan></text>
+<path class="dim" d="M150 77 H175"/>
+<rect class="body" x="175" y="44" width="125" height="66"/>
+<text x="237" y="72" class="lab" text-anchor="middle" style="font-size:19px">gear</text>
+<text x="237" y="98" class="p" text-anchor="middle" style="font-size:19px">N = 80</text>
+<path class="dim" d="M300 77 H325"/>
+<rect class="body" x="325" y="44" width="145" height="66"/>
+<text x="397" y="72" class="lab" text-anchor="middle" style="font-size:19px">joint 5</text>
+<text x="397" y="98" class="p" text-anchor="middle" style="font-size:19px">I<tspan baseline-shift="sub" style="font-size:70%">a</tspan></text>
+<text x="10" y="145" class="p" text-anchor="start" style="font-size:19px">I<tspan baseline-shift="sub" style="font-size:70%">m</tspan> = 3.21·10⁻⁵ kg·m² (rotor) [S4]</text>
+<text x="10" y="172" class="p" text-anchor="start" style="font-size:19px">I<tspan baseline-shift="sub" style="font-size:70%">a</tspan> = 1.0 kg·m² (model); 0.2055 kg·m² (Franka)</text>
+<text x="10" y="212" class="lab" text-anchor="start" style="font-size:19px">largest torque joint 5 may give (to scale):</text>
+<path class="rs" d="M40.0 270 H440.0"/>
+<path class="pl" d="M210.0 256 V284 M270.0 256 V284"/>
+<path class="pld" d="M40.0 256 V284 M440.0 256 V284"/>
+<path class="ax" d="M240 262 V278"/>
+<text x="240" y="304" class="lab" text-anchor="middle" style="font-size:19px">0</text>
+<text x="206.0" y="248" class="p" text-anchor="end" style="font-size:19px">−τ<tspan baseline-shift="sub" style="font-size:70%">max</tspan></text>
+<text x="274.0" y="248" class="p" text-anchor="start" style="font-size:19px">+τ<tspan baseline-shift="sub" style="font-size:70%">max</tspan></text>
+<text x="40.0" y="304" class="p" text-anchor="start" style="font-size:19px">−τ<tspan baseline-shift="sub" style="font-size:70%">sim</tspan></text>
+<text x="440.0" y="304" class="p" text-anchor="end" style="font-size:19px">+τ<tspan baseline-shift="sub" style="font-size:70%">sim</tspan></text>
+<text x="10" y="338" class="p" text-anchor="start" style="font-size:19px">real: τ<tspan baseline-shift="sub" style="font-size:70%">max</tspan> = 12 N·m (solid ticks) [S1]</text>
+<text x="10" y="364" class="p" text-anchor="start" style="font-size:19px">model: τ<tspan baseline-shift="sub" style="font-size:70%">sim</tspan> = 80 N·m (dashed ticks)</text>
+</svg>
+<svg viewBox="0 0 480 200" class="inset" role="img" aria-label="Figure 1 (e): the controller and the clock" xmlns="http://www.w3.org/2000/svg">
+<text x="8" y="24" class="lab" text-anchor="start" style="font-size:19px">(e) every physics step: controller → clip → joint</text>
+<rect class="body" x="8" y="74" width="128" height="62"/>
+<text x="72" y="111" class="lab" text-anchor="middle" style="font-size:19px">controller</text>
+<path class="f" d="M136 105 H166"/><path class="f head" d="M176 105 L164 99 L164 111 Z"/>
+<text x="156" y="64" class="ft" text-anchor="middle" style="font-size:19px">τ<tspan baseline-shift="sub" style="font-size:70%">cmd</tspan></text>
+<rect class="body" x="178" y="74" width="132" height="62"/>
+<text x="244" y="99" class="lab" text-anchor="middle" style="font-size:19px">clip to</text>
+<text x="244" y="125" class="p" text-anchor="middle" style="font-size:19px">±τ<tspan baseline-shift="sub" style="font-size:70%">sim</tspan></text>
+<path class="f" d="M310 105 H338"/><path class="f head" d="M348 105 L336 99 L336 111 Z"/>
+<text x="329" y="64" class="ft" text-anchor="middle" style="font-size:19px">τ<tspan baseline-shift="sub" style="font-size:70%">5</tspan></text>
+<rect class="body" x="350" y="74" width="122" height="62"/>
+<text x="411" y="111" class="lab" text-anchor="middle" style="font-size:19px">joint 5</text>
+<circle class="body" cx="24" cy="172" r="13"/><path class="ax" d="M24 172 V162 M24 172 H32"/>
+<text x="46" y="179" class="p" text-anchor="start" style="font-size:19px">Δt = 0.002 s per physics step; t: time</text>
+</svg>
+<figcaption>Figure 1. The scene map. The task: the Franka Panda arm picks a square and a round nut and drops each over its matching peg (success: both nuts on their pegs). The simulator is robosuite, built on the physics engine MuJoCo, which advances the motion in time steps Δt; each of the 20 runs ("seeds") has its own start positions, and seed 0 is the run shown. (a), (b) Seed 0 at t = 0, drawn to scale from the logged joint angles and body positions (1 m = 354 drawing units; scale bar 0.2 m) [E7]: the arm (a thick line through its joint centres, joints numbered 1–7 from the base as in the model file; joints 1 and 2, and 5 and 6, share a centre), the gripper, both nuts, both pegs, the table top and the pedestal. In the side view the two nuts lie one behind the other, and so do the two pegs; the top view separates them. Joint 5 (red ring) turns the part of the arm below it about the red axis <var>â</var><sub>5</sub>, which lies in the page in (a) and points down towards the hand; the arrow is its positive direction. (c) The same joint seen along that axis: by the right-hand rule, positive τ<sub>5</sub> and positive q<sub>5</sub> turn counter-clockwise here. The measured τ<sub>5</sub> = −72.98 N·m is clockwise, and so is the measured angle q<sub>5</sub> = −0.252 rad (green tick, from the q<sub>5</sub> = 0 mark). The limits −τ<sub>sim</sub> and −τ<sub>max</sub> are the bounds on clockwise torque. (d) Joint 5 is driven by an electric motor through a gear; the limit band, real and in the model, to scale. (e) Each physics step the controller asks for a torque τ<sub>cmd</sub>, the simulator clips it to the band, and the result τ<sub>5</sub> acts on the joint. Red: torques; green: motion; purple: parameters; blue: the reference band; ◉: measured in the logged run. In the plots, green is the as-is run and blue the corrected run.</figcaption>
+</figure>
+<div class="scroll"><table>
+<tr><th>symbol</th><th>meaning</th><th>unit</th><th>value here</th><th>in Figure 1</th><th>source</th></tr>
+<tr><td class="sym">τ<sub>5</sub> ◉</td><td>torque the motor applies at joint 5 (the log's actuator column 4, counted from 0)</td><td>N·m</td><td>−72.98 at t = 0, seed 0</td><td>(c), (e)</td><td>[E1]</td></tr>
+<tr><td class="sym">q<sub>5</sub> ◉</td><td>angle of joint 5</td><td>rad</td><td>−0.252 at 0.5 s (as is)</td><td>(c)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>â</var><sub>5</sub></td><td>unit vector along joint 5's axis, positive direction (sets the sign of τ<sub>5</sub> and q<sub>5</sub>)</td><td>—</td><td>(0.335, −0.009, −0.942) in world axes at t = 0</td><td>(a), (c)</td><td>[E7]</td></tr>
+<tr><td class="sym">τ<sub>max</sub></td><td>the maker's maximum torque for joint 5 (its drive's rating)</td><td>N·m</td><td>12</td><td>(d)</td><td>[S1][S3]</td></tr>
+<tr><td class="sym">τ<sub>sim</sub></td><td>largest torque the model lets joint 5 give</td><td>N·m</td><td>80</td><td>(d), (e)</td><td>[E5]</td></tr>
+<tr><td class="sym">τ<sub>cmd</sub></td><td>torque the controller asks for, before the limit</td><td>N·m</td><td>—</td><td>(e)</td><td>eq. (3)</td></tr>
+<tr><td class="sym">I<sub>m</sub></td><td>rotor inertia of the joint-5 motor</td><td>kg·m²</td><td>3.211626·10⁻⁵</td><td>(d)</td><td>[S4]</td></tr>
+<tr><td class="sym">N</td><td>gear ratio of joint 5 (motor turns per joint turn)</td><td>—</td><td>80</td><td>(d)</td><td>[S4]</td></tr>
+<tr><td class="sym">I<sub>a</sub></td><td>armature: the motor's inertia as felt at the joint</td><td>kg·m²</td><td>model 1.0; Franka 0.2055</td><td>(d)</td><td>[E5], eq. (2)</td></tr>
+<tr><td class="sym">t, Δt</td><td>time; physics time step</td><td>s</td><td>Δt = 0.002</td><td>(e)</td><td>scene</td></tr>
+<tr><td class="sym">T<sub>12</sub> ◉</td><td>time a run spends with |τ<sub>5</sub>| &gt; τ<sub>max</sub></td><td>s</td><td>median 0.41 over 20 seeds</td><td>eq. (5)</td><td>[E2]</td></tr>
+</table></div>
+</section>
+
+<section id="roadmap"><h2>2. The argument in five steps</h2>
+<figure class="roadmap"><ol>
+<li>In the simulation, joint 5 pushes with up to 73 N·m at the start of the run shown. <a href="#see">§3</a></li>
+<li>The maker specifies 12 N·m as the maximum torque of the real joint 5, a small drive. <a href="#physics">§4</a></li>
+<li>The model file lets joint 5 give 80 N·m, the value of the large joints 1–4. <a href="#algorithm">§5</a></li>
+<li>So the simulated joint exceeds that limit in every one of the 20 runs, not only at the start. With Franka's own armature and link inertias in place of robosuite's placeholders the excess is smaller but still there (11 of 20 runs): the inertias set its size, the wrong limit lets it happen. <a href="#gap">§6</a>, <a href="#alternatives">§7</a></li>
+<li>Setting the limit to 12 N·m keeps the torque within the maker's limit. The commands are replayed open loop, so the changed motion then misses the nut; that outcome says nothing for or against the bug. <a href="#fix">§8</a></li>
+</ol></figure>
+</section>
+
+<section id="see"><h2>3. What is observed</h2>
+<figure><video src="evidence/key.mp4" poster="evidence/key_poster.png" controls muted loop playsinline preload="metadata"></video>
+<figcaption>Video [E3]: left as is, right corrected (joint 5 limited to 12 N·m); wide camera; run time 0–8 s of seed 0, played in real time; the still shown before playing is at t = 4.5 s (clock at the bottom of each half). Both arms get the same recorded commands. Watch the first second: the left wrist swings quickly, the right one slowly. At 3.5 s the left arm closes on the square nut and lifts it (nut centre 1.007 m above the floor at 5.9 s; table top 0.82 m); the right arm closes beside the nut, which stays on the table [E1].</figcaption></figure>
+<figure>
+<svg viewBox="0 0 480 300" class="plot" xmlns="http://www.w3.org/2000/svg" role="img">
+<path class="ax" d="M62 16 V254 H466"/>
+<text class="lab" x="56" y="259.0" text-anchor="end">-80</text>
+<path class="guide" d="M62 206.4 H466"/>
+<text class="lab" x="56" y="211.4" text-anchor="end">-60</text>
+<path class="guide" d="M62 158.8 H466"/>
+<text class="lab" x="56" y="163.8" text-anchor="end">-40</text>
+<text class="lab" x="56" y="116.2" text-anchor="end">-20</text>
+<path class="guide" d="M62 63.6 H466"/>
+<text class="lab" x="56" y="68.6" text-anchor="end">0</text>
+<text class="lab" x="56" y="21.0" text-anchor="end">20</text>
+<text class="lab" x="62.0" y="274" text-anchor="middle">0</text>
+<text class="lab" x="142.8" y="274" text-anchor="middle">0.2</text>
+<text class="lab" x="223.6" y="274" text-anchor="middle">0.4</text>
+<text class="lab" x="304.4" y="274" text-anchor="middle">0.6</text>
+<text class="lab" x="385.2" y="274" text-anchor="middle">0.8</text>
+<text class="lab" x="466.0" y="274" text-anchor="middle">1</text>
+<text class="lab" x="264" y="294" text-anchor="middle">t (s)</text>
+<text class="lab" x="14" y="135" text-anchor="middle" transform="rotate(-90 14 135)">τ<tspan baseline-shift="sub" style="font-size:70%">5</tspan> (N·m)</text>
+<path class="pld" d="M62 92.2 H466"/>
+<text class="p" x="462" y="114.2" text-anchor="end" font-size="15">−τ<tspan baseline-shift="sub" style="font-size:70%">max</tspan> = −12</text>
+<path class="pld" d="M62 35.0 H466"/>
+<text class="p" x="462" y="25.0" text-anchor="end" font-size="15">+τ<tspan baseline-shift="sub" style="font-size:70%">max</tspan> = +12</text>
+<path class="pld" d="M62 254.0 H466"/>
+<text class="p" x="462" y="244.0" text-anchor="end" font-size="15">−τ<tspan baseline-shift="sub" style="font-size:70%">sim</tspan> = −80</text>
+<polyline class="vs" points="62.0,237.3 63.6,225.6 65.2,214.5 66.8,204.2 68.5,194.7 70.1,186.0 71.7,178.1 73.3,170.9 74.9,164.3 76.5,158.4 78.2,152.9 79.8,148.0 81.4,143.4 83.0,116.9 84.6,115.1 86.2,113.3 87.9,111.6 89.5,109.8 91.1,108.0 92.7,106.3 94.3,104.5 95.9,102.7 97.6,100.9 99.2,99.1 100.8,97.3 102.4,60.1 104.0,62.2 105.6,63.9 107.2,65.3 108.9,66.4 110.5,67.3 112.1,67.9 113.7,68.4 115.3,68.7 116.9,68.9 118.6,69.0 120.2,69.0 121.8,68.9 123.4,53.7 125.0,55.6 126.6,57.3 128.3,58.7 129.9,60.0 131.5,61.1 133.1,62.0 134.7,62.8 136.3,63.4 138.0,63.9 139.6,64.3 141.2,64.6 142.8,68.4 144.4,69.0 146.0,69.5 147.6,70.0 149.3,70.3 150.9,70.6 152.5,70.8 154.1,71.0 155.7,71.1 157.3,71.1 159.0,71.1 160.6,71.1 162.2,71.0 163.8,79.8 165.4,79.0 167.0,78.3 168.7,77.7 170.3,77.0 171.9,76.4 173.5,75.8 175.1,75.3 176.7,74.7 178.4,74.2 180.0,73.7 181.6,73.2 183.2,81.8 184.8,80.5 186.4,79.4 188.0,78.3 189.7,77.4 191.3,76.5 192.9,75.7 194.5,74.9 196.1,74.2 197.7,73.5 199.4,72.9 201.0,72.3 202.6,71.7 204.2,78.4 205.8,77.5 207.4,76.6 209.1,75.8 210.7,75.0 212.3,74.4 213.9,73.7 215.5,73.1 217.1,72.6 218.8,72.1 220.4,71.6 222.0,71.1 223.6,77.3 225.2,76.6 226.8,75.9 228.4,75.3 230.1,74.8 231.7,74.3 233.3,73.8 234.9,73.4 236.5,72.9 238.1,72.6 239.8,72.2 241.4,71.9 243.0,71.5 244.6,78.3 246.2,77.7 247.8,77.2 249.5,76.7 251.1,76.2 252.7,75.7 254.3,75.3 255.9,74.9 257.5,74.5 259.2,74.2 260.8,73.9 262.4,73.5 264.0,81.9 265.6,81.2 267.2,80.6 268.8,80.0 270.5,79.5 272.1,79.0 273.7,78.6 275.3,78.1 276.9,77.7 278.5,77.3 280.2,77.0 281.8,76.6 283.4,76.3 285.0,85.6 286.6,84.8 288.2,84.2 289.9,83.5 291.5,83.0 293.1,82.4 294.7,81.9 296.3,81.4 297.9,81.0 299.6,80.6 301.2,80.2 302.8,79.8 304.4,90.0 306.0,89.1 307.6,88.3 309.2,87.6 310.9,86.9 312.5,86.3 314.1,85.7 315.7,85.2 317.3,84.7 318.9,84.2 320.6,83.7 322.2,83.3 323.8,82.9 325.4,93.0 327.0,92.1 328.6,91.3 330.3,90.6 331.9,89.9 333.5,89.3 335.1,88.7 336.7,88.1 338.3,87.6 340.0,87.1 341.6,86.6 343.2,86.1 344.8,96.4 346.4,95.5 348.0,94.6 349.6,93.9 351.3,93.1 352.9,92.4 354.5,91.8 356.1,91.2 357.7,90.6 359.3,90.1 361.0,89.5 362.6,89.0 364.2,88.5 365.8,86.5 367.4,86.1 369.0,85.7 370.7,85.4 372.3,85.0 373.9,84.7 375.5,84.4 377.1,84.1 378.7,83.8 380.4,83.5 382.0,83.2 383.6,83.0 385.2,74.3 386.8,74.9 388.4,75.4 390.0,75.9 391.7,76.2 393.3,76.5 394.9,76.8 396.5,77.0 398.1,77.2 399.7,77.4 401.4,77.6 403.0,77.8 404.6,77.9 406.2,71.7 407.8,72.6 409.4,73.4 411.1,74.0 412.7,74.6 414.3,75.1 415.9,75.4 417.5,75.8 419.1,76.0 420.8,76.3 422.4,76.5 424.0,76.6 425.6,72.5 427.2,73.3 428.8,73.9 430.4,74.3 432.1,74.7 433.7,75.1 435.3,75.3 436.9,75.5 438.5,75.6 440.1,75.7 441.8,75.7 443.4,75.7 445.0,75.7 446.6,73.6 448.2,73.8 449.8,74.1 451.5,74.2 453.1,74.3 454.7,74.3 456.3,74.3 457.9,74.3 459.5,74.2 461.2,74.1 462.8,73.9 464.4,73.8"/>
+<polyline class="rs" points="62.0,92.2 63.6,92.2 65.2,92.2 66.8,92.2 68.5,92.2 70.1,92.2 71.7,92.2 73.3,92.2 74.9,92.2 76.5,92.2 78.2,92.2 79.8,92.2 81.4,92.2 83.0,92.2 84.6,92.2 86.2,92.2 87.9,92.2 89.5,92.2 91.1,92.2 92.7,92.2 94.3,92.2 95.9,92.2 97.6,92.2 99.2,92.2 100.8,92.2 102.4,92.2 104.0,92.2 105.6,92.2 107.2,92.2 108.9,92.2 110.5,92.2 112.1,92.2 113.7,92.2 115.3,92.2 116.9,92.2 118.6,92.2 120.2,92.2 121.8,92.2 123.4,75.2 125.0,76.6 126.6,77.8 128.3,78.9 129.9,79.7 131.5,80.3 133.1,80.8 134.7,81.2 136.3,81.5 138.0,81.7 139.6,81.8 141.2,81.8 142.8,75.7 144.4,77.0 146.0,78.1 147.6,79.0 149.3,79.8 150.9,80.5 152.5,81.0 154.1,81.5 155.7,81.8 157.3,82.1 159.0,82.3 160.6,82.4 162.2,82.4 163.8,90.2 165.4,89.4 167.0,88.7 168.7,88.0 170.3,87.4 171.9,86.7 173.5,86.1 175.1,85.6 176.7,85.0 178.4,84.5 180.0,84.1 181.6,83.6 183.2,92.2 184.8,92.2 186.4,91.5 188.0,89.9 189.7,88.5 191.3,87.3 192.9,86.1 194.5,85.1 196.1,84.2 197.7,83.4 199.4,82.6 201.0,82.0 202.6,81.4 204.2,89.5 205.8,88.0 207.4,86.8 209.1,85.6 210.7,84.6 212.3,83.7 213.9,82.9 215.5,82.2 217.1,81.6 218.8,81.0 220.4,80.6 222.0,80.2 223.6,86.9 225.2,86.0 226.8,85.2 228.4,84.5 230.1,83.8 231.7,83.3 233.3,82.8 234.9,82.4 236.5,82.0 238.1,81.7 239.8,81.4 241.4,81.2 243.0,81.0 244.6,88.6 246.2,87.9 247.8,87.2 249.5,86.7 251.1,86.2 252.7,85.7 254.3,85.4 255.9,85.0 257.5,84.7 259.2,84.4 260.8,84.2 262.4,84.0 264.0,92.2 265.6,92.2 267.2,92.2 268.8,91.6 270.5,90.9 272.1,90.2 273.7,89.6 275.3,89.1 276.9,88.6 278.5,88.1 280.2,87.7 281.8,87.3 283.4,86.9 285.0,92.2 286.6,92.2 288.2,92.2 289.9,92.2 291.5,92.2 293.1,92.2 294.7,92.2 296.3,92.2 297.9,92.2 299.6,92.1 301.2,91.3 302.8,90.6 304.4,92.2 306.0,92.2 307.6,92.2 309.2,92.2 310.9,92.2 312.5,92.2 314.1,92.2 315.7,92.2 317.3,92.2 318.9,92.2 320.6,92.2 322.2,92.2 323.8,92.2 325.4,92.2 327.0,92.2 328.6,92.2 330.3,92.2 331.9,92.2 333.5,92.2 335.1,92.2 336.7,92.2 338.3,92.2 340.0,92.2 341.6,92.2 343.2,92.2 344.8,92.2 346.4,92.2 348.0,92.2 349.6,92.2 351.3,92.2 352.9,92.2 354.5,92.2 356.1,92.2 357.7,92.2 359.3,92.2 361.0,92.2 362.6,92.2 364.2,92.2 365.8,92.2 367.4,92.2 369.0,92.2 370.7,91.2 372.3,89.8 373.9,88.5 375.5,87.3 377.1,86.2 378.7,85.2 380.4,84.3 382.0,83.5 383.6,82.7 385.2,74.6 386.8,74.5 388.4,74.4 390.0,74.2 391.7,74.0 393.3,73.8 394.9,73.6 396.5,73.4 398.1,73.1 399.7,72.9 401.4,72.7 403.0,72.5 404.6,72.2 406.2,64.3 407.8,64.8 409.4,65.2 411.1,65.5 412.7,65.8 414.3,66.0 415.9,66.2 417.5,66.3 419.1,66.4 420.8,66.4 422.4,66.5 424.0,66.5 425.6,59.2 427.2,60.0 428.8,60.7 430.4,61.3 432.1,61.8 433.7,62.2 435.3,62.6 436.9,62.9 438.5,63.1 440.1,63.4 441.8,63.5 443.4,63.7 445.0,63.8 446.6,58.6 448.2,59.3 449.8,60.0 451.5,60.6 453.1,61.1 454.7,61.5 456.3,61.9 457.9,62.2 459.5,62.5 461.2,62.7 462.8,63.0 464.4,63.1"/>
+</svg>
+<figcaption>Plot [E1]: joint-5 torque τ<sub>5</sub> over the first second of seed 0. Green: as is; blue: corrected. Purple dashed lines: the real limit ±τ<sub>max</sub> = ±12 N·m and the model's limit −τ<sub>sim</sub> = −80 N·m. The as-is torque starts at −72.98 N·m and stays below −12 N·m (more negative) for the first 0.098 s (over the whole run seed 0 spends 0.43 s outside the band ±12 N·m, eq. (5)); the corrected one is held at −12.00 N·m for the first 0.148 s, then leaves the limit and returns to it only in short spells (the longest 0.600–0.760 s) [E1].</figcaption></figure>
+<figure>
+<svg viewBox="0 0 480 300" class="plot" xmlns="http://www.w3.org/2000/svg" role="img">
+<path class="ax" d="M62 16 V254 H466"/>
+<path class="guide" d="M62 254.0 H466"/>
+<text class="lab" x="56" y="259.0" text-anchor="end">-0.3</text>
+<path class="guide" d="M62 186.0 H466"/>
+<text class="lab" x="56" y="191.0" text-anchor="end">-0.2</text>
+<path class="guide" d="M62 118.0 H466"/>
+<text class="lab" x="56" y="123.0" text-anchor="end">-0.1</text>
+<path class="guide" d="M62 50.0 H466"/>
+<text class="lab" x="56" y="55.0" text-anchor="end">0</text>
+<text class="lab" x="62.0" y="274" text-anchor="middle">0</text>
+<text class="lab" x="142.8" y="274" text-anchor="middle">0.2</text>
+<text class="lab" x="223.6" y="274" text-anchor="middle">0.4</text>
+<text class="lab" x="304.4" y="274" text-anchor="middle">0.6</text>
+<text class="lab" x="385.2" y="274" text-anchor="middle">0.8</text>
+<text class="lab" x="466.0" y="274" text-anchor="middle">1</text>
+<text class="lab" x="264" y="294" text-anchor="middle">t (s)</text>
+<text class="lab" x="14" y="135" text-anchor="middle" transform="rotate(-90 14 135)">q<tspan baseline-shift="sub" style="font-size:70%">5</tspan> (rad)</text>
+<polyline class="vs" points="62.0,54.3 63.6,54.7 65.2,55.5 66.8,56.7 68.5,58.4 70.1,60.4 71.7,62.7 73.3,65.3 74.9,68.1 76.5,71.2 78.2,74.5 79.8,77.9 81.4,81.6 83.0,85.3 84.6,89.1 86.2,92.9 87.9,96.7 89.5,100.5 91.1,104.3 92.7,108.1 94.3,112.0 95.9,115.8 97.6,119.6 99.2,123.5 100.8,127.3 102.4,131.1 104.0,134.8 105.6,138.3 107.2,141.6 108.9,144.8 110.5,147.9 112.1,150.9 113.7,153.7 115.3,156.5 116.9,159.2 118.6,161.8 120.2,164.3 121.8,166.7 123.4,169.1 125.0,171.3 126.6,173.3 128.3,175.2 129.9,177.0 131.5,178.7 133.1,180.3 134.7,181.8 136.3,183.2 138.0,184.6 139.6,185.9 141.2,187.1 142.8,188.3 144.4,189.3 146.0,190.4 147.6,191.3 149.3,192.2 150.9,193.0 152.5,193.8 154.1,194.5 155.7,195.2 157.3,195.9 159.0,196.5 160.6,197.1 162.2,197.7 163.8,198.3 165.4,198.8 167.0,199.4 168.7,199.9 170.3,200.5 171.9,201.1 173.5,201.6 175.1,202.2 176.7,202.7 178.4,203.3 180.0,203.8 181.6,204.3 183.2,204.8 184.8,205.4 186.4,205.9 188.0,206.5 189.7,207.1 191.3,207.7 192.9,208.3 194.5,208.9 196.1,209.5 197.7,210.1 199.4,210.7 201.0,211.3 202.6,211.8 204.2,212.4 205.8,213.0 207.4,213.5 209.1,214.1 210.7,214.6 212.3,215.2 213.9,215.7 215.5,216.3 217.1,216.8 218.8,217.3 220.4,217.7 222.0,218.2 223.6,218.6 225.2,219.0 226.8,219.4 228.4,219.8 230.1,220.1 231.7,220.4 233.3,220.8 234.9,221.0 236.5,221.3 238.1,221.5 239.8,221.7 241.4,221.9 243.0,222.0 244.6,222.1 246.2,222.2 247.8,222.3 249.5,222.3 251.1,222.3 252.7,222.3 254.3,222.3 255.9,222.2 257.5,222.1 259.2,222.0 260.8,221.8 262.4,221.6 264.0,221.4 265.6,221.2 267.2,220.9 268.8,220.6 270.5,220.3 272.1,220.0 273.7,219.7 275.3,219.3 276.9,218.9 278.5,218.4 280.2,218.0 281.8,217.5 283.4,217.0 285.0,216.4 286.6,215.9 288.2,215.3 289.9,214.7 291.5,214.1 293.1,213.5 294.7,212.9 296.3,212.2 297.9,211.6 299.6,210.9 301.2,210.2 302.8,209.4 304.4,208.6 306.0,207.9 307.6,207.1 309.2,206.3 310.9,205.5 312.5,204.7 314.1,203.9 315.7,203.1 317.3,202.2 318.9,201.4 320.6,200.5 322.2,199.6 323.8,198.7 325.4,197.8 327.0,196.9 328.6,196.0 330.3,195.1 331.9,194.2 333.5,193.3 335.1,192.4 336.7,191.5 338.3,190.5 340.0,189.6 341.6,188.7 343.2,187.7 344.8,186.7 346.4,185.8 348.0,184.8 349.6,183.9 351.3,183.0 352.9,182.0 354.5,181.1 356.1,180.2 357.7,179.3 359.3,178.3 361.0,177.4 362.6,176.5 364.2,175.6 365.8,174.6 367.4,173.7 369.0,172.7 370.7,171.8 372.3,170.8 373.9,169.8 375.5,168.8 377.1,167.8 378.7,166.7 380.4,165.7 382.0,164.6 383.6,163.6 385.2,162.5 386.8,161.4 388.4,160.2 390.0,159.1 391.7,157.9 393.3,156.7 394.9,155.5 396.5,154.2 398.1,153.0 399.7,151.8 401.4,150.5 403.0,149.2 404.6,148.0 406.2,146.7 407.8,145.4 409.4,144.1 411.1,142.9 412.7,141.6 414.3,140.3 415.9,139.0 417.5,137.8 419.1,136.5 420.8,135.3 422.4,134.1 424.0,132.9 425.6,131.7 427.2,130.6 428.8,129.5 430.4,128.3 432.1,127.3 433.7,126.2 435.3,125.2 436.9,124.2 438.5,123.2 440.1,122.2 441.8,121.3 443.4,120.4 445.0,119.6 446.6,118.8 448.2,118.0 449.8,117.3 451.5,116.5 453.1,115.9 454.7,115.2 456.3,114.6 457.9,114.0 459.5,113.5 461.2,113.0 462.8,112.5 464.4,112.1"/>
+<polyline class="rs" points="62.0,54.3 63.6,54.3 65.2,54.4 66.8,54.4 68.5,54.5 70.1,54.7 71.7,54.9 73.3,55.1 74.9,55.4 76.5,55.7 78.2,56.1 79.8,56.5 81.4,57.0 83.0,57.5 84.6,58.0 86.2,58.5 87.9,59.1 89.5,59.6 91.1,60.2 92.7,60.7 94.3,61.3 95.9,61.9 97.6,62.5 99.2,63.2 100.8,63.8 102.4,64.5 104.0,65.1 105.6,65.7 107.2,66.3 108.9,66.8 110.5,67.3 112.1,67.8 113.7,68.3 115.3,68.7 116.9,69.2 118.6,69.6 120.2,70.1 121.8,70.5 123.4,70.9 125.0,71.2 126.6,71.5 128.3,71.6 129.9,71.7 131.5,71.7 133.1,71.7 134.7,71.6 136.3,71.5 138.0,71.4 139.6,71.3 141.2,71.1 142.8,70.9 144.4,70.7 146.0,70.4 147.6,70.0 149.3,69.6 150.9,69.1 152.5,68.7 154.1,68.1 155.7,67.6 157.3,67.1 159.0,66.5 160.6,66.0 162.2,65.4 163.8,64.9 165.4,64.3 167.0,63.9 168.7,63.4 170.3,62.9 171.9,62.5 173.5,62.1 175.1,61.7 176.7,61.4 178.4,61.0 180.0,60.7 181.6,60.4 183.2,60.1 184.8,59.8 186.4,59.6 188.0,59.5 189.7,59.4 191.3,59.3 192.9,59.3 194.5,59.3 196.1,59.3 197.7,59.3 199.4,59.4 201.0,59.4 202.6,59.5 204.2,59.6 205.8,59.7 207.4,59.9 209.1,60.0 210.7,60.2 212.3,60.5 213.9,60.7 215.5,60.9 217.1,61.2 218.8,61.4 220.4,61.6 222.0,61.9 223.6,62.1 225.2,62.4 226.8,62.6 228.4,62.9 230.1,63.1 231.7,63.4 233.3,63.7 234.9,64.0 236.5,64.2 238.1,64.5 239.8,64.7 241.4,65.0 243.0,65.2 244.6,65.5 246.2,65.7 247.8,65.9 249.5,66.2 251.1,66.5 252.7,66.7 254.3,67.0 255.9,67.2 257.5,67.5 259.2,67.7 260.8,68.0 262.4,68.2 264.0,68.4 265.6,68.7 267.2,68.9 268.8,69.2 270.5,69.5 272.1,69.7 273.7,70.0 275.3,70.3 276.9,70.6 278.5,70.9 280.2,71.2 281.8,71.5 283.4,71.9 285.0,72.2 286.6,72.5 288.2,72.8 289.9,73.1 291.5,73.5 293.1,73.8 294.7,74.2 296.3,74.6 297.9,74.9 299.6,75.3 301.2,75.7 302.8,76.1 304.4,76.6 306.0,77.0 307.6,77.4 309.2,77.9 310.9,78.3 312.5,78.8 314.1,79.2 315.7,79.7 317.3,80.2 318.9,80.7 320.6,81.2 322.2,81.7 323.8,82.2 325.4,82.7 327.0,83.3 328.6,83.8 330.3,84.4 331.9,84.9 333.5,85.5 335.1,86.1 336.7,86.7 338.3,87.3 340.0,87.9 341.6,88.5 343.2,89.1 344.8,89.8 346.4,90.4 348.0,91.1 349.6,91.8 351.3,92.5 352.9,93.2 354.5,93.9 356.1,94.6 357.7,95.3 359.3,96.0 361.0,96.8 362.6,97.6 364.2,98.3 365.8,99.1 367.4,99.9 369.0,100.8 370.7,101.6 372.3,102.4 373.9,103.3 375.5,104.2 377.1,105.1 378.7,105.9 380.4,106.8 382.0,107.7 383.6,108.5 385.2,109.4 386.8,110.2 388.4,111.0 390.0,111.8 391.7,112.6 393.3,113.3 394.9,114.0 396.5,114.7 398.1,115.4 399.7,116.1 401.4,116.8 403.0,117.4 404.6,118.1 406.2,118.7 407.8,119.3 409.4,119.9 411.1,120.4 412.7,120.9 414.3,121.4 415.9,121.9 417.5,122.4 419.1,122.8 420.8,123.3 422.4,123.7 424.0,124.1 425.6,124.5 427.2,124.9 428.8,125.3 430.4,125.6 432.1,126.0 433.7,126.3 435.3,126.6 436.9,126.9 438.5,127.1 440.1,127.4 441.8,127.7 443.4,127.9 445.0,128.2 446.6,128.4 448.2,128.6 449.8,128.8 451.5,129.0 453.1,129.2 454.7,129.4 456.3,129.5 457.9,129.7 459.5,129.9 461.2,130.0 462.8,130.2 464.4,130.3"/>
+</svg>
+<figcaption>Plot [E1]: joint-5 angle q<sub>5</sub> over the first second, seed 0, same colours. At 0.5 s the as-is joint has turned to −0.252 rad, the corrected one to −0.027 rad. Each recorded command says "move the hand a little from where it is now", and the commands are replayed without looking at the result; so a hand that is off course after 0.5 s stays off course (distance between the hands of the two runs: 58 mm at 0.5 s, 92 mm at 3.48 s when the as-is gripper closes on the nut [E1]).</figcaption></figure>
+</section>
+
+<section id="physics"><h2>4. What the real system does</h2>
+<figure><div class="scroll"><table>
+<tr><th>joint</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th><th>7</th></tr>
+<tr><td>Franka limit τ<sub>max</sub> (N·m) [S1]</td><td>87</td><td>87</td><td>87</td><td>87</td><td><b>12</b></td><td>12</td><td>12</td></tr>
+<tr><td>gear ratio N [S4]</td><td>120</td><td>120</td><td>120</td><td>120</td><td><b>80</b></td><td>80</td><td>80</td></tr>
+<tr><td>robosuite limit (N·m) [E5]</td><td>80</td><td>80</td><td>80</td><td>80</td><td><b>80</b></td><td>12</td><td>12</td></tr>
+</table></div>
+<figcaption>Table: Franka's joint torque limits (the same for the Panda, also called FER, and for the newer FR3 [S1]) and gear ratios, against robosuite's model file. Joints 5–7 share the small drive; robosuite gives joint 5 the large joints' value.</figcaption></figure>
+
+<div class="step" id="s1">
+<p class="claim">Step 1. The maker specifies 12 N·m as the maximum torque of the real joint 5.</p>
+<div class="eq"><math display="block"><mrow><mo>|</mo><msub><mi>τ</mi><mn>5</mn></msub><mo>|</mo><mo>≤</mo><msub><mi>τ</mi><mi>max</mi></msub><mo>=</mo><mn>12</mn><mtext> N·m</mtext></mrow></math><span class="n">(1)</span>
+<span class="why">Franka's joint-space limits table gives the maximum joint torque of joint 5 as 12 N·m (our τ<sub>max</sub>), listed under the "recommended conditions" of its control interface (only the torque-rate limit is listed as a "necessary condition" whose violation stops the motion) [S1]; Franka's robot description files give joint 5 "effort: 12.0", the files' word for the torque limit [S2][S3]; the band of Figure 1(d).</span>
+<span class="dir">Assumed from the maker's specification: the rating of joint 5's drive, which the real arm is meant to stay within. A faithful model should not let the joint exceed it. The source does not say the hardware could not briefly give more; it says this is the joint's maximum torque.</span>
+<span class="num">Here the measured |τ<sub>5</sub>| = 72.98 N·m at t = 0 is 6.1 times τ<sub>max</sub>.</span>
+</div>
+<details class="bg"><summary>Background: joint torque and why a robot joint has a limit</summary>
+<p>A robot joint is turned by an electric motor through a gear. The torque on the joint is the motor's torque times the gear ratio N (losses aside). A motor gives a torque proportional to its current, and its current is bounded by heating and by the electronics, so every joint drive has a rated maximum torque, which the maker publishes. A robot arm uses large drives near the base, where the whole arm's weight acts, and small, light drives in the wrist. Torque is force times lever arm: 12 N·m is the torque of a 1.2 kg mass hanging 1 m from the axis (1.2 kg × 9.81 m/s² × 1 m ≈ 11.8 N·m).</p>
+</details>
+</div>
+
+<div class="step" id="s2">
+<p class="claim">Step 2. The motor's own inertia, felt at the joint, is 0.2055 kg·m² for the real joint 5.</p>
+<div class="eq"><math display="block"><mrow><msub><mi>I</mi><mi>a</mi></msub><mo>=</mo><msub><mi>I</mi><mi>m</mi></msub><mspace width="0.2em"/><msup><mi>N</mi><mn>2</mn></msup></mrow></math><span class="n">(2)</span>
+<span class="why">Kinetic energy of the spinning rotor written in the joint's angle (Background below); I<sub>m</sub> and N from Franka's dynamics file [S4], Figure 1(d).</span>
+<span class="dir">Follows from the gear relation; used in §7 to test whether robosuite's 80 N·m only makes up for its placeholder inertias. Tested two ways: with Franka's armature alone, joint 5 exceeds 12 N·m in 20 of 20 runs; with Franka's armature and link inertias together (pull request 878 [S7]), in 11 of 20.</span>
+<span class="num">Here: 3.211626·10⁻⁵ kg·m² × 80² = 3.211626·10⁻⁵ × 6400 = 0.2055 kg·m². The model uses 1.0 kg·m², 4.9 times more.</span>
+</div>
+<details class="steps"><summary>Show every step</summary><ol class="lines">
+<li>The rotor turns N times faster than the joint: rotor speed = N · (dq<sub>5</sub>/dt). <span class="r">definition of the gear ratio</span></li>
+<li>Rotor kinetic energy = ½ I<sub>m</sub> (N dq<sub>5</sub>/dt)² = ½ (I<sub>m</sub> N²)(dq<sub>5</sub>/dt)². <span class="r">a body of inertia I turning at angular speed ω has kinetic energy ½ I ω²; here I = I<sub>m</sub> and ω = N dq<sub>5</sub>/dt from line 1 (dq<sub>5</sub>/dt is the joint's angular speed)</span></li>
+<li>Compared with ½ I (dq<sub>5</sub>/dt)² for a body turning with the joint, the rotor acts like an extra inertia I<sub>a</sub> = I<sub>m</sub> N² on the joint. <span class="r">read off</span></li>
+<li>I<sub>a</sub> = 3.211626·10⁻⁵ × 6400 = 0.20554 kg·m². <span class="r">numbers of [S4]</span></li>
+</ol></details>
+<details class="bg"><summary>Background: armature</summary>
+<p>Simulators call this extra inertia the joint's "armature". It is added to the joint's inertia, so a joint with a larger armature needs more torque for the same angular acceleration (Newton's second law for rotation, torque = inertia × angular acceleration). robosuite's code gives every robot joint i a placeholder armature of 5/i kg·m² (its comment calls it a "small default"; the 5 is not derived from any robot) unless the model file sets one; for joint 5 that is 5/5 = 1.0 kg·m². The Panda's file sets none.</p>
+</details>
+</div>
+</section>
+
+<section id="algorithm"><h2>5. What the simulator computes</h2>
+<figure><pre>&lt;!-- Physical limits of the actuator. --&gt;
+&lt;motor ctrlrange="-80.0 80.0" joint="joint4" name="torq_j4"/&gt;
+&lt;motor ctrlrange="-80.0 80.0" joint="joint5" name="torq_j5"/&gt;   ← τ<sub>sim</sub>
+&lt;motor ctrlrange="-12.0 12.0" joint="joint6" name="torq_j6"/&gt;</pre>
+<figcaption>Listing [E5]: the Panda's model file in robosuite, lines 5–11 (shortened). ctrllimited="true" (omitted above) switches the limit on, and robosuite reads each motor's "ctrlrange" as that joint's torque limit and clips the controller's torque to it every physics step.</figcaption></figure>
+
+<div class="step" id="s3">
+<p class="claim">Step 3. The simulator applies whatever the controller asks, cut off at ±80 N·m for joint 5.</p>
+<div class="eq"><math display="block"><mrow><msub><mi>τ</mi><mn>5</mn></msub><mo>=</mo><mi>clip</mi><mo>(</mo><msub><mi>τ</mi><mi>cmd</mi></msub><mo>,</mo><mo>−</mo><msub><mi>τ</mi><mi>sim</mi></msub><mo>,</mo><msub><mi>τ</mi><mi>sim</mi></msub><mo>)</mo></mrow></math><span class="n">(3)</span>
+<span class="why">The code: the robot's torque limits are read from the motors' ctrlrange, and the controller's torque is clipped to them [E5]; Figure 1(e).</span>
+<span class="dir">Follows from the code. So |τ<sub>5</sub>| ≤ τ<sub>sim</sub> = 80 N·m is the only bound; nothing keeps |τ<sub>5</sub>| ≤ τ<sub>max</sub>.</span>
+<span class="num">Here τ<sub>sim</sub> = 80 N·m = 6.7 τ<sub>max</sub>. Seed 0: τ<sub>cmd</sub> = −72.98 N·m is within ±80, so τ<sub>5</sub> = −72.98 N·m.</span>
+</div>
+<details class="steps"><summary>Show every step</summary><ol class="lines">
+<li>clip(x, a, b) = a if x &lt; a; x if a ≤ x ≤ b; b if x &gt; b. <span class="r">definition</span></li>
+<li>With a = −80, b = 80 and τ<sub>cmd</sub> = −72.98: −80 ≤ −72.98 ≤ 80, so τ<sub>5</sub> = −72.98 N·m. <span class="r">second case</span></li>
+<li>The same rule with ±12 (joints 6 and 7, or the correction) would give −12 N·m. <span class="r">first case</span></li>
+</ol></details>
+<details class="bg"><summary>Background: the controller and where its torque comes from</summary>
+<p>The robot is driven by a controller that, every physics step, computes the joint torques needed to move the hand towards a target position and orientation (a "pose"), a little like a spring and damper pulling the hand to the target. The target is set by the commands, here one small move (up to 5 cm and 0.5 rad) every 1/20 s. A large or sudden move asks for a large torque, and the torque also grows with the arm's inertia, armature included. The controller itself knows nothing about the real joint's limit; only the clip of eq. (3) does.</p>
+</details>
+</div>
+</section>
+
+<section id="gap"><h2>6. Where they part ways</h2>
+<figure><div class="scroll"><table>
+<tr><th>quantity (20 seeds)</th><th>as is (measured)</th><th>allowed for the real robot, by eq. (1)</th></tr>
+<tr><td>peak |τ<sub>5</sub>|, min / median / max (N·m)</td><td>30.2 / 57.2 / 80.0</td><td>12</td></tr>
+<tr><td>seeds with |τ<sub>5</sub>| &gt; τ<sub>max</sub></td><td>20 of 20</td><td>none</td></tr>
+<tr><td>T<sub>12</sub>, min / median / max (s)</td><td>0.112 / 0.408 / 1.510</td><td>0</td></tr>
+<tr><td>peak |τ<sub>5</sub>| after t = 0.5 s, min / median / max (N·m)</td><td>22.0 / 30.1 / 35.7</td><td>12</td></tr>
+<tr><td>seeds that reach the model's own cap of 80 N·m</td><td>6 of 20</td><td>—</td></tr>
+</table></div>
+<figcaption>Table [E2]: joint-5 torque in all 20 seeds of the scene, as is, from the torque logged at every physics step. These sizes come with robosuite's placeholder armature and link inertias; with Franka's values the peaks are smaller (median 12.2 N·m) but still above 12 N·m in 11 of 20 seeds (§7, [E8]).</figcaption></figure>
+
+<div class="step" id="s4">
+<p class="claim">Step 4. At the first command the simulated joint 5 pushes six times harder than the real one can.</p>
+<div class="eq"><math display="block"><mrow><mfrac><mrow><mo>|</mo><msub><mi>τ</mi><mn>5</mn></msub><mo>(</mo><mi>t</mi><mo>=</mo><mn>0</mn><mo>)</mo><mo>|</mo></mrow><msub><mi>τ</mi><mi>max</mi></msub></mfrac><mo>=</mo><mn>6.1</mn></mrow></math><span class="n">(4)</span>
+<span class="why">Measured τ<sub>5</sub> at t = 0 (plot of §3) [E1], divided by τ<sub>max</sub> from (1).</span>
+<span class="dir">Measured; with (1), it shows the simulation exceeds what the real arm can do. The converse is false: staying under 12 N·m alone would not make the motion right.</span>
+<span class="num">Here: 72.98 N·m / 12 N·m = 6.08.</span>
+</div>
+</div>
+
+<div class="step" id="s5">
+<p class="claim">Step 5. The excess is not a single spike: every run spends time beyond the real limit, also well after the start.</p>
+<div class="eq"><math display="block"><mrow><msub><mi>T</mi><mn>12</mn></msub><mo>=</mo><mi>Δt</mi><mo>·</mo><mo>#</mo><mo>{</mo><mtext>steps with </mtext><mo>|</mo><msub><mi>τ</mi><mn>5</mn></msub><mo>|</mo><mo>&gt;</mo><msub><mi>τ</mi><mi>max</mi></msub><mo>}</mo></mrow></math><span class="n">(5)</span>
+<span class="why">Definition of T<sub>12</sub>: # counts the physics steps of a run whose logged torque is beyond ±τ<sub>max</sub> [E2]; Δt from Figure 1(e).</span>
+<span class="dir">Measured; T<sub>12</sub> &gt; 0 in every seed means every as-is motion uses torque the real joint cannot produce; §8 shows how the motion changes when that torque is taken away.</span>
+<span class="num">Here: median T<sub>12</sub> = 0.408 s (204 steps × 0.002 s); seed 0: 215 steps, 0.43 s. After t = 0.5 s every seed still peaks at 22.0 N·m or more.</span>
+</div>
+</div>
+</section>
+
+<section id="alternatives"><h2>7. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table>
+<tr><th>alternative</th><th>if it were true we would see</th><th>test</th><th>result</th></tr>
+<tr><td>80 N·m is intended or documented</td><td>a document, comment or reply giving 80 N·m</td><td>The file's comment says these are "Physical limits of the actuator", and the physical limit is 12 N·m [S1]; the same file gives joints 6–7, which use the same drive, 12 N·m, so 80 for joint 5 is out of line with the file itself; robosuite's documentation gives no value; a user's question about exactly this has no reply [S6]; the open inertia correction leaves it untouched [S7]</td><td>refuted</td></tr>
+<tr><td>an artifact of this scene's recorded commands</td><td>excess only at the first recorded command, or only in this scene</td><td>After 0.5 s all 20 seeds still exceed 12 N·m (table of §6) [E2]. In five other robosuite tasks with robosuite's default controller, one full-size turn command (the largest allowed command to turn the hand about the vertical, 0.5 rad per 1/20 s) gives 14.1–19.1 N·m [E4]</td><td>refuted</td></tr>
+<tr><td>the real robot would do the same</td><td>a real joint 5 able to give more than 12 N·m</td><td>Franka gives 12 N·m for joint 5 on both the Panda and the FR3 [S1][S2][S3]; it uses the smaller drive shared with joints 6–7 (gear N = 80 instead of 120 [S4])</td><td>refuted</td></tr>
+<tr><td>80 N·m only makes up for the too-large armature</td><td>with Franka's armature 0.2055 kg·m² (eq. 2), |τ<sub>5</sub>| ≤ 12 N·m</td><td>Run with Franka's armature and the 80 N·m limit: peak |τ<sub>5</sub>| 20.1 / 35.0 / 80.0 N·m, above 12 N·m in 20 of 20 seeds [E2]</td><td>refuted</td></tr>
+<tr><td>the excess only comes from robosuite's placeholder link inertias and armature together</td><td>with Franka's link inertias and armature (both as in the open pull request 878 [S7]), |τ<sub>5</sub>| ≤ 12 N·m</td><td>Run with pull request 878's inertias and armature and the 80 N·m limit, 20 seeds [E8]: peak |τ<sub>5</sub>| 3.3 / 12.2 / 80.0 N·m (min / median / max), above 12 N·m in 11 of 20 seeds; at start-up (first 0.5 s) 12.1–19.8 N·m in 5 seeds; 4 seeds reach the 80 N·m cap late, at t = 13.3–15.1 s, when the replayed path is already off course (0 of 20 runs succeed in this version). With the 12 N·m limit added: peak 12.0 N·m. So most of seed 0's 73 N·m comes from the placeholder inertias, but the limit is still exceeded with realistic ones</td><td>refuted (the size of the excess depends on the inertias; the limit is wrong with either)</td></tr>
+<tr><td>80 N·m belongs to another Panda version</td><td>a version with a stronger joint 5</td><td>Franka's table gives 12 N·m for both the Panda (FER) and the newer FR3 [S1]; the Panda model in MuJoCo's own model collection (Menagerie) uses 12 [S5]</td><td>refuted</td></tr>
+<tr><td>the number in the file is not the limit applied</td><td>the corrected run still above 12 N·m</td><td>Corrected runs peak at exactly 12.0 N·m in 20 of 20 seeds [E2]</td><td>refuted</td></tr>
+</table></div>
+</section>
+
+<section id="fix"><h2>8. The correction and why it works</h2>
+<figure><pre>-  &lt;motor ctrllimited="true" ctrlrange="-80.0 80.0" joint="joint5" name="torq_j5"/&gt;
++  &lt;motor ctrllimited="true" ctrlrange="-12.0 12.0" joint="joint5" name="torq_j5"/&gt;</pre>
+<figcaption>The demo correction [E6]: one line of the Panda's model file. Nothing else changes.</figcaption></figure>
+
+<div class="step" id="s6">
+<p class="claim">Step 6. With τ<sub>sim</sub> set to τ<sub>max</sub>, the applied torque can no longer exceed the real limit.</p>
+<div class="eq"><math display="block"><mrow><msub><mi>τ</mi><mn>5</mn></msub><mo>=</mo><mi>clip</mi><mo>(</mo><msub><mi>τ</mi><mi>cmd</mi></msub><mo>,</mo><mo>−</mo><msub><mi>τ</mi><mi>max</mi></msub><mo>,</mo><msub><mi>τ</mi><mi>max</mi></msub><mo>)</mo><mspace width="0.4em"/><mo>⇒</mo><mspace width="0.4em"/><mo>|</mo><msub><mi>τ</mi><mn>5</mn></msub><mo>|</mo><mo>≤</mo><mn>12</mn><mtext> N·m</mtext></mrow></math><span class="n">(6)</span>
+<span class="why">Eq. (3) with τ<sub>sim</sub> replaced by τ<sub>max</sub> from (1).</span>
+<span class="dir">Follows by the definition of clip; it guarantees (1). The converse is false: it does not make the rest of the arm's dynamics right (the armature, §9).</span>
+<span class="num">Measured: peak |τ<sub>5</sub>| = 12.0 N·m in 20 of 20 corrected runs; T<sub>12</sub> = 0 s (was median 0.408 s) [E2].</span>
+</div>
+</div>
+<figure><div class="scroll"><table>
+<tr><th>20 seeds</th><th>as is</th><th>corrected</th></tr>
+<tr><td>peak |τ<sub>5</sub>| (N·m), median</td><td>57.2</td><td>12.0</td></tr>
+<tr><td>T<sub>12</sub> (s), median</td><td>0.408</td><td>0</td></tr>
+<tr><td>runs with both nuts on their pegs</td><td>20</td><td>6</td></tr>
+</table></div>
+<figcaption>Table [E2]: before and after. The commands were recorded once, on the as-is model, and are replayed without feedback, so any change in how the arm moves shifts the hand and most corrected runs then miss a nut. Any change of the arm's dynamics does this: Franka's armature alone, with the 80 N·m limit kept, also gives 0 of 20 successes [E2]. The success count is therefore not evidence for or against the bug.</figcaption></figure>
+</section>
+
+<section id="open"><h2>9. What remains open</h2>
+<div class="scroll"><table>
+<tr><th>open point</th><th>why it matters</th></tr>
+<tr><td>Joints 1–4 are limited to 80 N·m in the model, 87 N·m in reality [S1]</td><td>There the model is weaker than reality (80 &lt; 87), not stronger; a general fix may set all seven values from Franka's file.</td></tr>
+<tr><td>The armature and the link inertias of robosuite's Panda are placeholder values (joint 5 armature: 1.0 instead of 0.2055 kg·m²)</td><td>They change how much torque the controller asks for, and so the size of the excess (median peak 57.2 N·m with them, 12.2 N·m with Franka's values, §7); a change proposed to robosuite, not yet accepted, replaces them [S7]. The limit is exceeded with either (§7).</td></tr>
+<tr><td>The real robot also limits how fast the torque may change (1000 N·m/s) [S1][S8]</td><td>That is a check of Franka's control interface, not of the arm itself; not part of this case.</td></tr>
+<tr><td>Control programs ("policies") trained in the as-is simulation may rely on the extra wrist torque</td><td>A policy picks each command from what the robot senses, so it can correct its course, unlike this replay; how much its success drops with the correction is not measured here.</td></tr>
+</table></div>
+</section>
+
+<section id="sources"><h2>Sources</h2>
+<ul class="src">
+<li>[S1] Franka Robotics, Control Interface Specification and Robot Limits, "Limits for Franka Emika Robot (FER)" and "Limits for Franka Research 3 (FR3)", joint-space limits table: maximum joint torque 87, 87, 87, 87, 12, 12, 12 N·m (listed under "recommended conditions"); maximum torque rate 1000 N·m/s (a "necessary condition"). https://frankarobotics.github.io/docs/robot_specifications.html</li>
+<li>[S2] franka_ros, franka_description/robots/panda/joint_limits.yaml, joint5: effort 12.0. https://raw.githubusercontent.com/frankaemika/franka_ros/develop/franka_description/robots/panda/joint_limits.yaml</li>
+<li>[S3] franka_description, robots/fer/joint_limits.yaml, joint5: effort 12.0. https://raw.githubusercontent.com/frankarobotics/franka_description/main/robots/fer/joint_limits.yaml</li>
+<li>[S4] franka_description, robots/fer/dynamics.yaml, joint 5: motor_inertia 3.211626·10⁻⁵ kg·m², gear_ratio 80 (joints 1–4: 120). https://raw.githubusercontent.com/frankarobotics/franka_description/main/robots/fer/dynamics.yaml</li>
+<li>[S5] MuJoCo Menagerie, franka_emika_panda/panda.xml: forcerange −12 12 on actuators 5–7. https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/franka_emika_panda/panda.xml</li>
+<li>[S6] robosuite issue 853 (open): asks whether joint 5's ±80 N·m against Franka's ±12 N·m is intentional; no reply seen. https://github.com/ARISE-Initiative/robosuite/issues/853</li>
+<li>[S7] robosuite pull request 878 (open): Panda armature from Franka's dynamics file and link inertials from Franka's description; "the joint-5 torque limit raised there is not touched". https://github.com/ARISE-Initiative/robosuite/pull/878</li>
+<li>[S8] libfranka, include/franka/rate_limiting.h: kMaxTorqueRate 1000 N·m/s. https://raw.githubusercontent.com/frankaemika/libfranka/master/include/franka/rate_limiting.h</li>
+<li>[E1] evidence/j5_seed0.txt, j5_seed0_tau.svg, j5_seed0_q.svg (script evidence/plot_j5.py, from the logs of runs/as_is and runs/corrected, seed 0).</li>
+<li>[E2] evidence/j5_summary.txt and j5_stats_*.json (scripts evidence/j5_stats.py, j5_summary.py): 20 seeds, six model versions: as is, corrected, Franka's armature with and without the 12 N·m limit (runs/armature_franka*.diff), pull request 878's inertias and armature with and without it [E8].</li>
+<li>[E3] evidence/key.mp4 (poster evidence/key_poster.png) and evidence/angles/.</li>
+<li>[E4] evidence/generality.json (script evidence/generality.py): five other robosuite tasks.</li>
+<li>[E5] robosuite code: robosuite/models/assets/robots/panda/robot.xml:5–11; robosuite/robots/robot.py:573–574 (limits from ctrlrange); robosuite/controllers/parts/controller.py:274 (clip); robosuite/models/robots/robot_model.py:79 (generic armature).</li>
+<li>[E6] demo.diff.</li>
+<li>[E7] evidence/fig1.txt, fig1_side.svg, fig1_top.svg, fig1_axis.svg (script evidence/fig1.py): body positions, joint centres and the joint-5 axis of seed 0 at t = 0, from the logged joint angles through the run's own compiled model.</li>
+<li>[E8] evidence/j5_stats_pr878_inertials.json, j5_stats_pr878_inertials_plus_limit.json and their lines in j5_summary.txt; side diffs runs/pr878_inertials.diff, runs/pr878_inertials_plus_limit.diff (pull request 878's link inertials and armature [S7] applied to the clone; the Judge's test, re-run here with identical results).</li>
+</ul>
+</section>
+
+</main>
+</body>
+</html>

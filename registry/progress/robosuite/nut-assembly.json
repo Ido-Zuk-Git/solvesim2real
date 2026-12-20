@@ -1,0 +1,675 @@
+{
+  "schema_version": 2,
+  "benchmark": "robosuite",
+  "case": "nut-assembly",
+  "scene": "nut_assembly",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-19-mrsandman17-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.3.0",
+        "commit": "4e1eb66ab59d512e48af612d65164e68cba832b1"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "mrsandman17",
+      "status": "finished",
+      "started": "2026-12-20T03:13:59Z",
+      "updated": "2026-12-20T07:37:08Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": null,
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "MuJoCo",
+        "engine_version": "3.9.0",
+        "python": "3.12.16"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-20T03:13:59Z",
+          "ended": "2026-12-20T03:34:20Z",
+          "duration_s": 1221.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-20T03:13:59Z",
+              "end": "2026-12-20T03:34:20Z",
+              "duration_s": 1221.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-20T03:34:30Z",
+          "ended": "2026-12-20T03:41:16Z",
+          "duration_s": 406.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-20T03:34:30Z",
+              "end": "2026-12-20T03:41:16Z",
+              "duration_s": 406.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-20T03:41:33Z",
+          "ended": "2026-12-20T04:02:47Z",
+          "duration_s": 1274.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-20T03:41:33Z",
+              "end": "2026-12-20T04:02:47Z",
+              "duration_s": 1274.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-20T04:03:21Z",
+          "ended": "2026-12-20T04:12:01Z",
+          "duration_s": 519.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-20T04:03:21Z",
+              "end": "2026-12-20T04:12:01Z",
+              "duration_s": 519.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-20T04:12:12Z",
+          "ended": "2026-12-20T04:21:45Z",
+          "duration_s": 572.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-20T04:12:12Z",
+              "end": "2026-12-20T04:21:45Z",
+              "duration_s": 572.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-20T04:21:45Z",
+          "ended": "2026-12-20T04:23:34Z",
+          "duration_s": 108.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-20T04:21:45Z",
+              "end": "2026-12-20T04:23:34Z",
+              "duration_s": 108.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-19",
+          "ended": "2026-12-19",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-20T05:21:53Z",
+          "ended": "2026-12-20T05:22:07Z",
+          "duration_s": 13.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-20T05:21:53Z",
+              "end": "2026-12-20T05:22:07Z",
+              "duration_s": 13.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-20T05:22:07Z",
+          "ended": "2026-12-20T05:47:26Z",
+          "duration_s": 1518.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-20T05:22:07Z",
+              "end": "2026-12-20T05:47:26Z",
+              "duration_s": 1518.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-20T05:47:26Z",
+          "ended": "2026-12-20T06:02:11Z",
+          "duration_s": 885.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-20T05:47:26Z",
+              "end": "2026-12-20T06:02:11Z",
+              "duration_s": 885.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-20T06:02:11Z",
+          "ended": "2026-12-20T06:02:28Z",
+          "duration_s": 16.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-20T06:02:11Z",
+              "end": "2026-12-20T06:02:28Z",
+              "duration_s": 16.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-20T06:02:28Z",
+          "ended": "2026-12-20T06:02:39Z",
+          "duration_s": 10.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-20T06:02:28Z",
+              "end": "2026-12-20T06:02:39Z",
+              "duration_s": 10.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-19",
+          "ended": "2026-12-19",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "improve",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-20T07:37:08Z",
+          "ended": "2026-12-20T07:37:08Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": null
+          },
+          "outcome": "proposal",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "nut_assembly-R01",
+          "title": "Panda arm torque limits and inflated drive inertia: joint 5 may apply 80 Nm (real 12 Nm), with no torque-rate limit",
+          "claim": "The simulated Panda's wrist joint 5 may push with up to 80 N·m, but the real joint is limited to 12 N·m; in this scene it uses up to 73 N·m.",
+          "status": "sent",
+          "explanation": "contributions/robosuite/nut-assembly/2026-12-19-mrsandman17-r1/cases/nut_assembly-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robosuite/nut-assembly/2026-12-19-mrsandman17-r1/fixes/nut_assembly-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": null,
+            "finding_real": true,
+            "finding_date": "2026-12-19",
+            "correction_ok": true,
+            "correction_date": "2026-12-19",
+            "note": null
+          },
+          "correction": {
+            "id": "nut_assembly-F01",
+            "status": "approved",
+            "diff": "contributions/robosuite/nut-assembly/2026-12-19-mrsandman17-r1/fixes/nut_assembly-F01/fix.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes"
+            },
+            "cost_pct": null,
+            "level": "The cause: the Panda's MJCF actuator block (`robosuite/models/assets/robots/panda/robot.xml:10`) says joint 5's torque"
+          },
+          "upstream_pr": {
+            "url": "https://github.com/ARISE-Initiative/robosuite/pull/881",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "mrsandman17",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robosuite/nut-assembly/2026-12-19-mrsandman17-r1/cases/nut_assembly-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robosuite/nut-assembly/2026-12-19-mrsandman17-r1/cases/nut_assembly-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robosuite/nut-assembly/2026-12-19-mrsandman17-r1/fixes/nut_assembly-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robosuite/nut-assembly/2026-12-19-mrsandman17-r1/fixes/nut_assembly-F01/fix_review.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "Panda arm torque limits and inflated drive inertia: joint 5 may apply 80 Nm (real 12 Nm), with no torque-rate limit"
+        },
+        {
+          "id": "C02",
+          "title": "Nut torsional and rolling friction coefficients 0.3 m / 0.1–0.2 m, larger than the nut itself"
+        },
+        {
+          "id": "C03",
+          "title": "Nut density 100 kg/m³ for nuts textured and named as brass and steel"
+        },
+        {
+          "id": "C04",
+          "title": "Nuts sink 8–10 mm into the table on landing: soft nut contact plus a spawn height 40 mm too high"
+        },
+        {
+          "id": "C05",
+          "title": "Nuts carry a free-joint damping that stops their spin in 23–86 ms"
+        },
+        {
+          "id": "C06",
+          "title": "Panda Hand actuation: 20 N per finger, closing at 0.16 m/s per finger, with placeholder finger inertias"
+        },
+        {
+          "id": "C07",
+          "title": "Finger pad friction coefficient 2.0"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Panda arm torque limits and inflated drive inertia: joint 5 may apply 80 Nm (real 12 Nm), with no torque-rate limit",
+            "rank": 1,
+            "kind": "wrong parameter + wrong parameter + absent physics",
+            "parts": [
+              "P1 joint5 motor ctrlrange ±80 Nm; Franka specifies ±12 Nm for joints 5–7 (joint 6 and joint 7 are already ±12 here)",
+              "P2 default armature 5.0/(i+1) kg·m² (j1 5.0 … j7 0.71) on every robot joint, while the MuJoCo Menagerie Panda uses 0.1. The armature term |armature·qacc| alone ",
+              "P3 no torque-rate limit. The logged torque rate peaks at 52 184 Nm/s on j2 and 15 635 Nm/s on j5; 416 steps on j2 are above 1000 Nm/s"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "Nut torsional and rolling friction coefficients 0.3 m / 0.1–0.2 m, larger than the nut itself",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "Nut density 100 kg/m³ for nuts textured and named as brass and steel",
+            "rank": 6,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 1,
+            "title": "Nuts sink 8–10 mm into the table on landing: soft nut contact plus a spawn height 40 mm too high",
+            "rank": 4,
+            "kind": "wrong parameter + wrong modeling",
+            "parts": [
+              "P1 nut geoms solref \"0.02 1\" (with solimp 0.998 0.998 0.001): 10.08 mm penetration when the round nut drops from the gripper at 1.29 m/s (t = 17.864 s, RoundNut",
+              "P2 bottom_site at z = -0.05 m on a nut whose geoms span ±0.01 m. The placement sampler uses bottom_offset, so the nut centre starts at 0.890 m instead of 0.850 "
+            ],
+            "top": false
+          },
+          {
+            "id": "C05",
+            "round": 1,
+            "title": "Nuts carry a free-joint damping that stops their spin in 23–86 ms",
+            "rank": 2,
+            "kind": "absent physics + wrong modeling (a fictitious damping force)",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C06",
+            "round": 1,
+            "title": "Panda Hand actuation: 20 N per finger, closing at 0.16 m/s per finger, with placeholder finger inertias",
+            "rank": 5,
+            "kind": "wrong parameter + wrong parameter",
+            "parts": [
+              "P1 forcerange ±20 N per finger vs 70 N continuous",
+              "P2 finger speed up to 0.159 m/s (opening rate 0.259 m/s) vs 0.05 m/s per finger; 80→31 mm in under 0.5 s",
+              "P3 finger_joint*_tip body 0.01 kg with diaginertia 0.01; hand body 0.3 kg with diaginertia 0.09/0.07/0.05 (real hand 0.7 kg)"
+            ],
+            "top": false
+          },
+          {
+            "id": "C07",
+            "round": 1,
+            "title": "Finger pad friction coefficient 2.0",
+            "rank": 7,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "nut_assembly-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "wrong parameter",
+            "bug_location": "robosuite/models/assets/robots/panda/robot.xml:10",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base yes"
+          }
+        ],
+        "fixes": [
+          {
+            "id": "nut_assembly-F01",
+            "case": "nut_assembly-R01",
+            "status": "approved",
+            "level": "The cause: the Panda's MJCF actuator block (`robosuite/models/assets/robots/panda/robot.xml:10`) says joint 5's torque",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": false,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/robosuite/nut-assembly/2026-12-19-mrsandman17-r1",
+      "note": null
+    }
+  ]
+}

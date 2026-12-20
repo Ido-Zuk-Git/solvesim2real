@@ -1,0 +1,52 @@
+{
+ "Lift": {
+  "zero": {
+   "peak_abs_tau5_Nm": 0.0,
+   "time_over_12_s": 0.0
+  },
+  "yaw_full": {
+   "peak_abs_tau5_Nm": 14.62,
+   "time_over_12_s": 0.014
+  }
+ },
+ "Stack": {
+  "zero": {
+   "peak_abs_tau5_Nm": 0.01,
+   "time_over_12_s": 0.0
+  },
+  "yaw_full": {
+   "peak_abs_tau5_Nm": 14.1,
+   "time_over_12_s": 0.014
+  }
+ },
+ "PickPlaceCan": {
+  "zero": {
+   "peak_abs_tau5_Nm": 0.01,
+   "time_over_12_s": 0.0
+  },
+  "yaw_full": {
+   "peak_abs_tau5_Nm": 14.39,
+   "time_over_12_s": 0.014
+  }
+ },
+ "Door": {
+  "zero": {
+   "peak_abs_tau5_Nm": 0.03,
+   "time_over_12_s": 0.0
+  },
+  "yaw_full": {
+   "peak_abs_tau5_Nm": 19.05,
+   "time_over_12_s": 0.03
+  }
+ },
+ "NutAssemblySquare": {
+  "zero": {
+   "peak_abs_tau5_Nm": 0.01,
+   "time_over_12_s": 0.0
+  },
+  "yaw_full": {
+   "peak_abs_tau5_Nm": 14.1,
+   "time_over_12_s": 0.014
+  }
+ }
+}
