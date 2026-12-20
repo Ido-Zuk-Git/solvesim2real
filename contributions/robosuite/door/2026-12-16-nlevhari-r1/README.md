@@ -19,9 +19,11 @@ after the run.
 
 ### Door round 1
 
-The contributor verified the finding and declined the demonstration as a starting point. The independent replacement in `fixes/door-F01` failed final review. Its patch, proposed PR text and video document the experiment. No correction was approved or sent. See `fixes/door-F01/fix_review.md` for the final ruling.
+The contributor accepted the finding and declined the demonstration as a starting point. The original independent correction failed review at a Lift restart (1,085.37 N·m/s against a limit of 1,000). The contributor authorized two further revisions with GPT-6.2 Sol. These ran separately on the original round 1 base, alongside later rounds. The original rejection remains in the phase history.
 
-The Door replay has three fixed starting positions. Repeated measurements use those three. The reviewer reproduced a failure in Lift after briefly disabling arm control. The gravity-adjusted joint 2 command fell from 89.170742 to 87 N·m in 2 ms on restart, exceeding the 1,000 N·m/s limit. The robot’s performance on a physical door remains unknown.
+The first revision corrected the restart and was returned for live motor limits and wrist geometry. The second revision (6760d917) addressed both returned points. A VM interruption after the commit required resuming verification on the same code. The interrupted session has no completed launch record. The final independent review rejected the correction. Randomizing mass and inertia together produced an impossible wrist at seed 46. Door seed 1 took 6.29% longer across 40 pairs against a 5% limit. No round 1 correction was approved or sent.
+
+The corrected replays lost the grasp at all three available starting positions. Physical Door performance remains unknown. The final patch, video and proposed PR text document the experiment.
 
 The first setup launch exited without producing scene files because a local Codex helper was missing. The second launch completed the setup.
 

@@ -1,0 +1,20 @@
+capped.sh: PJL_CAP_MODE=none, running without a memory cap
+{
+    "programs": [
+
+    ],
+    "stream_groups": [
+
+    ],
+    "streams": [
+        {
+            "width": 1280,
+            "height": 480,
+            "r_frame_rate": "30/1",
+            "nb_frames": "190"
+        }
+    ]
+}
+d6039637bdff7da63d400b1d1145673adb823cbd37bfb0c80d99180b434868d5  pjl/fixes/door-F01/runs/extra-revision-2/key.mp4
+647792 pjl/fixes/door-F01/runs/extra-revision-2/key.mp4
+Continuation check passed a fresh ffmpeg full decode. A frame at clip time 4.05 s showed both labels, the original grip at the handle and the corrected grip offset from it.

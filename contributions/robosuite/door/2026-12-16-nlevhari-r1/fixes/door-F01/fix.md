@@ -1,33 +1,31 @@
 # Fix door-F01
 
 ## case
-door-R01, robosuite Panda with an ideal torque drive and the separately attachable Franka Hand.
 
-- P1 | Give joints 1–4 their specified 87 N·m range and joint 5 its 12 N·m range. Keep 12 on joints 6–7.
-- P2 | Bound the gravity-free external command and its rate at the actuator interface.
-- P3 | Account for each fixed contact pad in its finger assembly.
-- P4 | Correct link 7, flange, palm and finger mass properties.
-- P5 | Correct moving links 1–6. The same bound also fails on link 0, which moves on mobile mounts.
+door-R01 covers the Panda’s ideal torque drive and the separately attachable Franka Hand.
 
-P4a was dropped. The separate joint armatures, including 0.714286 kg·m² at joint 7, are unchanged.
+- P1 | Use rated efforts of 87 N·m for joints 1–4 and 12 N·m for joints 5–7.
+- P2 | Limit the rate of the gravity-free external command within available motor authority.
+- P3 | Count each rigid contact pad in its finger’s aggregate mass properties.
+- P4 | Correct the link 7, flange, palm and finger mass properties.
+- P5 | Correct the moving arm link mass properties. The same support issue applies to link 0, which moves on mobile mounts.
 
-> ACCEPT door-R01 | BASE no
-
-I started at the pin with the empty `base.diff`. The replacement uses robot specifications, published dynamic identification and component data. I checked these against robot logs, intervened on each component separately and tested the combined result. No demo patch or door data went into the fit. Individual arm inertias are constrained estimates. The public data do not uniquely measure them.
+The human accepted the case with BASE no and requested a correction grounded in measured properties and separate validation of each change. The local branch starts at the case pin and uses independent manufacturer and identification data.
 
 ## level
-The MJCF assigns too much second moment to compact bodies. That distorts both the air loads and the mass matrix used in operational space control (OSC). The motor range then admits the resulting torque and robosuite passes abrupt changes to an ideal motor.
 
-- engine | Inferring different inertias or saturating the torque inside MuJoCo would require knowledge of the specific hardware. Explicit [inertial properties](https://mujoco.readthedocs.io/en/3.9.0/XMLreference.html#body-inertial), the [motor shortcut](https://mujoco.readthedocs.io/en/3.9.0/XMLreference.html#actuator-motor) and [inertia-box drag](https://mujoco.readthedocs.io/en/3.9.0/computation/fluid.html) behave as documented. [The implementation](https://github.com/google-deepmind/mujoco/blob/3.9.0/src/engine/engine_passive.c#L965-L1021) and the fixed-state passive-force difference agree. Changing this behavior would also affect valid robots and objects. No engine branch, build or stand-in is needed.
-- simulator core | Chosen for P2. Project the actual weight of the current subtree, apply the model's torque-command constraints at the shared arm output, then restore gravity and enforce the motor caps. This covers different policies, tools, bases and control frequencies. A single XML motor range cannot represent command history or remove the pose-dependent gravity term.
-- model defaults | Chosen for P1 and P3–P5. Correct the physical effort and body data at the defining assets and put the rate specification on Panda. Other arms have no new rate constraint. Neither the air parameters nor inertia inference warrant a global change.
-- special case | Editing Door's latch, gains, recorded approach or air would be feasible but would leave the wrong mass matrix, effort or both in other tasks. The pad-only and cap-only experiments below each leave distinct errors.
+- Engine | MuJoCo takes the supplied inertia tensor as model data and uses the documented inertia-box drag. Its motor control and force clipping implement two distinct operations. An engine-wide inertia adjustment or rate rule would need hardware-specific knowledge. [Fluid dynamics](https://mujoco.readthedocs.io/en/3.9.0/computation/fluid.html) · [Actuation](https://mujoco.readthedocs.io/en/3.9.0/computation/index.html#actuation-model) · [Force implementation](https://github.com/google-deepmind/mujoco/blob/3.9.0/src/engine/engine_forward.c)
+- Simulator core | The shared arm control path has the policy request, live actuator bounds and body gravity. The simulation binding can capture actual force when physics advances. Forward dynamics can recompute force after a parameter edit and before the next step, so the snapshot belongs at the end of the step. [Stepping pipeline](https://mujoco.readthedocs.io/en/3.9.0/programming/simulation.html#simulation-loop)
+- Model defaults | The Panda and Hand assets own the body moments and motor ratings. The Panda model selects the drive rate automatically. The wrist fit uses the compiled wrist collision geometry, the previous identified mass properties and the modder’s existing range. [Franka control requirements](https://frankarobotics.github.io/docs/robot_specifications.html#torque-control-requirements) · [Franka component parameters](https://github.com/frankarobotics/franka_description/blob/7aeeddc449edf8d62b594f9e36a81da53e7796f9/robots/fr3/inertials.yaml)
+- Special case | Changing the Door policy, contact settings, fluid settings or controller gains would leave the body and drive errors in other environments. The first correction’s asset ablations and the independent wrist and drive replays trace them to the assets and shared arm path. [Original ablations](evidence/ablate.txt) · [Final isolated replays](runs/extra-revision-2/metrics.txt)
 
 ## patch
-Branch `pjl/door-F01` in `pjl/fixes/runs/upstream`, commit b1e3662c2a2adbacbc7207adb690fbd1beb5a590, based on the pinned commit 5ce6643f3092639d08f7b0f90ed1c6a84f50552c.
+
+Branch `pjl/door-F01` in `pjl/fixes/runs/upstream`, commit `6760d917886a89f28266ef08c24f8793eab98231`, based on the pinned commit `5ce6643f3092639d08f7b0f90ed1c6a84f50552c`. The R01 base is empty. The staged and committed deltas are both SHA-256 `2163ac848c9bd260977fb75fb1d17769d74eaedc09867ca728fa54de4d5b1b42`. [Patch and export audit](runs/extra-revision-2/resume/verify.txt)
+
 ```diff
 diff --git a/robosuite/controllers/composite/composite_controller.py b/robosuite/controllers/composite/composite_controller.py
-index 423f368c..51174b14 100644
+index 423f368c..46d0f27f 100644
 --- a/robosuite/controllers/composite/composite_controller.py
 +++ b/robosuite/controllers/composite/composite_controller.py
 @@ -3,12 +3,14 @@ import re
@@ -45,19 +43,41 @@ index 423f368c..51174b14 100644
  from robosuite.utils.ik_utils import IKSolver, get_nullspace_gains
  from robosuite.utils.log_utils import ROBOSUITE_DEFAULT_LOGGER
  
-@@ -49,6 +51,7 @@ class CompositeController:
+@@ -49,6 +51,8 @@ class CompositeController:
          self.arms = self.robot_model.arms
  
          self._applied_action_dict = {}
-+        self._last_arm_command = {}
++        self._arm_motor_indexes = {}
++        self._last_arm_gravity = {}
  
      def load_controller_config(
          self, part_controller_config, composite_controller_specific_config: Optional[Dict] = None
-@@ -103,15 +106,54 @@ class CompositeController:
+@@ -66,6 +70,20 @@ class CompositeController:
+         self.part_controllers.clear()
+         self._action_split_indexes.clear()
+         self._init_controllers()
++        if self.robot_model.arm_torque_rate_limit is not None:
++            model = self.sim.model
++            motors_by_joint = {
++                model.joint_name2id(joint): model.actuator_name2id(motor)
++                for joint, motor in zip(self.robot_model.arm_joints, self.robot_model.arm_actuators)
++            }
++            self._arm_motor_indexes = {
++                arm: np.array([motors_by_joint[joint] for joint in self.part_controllers[arm].joint_index])
++                for arm in self.arms
++                if arm in self.part_controllers
++            }
++            # Forward dynamics may be called again after the step with new limits.
++            if self._arm_motor_indexes and self.sim.last_actuator_force is None:
++                self.sim.last_actuator_force = np.zeros(model.nu)
+         self._validate_composite_controller_specific_config()
+         self.setup_action_split_idx()
+ 
+@@ -103,15 +121,57 @@ class CompositeController:
              controller.set_goal(action)
  
      def reset(self):
-+        self._last_arm_command.clear()
++        self._last_arm_gravity.clear()
          for part_name, controller in self.part_controllers.items():
              controller.reset_goal()
  
@@ -68,20 +88,22 @@ index 423f368c..51174b14 100644
 +        if model.opt.disableflags & mujoco.mjtDisableBit.mjDSBL_GRAVITY:
 +            gravity = np.zeros(3)
 +
-+        # Disabled arms hold their motor torque while gravity can change with pose.
-+        # Track the applied command without calling the controller or writing ctrl.
-+        enabled = torque is not None
-+        if not enabled:
-+            torque = data.qfrc_actuator[controller.qvel_index]
 +        now = data.time
-+        if arm not in self._last_arm_command or now < self._last_arm_command[arm][0]:
-+            self._last_arm_command[arm] = now, np.zeros(len(torque))
-+        previous_time, previous = self._last_arm_command[arm]
++        fresh = arm not in self._last_arm_gravity or now < self._last_arm_gravity[arm][0]
++        motors = self._arm_motor_indexes[arm]
++        if fresh:
++            self._last_arm_gravity[arm] = now, np.zeros(len(motors))
++        previous_time, previous_gravity = self._last_arm_gravity[arm]
 +        output = limit_arm_torques(
-+            torque,
-+            previous,
++            torque if torque is not None else previous_gravity,
++            previous_gravity,
++            self.sim.last_actuator_force,
 +            self.robot_model.arm_torque_rate_limit * min(now - previous_time, model.opt.timestep),
 +            *controller.actuator_limits,
++            motors,
++            model.actuator_ctrlrange,
++            model.actuator_forcelimited,
++            model.actuator_forcerange,
 +            np.asarray(controller.joint_index),
 +            gravity,
 +            model.jnt_bodyid,
@@ -90,9 +112,10 @@ index 423f368c..51174b14 100644
 +            data.xipos,
 +            data.xanchor,
 +            data.xaxis,
-+            enabled,
++            fresh,
++            torque is not None,
 +        )
-+        self._last_arm_command[arm] = now, previous
++        self._last_arm_gravity[arm] = now, previous_gravity
 +        return output
 +
      def run_controller(self, enabled_parts):
@@ -103,7 +126,7 @@ index 423f368c..51174b14 100644
 -                self._applied_action_dict[part_name] = controller.run_controller()
 +            enabled = enabled_parts.get(part_name, False)
 +            action = controller.run_controller() if enabled else None
-+            if self.robot_model.arm_torque_rate_limit is not None and part_name in self.arms:
++            if part_name in self._arm_motor_indexes:
 +                action = self._limit_arm_torque(part_name, controller, action)
 +            if enabled:
 +                self._applied_action_dict[part_name] = action
@@ -199,7 +222,7 @@ index fb946348..810cd0e4 100644
                  </body>
              </body>
 diff --git a/robosuite/models/assets/robots/panda/robot.xml b/robosuite/models/assets/robots/panda/robot.xml
-index 369cd416..37b1dfb2 100644
+index 369cd416..4a928f22 100644
 --- a/robosuite/models/assets/robots/panda/robot.xml
 +++ b/robosuite/models/assets/robots/panda/robot.xml
 @@ -3,11 +3,11 @@
@@ -282,7 +305,7 @@ index 369cd416..37b1dfb2 100644
                      <geom type="mesh" group="0" mesh="link6" name="link6_collision"/>
                      <body name="link7" pos="0.088 0 0" quat="0.707107 0.707107 0 0">
 -                      <inertial pos="0 0 0.08" mass="0.5" diaginertia="0.05 0.05 0.05"/>
-+                      <inertial pos="0.0128283526 -0.0042959401 0.0957453911" mass="0.6271432862" fullinertia="0.00184722253 0.00035082927 0.00210906839 -0.00056787386 -0.00000984227 0.00000248742"/>
++                      <inertial pos="0.0128283526 -0.0042959401 0.0957453911" mass="0.6271432862" quat="0.54399842538676513 0.371727302336054 -0.60168039843251786 0.45151436745331719" diaginertia="0.0021021080136825058 0.0020369033254066522 0.00015108172950082898"/>
                        <joint name="joint7" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.01"/>
                        <geom mesh="link7_vis_0" material="Part__Mirroring004_004_002" type="mesh" contype="0" conaffinity="0" group="1"/>
                        <geom mesh="link7_vis_1" material="Part__Mirroring001_004_002" type="mesh" contype="0" conaffinity="0" group="1"/>
@@ -322,20 +345,78 @@ index c41319f2..2e901ac1 100644
      def __init__(self, fname: str, idn=0):
          super().__init__(fname, idn=idn)
  
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..1de63648 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -1073,6 +1073,7 @@ class MjSim:
+ 
+         # offscreen render context object
+         self._render_context_offscreen = None
++        self.last_actuator_force = None
+ 
+     @classmethod
+     def from_xml_string(cls, xml):
+@@ -1089,6 +1090,8 @@ class MjSim:
+     def reset(self):
+         """Reset simulation."""
+         mujoco.mj_resetData(self.model._model, self.data._data)
++        if self.last_actuator_force is not None:
++            self.last_actuator_force.fill(0)
+ 
+     def forward(self):
+         """Forward call to synchronize derived quantities."""
+@@ -1097,6 +1100,8 @@ class MjSim:
+     def step(self, with_udd=True):
+         """Step simulation."""
+         mujoco.mj_step(self.model._model, self.data._data)
++        if self.last_actuator_force is not None:
++            np.copyto(self.last_actuator_force, self.data.actuator_force)
+ 
+     def step1(self):
+         """Step1 (before actions are set)."""
+@@ -1105,6 +1110,8 @@ class MjSim:
+     def step2(self):
+         """Step2 (after actions are set)."""
+         mujoco.mj_step2(self.model._model, self.data._data)
++        if self.last_actuator_force is not None:
++            np.copyto(self.last_actuator_force, self.data.actuator_force)
+ 
+     def render(
+         self,
 diff --git a/robosuite/utils/control_utils.py b/robosuite/utils/control_utils.py
-index 18cc0a6b..fe579432 100644
+index 18cc0a6b..f904e44a 100644
 --- a/robosuite/utils/control_utils.py
 +++ b/robosuite/utils/control_utils.py
-@@ -4,6 +4,37 @@ import robosuite.utils.transform_utils as trans
+@@ -4,6 +4,64 @@ import robosuite.utils.transform_utils as trans
  from robosuite.utils.numba import jit_decorator
  
  
 +@jit_decorator
 +def limit_arm_torques(
-+    torque, previous, change, low, high, joints, gravity, body_id, parent, mass, com, anchor, axis, enabled
++    torque,
++    previous_gravity,
++    last_force,
++    change,
++    low,
++    high,
++    motors,
++    ctrl_range,
++    force_limited,
++    force_range,
++    joints,
++    gravity,
++    body_id,
++    parent,
++    mass,
++    com,
++    anchor,
++    axis,
++    fresh,
++    enabled,
 +):
-+    """Limit gravity-free hinge commands and motor effort. Update the previous command in place."""
-+    output = np.empty_like(previous)
++    """Limit unit-gear direct motors and record holding torque for the next physics step."""
++    output = np.empty_like(previous_gravity)
 +    gx, gy, gz = gravity
 +    for i, joint in enumerate(joints):
 +        # Sum live first moments about the hinge. DynamicsModder can change
@@ -351,13 +432,21 @@ index 18cc0a6b..fe579432 100644
 +        ax, ay, az = axis[joint]
 +        holding = ax * (gy * z - gz * y) + ay * (gz * x - gx * z) + az * (gx * y - gy * x)
 +        if enabled:
-+            lower = max(low[i], previous[i] - change)
-+            upper = min(high[i], previous[i] + change)
-+            command = min(max(torque[i] - holding, lower), upper)
-+            output[i] = min(max(command + holding, low[i]), high[i])
-+        else:
-+            output[i] = torque[i]
-+        previous[i] = output[i] - holding
++            motor = motors[i]
++            previous = 0.0 if fresh else last_force[motor] - previous_gravity[i]
++            # The recommendation yields to slew. The motor's achievable force is
++            # the control interval (also enforced by Robot) after force clipping.
++            command = min(max(torque[i] - holding, low[i]), high[i])
++            command = min(max(command, previous - change), previous + change)
++            ctrl_low, ctrl_high = ctrl_range[motor]
++            motor_low, motor_high = ctrl_low, ctrl_high
++            if force_limited[motor]:
++                force_low, force_high = force_range[motor]
++                motor_low = min(max(ctrl_low, force_low), force_high)
++                motor_high = min(max(ctrl_high, force_low), force_high)
++            force = min(max(command + holding, motor_low), motor_high)
++            output[i] = min(max(force, ctrl_low), ctrl_high)
++        previous_gravity[i] = holding
 +    return output
 +
 +
@@ -366,10 +455,10 @@ index 18cc0a6b..fe579432 100644
      """
 diff --git a/tests/test_robots/test_panda.py b/tests/test_robots/test_panda.py
 new file mode 100644
-index 00000000..5a7e1af3
+index 00000000..64fd4d74
 --- /dev/null
 +++ b/tests/test_robots/test_panda.py
-@@ -0,0 +1,88 @@
+@@ -0,0 +1,241 @@
 +"""Check the Panda's drive at physics frequency and its finger assembly after compilation."""
 +
 +import mujoco
@@ -377,6 +466,7 @@ index 00000000..5a7e1af3
 +import pytest
 +
 +import robosuite as suite
++from robosuite.controllers import load_composite_controller_config
 +from robosuite.utils.mjmod import DynamicsModder
 +
 +
@@ -437,6 +527,158 @@ index 00000000..5a7e1af3
 +        env.close()
 +
 +
++def test_panda_torque_rate_at_reenable():
++    config = load_composite_controller_config(robot="Panda")
++    limits = np.array([87] * 4 + [12] * 3)
++    config["body_parts"]["right"].update(type="JOINT_TORQUE", output_min=(-limits).tolist(), output_max=limits.tolist())
++    env = suite.make(
++        "Lift",
++        robots="Panda",
++        controller_configs=config,
++        control_freq=10,
++        initialization_noise=None,
++        has_offscreen_renderer=False,
++        use_camera_obs=False,
++        seed=3,
++    )
++    try:
++        env.reset()
++        robot = env.robots[0]
++        model, data = env.sim.model._model, env.sim.data._data
++        dofs = model.jnt_dofadr[robot.arm_joint_indexes]
++        static = mujoco.MjData(model)
++        step2 = env.sim.step2
++        samples = []
++
++        def record_step():
++            static.qpos[:] = data.qpos
++            mujoco.mj_forward(model, static)
++            step2()
++            samples.append((data.qfrc_actuator[dofs], static.qfrc_bias[dofs], robot.enabled("right")))
++
++        env.sim.step2 = record_step
++        for step, value in enumerate([-0.122] * 5 + [1, 0, 0]):
++            robot.enable_parts(right=step != 6)
++            action = np.zeros(env.action_dim)
++            action[1] = value
++            env.step(action)
++
++        motor, gravity, enabled = map(np.array, zip(*samples))
++        command = motor - gravity
++        np.testing.assert_allclose(command[0], 0, atol=1e-10)
++        np.testing.assert_array_equal(np.flatnonzero(~enabled), np.arange(300, 350))
++        np.testing.assert_array_equal(motor[300:350], np.broadcast_to(motor[299], (50, len(limits))))
++        assert np.all(abs(motor) <= limits)
++        # Joint 2 can meet the rate limit after the hold only by exceeding the recommendation.
++        assert command[349, 1] - limits[1] > 1000 * model.opt.timestep
++        assert command[350, 1] > limits[1]
++        assert command[351, 1] <= limits[1]
++        assert np.all(abs(np.diff(command, axis=0)) < 1000 * model.opt.timestep)
++    finally:
++        env.close()
++
++
++@pytest.mark.parametrize("sign,lite_physics", [(1, True), (-1, False)])
++def test_panda_torque_rate_at_live_motor_limits(sign, lite_physics):
++    config = load_composite_controller_config(robot="Panda")
++    limits = np.array([87] * 4 + [12] * 3)
++    config["body_parts"]["right"].update(type="JOINT_TORQUE", output_min=(-limits).tolist(), output_max=limits.tolist())
++    env = suite.make(
++        "Lift",
++        robots="Panda",
++        controller_configs=config,
++        control_freq=500,
++        initialization_noise=None,
++        has_offscreen_renderer=False,
++        use_camera_obs=False,
++        hard_reset=False,
++        lite_physics=lite_physics,
++        seed=3,
++    )
++    try:
++        env.reset()
++        robot = env.robots[0]
++        model, data = env.sim.model._model, env.sim.data._data
++        static = mujoco.MjData(model)
++        actuator = robot._ref_arm_joint_actuator_indexes[4]
++        dof = model.jnt_dofadr[robot.arm_joint_indexes[4]]
++        model.opt.disableflags |= mujoco.mjtDisableBit.mjDSBL_GRAVITY
++        action = np.zeros(env.action_dim)
++        action[4] = sign
++        controller = robot.part_controllers["right"]
++        run_controller = controller.run_controller
++        request = None
++
++        def record_request():
++            nonlocal request
++            torque = run_controller()
++            request = torque[4]
++            return torque
++
++        controller.run_controller = record_request
++        previous = 0.0
++
++        def step(ctrl_cap=12, force_cap=None, enabled=True, narrow_control=False):
++            nonlocal previous
++            control = [-ctrl_cap, ctrl_cap]
++            if narrow_control:
++                control = sorted([5 * sign, ctrl_cap * sign])
++            model.actuator_ctrlrange[actuator] = control
++            model.actuator_forcelimited[actuator] = force_cap is not None
++            if force_cap is not None:
++                model.actuator_forcerange[actuator] = [-force_cap, force_cap]
++            reachable = np.clip(control, -force_cap, force_cap) if force_cap is not None else control
++
++            robot.enable_parts(right=enabled)
++            static.qpos[:] = data.qpos
++            mujoco.mj_forward(model, static)
++            gravity = static.qfrc_bias[dof]
++            time, held = data.time, data.ctrl[actuator]
++            env.step(action.copy())
++            np.testing.assert_allclose(data.time - time, model.opt.timestep)
++            applied = data.actuator_force[actuator]
++            np.testing.assert_equal(applied, data.qfrc_actuator[dof])
++            if enabled:
++                radius = (1000 - 1e-3) * model.opt.timestep if time else 0
++                low, high = np.array(reachable) - gravity
++                slew_low, slew_high = np.clip([previous - radius, previous + radius], low, high)
++                goal = np.clip(request - gravity, -limits[4], limits[4])
++                expected = np.clip(goal, slew_low, slew_high) + gravity
++                np.testing.assert_allclose(applied, expected, atol=1e-10, rtol=0)
++            else:
++                assert data.ctrl[actuator] == held
++                expected = (
++                    np.clip(held, *control)
++                    if force_cap is None
++                    else np.clip(np.clip(held, *control), -force_cap, force_cap)
++                )
++                np.testing.assert_equal(applied, expected)
++            previous = applied - gravity
++            return applied
++
++        for _ in range(16):
++            step()
++        for _ in range(2):
++            assert step(ctrl_cap=3) == 3 * sign
++            np.testing.assert_allclose(step(), 4.999998 * sign, atol=1e-10, rtol=0)
++            step()
++            assert step(force_cap=3, narrow_control=True) == 3 * sign
++            assert data.ctrl[actuator] == 5 * sign
++            np.testing.assert_allclose(step(), 4.999998 * sign, atol=1e-10, rtol=0)
++            step()
++        model.opt.disableflags &= ~int(mujoco.mjtDisableBit.mjDSBL_GRAVITY)
++        step()
++        assert step(force_cap=3, enabled=False) == 3 * sign
++        assert abs(data.ctrl[actuator]) > 3
++        step(ctrl_cap=2, enabled=False)
++        # Full forward recomputes force from held ctrl under the restored bounds.
++        # Only the force from the completed derated step belongs in slew history.
++        step()
++        step()
++    finally:
++        env.close()
++
++
 +def test_panda_inertias():
 +    env = suite.make("Lift", robots="Panda", has_offscreen_renderer=False, use_camera_obs=False)
 +    try:
@@ -461,317 +703,163 @@ index 00000000..5a7e1af3
 ```
 
 ## upstream_status
-`git clone -q sim/robosuite pjl/fixes/runs/upstream`, then `git -C pjl/fixes/runs/upstream remote set-url origin https://github.com/ARISE-Initiative/robosuite`, `git -C pjl/fixes/runs/upstream fetch origin master` and `git -C pjl/fixes/runs/upstream rev-parse FETCH_HEAD` returned 5ce6643f3092639d08f7b0f90ed1c6a84f50552c. The head matched the pin at the initial fix. No rebase was needed. This return keeps the same base. The branch is local. `git -C sim/robosuite log -10 --oneline -- robosuite/models/assets/robots/panda robosuite/models/assets/grippers/panda_gripper.xml` shows asset-level corrections including `6245e9fb` for joint angle units.
 
-GitHub searches across issues and PRs in `ARISE-Initiative/robosuite` and `google-deepmind/mujoco` used `Panda torque`, `Panda inertia`, `"torque rate"` and `"inertia" "drag"`. [robosuite #853](https://github.com/ARISE-Initiative/robosuite/issues/853) reports the tip loads and joint 5. [PR #855](https://github.com/ARISE-Initiative/robosuite/pull/855) addresses the pads with separate box inertias. This approach uses one identified finger per side, so applying both would double-count pads. Related discussions include [precision](https://github.com/ARISE-Initiative/robosuite/issues/239), [kinematics and force sensing](https://github.com/ARISE-Initiative/robosuite/issues/739), [Panda inertia](https://github.com/google-deepmind/mujoco/issues/1284), [inertia axes](https://github.com/google-deepmind/mujoco/issues/1851) and [actuation](https://github.com/google-deepmind/mujoco/issues/1805). I found no corresponding merged drive-rate or whole-arm correction.
+The initial correction’s fetch of origin master resolved to the R01 pin 5ce6643f3092639d08f7b0f90ed1c6a84f50552c. The authorized return stays on that pin. The hardware complaint and the pad-focused upstream work were recorded in the initial search along with related simulator and engine discussions. [robosuite #853](https://github.com/ARISE-Initiative/robosuite/issues/853) · [robosuite #855](https://github.com/ARISE-Initiative/robosuite/pull/855) · [Archived report](runs/extra-revision-2/previous-fix.md#upstream_status)
 
 ## tests
-Commands below use the workspace root, the scene interpreter and the workspace's serial execution wrapper. Run the setup commands only when recreating the respective directories. The scripts under `evidence/` contain the exact child commands and flags.
+
+The saved clean pin run has 261 passes, 61 skips and zero failures. The earlier independent pin run counted the same results before a wrapper teardown error. The pinned tree is byte-verified against the simulator commit. [Original clean baseline](runs/pre-rss.log) · [Independent baseline](runs/review/extra-revision-1/A0.pytest.log) · [Export audit](runs/extra-revision-2/resume/verify.txt)
+
+Both signed live-limit regressions and the original pause regression pass individually on the final export. Running the two signed regressions against the returned export produces both expected failures at the torque restoration assertion. flake8's strict check reports zero. Black and isort each flag the existing `robosuite/models/grippers/suction_gripper.py` finding also present on the pin. [Focused final runs](runs/extra-revision-2) · [Prior-code regression log](runs/extra-revision-2/resume/prior-live-regressions.log) · [Baseline style](runs/review/extra-revision-1/tests.log)
+
+The full final suite exited 0 with 268 passes, 61 skips and zero failures. It used the scene interpreter and verified final export with EGL, JIT disabled as in the upstream suite, and the existing 4,608 MiB resident-memory guard inside the single slot. Peak RSS was 3,877.45 MiB. The suite retains the same number of skips and warnings as the saved pin run. [Final pytest log](runs/extra-revision-2/full-pytest.log) · [Style and exit status](runs/extra-revision-2/resume/tests.log)
 
 ```bash
-F=pjl/fixes/door-F01
-R=$F/runs
-E=$F/evidence
-C=pjl/cases/door-R01
-U=pjl/fixes/runs/upstream
-RUN="python3 -B sim/tools/run.py"
-CLONE="$RUN --clone"
-VIDEO="python3 -B sim/tools/video.py"
-PY="$($RUN --python)"
-CAPRUN="python3 -B sim/tools/execution.py"
-export TMPDIR="$PWD/$R/tmp" PYTHONDONTWRITEBYTECODE=1
-mkdir -p "$TMPDIR"
-$CAPRUN "$PY" -m pip --disable-pip-version-check install --target "$R/deps" 'black==22.10.0' 'isort==5.13.2' flake8 --no-compile
-$CAPRUN "$PY" -m pip --disable-pip-version-check install --no-deps --target "$R/deps" h5py mink==0.0.5 gymnasium daqp cloudpickle farama-notifications --no-compile
-$CLONE "$R/pristine" --base "$C/base.diff"
-bash "$E/tests.sh" pristine "$R/pristine"
-python3 -B "$E/pytest_rss.py" "$R/pristine" > "$R/pre-rss.log" 2>&1
-# Regression controls. The first submission is archived in runs/first.
-for old in first/sim pristine; do
-    TEST_PATH="$U/tests/test_robots/test_panda.py" python3 -B "$E/pytest_rss.py" "$R/$old" > "$R/$old.focus" 2>&1
-done
-bash "$E/check.sh" > "$R/return4.focus" 2>&1
-STYLE_ONLY=1 bash "$E/tests.sh" after
-python3 -B "$E/pytest_rss.py" "$U" > "$R/post-rss.log" 2>&1
+N=pjl/fixes/door-F01/runs/extra-revision-2
+python3 -B "$N/resume/verify.py"
+bash "$N/resume/checks.sh"
+python3 -B "$N/resume/validate.py"
+bash "$N/tests.sh"
 ```
-
-I used `CONTRIBUTING.md`, `.pre-commit-config.yaml`, `pyproject.toml`, `.github/workflows/run-tests.yaml` and the upstream PR template. The suite runs with JIT disabled as in CI, using EGL here for offscreen tests. Scene runs use the normal compiled path. `PYTEST_ADDOPTS` keeps extra switches away from the upstream argument parser. All added dependencies live under `runs/deps`.
-
-- The first full baseline attempts used an address-space cap. The first run produced 237 failures, 24 passes and 61 skips. A retry with allocator limits and a pristine checkout produced 167 failures, 94 passes and 61 skips. All 167 failures report a memory allocation error (`grep '^E ' "$R/pristine.pytest.1.log" | sort | uniq -c`). The complete runs below use the documented non-systemd mode through `pjl/capped.sh`, the same exclusive workspace slot and an additional 4,608 MiB resident-memory guard in `pytest_rss.py`. This permits MuJoCo's sparse virtual allocations. The unmodified suite completed at 3,770 MiB peak RSS.
-- Before, 261 passed, 0 failed, 61 skipped. After, 265 passed, 0 failed, 61 skipped, peak RSS 3,844 MiB. See `runs/pre-rss.log` and `runs/post-rss.log`. The baseline is unchanged. The patched suite and style checks were rerun on the revised branch.
-- The focused tests give 4 failures on the pin (`runs/pristine.focus`), 1 pass and 3 failures on the first submission (`runs/first/sim.focus`), and 4 passes on the revision (`runs/return4.focus`). The first submission fails the resume-rate assertion, the startup assertion after changing the mass and the worst-case triangle check. For the control, `git -C "$R/first/sim" diff --cached pjl-pinned` matches the first patch, also obtainable with `git -C "$U" diff 5ce6643f3092639d08f7b0f90ed1c6a84f50552c b257e0b5`.
-- The compiled-inertia test checks the empty flange, finger assemblies, geometric bounds and every moving link's worst independent 2% principal-moment perturbation. The drive test runs with and without gravity, using independent zero-speed inverse dynamics at every physics step. It exercises startup, saturation on all joints, reversal, reset, holding during a skipped policy interval, reactivation and a deterministic 2% mass increase through DynamicsModder.
-- CI's strict flake8 count is 0 before and after. Both advisory scans report 564. Black 22.10.0 and isort 5.13.2 flag only the pre-existing `robosuite/models/grippers/suction_gripper.py` on each side. None of the changed files are flagged by either formatter. `git -C "$U" diff --check 5ce6643f3092639d08f7b0f90ed1c6a84f50552c HEAD` is clean.
 
 ## generality
-```bash
-git -C sim/robosuite grep -nE 'Panda|panda_gripper.xml|panda/robot.xml' -- robosuite/models/robots robosuite/models/grippers robosuite/robots
-git -C sim/robosuite grep -nE 'def run_controller|composite_controller.run_controller' -- robosuite/controllers/composite robosuite/robots
-git -C sim/robosuite grep -nE 'gripper_types|Panda' -- robosuite/environments/manipulation/wipe.py
-git -C sim/robosuite grep -n 'type(name' -- robosuite/utils/robot_composition_utils.py
-git -C sim/robosuite grep -n 'diaginertia="0.01 0.01 0.01"' -- robosuite/models/assets/grippers
-```
 
-- The arm condition is the Panda robot model and its inherited definitions. `manipulators/panda_robot.py` loads one asset. `compositional.py` subclasses it for PandaOmron and PandaDexLH/RH. `create_composite_robot` derives from the selected model. Fixed, wheeled and legged control paths call the same composite output loop. It checks for a model rate specification and an arm part. A disabled arm skips the part controller and motor write but still records the held torque relative to gravity. The part controller supplies the actual joint indices and limits. This covers OSC, joint and IK outputs. A user directly writing MuJoCo `ctrl` bypasses robosuite's controller, so only the model changes and motor ranges apply there.
-- The hand condition is loading the PandaGripperBase asset, including PandaGripper, on any arm. A Panda with no hand, another tool or Wipe's WipingGripper gets only the arm changes. A Sawyer with PandaGripper gets only the hand. No task name, object, trajectory, density test, policy choice or user switch selects the correction.
-- RethinkGripper also contains 0.01 kg·m² tip entries. Its geometry and mass distribution require independent hardware evidence. It remains unchanged, including on the mobile Panda. That test isolates the arm and shows residual drag from using a different tool. The scope is the specified Panda and Franka Hand, without assigning Franka parameters to unrelated hardware.
+The asset correction follows the Panda arm and the Franka Hand when separately mounted. The drive correction follows the model’s rate declaration and the installed arm controller. It applies to stock unit-gear, unit-gain Panda joint motors in fixed, paired and mobile configurations. Their simulator records actuator force immediately after either stepping path. Models without a rate declaration allocate no force snapshot. The shared Jacobian reuse was checked against the pin for both single-site and multi-site reference layouts. [Asset survey and original spread](evidence/spread.md) · [Jacobian check](runs/extra-revision-2/reference.txt)
 
-`evidence/spread.py` runs Lift with PandaOmron and RethinkGripper (`mobile`), TwoArmLift with opposed Pandas (`pair`), NutAssemblySquare with a bare Panda (`bare`), Stack with Sawyer and PandaGripper (`hand`), PickPlaceCan with Sawyer (`other`), Lift with Sawyer (`sawyer`) and Lift with Panda (`varied`). The varied arm and hand use the standard 2% inertia and mass variation with NumPy seed 1 and a disabled arm at action index 10. Here independent zero-speed inverse dynamics supplies gravity at every step. The two default Sawyer configurations exercise neither asset. Each uses reset seed 0, random generator seed 9 and 64 actions, the first 48 sampled within ±0.4 and the action limits, followed by zero actions. Mobile mode stays in arm control. Input copies prevent the mobile controller's in-place coordinate transform from changing the input digest. Each pair has identical actions. I hash `mjSTATE_INTEGRATION` after every physics step. The table shows SHA-256 prefixes, the largest component of generalized velocity in native units and per-Panda quantities in arm order. Near-limit counts sum absolute gravity-free rates over 999 N·m/s. A is the pin and B the patch.
+The asset survey traced Panda derivatives through the compositional model and the Panda gripper through its independent asset loader. The arm selects the drive rule through the Panda model's torque-rate declaration and installed arm parts. The hand correction selects the Franka Hand asset on any arm. Stock Panda devices use unit-gear, unit-gain motors. A Panda with another tool still gets the arm fix. A Sawyer fitted with the Franka Hand gets the hand fix. The direct MuJoCo control interface bypasses the robosuite drive rule. The manually disabled part can still be clipped by the engine, and its last applied force supplies the next enabled update. [Original survey and commands](runs/extra-revision-2/previous-fix.md#generality)
 
-| Configuration | Side | Integration hash prefix | Contacts max | Max abs velocity | Tip kg each | Arm peak J5 | Peak rate | Near limit count | Peak air J5 |
-|---|---|---|---:|---:|---:|---:|---:|---:|---:|
-| bare | A | a48b392d5cd79108 | 56 | 11.57 | – | 65.4231 | 53955.7 | 2036 | 0.0358821 |
-| bare | B | 275f320520bef319 | 56 | 11.57 | – | 12 | 999.999 | 4165 | 0.00521131 |
-| hand | A | b3f22b03a95c54e1 | 9 | 0.8533 | 0.01 | – | – | – | – |
-| hand | B | 3fea9127d6ab7a42 | 9 | 0.9724 | 0.0 | – | – | – | – |
-| mobile | A | d631a01ddbb04bc9 | 4 | 1.399 | – | 76.7905 | 46301.9 | 926 | 6.24331 |
-| mobile | B | 78d5068324242d19 | 4 | 1.642 | – | 12 | 999.999 | 2884 | 8.95086 |
-| other | A | 07ed99216f74e66f | 17 | 77.76 | – | – | – | – | – |
-| other | B | 07ed99216f74e66f | 17 | 77.76 | – | – | – | – | – |
-| pair | A | ff924497e5bf415e | 20 | 1.556 | 0.01 | 69.7971, 76.5847 | 58851.4, 62348.3 | 1305, 1776 | 4.65715, 3.67515 |
-| pair | B | 6500ce452eb34d65 | 20 | 2.022 | 0.0 | 12, 12 | 999.999, 999.999 | 2785, 3468 | 0.000308179, 0.000416575 |
-| sawyer | A | c4f54c20055f284b | 5 | 1.144 | – | – | – | – | – |
-| sawyer | B | c4f54c20055f284b | 5 | 1.144 | – | – | – | – | – |
-| varied | A | 89f59b03ea96a97a | 4 | 1.687 | 0.009854989881658494, 0.010090399194140181 | 51.0264 | 49921.9 | 1280 | 3.61549 |
-| varied | B | 3459aabc47bc33aa | 4 | 1.881 | 0.0 | 12 | 999.999 | 2848 | 0.000662541 |
+The tested spread includes the bare Panda in NutAssemblySquare, Franka Hand on Sawyer in Stack, PandaOmron with the Rethink gripper in Lift, two Pandas in TwoArmLift, Panda and IIWA versions of ToolHang, stock dynamics variation in Lift, full-step Wipe, and Lift with both an arm pause and live control/force bounds. Default Sawyer in PickPlaceCan and Lift and IIWA in ToolHang are the controls. [Workloads and executable mapping](runs/extra-revision-2/cost.py) · [Spread actions](evidence/spread.py)
 
-Each scenario yielded one trajectory per side. The controls without Panda parts have bit-identical integration hashes across sides. All runs stayed finite, with zero warnings and final reward zero. These inputs stress the drive without targeting task success. Both arms in the paired run, the mobile Panda and the bare arm hit the rate limit and kept U and E inside the effort envelopes to numerical precision. The mobile Rethink combination retains substantial J5 air torque (6.24 → 8.95 N·m on different motions). The two corrected hands stay below 0.00042 N·m per arm. These results support auditing other tools separately.
+The five rerun Lift probes cover startup, a short disable/re-enable, initial mass variation, the same variation with refreshed constants, and further live mass changes. Their largest interval rate is 999.999 N·m/s in each run. Independent zero-speed inverse dynamics and direct gravity sums agree to within 2.14 × 10⁻¹⁴ N·m in those checks. The 100 additional wrist draws stay inside the triangle inequalities. The corner witnesses supply the geometric coverage. [Transitions](runs/extra-revision-2/resume) · [Stock exact draw](evidence/extra-revision-2/wrist-draw.json)
 
-For the combined randomized Lift replay, I also reconstructed the enabled and held samples separately. The same actions and complete integration hash are required in `varied.py`. During disabled steps 250–274 U stays exactly constant, while changing G takes J5's inferred E to 12.07131 N·m. With the arm enabled, peak absolute E on J5 is 12 N·m and all seven joints stay within the recommended magnitude to rounding precision. Throughout, U stays within the physical range. The maximum rate at reactivation is 999.999 N·m/s. See `evidence/varied.json` for both sets of peaks.
+The measured unchanged-state controls are IIWA ToolHang and the two Sawyer workloads using stock grippers. Both sides reproduce the same integration hashes at every repeat. The separate Sawyer–Franka Hand rollout changes hash with the hand asset. Its two 0.010 kg pad bodies become massless contact frames in the identified finger assemblies. [Verified sample hashes](evidence/extra-revision-2/cost-samples.tsv)
 
-```bash
-FIXROOT=$(python3 -B -c "import json;print(json.load(open('$R/fixed0/run.json'))['export'])")
-MUJOCO_GL=disabled PYTHONPATH="$FIXROOT" CAP=6G $CAPRUN "$PY" "$E/varied.py" > "$E/varied.json"
-```
+| Workload | Pin hash prefix | Final hash prefix | Final peak J5 motor (N·m) | Final peak sampled rate (N·m/s) |
+|---|---|---|---:|---:|
+| NutAssemblySquare, bare Panda | a48b392d5cd7 | baa3b79b1ffd | 12 | 999.999 |
+| Stack, Sawyer with Franka Hand | b3f22b03a95c | 3fea9127d6ab | — | — |
+| ToolHang, IIWA | 262afa5ae5be | 262afa5ae5be | — | — |
+| Lift, Panda torque pause | 603fc1b179b6 | 3ee011edddf9 | 0.3362 | 999.999 |
+| Lift, PandaOmron | d631a01ddbb0 | 512370a52174 | 12 | 999.999 |
+| PickPlaceCan, Sawyer | 07ed99216f74 | 07ed99216f74 | — | — |
+| TwoArmLift, two Pandas | ff924497e5bf | a6996327c50e | 12, 12 | 999.999 |
+| ToolHang, Panda | 62c0c80fad9f | 54e89d7d1bf4 | 12 | 999.999 |
+| Lift, Sawyer | c4f54c20055f | c4f54c20055f | — | — |
+| Lift, randomized Panda | 89f59b03ea96 | f038c684908b | 12 | 999.999 |
+| Wipe, Panda full physics | a1808b5539f4 | ddbda2c177c6 | 12 | 999.999 enabled |
+| Lift, Panda live motor limits | cf83d7b9a8d7 | 235db82a6e66 | 12 | See signed restoration check |
+
+The first pair of each rollout reports zero solver warnings on both sides. The relative motions of the mobile Panda and its Rethink tool still produce substantial fluid load under the original tool asset. The sampled peak absolute J5 fluid torque is 6.2433 N·m on the pin and 8.9510 N·m on its changed final trajectory. The two Panda hands on TwoArmLift see peaks of 0.000308 and 0.000416 N·m under the final asset. These numbers describe trajectories with different poses and velocities. The fixed-state causal substitution is the Door check below. [Raw spread rows with inputs, forces and contacts](runs/extra-revision-2/cost)
 
 ## cost
-**The revised branch stays within the 5% wall-time limit.** Across 23 interleaved Door pairs, median wall time is 6.060 → 6.250 s (+3.14%) and median peak RSS is 745.0 → 747.6 MiB (+0.35%). The largest individual recording change is +3.21% on Door1. Among the other 7 configurations the largest change is +1.88% on other. The full comparison uses 82 pairs.
 
-```bash
-python3 -B "$E/cost.py" 5 Door0 Door1 Door2 varied mobile pair bare hand other sawyer
-python3 -B "$E/stability.py" --extend > "$R/return-extra.log"
-python3 -B "$E/cost.py" 11 other sawyer
-python3 -B "$E/cost.py" 9 pair varied
-python3 -B "$E/stability.py" > "$E/stability.txt"
-python3 -B "$E/report.py"
-```
+Fresh serial AB/BA timings compare the pin (A) with the frozen patch (B) over 216 pairs. Door supplies three fixed recordings. Four initial pairs per recording give twelve scene pairs with the original no-log commands. The other rows run the named scripted workload in a fresh process and include startup. The live-limit workload runs 480 physics steps with alternating signs, derating, force clipping and disabled intervals. [Runner and commands](evidence/extra-revision-2/README.md) · [Timing plan](runs/extra-revision-2/timing-plan.md) · [Every sample and process log path](evidence/extra-revision-2/cost-samples.tsv)
 
-`cost.py` extends each sample to the requested count, running A then B in fresh processes, one at a time. Each Door A is `$RUN --no-log --base "$C/base.diff" --seed N --out DIR` and B adds `--diff "$F/fix.diff"`. I used every supported recording. `cases/door/run.py` accepts only 0, 1 and 2. The configured 10 distinct seeds are unavailable. Repeats measure timing noise, without creating new inputs. Other runs use `timed.py` on the absolute exports in `trial0` and `fixed0`, checked at import. The timer includes interpreter, imports, construction, reset, stepping, measurement and shutdown. Peak memory is child high-water RSS in MiB. The scripts retain each command, process output and `run.json` under `runs/cost/`. The table reports median [minimum–maximum] and 100 × (B median / A median − 1). Full hashes and force summaries are in `evidence/cost.json`.
+The follow-up retained 417.82 s for IIWA ToolHang, 2,970.37 s for PickPlaceCan, and 3,566.80 s for Panda ToolHang despite ordinary repeats taking seconds. The IIWA and PickPlaceCan state hashes are identical across A and B. Later pairs returned to the usual duration range. This variation limits attribution of wall-time changes to the patch. [Complete follow-up log](runs/extra-revision-2/resume/followup-1.log)
 
-| Task | Pairs | Wall s before | Wall s after | Δ wall | Peak MiB before | Peak MiB after | Δ peak |
-|---|---:|---|---|---:|---|---|---:|
-| Door pooled | 23 | 6.060 [5.73–6.99] | 6.250 [5.77–7.36] | +3.14% | 745.000 [736–782.2] | 747.600 [733.8–774.2] | +0.35% |
-| Door0 | 9 | 5.800 [5.74–6.99] | 5.940 [5.77–7.25] | +2.41% | 741.800 [738.7–774.6] | 745.500 [733.8–759.8] | +0.50% |
-| Door1 | 5 | 6.240 [6.05–6.71] | 6.440 [6.18–7.36] | +3.21% | 756.600 [736–782.2] | 750.700 [747–774.2] | -0.78% |
-| Door2 | 9 | 6.110 [5.73–6.72] | 6.250 [5.99–7.33] | +2.29% | 745.000 [741.7–764.5] | 747.500 [741.4–759.6] | +0.34% |
-| bare | 5 | 3.918 [3.883–4.006] | 3.970 [3.873–4.025] | +1.33% | 737.200 [734–760.3] | 727.600 [713.4–800.3] | -1.30% |
-| hand | 5 | 4.013 [3.943–5.012] | 3.983 [3.869–4.575] | -0.75% | 837.600 [822.1–882.1] | 807.500 [802.4–847.1] | -3.59% |
-| mobile | 9 | 4.921 [4.668–6.761] | 4.817 [4.631–6.346] | -2.11% | 1081.900 [1030.8–1112.4] | 1064.900 [1042.5–1169.3] | -1.57% |
-| other | 11 | 4.360 [4.148–6.348] | 4.442 [4.18–6.761] | +1.88% | 918.800 [902.9–1009.9] | 964.000 [907.9–1035.2] | +4.92% |
-| pair | 9 | 5.077 [4.904–7.68] | 5.043 [4.922–5.535] | -0.67% | 1061.500 [1031.4–1128] | 1042.100 [996.8–1110.2] | -1.83% |
-| sawyer | 11 | 5.143 [4.139–9.259] | 4.806 [4.034–11.89] | -6.55% | 929.000 [917.9–998.1] | 929.200 [918–1044.4] | +0.02% |
-| varied | 9 | 4.491 [4.188–6.333] | 4.455 [4.223–5.812] | -0.80% | 739.400 [737.8–767.1] | 773.500 [738.8–806.4] | +4.61% |
+The 5% runtime limit is exceeded in the measured medians for Door seed 1 (+5.40%), Door seed 2 (+6.76%), Lift, PandaOmron (+11.36%).
+Every leave-one-pair estimate remains above the limit for Door seed 2, Lift, PandaOmron. The frozen patch fails F2 on timing.
+After three follow-up blocks the leave-one-pair ranges still cross the limit for Door seed 1, Lift, randomized Panda. Their threshold status remains sensitive to timing variation.
 
-Each pair gives wall seconds / peak MiB before → after, in run order.
+Peak RSS ranges overlap or decrease on the unchanged-trajectory controls.
+The largest active median RSS change is +21.99 MiB for TwoArmLift, two Pandas. The actual-force history uses one optional double-precision array sized to the simulation's actuator count. Peak process RSS also includes allocations from simulation, imports and JIT. Measurements cover the whole workload and cannot attribute a process-level difference to the array alone.
 
-```text
-Door0  6.99/739.4→7.25/749.1 5.8/739.3→5.86/741.7 5.77/755.4→5.89/733.8 5.85/756.7→6.48/745.5 6.55/738.7→6.71/741.7 5.79/764.8→5.77/759.8 6.06/741.8→6.21/747.6 5.77/739.1→5.92/752.4 5.74/774.6→5.94/743.5
-Door1  6.14/743.8→6.44/753.6 6.62/758.7→7.36/750.7 6.05/756.6→6.18/747 6.24/782.2→6.42/748.9 6.71/736→6.44/774.2
-Door2  6.72/744.9→6.91/759.6 6.43/743.8→6.47/742.2 6.36/747.1→6.5/744.8 6.41/743.9→6.25/750.1 5.73/764.5→7.33/741.4 5.8/759.8→6.15/745.1 6.11/746.9→5.99/757.4 5.84/745→6.05/758.3 5.92/741.7→6.14/747.5
-bare  3.921/755.1→4.025/724.9 3.905/737.2→3.97/800.3 3.918/734.6→3.873/713.4 4.006/734→3.93/727.6 3.883/760.3→4/730.1
-hand  5.012/822.1→4.575/807.5 4.375/882.1→4.022/802.4 4.013/837.6→3.914/805.4 3.943/836.7→3.983/814.7 3.964/865→3.869/847.1
-mobile  6.761/1030.8→6.346/1042.5 4.801/1047.8→4.809/1064.9 4.844/1062.3→5.387/1069.3 4.928/1103.5→4.899/1053.8 5.196/1081.9→4.743/1045.5 4.921/1036.3→5.302/1169.3 5.063/1111.1→4.817/1096.2 4.671/1105.2→4.68/1146.3 4.668/1112.4→4.631/1048.5
-other  4.32/907.9→4.37/1035.2 4.179/902.9→4.18/921.4 4.148/918.8→4.442/956.5 4.496/906.6→4.266/970.9 4.36/955.4→4.314/907.9 4.776/904.6→6.761/968.7 5.959/1009.9→4.895/989.2 4.291/963.6→4.298/1014.3 5.581/973.3→6.535/936.4 6.348/954.4→4.472/919.9 4.229/912.5→4.667/964
-pair  5.031/1099.1→4.922/1106.6 4.904/1034.1→5.029/1110.2 4.918/1031.4→5/1085.7 5.077/1042.3→5.06/1042.1 4.918/1128→5.163/1027.1 7.68/1061.5→5.535/1036.8 5.23/1088.7→5.425/1019.5 5.115/1065.9→5.043/1043.3 5.316/1031.5→5.042/996.8
-sawyer  5.983/929→4.204/925.8 4.145/985.7→4.064/972.1 5.31/920.5→4.268/1044.4 4.139/925.5→4.034/965.7 4.163/998.1→4.439/929.2 5.143/917.9→5.132/946.8 6.156/925.7→11.89/923.9 9.259/971.8→6.108/918 5.632/989.4→5.211/929.1 4.557/924.8→4.806/928.2 5.04/971.4→5.034/982.6
-varied  4.491/737.8→4.507/746.7 4.188/743→4.223/806.4 6.333/738.1→4.455/758.1 4.51/739.4→5.812/738.8 5.274/737.9→4.251/779.9 4.275/767.1→4.29/765.9 4.253/758.1→4.494/786.7 4.578/739.4→4.482/795.7 4.191/752.4→4.351/773.5
-```
+Medians are followed by the observed min and max. The resampling and leave-one-pair columns report percent changes.
 
-The repeated no-log comparisons follow the logged verification runs, so both exports have populated Numba caches. The medians include process startup and cache loading. They do not measure a fresh installation's first JIT compilation. All outliers are retained. `stability.py` recalculates the wall change after omitting each pair in turn, and extends configurations sensitive to a single pair. I also extended the two unaffected controls and the `pair` and `varied` configurations to check peak memory. The reported medians use every pair. The median paired percentage on Door is +2.60%. The following sensitivity check comes from `evidence/stability.txt`.
-
-```text
-Door0       9 pairs   full +2.41%   drop one pair [+2.33, +4.38]%
-Door1       5 pairs   full +3.21%   drop one pair [+0.00, +3.88]%
-Door2       9 pairs   full +2.29%   drop one pair [-0.56, +4.90]%
-varied      9 pairs   full -0.80%   drop one pair [-2.17, +1.95]%
-mobile      9 pairs   full -2.11%   drop one pair [-2.26, -0.50]%
-pair        9 pairs   full -0.67%   drop one pair [-1.05, -0.05]%
-bare        5 pairs   full +1.33%   drop one pair [+0.78, +1.88]%
-hand        5 pairs   full -0.75%   drop one pair [-5.39, -1.00]%
-other      11 pairs   full +1.88%   drop one pair [-0.50, +2.70]%
-sawyer     11 pairs   full -6.55%   drop one pair [-11.56, -3.37]%
-```
-
-Peak RSS ranges overlap on every configuration. For the unaffected controls, the median changes are +45.2 MiB on PickPlaceCan and +0.2 MiB on Lift, compared with baseline spreads of 107.0 and 80.2 MiB respectively. This comparison cannot resolve a difference smaller than that variability. The largest median increase among affected runs is +34.1 MiB (+4.61%) on randomized Lift, within the 67.6 MiB spread on the revised side. That probe also keeps a separate MuJoCo state on both sides to reconstruct gravity. The limiter itself requires no second state. The persistent drive state is one time and one vector per controlled arm. Disabled arms still need this history to resume from the actual last command. The limiter reads existing MuJoCo arrays and the Jacobian update uses one temporary six-row array. There is no extra dynamics pass, per-step model clone or rollout history. These timings resolve the specified median comparison on this host, without promising the same timing on a different machine.
+| Workload | Pairs | A wall (s) | B wall (s) | Δ | Paired bootstrap 95% | Leave one pair out | A peak RSS (MiB) | B peak RSS (MiB) |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Door seed 0 | 4 | 7.185[6.410,10.190] | 6.700[6.450,7.230] | -6.75% | [-29.05,+0.62] | [-7.08,-6.40] | 790.850[734.100,815.000] | 759.150[743.400,795.300] |
+| Door seed 1 | 28 | 8.245[6.400,10.840] | 8.690[6.290,15.740] | +5.40% | [-7.40,+12.55] | [+2.75,+8.12] | 755.650[730.600,807.100] | 749.050[731.000,814.600] |
+| Door seed 2 | 20 | 8.505[6.270,13.620] | 9.080[6.420,11.540] | +6.76% | [-4.08,+15.96] | [+6.10,+7.42] | 751.750[731.200,811.300] | 747.050[731.000,807.100] |
+| NutAssemblySquare, bare Panda | 12 | 6.260[4.680,13.026] | 5.837[4.346,7.978] | -6.76% | [-14.68,+9.25] | [-10.96,-2.45] | 738.855[709.191,774.520] | 737.752[708.020,776.586] |
+| Stack, Sawyer with Franka Hand | 4 | 5.880[5.039,6.006] | 5.220[4.567,5.916] | -11.23% | [-22.91,+5.22] | [-13.27,-9.15] | 853.383[807.547,859.879] | 836.289[825.719,850.254] |
+| ToolHang, IIWA | 28 | 7.299[5.059,15.449] | 7.302[5.657,417.822] | +0.03% | [-9.17,+13.09] | [-1.83,+1.95] | 732.617[726.539,735.629] | 733.135[727.816,737.191] |
+| Lift, Panda torque pause | 8 | 4.338[3.487,5.060] | 4.382[3.457,5.066] | +1.01% | [-14.38,+14.68] | [-2.62,+4.79] | 628.184[625.680,631.191] | 627.426[625.102,629.527] |
+| Lift, PandaOmron | 24 | 7.288[5.293,14.105] | 8.116[5.164,10.538] | +11.36% | [+1.60,+21.08] | [+11.26,+11.46] | 1049.043[1030.930,1148.676] | 1070.098[1032.281,1143.410] |
+| PickPlaceCan, Sawyer | 12 | 6.914[5.298,60.749] | 6.659[5.491,2970.374] | -3.68% | [-10.35,+8.65] | [-9.23,+2.71] | 923.186[898.887,992.340] | 951.447[902.559,1000.320] |
+| TwoArmLift, two Pandas | 4 | 7.037[6.327,8.097] | 7.002[5.965,8.605] | -0.49% | [-5.85,+6.27] | [-0.90,+0.01] | 1021.793[995.988,1031.707] | 1043.781[1000.195,1093.430] |
+| ToolHang, Panda | 20 | 7.744[5.697,19.909] | 7.981[6.319,3566.801] | +3.07% | [-9.10,+16.47] | [+1.94,+4.21] | 636.709[630.945,641.586] | 635.746[628.887,642.906] |
+| Lift, Sawyer | 4 | 6.409[4.515,10.233] | 5.736[4.586,6.151] | -10.50% | [-39.89,+1.56] | [-16.46,-4.43] | 936.709[920.117,988.938] | 946.467[921.242,972.695] |
+| Lift, randomized Panda | 28 | 6.132[4.443,16.881] | 6.337[4.120,13.268] | +3.35% | [-4.59,+10.51] | [+1.57,+5.16] | 770.260[739.395,824.781] | 758.818[736.176,833.648] |
+| Wipe, Panda full physics | 8 | 5.478[4.241,9.436] | 5.553[4.475,7.934] | +1.37% | [-7.82,+4.89] | [-3.09,+4.89] | 706.609[690.445,725.352] | 709.014[693.418,767.008] |
+| Lift, Panda live motor limits | 12 | 5.610[3.724,7.330] | 4.945[3.559,7.001] | -11.86% | [-19.13,+11.10] | [-17.27,-6.01] | 624.691[618.523,629.480] | 625.709[619.215,630.938] |
 
 ## correctness
-**Reproduction.** `package.sh` uses the branch diff from the pin, the scene clone command with `base.diff`, `git apply --index`, `git add -A` and the cached diffs against `pjl-base` and `pjl-pinned`. It verifies byte equality here. `replay.sh` runs the final patch on all recordings, audits the logs, runs the factor tests and makes the comparison video. For a fresh reproduction of the sources, compare the downloaded SHA-256s to `evidence/sources.txt` before using them. The fit only reads the reference models and measurements. `model.py` without `--write` emits the separate XML interventions.
 
-```bash
-python3 -B "$E/sources.py" > "$R/retrieved.txt"
-cmp "$R/retrieved.txt" "$E/sources.txt"
-MUJOCO_GL=disabled $CAPRUN "$PY" "$E/spectrum.py" > "$E/spectrum.txt"
-MUJOCO_GL=disabled $CAPRUN "$PY" "$E/identify.py" > "$E/identify.txt"
-python3 -B "$E/model.py"
-bash "$E/package.sh"
-$RUN --no-log --seed 0 --base "$C/base.diff" --out "$R/trial0"
-bash "$E/replay.sh"
-bash "$E/transitions.sh" > "$R/transitions.log" 2>&1
-```
+### Live authority and the earlier restart
 
-**Which torque is bounded.** [Franka's FER table and torque control requirements](https://frankarobotics.github.io/docs/robot_specifications.html) and [Panda effort data](https://github.com/frankarobotics/franka_ros/blob/develop/franka_description/robots/panda/joint_limits.yaml) give 87/12 N·m and a necessary command rate strictly below 1000 N·m/s. Magnitude is a recommendation in external torque mode. [RobotState](https://frankarobotics.github.io/libfranka/latest/structfranka_1_1RobotState.html) distinguishes measured torque from gravity-free desired torque. I model a bounded ideal drive. I make no claim of a hard transducer ceiling.
+In public 500 Hz Lift actions with gravity disabled, the returned revision restored both signs from ±3 directly to almost ±12 N·m, about 4500 N·m/s. The final drive restores to ±4.999998 and then ±6.999996 N·m at 999.999 N·m/s. The initial drop to ±3 remains mandatory when every force in the old slew interval exceeds live authority. The wrist-only delta retains the restoration failure and the drive-only delta fixes it. [Signed before, after and isolated records](runs/extra-revision-2)
 
-With one unit-gain, unit-gear motor per hinge, U is applied actuator torque. G is the holding torque at zero velocity. E = U − G represents the ideal gravity-free external command. Its rate excludes gravity, retains velocity-dependent terms and does not include unmodeled internal friction compensation. At a hinge, G is the projection of g × Σ mᵢ(xᵢ − anchor) on the world joint axis, with each descendant's live mass and world center `xipos`, including the hinge body itself. MuJoCo's [depth-first tree order](https://mujoco.readthedocs.io/en/3.9.0/overview.html#tree) means the first later body with parent index below the hinge body ends this sum. `DynamicsModder.mod_mass` edits `body_mass` and `update` calls forward dynamics. The old projector used a compiled mass to weight the lever. [mj_comPos](https://github.com/google-deepmind/mujoco/blob/3.9.0/src/engine/engine_core_smooth.c#L232-L262) normalizes live moments by that compiled quantity even when it is stale. The direct sum avoids that dependence without changing the modder or the dynamics of unrelated arms. Using all of `qfrc_bias` instead would subtract Coriolis and centrifugal terms as well. At reset or time rewind an enabled arm starts with E = 0. At subsequent updates, the code bounds E by the nominal range and the previous applied E ± 999.999 N·m/s times the smaller of elapsed simulation time and one physics step. The latter prevents a gap from accumulating several steps of allowed change. During a disabled interval the robot holds U. The composite controller observes `qfrc_actuator` on the arm degrees of freedom and updates the previous E using each step's G. This leaves the held motors untouched. It restores G, saturates U at the physical effort and stores U − G. [libfranka's kMaxTorqueRate and kLimitEps](https://github.com/frankarobotics/libfranka/blob/main/include/franka/rate_limiting.h#L21-L42) supply that margin. This accounts for the simulator timestep and moving bases. A discontinuous gravity change or a tool too heavy to support can make these constraints infeasible together. Motor saturation takes precedence in that situation. Motor saturation never forced a rate violation in the revised tests. Endpoint equality at 12 is possible, so this does not guarantee the strict interior of the recommended magnitude band.
+For the stock direct motor, the robot writer first bounds control by its live control interval. With force limiting enabled, applying the force clamp to both interval endpoints gives the achievable interval, including a singleton when the ranges are disjoint. The limiter clips the requested gravity-free command by the recommendation, clips by the slew interval centered on the last observed force less that step’s holding torque, adds current holding torque, then projects onto achievable force. It chooses admissible control that produces that force. When the slew and motor intervals intersect, the projection lies in both. When they are disjoint, the closest motor endpoint minimizes the unavoidable slew error. A disabled arm keeps its last control input and the engine can still clip its force. The actual force and holding torque at that step determine the next enabled projection.
 
-**Review reproductions.** The transition tests compare the archived first export (`runs/first/fixed0/run.json`, commit b257e0b5, patch in `runs/first/fix.diff`) with the revised export (`runs/fixed0/run.json`). `transitions.py` and `perturb.py` reproduce the reviewer’s Lift tests and add a second mass change and an analytic bound. `transitions.json` contains both sides and `transitions.txt` summarizes them. Each control uses the same action digest. The torque check uses joint actuator forces and a separate zero-velocity MuJoCo state at the step-start pose. All rates below are across consecutive applied commands, including disabled steps.
+The signed tests cover repeated control and force restoration, separate control and force clipping, disjoint ranges, unchanged disabled control and gravity off and on. The negative case uses full physics, where forward dynamics can recalculate force before the next action, and the positive case uses split stepping. [Focused logs and signed gravity probes](runs/extra-revision-2) · [Motor source](https://github.com/google-deepmind/mujoco/blob/3.9.0/src/engine/engine_forward.c)
 
-| Lift probe | Peak initial abs E, N·m, first → revised | Peak rate, N·m/s, first → revised | Joint intervals ≥ 1000, first → revised |
+The original seed 3 Lift replay disables the arm for one 10 Hz policy interval. J2 holds 68.993752 N·m through the pause. At reactivation its modeled external command goes from 89.170743 to 87.170745 N·m at 999.999 N·m/s and enters the recommended band on the following step at 85.170747 N·m. The continuous control is at 0.044843 N·m/s at the same step. The cumulative export reproduces the result. The drive-only and wrist-only variants also retain the pause correction, which was already present in the returned revision. [Pause and continuous runs](runs/extra-revision-2/resume) · [Checked return results](evidence/extra-revision-2/return-results.txt)
+
+### Wrist moment support at fixed mass, center and axes
+
+On the returned revision the [0.98, 1.02, 1.02] corner of the stock perturbation has a positive triangle margin, yet its expected concave quadratic is 0.000616180 below the minimum on the entire combined mesh hull. Seed 0 inertia-only DynamicsModder draw 3779 is below the same floor by 0.0000270271. A second saved corner violates the collision-only floor. Concavity makes a minimum over the hull attainable at a vertex, so a positive gap excludes every nonnegative mass distribution in the hull with those moments. [Reproduced separating quadratics](runs/extra-revision-2/before.wrist_bound.txt) · [Reproduced draw](runs/extra-revision-2/before.wrist_draw.json)
+
+The fit holds the previous 0.6271432862 kg mass, link-local center [0.0128283526, −0.0042959401, 0.0957453911] m and compiled principal frame. Over the sampled support it minimizes the total absolute deviation from the prior nominal principal moments while requiring eight separate nonnegative mass distributions with shared mass and first moments. The points are collision hull vertices and samples from its sections and interior. The support is inset by eight float32 mesh epsilons toward the vertex mean to provide numerical clearance. The largest and smallest principal moments change by −8.38030 × 10⁻⁶ and −8.64682 × 10⁻⁶ kg·m². The middle principal moment is preserved. The new moments in compiled order are [0.0021021080136825058, 0.0020369033254066522, 0.00015108172950082898] kg·m². [Fit output](evidence/extra-revision-2/wrist-fit.txt)
+
+For each axis let tᵢ = (fᵢ − 0.98) / 0.04 for a requested factor fᵢ. Multiply each corner witness by the product of tᵢ for its high axes and 1 − tᵢ for its low axes. These eight coefficients are nonnegative and sum to one. Their mixture keeps the mass, center and zero products of inertia in the fixed principal frame. Its three principal moments vary linearly with the three factors, so it realizes every point in the box. The compiled model’s nominal, eight corners and saved draw witnesses have a maximum normalized moment residual of 2.27 × 10⁻¹⁴ and their points lie at least 2.27 × 10⁻⁸ m inside the collision hull. The new corner and draw clear the saved polynomial floors. The corner mixture also reconstructs the exact stock draw. The certificate covers the modeled convex collision solid with fixed mass, center and axes. Its scope stops short of the actual internal material distribution, nonconvex CAD and independent changes to mass, center or orientation. [Corner masses and polynomial checks](evidence/extra-revision-2/wrist-witnesses.jsonl) · [Stock draw](evidence/extra-revision-2/wrist-draw.json)
+
+### Hardware and replay
+
+On 1,900 samples from the published bare-arm excitation, with the same identified friction, RMS torque error is 2.310796 N·m on the pin, 0.327559 on the returned revision and 0.327558 on this revision. Excitation prediction is sensitive to the attached-tool assumption. The separate quasistatic held-load check is 1.750306 → 0.470800 N·m and is numerically identical across the two revisions. Held-out relative joint mass-matrix RMS error against the published reference is 49.49% on the pin, 0.4691% on the returned revision and 0.4694% on this revision. Gravity error is numerically identical across revisions at 0.03057%. These checks validate the nominal joint dynamics against public data. The data do not uniquely identify the link tensors. [Compiled data and raw comparison](evidence/extra-revision-2/hardware.txt) · [Excitation logs](https://github.com/marcocognetti/FrankaEmikaPandaDynModel/tree/24d85ce4e648e2e894c832bfeee9b16711eb1a1a/matlab/data/Exciting_Traj/Trajectory_1/rbt_log) · [Held-load data](https://huggingface.co/datasets/frankzydou/NAD/tree/88838bce278e381a830a71af83e27dfbb1dac414/data/franka/lift_hold/test)
+
+| Seed | Peak absolute J5 motor, pin → final (N·m) | Final latch, pin → final (rad) | Final hinge, pin → final (rad) |
 |---|---:|---:|---:|
-| Uninterrupted | < 3 × 10⁻¹⁴ on both | 999.999 → 999.999 | 0 → 0 |
-| Pause for second policy action | < 3 × 10⁻¹⁴ on both | 25999.974 → 999.999 | 7 → 0 |
-| Mass draw before action | 0.207125 → < 4 × 10⁻¹⁵ | 1000.0893 → 999.999 | 70 → 0 |
-| Same masses, refresh constants | < 2 × 10⁻¹⁴ on both | 999.999 → 999.999 | 0 → 0 |
-| Mass draws at startup and action index 4 | 0.207125 → < 4 × 10⁻¹⁵ | 1000.0930 → 999.999 | 65 → 0 |
+| 0 | 26.342 → 12.000 | 1.002810 → −0.000995 | 0.402647 → 0.008847 |
+| 1 | 27.124 → 12.000 | 1.007700 → 0.021570 | 0.402614 → 0.005189 |
+| 2 | 28.761 → 12.000 | 1.011904 → −0.003581 | 0.402584 → 0.009695 |
 
-- At 0.100 s J3's change fell from 51.999948 to 1.999998 N·m. `hold.py` separately pauses an already moving arm for 25 physics steps, then reverses it. With the pause starting at step 5 or 35, U stays unchanged through the pause and all seven joints resume with a 1.999998 N·m change. In the second test the gravity term moves by up to 2.765 N·m, enough for a stale E to matter even with a one-step cap. `hold.txt` shows zero rate violations and zero warnings. While the controller is disabled, the motor retains its previous torque. The inferred E can therefore drift outside the recommended band (up to 0.01252 N·m beyond it in the second test, and 0.07131 N·m in the separate randomized run under generality). Enforcing that recommendation during a hold would require writing to disabled actuators. All enabled samples in these tests stayed within the band to rounding precision.
-- The old projection errs by up to 0.23897 N·m during the second mass variation. Direct moments agree with independent zero-speed gravity within 3 × 10⁻¹⁴ N·m on all revised probes. The control refreshes constants with `mj_setConst` only for comparison. The patch does not call it.
-- On the same 100 wrist draws the invalid count falls from 47 to 0. The minimum sampled margin rises from −7.4175 × 10⁻⁵ to +1.5429 × 10⁻⁵ kg·m². The analytic minimum for the compiled revision is +1.1623 × 10⁻⁹ kg·m² over the whole default range. Larger custom perturbations are outside this guarantee. The fit method below leaves the distribution of draws unchanged.
+Across all seven arm joints the largest sampled absolute external-command rate is 999.999 N·m/s in each final replay. At the pin's 1 s seed 0 pose and velocity, J5 fluid torque goes from +15.05166 to −0.0000704 N·m and the raw OSC request from −26.3420 to −18.4016 N·m. At 4 s the seed 0 grip-site separation from the handle increases from 4.52 to 89.06 mm. The fixed arm contacts the handle earlier on this recording, briefly engages it, and closes away from the handle. Peak normal loads over the three seeds span 43.03–44.90 N before and 43.26–50.52 N after. Final rewards change from one to zero for all three unchanged action arrays.
 
-**How the masses and moments were obtained.**
+Over the first second the reconstructed fluid work changes from −39.46 to −41.60 J across the three pinned recordings to −0.00269 to −0.00359 J for the fixed recordings. Peak full-run kinetic energy increases from 7.87–9.37 J to 11.14–13.58 J. The logged solver-warning count stays at zero, and the maximum recorded solver iterations go from nine to seven. The measured changes in motion, contacts and energy matter when transferring a policy. The replay tests its sensitivity and the corrected physical constraints. [Replay metrics](runs/extra-revision-2/metrics.json) · [Energy reconstruction](runs/extra-revision-2/work.txt)
 
-- [Franka maintainers' guidance on FER inertias](https://github.com/frankarobotics/franka_description/issues/23) recommends the [FR3 model](https://github.com/frankarobotics/franka_description/blob/7aeeddc449edf8d62b594f9e36a81da53e7796f9/robots/fr3/inertials.yaml) for simulation. I used its link masses and full fixed-base data. The FER and FR3 kinematics files match byte for byte. `spectrum.txt` gives −0.001101 kg·m² for the FER link 4 triangle margin. Even the FR3 entries cannot all be copied literally into this asset. Link 7's listed z center is −0.01616 m while the local collision hull spans +0.05199 to +0.10684 m. Link 2's x variance would be 0.00765 m² against a box maximum of 0.00303 (`identify.txt`).
-- [Gaz et al., sections II, IV and VI](https://iris.uniroma1.it/bitstream/11573/1356777/2/Gaz_Postprint_Dynamic-Identification_2019.pdf) give a Panda identification based on interface dynamics with link and motor effects separated. The [published parameters](https://github.com/frankarobotics/franka_ros/blob/develop/franka_description/robots/common/inertial.yaml) carry an explicit disclaimer. They are useful for observable dynamics, but link 1 alone implies a 1.301 m equivalent side. Instead of adopting arbitrary unobservable moments, I matched the predicted joint mass matrices M and holding torques G while requiring physically realizable bodies.
-- `identify.py` uses 128 scrambled Sobol poses within the [FER ranges](https://github.com/frankarobotics/franka_description/blob/7aeeddc449edf8d62b594f9e36a81da53e7796f9/robots/fer/joint_limits.yaml), seed 0. Each link's support consists of collision-hull extremes in the directions from {−1,0,1}³, their midpoints to the mean hull vertex and that mean. A unit mass at a point contributes JᵀJ and 9.81 times the vertical row of its linear Jacobian. Solve for nonnegative weights with each total mass fixed, minimizing the sum of squared Frobenius residuals for M and G, each divided by its target's squared norm, plus 10⁻⁶ times squared weight norm to resolve poorly identified directions. Recover central moments by translation. Of the moving links, only the wrist needs a further constraint for the independent variations in `robosuite/utils/mjmod.py` (`DynamicsModder.__init__` and `randomize`).
-- For principal moments a ≤ b ≤ c, the smallest possible triangle margin is 0.98(a + b) − 1.02c = 0.98 tr(I) − 2c. This covers all axis orderings after perturbation because the worst candidate on the original axes is the largest original moment. For link 7, the first fit passed only the nominal inequality. `robust_tensor` minimizes squared Frobenius change of I over the same nonnegative point masses, retaining the mass and first moments. For fixed center each tensor is linear in the weights. For a violating maximum eigenvector q, add the linear constraint 0.98 tr(I) − 2 qᵀIq ≥ 2 × 10⁻⁹ kg·m² and solve again. The extra margin covers XML rounding. The small weight regularizer in the quadratic objective (10⁻¹⁴ on the Hessian diagonal) resolves null directions. Eight cuts give a change of 0.00027307 kg·m² in Frobenius norm. First moments agree within 3 × 10⁻¹⁴ and nonnegativity holds to 10⁻¹² kg (`identify.txt`). Only the six link 7 tensor entries change relative to the reviewed XML (`git -C "$U" diff b257e0b5 HEAD -- robosuite/models/assets`). This is an offline identification constrained by measured dynamics and geometry. Unobservable material distribution, including motion of the base, remains uncertain.
-- The [Hand inertias](https://github.com/frankarobotics/franka_description/blob/7aeeddc449edf8d62b594f9e36a81da53e7796f9/end_effectors/franka_hand/inertials.yaml) and [finger assembly frames](https://github.com/frankarobotics/franka_description/blob/7aeeddc449edf8d62b594f9e36a81da53e7796f9/end_effectors/common/franka_hand.xacro) supply a 0.6544 kg palm and two 0.0291 kg sliders with the rubber tips included in each rigid finger. Rotate the palm data +90° about z with this asset's mesh and mirror the right finger by the specified 180° rotation. Leave the original slide origins at 52.4 mm, versus 58.4 mm in that description, preserving contact and kinematic geometry. Child pad contact boxes have zero separate moments and mass. Explicit zeros prevent automatic inertia inference from the boxes. The bare flange is a frame, with link 7 and the mounted tool already counted. There is no independent measured pad mass to justify another split. The component total of 0.7126 kg differs from the [Hand manual's nominal 0.73 kg](https://franka.de/hubfs/Product%20Manual%20Franka%20Hand_R50010_1.2_EN.pdf?hsLang=en#page=22). I used the internally consistent component set without a guessed residual payload.
-- `hardware.py` verifies masses, centers and rotated full tensors after MJCF compilation, as well as zero extra flange and tip mass. The arm including base totals 17.891401 kg. On 1,024 different Sobol poses, seed 1, the compiled bare moving links excluding armature give relative RMS errors versus the identification of 0.469% for M and 0.031% for G, down from 49.49% and 16.58%. Direct FR3 substitution gives 5.13% and 3.10% for those targets (`identify.txt`). Before reserving the perturbation margin, the same pose errors were 0.465% and 0.031% (`identify.txt`, nominal). This checks fidelity to the identification on withheld poses. The following checks use actual torques.
+Peak J7 speed during the first second increases from 1.62–2.04 to 3.03–3.28 rad/s, above the cited FER nominal motion limit of 2.61 rad/s. On final seed 2 the largest excursion beyond a modeled soft arm joint limit is 0.00252 rad. The torque checks pass, and motion limits remain a separate limitation for any hardware comparison. [Logged speeds and limit excursions](runs/extra-revision-2/work.txt) · [Previously checked motion specification](runs/extra-revision-2/previous-fix.md#correctness)
 
-**Hardware cross-checks.** `evidence/hardware.txt` reports joint-wise results and every trial. For [the authors' excitation recording](https://github.com/marcocognetti/FrankaEmikaPandaDynModel/tree/24d85ce4e648e2e894c832bfeee9b16711eb1a1a/matlab/data/Exciting_Traj/Trajectory_1/rbt_log), I interpolated at 1 ms, filtered positions, speeds and measured torques at 1 Hz, differentiated speed, trimmed 1 s at each end and took every tenth sample. At 1,900 samples the bare link-side inverse dynamics RMSE falls from 2.334 to 0.445 N·m. Adding the same [identified friction](https://github.com/marcocognetti/FrankaEmikaPandaDynModel/blob/24d85ce4e648e2e894c832bfeee9b16711eb1a1a/matlab/dyn_model_panda/get_FrictionTorque.m) to both estimates gives 2.311 to 0.328 N·m. Treating the hand as attached instead gives 1.909 to 1.608 N·m with friction. I report both because mounting is uncertain. This is data from the identification project. `mj_rne` is checked against the generalized mass matrix minus separate armature, times acceleration, plus bias.
+For attribution, apply each revision 2 delta independently on the returned tree. The drive-only Door run retains the returned seed 0 hash because its live bounds are static. The wrist-only run reproduces the final seed 0 hash. In the signed Lift event the drive-only export restores the rate and the wrist-only export still jumps at about 4,500 N·m/s. The returned wrist XML and the drive-only wrist XML have the same blob, so the saved geometric counterexamples also apply to the latter. The original evidence isolates the pad, remaining arm inertias, rated effort and slew changes from the pin on separate variants. [Original ablations](evidence/ablate.txt) · [Revision 2 export and replay checks](runs/extra-revision-2/resume/verify.txt) · [Signed isolation](evidence/extra-revision-2/return-results.txt)
 
-For a separate check I used the [NAD Franka lift-and-hold test data](https://huggingface.co/datasets/frankzydou/NAD/tree/88838bce278e381a830a71af83e27dfbb1dac414/data/franka/lift_hold/test) for 200–600 g loads. The force label persists through approach and release. An initial calculation applying it throughout misclassified unloaded samples. The check now requires all joint speeds under 0.01 rad/s and separates fully open samples from closed trials with width signal below 0.5 and grip height at least 5 cm above the initial height. Gravity plus the labeled downward force at the grip site gives held RMSE 1.750 → 0.471 N·m. Open-hand gravity alone gives 1.292 → 0.287 N·m. Aggregate errors improved on every load. Some individual axes still have larger errors, for instance held joint 3 at 0.284 → 0.465 N·m. The payload lever arm, quasi-static selection and friction are sources of uncertainty. These comparisons do not validate door opening on hardware.
-
-**Replay and individual interventions.** `measure.py` imports the case measurement code, groups massless frames with their parent and checks each integration-state hash, the 25-fold action repeats and the actual step-start forces. Static inverse dynamics independently recovers G at every logged pose. `metrics.json` holds full vectors, time digests, contacts, constraints, sampled force balances, speeds, accelerations, power, energy and warnings. `diagnostics.py` reads those results and `ablate.json`.
-
-The inertia bound follows from tr(I) = 2m times the sum of coordinate variances, each at most range²/4. Before correction, trace / bound was 5.64 for the base, 4.09–6.64 for links 1–6, 17.43 for link 7, 17.07 for palm plus flange, 123.88 for each slider and 10,416.67 per pad. Each equivalent air-box side of a pad was 2.449 m. After correction all centers lie inside their geometry boxes and the largest ratio is 0.555 or less. At the identical 1 s state from the original replay the joint 5 fluid torque changes from +15.05166 to −0.00007040 N·m. The corresponding unsaturated OSC request changes from −26.342 to −18.402 N·m. The remaining request exceeds 12, so correcting the bodies alone cannot replace the actuator limits.
-
-`ablate.py` compiles isolated asset changes in memory at the exported simulator's XML reader, activates the gravity-free command limiter alone for the drive intervention and runs the untouched seed 0 episode. It asserts that the unmodified and complete endpoints match the independent replay hashes. Each individual row starts from the original. Shoulder denotes joints 1–4, tip removes both extra pad inertias, finger replaces both sliders, wrist replaces link 7, proximal replaces links 1–6, bodies includes all inertias and model adds the effort ranges. Intermediate rows are causal probes and may omit or double-count mass. M55 and M77 are generalized inertia in kg·m², including unchanged armature, evaluated along with raw and air torque at that same frozen pose and velocity. The peak and hinge columns come from actual rollouts. Torques are in N·m, rates in N·m/s, angles in rad and speeds in rad/s. All original over-limit joint 5 steps preceded contact. Rate counts sum individual joint intervals. Gap is the grip-site to handle-center distance. Power is the range over individual actuators and net work sums their final cumulative work.
-
-| Replay | Peak U₅ | U₅ > limit, steps | Peak abs E₅ | Peak rate J5 | Peak rate all | Steps over rate, summed | Peak abs air₅ |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| as_is | 26.342 | 540 | 25.21121 | 7100.2918 | 8320.1885 | 376 | 16.585 |
-| fixed0 | 12.0 | 0 | 11.79115 | 999.999 | 999.999 | 0 | 0.00016379 |
-| base1 | 27.1243 | 537 | 26.26531 | 7002.3388 | 8572.6802 | 376 | 17.492 |
-| fixed1 | 12.0 | 0 | 12.0 | 999.999 | 999.999 | 0 | 0.00018433 |
-| base2 | 28.7606 | 541 | 28.72276 | 6780.2465 | 10994.464 | 389 | 18.29 |
-| fixed2 | 12.0 | 0 | 12.0 | 999.999 | 999.999 | 0 | 0.00021797 |
-
-| Replay | First touch s | Gap at 3.5 s, mm | Final hinge | Max hinge | Final latch | Reward | Peak J6 speed | Peak J7 speed |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| as_is | 3.716 | 5.16 | 0.402647 | 0.402969 | 1.00281 | 1.0 | 2.459 | 1.618 |
-| fixed0 | 1.812 | 104.69 | 0.008934 | 0.008934 | -0.001275 | 0.0 | 2.896 | 3.03 |
-| base1 | 3.716 | 5.31 | 0.402614 | 0.402962 | 1.0077 | 1.0 | 2.495 | 1.804 |
-| fixed1 | 2.16 | 100.7 | 0.00641 | 0.00641 | 0.023144 | 0.0 | 2.955 | 3.11 |
-| base2 | 3.716 | 5.56 | 0.402584 | 0.402899 | 1.011904 | 1.0 | 2.485 | 2.044 |
-| fixed2 | 2.508 | 86.22 | 0.009714 | 0.009714 | -0.00358 | 0.0 | 2.939 | 3.282 |
-
-| Replay | K max, J | Mechanical, J | Net work, J | Drive power, W | Contacts max | Max overlap, mm | Handle normal max, N | Iterations max |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| as_is | 7.866 | 209.4 to 230.34 | 63.16 | -26.47 to 37.24 | 9 | 0.487 | 43.03 | 9 |
-| fixed0 | 11.141 | 206.97 to 248.09 | -24.72 | -66.44 to 65.39 | 6 | 0.775 | 43.26 | 7 |
-| base1 | 8.367 | 209.14 to 230.62 | 64.46 | -29.34 to 39.78 | 9 | 0.481 | 44.9 | 9 |
-| fixed1 | 11.925 | 204.16 to 248.26 | -27.67 | -71.36 to 66.09 | 5 | 0.75 | 50.52 | 7 |
-| base2 | 9.366 | 208.85 to 230.86 | 65.71 | -34.47 to 44.99 | 9 | 0.477 | 43.97 | 9 |
-| fixed2 | 13.583 | 199.82 to 248.56 | -31.51 | -80.43 to 66.05 | 6 | 0.941 | 48.63 | 7 |
-
-| Seed 0 change | M55 | M77 | Raw J5 | Air J5 | Replay peak abs U₅ | Final hinge | Peak J7 speed |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| original | 1.573181 | 0.914641 | -26.342 | 15.0516597 | 26.342 | 0.40264746 | 1.6176 |
-| all | 1.049872 | 0.71852 | -18.40153 | -7.04e-05 | 12.0 | 0.00893396 | 3.0305 |
-| shoulder | 1.573181 | 0.914641 | -26.342 | 15.0516597 | 26.342 | 0.40264746 | 1.6176 |
-| joint5 | 1.573181 | 0.914641 | -26.342 | 15.0516597 | 12.0 | 5.9e-07 | 2.1868 |
-| tip | 1.552093 | 0.894596 | -26.26218 | 0.3250319 | 15.96487 | 0.00592654 | 3.0679 |
-| finger | 1.546414 | 0.904509 | -25.94704 | 15.0038084 | 26.2306 | 0.40262192 | 1.6294 |
-| palm | 1.480997 | 0.846474 | -26.06534 | 14.839617 | 27.3279 | 0.06105915 | 1.7154 |
-| flange | 1.514702 | 0.864641 | -25.65328 | 15.0303046 | 26.67868 | 0.23007774 | 1.6863 |
-| wrist | 1.528556 | 0.866865 | -26.30032 | 15.0396699 | 27.08855 | 0.33811992 | 1.6807 |
-| proximal | 1.293016 | 0.914641 | -19.9323 | 15.0197964 | 22.97015 | 0.1112959 | 1.6183 |
-| base | 1.573181 | 0.914641 | -26.342 | 15.0516597 | 26.342 | 0.40264746 | 1.6176 |
-| drive | 1.573181 | 0.914641 | -26.342 | 15.0516597 | 24.46593 | 0.40245975 | 1.641 |
-| link1 | 1.573181 | 0.914641 | -26.19946 | 15.0516597 | 26.28941 | 0.40263836 | 1.6164 |
-| link2 | 1.573181 | 0.914641 | -26.17743 | 15.0516597 | 26.2129 | 0.40263969 | 1.6152 |
-| link3 | 1.573181 | 0.914641 | -25.79942 | 15.0516597 | 25.93563 | 0.40249096 | 1.6008 |
-| link4 | 1.573181 | 0.914641 | -25.85136 | 15.0516597 | 25.96051 | 0.40249763 | 1.6049 |
-| link5 | 1.384789 | 0.914641 | -22.52789 | 15.028529 | 24.61241 | 0.40259336 | 1.639 |
-| link6 | 1.481409 | 0.914641 | -25.01074 | 15.0429271 | 25.58912 | 0.40271365 | 1.6219 |
-| bodies | 1.049872 | 0.71852 | -18.40153 | -7.04e-05 | 13.81553 | 0.01324836 | 3.0839 |
-| model | 1.049872 | 0.71852 | -18.40153 | -7.04e-05 | 12.0 | 0.01321694 | 3.0839 |
-
-**What changed in motion.** At 1 s on seed 0 the actual replay motor torque is +2.855 N·m after correction. That differs from the frozen-state request because the arm has already moved differently. At steps 574→575 the J5 command change falls from −14.20058 to −1.999998 N·m. The reconstructed applied torque equals the recorded control, and re-forwarding each logged state reproduces passive, bias and actuator forces exactly. Projected gravity and independent inverse dynamics agree within 5 × 10⁻¹⁴ N·m. No solver warning occurred, including the isolated tests. In each 10 s replay the corrected approach touches earlier and leaves a large grip-to-handle gap by 3.5 s. All final hinge angles are below Door's 0.3 rad threshold. The recordings used the former dynamics. They do not show what a retuned policy or a physical arm would do.
-
-**Energy and limits.** `MUJOCO_GL=disabled $CAPRUN "$PY" "$E/work.py" > "$E/work.txt"` integrates step-start generalized forces against actual displacement. Over the first second, before contact, fluid work changes from a loss of 39.46–41.60 J across the original seeds to a loss of 0.00269–0.00359 J corrected. Instantaneous fluid power stays nonpositive within 10⁻¹⁰ W. The fixed arm reaches higher kinetic energy but loses 4.72–5.69 J of total mechanical energy in that interval. The absolute discrete balance residual stays below 0.285 J. Over the full episode negative drive work accompanies the falling gravitational potential. `metrics.json` uses the logger's velocity-based work sum, while `work.py` uses displacements. The two quadratures need not coincide.
-
-Removing the spurious braking exposes a limitation. Wrist speeds exceed the [FER nominal motion limits](https://frankarobotics.github.io/docs/robot_specifications.html) of 2.61 rad/s for 0.216–0.304 s on J6 and 0.388–0.490 s on J7. All peaks occur before contact. The pad-only test already gives 3.068 rad/s on J7. On seed 2 the soft joint 2 upper limit is exceeded by 0.00253 rad. These recorded actions would be unsuitable as hardware reference motions. The torque-control requirements specify a command-rate condition distinct from motion-generator constraints. The simulator still has no firmware speed governor. Adding a speed clamp or guessing additional damping would change the accepted physical problem and could hide that limitation.
-
-`interface.py` checks the first command (maximum absolute value below 3 × 10⁻¹⁴ N·m), the nominal envelope (rounding residual below 8 × 10⁻¹⁵ N·m) and a linear midpoint reconstruction at 1 kHz. Every reconstructed backward difference stays below 1000 N·m/s. This establishes a feasible interpolation of the 2 ms endpoints. Holding each value for 2 ms and then jumping to the next at 1 kHz would not ensure it. An illustrative [100 Hz filter](https://github.com/frankarobotics/libfranka/blob/main/src/lowpass_filter.cpp) followed by [rate limiting](https://github.com/frankarobotics/libfranka/blob/main/src/control_loop.cpp) shifts the command by up to 1.592 N·m. Adding modeled gravity and identified friction on the same motion gives a hypothetical J5 peak of 12.3725 N·m on seed 2 (`interface.txt`). This is a sensitivity check, separate from simulated motor output. [Real-time signal handling](https://frankarobotics.github.io/docs/doc/libfranka/docs/overview.html) and the internal friction law are outside this ideal-drive model.
-
-`python3 -B "$E/verify.py"` checks the source digests, branch, patch bytes, compilation geometry, control and force errors, state hashes including the cumulative run, and artifact size. See `evidence/verify.txt`.
+The simulated rate claim covers enabled, feasible updates with the released engine and stock drives. The live-bound proof assumes the stock scalar direct motor mapping. The arm model gives no evidence about the physical firmware, its filters or friction control. No real-door trajectory or policy retraining was tested.
 
 ## interactions
-`pjl/history.md (not included)` contains no earlier approved corrections. The starting patch is empty. `bash "$E/package.sh"` checks the local branch delta against `fix.diff` and `current.diff` byte for byte. `$RUN --base "$F/current.diff" --seed 0 --out "$R/current"` in `replay.sh` and the same force reconstruction give 12 N·m peak J5, 999.999 N·m/s peak command rate, −0.00007040 N·m at the common air-load state, final hinge 0.008934 rad and integration hash `6b322a0bd59f2566caba5e319ae8b26eee30be14a81981fcd7b890477509557f`, identical to `fixed0`.
+
+The R01 base is empty and there are no earlier approved fixes for this case. The fix and cumulative diffs match the branch delta from the pin byte for byte. The cumulative export reproduces the final seed 0 state hash and key metrics, and the Lift transition reruns against it. [Package verification](runs/extra-revision-2/package.log) · [Export and replay checks](runs/extra-revision-2/replay.log)
 
 ## video
-```bash
-$VIDEO "$C/runs/as_is" "$R/fixed0" --out "$E/key.mp4" --cam handle --t0 1.3 --t1 5.5 --slow 1.5 --labels "as is" "fixed"
-wc -c "$E/key.mp4"
-$CAPRUN ffmpeg -v error -i "$E/key.mp4" -f null -
-```
 
-`evidence/key.mp4` is 648,627 bytes, 190 frames, 1280 × 480 at 30 fps, decoded without error. Both views use seed 0, handle camera, 1.3–5.5 s at 1.5× slow motion. The right side uses the real branch patch.
+[Side-by-side clip](evidence/key.mp4) renders the R01 uncorrected seed 0 and the final seed 0 from their own saved logs. It uses the case's handle camera, 1.3–5.5 s window and 1.5× slowdown. The saved output decoded successfully with ffmpeg and contains 190 frames at 1280 × 480 and 30 fps. It is 647,792 bytes and the local evidence copy has the same SHA-256 as the render, `d6039637bdff7da63d400b1d1145673adb823cbd37bfb0c80d99180b434868d5`. [Render log](runs/extra-revision-2/video.log) · [Decode and digest](evidence/extra-revision-2/video-verify.txt)
+
+```bash
+N=pjl/fixes/door-F01/runs/extra-revision-2
+MUJOCO_GL=egl PYOPENGL_PLATFORM=egl python3 -B sim/tools/video.py \
+  pjl/cases/door-R01/runs/as_is "$N/B0" --out "$N/key.mp4" \
+  --cam handle --t0 1.3 --t1 5.5 --slow 1.5 --labels "as is" "fixed"
+python3 -B sim/tools/execution.py ffmpeg -v error -i "$N/key.mp4" -f null -
+```
 
 ## balance
-The MJCF holds constant model data. Geometry, collision and friction parameters, global fluid settings, task thresholds, policy and timestep are untouched. Fixing only the pads leaves 0.325 N·m at the common state, fixing only the joint 5 range leaves 15.052 N·m, and adding only the command limiter leaves a replay peak of 24.466 N·m. The per-link tests distinguish effects on the controller from the tip-dominated passive torque. The base has negligible effect bolted down, but fails the same support bound and is carried by mobile robots. The effort test deliberately drives through the shoulder range that Door does not reach.
 
-There is no new user knob. A model-level rate and the arm-part check are necessary to avoid limiting unrelated actuators. A previous time and applied command per arm support start, reset, rewind and resumption. A held motor needs an updated gravity subtraction whenever the pose moves. The disabled path only observes the applied torque. The live mass sum removes the need for a global recomputation of model constants. The gravity-disabled path respects MuJoCo's setting and the regression covers it. The offline hull fit introduces no runtime solver or data dependency. The first vectorized Python implementation took a pooled 7.115 s against 6.375 s for the pin on the same 12 Door pairs (`runs/pilot/cost`). I fused the small vector operations into the existing `jit_decorator` path. With `MUJOCO_GL=disabled PYTHONPATH=EXPORT $CAPRUN "$PY" "$E/profile_run.py"`, `_limit_arm_torque` accounted for 0.580 s in `runs/fixed0.prof` and 0.316 s in `runs/compiled.prof` over 5,000 calls. These are instrumented diagnostics under varying machine load. That compiled version still measured +6.90%, +5.30% and +8.44% on individual Door recordings across 9 pairs each, even though its pooled result was +2.81% (`runs/compiled/evidence/cost.md`). The arm reference update took 0.662 s in that profile. It obtained four Jacobians because each site velocity queried the same Jacobian as the corresponding controlled columns. I replaced the duplicated single- and multiple-site paths with one `mj_jacSite` call producing both halves. Velocities still use all degrees of freedom, including base motion. To check that optimization, I ran the following on the final export.
-
-```bash
-FIXROOT=$(python3 -B -c "import json;print(json.load(open('$R/fixed0/run.json'))['export'])")
-MUJOCO_GL=disabled PYTHONPATH="$FIXROOT" $CAPRUN "$PY" "$E/reference.py" > "$E/reference.txt"
-MUJOCO_GL=disabled PYTHONPATH="$FIXROOT" $CAPRUN "$PY" "$E/profile_run.py" > "$R/final.prof"
-```
-
-At 101 logged states every reference field matches the pin byte for byte with both one and two reference sites. Five interleaved measurements of 5,000 single-site calls give medians of 0.155 → 0.067 s (`reference.txt`). In `runs/final.prof` the revised limiter takes 0.197 s across 5,000 calls and the episode hash agrees with the logged fixed replay. These profiles illustrate where time goes. The full interleaved runs above determine cost. There is no cheaper setting to select for the fixed hardware limits.
+A force snapshot immediately after stepping preserves the actual history through later forward evaluations, including enabled updates, live limits and disabled intervals. One optional array per rate-limited simulation stores the snapshot and the controller reuses its arm history for the gravity subtraction. The projection remains scalar clamps in the compiled loop. The wrist optimization runs offline and the simulator loads the fitted moments from the Panda asset. Reusing the prior principal frame and fitting only its three moments limits changes to the identified model.
 
 ## pr_text
-Correct Panda arm effort, torque-command slew and Franka Hand inertia
 
-### What this does
+Correct Panda effort, restart slew and wrist mass properties
 
-In a latched Door replay the Panda applied 26.34 N·m at joint 5 before contact. A pad weighing 10 g had the rotational inertia of a 2.45 m cube at that mass. MuJoCo used those dimensions for drag. At the same pose and velocity, correcting the assembly reduces the joint 5 air torque from 15.05 N·m to less than 0.0001 N·m. Related to [#853](https://github.com/ARISE-Initiative/robosuite/issues/853) and overlaps [#855](https://github.com/ARISE-Initiative/robosuite/pull/855).
+The Panda wrist could exceed its rated actuator effort in Door, and oversized body inertias amplified air drag. Use the rated Panda effort ranges, correct arm and Franka Hand model properties, and constrain gravity-free torque updates using actual force from the last physics step. The limiter tracks force through live control and force changes and disabled intervals. The new link 7 tensor keeps its mass, center and axes and has nonnegative mass witnesses in the collision hull at all eight stock inertia perturbation corners.
 
-- Set the Panda motors to the [specified effort ranges](https://github.com/frankarobotics/franka_ros/blob/develop/franka_description/robots/panda/joint_limits.yaml). Bound the change in the gravity-free arm command using [libfranka's rate](https://github.com/frankarobotics/libfranka/blob/main/include/franka/rate_limiting.h#L21-L42) and at most one simulation step of elapsed time. Track held motor torque during disabled steps so re-enabling an arm cannot accumulate a larger allowance. Compute gravity from current body masses and positions, including after domain randomization. Keep the ideal motor saturated after gravity is restored. This approximates [external torque control](https://frankarobotics.github.io/docs/robot_specifications.html), without simulating the firmware, its filters or a speed governor.
-- Use [Franka Hand component data](https://github.com/frankarobotics/franka_description/blob/7aeeddc449edf8d62b594f9e36a81da53e7796f9/end_effectors/franka_hand/inertials.yaml) in the mesh frames. Count each finger and pad once. Keep the contact boxes and remove the extra load on the empty mounting frame.
-- Use [manufacturer-recommended link masses](https://github.com/frankarobotics/franka_description/issues/23) and fit the moving links to [published Panda dynamics](https://github.com/frankarobotics/franka_ros/blob/develop/franka_description/robots/common/inertial.yaml). The fit constrains mass distributions to the convex collision solids. The link moments are estimates, with no changes to joint armature or policy gains.
-- Reuse a single site Jacobian for the arm's velocity and reference updates to offset the drive calculation. The controlled columns still exclude unrelated joints while the site velocity includes base motion.
+The 500 Hz Lift regression covers both signs and preserves the earlier 10 Hz pause fix. The revised nominal model agrees with published excitation and held-load data comparably to the previous fit. The same three Door actions respect the 12 N·m joint 5 cap and enabled slew bound. Those recordings lose the original grasp and no longer open the door.
 
-To reproduce the offline fit, use [FR3 masses](https://github.com/frankarobotics/franka_description/blob/7aeeddc449edf8d62b594f9e36a81da53e7796f9/robots/fr3/inertials.yaml) and the matching FER joint frames. Take the convex hull of unique STL vertices on each link. Use the unique maximizing vertices along the Cartesian product of {−1,0,1} on three axes, their midpoints to the hull vertex mean and the mean. On 128 scrambled SciPy Sobol configurations (seed 0, scaled to FER joint ranges), form joint inertia and gravity per unit point mass using JᵀJ and 9.81 Jz. Fit nonnegative point masses summing to the specified link masses by least squares against the Gaz model. Normalize each target block by its Frobenius norm and add 10⁻⁶ times the squared weight norm. Convert the fitted point sets to central tensors. For link 7, preserve the mass and center and minimize squared tensor change over the same nonnegative support under 0.98 tr(I) ≥ 2 λmax(I) with a rounding margin. Apply the constraint along each violating principal axis until satisfied. This keeps the wrist physically feasible throughout the default independent ±2% inertia variation and requires no new runtime dependencies.
-
-### How it was tested
-
-- Added Lift regression tests for compiled inertia, effort saturation, reversal, reset, mass changes, arm reactivation and command rate using independent zero-speed gravity. Checked the worst-case inertia inequality and repeated the wrist perturbation test. All 100 draws passed. During a disabled hold, the motor command stays fixed and its gravity-free equivalent can drift outside the recommended band as the arm moves (0.0714 N·m or less in these tests).
-- Compared bare-arm link torques with [recorded excitation data](https://github.com/marcocognetti/FrankaEmikaPandaDynModel/tree/24d85ce4e648e2e894c832bfeee9b16711eb1a1a/matlab/data/Exciting_Traj/Trajectory_1/rbt_log). With the same identified friction, RMS error fell from 2.31 to 0.33 N·m. In a [separate loaded hold check](https://huggingface.co/datasets/frankzydou/NAD/tree/88838bce278e381a830a71af83e27dfbb1dac414/data/franka/lift_hold/test) it fell from 1.75 to 0.47 N·m.
-- Replayed three latched Door recordings with the same actions. Joint 5 now peaks at 12 N·m and the maximum gravity-free rate is 999.999 N·m/s. **The recordings no longer open the door.** Their approach misses the original grasp. Wrist speeds can exceed the nominal FER motion limits. Policies trained against the previous dynamics may need retraining. No real-door experiment was performed.
-- Checked multi-arm, mobile, alternate-gripper, tool-free and hand-only setups. Both Sawyer controls without Panda parts retained identical integration-state hashes. The full suite went from 261 to 265 passing tests with 61 skipped and no failures on either version. The existing Black and isort complaints about suction_gripper.py remain.
-
-### How to checkout & try? (for the reviewer)
-
-From a checkout of this branch with robosuite's test dependencies installed, run
+The upstream suite completed with 268 passes and 61 skips. The signed Lift regressions exercise control and force bounds, including restoration after a mandatory drop, with both split and full physics. The earlier pause regression also passes.
 
 ```bash
-PYTEST_ADDOPTS='-q tests/test_robots/test_panda.py' python -m pytest
-python -m pytest
+python -m pytest tests/test_robots/test_panda.py \
+  -k 'torque_rate_at_live_motor_limits or torque_rate_at_reenable'
 ```
 
 ## review_answers
-1 | Track held motor torque minus current gravity on every disabled step and cap the resume interval at one step. Added a moving-arm pause and reversal regression. | `evidence/transitions.txt`, `evidence/hold.txt`, `tests/test_robots/test_panda.py` and correctness.
-2 | Sum current body mass moments through the hinge subtree. Checked startup, a mid-run mass change, the refreshed-constants control and unrelated trajectories. | `evidence/transitions.json`, `evidence/spread.md`, tests and correctness.
-3 | Refit only the wrist tensor at fixed mass and center under the worst 2% triangle constraint. Rechecked compiled inertia, hardware residuals, rollouts, timing and video. | `evidence/identify.txt`, `evidence/transitions.txt`, `evidence/hardware.txt`, `evidence/metrics.json`, cost and video.
+
+1 | Verified both signed J5 restorations against the effective control and force intervals and the force sampled immediately after stepping. The drive-only export restores to ±4.999998 N·m, the wrist-only control reproduces the spike, and the original pause passes. | evidence/extra-revision-2/return-results.txt, runs/extra-revision-2/resume/prior-live-regressions.log and correctness.
+2 | Reproduced the returned wrist counterexamples and verified all eight fixed-mass, fixed-center, fixed-axis corners in the final collision hull. The corner mixture reconstructs stock draw 3779, and the nominal hardware fit and the separate Door delta both pass their checks. | evidence/extra-revision-2/wrist-witnesses.jsonl, evidence/extra-revision-2/wrist-draw.json, evidence/extra-revision-2/hardware.txt and correctness.
