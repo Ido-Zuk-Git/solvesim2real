@@ -470,6 +470,7 @@ summary:is(:hover,:focus-visible) { color: var(--green); background: var(--well)
   mask-image: linear-gradient(to bottom, transparent, black 16%, black 84%, transparent);
 }
 #grasp .scene {pointer-events:none}
+#grasp .contact { fill: none; stroke: #ffdb73; stroke-width: 1.75; stroke-linejoin: round }
 #grasp .sides, #grasp figcaption {
   position: absolute; left: max(var(--gutter),calc((100% - var(--measure)) / 2));
   right: max(var(--gutter),calc((100% - var(--measure)) / 2));
@@ -482,10 +483,11 @@ summary:is(:hover,:focus-visible) { color: var(--green); background: var(--well)
 #grasp .sides span:last-child { flex-direction: row-reverse }
 #grasp figcaption { bottom: 12px; color: var(--mist); font-variant-numeric: tabular-nums; font-size: 11px }
 #grasp .pr-caption { color: var(--gold) }
-#grasp.live {cursor:grab; touch-action:pan-y pinch-zoom; -webkit-tap-highlight-color:transparent; user-select:none}
+#grasp.live {cursor:grab; touch-action:pan-y pinch-zoom; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-touch-callout:none}
 #grasp.live:active { cursor: grabbing }
 #grasp .hint {
-  position: absolute; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  position: absolute; top: 80%; left: 50.7%; transform: translateX(-50%); pointer-events: none; white-space: nowrap;
+  text-shadow: 0 1px 3px #10231e, 0 0 5px #10231e;
   color: #e5eadd; font-size: 10px; letter-spacing: .09em; text-transform: uppercase; opacity: 0;
   transition: opacity 500ms var(--ease);
 }
@@ -497,6 +499,7 @@ summary:is(:hover,:focus-visible) { color: var(--green); background: var(--well)
 @media (max-width: 550px) {
   #grasp .scene { height: clamp(222px,59vw,272px) }
   #grasp .sides { top: 12px }
+  #grasp .hint { top: 73%; font-size: 9px; letter-spacing: .04em }
   #grasp figcaption { font-size: 10px; flex-wrap: wrap; gap: 3px 8px }
   #grasp .pr-caption { gap: 5px }
 }

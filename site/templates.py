@@ -153,7 +153,7 @@ def bench_table(rows: list[dict], states: list[str], root: str, tid: str = "", s
 
 # The home page hero, "the shared grasp" (motion: static/hero.js; styles: the #grasp rules in static/style.css).  The
 # caption and label are written here as well, so they are right before the script runs (and without it).
-HERO = """<figure id="grasp" role="img" aria-label="@@LABEL@@">
+HERO = """<figure id="grasp" role="img" aria-label="@@LABEL@@" data-left="open" data-right="open" data-held="none">
   <svg class="scene" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1150 414">
     <defs>
       <radialGradient id="g-room" cx=".43" cy=".42" r=".76">
@@ -195,14 +195,14 @@ HERO = """<figure id="grasp" role="img" aria-label="@@LABEL@@">
       <linearGradient id="g-front" gradientUnits="userSpaceOnUse" x1="-1" x2="48">
         <stop stop-color="black"/><stop offset="1" stop-color="white"/>
       </linearGradient>
-      <mask id="g-solid-mask" maskUnits="userSpaceOnUse" x="-880" y="-145" width="930" height="255">
-        <rect x="-880" y="-145" width="930" height="255" fill="url(#g-front)"/>
+      <mask id="g-solid-mask" maskUnits="objectBoundingBox" x="-2%" y="-7%" width="104%" height="114%">
+        <rect x="-930" y="-145" width="980" height="255" fill="url(#g-front)"/>
       </mask>
       <linearGradient id="g-weld" gradientUnits="userSpaceOnUse" x1="-30" x2="4">
         <stop stop-color="black"/><stop offset=".55" stop-color="white"/><stop offset="1" stop-color="black"/>
       </linearGradient>
-      <mask id="g-weld-mask" maskUnits="userSpaceOnUse" x="-880" y="-145" width="930" height="255">
-        <rect x="-880" y="-145" width="930" height="255" fill="url(#g-weld)"/>
+      <mask id="g-weld-mask" maskUnits="objectBoundingBox" x="-2%" y="-7%" width="104%" height="114%">
+        <rect id="g-contact" x="-930" y="-145" width="980" height="255" fill="url(#g-weld)"/>
       </mask>
       <linearGradient id="g-top-shade" x2="0" y2="1">
         <stop stop-color="#0c1512" stop-opacity=".91"/><stop offset=".43" stop-color="#0c1512" stop-opacity=".76"/><stop offset="1" stop-color="#0c1512" stop-opacity="0"/>
@@ -213,7 +213,7 @@ HERO = """<figure id="grasp" role="img" aria-label="@@LABEL@@">
       <pattern id="g-returns" width="54" height="51" patternUnits="userSpaceOnUse"></pattern>
       <g id="g-stock"></g>
       <g id="g-cloud"></g>
-      <g id="g-cut" fill="none" stroke="#ffdb73" stroke-width="1.75" stroke-linejoin="round"></g>
+      <g id="g-cut"></g>
       <pattern id="g-grain" width="117" height="107" patternUnits="userSpaceOnUse"></pattern>
     </defs>
     <rect id="g-backdrop" fill="url(#g-room)"/>
@@ -223,9 +223,21 @@ HERO = """<figure id="grasp" role="img" aria-label="@@LABEL@@">
       <g id="g-dust"></g>
       <g id="g-trails"></g>
       <g id="g-left">
-        <use href="#g-cloud"/>
-        <use href="#g-stock" mask="url(#g-solid-mask)"/>
-        <use id="g-contact" href="#g-cut" mask="url(#g-weld-mask)"/>
+        <g id="g-sim-arm">
+          <use href="#g-cloud-arm"/>
+          <use class="solid" href="#g-arm" mask="url(#g-solid-mask)"/>
+          <use class="contact" href="#g-cut-arm" mask="url(#g-weld-mask)"/>
+        </g>
+        <g id="g-sim-upper">
+          <use href="#g-cloud-jaw-upper"/>
+          <use class="solid" href="#g-jaw-upper" mask="url(#g-solid-mask)"/>
+          <use class="contact" href="#g-cut-jaw-upper" mask="url(#g-weld-mask)"/>
+        </g>
+        <g id="g-sim-lower">
+          <use href="#g-cloud-jaw-lower"/>
+          <use class="solid" href="#g-jaw-lower" mask="url(#g-solid-mask)"/>
+          <use class="contact" href="#g-cut-jaw-lower" mask="url(#g-weld-mask)"/>
+        </g>
       </g>
       <g id="g-right">
         <use href="#g-arm"/>
