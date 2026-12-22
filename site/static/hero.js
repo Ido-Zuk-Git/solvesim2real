@@ -2,8 +2,8 @@
 // Data: the inline #hero-data JSON ({benchmarks: [{name, n, sent, merged}]}, written by build.py with the same counting as
 // the Benchmarks table: a PR once per URL; closed without merging = sent).  Sent PRs bring the sampled hand closer and gild
 // its fingertips; merges spread solid metal toward the wrist.  Runs only while the figure is on screen and the tab is
-// visible, with a still pose under prefers-reduced-motion. Visitors steer the solid hand and click or tap to catch
-// and release the floating cube (see "Play" below). A quiet hint fades after interaction. Loaded on the home page only.
+// visible, with a still pose under prefers-reduced-motion. Visitors steer both hands and pass the cube between them with the
+// corresponding mouse button or a tap on that half of the panel (see "Play" below). The hint fades after interaction.
 (() => {
   'use strict';
   const byId = id => document.getElementById(id);
@@ -83,9 +83,17 @@
   }
 
   // From proximal link to replaceable jaw pads, in painter's order.
-  stock.push('<g id="g-arm">');
-  casting([[-825,-88],[-650,-106],[-420,-24],[-376,15],[-392,55],[-453,53],[-661,-15],[-825,-8]],19);
-  stroke('M-810 -58 Q-685 -94 -583 -44 L-440 9','#586d60',7,true);
+  function startPart(name) {
+    stock.push('<g id="g-'+name+'">');
+    samples.push('<g id="g-cloud-'+name+'">');
+    cutEdges.push('<g id="g-cut-'+name+'">');
+  }
+  function endPart() {
+    for (const layer of [stock,samples,cutEdges]) layer.push('</g>');
+  }
+  startPart('arm');
+  casting([[-900,-88],[-650,-106],[-420,-24],[-376,15],[-392,55],[-453,53],[-661,-15],[-900,-8]],19);
+  stroke('M-885 -58 Q-685 -94 -583 -44 L-440 9','#586d60',7,true);
   casting([[-463,10],[-432,-7],[-248,-47],[-221,-33],[-222,11],[-407,74],[-447,66],[-465,44]],18);
   casting([[-413,9],[-270,-25],[-256,-21],[-260,-13],[-408,31],[-423,26]],4,'rubber');
   stroke('M-401 14 -276 -17','#96a99b',2,true);
@@ -105,10 +113,10 @@
     stroke('M-194 '+y+'h27','#6c7e73',2.7,true);
   }
   for (const x of [-192,-152]) for (const y of [-45,42]) bolt(x,y,3.4);
-  stock.push('</g>');
+  endPart();
   // Parallel jaws share the same section, including the inset rail and pad screws.
   for (const side of [-1,1]) {
-    stock.push('<g id="g-jaw-'+(side<0?'upper':'lower')+'">');
+    startPart(side<0?'jaw-upper':'jaw-lower');
     const mirror = pts => {
       const p=pts.map(([x,y]) => [x,side*y]);
       return side<0?p.reverse():p;
@@ -122,7 +130,7 @@
       stroke('M'+x+' '+(side*(22-i*.48))+'l1 '+(side*4),'#89948a',1.2);
     }
     bolt(-106,side*46,2.4);
-    stock.push('</g>');
+    endPart();
   }
   byId('g-stock').innerHTML=stock.join('');
   byId('g-cloud').innerHTML=samples.join('');
@@ -174,34 +182,45 @@
     +'<path d="m-25 -12 26 12 24-14M1 0v26" fill="none" stroke="#fff1b6" stroke-width="1.25"/>';
 
   const left=byId('g-left'), right=byId('g-right'), world=byId('g-world');
-  const front=byId('g-front'), weld=byId('g-weld'), contact=byId('g-contact');
+  const front=byId('g-front'), weld=byId('g-weld');
+  // Mask regions follow each part's bounding box. The gradients stay in hand coordinates.
+  // Padded x extents include the rear faces and gold strokes. Jaws move only along y.
+  function layers(id,min,max) {
+    const part=byId(id);
+    return {min,max,metal:part.querySelector('.solid'),gold:part.querySelector('.contact')};
+  }
+  const finishes=[layers('g-sim-arm',-915,-111),layers('g-sim-upper',-140,-1),layers('g-sim-lower',-140,-1)];
   const dustLayer=byId('g-dust'), glow=byId('g-glow');
   const hint=panel.querySelector('.hint');
-  let previousEdge=null;
+  let previousEdge=null, previousGold=false;
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const review=byId('grasp-review');
   let time=0, previous=null, frame=0, visible=false;
   let wantedSent=0, wantedMerged=0, sent=0, merged=0;
   let px=0, py=0, aimX=0, aimY=0, approach=1;
   let width=0, height=0, scale=1;
-  // Play: the pointer steers the solid hand on a stiff, damped spring. Click or tap to close its jaws around
-  // the floating cube, then open them to leave it drifting at the release point. The sampled twin chases the
-  // hand on a looser spring that tightens as sent and merged fixes grow. Positions are in unscaled scene units.
+  // Play: each mouse button (or tap on that side) toggles one hand. A close can miss, pick up a
+  // floating cube or join the other grip. Only opening releases a grip. Both hands reach along
+  // the same moving axis, with the twin's loose spring fading out as its pads seat on the brass.
   const real={x:0,y:0,vx:0,vy:0}, twin={x:0,y:0,vx:0,vy:0};
   const weight={x:0,y:0,angle:-11};
-  const upperJaw=byId('g-real-upper'), lowerJaw=byId('g-real-lower');
-  // In the hand frame the upper pad's front lip is at -18 and the lower pad's back lip at 18-4.
-  // Measure the clear half-opening from their midpoint to the outermost brass corner.
-  const pocketX=-21.5, pocketY=-2, restHalf=16, openHalf=44, emptyHalf=.5;
-  const cubeScale=.85, gripAngle=30.5, seatMs=240;
-  function brassHalf(across,angle) {
-    const radians=angle*Math.PI/180, s=cubeScale*Math.sin(radians), c=cubeScale*Math.cos(radians);
-    return Math.max(...outline.map(([x,y])=>Math.abs(across+x*s+y*c)));
+  let center={x:0,y:0,angle:-14}, pickup=null;
+  const cubeScale=.85, openHalf=44, emptyHalf=.5, reachMs=200, reachRadius=120;
+  // The tips stop four units short of the centre on each side. The innermost corners of
+  // the flat lips are at (-8,-18) on the upper front and (-10.6,14) on the lower back.
+  // Intersect each lip with its own sloping brass edge, allowing for both outline strokes.
+  function jawStop(x,a,b) {
+    const [ax,ay]=outline[a], [bx,by]=outline[b];
+    const slope=(by-ay)/(bx-ax);
+    return Math.abs(ay*cubeScale+(x-ax*cubeScale)*slope)+(.55*cubeScale+.425)*Math.hypot(1,slope);
   }
-  const gripHalf=brassHalf(0,gripAngle);
-  let closed=false, caught=false, halfGap=openHalf;
-  let seating=null;
-  const targetHalf=()=>closed?(caught?gripHalf:emptyHalf):openHalf;
+  function hand(group,id,top,bottom) {
+    return {group,upper:byId(id+'-upper'),lower:byId(id+'-lower'),top,bottom,
+      closed:false,holding:false,grip:0,empty:0,motion:null};
+  }
+  const sim=hand(left,'g-sim',jawStop(-8,0,1),jawStop(-10.6,6,7));
+  const solid=hand(right,'g-real',jawStop(8,1,2),jawStop(10.6,4,5));
+  const held=()=>sim.holding || solid.holding;
   let goalX=0, goalY=0, steering=false, lastInput=0, holdFor=0, limitX=0, limitUp=0, limitDown=0, moved=0, lastX=null, lastY=null;
   let touchStart=null, suppressClick=false;
   const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
@@ -230,8 +249,10 @@
   function settle() {
     sent=wantedSent; merged=wantedMerged; approach=1; px=0; py=0;
     Object.assign(real,{x:0,y:0,vx:0,vy:0}); Object.assign(twin,real);
-    seating=null;
-    halfGap=targetHalf();
+    pickup=null;
+    for (const h of [sim,solid]) {
+      h.motion=null; h.grip=Number(h.holding); h.empty=Number(h.closed && !h.holding);
+    }
   }
   function resize() {
     const rect=svg.getBoundingClientRect();
@@ -243,67 +264,90 @@
     }
     // Keep the fingers and cube large enough to read. Wider frames reveal the elbows.
     scale=Math.max(width/1290,Math.min(height/405,.61+width/2850));
-    // How far the hand and cube may travel: the arms run about 839 (left) and 767 (right) units from center, and their
-    // ends must stay past the panel edges; the cube stays clear of the labels and the caption, and rises less than it
-    // sinks because the real hand sits above it.
-    const ox=width*.507, reach=Math.min(scale*839-ox, ox+scale*767-width);
-    limitX=Math.max(0,Math.min(reach-36,width*.2))/scale;
+    // At -19 degrees the arm ends project 853 units left and 822 right. At most
+    // 654 and 636 units of that span the panel, leaving room for travel and parallax.
+    limitX=Math.min(width*.25/scale,170);
     limitUp=height*.13/scale; limitDown=height*.2/scale;
     goalX=clamp(goalX,-limitX,limitX); goalY=clamp(goalY,-limitUp,limitDown);
-    if (!caught) {
-      weight.x=clamp(weight.x,-limitX,limitX); weight.y=clamp(weight.y,-limitUp,limitDown);
-    }
-    if (hint) {hint.style.left=fix(ox)+'px'; hint.style.top=fix(height*.433+scale*60)+'px'}
+    weight.x=clamp(weight.x,-limitX,limitX); weight.y=clamp(weight.y,-limitUp,limitDown);
     draw();
   }
-  function placeCaughtWeight(x,y,angle,now) {
-    weight.x=x; weight.y=y; weight.angle=angle+gripAngle;
-    if (!seating) return;
-    // Use elapsed time since the click, even when the physics tick caps its step after a slow frame.
-    const u=clamp((now-seating.start)/seatMs,0,1);
-    const remaining=(1-u)*(1-u)*(1+2*u);
-    const along=seating.along*remaining, across=seating.across*remaining;
-    const radians=angle*Math.PI/180, c=Math.cos(radians), s=Math.sin(radians);
-    weight.x+=along*c-across*s;
-    weight.y+=along*s+across*c;
-    const relativeAngle=gripAngle+(seating.angle-gripAngle)*remaining;
-    weight.angle=angle+relativeAngle;
-    halfGap=Math.max(gripHalf+(seating.halfGap-gripHalf)*remaining,brassHalf(across,relativeAngle));
-    if (u===1) seating=null;
+  function smooth(t) {
+    const u=clamp(t,0,1);
+    return u*u*(3-2*u);
+  }
+  const mix=(a,b,u)=>a+(b-a)*u;
+  function blend(a,b,u) {
+    return {x:mix(a.x,b.x,u),y:mix(a.y,b.y,u),angle:mix(a.angle,b.angle,u)};
+  }
+  function pose(home,now) {
+    center=home;
+    if (pickup) {
+      // Reach the floating cube first, then carry it back to the steering point.
+      // Joining or leaving an existing grip never restarts this movement.
+      const elapsed=now-pickup.start;
+      if (elapsed<reachMs) center=blend(pickup.from,pickup.at,smooth(elapsed/reachMs));
+      else {
+        const carry=smooth((elapsed-reachMs)/150);
+        center=blend(pickup.at,home,carry);
+        if (carry===1) pickup=null;
+      }
+    }
+    center.x=clamp(center.x,-limitX,limitX); center.y=clamp(center.y,-limitUp,limitDown);
+    if (held() && (!pickup || now-pickup.start>=reachMs)) Object.assign(weight,center);
+  }
+  function drawHand(h,back,lag,now) {
+    if (h.motion) {
+      const u=smooth((now-h.motion.start)/h.motion.duration);
+      h.grip=mix(h.motion.grip,Number(h.holding),u);
+      h.empty=mix(h.motion.empty,Number(h.closed && !h.holding),u);
+      if (u===1) h.motion=null;
+    }
+    // All offsets are in the cube's frame. With both hands seated the only difference
+    // between their transforms is the reflection, regardless of pointer velocity.
+    // A miss advances just a little, leaving room for the other hand to bring the cube in.
+    const x=back*(1-h.grip)-6*h.empty, y=lag*(1-h.grip);
+    put(h.group,'transform','translate('+fix(center.x)+' '+fix(center.y)+') rotate('+fix(center.angle)+')'
+      +(h===solid?' scale(-1 1)':'')+' translate('+fix(-x)+' '+fix(y)+')');
+    const gap=stop=>openHalf+(stop-openHalf)*h.grip+(emptyHalf-openHalf)*h.empty;
+    put(h.upper,'transform','translate(0 '+fix(18-gap(h.top))+')');
+    put(h.lower,'transform','translate(0 '+fix(gap(h.bottom)-14)+')');
+    if (h===sim) {
+      const a=center.angle*tau/360, c=Math.cos(a), s=Math.sin(a);
+      const stream='translate('+fix(center.x-x*c-y*s)+' '+fix(center.y-x*s+y*c)+')';
+      put(trailGroup,'transform',stream);
+      put(incoming,'transform',stream);
+    }
   }
   function draw(now=performance.now()) {
     if (!width || !height) return;
     const still=reduced.matches, t=still?2:time;
     const breath=Math.sin(t*.61), sway=Math.sin(t*.29+.8);
-    const alignment=.55*sent+.45*merged, loose=1-alignment;
-    put(world,'transform','translate('+fix(width*.507+px*2.7)+' '+fix(height*.433+py*2.4)+') scale('+fix(scale)+')');
+    const alignment=.55*sent+.45*merged;
+    put(world,'transform','translate('+fix(width*.507+px*2.7)+' '+fix(height*.433+py*2.4)+') scale('+scale+')');
+    pose({x:real.x+breath*1.15,y:real.y+sway*1.5,angle:-14+breath*1.2-clamp(real.y*.035,-3,3)},now);
     const gap=(1-alignment)*(24+breath*4)+(1-approach)*54;
-    // Ease the twin's lead to keep a gap between the fingertips as the springs overshoot.
-    const cap=gap*.5, lead=twin.x-real.x, ahead=lead<=cap?lead:cap+6*Math.tanh((lead-cap)/6);
-    const tilt=clamp(twin.y*.035,-4,4)+loose*clamp(twin.vy*.012,-6,6);
-    put(left,'transform','translate('+fix(-13-gap+real.x+ahead)+' '+fix(4+gap*.31+sway*2+twin.y)+') rotate('+fix(-13.5+breath*1.5+tilt)+')');
-    const x=fix(real.x+breath*1.15), y=fix(real.y+sway*1.5);
-    const angle=fix(-17.5+.7*breath-clamp(real.y*.035,-4,4));
-    put(right,'transform','translate('+x+' '+y+') rotate('+angle+') scale(-1 1) translate('+(-pocketX)+' '+(-pocketY)+')');
-    if (caught) placeCaughtWeight(x,y,angle,now);
-    put(upperJaw,'transform','translate(0 '+fix(restHalf-halfGap)+')');
-    put(lowerJaw,'transform','translate(0 '+fix(halfGap-restHalf)+')');
+    const lead=clamp(twin.x-real.x,-45,gap), lag=clamp(twin.y-real.y,-20,20);
+    drawHand(sim,26+gap-lead,lag,now);
+    drawHand(solid,28,0,now);
     put(glow,'transform','translate('+fix(weight.x)+' '+fix(weight.y)+')');
     put(cube,'transform','translate('+fix(weight.x)+' '+fix(weight.y)+') rotate('+fix(weight.angle)+') scale('+cubeScale+')');
     // Submitted fixes reveal the contact surface. Merges carry it up the wrist.
     const firstFix=Math.min(1,sent*Math.sqrt(Math.max(1,total)));
     const edge=fix(-28+firstFix*36+sent*225+merged*560);
-    if (edge!==previousEdge) {
-      front.setAttribute('x1',-edge-16); front.setAttribute('x2',-edge+22);
-      weld.setAttribute('x1',-edge-17); weld.setAttribute('x2',-edge+13);
-      contact.setAttribute('opacity',sent>0?1:0);
-      previousEdge=edge;
+    const showGold=sent>0;
+    if (edge!==previousEdge || showGold!==previousGold) {
+      const start=-edge-16, end=-edge+22, goldStart=-edge-17, goldEnd=-edge+13;
+      front.setAttribute('x1',start); front.setAttribute('x2',end);
+      weld.setAttribute('x1',goldStart); weld.setAttribute('x2',goldEnd);
+      for (const {min,max,metal,gold} of finishes) {
+        put(metal,'display',start<max?'inline':'none');
+        put(metal,'mask',end<=min?'none':'url(#g-solid-mask)');
+        put(gold,'display',showGold && goldStart<max && goldEnd>min?'inline':'none');
+      }
+      previousEdge=edge; previousGold=showGold;
     }
     put(dustLayer,'transform','translate('+fix(4*Math.sin(t*.17)-px*4)+' '+fix(3*Math.cos(t*.19)-py*3)+')');
-    // The sampled streams feed the twin's fingertips, so they travel with it.
-    const stream='translate('+fix(twin.x)+' '+fix(breath*3+twin.y)+')';
-    put(trailGroup,'transform',stream);
-    put(incoming,'transform',stream);
     travelers.forEach(({el,phase,speed})=>{
       const position=((t*speed-phase)%100)/100;
       put(el,'stroke-dashoffset',fix(-position*100));
@@ -324,7 +368,6 @@
     const ease=1-Math.exp(-4*dt);
     sent+=(wantedSent-sent)*ease; merged+=(wantedMerged-merged)*ease;
     approach+=(1-approach)*(1-Math.exp(-1.45*dt));
-    if (!caught) halfGap+=(targetHalf()-halfGap)*(1-Math.exp(-16*dt));
     // A few idle seconds, or the pointer leaving, returns the real hand to its resting place.
     if (steering && now-lastInput>holdFor) {steering=false; aimX=0; aimY=0}
     px+=(aimX-px)*ease; py+=(aimY-py)*ease;
@@ -335,11 +378,11 @@
       spring(real,gx,gy,11,1,h);
       spring(twin,real.x,real.y,11*(.3+.7*alignment),.32+.68*alignment,h);
     }
-    if (!caught) {
-      // Ease toward a slowly wandering point inside the hand's reach, starting from the last held pose.
+    if (!held()) {
+      // Drift from the release point. Keep the idle orbit within reach of a pointer near the middle.
       const drift=1-Math.exp(-.8*dt), bob=Math.sin(time*.47);
-      weight.x+=(limitX*.55*Math.sin(time*.29)-weight.x)*drift;
-      weight.y+=((bob<0?limitUp:limitDown)*.55*bob-weight.y)*drift;
+      weight.x+=(32*Math.sin(time*.29)-weight.x)*drift;
+      weight.y+=((bob<0?limitUp:limitDown)*.42*bob-weight.y)*drift;
       weight.angle+=(-11+Math.sin(time*.52)*3-weight.angle)*ease;
     }
     draw(now);
@@ -373,7 +416,23 @@
     if (moved>40) found();
     steering=true; lastInput=performance.now();
   }
-  // Mouse and pen hover to steer. On touch, a sideways drag steers and a tap toggles the jaws.
+  function toggle(h) {
+    if (reduced.matches) return;
+    const now=performance.now();
+    // Retarget from the last drawn pose, even if the previous click is still animating.
+    const carrying=held();
+    h.closed=!h.closed;
+    h.holding=h.closed && (carrying || Math.hypot(weight.x-center.x,weight.y-center.y)<=reachRadius);
+    const pickingUp=h.holding && !carrying;
+    if (pickingUp) pickup={start:now,from:center,at:{...weight}};
+    h.motion={start:now,grip:h.grip,empty:h.empty,duration:pickingUp?reachMs:280};
+    panel.dataset.left=sim.closed?'closed':'open';
+    panel.dataset.right=solid.closed?'closed':'open';
+    panel.dataset.held=sim.holding?(solid.holding?'both':'left'):(solid.holding?'right':'none');
+    draw(now);
+    found();
+  }
+  // Mouse and pen hover to steer. Handle taps on release and ignore the ensuing synthetic click.
   // Vertical swipes scroll the page via touch-action: pan-y, which cancels the pointer.
   panel.addEventListener('pointermove',e=>{
     if (reduced.matches) return;
@@ -389,14 +448,20 @@
     follow(e);
   });
   panel.addEventListener('pointerdown',e=>{
+    if (e.button===1) e.preventDefault();
     if (!e.isPrimary) {suppressClick=true; return}
     suppressClick=false;
-    if (e.pointerType==='touch') touchStart={x:e.clientX, y:e.clientY, on:false};
+    if (e.pointerType==='touch') touchStart={x:e.clientX,y:e.clientY,start:performance.now(),on:false};
   });
   function letGo(e) {
     if (e.pointerType!=='touch' || !e.isPrimary) return;
-    if (e.type==='pointercancel' || (touchStart && Math.max(Math.abs(e.clientX-touchStart.x),Math.abs(e.clientY-touchStart.y))>=8)) suppressClick=true;
+    if (touchStart && !suppressClick && e.type==='pointerup' && performance.now()-touchStart.start<450
+        && Math.max(Math.abs(e.clientX-touchStart.x),Math.abs(e.clientY-touchStart.y))<8) {
+      const r=panel.getBoundingClientRect();
+      toggle(touchStart.x<r.left+r.width/2?sim:solid);
+    }
     touchStart=null;
+    suppressClick=true;
     if (steering) {holdFor=1200; lastInput=performance.now()}
   }
   panel.addEventListener('pointerup',letGo);
@@ -404,26 +469,19 @@
   panel.addEventListener('pointerleave',e=>{
     if (e.pointerType!=='touch') {steering=false; aimX=0; aimY=0; lastX=null}
   });
-  panel.addEventListener('click',()=>{
-    if (reduced.matches || suppressClick) return;
-    closed=!closed;
-    caught=false;
-    seating=null;
-    if (closed) {
-      // Map the drawn cube into the mirrored hand. Its centre must be over the pads along the
-      // fingers, and its outline must fit across the current opening (one unit for the strokes).
-      const m=right.getCTM().inverse().multiply(cube.getCTM());
-      caught=Math.abs(m.e-pocketX)<=15 && outline.every(([x,y])=>Math.abs(m.b*x+m.d*y+m.f-pocketY)<=halfGap+1);
-      // Undo the hand's x reflection to store the drawn pose relative to its moving pocket.
-      if (caught) seating={start:performance.now(),along:pocketX-m.e,across:m.f-pocketY,
-        angle:Math.atan2(m.b,-m.a)*180/Math.PI,halfGap};
-    }
-    draw();
-    found();
+  panel.addEventListener('contextmenu',e=>{
+    e.preventDefault();
+    if (touchStart) suppressClick=true;
+  });
+  panel.addEventListener('click',e=>{
+    if (!suppressClick && e.button===0) toggle(sim);
+  });
+  panel.addEventListener('auxclick',e=>{
+    if (!suppressClick && e.button===2) toggle(solid);
   });
   reduced.addEventListener('change',sync);
   document.addEventListener('visibilitychange',sync);
-  if (hint) hint.textContent=matchMedia('(pointer: coarse)').matches?'drag hand · tap to grab or release':'click to grab or release the cube';
+  if (hint) hint.textContent=matchMedia('(pointer: coarse)').matches?'tap left or right · drag to steer':'left click: left hand · right click: right hand';
   select(false); resize();
   // select() settles the pose while the figure is not yet visible; start from the open approach instead, so the
   // first view plays it (Replay's starting point).  Reduced motion keeps the settled still pose.
