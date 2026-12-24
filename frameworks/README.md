@@ -7,7 +7,7 @@ which coding agents to use.
 
 | Framework | Id | Version | In short |
 |---|---|---|---|
-| [Physicist–Judge Loop](physicist-judge-loop/README.md) | `physicist-judge-loop` | 0.3.0 | Fixed agent roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer), one case at a time, hand-offs only through files, a human verification of every finding and of every correction. |
+| [Physicist–Judge Loop](physicist-judge-loop/README.md) | `physicist-judge-loop` | 0.4.0 | Fixed agent roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer), one case at a time, hand-offs only through files, a human verification of every finding and of every correction. |
 
 New frameworks are welcome (see [CONTRIBUTING.md](../CONTRIBUTING.md), path 3). Frameworks may
 differ in everything except the contract below. The website is built around it: it shows every
@@ -74,8 +74,9 @@ The simulation **as is** and **with the correction**: same scene, seed, camera a
 ### 4. The correction standards (every framework)
 - **General:** it corrects the cause where it lives (simulator or engine), for every scene it
   applies to, not a tuned workaround for one case.
-- **Run time:** at most **5 %** slower than the uncorrected simulator, on the case's scene and on
-  the benchmark's other environments, including where the correction is active.
+- **Run time:** at most **5 %** slower than the uncorrected simulator, over the case's scene and the
+  benchmark's other environments together, including where the correction is active, and in no
+  single environment clearly above 5 %.
 - **Parameter rule:** a changed parameter, option or setting takes effect automatically; it
   changes the global default only if that default is clearly wrong in general (with evidence across
   environments and robots); otherwise it applies only where it is right, by a condition the

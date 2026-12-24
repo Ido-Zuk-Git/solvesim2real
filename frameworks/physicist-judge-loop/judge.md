@@ -23,6 +23,13 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
 (rule 3); find the measurement behind it.
 
 ## Steps
+0. **Does it matter (Q8)?** Do this first; it is quick and may save the rest. Run `python3 pjl/flip.py --out
+   <casedir>/runs/judge/flips --base <casedir>/base.diff --fix <casedir>/demo.diff --harmless ...` on at least `flip_seeds` (`pjl/config.json`) seeds (or variants of
+   `SCENE.md`) that are not in `<casedir>/runs/flips/flips.json`. Read the harmless diffs: they must move the parameters
+   the bug is about by a believable 5 % or so, not something the result cannot feel. Watch one flipped seed: the result must
+   change through the physics the bug is about, not because fixed inputs no longer fit the corrected model. If the
+   answer is no, the finding is minor at most: skip steps 1 to 4, answer the other questions from the case as it stands, say
+   so in `## open_doubts`, and write `ruling.md`.
 1. Re-run the `## reproduce` commands from the working directory (rule 6), with every output
    path redirected from `<casedir>/runs/<name>` and `<casedir>/evidence/...` to
    `<casedir>/runs/judge/<name>` and `<casedir>/runs/judge/evidence/...` so the Investigator's
@@ -36,45 +43,22 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
    case claims (the value, and for the hardware and materials of this scene). Search for a
    better or contradicting source where one is likely. Unsourced real-world numbers must be
    labelled estimates with a basis.
-4. Check `explanation.html` against `formats.md` ("explanation.html"). Its reader is a first-year student who is not
-   an expert; judge the page as that reader would, not as you, who know the case:
-   - **Figure 1, the scene map:** it shows the whole scene (bodies to scale, axes with positive directions, every
-     force, torque, length, angle and parameter the page uses, with symbol and value; measured quantities marked),
-     and it agrees with the logged data: measure directions, magnitudes (at the stated scale), distances and angles
-     yourself from the logs;
-   - **walk the page symbol by symbol** (equations, plot axes, tables, captions, sentences, expanders): each symbol
-     appears in Figure 1 with exactly the same spelling and subscripts, or is defined by a numbered equation from
-     symbols that do; the notation table, Figure 1, the equations and the plots agree exactly;
-   - **the roadmap** states the argument in 4–6 steps and each step is proved where it says;
-   - **the key video** opens `see`, plays, is the case's `evidence/key.mp4`, and its caption says which side is which,
-     the playback speed and what to watch when; watch it and check that the caption's moment and number are right;
-   - **every step** has its claim line and its `why`, `dir` and `num` lines; each equation follows from the one before
-     it or from the named law, in the stated direction (assumed, required, follows; where the converse is false, it
-     says so); "the geometry gives" or "it follows that" alone is a failure; the numbers and units in `num` are right;
-   - **`Show every step`** lets a reader check the step with pen and paper: no line skips more than one operation;
-     check the algebra yourself;
-   - **an idea beyond first year** (a solver, a controller, a friction cone, an inertia matrix, ...) has a
-     `Background` lesson at its first use;
-   - **Level 0 alone carries the argument:** read the page with every expander closed, cold, as its reader; for every
-     symbol, sign and step ask "where is this drawn or defined, and why does it follow?", and fail it when the answer
-     lives only in an expander, the logs, the code or your own checks; numbers that match the data do not make a
-     derivation readable;
-   - every equation that uses geometry can be verified from a construction figure alone (triangle or path, right
-     angles, the angle marked where used, each length labelled with the equation's symbol); measure it in the figure;
-   - **look at the rendered page, and judge clarity from the images, not from the source:** run
-     `python3 pjl/render.py <casedir>/explanation.html --out <casedir>/runs/judge/render_light --select`, then `--dark`,
-     `--phone` and `--open-details` (and `--at` several times for each animation), and open the PNGs, figure by
-     figure. Failures: overlapping or clipped labels or arrows, an arrow without a label next to its head, a figure
-     that is illegible at phone width or in dark mode, more than one idea in a figure other than Figure 1, a missing
-     positive sense for an axis, angle or signed quantity, signs that the diagram or caption does not make visible,
-     broken glyphs, missing images, horizontal overflow;
-   - **the first-year reader test** was run after the page was finished and after the fixes
-     (`<casedir>/runs/reader/reader-NN.md`), and `<casedir>/runs/reader/response.md` answers every item. A `lost`
-     item answered "kept" with a weak reason, or a retelling that gets the argument wrong and was not acted on, is a
-     failure. A clean reader report is not evidence that the page is clear: it never replaces your own cold read;
-   - quoted code matches the file and line; numbers match the evidence and your re-runs;
-   - the page meets the text limit and the textbook standard (formal plain language, no file names in running prose,
-     displays lead).
+4. Check `explanation.html` against every rule of `formats.md` ("explanation.html"). Its reader is a first-year student who
+   is not an expert; judge the page as that reader would, not as you, who know the case. In particular:
+   - **against the logs:** measure Figure 1's directions, magnitudes, distances and angles yourself, watch the key video
+     and check the moment and number its caption gives; quoted code matches the file and line; numbers match the evidence
+     and your re-runs;
+   - **the derivation:** each equation follows from the one before it or from the named law, in the stated direction; check
+     the algebra and units yourself. "The geometry gives" or "it follows that" alone is a failure;
+   - **symbols and Level 0:** do checks 2 and 3 of "Checks before finishing" yourself; an answer that lives only in an
+     expander, the logs, the code or your own checks is a failure;
+   - **the rendered page:** do check 1 with `python3 pjl/render.py <casedir>/explanation.html --out
+     <casedir>/runs/judge/render_light --select`, then `--dark`, `--phone` and `--open-details` (`--at` several times for each
+     animation), and open the PNGs figure by figure: overlapping or clipped labels, an unlabelled arrow, a figure
+     illegible at phone width or in dark mode, a sign the figure does not show, broken glyphs, missing images and
+     horizontal overflow are failures;
+   - **the first-year reader test** was run on the finished page and `<casedir>/runs/reader/response.md` answers every item. An item
+     kept for a weak reason, or a wrong retelling not acted on, is a failure. A clean report never replaces your own cold read.
    Any failure above justifies the one return.
    If anything fails and the case has not been returned before, write `review.md` (`formats.md`)
    and stop; your final message is `returned`. The Investigator is then launched once to fix the
@@ -94,13 +78,16 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
      simulator bug?
    - Q7 Is every plausible alternative explanation refuted, including ones you can think
      of yourself?
+   - Q8 Would correcting this change the overall result? (`yes` needs the verdict `flips` in your own test of step 0; copy
+     its line into `## flips`.)
 6. Rule. `bug` needs Q1, Q2, Q3, Q5, Q7 = yes and Q6 = no. An `unclear` on Q1, Q2, Q3 or Q5
    means `not a bug` unless other evidence in the case carries it (say which). Q7 must be
-   yes, with no exception. Q4 is a bonus and never decides alone. An error in
+   yes, with no exception. Q8 does not make a real bug unreal: rule on the others, and unless Q8 = yes the
+   finding is minor: it is recorded and goes no further (no card). Q4 is a bonus and never decides alone. An error in
    `explanation.html`, or a source that does not say what the case claims, counts against Q5
    when the claim rests on it.
 7. Write `ruling.md` in the case directory, following `formats.md` exactly.
-8. If `bug`: run `python3 pjl/card.py <casedir>` to build `card.html`.
+8. If `bug` and Q8 = yes: run `python3 pjl/card.py <casedir>` to build `card.html`.
 
 If you cannot re-run or check something, write `BLOCKED.md` saying why; never invent
 results (rule 5).
@@ -108,7 +95,7 @@ results (rule 5).
 ## When you stop
 After `ruling.md` (and `card.html` if `bug`), after `review.md` on a return, or when blocked.
 Write the files and stop. Your final message is one short paragraph: `bug`, `not a bug` or
-`returned`; the seven marks, e.g. `Q1 yes, Q2 yes, Q3 unclear, Q4 no, Q5 yes, Q6 no, Q7 yes`; the
+`returned`; the eight marks, e.g. `Q1 yes, Q2 yes, Q3 unclear, Q4 no, Q5 yes, Q6 no, Q7 yes, Q8 yes`; the
 path to `card.html` if built; minutes spent.
 
 ## After the human verdict

@@ -113,12 +113,14 @@ Q5, Q7 = yes and Q6 = no; Q4 is a bonus and never decides alone):
 - Q5. Is it plausible that this code bug causes a sim2real gap, and is the argument convincing?
 - Q6. Is this documented or intended behaviour, or a scene setting rather than a simulator bug?
 - Q7. Is every plausible alternative explanation refuted, including ones the Judge can think of itself?
+- Q8. Would correcting this change the overall result of an episode (success to failure, or failure to
+  success), on seeds or scenes the case did not use? Without a yes, a real bug is recorded as minor and goes no further.
 
 **The Reviewer's questions** (each `yes` or `no`; a fix is approved only if all five are yes):
 - F1. General: right in every case where the bug's situation occurs (other robots, grippers,
   objects, environments), which is not the same as global.
-- F2. Cost: run time at most 5 % above the uncorrected simulator everywhere it is measured,
-  including where the fix is active (hard limit); any other cost justified and as small as it can be.
+- F2. Cost: run time within the 5 % limit below, including where the fix is active (hard limit); any
+  other cost justified and as small as it can be.
 - F3. Fundamental level: made where the cause lives (engine, simulator core, model defaults), not
   patched per scene; a real special case only with a stated, tested reason.
 - F4. Correct: the physics and the code; the key measurement fixed; tests pass; no side effects on
@@ -127,8 +129,8 @@ Q5, Q7 = yes and Q6 = no; Q4 is a bonus and never decides alone):
 
 **The 5 % run-time limit:** end-to-end wall time of a run (median of repeated, interleaved runs),
 corrected versus uncorrected, on the case's scene and on the other environments of the benchmark,
-including those where the fix is active. Above 5 % anywhere fails. If noise hides 5 %, take more
-repeats.
+including those where the fix is active. It fails above 5 % over all of them together, or clearly above
+5 % in any one (it gets extra runs when it looks slow). An environment that noise leaves undecided is named in the fix.
 
 **The parameter rule:** a fix that changes a parameter, option or setting takes effect
 automatically (it does not depend on the user setting it); it does not change the global default

@@ -15,11 +15,16 @@ Generate candidate sim2real bugs in the **current version** of the simulator (th
 which is the upstream head at the last uplift (`sim/version.json`), plus every approved fix,
 `pjl/current.diff`; `$RUN` uses it by default): wrong modeling, absent
 physics, or a wrong parameter, such that the simulated scene behaves differently from the real
-system it models. You only generate candidates; you do not build cases, demo corrections or
-videos for the card. One Investigator will work your Top candidate in depth.
+system it models. One Investigator will work your Top candidate in depth.
 
-Survey broadly, not deeply:
-- Run the scene, watch videos, read logs, make quick plots.
+**A bug matters when correcting it changes the overall result** of an episode: success becomes failure, or failure
+becomes success. Both count the same; whether the scene succeeds today says nothing. A wrong number whose correction
+flips nothing is minor, however wrong it is.
+
+Start from results, then look for causes:
+- Run the scene, watch videos, read logs. Where is the result decided (a contact made or lost, a slip, an impact, a limit reached), and
+  what would the real system do there? Look for published real-versus-simulated comparisons, recordings of the real task
+  and user reports of results that differ. Follow what decides the result back to the model behind it.
 - Read the simulator code that computes what the scene exercises (its bodies and materials,
   interactions, actuators, sensors, controllers, solver and model options); the code is the
   ground truth (rule 1).
@@ -45,27 +50,33 @@ Use the record of earlier rounds:
 - Earlier `pjl/candidates.round-*.md` are leads, not facts: an approved fix or an uplift may have
   changed them. Redo each quick check on the current version.
 
-**Merge related suspicions into one candidate.** Suspicions are related when they share a
-mechanism, involve interacting parameters, sit in the same code region, would be fixed together,
-or when one changes the size of the other's effect. A merged candidate lists each suspicion as a
+**Merge related suspicions into one candidate**: those that share a mechanism or code region, have
+interacting parameters, would be fixed together, or change the size of each other's effect. A merged candidate lists each suspicion as a
 part (`parts:` in `formats.md`); the Investigator treats it as one case from the start. Do not
 merge unrelated suspicions.
 
 ## You must produce
 `pjl/candidates.md`, following `formats.md` exactly: the `Top:` line, then one `## Cnn <short
 title>` section per candidate, numbered C01, C02, … in the order you found them, then `## Parked`.
-- Aim for at least `scout_min_candidates` candidates (`pjl/config.json`, default 8). Each must have a `quick_check` you actually did, with the
-  command or source (rule 2). A candidate without one is not ready; drop it or do the check.
-- `rank`: 1 = most promising. Rank by: how likely it is a real bug, how large the sim2real
-  gap is in this scene, how clearly it can be shown, and whether an Investigator can settle
-  it within the Investigator's budget.
-- `Top:` names the rank-1 candidate, or `none` if no candidate is worth a case (this ends the loop).
+- No filler. Each must have a `quick_check` you actually did, with the
+  command or source (rule 2).
+- **Flip test** of the three candidates most likely to change the result (fewer if there are fewer): write a rough
+  correction with the best real-world value you found, and two harmless changes (the same parameters, or the nearest that
+  act, moved about 5 % up and down), each as a diff from your clone, and run
+  `python3 pjl/flip.py` (README, Tools) on `flip_seeds` seeds (`pjl/config.json`), with `SCENE.md`'s variants as further `--scene`s when there are any.
+  Leave the last half of the seeds unused: the Judge needs seeds nobody has looked at. Copy its line into `flips:`;
+  the others get `flips: not tested`.
+- **Whose bug is it?** If the scene's controller brings the bug about (a limit, a pose, a speed), look for the same in the
+  benchmark's published demonstrations; if they never get there, it is the controller's: say so in `flips:` and rank it last.
+- `rank`: 1 = most promising. Candidates with the verdict `flips` come first, by how many results change; then `unclear`; then
+  untested. Among equals: how likely it is a real bug, and whether an Investigator can settle it within its budget.
+- `Top:` names the rank-1 candidate. If no tested candidate flips results, write `Top: none` with the reason, and name a
+  scene of this simulator where your best candidate is more likely to decide the result.
 - `how_to_test`: the first thing the Investigator should do to confirm or refute it.
 
-Budget: `budget_minutes.scout` in `pjl/config.json` (default 40). Run heavy commands as rule 6 says. If you cannot proceed, write
-`pjl/scout/BLOCKED.md` saying why; never invent content (rule 5).
+Budget: `budget_minutes.scout` in `pjl/config.json` (default 75). Run heavy commands as rule 6 says. If you cannot proceed, write
+`pjl/scout/BLOCKED.md` saying why (rule 5).
 
 ## When you stop
 When the budget is used or the list is complete. Do not investigate any candidate in depth.
-Write `pjl/candidates.md` and stop. Your final message is one short paragraph: the Top line, the
-number of candidates and parked items, and minutes spent.
+Your final message is one short paragraph: the Top line, the number of candidates and parked items, minutes spent.

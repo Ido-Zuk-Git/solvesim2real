@@ -3,7 +3,13 @@ start a role on a fix whose review is final, and the memory check on hosts witho
 
     python3 -m unittest discover -s tests -v
 """
+import hashlib
 import importlib.util
+import json
+import math
+import os
+import random
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -23,6 +29,9 @@ def load(name, path):
 
 launch = load("pjl_launch_under_test", FW / "launch.py")
 common = load("pjl_common_under_test", FW / "lib" / "common.py")
+flip = load("pjl_flip_under_test", FW / "flip.py")
+cost = load("pjl_cost_under_test", FW / "cost.py")
+suite = load("pjl_suite_under_test", FW / "suite.py")
 
 VM_STAT = """Mach Virtual Memory Statistics: (page size of 16384 bytes)
 Pages free:                               10000.
@@ -77,6 +86,196 @@ class MemfreeWithoutProc(unittest.TestCase):
     @unittest.skipUnless(sys.platform.startswith("linux"), "Linux /proc/meminfo")
     def test_linux(self):
         self.assertGreater(common.memfree_mb(), 0)
+
+
+FAKE_RUN = """import json, pathlib, sys
+a = dict(zip(sys.argv[1::2], sys.argv[2::2])) if "--no-log" not in sys.argv else {}
+v = [x for x in sys.argv[1:] if x != "--no-log"]
+a = dict(zip(v[::2], v[1::2]))
+seed, diff = int(a["--seed"]), pathlib.Path(a["--diff"]).read_text() if "--diff" in a else ""
+ok = seed % 2 == 0
+if diff == "flip" or (diff == "nudge" and seed == 0):
+    ok = not ok
+if diff == "crash":
+    sys.exit(9)
+pathlib.Path(a["--out"], "run.json").write_text(json.dumps({"scene_metrics": {"success": float(ok)},
+    "state_hash": f"{seed}{'' if diff == 'none' else diff}"}))
+"""
+
+
+class Flip(unittest.TestCase):
+    def test_decide(self):
+        self.assertEqual(flip.decide(14, 20, 0, 40)[0], "flips")
+        self.assertEqual(flip.decide(0, 10, 0, 20)[0], "does not flip")
+        self.assertEqual(flip.decide(8, 10, 16, 20)[0], "does not flip")   # the scene flips at any touch
+        self.assertEqual(flip.decide(2, 10, 0, 20)[0], "unclear")
+        self.assertEqual(flip.decide(0, 5, 0, 10)[0], "unclear")           # too few pairs to say no
+
+    def test_arguments(self):
+        self.assertEqual(flip.parse_seeds("0-3,7"), [0, 1, 2, 3, 7])
+        self.assertEqual(flip.parse_success("dist_mm <= 5"), ("dist_mm", "<=", 5.0))
+        with self.assertRaises(ValueError):
+            flip.parse_success("success")
+
+    def run_it(self, d, fix):
+        for name in ("flip", "nudge", "crash", "none"):
+            (d / f"{name}.diff").write_text(name)
+        (d / "run.py").write_text(FAKE_RUN)
+        r = subprocess.run([sys.executable, str(FW / "flip.py"), "--out", "o", "--fix", f"{fix}.diff", "--harmless", "nudge.diff",
+                            "--harmless", "none.diff", "--seeds", "0-9", "--jobs", "4", "--scene", f"s={sys.executable} run.py"],
+                           cwd=d, text=True, capture_output=True)
+        return r, json.loads((d / "o/flips.json").read_text())
+
+    def test_end_to_end(self):
+        with tempfile.TemporaryDirectory() as t:
+            r, out = self.run_it(Path(t), "flip")
+            self.assertEqual((r.returncode, out["verdict"]), (0, "flips"), r.stderr)
+            self.assertEqual((out["fix"]["success_to_failure"], out["fix"]["failure_to_success"]), (5, 5))
+            self.assertEqual(sum(h["flips"] for h in out["harmless"].values()), 1)
+            r, out = self.run_it(Path(t), "none")   # the same folder: the changed diff is run again, not reused
+            self.assertEqual(out["verdict"], "no effect")   # every run bit-identical: the diff was never tested
+            self.assertIn("harmless2 changes nothing at all", out["line"])
+            self.assertEqual(flip.summarise({("s", i): {"as_is": True, "fix": False, "harmless1": True} for i in range(10)},
+                                            ["harmless1"], [("harmless1", "s")])["verdict"], "no control")
+            r, out = self.run_it(Path(t), "nudge")   # 1 flip in 10, as many as the only live control (the same change)
+            self.assertEqual(out["verdict"], "does not flip")
+            r, out = self.run_it(Path(t), "crash")
+            self.assertEqual((r.returncode, out["verdict"], len(out["errors"])), (1, "incomplete", 10))
+
+    def test_scenes_without_a_control_do_not_count(self):
+        def res(flips_a):
+            a = {("A", i): {"as_is": True, "fix": i >= flips_a, "harmless1": True} for i in range(10)}
+            return {**a, **{("B", i): {"as_is": True, "fix": True, "harmless1": True} for i in range(10)}}
+        out = flip.summarise(res(5), ["harmless1"], [("harmless1", "A")])   # A flips, but nothing says how easily A flips
+        self.assertEqual((out["verdict"], out["fix"]["pairs"]), ("no control", 10))
+        self.assertIn("A, no control, 5 flips", out["line"])
+        self.assertEqual(flip.summarise(res(0), ["harmless1"], [("fix", "A")])["fix"]["pairs"], 10)
+        self.assertEqual(flip.summarise(res(8), ["harmless1"])["verdict"], "flips")
+
+    def test_nothing_stale_is_reused(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            n = self.run_it(d, "none")[1]["fix"]
+            (d / "none.diff").write_text("crash")          # the same file name: a run that writes a result and then fails
+            (d / "run.py").write_text(FAKE_RUN)
+            job = {"cmd": [sys.executable, "-c", "import sys; open(r'%s', 'w').write('{}'); sys.exit(9)" % (d / "j/run.json")],
+                   "dir": d / "j", "diff": None, "inputs": "x"}
+            (d / "j").mkdir()
+            (d / "j/flip_key.json").write_text(json.dumps(flip.job_key({**job, "cmd": ["old"]})))
+            self.assertIn("exit 9", flip.run_one(job)[1])
+            self.assertIsNone(flip.finished({**job, "cmd": ["old"]}))
+            self.assertIn("cannot start", flip.run_one({**job, "cmd": ["$RUN"]})[1])
+            (d / "cases/s").mkdir(parents=True)
+            keys = []
+            for text in ("a", "b"):                        # the scene's own code is part of what a kept run depends on
+                (d / "cases/s/run.py").write_text(text)
+                keys.append(flip.digest(d, ["python3 run.py"]))
+            (d / "run.py").write_text("changed")
+            keys.append(flip.digest(d, ["python3 run.py"]))
+            self.assertEqual(len(set(keys)), 3)
+            self.assertEqual(n["flips"], 0)
+
+    def test_same_label_twice(self):
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "f").write_text("")
+            r = subprocess.run([sys.executable, str(FW / "flip.py"), "--out", "o", "--fix", "f", "--harmless", "f", "--seeds", "0",
+                                "--scene", "a=x", "--scene", "a=y"], cwd=t, text=True, capture_output=True)
+            self.assertEqual(r.returncode, 2)
+
+
+class Cost(unittest.TestCase):
+    def verdict(self, slow, n=6, one=0.0, seed=0):
+        rng, envs = random.Random(seed), [f"e{i}" for i in range(n)]
+        return cost.decide(envs, lambda e, i: rng.gauss(math.log(1 + slow + (one if e == "e0" else 0)), 0.05), 5)
+
+    def test_verdicts(self):
+        self.assertEqual([self.verdict(0.0, seed=s)[0] for s in range(5)], ["pass"] * 5)
+        self.assertEqual([self.verdict(0.10, seed=s)[0] for s in range(5)], ["fail"] * 5)
+
+    def test_one_slow_environment_fails(self):
+        for s in range(5):
+            v, _, named = self.verdict(0.0, one=0.2, seed=s)
+            self.assertEqual((v, named), ("fail", ["e0"]))
+
+    def test_run_limit(self):
+        v, x, _ = cost.decide(["a", "b"], lambda e, i: math.log(1.05) + (0.2 if i % 2 else -0.2), 5, max_runs=60)
+        self.assertEqual((v, 2 * sum(map(len, x.values()))), ("undecided", 60))
+
+    def test_goes_on_after_a_stop(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "f.diff").write_text("x")
+            (d / "run.py").write_text("import json, sys\nopen('n', 'a').write('.')\nprint(json.dumps({'wall_s': 1.0}))\n")
+            cmd = [sys.executable, str(FW / "cost.py"), "--out", "o", "--fix", "f.diff", "--env", f"e={sys.executable} run.py {{side}}",
+                   "--max-runs"]
+            first = subprocess.run([*cmd, "8"], cwd=d, text=True, capture_output=True)
+            self.assertEqual((first.returncode, (d / "n").stat().st_size), (3, 8), first.stderr)
+            with (d / "o/pairs.jsonl").open("a") as f:
+                f.write('\n{"key": "ha')
+            again = subprocess.run([*cmd, "400"], cwd=d, text=True, capture_output=True)
+            self.assertEqual((again.returncode, (d / "n").stat().st_size), (0, 20), again.stderr)   # 8 kept, 12 new
+            (d / "f.diff").write_text("y")                                                          # another fix: all new
+            subprocess.run([*cmd, "400"], cwd=d, text=True, capture_output=True)
+            self.assertEqual((d / "n").stat().st_size, 40)
+            self.assertEqual(json.loads((d / "o/cost.json").read_text())["fix"]["sha256"], hashlib.sha256(b"y").hexdigest())
+
+    def test_command_that_cannot_start(self):
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "f").write_text("")
+            r = subprocess.run([sys.executable, str(FW / "cost.py"), "--out", "o", "--fix", "f", "--env", "e=$RUN {fix}"], cwd=t,
+                               text=True, capture_output=True)
+            self.assertEqual((r.returncode, "cannot start" in r.stderr), (2, True), r.stderr)
+
+    def test_extra_pairs_of_one_environment_do_not_tilt_the_pool(self):
+        self.assertEqual(cost.pooled({"a": [1, 2, 9, 9], "b": [3, 4]}), [1, 2, 3, 4])
+
+
+class Suite(unittest.TestCase):
+    def test_events(self):
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / "e"
+            f.write_text("\n".join(map(json.dumps, [
+                {"start": "a"}, {"test": "a", "outcome": "passed"}, {"start": "b"}, {"test": "b", "outcome": "passed"},
+                {"test": "b", "outcome": "error"}, {"start": "c"}])))
+            self.assertEqual(suite.read_events(f), ({"a": "passed", "b": "error"}, "c", None))
+            with open(f, "a") as h:
+                h.write("\n" + json.dumps({"test": "c", "outcome": "failed"}) + "\n" + json.dumps({"finished": 1}))
+            self.assertEqual(suite.read_events(f), ({"a": "passed", "b": "error", "c": "failed"}, None, 1))
+
+    @unittest.skipUnless(importlib.util.find_spec("pytest"), "needs pytest")
+    def test_end_to_end(self):
+        with tempfile.TemporaryDirectory() as t:
+            d, repo = Path(t), Path(t) / "repo"
+            shutil.copytree(FW, d / "pjl", ignore=shutil.ignore_patterns("examples", "cache"))
+            (repo / "src").mkdir(parents=True)
+
+            def commit(mod, test):
+                (repo / "src/mod.py").write_text(mod)
+                (repo / "test_a.py").write_text(test)
+                subprocess.run("git add -A && git -c user.name=a -c user.email=a@b commit -qm x", shell=True, cwd=repo, check=True)
+                return subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, text=True, capture_output=True).stdout.strip()
+
+            def run(*args):
+                r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--py", sys.executable, *args], cwd=d,
+                                   text=True, capture_output=True, env={**os.environ, "PJL_CAP_MODE": "none"})
+                return r.returncode, json.loads(r.stdout) if r.stdout.startswith("{") else r.stderr
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            tests = "import mod\ndef test_1(): assert mod.x == 1\ndef test_2(): pass\n"
+            a, b = commit("x = 1\n", tests), commit("x = 2\n", tests)
+            code, out = run("--rev", b, "--against", a)                             # src/ is found without an install
+            self.assertEqual((code, out["changed"]), (1, ["test_a.py::test_1: passed -> failed"]))
+            code, out = run("--rev", b, "--new", "test_a.py")                       # a file stands for its tests
+            self.assertEqual((code, out["kept"], out["sample"]["tests"], out["sample"]["disagree"]), (0, True, 2, []))
+            self.assertEqual(run("--rev", b, "--new", "test_a.py::test_typo")[0], 2)
+            self.assertEqual(run("--rev", "nope")[0], 2)
+            self.assertFalse(run("--rev", b, "--fresh")[1]["kept"])
+            die = "import os\ndef test_1(): os._exit(9)\ndef test_2(): assert %s\n"   # nothing after test_1 is seen
+            a, b = commit("", die % 1), commit("", die % 0)
+            code, out = run("--rev", b, "--against", a)
+            self.assertEqual((code, out["complete"], out["against"]["complete"]), (3, False, False))
+            code, out = run("--rev", b, "--against", a, "--args=-q --deselect test_a.py::test_1")
+            self.assertEqual((code, out["changed"]), (1, ["test_a.py::test_2: passed -> failed"]))
+            self.assertEqual(run("--rev", commit("", "import missing_module\n"))[0], 4)
 
 
 if __name__ == "__main__":

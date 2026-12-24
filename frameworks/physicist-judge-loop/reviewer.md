@@ -34,12 +34,9 @@ The Corrector was given these; hold the fix to them.
   metrics inside the as-is range over `repeats` runs). Check the condition and re-run that
   comparison yourself.
 
-**Run time.** Hard limit: the corrected simulator's run time is at most `runtime_limit_pct`
-(`pjl/config.json`, default 5 %) above the uncorrected one, measured as end-to-end wall time of a run (median of repeated, interleaved runs), on this
-scene and on every environment of the benchmark spread, including the environments and phases
-where the fix is active. Above the limit anywhere is F2 = no; you cannot wave it through. If noise
-is too large to resolve the limit, take more repeats; noise is not an excuse. Peak memory: see F2. An
-improvement is a plus.
+**Run time.** Hard limit: at most `runtime_limit_pct` (`pjl/config.json`, default 5 %) above the uncorrected simulator, over the
+scene and the other environments together, and in no single environment clearly above it, as `pjl/cost.py` decides (step 3).
+You cannot wave a `fail` through.
 
 One feedback round stays: you may return the fix once (step 8).
 
@@ -54,7 +51,8 @@ fix, its branch or the Corrector's files.
 1. **Re-run.** Check the base of the branch: the pinned commit (`sim/version.json`), an earlier
    fix's branch, or, if upstream moved, the upstream head named in `## patch`
    (`git -C pjl/fixes/runs/upstream merge-base`); and that `fix.diff` is the branch's own change.
-   The upstream tests before and after the fix, and the style tools. The case's key
+   The upstream tests: the Corrector's `suite.py` command again, with `--sample 30 --new <the fix's own tests>` (it returns
+   the kept result and reruns only those; a disagreement means `--fresh`), and the style tools. The case's key
    measurement with `--base <casedir>/base.diff --diff pjl/fixes/<fix-id>/fix.diff`, and with
    `--base pjl/fixes/<fix-id>/current.diff`; each earlier approved case's key measurement on the
    new current version (`## interactions`). If the fix is in the engine, also run the key
@@ -67,13 +65,10 @@ fix, its branch or the Corrector's files.
    parameter rule: automatic, global default untouched (unless clearly wrong, with evidence across
    environments, robots or agents and objects), and a condition that is true where the bug occurs and false
    elsewhere, with nothing changed where false.
-3. **F2 Cost.** Measure yourself: `wall_s` and `peak_rss_mb` from `run.json` (and wall time and
-   peak RSS of your own scripts), without vs with the fix, interleaved and repeated, on this scene
-   and on at least one other environment where the bug does not occur and one where it does, if
-   there is one. Noise is the spread between repeated runs of the same side. Run time above the limit
-   over the uncorrected simulator on any of them, including where the fix is active, is F2 = no (hard
-   limit); add repeats if the noise hides the limit. Any other cost where the bug occurs must be
-   justified and as small as it can be: check a smaller setting where there is one.
+3. **F2 Cost.** Check the Corrector's `runs/cost/cost.json`: the right diff, the environments of step 2 in it, bug present
+   and absent. Then run `python3 pjl/cost.py` yourself on this scene and at least two other environments, one of them your
+   own choice and any it left `open`, with nothing else running. `fail` in either is F2 = no (hard limit). Any other cost where the
+   bug occurs must be justified and as small as it can be: check a smaller setting where there is one.
 4. **F3 Fundamental level.** Check `## level` in `fix.md`: trace the cause yourself, read the
    engine's documentation and source where the cause lives, and ask whether the cause could be removed
    at a more fundamental level (engine, simulator core, model defaults) than the fix's, or is only

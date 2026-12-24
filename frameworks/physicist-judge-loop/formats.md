@@ -90,6 +90,8 @@ Describes the scene on the pinned version only (no history; that is in `UPLIFT.m
   modes, with the error it gives), and how the benchmark's own device differs, if it does;
 - `Determinism:` <bit-identical | not: where from, and the run-to-run range of the success metric over
   `repeats` runs (rule 10)>;
+- `Scene check:` <per probe: what was changed, from and to, and the line flip.py printed>
+- `Control:` <reacts to the state: what it reads and does | replays recorded commands, because ...>; variants, if any;
 - control and timing (physics step, control rate), episodes (seeds, the fixed inputs, how an
   episode ends);
 - files: the scene's code, its configuration, its fixed inputs, `sim/<simulator>/` (read-only),
@@ -203,6 +205,7 @@ Top: C<nn> — <one line: why this one first>
 - reference: <real-world source: URL and what was read there, or "estimate: <basis>">
 - visible: <video | plot only | number only>
 - how_to_test: <what the Investigator should do first>
+- flips: <the line `flip.py` printed, with its command; or "not tested">
 - rank: <1 = most promising; rank 1 is the Top candidate>
 
 ## Parked
@@ -262,6 +265,9 @@ Only the bug: <why nothing else changes>. Only a demo: <what a real fix would st
 
 ## strongest_objection
 <≤ 3 lines: the best argument that this is not a bug; your answer, with a number.>
+
+## flips
+<the line `flip.py` printed; the command is in `## reproduce`>
 
 ## alternatives
 - intended or documented behavior | <what we would see if true> | <test, number, evidence file or [S#]> | refuted
@@ -499,7 +505,7 @@ uses the day the file was last written. Only the verdict line and that date are 
 
 ## ruling.md
 
-`card.py` reads only the `## answers` rows that start with `| Q1 |` … `| Q7 |` and have `yes`,
+`card.py` reads only the `## answers` rows that start with `| Q1 |` … `| Q8 |` and have `yes`,
 `no` or `unclear` in the second column; the rest of the row is the reason (no `|` inside it).
 `## overall` must be exactly `bug` or `not a bug` on its first line. `## explanation_check`
 starts with `correct` or `errors found` on its first line.
@@ -531,6 +537,10 @@ returned to the Investigator: <no | yes>
 | Q5 | <yes/no/unclear> | <one line> |
 | Q6 | <yes/no/unclear> | <one line> |
 | Q7 | <yes/no/unclear> | <one line> |
+| Q8 | <yes/no/unclear> | <one line> |
+
+## flips
+<the line `flip.py` printed in the Judge's own test, on seeds or variants the case did not use>
 
 ## overall
 <bug | not a bug>
@@ -566,7 +576,7 @@ Branch `pjl/<scene>-FNN` in `pjl/fixes/runs/upstream` (and/or the engine clone `
 <Upstream head at fix time (commit <sha>): the pinned commit, or what changed since in the files of each part and whether the part is still there. Related issues/PRs with links, or "none found" and what you searched.>
 
 ## tests
-<Commands. Results before and after: passed/failed/skipped counts; any new test.>
+<The `suite.py` command and its line: counts before and after, every changed test; any new test.>
 
 ## generality
 <Where the bug's situation occurs across the simulator (environments, robots or agents, objects, model files), how it was
@@ -575,9 +585,7 @@ does not occur. For a parameter fix: the condition that applies it, where it is 
 trajectories where it is false.>
 
 ## cost
-<Commands. Interleaved, repeated runs without vs with the fix: every wall_s and peak_rss_mb value, for this scene
-and each other environment (bug occurs / does not occur). Medians, spread (noise), difference in % (run-time limit: at most `runtime_limit_pct` above, default 5 %, on every
-environment, including where the fix is active). Where there is a cost: why it is needed and why it is as small as it can be.>
+<The `cost.py` command, its line, and its table (`evidence/cost.md`), with where the bug occurs and does not occur; what stayed `open`. Where there is a cost: why it is needed and why it is as small as it can be.>
 
 ## correctness
 <The key measurement with the fix; the physics of the change; side effects checked (quantities, environments),
@@ -676,7 +684,7 @@ with the proposal under `frameworks/physicist-judge-loop/proposals/` and the PR 
 ## RNN <candidate short title>
 - case: <scene>-RNN (C<nn> of candidates.round-NN.md)
 - parts: <none | P1 <one line>; P2 <one line>>
-- outcome: <accepted | rejected by the human | not a bug (Judge) | withdrawn (Investigator) | blocked (<role>)>
+- outcome: <accepted | rejected by the human | not a bug (Judge) | minor: real, flips no result (Judge or Investigator) | withdrawn (Investigator) | blocked (<role>)>
 - reason: <verbatim: the human's reason ("none given" if none), the Judge's deciding_reason, or the first line of WITHDRAWN.md / BLOCKED.md; "-" if accepted>
 - fix: <scene>-FNN approved | <scene>-FNN rejected by the Reviewer: <the first `no` row's reason> | <scene>-FNN blocked (<role>) | none
 - send: SEND | HOLD: <reason, verbatim> | not asked (no approved fix)

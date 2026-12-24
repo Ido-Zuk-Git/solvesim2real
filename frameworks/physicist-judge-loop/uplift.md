@@ -6,24 +6,19 @@ and `SCENE.md` and `UPLIFT.md` if present. Templates for `UPLIFT.md` and `SCENE.
 scene command must produce, are in `pjl/formats.md` ("Scene commands"). Commands run from the
 working directory.
 
-The framework knows no simulator in advance. You are the role that learns this one: everything
-specific to the simulator, its engine and the benchmark is worked out by you and written inside the
-workspace, so that the later roles only call the commands you record in `SCENE.md`.
+You work out everything specific to this simulator; the later roles only call the commands you record in `SCENE.md`.
 
 ## You receive
 The working directory with `SIMULATION.json`: the pointer to one simulation from the SolveSim2Real
 registry (the benchmark, its repository and URL, the simulator and its repository, the physics
-engine, and the case: its id, name, suite and one-line description). How the benchmark launches the
-case is not in it: you work that out from the benchmark's repository. Then one of:
-- **Setup**: no `SCENE.md` yet. Nothing else exists; you build the scene and its commands.
+engine, and the case). How the benchmark launches the case you work out from its repository. Then one of:
+- **Setup**: no `SCENE.md` yet; you build the scene and its commands.
 - **Uplift**: `SCENE.md`, the scene `cases/<scene>/`, the reference clone `sim/<simulator>/`, the
   commands in `sim/tools/`, and the version the scene last ran on, `sim/version.json`; upstream
   has moved (the orchestrator's version check).
 
-**Examples.** `pjl/examples/` holds the output of this role for simulations already run, each
-labelled with its simulator and engine. If one matches this simulator, you may start from it (copy
-its tools into `sim/tools/` and adapt them); check everything it assumes against this simulator's
-upstream head. If none matches, write the commands yourself; the formats say what they must produce.
+**Examples.** `pjl/examples/` holds the output of this role for simulations already run. You may start from one that
+matches this simulator (copy its tools into `sim/tools/`); check everything it assumes against the upstream head.
 
 ## Your job
 Make the scene run on the newest upstream version of the simulator (README rule 9): the head of the
@@ -31,13 +26,11 @@ simulator's upstream default branch now, with the newest released engine version
 own dependency declaration allows, and record the scene commands. On an uplift the scene must still
 do the same thing: same task, robot or agent, inputs and timing, and the seeds that succeeded before
 still succeed. Adapt API or model changes in the scene's own code (`cases/<scene>/`, never its
-recorded inputs), never in simulator or engine code. Bit-identical state across versions is not
-expected: compare behaviour, and write down every difference.
+recorded inputs), never in simulator or engine code. Across versions compare behaviour, not bits.
 
 Network: only cloning or fetching public upstream repositories, downloading the benchmark's
 public assets, and installing packages. Never push, open a PR or an issue, or post anything. If an
-asset is gated (a licence to accept, an account) or the simulator needs hardware this machine does
-not have (for example a GPU), write `UPLIFT.md` with outcome `blocked` and say exactly what is
+asset is gated (a licence, an account) or the simulator needs hardware this machine lacks, write `UPLIFT.md` with outcome `blocked` and say exactly what is
 needed; never accept a licence on the user's behalf.
 
 Names below: `OLD`, `NEW` = first 12 hex of the previous and the new pinned commit (`OLD` is
@@ -65,11 +58,8 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    any package cache under `sim/`), with the simulator's declared runtime dependencies at NEW (name
    the file they come from) but not the simulator itself (the run command imports it from an export
    of the pinned commit, so that a diff can be applied), plus what your commands need. The engine
-   is the newest release the declaration allows: find the newest release from the engine's own
-   release channel (package index or release page), and if a newer allowed one was not installed,
-   find out why and say so. Import or start every top-level requirement once; work around a
-   missing system library only with an equivalent build of the same version (for example a
-   headless variant) and say so. Save the exact versions (`$W/freeze.txt` or the equivalent).
+   is the newest release the declaration allows, as the engine's own release channel lists it. Import or start every
+   top-level requirement once; replace a missing system library only by an equivalent build of the same version, and say so. Save the exact versions (`$W/freeze.txt` or the equivalent).
    Find out where the engine's code lives: a released compiled package in the environment
    (`engine_in_export: false`), or source in the simulator's repository that the run loads or
    compiles from the export (`engine_in_export: true`; then a diff changes the engine, and a
@@ -80,14 +70,18 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    it, and block only if the case itself cannot run there. When the benchmark's settings for the
    case use a feature the device lacks, turn off only that feature (the nearest setting the device
    accepts) and say so in `SCENE.md`; re-tune nothing else, even if the success test then fails:
-   what the case does on those settings is what the loop examines, and a failure there is evidence
-   for the Scout (record the settings you tried in `UPLIFT.md`), not a reason to change the scene.
-5. **The scene** (setup; on an uplift, port it). A scene is a deterministic, replayable episode of
+   that failure is evidence for the Scout (record the settings you tried in `UPLIFT.md`).
+5. **The scene** (setup; on an uplift, port it). A scene is a deterministic episode of
    the case: it builds the case's environment the way the benchmark launches it, drives it with
-   fixed inputs per seed (recorded or scripted commands, or the benchmark's own reference
-   controller with a fixed seed; never a learned policy that changes between runs), and holds or
-   ends as the case defines. Write it in `cases/<scene>/` (`<scene>`: a short lower-case name of
-   the case). Its inputs are fixed once written: never edit them afterwards (rule 4). Choose and
+   a controller that reacts to the simulated state (a script that reads it at every control step, or the benchmark's own
+   reference controller, with a fixed seed; never a policy that changes between runs), and ends as
+   the case defines. Recorded commands only where no such controller is feasible: a replay cannot adapt.
+   `SCENE.md` says which (`Control:`). The controller uses what a real
+   one could know (poses, joint angles), never model parameters. Where the benchmark publishes demonstrations, it does the task
+   their way (path, speed; ideally one demonstration per seed) and stays in the ranges they use, so that a bug it
+   meets is one the benchmark's users meet. It is tuned only until most seeds succeed: some may fail. Give the scene at least three times `flip_seeds` seeds (`pjl/config.json`), more when few of them fail (a correction can only
+   rescue a failure), and, where it is cheap, one or two **variants** of the same task
+   (another of the benchmark's object sets, placements or robots) as an option of `$RUN`. Write it in `cases/<scene>/` (a short lower-case name). Controller and inputs are fixed once written: never edit them afterwards (rule 4). Choose and
    write down the seeds, the **success test** (a scene metric and its threshold, decided from the
    benchmark's own success criterion where it has one), and the **key quantities** to compare over
    time. On an uplift, fix only what the new version breaks in the scene's code (renamed APIs,
@@ -96,6 +90,12 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    differences the scene exercises (masses, contact and material parameters, solver options,
    actuator settings, geometry), from the two logged runs. `diff -ru $W/scene-old cases/<scene> >
    $W/scene.diff`.
+   **Scene check** (setup, once step 8 passes): does physics decide this result? Make three probe diffs of the simulator, each one
+   large change that real hardware or materials allow: friction at the contact that decides the task, the force that acts there,
+   and the weight or drive of what moves (`no effect`: the scene loads another file). Run `python3 pjl/flip.py` (README, Tools) with each as `--fix` and the same probe at 5 % up and
+   down as `--harmless`. The scene is useful when at least one gives `flips`. If none does, no bug can matter here: when your prompt
+   lists other cases, build the next; otherwise the outcome is `blocked`. Put the results
+   in `SCENE.md` (`Scene check:`), without naming a suspected bug.
 6. **The scene commands** in `sim/tools/`: `RUN`, `CLONE`, `VIDEO`, `UPSTREAM` and `PY`, each
    producing exactly what `formats.md` ("Scene commands") says: run a seed on the pinned commit plus
    an optional base and diff, applied to an export, never to the reference clone, giving a result
@@ -134,7 +134,7 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    (reads the result records and the logs: the scene's key quantities over time) and its outputs
    `$W/seeds.csv` (seed, old and new success metric, old and new success, old and new wall_s) and
    `$W/compare.csv` (the logged seeds at the scene's key moments, and the largest difference over
-   the episode). A video across versions is rendered by each version's own command, if useful.
+   the episode).
 10. **Approved fixes** (only if `pjl/current.diff` is not empty). Carry the current version onto
     NEW: `git clone -q --shared sim/<simulator> $W/carry`, `git -C $W/carry checkout -q --detach
     <NEW>`, `git -C $W/carry apply --3way pjl/current.diff`; resolve conflicts keeping exactly each
@@ -153,10 +153,8 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
     `sim/version.new.json` as it is, and do not change `SCENE.md`.
 
 Every number comes from a command you ran or a cited source (rule 2); never invent content
-(rule 5). Budget: `budget_minutes.uplift` in `pjl/config.json`; a first setup may need more, and
-says so in `UPLIFT.md`.
+(rule 5). Budget: `budget_minutes.uplift` in `pjl/config.json`; a setup may need more: say so.
 
 ## When you stop
-After `UPLIFT.md` is written (passed or blocked). Your final message is one short paragraph: setup
-or uplift, the outcome, OLD -> NEW and the engine version, seeds succeeding (old/new), the number of
-scene changes, and minutes spent.
+After `UPLIFT.md` is written. Your final message is one short paragraph: the outcome, OLD -> NEW and the engine
+version, seeds succeeding (old/new), and minutes spent.

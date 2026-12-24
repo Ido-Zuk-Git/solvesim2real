@@ -37,12 +37,9 @@ its kept parts.
   the best evidence; in a non-deterministic scene, rule 10, the metrics stay inside the as-is
   range over `repeats` runs).
 
-**Run time.** Hard limit: the corrected simulator's run time is at most `runtime_limit_pct`
-(`pjl/config.json`, default 5 %) above the uncorrected one. Measure end-to-end wall time of a run (median of repeated, interleaved runs), on this scene
-and on every environment of the benchmark spread, including the environments and phases where the
-fix is active. Above the limit anywhere is F2 = no: redesign, reduce the cost, or narrow where the
-fix applies. If measurement noise is too large to resolve the limit, take more repeats; noise is not an
-excuse. Peak memory: see F2. An improvement is a plus.
+**Run time.** Hard limit: at most `runtime_limit_pct` (`pjl/config.json`, default 5 %) above the uncorrected simulator, over the
+scene and the other environments together, and in no single environment clearly above it, as `pjl/cost.py` decides (step 9).
+Above the limit is F2 = no: redesign, reduce the cost, or narrow where the fix applies. Peak memory: see F2.
 
 The Reviewer may return the fix once; you then get one round to answer (see "On a return").
 
@@ -53,8 +50,7 @@ leave the evidence for each in `fix.md`:
   across the simulator (other scenes, environments, robots or agents, objects), not only this scene. General is
   not the same as global: a parameter fix follows the parameter rule above (automatic, applied
   only where it is right, global default untouched unless clearly wrong).
-- **F2 Cost.** Run time is at most the run-time limit above the uncorrected simulator, everywhere (the run time
-  rule above). Peak memory is no worse than the uncorrected simulator beyond measurement noise
+- **F2 Cost.** Run time is within the limit of the run time rule above. Peak memory is no worse than the uncorrected simulator beyond measurement noise
   where the bug does not occur; any memory cost where it does occur is measured, justified and as
   small as it can be. An improvement is a plus.
 - **F3 Fundamental level.** The fix is at the level where the cause lives, not a patch on the
@@ -113,7 +109,9 @@ leave the evidence for each in `fix.md`:
    Add or update a test if upstream's style expects one. If it touches code an earlier approved fix
    changed, branch from that fix's branch instead and say so. If upstream has moved (step 2), rebase
    the branch onto the upstream head when it is done (resolve conflicts) and run step 6 there too.
-6. **Tests.** Run the upstream tests before and after the fix, and the style tools (rule 6).
+6. **Tests.** `python3 pjl/suite.py --repo pjl/fixes/runs/upstream --rev pjl/<fix-id> --against <pinned commit> --py $PY` (README,
+   Tools) runs upstream's suite on both versions and lists every test whose outcome changed; it keeps each result, so
+   nothing runs twice. Then the style tools.
 7. **Current version.** `$CLONE pjl/fixes/<fix-id>/runs/sim --base
    <casedir>/base.diff`, apply the fix's own change there with `git apply --index` (the diff of
    your commits before any rebase: `git -C pjl/fixes/runs/upstream diff <branch start> <last commit>`), then
@@ -126,16 +124,12 @@ leave the evidence for each in `fix.md`:
    where the situation occurs, and what it does where it does not occur (for a parameter fix:
    the condition, where it is true and false, and bit-identical trajectories where it is false,
    or, in a non-deterministic scene, metrics inside the as-is range).
-9. **Cost (F2).** Run time (`wall_s`) and peak memory (`peak_rss_mb`) of `run.json`, without vs
-   with the fix: this scene, `$RUN --no-log --base <casedir>/base.diff` on `cost_seeds` (default 10) of its seeds,
-   without and with `--diff pjl/fixes/<fix-id>/fix.diff`, interleaved (without, with, without,
-   with, …) and repeated; and the same comparison on the other environments of step 8, both where
-   the bug occurs and where it does not (your own script: wall time and peak RSS of the
-   simulation process). Give the commands and every value; medians, spread, difference in %.
-   Noise is the spread between repeated runs of the same side. Run time must be within the limit on
-   every environment, including where the fix is active (hard limit); if the noise hides the limit,
-   add repeats. Where the fix costs something, show it is as small as it can be (for example the
-   smallest setting that still fixes the key measurement).
+9. **Cost (F2).** `python3 pjl/cost.py --out pjl/fixes/<fix-id>/runs/cost --fix pjl/fixes/<fix-id>/fix.diff --env ...`
+   (README, Tools), with this scene (`$RUN --no-log --base <casedir>/base.diff --seed {seed} --out {out} {fix}`) and one `--env` for
+   each environment of step 8, both where the bug occurs and where it does not. Run it once, last, with nothing else
+   running, after the fix is final. It decides when enough has been measured: do not add timing runs of your own. Copy
+   its `cost.md` to `evidence/`; an environment it leaves `open` is named in `fix.md`. Where the fix costs something, show it is as small as it can be
+   (for example the smallest setting that still fixes the key measurement).
 10. **Correctness (F4).** The case's key measurement with the fix; the physics of the change
     against `explanation.html` and the cited sources; side effects: the scene's other measured
     quantities (its `scene_metrics`, energy, solver warnings, and what else its log holds) and the environments of step
@@ -153,6 +147,9 @@ leave the evidence for each in `fix.md`:
     each knob, flag, gate or code path in the fix is needed (with its measurement), or that there
     is none.
 14. Write `pjl/fixes/<fix-id>/fix.md` following `formats.md` exactly, including the PR text.
+
+**Do not wait idle.** Steps 6, 8 and 10 are long runs that need nothing from you: when the fix is written, put them into one
+script, start it in the background, and write `fix.md` while it works; run the cost of step 9 when it is done.
 
 Every number comes from a command you ran or a cited source (rule 2). If you cannot do a step,
 write it in `fix.md` (or `BLOCKED.md` in the fix directory if nothing can proceed); never invent

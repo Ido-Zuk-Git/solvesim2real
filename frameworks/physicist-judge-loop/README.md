@@ -5,8 +5,9 @@ The first framework of [SolveSim2Real](../../README.md). Framework id `physicist
 
 Goal: pointed at one simulation of the SolveSim2Real registry (a benchmark case, its simulator and
 its physics engine), find sim2real bugs in that open-source simulator (wrong modeling, absent
-physics, wrong parameter), fix them, and prepare pull requests that meet the simulator's own
-runtime and quality standards.
+physics, wrong parameter) that matter, fix them, and prepare pull requests that meet the simulator's own
+runtime and quality standards. A bug matters when correcting it changes the overall result of an episode (success to
+failure, or failure to success); one that flips no result is recorded as minor and not fixed.
 
 **Simulator-agnostic.** Nothing in the roles, formats or core tools assumes a particular simulator
 or engine. The first role (Uplift) is pointed at the simulation and works out, inside the
@@ -40,10 +41,10 @@ flowchart TD
   S -->|"Top: none"| IM
   S -->|"Top: Cnn"| I["<b>Investigator</b> (Top candidate only)<br/>→ case.md, explanation.html,<br/>demo.diff, evidence/"]
   I -->|"WITHDRAWN.md or BLOCKED.md"| H
-  I -->|"complete case"| J["<b>Judge</b><br/>re-runs, tries to refute, answers Q1–Q7<br/>→ ruling.md; card.html if bug"]
+  I -->|"complete case"| J["<b>Judge</b><br/>re-runs, tries to refute, answers Q1–Q8<br/>→ ruling.md; card.html if bug that flips results"]
   J -.->|"review.md: returned once"| I
-  J -->|"not a bug, or BLOCKED.md"| H
-  J -->|bug| D{{"<b>Human verifies the finding</b><br/>reads card.html → verdict.md"}}
+  J -->|"not a bug, minor, or BLOCKED.md"| H
+  J -->|"bug, Q8 yes"| D{{"<b>Human verifies the finding</b><br/>reads card.html → verdict.md"}}
   D -->|STOP| IM
   D -->|"REJECT"| L1["Judge writes one lesson"]
   L1 --> H
@@ -101,9 +102,9 @@ fix is built on the fixes before it.
 - **Investigator** (`investigator.md`): only for the Top candidate. Works it into a complete case,
   or withdraws it (`WITHDRAWN.md`). A withdrawal is a good outcome.
 - **Judge** (`judge.md`): re-runs the case, tries to refute it, checks the explanation and the
-  sources, answers Q1–Q7, rules; if `bug`, builds `card.html`. After the human verdict, writes
+  sources, answers Q1–Q8, rules; if `bug` and Q8 = yes, builds `card.html`. After the human verdict, writes
   one lesson.
-- **Human**: reads `card.html` (claim, videos from every camera, the explanation, the seven marks,
+- **Human**: reads `card.html` (claim, videos from every camera, the explanation, the eight marks,
   and the section "Proposed correction (used for the 'corrected' video)": the full `demo.diff`
   and the case's short description of it). Decides whether the bug is real and whether the demo
   correction is an acceptable base for the Corrector. Replies with exactly one of:
@@ -180,7 +181,7 @@ point; you are asked for every slot.
 | Uplift | `launch.py` | Sets up the scene and its commands; ports them to the upstream head; pins the version and a baseline. |
 | Scout | `launch.py` | Ranks candidate sim-to-real bugs. |
 | Investigator | `launch.py` | Works the Top candidate into a case, or withdraws it. |
-| Judge | `launch.py` | Tries to refute the case; Q1–Q7; ruling; one lesson. |
+| Judge | `launch.py` | Tries to refute the case; Q1–Q8; ruling; one lesson. |
 | Corrector | `launch.py` | Writes the general upstream fix and its PR text. |
 | Reviewer | `launch.py` | Re-runs the fix; F1–F5; approve, return once, reject. |
 
@@ -220,7 +221,7 @@ NN counts rounds from 01.
 3. If the case is complete (not withdrawn, not blocked): `launch.py judge --case <scene>-RNN`. If
    it wrote `review.md` and no `ruling.md` (the case is returned): `launch.py investigator --case
    <scene>-RNN` once, then `launch.py judge --case <scene>-RNN` again; it rules.
-4. If `## overall` in `ruling.md` is `bug`: show `card.html`; write the human's reply verbatim to
+4. If `## overall` in `ruling.md` is `bug` and Q8 is `yes` (any other Q8: outcome `minor`, step 7): show `card.html`; write the human's reply verbatim to
    `<casedir>/verdict.md` (on `STOP` the loop stops here); then `launch.py judge --case
    <scene>-RNN`, which writes one lesson.
 5. If ACCEPT: `launch.py corrector --case <scene>-RNN`; it ends with `pjl/fixes/<scene>-FNN/`, a
@@ -249,7 +250,7 @@ The loop stops when the Scout finds no candidate worth a case, or the human says
 Uplift, Scout, Corrector or Reviewer pauses the loop for the human; a blocked Investigator or Judge
 ends the round with outcome `blocked`.
 
-Budgets per role: `budget_minutes` in `pjl/config.json` (defaults: Uplift 90, Scout 40,
+Budgets per role: `budget_minutes` in `pjl/config.json` (defaults: Uplift 90, Scout 75,
 Investigator 60 minutes per round; none set for the others).
 
 Two records, both append only: `pjl/history.md` says what happened (one entry per round: the
@@ -271,7 +272,8 @@ by the Reviewer), for every role.
 6. Heavy jobs run one at a time, machine-wide. `$RUN` and `$VIDEO` take the single shared slot
    and cap their own memory; just call them (they may wait for the slot). Run any heavy script,
    build or install of your own through `pjl/capped.sh`, and never while another heavy job of yours
-   is running. Before your final message, stop every background process you started.
+   is running. Do not sit and wait for a long run: queue what needs no decision in one background script and do the writing
+   meanwhile; only timing runs need the machine to themselves. Before your final message, stop every background process you started.
 7. Never edit `sim/<simulator>/`, the shared reference (only the Uplift fetches into it and checks
    out the new pinned commit). Make your own clone with `$CLONE` (see Tools).
 8. Scope: cases are found and shown in the code the run loads from the export: the simulator's own
@@ -374,8 +376,18 @@ produces, and how the Uplift checks them, is in `formats.md`, "Scene commands". 
   rendered from its own log. Cameras: `SCENE.md`.
 - `$PY`: the environment's interpreter, for your own scripts.
 
+**Three shared measurements** (each `--help` gives the options and the rule; do not write your own version):
+```
+python3 pjl/flip.py --out DIR --fix F.diff --harmless UP.diff --harmless DOWN.diff --seeds 0-9 [--base B]     # does correcting this change the result?
+python3 pjl/cost.py --out DIR --fix F.diff --env "scene=$RUN ... {fix}" --env "NAME=CMD ... {fix}"            # is the run time within the limit?
+python3 pjl/suite.py --repo CLONE --rev REV --against REV0 --py PY [--sample N --new TEST]                    # which upstream tests change?
+```
+`flip.py` compares the correction with a harmless change (the same parameters moved about 5 %): some scenes flip at any touch,
+and only flips beyond that count. `cost.py` and `suite.py` stop as soon as the answer is clear and keep results, so that no role repeats
+another's runs.
+
 **`python3 pjl/card.py CASEDIR`** builds `CASEDIR/card.html`: claim, lead clip, angle videos, the embedded
-`explanation.html`, parts, sources, the seven marks, the proposed correction (`demo.diff` in full and
+`explanation.html`, parts, sources, the eight marks, the proposed correction (`demo.diff` in full and
 `## demo_correction`), reply buttons (reply formats and parsing rules: `pjl/formats.md`).
 **`python3 pjl/card.py --fix FIXDIR`** builds `FIXDIR/send_card.html`, the fix card for the second human
 verification: the video made with the fix, `fix.diff`, F1–F5, the cost, the level, the PR text, the
@@ -440,9 +452,9 @@ memory; with more memory, raise `PJL_CAP_MAX` and `PJL_SLOTS` together.
 ## Workspace settings
 `pjl/config.json` holds the defaults a workspace may change: the time budget of each role
 (`budget_minutes`), the run-time limit of a fix (`runtime_limit_pct`, default 5), the number of
-seeds of a cost measurement (`cost_seeds`; a scene with fewer seeds repeats them), the number of runs
+seeds of a cost measurement (`cost_seeds`; a scene with fewer seeds repeats them) and of a flip test (`flip_seeds`), the number of runs
 per side of a comparison in a non-deterministic scene (`repeats`, rule 10), and of the Uplift's logged comparison
-(`uplift_logged_seeds`), the Scout's minimum number of candidates, the size limit of a video, the
+(`uplift_logged_seeds`), the size limit of a video, the
 prose limit of an explanation, the agent and model of the first-year reader test (`reader`), and the language of the written records. The roles read it; the numbers in the role files are these defaults.
 
 ## Layout
@@ -454,6 +466,7 @@ pjl/export.py              builds the progress record (findings) and results fol
 pjl/improve.py             end of a run: the improvement proposal and a prepared PR to SolveSim2Real
 pjl/improvement.md         improve.py: the proposal (read and edit it before sending)
 pjl/proposals/             proposals collected from earlier runs (in the SolveSim2Real repository)
+pjl/flip.py, cost.py, suite.py  the shared measurements (Tools); kept test results in pjl/cache/
 pjl/config.json            workspace settings (budgets, limits, language); see "Workspace settings"
 pjl/reader.py, reader.md   the first-year reader test of an explanation (a small model reads the rendered page)
 pjl/examples/explanations/  worked example explanations besides the template (incline; spring with explicit Euler)
