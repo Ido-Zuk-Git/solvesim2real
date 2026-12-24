@@ -45,9 +45,13 @@ If you cannot refute an alternative, or the candidate turns out not to be a bug,
 `WITHDRAWN.md` instead of a case: first line the reason in one line, then what you tested
 (commands, evidence files, sources) and which explanation holds. This is a good outcome, not a
 failure. Also withdraw (reason: "engine code") if the cause lies in the engine's compiled code and
-no demo correction in the simulator's code, model files or model options can show it (the
-environment runs the engine as a released binary package; engine-level fixes are the Corrector's
-to consider). Do not edit `pjl/candidates.md`.
+no demo correction in the simulator's code, model files or model options can show it (only when
+`engine_in_export` in `sim/version.json` is false: the environment runs the engine as a released
+binary package; engine-level fixes are the Corrector's to consider). When it is true, the engine's
+source is in your clone: the demo correction may change it. Do not edit `pjl/candidates.md`.
+In a non-deterministic scene (rule 10), the as is and corrected runs are each repeated `repeats`
+times; the claim, the evidence and the videos use runs whose metric is at the median of their side,
+and `case.md` gives every run's value.
 
 ## You must produce (a case)
 In the case directory, following `formats.md` exactly:

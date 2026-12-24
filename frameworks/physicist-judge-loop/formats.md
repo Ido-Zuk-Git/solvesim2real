@@ -56,7 +56,7 @@ Per seed: $W/seeds.csv. Trajectories: $W/compare.csv (from $W/compare.py).
 ## checks
 | check | command | result |
 |---|---|---|
-| determinism: every seed twice | <...> | <n>/<n> identical state hashes |
+| determinism: every seed twice | <...> | <n>/<n> identical state hashes; or not deterministic: where from, and the range of each metric over `repeats` runs |
 | log does not change the run: seed <s> with and without the log | <...> | <same hash: yes/no> |
 | a probe diff changes the hash: <parameter> in <file:LINE> | <...> | <hash changed: yes/no; --base none restores it: yes/no> |
 | video: one run, two side by side, every camera | <...> | <files, duration, codec> |
@@ -85,6 +85,11 @@ Describes the scene on the pinned version only (no history; that is in `UPLIFT.m
   the objects and their sizes and placement, gravity and other world settings;
 - `Simulator:` <simulator> <version> at upstream commit <sha> (<commit date>), <engine> <version>,
   <language runtime and version>; pinned in `sim/version.json`, set up or uplifted <date> (`UPLIFT.md`);
+- `Engine code:` <in the export (source in the simulator's repository: <path>) | a released binary package>;
+- `Device:` <cpu | the GPU model and driver>; what the simulator cannot run on it (features, solver
+  modes, with the error it gives), and how the benchmark's own device differs, if it does;
+- `Determinism:` <bit-identical | not: where from, and the run-to-run range of the success metric over
+  `repeats` runs (rule 10)>;
 - control and timing (physics step, control rate), episodes (seeds, the fixed inputs, how an
   episode ends);
 - files: the scene's code, its configuration, its fixed inputs, `sim/<simulator>/` (read-only),
@@ -124,9 +129,10 @@ an export of the pinned commit, never to the reference clone (a diff that does n
 4), and the run checks that the simulator it imports or starts is that export (exit 3 if not).
 Writes `DIR/run.json` and prints it as one JSON line, with at least:
 `seed`, `commit`, `base_sha256`, `diff_sha256` (null when absent), `export` (the path of the
-patched export, for your own scripts), `engine`, `engine_version`, `state_hash` (sha256 over the
-full simulated state at every step: equal runs give equal hashes), `baseline_state_hash`,
-`matches_baseline` (null without a baseline entry), `scene_metrics` (`{name: scalar}`, including
+patched export, for your own scripts), `engine`, `engine_version`, `device`, `state_hash` (sha256 over the
+full simulated state at every step: equal runs give equal hashes when the scene is deterministic), `baseline_state_hash`,
+`matches_baseline` (null without a baseline entry; when the scene is not deterministic: every scene
+metric inside its baseline range), `scene_metrics` (`{name: scalar}`, including
 the success metric), `wall_s` (wall time of the simulation process) and `peak_rss_mb` (its peak
 resident memory), and `logs` (null with `--no-log`). Unless `--no-log`, `DIR/log/` holds the full
 state log, **self-describing**: a description file names every array, its shape, its units and its
@@ -156,13 +162,20 @@ own scripts; such a script imports or starts the simulator from the `export` of 
 **Checks** (the Uplift runs them at each setup and uplift; `UPLIFT.md` `## checks`): every seed run
 twice gives equal state hashes; the log does not change the state hash; a probe diff changes it and
 `--base none` restores it; `$VIDEO` makes a playable mp4 from every camera, for one run and for two;
-every field above is present; the baseline `sim/baseline-<c12>.json` holds each seed's hash.
+every field above is present; the baseline `sim/baseline-<c12>.json` holds each seed's hash. When
+the simulator is not deterministic (rule 10), hashes are replaced by metrics: `repeats` runs per seed
+give the baseline range, the log does not move a metric outside it, a probe diff moves one outside
+it, and `--base none` brings it back inside.
 
 ## sim/version.json (Uplift)
 
 ```json
 {"simulator": "<name>", "repo": "<upstream url>", "branch": "<default branch>", "commit": "<full sha>",
  "commit_date": "<ISO date>", "engine": "<engine name>", "engine_version": "<version>",
+ "engine_in_export": <true: the engine is source in this repository, loaded from the export | false: a released binary package>,
+ (when true, "engine_version" is the version of the released runtime or compiler the engine's source runs on, named in
+  "engine_package"; the engine's own version is the pinned commit)
+ "device": "<cpu | cuda:0 ...>", "deterministic": <true | false>,
  "python": "<the environment's interpreter, relative to the workspace or absolute>",
  "clone": "sim/<simulator>", "baseline": "sim/baseline-<c12>.json"}
 ```
@@ -193,7 +206,7 @@ Top: C<nn> — <one line: why this one first>
 - rank: <1 = most promising; rank 1 is the Top candidate>
 
 ## Parked
-- <suspected bug inside the engine's compiled code that cannot be probed through the simulator, one line, with where it was seen>
+- <suspected bug inside the engine's compiled code that cannot be probed through the simulator, one line, with where it was seen (only when `engine_in_export` is false)>
 ````
 
 ## case.md

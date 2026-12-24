@@ -1,7 +1,7 @@
 # Uplift (set up, and keep on the upstream head)
 
 You are a fresh agent with no memory of earlier launches; everything you need is in files. First
-read `pjl/README.md` (rules, paths you may read; rules 6 and 9), `pjl/config.json`, `SIMULATION.json`,
+read `pjl/README.md` (rules, paths you may read; rules 6, 9 and 10), `pjl/config.json`, `SIMULATION.json`,
 and `SCENE.md` and `UPLIFT.md` if present. Templates for `UPLIFT.md` and `SCENE.md`, and what each
 scene command must produce, are in `pjl/formats.md` ("Scene commands"). Commands run from the
 working directory.
@@ -70,6 +70,18 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    find out why and say so. Import or start every top-level requirement once; work around a
    missing system library only with an equivalent build of the same version (for example a
    headless variant) and say so. Save the exact versions (`$W/freeze.txt` or the equivalent).
+   Find out where the engine's code lives: a released compiled package in the environment
+   (`engine_in_export: false`), or source in the simulator's repository that the run loads or
+   compiles from the export (`engine_in_export: true`; then a diff changes the engine, and a
+   compiled-kernel cache must be keyed by the source, so that an edited kernel is rebuilt). If the
+   simulator has parts that must be built before they run, the run command builds the patched
+   export (cached per base and diff). Choose the device (`device`): the one the benchmark uses if
+   this machine has it, else one the simulator supports here; list what the simulator cannot run on
+   it, and block only if the case itself cannot run there. When the benchmark's settings for the
+   case use a feature the device lacks, turn off only that feature (the nearest setting the device
+   accepts) and say so in `SCENE.md`; re-tune nothing else, even if the success test then fails:
+   what the case does on those settings is what the loop examines, and a failure there is evidence
+   for the Scout (record the settings you tried in `UPLIFT.md`), not a reason to change the scene.
 5. **The scene** (setup; on an uplift, port it). A scene is a deterministic, replayable episode of
    the case: it builds the case's environment the way the benchmark launches it, drives it with
    fixed inputs per seed (recorded or scripted commands, or the benchmark's own reference
@@ -96,7 +108,14 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    run the new version with `PJL_VERSION=sim/version.new.json` and `--base none`.
 8. **Checks and baseline.** On the new version, run and record in `UPLIFT.md` `## checks` (each
    with its command and result):
-   - every seed twice without the log: each pair of state hashes is equal (determinism);
+   - every seed twice without the log: each pair of state hashes is equal (determinism). If a
+     pair differs, find out where from: non-determinism the scene causes (unseeded randomness,
+     wall-clock time, input order) must be removed. Non-determinism of the simulator itself (for
+     example parallel floating-point reductions on a GPU) is recorded: try its own deterministic
+     setting if it has one and say what it costs; if none is usable, set `deterministic: false`,
+     run every seed `repeats` times (`pjl/config.json`) and record per seed the range (min,
+     median, max) of every scene metric and of the key quantities at the scene's key moments;
+     the checks below then compare metrics against that range instead of hashes (rule 10);
    - one seed with and without the log: the same state hash;
    - a probe diff (one physical parameter the scene exercises, changed in your clone) changes that
      seed's state hash, and `--base none` gives back the original hash;
@@ -105,8 +124,10 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    - the result record has every field of the format, and the log description names every array
      with its shape and units;
    - `$UPSTREAM` prints `"moved": false`, and the environment's engine reports `engine_version`.
-   Then write `sim/baseline-<NEW>.json`: `{"<seed>": "<state_hash>", ...}`. Unresolved
-   non-determinism blocks.
+   Then write `sim/baseline-<NEW>.json`: `{"<seed>": "<state_hash>", ...}`, or, when
+   `deterministic` is false, `{"<seed>": {"repeats": n, "metrics": {"<name>": [min, median,
+   max]}}, ...}`. Non-determinism that the scene causes, or that cannot be told apart from it,
+   blocks.
 9. **New behaviour** (uplift only). Every seed on the new version, and the logged seeds, as in step
    3. Every seed that succeeded on the old version must succeed on the new one; if not, find out
    why (where the trajectories part, and which upstream change causes it). Write `$W/compare.py`

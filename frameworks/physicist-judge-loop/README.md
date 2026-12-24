@@ -12,7 +12,12 @@ runtime and quality standards.
 or engine. The first role (Uplift) is pointed at the simulation and works out, inside the
 workspace, everything specific to it: the clone, the environment, a replayable scene, and the
 small commands the later roles call (`formats.md`, "Scene commands"). The framework fixes what
-those commands must produce and how they are checked, not how they work.
+those commands must produce and how they are checked, not how they work. In particular it does not
+assume that the engine is a compiled binary (it may be source code inside the simulator's own
+repository, as a solver written in Python or a kernel language is), that runs are bit-identical
+(parallel GPU solvers often are not), or that there is one device (a simulator may run on CPU and
+GPU with different code paths): the Uplift records which holds in `sim/version.json` and `SCENE.md`,
+and rules 8 and 10 say what follows.
 <!-- example -->
 So far the loop has been run on one simulation only: robosuite Lift on MuJoCo (one
 verified finding, its correction open upstream as robosuite pull request 876). The
@@ -269,10 +274,13 @@ by the Reviewer), for every role.
    is running. Before your final message, stop every background process you started.
 7. Never edit `sim/<simulator>/`, the shared reference (only the Uplift fetches into it and checks
    out the new pinned commit). Make your own clone with `$CLONE` (see Tools).
-8. Scope: cases are found and shown in the simulator's own code, model files and model options;
-   the environment runs the physics engine as a released binary package. A suspicion inside the
-   engine's compiled code that cannot be probed that way goes under `## Parked` in
-   `pjl/candidates.md`. The engine is open source, though: the Corrector must consider an
+8. Scope: cases are found and shown in the code the run loads from the export: the simulator's own
+   code, model files and model options, and the engine's code too when `engine_in_export` in
+   `sim/version.json` is true (the engine is source in the simulator's repository, loaded or
+   compiled at run time from the export, so a diff changes it like any other code). When it is
+   false, the environment runs the engine as a released binary package, and a suspicion inside
+   the engine's compiled code that cannot be probed through the export goes under `## Parked` in
+   `pjl/candidates.md`; the engine is open source, though: the Corrector must consider an
    engine-level fix, and prepares one against the engine's upstream repository when that is where
    the cause lives (`corrector.md`). A documented, intended engine behaviour is not an engine bug;
    then the fundamental level is the simulator's own core and defaults.
@@ -283,6 +291,15 @@ by the Reviewer), for every role.
    it. A scene made on an older version is first uplifted (`uplift.md`); the loop does not
    start until the uplift has passed. If upstream has moved at the start of a round, the uplift
    runs again before that round.
+10. Repeats and devices. When `deterministic` in `sim/version.json` is false (the simulator itself
+   gives different results from run to run, for example through parallel floating-point
+   reductions; `SCENE.md` gives the measured spread), one run is an anecdote: every comparison
+   (as is vs corrected, a probe, the cost, generality) uses at least `repeats` runs per side
+   (`pjl/config.json`, default 5) and reports the median and the range, and a difference counts
+   only where it lies outside the as-is range. The run runs on the device in `sim/version.json`
+   (`device`); `SCENE.md` lists what the simulator cannot run there. A behaviour shown on one
+   device, or in one device's code path, is a finding of that path: say which device it was shown
+   on, and whether the other path shares the code that causes it.
 
 ## Working directory and paths
 The **working directory** (the workspace) is the directory that contains `pjl/`. Run every command
@@ -400,7 +417,10 @@ the shell that starts `launch.py` (agents inherit them).
   and `dpkg -x <deb> pjl/.render-libs/root` on Debian-family systems); without the math fonts, Greek
   letters in MathML may show as boxes.
 - **Whatever the simulator needs** (a package manager, a GPU, gated assets): the Uplift finds out,
-  records it in `UPLIFT.md`, and stops with `blocked` if the machine lacks it.
+  records it in `UPLIFT.md`, and stops with `blocked` if the machine lacks it. A simulator that runs
+  on more than one device (CPU, GPU) is set up on the one this machine has, if the case runs there:
+  the Uplift records the device and what the simulator cannot run on it (features, solver modes),
+  and blocks only if the case cannot run at all. Memory caps bound host memory, not GPU memory.
 
 Memory settings (defaults):
 ```
@@ -420,7 +440,8 @@ memory; with more memory, raise `PJL_CAP_MAX` and `PJL_SLOTS` together.
 ## Workspace settings
 `pjl/config.json` holds the defaults a workspace may change: the time budget of each role
 (`budget_minutes`), the run-time limit of a fix (`runtime_limit_pct`, default 5), the number of
-seeds of a cost measurement (`cost_seeds`) and of the Uplift's logged comparison
+seeds of a cost measurement (`cost_seeds`; a scene with fewer seeds repeats them), the number of runs
+per side of a comparison in a non-deterministic scene (`repeats`, rule 10), and of the Uplift's logged comparison
 (`uplift_logged_seeds`), the Scout's minimum number of candidates, the size limit of a video, the
 prose limit of an explanation, the agent and model of the first-year reader test (`reader`), and the language of the written records. The roles read it; the numbers in the role files are these defaults.
 
