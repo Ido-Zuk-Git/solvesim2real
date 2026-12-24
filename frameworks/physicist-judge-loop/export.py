@@ -423,7 +423,7 @@ def main(argv=None) -> int:
         cid, rnd = cd.name, int(cd.name.rsplit("-R", 1)[1])
         c, r = sections(cd / "case.md"), sections(cd / "ruling.md")
         answers = {mm.group(1).upper(): mm.group(2).lower() for mm in
-                   re.finditer(r"^\s*\|\s*(Q[1-7])\s*\|\s*(yes|no|unclear)\s*\|", r.get("answers", ""), re.M | re.I)}
+                   re.finditer(r"^\s*\|\s*(Q[1-8])\s*\|\s*(yes|no|unclear)\s*\|", r.get("answers", ""), re.M | re.I)}
         ruling = first_line(r, "overall")
         ruling = ruling if ruling in ("bug", "not a bug") else None
         verdict = parse_verdict(cd / "verdict.md")
@@ -432,7 +432,7 @@ def main(argv=None) -> int:
         claim = first_line(c, "claim") or ((cd / "WITHDRAWN.md").read_text().splitlines()[0]
                                            if (cd / "WITHDRAWN.md").is_file() else None) or "(no claim written yet)"
         info[cid] = {"dir": cd, "round": rnd, "ruling": ruling, "verdict": verdict, "review": (cd / "review.md").is_file(),
-                     "claim": claim, "title": title, "complete": bool(c.get("claim")),
+                     "claim": claim, "title": title, "minor": answers.get("Q8", "yes") != "yes", "complete": bool(c.get("claim")),
                      "withdrawn": (cd / "WITHDRAWN.md").is_file(), "blocked": (cd / "BLOCKED.md").is_file()}
         d_cases.append({"id": cid, "round": rnd, "candidate": cand, "kind": first_line(c, "kind"),
                         "bug_location": first_line(c, "bug_location"), "ruling": ruling,
@@ -701,7 +701,7 @@ def main(argv=None) -> int:
                 if fx["id"] in prs:
                     st = "sent"
         elif inf["ruling"] == "bug":
-            st = "awaiting_verification"
+            st = "stopped" if inf["minor"] else "awaiting_verification"   # minor: real, but correcting it flips no result
         elif inf["ruling"] == "not a bug":
             st = "not_a_bug"
         elif inf["complete"]:

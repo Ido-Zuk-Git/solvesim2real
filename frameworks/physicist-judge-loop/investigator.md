@@ -25,7 +25,13 @@ it `dropped: <reason>` in `## parts` and go on with the rest; withdraw only if n
 A related suspicion you find that is not in the candidate (same test as in `scout.md`) is added
 as a part, and you say so.
 
-Your central goal is to **refute every other explanation** of the observation. List the
+**First, does it matter?** Before writing anything, make `demo.diff` and repeat the Scout's flip test with it
+(`python3 pjl/flip.py --out <casedir>/runs/flips --base <casedir>/base.diff ...`, README, Tools), leaving the seeds the Scout
+left unused. Judge the flips honestly: did the result change because the physics that decides it changed, or because fixed
+inputs no longer fit, or only this scene's controller gets there (check that first when it is cheap)? On `unclear`, add variants or seeds, never of the last half (the Judge's); on `no effect` or `no control`, correct the diff that changes nothing. If the verdict is still not `flips`, stop: write `WITHDRAWN.md` with the first line
+`minor: <the line flip.py printed>`, what is wrong and the evidence, so that it is on record.
+
+Then your central goal is to **refute every other explanation** of the observation. List the
 alternatives first, at least: "intended or documented behavior", "an artifact of this
 scene/controller/recording rather than the simulator", "the real system would do the same",
 plus every other you can think of. For each, say what you would see if it were true, test it,
@@ -65,6 +71,8 @@ In the case directory, following `formats.md` exactly:
   it in `## demo_correction` in plain words (what it changes, where, why it is only a demo).
 - Runs `runs/as_is` and `runs/corrected` (same seed, both `--base <casedir>/base.diff`, the latter
   also `--diff <casedir>/demo.diff`).
+- `evidence/flips.md` — a copy of the flip test's `flips.md`; its line goes into `## flips` of `case.md`. The key clip shows a seed whose
+  result flips.
 - `evidence/angles/` — `$VIDEO <casedir>/runs/as_is <casedir>/runs/corrected --angles
   <casedir>/evidence/angles --labels "as is" "corrected"` (narrow with `--t0/--t1` if useful).
 - `evidence/key.mp4` — the lead clip: the best camera on the key moment, side by side,
@@ -77,22 +85,10 @@ In the case directory, following `formats.md` exactly:
 - `explanation.html` — the page that explains the case to a non-expert: a first-year physics,
   computer-science or mathematics student. Follow `formats.md`, "explanation.html", exactly. Copy
   `pjl/explanation_template.html` (a complete worked example) and replace its content, keeping its structure;
-  open the example in `pjl/examples/explanations/` closest to your case when its kind of claim differs. In short:
-  1. **Figure 1 is the scene map:** the whole scene in one figure (insets allowed): bodies to scale, axes, every
-     force, torque, length, angle and parameter the page uses, with symbol and value; measured quantities marked.
-     A symbol that is not in Figure 1 or defined by a numbered equation does not exist on the page.
-  2. **A roadmap** of the argument in 4–6 numbered steps, then `see` (opening with the key video `evidence/key.mp4`,
-     its caption saying which side is which, the speed, and what to watch when), `physics`, `algorithm`, `gap`,
-     `alternatives`, `fix`, `open`, `sources`.
-  3. **Every derivation is a chain of steps,** each with a plain claim line, the numbered equation, and the lines
-     `why` (the law, the equations combined, or the figure read), `dir` (assumed, required, follows; where the
-     converse is false) and `num` (this scene's numbers and units); under it `Show every step` (all the algebra,
-     one operation per line) and, for an idea beyond first year, a `Background` lesson. With every expander closed
-     the page must still give the whole argument.
-  4. **Geometry is read from a figure;** diagrams are clear at phone width and in dark mode.
+  open the example in `pjl/examples/explanations/` closest to your case when its kind of claim differs.
   Derive from first principles why the observed behaviour is wrong and what the fix could be; refute each
-  alternative with a figure or number; state what remains open; cite `[S#]` from the figures and equations that
-  use a source. The Judge checks every diagram against the logs and every equation against the one before it.
+  alternative with a figure or number; state what remains open. The Judge checks every diagram against the logs and
+  every equation against the one before it.
   **Before you finish**, do the four checks of `formats.md` ("Checks before finishing"): look at the rendered
   page (closed and `--open-details`, light, dark, phone), walk the symbols against Figure 1, read Level 0 cold,
   and run the first-year reader test `python3 pjl/reader.py <casedir>` (after the page is done, and again after

@@ -1,7 +1,7 @@
 {
   "id": "physicist-judge-loop",
   "name": "Physicist–Judge Loop",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Coding agents in fixed roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer) hand off through files to find a sim-to-real bug, prove it to a skeptical Judge and a human, and prepare a general, measured upstream fix that a human verifies before it is sent.",
   "simulator_agnostic": true,
   "input": "SIMULATION.json: a pointer to one simulation of the SolveSim2Real registry (benchmark, simulator, engine, case), written by tools/init_workspace.py --benchmark --case",
@@ -70,7 +70,7 @@
       "label": "Judge",
       "launched_by": "framework",
       "phase": "judge",
-      "does": "Re-runs the case, tries to refute it, answers Q1-Q7, rules; writes one lesson after the human verdict.",
+      "does": "Re-runs the case, tries to refute it, answers Q1-Q8, rules; writes one lesson after the human verdict.",
       "suggested": {
         "cli": "claude-code",
         "model": "opus"
@@ -158,7 +158,7 @@
         "blocked",
         "lesson"
       ],
-      "summary": "Re-runs the case, tries to refute it, answers Q1-Q7 and rules.",
+      "summary": "Re-runs the case, tries to refute it, answers Q1-Q8 and rules.",
       "short": "J",
       "finding": true
     },

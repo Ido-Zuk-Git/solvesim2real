@@ -76,7 +76,8 @@ def prompt_for(role, ws, case=None, fix=None, note=None):
         f"Read pjl/{role}.md and follow it exactly.", case and f"Case: {case}.", fix and f"Fix: {fix}.", note,
         "Write only inside the workspace; follow the README's rules on what may be read or executed outside it.",
         "Before your final message, stop every background job you started (watchers, servers, long runs): this process "
-        "does not exit while one of them is still running.",
+        "does not exit while one of them is still running. Stop them by their own task or process id, never by name (no "
+        "`pkill -f`, no `killall`): other people's and other agents' processes run on this machine too.",
         "When done, stop; your final message is one short paragraph saying what you wrote and where, then one last line "
         "'framework_feedback: <what in the pjl/ instructions or tools slowed you down or was wrong, in general terms; "
         "none if nothing>'.") if x)

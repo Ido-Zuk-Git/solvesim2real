@@ -6,3 +6,4 @@ fixes/runs/
 .render-libs/
 logs/
 __pycache__/
+cache/

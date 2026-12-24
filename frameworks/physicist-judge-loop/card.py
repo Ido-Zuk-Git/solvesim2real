@@ -463,10 +463,10 @@ def sources_check(rd):
 
 def marks(rd):
     rows = {}
-    for m in re.finditer(r"^\s*\|\s*(Q[1-7])\s*\|\s*(yes|no|unclear)\s*\|?([^|\n]*)", rd.get("answers", ""), re.M | re.I):
+    for m in re.finditer(r"^\s*\|\s*(Q[1-8])\s*\|\s*(yes|no|unclear)\s*\|?([^|\n]*)", rd.get("answers", ""), re.M | re.I):
         rows[m.group(1).upper()] = (m.group(2).lower(), m.group(3).strip())
     chips, lis = [], []
-    for q in ("Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7"):
+    for q in ("Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8"):
         ans, why = rows.get(q, ("", ""))
         good = "no" if q == "Q6" else "yes"
         cls = "na" if not ans else "unc" if ans == "unclear" else "good" if ans == good else "bad"
@@ -611,9 +611,12 @@ def main(case, embed="shadow"):
         review = (f'<details class="c-details"><summary>Judge\'s review of the explanation (it was sent back once)</summary>'
                   f'<div class="box rv">{html.escape(txt)}</div></details>')
     ide = html.escape(cid)
+    flips = "".join(f'<p class="c-desc"><b>{who}:</b> {one(d, "flips")}</p>' for who, d in
+                    (("Correcting it (the Judge's own test)", rd), ("In the case", cd)) if d.get("flips", "").strip())
     body = f"""<div class="c-wrap">
 <div class="meta">{ide} &middot; {one(cd, "simulator")} &middot; scene {one(cd, "scene")}<span class="chip">{one(cd, "kind")}</span></div>
 <h1 class="c-h1">{one(cd, "claim")}</h1>
+{flips}
 <div class="vids{' one' if len(lead) == 1 else ''}">{lead_html}</div>
 <p class="meta">As is = current version (pinned + accepted fixes)</p>
 {demo_section(case, cd)}
