@@ -10,6 +10,7 @@
   },
   "runtime_limit_pct": 5,
   "cost_seeds": 10,
+  "repeats": 5,
   "uplift_logged_seeds": 3,
   "scout_min_candidates": 8,
   "video_max_mb": 3,

@@ -32,7 +32,11 @@ Survey broadly, not deeply:
 - A scene setting (the scene's own objects, poses, gains, task) is not a simulator bug, and
   neither is documented or intended behavior.
 - A suspected bug inside the engine's compiled code that you cannot probe through the simulator's
-  code, model files or model options goes under `## Parked`, one line each (README, rule 8).
+  code, model files or model options goes under `## Parked`, one line each (README, rule 8). When
+  `engine_in_export` is true the engine's code is in the clone and in the export: probe it like
+  the simulator's, and park nothing for being in the engine.
+- When the scene is not deterministic (`sim/version.json`, rule 10), a quick check that compares
+  two settings repeats each side; one run of each is not a check.
 
 Use the record of earlier rounds:
 - `pjl/history.md`: do not propose again what was accepted, rejected, judged not a bug or

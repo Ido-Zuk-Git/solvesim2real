@@ -30,7 +30,8 @@ The Corrector was given these; hold the fix to them.
   the bug occurs and the setting is safe), and left as it is everywhere else. The Corrector must
   define those cases by a condition the simulator can evaluate itself, show that the condition
   covers where the bug occurs, and show that nothing changes where it does not apply
-  (bit-identical trajectories there are the best evidence). Check the condition and re-run that
+  (bit-identical trajectories there are the best evidence; in a non-deterministic scene, rule 10,
+  metrics inside the as-is range over `repeats` runs). Check the condition and re-run that
   comparison yourself.
 
 **Run time.** Hard limit: the corrected simulator's run time is at most `runtime_limit_pct`

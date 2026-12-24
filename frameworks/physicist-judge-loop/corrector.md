@@ -34,7 +34,8 @@ its kept parts.
   the bug occurs and the setting is safe), and left as it is everywhere else. Define those cases by
   a condition the simulator can evaluate itself. Show that the condition covers where the bug
   occurs, and that nothing changes where it does not apply (bit-identical trajectories there are
-  the best evidence).
+  the best evidence; in a non-deterministic scene, rule 10, the metrics stay inside the as-is
+  range over `repeats` runs).
 
 **Run time.** Hard limit: the corrected simulator's run time is at most `runtime_limit_pct`
 (`pjl/config.json`, default 5 %) above the uncorrected one. Measure end-to-end wall time of a run (median of repeated, interleaved runs), on this scene
@@ -93,7 +94,10 @@ leave the evidence for each in `fix.md`:
    engine bug; then the fundamental level is the simulator's own core and defaults (cite the
    documentation).
 4. **Engine level**, when step 3 puts the cause in the engine (the engine named in
-   `sim/version.json`; when it is open source). Clone its upstream into `pjl/fixes/runs/engine`,
+   `sim/version.json`; when it is open source). If `engine_in_export` is true, the engine's source
+   is part of the simulator's repository: the fix is written in `pjl/fixes/runs/upstream` like any
+   other (step 5), enters `current.diff` and is measured with `$RUN`; skip the rest of this step.
+   Otherwise clone its upstream into `pjl/fixes/runs/engine`,
    write the fix on a local branch `pjl/<fix-id>`, and build from source under `$CAPPED` with few
    parallel jobs, as the only heavy job running (rule 6); use a separate environment under `runs/`,
    never install into the workspace's `sim/env-*`. Run the engine's own tests and the scene with the
@@ -120,7 +124,8 @@ leave the evidence for each in `fix.md`:
    code (environments, robots or agents, objects, model files) and run a spread of the simulator's
    other environments with your own scripts on the export. Show that the fix covers each place
    where the situation occurs, and what it does where it does not occur (for a parameter fix:
-   the condition, where it is true and false, and bit-identical trajectories where it is false).
+   the condition, where it is true and false, and bit-identical trajectories where it is false,
+   or, in a non-deterministic scene, metrics inside the as-is range).
 9. **Cost (F2).** Run time (`wall_s`) and peak memory (`peak_rss_mb`) of `run.json`, without vs
    with the fix: this scene, `$RUN --no-log --base <casedir>/base.diff` on `cost_seeds` (default 10) of its seeds,
    without and with `--diff pjl/fixes/<fix-id>/fix.diff`, interleaved (without, with, without,
