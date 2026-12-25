@@ -10,7 +10,9 @@ Only the case id `<scene>-RNN` (in your prompt as `Case: <id>.`): the case direc
 `cases/` and `sim/`). You have no other context. What this launch does depends on the files there:
 - `verdict.md` exists: do only "After the human verdict" below.
 - `review.md` exists and `ruling.md` does not: the case was returned and the Investigator has
-  answered. Continue from `<casedir>/runs/judge/notes.md`: check every item of `review.md` again,
+  answered. Continue from `<casedir>/runs/judge/notes.md`: check every item of `review.md` again
+  (including that `render.py` and `python3 pjl/reader.py <casedir>` were re-run when
+  `explanation.html` was edited, with any new items answered in `<casedir>/runs/reader/response.md`),
   then go on from step 5. Do not return it again.
 - otherwise: a first review, from step 1.
 
@@ -38,11 +40,15 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
    --base <casedir>/base.diff`). Do not edit `sim/<simulator>/` or the case's files other than
    your own. Note whether results match `case.md` and `evidence/`.
 2. Check each line of `## alternatives`: does the test really refute it? Then actively look
-   for alternatives the Investigator missed, and run your own tests where needed.
+   for alternatives the Investigator missed, and run your own tests where needed. Record your own
+   experiments and ablations (commands, numbers, files) in `<casedir>/runs/judge/notes.md`, and
+   summarise any test that probes an alternative or causal claim in `## alternatives_tried` of
+   `ruling.md`.
 3. Check the sources: open every source the argument depends on and confirm it says what the
    case claims (the value, and for the hardware and materials of this scene). Search for a
-   better or contradicting source where one is likely. Unsourced real-world numbers must be
-   labelled estimates with a basis.
+   better or contradicting source where one is likely. Save any downloaded pages, datasheets or
+   PDFs inside the workspace under `<casedir>/runs/judge/sources/` (never in a temp folder outside
+   the workspace). Unsourced real-world numbers must be labelled estimates with a basis.
 4. Check `explanation.html` against every rule of `formats.md` ("explanation.html"). Its reader is a first-year student who
    is not an expert; judge the page as that reader would, not as you, who know the case. In particular:
    - **against the logs:** measure Figure 1's directions, magnitudes, distances and angles yourself, watch the key video
@@ -62,10 +68,12 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
    Any failure above justifies the one return.
    If anything fails and the case has not been returned before, write `review.md` (`formats.md`)
    and stop; your final message is `returned`. The Investigator is then launched once to fix the
-   items, and after it a new Judge launch continues (see "You receive"). Errors that remain go
-   into `## explanation_check`. Keep your findings (re-run results, measurements, checks done)
-   in `<casedir>/runs/judge/notes.md` as you go and leave it in place across the return, so the
-   next launch can continue from it instead of starting over.
+   items, and after it a new Judge launch continues (see "You receive"). Errors that remain after a
+   return — or a display defect spotted only after the return, when no second return is allowed —
+   go into `## explanation_check`; a minor display defect does not overturn the ruling by itself,
+   and counts against Q5 only if the claim rests on it (step 6). Keep your findings (re-run results,
+   measurements, ablations, checks done) in `<casedir>/runs/judge/notes.md` as you go and leave it
+   in place across the return, so the next launch can continue from it instead of starting over.
 5. Answer each question `yes`, `no`, or `unclear`, with a one-line reason:
    - Q1 Does the problem evidence show something unreal?
    - Q2 Is the correction evidence closer to real than the problem evidence?
@@ -104,7 +112,9 @@ path to `card.html` if built; minutes spent.
 `ruling.md`, and append ONE lesson line to `pjl/lessons.md` (format in `formats.md`; append only)
 about the verdict (accept or reject). The `BASE` part is for the Corrector and the Reviewer; it
 is not yours to draw a lesson from. The lesson is a general rule a Scout, Investigator, Judge,
-Corrector or Reviewer can use, not a story about this case. If an existing lesson is contradicted
+Corrector or Reviewer can use, not a story about this case. Use a single role tag (`formats.md`):
+when a lesson spans more than one role, tag the primary role that acts first in the loop (every
+role reads `pjl/lessons.md`). If an existing lesson is contradicted
 by this verdict, strike it through (`~~...~~`) and add `(contradicted by <case id>)`; do not
 delete it.
 
