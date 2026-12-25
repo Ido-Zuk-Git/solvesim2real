@@ -7,7 +7,7 @@ which coding agents to use.
 
 | Framework | Id | Version | In short |
 |---|---|---|---|
-| [Physicist–Judge Loop](physicist-judge-loop/README.md) | `physicist-judge-loop` | 0.4.0 | Fixed agent roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer), one case at a time, hand-offs only through files, a human verification of every finding and of every correction. |
+| [Physicist–Judge Loop](physicist-judge-loop/README.md) | `physicist-judge-loop` | 0.4.1 | Fixed agent roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer), one case at a time, hand-offs only through files, a human verification of every finding and of every correction. |
 
 New frameworks are welcome (see [CONTRIBUTING.md](../CONTRIBUTING.md), path 3). Frameworks may
 differ in everything except the contract below. The website is built around it: it shows every
@@ -24,7 +24,8 @@ repository, the simulator and its repository, the physics engine, and the case o
 name, suite and one-line description; how the benchmark launches it is for the framework to work
 out; `python3 tools/init_workspace.py <workspace> --framework <id> --benchmark <id> --case <case id>`
 writes it to the
-workspace as `SIMULATION.json`). Given that pointer it must work on any open simulator in the
+workspace as `SIMULATION.json`, with `known_findings`: what earlier runs already found on the same
+simulator, which a framework should not report again). Given that pointer it must work on any open simulator in the
 registry: nothing in its instructions, formats or core tools may assume a particular simulator or
 engine. Whatever is specific to one simulator is worked out per workspace (for example by the
 framework's own agents) or kept as clearly labelled examples. The manifest states it

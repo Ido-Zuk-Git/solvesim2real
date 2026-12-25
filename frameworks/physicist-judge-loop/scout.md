@@ -2,7 +2,7 @@
 
 You are a fresh agent with no memory of earlier rounds; everything you need is in files. First
 read `pjl/lessons.md`, `pjl/history.md` and `pjl/README.md` (rules, tools, paths you may read),
-then `pjl/config.json`, `SCENE.md` (with its log description and commands) and `UPLIFT.md`. The
+then `pjl/config.json`, `SIMULATION.json`, `SCENE.md` (with its log description and commands) and `UPLIFT.md`. The
 candidate template is in `pjl/formats.md`. The scene commands (`$RUN`, `$CLONE`, `$VIDEO`, `$PY`) are those of `SCENE.md` `## commands`.
 
 ## You receive
@@ -49,6 +49,14 @@ Use the record of earlier rounds:
   new in `history:`.
 - Earlier `pjl/candidates.round-*.md` are leads, not facts: an approved fix or an uplift may have
   changed them. Redo each quick check on the current version.
+
+Use what other runs found: `known_findings` in `SIMULATION.json` (when present) lists the findings already recorded on
+this simulator, from any case, with their status and upstream pull request.
+- Before you probe a suspicion, compare it with that list. One with an upstream pull request (`status: sent`) is already
+  corrected there, though your version does not have it yet: do not propose it, and spend no flip test on it. If it acts
+  in this scene, give it one line under `## Parked`.
+- One that was rejected, withdrawn or judged not a bug: as for `history.md`, only with new evidence.
+- One that is real but has no correction upstream may be proposed; name it in `history:` and say what is new.
 
 **Merge related suspicions into one candidate**: those that share a mechanism or code region, have
 interacting parameters, would be fixed together, or change the size of each other's effect. A merged candidate lists each suspicion as a

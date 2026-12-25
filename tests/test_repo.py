@@ -187,6 +187,31 @@ class Workspace(unittest.TestCase):
                  "--benchmark", TB, "--case", "no-such-case", "--no-setup"], REPO)
         self.assertEqual(r.returncode, 2)
 
+    def test_pointer_lists_known_findings(self):
+        """SIMULATION.json names what is already found on the same simulator, also by a run on another benchmark, and
+        nothing from another simulator."""
+        rec = json.loads((self.repo / "registry/progress/robosuite/lift.json").read_text())
+        f = rec["runs"][0]["findings"][0]
+
+        def known(name, benchmark, case):
+            r = run([PY, str(self.repo / "tools/init_workspace.py"), str(self.tmp / name), "--framework",
+                     "physicist-judge-loop", "--benchmark", benchmark, "--case", case, "--no-setup"], REPO)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return json.loads((self.tmp / name / "SIMULATION.json").read_text())["known_findings"], r.stdout
+        got, out = known("k1", TB, TC)
+        self.assertIn("(1 known findings on this simulator)", out)
+        self.assertEqual(got, [{"id": f["id"], "benchmark": "robosuite", "case": "lift", "run": rec["runs"][0]["id"],
+                                "title": f["title"], "claim": f["claim"], "status": "sent",
+                                "upstream_pr": {"url": f["upstream_pr"]["url"], "state": f["upstream_pr"]["state"]}}])
+        other = json.loads((REPO / "registry/benchmarks/behavior-1k.json").read_text())["cases"][0]["id"]
+        self.assertEqual(known("k2", "behavior-1k", other)[0], [])
+        self.assertIn("known_findings", (FW / "scout.md").read_text())
+
+    def test_repository_urls_compare(self):
+        import init_workspace as I
+        same = {I.repo_key(u) for u in ("https://github.com/A/Sim", "https://github.com/a/sim/", "https://github.com/a/sim.git")}
+        self.assertEqual(len(same), 1)
+
     def test_init_needs_a_simulation(self):
         init = lambda name, *x: run([PY, str(self.repo / "tools/init_workspace.py"), str(self.tmp / name),
                                      "--framework", "physicist-judge-loop", *x], REPO)

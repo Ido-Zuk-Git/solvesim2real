@@ -9,7 +9,8 @@ Physicist–Judge Loop) and the shared library of agent command templates (agent
 WORKSPACE/.solvesim2real.json (framework id, version, the repository commit it was copied from; the exporter copies
 these into the progress record) and WORKSPACE/SIMULATION.json, the pointer to the simulation the framework is to work
 on: the registry entry of the benchmark (without its case list, with its `simulator_repo` URL) and of the case; a
-framework's first role starts from it.  --benchmark and --case are required (unless --no-simulation, for working on a
+framework's first role starts from it.  It also lists `known_findings`: what the runs in registry/progress/ already
+found on the same simulator (any case, of any benchmark), so that a run does not find it again.  --benchmark and --case are required (unless --no-simulation, for working on a
 framework itself).  CASE is the case id; its name, or its id in any letter case, is accepted when only one case has
 it.  Then, on a terminal, runs the framework's own `setup` command (framework.json), in
 which the framework asks you which coding agent and model fills each of its agent slots; choosing agents is the
@@ -65,6 +66,30 @@ def find_case(cases: list[dict], q: str):
         f"; it has {len(cases)} cases (registry file, cases[].id)"
 
 
+def repo_key(url) -> str:
+    """A repository URL, to compare: no letter case, no trailing slash or .git."""
+    return str(url or "").strip().lower().rstrip("/").removesuffix(".git")
+
+
+def known_findings(reg, simulator_repo) -> list[dict]:
+    """The findings of every run recorded on this simulator (by its repository), whatever the case or benchmark: the
+    same simulator code is behind them all.  Their states are those of this checkout."""
+    want, out = repo_key(simulator_repo), []
+    if not want:
+        return out
+    for (bid, cid), rec in sorted(reg.progress.items()):
+        for run in rec.get("runs") or []:
+            repo = (run.get("simulator") or {}).get("repo") or (reg.benchmarks.get(bid) or {}).get("simulator_repo")
+            if repo_key(repo) != want:
+                continue
+            for f in run.get("findings") or []:
+                pr = f.get("upstream_pr") or {}
+                out.append({"id": f.get("id"), "benchmark": bid, "case": cid, "run": run.get("id"),
+                            "title": f.get("title"), "claim": f.get("claim"), "status": f.get("status"),
+                            "upstream_pr": {"url": pr["url"], "state": pr.get("state")} if pr.get("url") else None})
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -85,7 +110,7 @@ def main(argv=None) -> int:
     if a.benchmark:
         sys.path.insert(0, str(REPO / "tools"))
         import ss2r_registry as R
-        reg = R.Registry(REPO).load(progress=False, frameworks=False)
+        reg = R.Registry(REPO).load(frameworks=False)
         b = reg.benchmarks.get(a.benchmark)
         if b is None:
             ap.error(f"no benchmark '{a.benchmark}' in registry/benchmarks/; known: " + ", ".join(sorted(reg.benchmarks)))
@@ -93,7 +118,8 @@ def main(argv=None) -> int:
         if case is None:
             ap.error(f"benchmark '{a.benchmark}' has no case '{a.case}'{err}")
         pointer = {"benchmark": {k: v for k, v in b.items() if k != "cases"}, "case": case,
-                   "registry": {"benchmark_file": f"registry/benchmarks/{a.benchmark}.json"}}
+                   "registry": {"benchmark_file": f"registry/benchmarks/{a.benchmark}.json"},
+                   "known_findings": known_findings(reg, b.get("simulator_repo"))}
     fw = REPO / "frameworks" / a.framework
     try:
         man = json.loads((fw / "framework.json").read_text(encoding="utf-8"))
@@ -113,7 +139,8 @@ def main(argv=None) -> int:
     (ws / ".solvesim2real.json").write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
     if pointer:
         (ws / "SIMULATION.json").write_text(json.dumps(pointer, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-        print(f"pointed at {a.benchmark} / {a.case}: SIMULATION.json")
+        print(f"pointed at {a.benchmark} / {a.case}: SIMULATION.json "
+              f"({len(pointer['known_findings'])} known findings on this simulator)")
     print(f"workspace {ws}: {man['name']} {man['version']} in {man['workspace_dir']}/, agent templates in agents/")
     setup = man.get("setup")
     if setup and not a.no_setup and sys.stdin.isatty() and sys.stdout.isatty():
