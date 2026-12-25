@@ -333,7 +333,8 @@ Write only inside the workspace: save downloaded web sources (datasheets, manual
 scratch scripts in your role's run directory (for example `<casedir>/runs/judge/sources/` or
 `pjl/scout/runs/rNN/`), never in an external scratch or temp folder. The only writes outside the
 workspace are those managed by the core and scene tools themselves: the machine-wide slot and
-render lock files (`$PJL_SLOT_DIR`, `$PJL_LOCK_DIR`, defaulting to the system temp directory) and,
+render lock files (`$PJL_SLOT_DIR`, `$PJL_LOCK_DIR`, defaulting to the system temp directory),
+`render.py`'s temporary browser profile (`pjl-render-*` in the system temp directory), and,
 where a scene command caches patched simulator exports outside the workspace, `$PJL_TMP` (set
 `$PJL_TMP` to a path inside the workspace if the host restricts writes outside it).
 
@@ -429,11 +430,11 @@ under `$CAPPED`; `SCENE.md` says how to make the simulator load from an export.
 ## Requirements
 Defaults, each with a setting or a fallback where a tool is absent. Set the environment variables in
 the shell that starts `launch.py` (agents inherit them).
-- **Operating system:** Linux or macOS. Both provide `flock`; for available memory
-  (`pjl/lib/common.py`, `memfree_mb`), Linux reads `/proc/meminfo` (`MemAvailable`) and macOS falls
-  back to `vm_stat` (free, inactive and speculative pages). On macOS, set `PJL_CAP_MODE=none` (no
-  systemd user session), set `PJL_CHROME` to the browser binary if not in the default cache, and set
-  `PJL_FFMPEG` if `ffmpeg` is not on `PATH`.
+- **Operating system:** Linux or macOS. The tools lock with Python's `fcntl.flock`, on both; for
+  available memory (`pjl/lib/common.py`, `memfree_mb`), Linux reads `/proc/meminfo`
+  (`MemAvailable`) and macOS falls back to `vm_stat` (free, inactive and speculative pages). On
+  macOS, set `PJL_CAP_MODE=none` (no systemd user session), set `PJL_CHROME` to the browser binary,
+  and set `PJL_FFMPEG` if `ffmpeg` is not on `PATH`.
 - **`python3`** (3.9 or newer, standard library only) for the core tools; `git`; `tar`.
 - **Memory caps** (`pjl/capped.sh`): by default a transient systemd user scope with a memory and swap
   limit. Where there is no systemd user session (including macOS), `PJL_CAP_MODE=none` runs jobs

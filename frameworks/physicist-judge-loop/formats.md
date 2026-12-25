@@ -34,8 +34,8 @@ Numbers written "default N" below are defaults from `pjl/config.json`.
 and `NEW` are the first 12 hex of the previous and the new pinned commit (`OLD` is `none` at
 initial setup: then `## from` and the `old` column of `## behaviour` say `none (initial setup)`,
 `## scene_changes`, `## model_changes`, `## differences` and `## carried_fixes` each say
-`none (initial setup)`, and there is no `$W/scene.diff`, `$W/compare.py` or `$W/compare.csv`);
-`$W` is `sim/uplift/<NEW>`.
+`none (initial setup)`, and there is no `$W/scene.diff`, `$W/seeds.csv`, `$W/compare.py` or
+`$W/compare.csv`); `$W` is `sim/uplift/<NEW>`.
 
 ````markdown
 # Uplift <scene>: <simulator> <OLD> -> <NEW>
@@ -143,11 +143,10 @@ command reads the pinned version from `sim/version.json` (or the file `$PJL_VERS
 fails with exit 7 if there is none; heavy ones (`RUN`, `VIDEO`) refuse to start with less than
 `$PJL_MIN_FREE_MB` available (exit 6), take the machine-wide slot (rule 6) and run their
 simulation under `pjl/capped.sh` with `$PJL_CAP_SIM` (killed by the cap: exit 137).
-Write the command definitions in `SCENE.md` `## commands` so roles can run them safely on both
-`bash` and `zsh`: because `zsh` does not word-split unquoted multi-word variables (such as
-`RUN="python3 sim/tools/run.py"`), either point each variable at a single executable wrapper script
-in `sim/tools/` or note in `SCENE.md` that multi-word command strings require `bash` (or `${=RUN}`
-/ arrays under `zsh`).
+Keep `RUN=` a one-line string or executable path (`pjl/flip.py` reads it from `SCENE.md`); to stay
+safe under `zsh`, either point each variable at a single executable wrapper script in `sim/tools/`
+or note in `SCENE.md` that multi-word command strings need `bash` (or a caller-side workaround; see
+`README.md`, "Shell note (zsh)").
 
 **`$RUN --seed N --out DIR [--base B] [--diff F] [--no-log]`** (scene options, if any, listed in
 `SCENE.md`). Runs seed N on the pinned commit with B applied, then F on top: B is a cumulative
@@ -316,8 +315,7 @@ $VIDEO $CASE/runs/as_is $CASE/runs/corrected --out $CASE/evidence/key.mp4 --cam 
 Every reproduce command takes its output path as an argument (`--out`, `--angles`, a script
 argument), under `$CASE/runs/` or `$CASE/evidence/`, never a fixed path inside a script: the
 Judge re-runs the commands with those paths redirected to `$CASE/runs/judge/`. Write `## reproduce`
-commands so they run cleanly in `bash` (and note if `bash` is needed on `zsh`, where unquoted
-multi-word variables such as `$RUN` or `$SEEDS` are not word-split).
+commands so they run cleanly in `bash` (on `zsh`, see `README.md`, "Shell note (zsh)").
 
 Evidence lines: one per file, five fields separated by `|` (no `|` inside a field); the file
 name is relative to `evidence/`. A listed file that does not exist is flagged "missing" on the
@@ -501,7 +499,7 @@ Figure 1 or a separate construction figure next to the step.
    that passage harder to misread. A report with no problems proves nothing: it does not show the page is clear, and
    it is never cited as evidence of clarity. Its reports vary a lot from run to run (different items, different counts on the same page):
    treat each item on its merits, and an item that recurs in two runs as a strong signal. Run it after the page is
-   finished and again after each round of fixes, at most three times in all; each run takes a few minutes.
+   finished and again after each round of fixes, at most three times before the Judge's review, plus once on a return; each run takes a few minutes.
    When you fix an item, search the page for every other place with the same wording or number (title, lede,
    roadmap, steps, captions, closing lines) and fix those too; when a caption describes a plot, check it against how
    the plot is actually drawn. Answer
