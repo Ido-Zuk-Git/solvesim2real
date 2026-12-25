@@ -22,17 +22,17 @@ not blocked, and the browser runs without its sandbox (--no-sandbox): render onl
 width, page height, horizontal overflow (scrollWidth > width: a phone-width problem), console errors, failed requests.
 
 Requirement: a Chromium-family headless browser, driven over the DevTools pipe (no browser-automation package needed).
-Browser: $PJL_CHROME if set, else the newest one in the Playwright browser cache of this user (see find_chrome); without
-one the tool exits 2 and says so.  Shared libraries or math fonts the system lacks may be unpacked, without root, into
-pjl/.render-libs/root (git-ignored; see README, "Requirements"); they are used only if present.  The tool caps itself
+Browser: $PJL_CHROME if set, else the newest one in this user's Playwright browser cache (or, on macOS, a standard
+Chromium-family app in /Applications or ~/Applications; see find_chrome); without one the tool exits with an error.
+Shared libraries or math fonts a Linux system lacks may be unpacked, without root, into pjl/.render-libs/root
+(git-ignored; see README, "Requirements"); they are used only if present.  The tool caps itself
 (re-executes under pjl/capped.sh, cap $PJL_CAP_RENDER, default 2G), refuses to start if MemAvailable <
 $PJL_MIN_FREE_MB (default 4096), and runs one at a time (flock on pjl-render.lock in $PJL_LOCK_DIR, default the system temp directory).  Exit codes: 0 ok; 2 bad
-arguments / no browser; 6 not enough memory available; 1 other error.
+arguments; 6 not enough memory available; 1 other error (including no browser).
 """
 import argparse
 import base64
 import fcntl
-import glob
 import json
 import os
 import re
@@ -43,10 +43,16 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-LIBS = HERE / ".render-libs" / "root" / "usr" / "lib" / f"{os.uname().machine}-linux-gnu"  # Debian multiarch layout
 LOCK = Path(os.environ.get("PJL_LOCK_DIR") or tempfile.gettempdir()) / "pjl-render.lock"
 TILE = 1600
 DEFAULT_SELECT = "figure, .eq, svg:not(figure svg)"
+MAC_APP_DIRS = (Path("/Applications"),)
+MAC_APP_BUNDLES = (
+    "Google Chrome.app/Contents/MacOS/Google Chrome",
+    "Chromium.app/Contents/MacOS/Chromium",
+    "Brave Browser.app/Contents/MacOS/Brave Browser",
+    "Microsoft Edge.app/Contents/MacOS/Microsoft Edge",
+)
 
 
 def parse_args(argv=None):
@@ -71,13 +77,74 @@ def parse_args(argv=None):
     return a
 
 
+def _natural_key(s):
+    return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", s)]
+
+
+def _is_exec(p):
+    return p.is_file() and os.access(p, os.X_OK)
+
+
+def _newest_glob(root, patterns):
+    hits = [str(p) for pat in patterns for p in root.glob(pat) if _is_exec(p)]
+    return sorted(hits, key=_natural_key)[-1] if hits else None
+
+
 def find_chrome():
     if os.environ.get("PJL_CHROME"):
         return os.environ["PJL_CHROME"]
-    c = sorted(glob.glob(str(Path.home() / ".cache/ms-playwright/chromium-*/chrome-linux/chrome")))
-    if not c:
-        raise SystemExit("render.py: no Chromium under ~/.cache/ms-playwright (set PJL_CHROME)")
-    return c[-1]
+    home = Path.home()
+    if sys.platform == "darwin":
+        cache = home / "Library/Caches/ms-playwright"
+        for group in (
+            ("chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium",
+             "chromium-*/chrome-mac*/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"),
+            ("chromium_headless_shell-*/chrome-headless-shell-mac*/chrome-headless-shell",
+             "chromium_headless_shell-*/chrome-mac*/headless_shell"),
+        ):
+            found = _newest_glob(cache, group)
+            if found:
+                return found
+        for app_dir in (*MAC_APP_DIRS, home / "Applications"):
+            for rel in MAC_APP_BUNDLES:
+                p = app_dir / rel
+                if _is_exec(p):
+                    return str(p)
+        raise SystemExit(
+            "render.py: no Chromium browser found in ~/Library/Caches/ms-playwright, /Applications, "
+            "or ~/Applications (set PJL_CHROME)")
+    cache = home / ".cache/ms-playwright"
+    for group in (
+        ("chromium-*/chrome-linux*/chrome",),
+        ("chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell",
+         "chromium_headless_shell-*/chrome-linux*/headless_shell"),
+    ):
+        found = _newest_glob(cache, group)
+        if found:
+            return found
+    raise SystemExit("render.py: no Chromium browser found under ~/.cache/ms-playwright (set PJL_CHROME)")
+
+
+def _render_libs():
+    """Unpacked Debian-multiarch libraries and fonts under .render-libs/root (Linux only)."""
+    if not sys.platform.startswith("linux"):
+        return None, None
+    usr = HERE / ".render-libs" / "root" / "usr"
+    return usr / "lib" / f"{os.uname().machine}-linux-gnu", usr / "share" / "fonts"
+
+
+def _chrome_env(profile, base_env=None):
+    """Build Chromium's environment, wiring unpacked .render-libs fonts/libraries only when present."""
+    env = dict(os.environ if base_env is None else base_env)
+    libs, fonts = _render_libs()
+    if fonts and fonts.is_dir():
+        conf = Path(profile) / "fonts.conf"
+        conf.write_text('<?xml version="1.0"?><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
+                        f'<dir>{fonts}</dir><cachedir>{profile}/fc</cachedir></fontconfig>')
+        env["FONTCONFIG_FILE"] = str(conf)
+    if libs and libs.is_dir():
+        env["LD_LIBRARY_PATH"] = f"{libs}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
+    return env
 
 
 def _common():
@@ -120,13 +187,7 @@ class Chrome:
     def __init__(self, exe, profile):
         c_in, self.w = os.pipe()    # we write commands to self.w; chrome reads fd 3
         self.r, c_out = os.pipe()   # chrome writes fd 4; we read self.r
-        env = dict(os.environ)
-        fonts = LIBS.parents[1] / "share" / "fonts"  # math and serif fonts unpacked next to the libraries
-        conf = Path(profile) / "fonts.conf"
-        conf.write_text('<?xml version="1.0"?><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
-                        f'<dir>{fonts}</dir><cachedir>{profile}/fc</cachedir></fontconfig>')
-        env["FONTCONFIG_FILE"] = str(conf)
-        env["LD_LIBRARY_PATH"] = f"{LIBS}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
+        env = _chrome_env(profile)
 
         def child():
             os.dup2(c_in, 3)
@@ -150,7 +211,8 @@ class Chrome:
                 raise TimeoutError("no answer from Chromium")
             d = os.read(self.r, 1 << 20)
             if not d:
-                raise RuntimeError("Chromium exited (does `ldd` of the binary report missing libraries?)")
+                hint = "otool -L" if sys.platform == "darwin" else "ldd"
+                raise RuntimeError(f"Chromium exited (does `{hint}` of the binary report missing libraries?)")
             self.buf += d
         msg, self.buf = self.buf.split(b"\0", 1)
         return json.loads(msg)
