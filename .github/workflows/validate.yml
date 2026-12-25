@@ -32,3 +32,26 @@ jobs:
         run: python3 -m unittest discover -s tests -v
       - name: Site builds
         run: python3 site/build.py --no-cname --out /tmp/site
+
+  # The tools promise Python 3.10+ and are used on macOS too: the same checks there. (The job above keeps its name: branch
+  # protection asks for it.)
+  compatibility:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: ubuntu-latest, python: "3.10"}
+          - {os: macos-latest, python: "3.12"}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Registry, results folders and frameworks
+        run: python3 tools/validate.py
+      - name: Unit tests (no agents, no simulations, no network)
+        run: python3 -m unittest discover -s tests -v
+      - name: Site builds
+        run: python3 site/build.py --no-cname --out "$RUNNER_TEMP/site"

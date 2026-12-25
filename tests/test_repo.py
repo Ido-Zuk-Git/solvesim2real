@@ -737,6 +737,14 @@ class Tools(unittest.TestCase):
         self.assertIn("issues:", pg.split("permissions:")[0])   # ... and an issue change rebuilds the site
         self.assertNotIn("issues: write", pg)
 
+    def test_ci_covers_what_the_readme_promises(self):
+        """The oldest Python the README names, and macOS, are checked on every pull request."""
+        wf = (REPO / ".github/workflows/validate.yml").read_text()
+        oldest = re.search(r"need Python (\d+\.\d+)\+", (REPO / "README.md").read_text()).group(1)
+        self.assertIn(f'python: "{oldest}"', wf)
+        self.assertIn("os: macos-latest", wf)
+        self.assertRegex(wf, r"(?m)^  validate:$")   # the check branch protection requires
+
     def test_compile_all(self):
         for p in REPO.rglob("*.py"):
             if "dist" in p.parts:
