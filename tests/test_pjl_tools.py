@@ -10,9 +10,11 @@ import math
 import os
 import random
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -182,6 +184,51 @@ class Flip(unittest.TestCase):
                                 "--scene", "a=x", "--scene", "a=y"], cwd=t, text=True, capture_output=True)
             self.assertEqual(r.returncode, 2)
 
+    def test_inert_sides_missing_as_is(self):
+        self.assertEqual(flip.inert_sides({("fix", "s"): ["h1", "h2"]}), [])
+        self.assertEqual(flip.inert_sides({("as_is", "s"): [None, "h2"], ("fix", "s"): ["h1", "h2"]}), [])
+        self.assertEqual(flip.inert_sides({("as_is", "s"): [], ("fix", "s"): []}), [])
+        self.assertEqual(flip.inert_sides({("as_is", "s"): ["h1", "h2"], ("fix", "s"): ["h1", "h2"],
+                                           ("harmless1", "s"): ["h1", "h3"]}), [("fix", "s")])
+
+    def test_invalid_arguments(self):
+        for bad in ("", "  ", ",", "5-2", "0-"):
+            with self.subTest(seeds=bad):
+                with self.assertRaises(ValueError):
+                    flip.parse_seeds(bad)
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "f").write_text("")
+            base = [sys.executable, str(FW / "flip.py"), "--out", "o", "--fix", "f", "--harmless", "f", "--scene", "a=x"]
+            for extra in (["--seeds", ""], ["--seeds", "5-2"], ["--seeds", "0", "--jobs", "0"],
+                          ["--seeds", "0", "--jobs", "-2"], ["--seeds", "0", "--repeats", "0"],
+                          ["--seeds", "0", "--repeats", "-1"]):
+                with self.subTest(extra=extra):
+                    r = subprocess.run([*base, *extra], cwd=t, text=True, capture_output=True)
+                    self.assertEqual(r.returncode, 2, r.stderr)
+                    self.assertIn("flip.py:", r.stderr)
+
+    def test_config_repeats_and_pjl_slots_zero(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            for name in ("flip", "nudge"):
+                (d / f"{name}.diff").write_text(name)
+            (d / "run.py").write_text(FAKE_RUN)
+            (d / "sim").mkdir()
+            (d / "pjl").mkdir()
+            (d / "sim/version.json").write_text(json.dumps({"deterministic": False}))
+            cmd = [sys.executable, str(FW / "flip.py"), "--out", "o", "--fix", "flip.diff",
+                   "--harmless", "nudge.diff", "--seeds", "0", "--scene", f"s={sys.executable} run.py"]
+            for bad in (0, None, "bad", True):
+                with self.subTest(repeats=bad):
+                    (d / "pjl/config.json").write_text(json.dumps({"repeats": bad}))
+                    r = subprocess.run(cmd, cwd=d, text=True, capture_output=True)
+                    self.assertEqual(r.returncode, 2, r.stderr)
+                    self.assertIn("flip.py:", r.stderr)
+                    self.assertNotIn("Traceback", r.stderr)
+            (d / "pjl/config.json").write_text(json.dumps({"repeats": 1}))
+            r = subprocess.run(cmd, cwd=d, text=True, capture_output=True, env={**os.environ, "PJL_SLOTS": "0"})
+            self.assertEqual(r.returncode, 0, r.stderr)
+
 
 class Cost(unittest.TestCase):
     def verdict(self, slow, n=6, one=0.0, seed=0):
@@ -228,6 +275,80 @@ class Cost(unittest.TestCase):
 
     def test_extra_pairs_of_one_environment_do_not_tilt_the_pool(self):
         self.assertEqual(cost.pooled({"a": [1, 2, 9, 9], "b": [3, 4]}), [1, 2, 3, 4])
+
+    def test_non_positive_or_null_wall_s(self):
+        for bad in (0, -1.5, None, True):
+            with self.subTest(wall_s=bad), tempfile.TemporaryDirectory() as t:
+                d = Path(t)
+                (d / "f.diff").write_text("x")
+                (d / "run.py").write_text(f"import json\nprint(json.dumps({{'wall_s': {bad!r}}}))\n")
+                r = subprocess.run([sys.executable, str(FW / "cost.py"), "--out", "o", "--fix", "f.diff",
+                                    "--env", f"e={sys.executable} run.py {{side}}"], cwd=d, text=True, capture_output=True)
+                self.assertEqual(r.returncode, 2, r.stderr)
+                self.assertIn("wall_s", r.stderr)
+                self.assertNotIn("Traceback", r.stderr)
+                self.assertFalse((d / "o/pairs.jsonl").exists())
+
+    def test_invalid_arguments(self):
+        with tempfile.TemporaryDirectory() as t:
+            (Path(t) / "f").write_text("")
+            base = [sys.executable, str(FW / "cost.py"), "--out", "o", "--fix", "f"]
+            cases = [
+                ["--env", "e=true", "--seeds", "0"],
+                ["--env", "e=true", "--seeds", "-1"],
+                ["--env", "e=true", "--limit", "0"],
+                ["--env", "e=true", "--limit", "-5"],
+                ["--env", "e=true", "--limit", "nan"],
+                ["--env", "e=true", "--max-runs", "1"],
+                ["--env", "e=true", "--max-runs", "0"],
+                ["--env", "a=true", "--env", "b=true", "--max-runs", "2"],
+            ]
+            for extra in cases:
+                with self.subTest(extra=extra):
+                    r = subprocess.run([*base, *extra], cwd=t, text=True, capture_output=True)
+                    self.assertEqual(r.returncode, 2, r.stderr)
+                    self.assertIn("cost.py:", r.stderr)
+
+    def test_invalid_kept_pair_and_null_config(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "f.diff").write_text("x")
+            (d / "run.py").write_text("import json\nprint(json.dumps({'wall_s': 1.0}))\n")
+            cmd = [sys.executable, str(FW / "cost.py"), "--out", "o", "--fix", "f.diff",
+                   "--env", f"e={sys.executable} run.py {{side}}"]
+            # First run to get the exact cache key, then overwrite pair 0 with an invalid wall_s
+            r = subprocess.run([*cmd, "--max-runs", "2"], cwd=d, text=True, capture_output=True)
+            self.assertEqual(r.returncode, 3, r.stderr)
+            lines = [json.loads(ln) for ln in (d / "o/pairs.jsonl").read_text().splitlines() if ln.strip()]
+            key = lines[0]["key"]
+            (d / "o/pairs.jsonl").write_text(
+                json.dumps({"key": key, "env": "e", "pair": 0,
+                            "got": {"without": {"wall_s": 0}, "with": {"wall_s": 1.0}}}) + "\n"
+                + json.dumps({"key": key, "env": "e", "pair": 1,
+                              "got": {"without": {}, "with": {"wall_s": 1.0}}}) + "\n")
+            r = subprocess.run(cmd, cwd=d, text=True, capture_output=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+            (d / "pjl").mkdir()
+            for cfg in ({"runtime_limit_pct": None}, {"cost_seeds": None}):
+                with self.subTest(config=cfg):
+                    (d / "pjl/config.json").write_text(json.dumps(cfg))
+                    r = subprocess.run(cmd, cwd=d, text=True, capture_output=True)
+                    self.assertEqual(r.returncode, 2, r.stderr)
+                    self.assertIn("cost.py:", r.stderr)
+                    self.assertNotIn("Traceback", r.stderr)
+
+
+class Capped(unittest.TestCase):
+    def test_missing_systemd_run_gives_actionable_error(self):
+        bash = shutil.which("bash") or "/bin/bash"
+        with tempfile.TemporaryDirectory() as empty:
+            env = {k: v for k, v in os.environ.items() if not k.startswith("PJL_CAP_")}
+            env["PATH"] = empty
+            r = subprocess.run([bash, str(FW / "capped.sh"), "true"], env=env, text=True, capture_output=True)
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertIn("systemd-run", r.stderr)
+            self.assertIn("PJL_CAP_MODE=none", r.stderr)
 
 
 class Suite(unittest.TestCase):
@@ -276,6 +397,136 @@ class Suite(unittest.TestCase):
             code, out = run("--rev", b, "--against", a, "--args=-q --deselect test_a.py::test_1")
             self.assertEqual((code, out["changed"]), (1, ["test_a.py::test_2: passed -> failed"]))
             self.assertEqual(run("--rev", commit("", "import missing_module\n"))[0], 4)
+
+    def test_idle_kill_fast_on_sigterm(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            fake_py = d / "fake_py.sh"
+            fake_py.write_text(f"#!/bin/sh\nexec {sys.executable} -c 'import time; time.sleep(60)'\n")
+            fake_py.chmod(0o755)
+            signals_sent = []
+            real_killpg = os.killpg
+
+            def record_killpg(pid, sig):
+                signals_sent.append(sig)
+                return real_killpg(pid, sig)
+
+            with mock.patch.dict(os.environ, {"PJL_CAP_MODE": "none"}), \
+                    mock.patch.object(suite.os, "killpg", side_effect=record_killpg):
+                t0 = time.monotonic()
+                suite.run_pytest(d, str(fake_py), [], [], d / "run.log", idle_s=0.1)
+                elapsed = time.monotonic() - t0
+            self.assertLess(elapsed, 2.5)
+            self.assertEqual(signals_sent, [signal.SIGTERM, signal.SIGKILL])
+
+    def test_idle_kill_kills_sigterm_ignoring_child(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            pid_file = d / "child.pid"
+            fake_py = d / "fake_py.sh"
+            fake_py.write_text(
+                "#!/bin/sh\n"
+                f"sh -c 'trap \"\" TERM; echo $$ > \"{pid_file}\"; exec sleep 60' &\n"
+                f"while [ ! -s \"{pid_file}\" ]; do sleep 0.02; done\n"
+                "exec sleep 60\n"
+            )
+            fake_py.chmod(0o755)
+            with mock.patch.dict(os.environ, {"PJL_CAP_MODE": "none"}):
+                t0 = time.monotonic()
+                suite.run_pytest(d, str(fake_py), [], [], d / "run.log", idle_s=0.1)
+                elapsed = time.monotonic() - t0
+            self.assertLess(elapsed, 2.5)
+            child_pid = int(pid_file.read_text().strip())
+            try:
+                deadline = time.monotonic() + 1.0
+                alive = True
+                while time.monotonic() < deadline:
+                    try:
+                        os.kill(child_pid, 0)
+                    except ProcessLookupError:
+                        alive = False
+                        break
+                    time.sleep(0.02)
+                self.assertFalse(alive, f"child process {child_pid} survived idle kill")
+            finally:
+                try:
+                    os.kill(child_pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+    def test_idle_kill_escalates_to_sigkill_on_timeout(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            fake_proc = mock.MagicMock()
+            fake_proc.pid = 99999
+            fake_proc.poll.return_value = None
+            fake_proc.wait.side_effect = [subprocess.TimeoutExpired(cmd="x", timeout=3), 0]
+            signals_sent = []
+            ticks = iter([0.0, 0.5, 10.0])
+            with mock.patch.object(suite.subprocess, "Popen", return_value=fake_proc), \
+                    mock.patch.object(suite.time, "sleep"), \
+                    mock.patch.object(suite.time, "monotonic", side_effect=lambda: next(ticks)), \
+                    mock.patch.object(suite.os, "killpg", side_effect=lambda pid, sig: signals_sent.append(sig)):
+                suite.run_pytest(d, sys.executable, [], [], d / "run.log", idle_s=1.0)
+            self.assertEqual(signals_sent, [signal.SIGTERM, signal.SIGKILL])
+
+    def test_checkout_cleans_up_tmp_on_failure(self):
+        with tempfile.TemporaryDirectory() as t:
+            d, repo, cache = Path(t), Path(t) / "repo", Path(t) / "cache"
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            (repo / "a.txt").write_text("hi\n")
+            subprocess.run("git add -A && git -c user.name=a -c user.email=a@b commit -qm x", shell=True, cwd=repo, check=True)
+            real_run = subprocess.run
+
+            def fail_clone(cmd, *a, **kw):
+                if isinstance(cmd, list) and len(cmd) > 1 and cmd[1] == "clone":
+                    raise subprocess.CalledProcessError(128, cmd)
+                return real_run(cmd, *a, **kw)
+
+            with mock.patch.object(suite, "CACHE", cache):
+                with mock.patch.object(suite.subprocess, "run", side_effect=fail_clone):
+                    with self.assertRaises(subprocess.CalledProcessError):
+                        suite.checkout(repo, "HEAD")
+                self.assertEqual(list((cache / "trees").glob("new-*")), [])
+
+                real_git = suite.git
+
+                def fail_checkout(r, *args):
+                    if args and args[0] == "checkout":
+                        suite.stop(2, "simulated checkout failure")
+                    return real_git(r, *args)
+
+                with mock.patch.object(suite, "git", side_effect=fail_checkout), \
+                        mock.patch.object(suite.sys, "stderr"):
+                    with self.assertRaises(SystemExit) as cm:
+                        suite.checkout(repo, "HEAD")
+                    self.assertEqual(cm.exception.code, 2)
+                self.assertEqual(list((cache / "trees").glob("new-*")), [])
+
+    def test_broken_interpreter_fails_clearly(self):
+        with tempfile.TemporaryDirectory() as t:
+            d, repo = Path(t), Path(t) / "repo"
+            shutil.copytree(FW, d / "pjl", ignore=shutil.ignore_patterns("examples", "cache"))
+            repo.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            (repo / "test_a.py").write_text("def test_ok(): pass\n")
+            subprocess.run("git add -A && git -c user.name=a -c user.email=a@b commit -qm x", shell=True, cwd=repo, check=True)
+            env = {**os.environ, "PJL_CAP_MODE": "none"}
+
+            r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--rev", "HEAD",
+                                "--py", str(d / "no-such-python")], cwd=d, text=True, capture_output=True, env=env)
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertIn("cannot start", r.stderr)
+
+            bad_py = d / "bad_py.sh"
+            bad_py.write_text("#!/bin/sh\necho 'broken interpreter' >&2\nexit 7\n")
+            bad_py.chmod(0o755)
+            r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--rev", "HEAD",
+                                "--py", str(bad_py)], cwd=d, text=True, capture_output=True, env=env)
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertIn("exit 7", r.stderr)
+            self.assertIn("broken interpreter", r.stderr)
 
 
 if __name__ == "__main__":

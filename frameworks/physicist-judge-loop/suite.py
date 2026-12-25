@@ -60,12 +60,16 @@ def checkout(repo, rev):
     if not (d / ".git").is_dir():
         d.parent.mkdir(parents=True, exist_ok=True)
         tmp = Path(tempfile.mkdtemp(prefix="new-", dir=d.parent))
-        subprocess.run(["git", "clone", "-q", "--no-checkout", str(Path(repo).resolve()), str(tmp)], check=True)
-        git(tmp, "checkout", "-q", "--detach", sha)
         try:
-            tmp.rename(d)
-        except OSError:   # another call made it meanwhile
-            shutil.rmtree(tmp)
+            subprocess.run(["git", "clone", "-q", "--no-checkout", str(Path(repo).resolve()), str(tmp)], check=True)
+            git(tmp, "checkout", "-q", "--detach", sha)
+            try:
+                tmp.rename(d)
+            except OSError:   # another call made it meanwhile
+                shutil.rmtree(tmp, ignore_errors=True)
+        except BaseException:
+            shutil.rmtree(tmp, ignore_errors=True)
+            raise
     return tree, d
 
 
@@ -102,26 +106,37 @@ def run_pytest(tree_dir, py, args, targets, log, idle_s):
         size, last, ended = -1, time.monotonic(), None
         while p.poll() is None:
             time.sleep(0.5)
+            if p.poll() is not None:
+                break
             now, n = time.monotonic(), events.stat().st_size if events.is_file() else 0
             if n != size:
                 size, last = n, now
                 ended = now if read_events(events)[2] is not None else None
             if (ended and now - ended > 20) or now - last > idle_s:
-                for s in (signal.SIGTERM, signal.SIGKILL):
+                for sig, wait in ((signal.SIGTERM, 3), (signal.SIGKILL, None)):
                     try:
-                        os.killpg(p.pid, s)
-                    except ProcessLookupError:
-                        break
-                    time.sleep(3)
-                p.wait()
+                        os.killpg(p.pid, sig)
+                    except (ProcessLookupError, PermissionError):   # EPERM possible on a zombie-only group
+                        pass
+                    try:
+                        p.wait(timeout=wait)
+                    except subprocess.TimeoutExpired:
+                        pass
+                break
     return read_events(events)
 
 
 def suite(a, rev):
     """Run or reuse the suite on rev -> (record, folder of the checkout)."""
     tree, d = checkout(a.repo, rev)
-    envid = subprocess.run([a.py, "-c", "import sys, importlib.metadata as m; print(sys.version, sorted((x.metadata['Name'] or '', "
-                            "x.version) for x in m.distributions()))"], text=True, capture_output=True).stdout
+    try:
+        r = subprocess.run([a.py, "-c", "import sys, importlib.metadata as m; print(sys.version, sorted((x.metadata['Name'] or '', "
+                            "x.version) for x in m.distributions()))"], text=True, capture_output=True)
+    except OSError as e:
+        stop(2, f"--py {a.py}: cannot start ({e})")
+    if r.returncode:
+        stop(2, f"--py {a.py}: exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:]}")
+    envid = r.stdout
     key = hashlib.sha256(json.dumps([tree, a.py, a.tests, a.args, envid]).encode()).hexdigest()[:16]
     f = CACHE / "suites" / f"{key}.json"
     if f.is_file() and not a.fresh:

@@ -28,7 +28,11 @@ if (( mb > max_mb )); then
 fi
 if (( $# == 0 )); then echo "usage: capped.sh <command> [args...]" >&2; exit 2; fi
 case "$MODE" in
-  systemd) exec systemd-run --user --scope -q -p MemoryMax="$CAP" -p MemorySwapMax="$SWAP" "$@" ;;
+  systemd)
+    if ! command -v systemd-run >/dev/null 2>&1; then
+      echo "capped.sh: systemd-run not found; set PJL_CAP_MODE=none to run without a memory cap" >&2; exit 2
+    fi
+    exec systemd-run --user --scope -q -p MemoryMax="$CAP" -p MemorySwapMax="$SWAP" "$@" ;;
   none) echo "capped.sh: PJL_CAP_MODE=none, running without a memory cap" >&2; exec "$@" ;;
   *) echo "capped.sh: PJL_CAP_MODE must be systemd or none (got '$MODE')" >&2; exit 2 ;;
 esac
