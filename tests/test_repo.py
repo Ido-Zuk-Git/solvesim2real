@@ -495,6 +495,38 @@ class Export(unittest.TestCase):
                         expl = (out / f"files/contributions/{TB}/{TS}/2026-12-14-r1/cases/s-R01/explanation.html")
                         self.assertIn('http-equiv="Content-Security-Policy"', expl.read_text())
 
+    def test_run_time_cost(self):
+        """cost_pct is what cost.py measured (evidence/cost.md, else fix.md), or --cost; it is never guessed, and the
+        validator's limit then applies to it."""
+        ws = fake_workspace(self.tmp)
+        fd = ws / "pjl/fixes/s-F01"
+        line = lambda pct, verdict="pass": (f"{verdict}: run time {pct} % (98 % interval -0.5 to +0.7 %, limit 5 %) over 20 "
+                                            "environments, 218 runs; open: Some_env")
+
+        def cost(*extra):
+            r = self.export(ws, *extra)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            rec = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())
+            return rec["runs"][0]["findings"][0]["correction"]["cost_pct"], r.stderr
+        value, err = cost()   # nothing measured with cost.py
+        self.assertIsNone(value)
+        self.assertIn("--cost s-F01=PCT", err)
+        self.assertEqual(cost("--cost", "s-F01=1.5%"), (1.5, ""))
+        fix = "## level\nmodel defaults\n\n## cost\n"
+        (fd / "fix.md").write_text(fix + f'`python3 pjl/cost.py --out x`:\n"{line("+0.3")}"\n\n| env | +1.2 % |\n')
+        self.assertEqual(cost(), (0.3, ""))
+        (fd / "fix.md").write_text(fix + line("+0.3") + "\n" + line("+2.0") + "\n")   # two results: not guessed
+        self.assertIsNone(cost()[0])
+        (fd / "evidence/cost.md").write_text(line("-1.2") + "\n\n| environment | pairs |\n")   # cost.py's own file first
+        self.assertEqual(cost(), (-1.2, ""))
+        self.assertEqual(cost("--cost", "s-F01=0.9")[0], 0.9)
+        self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
+        (fd / "evidence/cost.md").write_text(line("+7.4", "fail") + "\n")
+        self.assertEqual(cost()[0], 7.4)
+        self.assertTrue(any("over the 5 % limit" in e for e in R.validate(R.Registry(self.repo).load())[0]))
+        for bad in ("s-F01=fast", "s-F01", "s-F01=nan", "s-F09=1"):
+            self.assertNotEqual(self.export(ws, "--cost", bad).returncode, 0, bad)
+
     def test_ids_and_owners(self):
         """Ids are checked before anything is written or removed; the default run id names the contributor; a run of
         the same id recorded under another contributor is not replaced without --replace."""

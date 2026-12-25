@@ -5,7 +5,7 @@ form of the framework contract) and a results folder.
     python3 pjl/export.py --repo PATH --benchmark ID --case CASE_ID [--run-id ID] [--contributor GITHUB_USER]
                           [--replace] [--force]
                           [--verifier GITHUB_USER] [--orchestrator CLI:MODEL | --orchestrator human]
-                          [--pr FIX_ID=URL ...] [--omit PATH ...] [--record-only] [--record-out FILE] [--workspace DIR]
+                          [--pr FIX_ID=URL ...] [--cost FIX_ID=PCT ...] [--omit PATH ...] [--record-only] [--record-out FILE] [--workspace DIR]
 
 Run from the workspace root.  Reads only small text files: pjl/logs/launches.jsonl (and the names of transcripts that
 have no launch line: a launch still running, or one whose launcher was stopped), sim/version.json, UPLIFT.md,
@@ -17,7 +17,8 @@ the fix's evidence/key.mp4 (made with the correction) or, before there is one, t
 correction); the human verification is verdict.md (finding real: ACCEPT) and the fix's send_verdict.md (correction may
 be sent: SEND), optionally naming the verifier with --verifier; --pr is refused for a fix without SEND.  A human
 decision is recorded to the day: the file's `date: YYYY-MM-DD` line when it has one, else the day the file was last
-written.  The free-text reason of a verdict is not published (the record has `ACCEPT <id> | BASE no`, no note).
+written.  A fix's run-time cost (cost_pct) is read from the line cost.py printed: the fix's evidence/cost.md, else
+`## cost` of fix.md; --cost gives it for a fix measured another way.  The free-text reason of a verdict is not published (the record has `ACCEPT <id> | BASE no`, no note).
 Times are written in UTC; launch costs are not exported.  The run id defaults to <first day>-<contributor>-r1; a run
 of the same id recorded under another contributor is not replaced (--replace for your own).  --benchmark and --case
 must match the workspace's SIMULATION.json (--force to override).  Candidates, rulings and the Reviewer's F1-F5 go to framework_detail.  Writes, in the SolveSim2Real checkout
@@ -48,6 +49,7 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import math
 import os
 import re
 import shutil
@@ -335,6 +337,35 @@ def chosen_level(fix_md: dict):
     return (line[:157] + "...") if line and len(line) > 160 else line
 
 
+COST_LINE = re.compile(r"\b(?:pass|fail|undecided): run time ([+-]?\d+(?:\.\d+)?) % \(\d+ % interval")   # what cost.py prints
+
+
+def measured_cost(fd: Path):
+    """The fix's run-time cost in %, from the line cost.py printed: evidence/cost.md (cost.py's own file), else `## cost`
+    of fix.md.  None without such a line, or when a text holds several with different values: it is not guessed."""
+    md = fd / "evidence" / "cost.md"
+    for text in (md.read_text(encoding="utf-8", errors="replace") if md.is_file() else "",
+                 sections(fd / "fix.md").get("cost", "")):
+        found = {float(x) + 0.0 for x in COST_LINE.findall(text)}   # + 0.0: "-0.0" is 0.0
+        if found:
+            return found.pop() if len(found) == 1 else None
+    return None
+
+
+def given_costs(items: list[str]) -> dict:
+    """--cost FIX_ID=PCT ... -> {fix id: percent}."""
+    out = {}
+    for x in items:
+        fid, _, v = x.partition("=")
+        try:
+            out[fid] = float(v.strip().rstrip("%"))
+        except ValueError:
+            out[fid] = math.nan
+        if not math.isfinite(out[fid]):
+            sys.exit(f"export.py: --cost {x}: expected FIX_ID=PCT, a number in percent (for example s-F01=0.3)")
+    return out
+
+
 def parse_verdict(f: Path):
     if not f.is_file():
         return None
@@ -368,6 +399,8 @@ def main(argv=None) -> int:
     ap.add_argument("--verifier", help="optional: GitHub user name of the human who gave the verdicts, if they want to be named")
     ap.add_argument("--orchestrator", help="CLI:MODEL or human (default: pjl/agent_choice.json)")
     ap.add_argument("--pr", action="append", default=[], metavar="FIX_ID=URL", help="the upstream PR of a fix the human sent")
+    ap.add_argument("--cost", action="append", default=[], metavar="FIX_ID=PCT",
+                    help="the measured run-time cost of a fix in %% (default: the line cost.py printed)")
     ap.add_argument("--omit", action="append", default=[], metavar="PATH",
                     help="leave this cited file or folder (a path in the results folder, e.g. fixes/X-F01/evidence/old) out")
     ap.add_argument("--replace", action="store_true",
@@ -407,6 +440,7 @@ def main(argv=None) -> int:
     slots_choice = choice.get("slots") or {}
     launches = read_launches(HERE / "logs", tested_ids)
     prs = dict(x.split("=", 1) for x in a.pr)
+    costs = given_costs(a.cost)
 
     # ---- simulator
     v = json.loads((WS / "sim" / "version.json").read_text()) if (WS / "sim" / "version.json").is_file() else None
@@ -495,7 +529,13 @@ def main(argv=None) -> int:
                         "reviewer": outcome, "reviewer_answers": " ".join(f"{q} {x}" for q, x in ans.items()) or None,
                         "returned_once": "yes" in (fr.get("outcome", "").lower().split("returned before:")[-1][:6]),
                         "send_verdict": send["decision"] if send else None,
-                        "_send": send, "_dir": fd}
+                        "_send": send, "_dir": fd, "_cost": costs[fid] if fid in costs else measured_cost(fd)}
+        if st == "approved" and d_fixes[cid]["_cost"] is None:
+            print(f"export.py: warning: no run-time cost found for {fid} (no single cost.py line in evidence/cost.md or "
+                  f"## cost of fix.md); give the measured one with --cost {fid}=PCT", file=sys.stderr)
+    unknown = sorted(set(costs) - {f["id"] for f in d_fixes.values()})
+    if unknown:
+        sys.exit(f"export.py: --cost: no fix {', '.join(unknown)} in pjl/fixes/")
     for fid in prs:
         x = next((f for f in d_fixes.values() if f["id"] == fid), None)
         if not x or not x["_send"] or x["_send"]["decision"] != "send":
@@ -753,7 +793,7 @@ def main(argv=None) -> int:
                           "review": {"outcome": fx["reviewer"], "by": "Reviewer (agent)",
                                      "summary": "; ".join(x for x in (fx["reviewer_answers"], "returned once before"
                                                                        if fx["returned_once"] else None) if x) or None}
-                          if fx["reviewer"] else None, "cost_pct": None, "level": fx["level"]}
+                          if fx["reviewer"] else None, "cost_pct": fx["_cost"], "level": fx["level"]}
         links = [{"label": lbl, "href": h} for lbl, h in (
             ("case", have(f"cases/{cid}/case.md")), ("Judge's ruling", have(f"cases/{cid}/ruling.md")),
             ("fix", have(f"fixes/{fx['id']}/fix.md") if fx else None),
