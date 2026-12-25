@@ -159,8 +159,10 @@ class Workspace(unittest.TestCase):
             "baseline": "sim/baseline-x.json"}))
         r = run([PY, EXAMPLE_RUN, "--python"], self.ws)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual(r.stdout.strip(), str(self.ws / "sim/venv-x/bin/python"))
-        self.assertNotEqual(r.stdout.strip(), str(Path(sys.executable).resolve()))
+        got = r.stdout.strip()
+        self.assertEqual(got, str(self.ws.resolve() / "sim/venv-x/bin/python"))
+        self.assertTrue(Path(got).is_symlink())
+        self.assertNotEqual(got, str(Path(sys.executable).resolve()))
 
     def test_run_py_without_version(self):
         r = run([PY, EXAMPLE_RUN, "--python"], self.ws)
@@ -596,6 +598,79 @@ class Export(unittest.TestCase):
         self.assertIn("A  frameworks/physicist-judge-loop/proposals/2026-12-14-r1.md", git("status", "--porcelain"))
         self.assertEqual(subprocess.run(["git", "-C", str(co), "rev-parse", "--verify", "--quiet", "HEAD"]).returncode, 1)
         self.assertTrue((ws / "pjl/improvement_pr.md").is_file())
+
+    def test_scrubs_symlinked_workspace_and_home_paths(self):
+        """export.py and improve.py scrub both resolved and symlinked workspace/home paths (Linux and macOS)."""
+        ws = fake_workspace(self.tmp)
+        ws_real = ws.resolve()
+        ws_link = self.tmp / "ws-link"
+        ws_link.symlink_to(ws_real)
+        real_home = self.tmp / "real-home"
+        real_home.mkdir()
+        home_link = self.tmp / "home-link"
+        home_link.symlink_to(real_home.resolve())
+        cd = ws / "pjl/cases/s-R01"
+        (cd / "case.md").write_text(
+            f"## claim\nIt is wrong.\n## kind\nwrong parameter\n## note\n"
+            f"via link {ws_link}/sim and real {ws_real}/sim; "
+            f"tools {home_link}/bin/python and {real_home.resolve()}/other/tool; "
+            f"tmp /private/tmp/exports/sim-pinned\n"
+        )
+        (ws / "pjl/export_notes.md").write_text(
+            f"Checked in {ws_link} and {ws_real}, outside {home_link}/cfg/file.txt\n"
+        )
+        # export.py via --workspace symlink, symlinked script path, and PWD symlink
+        for label, cmd, cwd, env in (
+            ("workspace-flag", [PY, str(FW / "export.py"), "--workspace", str(ws_link)], self.tmp,
+             {"HOME": str(home_link)}),
+            ("script-symlink", [PY, str(ws_link / "pjl/export.py")], self.tmp, {"HOME": str(home_link)}),
+            ("pwd-symlink", [PY, "pjl/export.py"], ws_link, {"HOME": str(home_link), "PWD": str(ws_link)}),
+        ):
+            with self.subTest(export=label):
+                r = run(cmd + ["--repo", str(self.repo), "--benchmark", TB, "--case", TC,
+                               "--run-id", "2026-12-14-r1", "--orchestrator", "human", "--contributor", "octocat",
+                               "--note", f"exported from {ws_link} ({ws_real})"], cwd, env=env)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                out = self.repo / f"contributions/{TB}/{TS}/2026-12-14-r1"
+                case_md = (out / "cases/s-R01/case.md").read_text()
+                readme = (out / "README.md").read_text()
+                rec_txt = (self.repo / f"registry/progress/{TB}/{TS}.json").read_text()
+                self.assertIn("via link <workspace>/sim and real <workspace>/sim; tools <python> and <tool>; "
+                              "tmp <tmp>/sim-pinned", case_md)
+                self.assertIn("Checked in <workspace> and <workspace>, outside <file.txt>", readme)
+                self.assertIn("exported from <workspace> (<workspace>)", rec_txt)
+                for leaked in (str(ws_link), str(ws_real), str(home_link), str(real_home.resolve())):
+                    self.assertNotIn(leaked, case_md + readme + rec_txt)
+        # improve.py via symlinked script path and via PWD symlink
+        (ws / "pjl/lessons.md").write_text(
+            (FW / "lessons.md").read_text() + f"- Check {ws_link}/sim not {real_home.resolve()}/bin/tool | judge | accept | s-R01\n"
+        )
+        for label, cmd, cwd, env in (
+            ("script-symlink", [PY, str(ws_link / "pjl/improve.py")], self.tmp, {"HOME": str(home_link)}),
+            ("pwd-symlink", [PY, "pjl/improve.py"], ws_link, {"HOME": str(home_link), "PWD": str(ws_link)}),
+        ):
+            with self.subTest(improve=label):
+                r = run(cmd + ["--run-id", "2026-12-14-r1", "--no-ask",
+                               "--suggestion", f"seen in {ws_link} and {ws_real}, cfg {home_link}/cfg"], cwd, env=env)
+                self.assertEqual(r.returncode, 0, r.stderr)
+                body = (ws / "pjl/improvement.md").read_text()
+                self.assertIn("Check <workspace>/sim not ~/bin/tool (judge, after accept)", body)
+                self.assertIn("seen in <workspace> and <workspace>, cfg ~/cfg", body)
+                for leaked in (str(ws_link), str(ws_real), str(home_link), str(real_home.resolve())):
+                    self.assertNotIn(leaked, body)
+        # workspace inside a symlinked home: workspace aliases match before home aliases
+        ws_in_home = fake_workspace(real_home, repo=self.repo)
+        ws_via_home = home_link / "ws"
+        (ws_in_home / "pjl/cases/s-R01/case.md").write_text(
+            f"## claim\nIt is wrong.\n## kind\nwrong parameter\n## note\n"
+            f"in {ws_via_home}/sim and {ws_in_home.resolve()}/sim, plus {home_link}/elsewhere/py\n"
+        )
+        r = run([PY, "pjl/export.py", "--repo", str(self.repo), "--benchmark", TB, "--case", TC,
+                 "--run-id", "2026-12-14-r2", "--orchestrator", "human", "--contributor", "octocat"],
+                ws_in_home, env={"HOME": str(home_link)})
+        self.assertEqual(r.returncode, 0, r.stderr)
+        case_md = (self.repo / f"contributions/{TB}/{TS}/2026-12-14-r2/cases/s-R01/case.md").read_text()
+        self.assertIn("in <workspace>/sim and <workspace>/sim, plus <py>", case_md)
 
     def test_card_defangs_the_explanation(self):
         sys.path.insert(0, str(FW))

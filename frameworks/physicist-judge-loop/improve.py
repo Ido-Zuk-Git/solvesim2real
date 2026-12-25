@@ -20,18 +20,76 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WS = HERE.parent
+RAW_WS = Path(os.path.abspath(__file__)).parent.parent
 FW_ID = "physicist-judge-loop"
 
 
+def _path_aliases(path: Path, *extra: Path | str | None) -> list[str]:
+    """Every spelling of `path` (resolved, unresolved, via PWD, home/temp symlink or /private) that resolves to it,
+    longest first so a shorter alias cannot match only part of a longer one."""
+    real = path.resolve()
+    cands = [real, Path(os.path.abspath(path)), *(Path(os.path.abspath(x)) for x in extra if x)]
+    pwd = os.environ.get("PWD")
+    if pwd and os.path.isabs(pwd):
+        p_raw = Path(os.path.normpath(pwd))
+        try:
+            p_real = p_raw.resolve()
+        except OSError:
+            p_real = None
+        if p_real:
+            cands += [p_raw / b.relative_to(p_real) for b in list(cands) if b.is_relative_to(p_real)]
+            for anc in (p_raw, *p_raw.parents):
+                try:
+                    if anc.resolve() == real:
+                        cands.append(anc)
+                        break
+                except OSError:
+                    pass
+    prefixes = []
+    for raw in (Path.home(), Path(tempfile.gettempdir()),
+                *(Path(v) for k in ("HOME", "TMPDIR") if (v := os.environ.get(k)))):
+        a = Path(os.path.abspath(raw))
+        try:
+            r = a.resolve()
+        except OSError:
+            continue
+        if a != r:
+            prefixes.append((r, a))
+    out = {str(real).rstrip("/")} - {""}
+    for c in cands:
+        s = str(c)
+        variants = [c] + ([Path(s[len("/private"):])] if s.startswith("/private/")
+                          else [Path("/private" + s)] if s.startswith("/") else [])
+        for pre_real, pre_raw in prefixes:
+            for v in list(variants):
+                if v.is_relative_to(pre_real):
+                    variants.append(pre_raw / v.relative_to(pre_real))
+                elif v.is_relative_to(pre_raw):
+                    variants.append(pre_real / v.relative_to(pre_raw))
+        for v in variants:
+            try:
+                if v.resolve() == real and (sv := str(v).rstrip("/")):
+                    out.add(sv)
+            except OSError:
+                pass
+    return sorted(out, key=len, reverse=True)
+
+
 def scrub(t: str) -> str:
-    return t.replace(str(WS), "<workspace>").replace(str(Path.home()), "~")
+    for p in _path_aliases(WS, RAW_WS):
+        t = t.replace(p, "<workspace>")
+    for p in _path_aliases(Path.home()):
+        t = t.replace(p, "~")
+    return t
 
 
 def lessons() -> list[str]:

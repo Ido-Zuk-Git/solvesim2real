@@ -52,11 +52,13 @@ import os
 import re
 import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 FW = Path(__file__).resolve().parent   # this framework's files (framework.json)
 HERE = FW                              # the workspace's pjl/ (set by --workspace)
 WS = HERE.parent
+RAW_WS = Path(os.path.abspath(__file__)).parent.parent
 MAX_FILE = 3_000_000
 SKIP_DIRS = {"runs", "__pycache__", ".git"}
 SKIP_FILES = {"card.html", "send_card.html", "explanation_inlined.html", "improvement.md", "improvement_pr.md"}
@@ -198,8 +200,74 @@ def read_launches(logs: Path, tested_ids: set) -> list[dict]:
 
 
 
-HOME_PATH = re.compile(re.escape(str(Path.home())) + r"""(/[^\s"'`()<>|;,]*)?""")
-TMP_PATH = re.compile(r"""(?<![\w.~/])/(?:var/)?tmp(/[^\s"'`()<>|;,}]*)?""")
+def _path_aliases(path: Path, *extra: Path | str | None) -> list[str]:
+    """Every spelling of `path` (resolved, unresolved, via PWD, home/temp symlink or /private) that resolves to it,
+    longest first so a shorter alias cannot match only part of a longer one."""
+    real = path.resolve()
+    cands = [real, Path(os.path.abspath(path)), *(Path(os.path.abspath(x)) for x in extra if x)]
+    pwd = os.environ.get("PWD")
+    if pwd and os.path.isabs(pwd):
+        p_raw = Path(os.path.normpath(pwd))
+        try:
+            p_real = p_raw.resolve()
+        except OSError:
+            p_real = None
+        if p_real:
+            cands += [p_raw / b.relative_to(p_real) for b in list(cands) if b.is_relative_to(p_real)]
+            for anc in (p_raw, *p_raw.parents):
+                try:
+                    if anc.resolve() == real:
+                        cands.append(anc)
+                        break
+                except OSError:
+                    pass
+            try:
+                if Path.cwd().resolve() == p_real:
+                    cands += [Path(os.path.normpath(os.path.join(pwd, str(x))))
+                              for x in extra if x and not os.path.isabs(x)]
+            except OSError:
+                pass
+    prefixes = []
+    for raw in (Path.home(), Path(tempfile.gettempdir()),
+                *(Path(v) for k in ("HOME", "TMPDIR") if (v := os.environ.get(k)))):
+        a = Path(os.path.abspath(raw))
+        try:
+            r = a.resolve()
+        except OSError:
+            continue
+        if a != r:
+            prefixes.append((r, a))
+    out = {str(real).rstrip("/")} - {""}
+    for c in cands:
+        s = str(c)
+        variants = [c] + ([Path(s[len("/private"):])] if s.startswith("/private/")
+                          else [Path("/private" + s)] if s.startswith("/") else [])
+        for pre_real, pre_raw in prefixes:
+            for v in list(variants):
+                if v.is_relative_to(pre_real):
+                    variants.append(pre_raw / v.relative_to(pre_real))
+                elif v.is_relative_to(pre_raw):
+                    variants.append(pre_real / v.relative_to(pre_raw))
+        for v in variants:
+            try:
+                if v.resolve() == real and (sv := str(v).rstrip("/")):
+                    out.add(sv)
+            except OSError:
+                pass
+    return sorted(out, key=len, reverse=True)
+
+
+def _home_re() -> re.Pattern | None:
+    paths = _path_aliases(Path.home())
+    if not paths:
+        return None
+    alts = "|".join(re.escape(p) for p in paths)
+    return re.compile(f"(?:{alts})" + r"""(/[^\s"'`()<>|;,]*)?""")
+
+
+WS_PATHS = _path_aliases(WS, RAW_WS)
+HOME_PATH = _home_re()
+TMP_PATH = re.compile(r"""(?<![\w.~/])/(?:(?:private|var)/)?tmp(/[^\s"'`()<>|;,}]*)?""")
 
 
 def _last(m, prefix=""):
@@ -207,10 +275,19 @@ def _last(m, prefix=""):
     return (f"{prefix}{tail}" if prefix else f"<{tail}>") if tail else (prefix.rstrip("/") or "<home>")
 
 
+def scrub_ws(text: str) -> str:
+    """Replace every spelling of the workspace root (resolved or symlinked) with <workspace>."""
+    for p in WS_PATHS:
+        text = text.replace(p, "<workspace>")
+    return text
+
+
 def scrub(text: str) -> str:
-    """Paths under the home directory (outside the workspace) name the user and private folders: only the last part is
-    kept, as <python>; a temporary path becomes <tmp>/<its last part>."""
-    text = HOME_PATH.sub(lambda m: _last(m), text)
+    """Workspace paths become <workspace>; other paths under the home directory name the user and private folders so
+    only the last part is kept, as <python>; a temporary path becomes <tmp>/<its last part>."""
+    text = scrub_ws(text)
+    if HOME_PATH:
+        text = HOME_PATH.sub(lambda m: _last(m), text)
     return TMP_PATH.sub(lambda m: _last(m, "<tmp>/") if m.group(1) else "<tmp>", text)
 
 
@@ -358,10 +435,16 @@ def main(argv=None) -> int:
     ap.add_argument("--note", help="a note on the run")
     ap.add_argument("--workspace", type=Path, help="the workspace root (default: the folder that holds this pjl/)")
     a = ap.parse_args(argv)
-    global HERE, WS
+    global HERE, WS, WS_PATHS, HOME_PATH
     if a.workspace:
         WS = a.workspace.resolve()
         HERE = WS / "pjl"
+        WS_PATHS = _path_aliases(WS, a.workspace)
+    else:
+        HERE = FW
+        WS = HERE.parent
+        WS_PATHS = _path_aliases(WS, RAW_WS)
+    HOME_PATH = _home_re()
     repo = a.repo.resolve()
     sim_ptr = WS / "SIMULATION.json"   # what tools/init_workspace.py pointed this workspace at
     if sim_ptr.is_file() and not a.force:
@@ -647,7 +730,7 @@ def main(argv=None) -> int:
             elif src.name == "send_verdict.md":
                 out.write_text(verdict_only(src, SEND_LINE), encoding="utf-8")
             elif src.suffix in TEXT:
-                t = src.read_text(encoding="utf-8", errors="replace").replace(str(WS), "<workspace>")
+                t = scrub_ws(src.read_text(encoding="utf-8", errors="replace"))
                 t = ATTRIBUTION.sub("", t)   # "Generated with <agent tool>" lines: not part of the results
                 for why in reasons:   # a quoted verdict keeps its decision, not the human's words
                     t = re.sub(r"\s*:\s*" + re.escape(why), "", t).replace(why, "(the human's reason, not published)")
@@ -775,7 +858,7 @@ def main(argv=None) -> int:
             f["upstream_pr"] = tracked[f["upstream_pr"]["url"]]
     rec["runs"] = [r for r in rec["runs"] if r["id"] != run_id] + [run]
     rec_path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(rec, indent=2, ensure_ascii=False).replace(str(WS), "<workspace>")
+    text = json.dumps(rec, indent=2, ensure_ascii=False)
     rec_path.write_text(scrub(text) + "\n", encoding="utf-8")
     print(f"record: {rec_path}")
     return 0
