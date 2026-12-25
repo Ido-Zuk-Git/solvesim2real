@@ -29,10 +29,10 @@ def load(name, path):
 
 launch = load("pjl_launch_under_test", FW / "launch.py")
 common = load("pjl_common_under_test", FW / "lib" / "common.py")
+render = load("pjl_render_under_test", FW / "render.py")
 flip = load("pjl_flip_under_test", FW / "flip.py")
 cost = load("pjl_cost_under_test", FW / "cost.py")
 suite = load("pjl_suite_under_test", FW / "suite.py")
-render = load("pjl_render_under_test", FW / "render.py")
 
 VM_STAT = """Mach Virtual Memory Statistics: (page size of 16384 bytes)
 Pages free:                               10000.
@@ -102,6 +102,160 @@ if diff == "crash":
 pathlib.Path(a["--out"], "run.json").write_text(json.dumps({"scene_metrics": {"success": float(ok)},
     "state_hash": f"{seed}{'' if diff == 'none' else diff}"}))
 """
+
+
+class Render(unittest.TestCase):
+    def _touch(self, path: Path, executable: bool = True) -> Path:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("")
+        path.chmod(0o755 if executable else 0o644)
+        return path
+
+    def test_pjl_chrome_override(self):
+        for plat in ("linux", "darwin"):
+            with mock.patch.dict(os.environ, {"PJL_CHROME": "/custom/chrome"}, clear=False), \
+                    mock.patch.object(render.sys, "platform", plat):
+                self.assertEqual(render.find_chrome(), "/custom/chrome")
+
+    def test_find_chrome_linux_playwright(self):
+        with tempfile.TemporaryDirectory() as t:
+            home = Path(t)
+            cache = home / ".cache/ms-playwright"
+            env = {k: v for k, v in os.environ.items() if k != "PJL_CHROME"}
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(render.sys, "platform", "linux"), \
+                    mock.patch.object(render.Path, "home", return_value=home):
+                shell = self._touch(cache / "chromium_headless_shell-1300/chrome-headless-shell-linux64/chrome-headless-shell")
+                self.assertEqual(render.find_chrome(), str(shell))
+                old = self._touch(cache / "chromium-999/chrome-linux/chrome")
+                self.assertEqual(render.find_chrome(), str(old))
+                new = self._touch(cache / "chromium-1200/chrome-linux64/chrome")
+                self.assertEqual(render.find_chrome(), str(new))
+
+    def test_find_chrome_macos_playwright(self):
+        with tempfile.TemporaryDirectory() as t:
+            home = Path(t)
+            cache = home / "Library/Caches/ms-playwright"
+            env = {k: v for k, v in os.environ.items() if k != "PJL_CHROME"}
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(render.sys, "platform", "darwin"), \
+                    mock.patch.object(render.Path, "home", return_value=home), \
+                    mock.patch.object(render, "MAC_APP_DIRS", ()):
+                shell_old = self._touch(cache / "chromium_headless_shell-1140/chrome-mac/headless_shell")
+                self.assertEqual(render.find_chrome(), str(shell_old))
+                shell_new = self._touch(cache / "chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell")
+                self.assertEqual(render.find_chrome(), str(shell_new))
+                c_old = self._touch(cache / "chromium-1140/chrome-mac/Chromium.app/Contents/MacOS/Chromium")
+                self.assertEqual(render.find_chrome(), str(c_old))
+                c_new = self._touch(
+                    cache / "chromium-1208/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing")
+                self.assertEqual(render.find_chrome(), str(c_new))
+
+    def test_find_chrome_macos_app_fallback(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            home, apps = root / "home", root / "Applications"
+            env = {k: v for k, v in os.environ.items() if k != "PJL_CHROME"}
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(render.sys, "platform", "darwin"), \
+                    mock.patch.object(render.Path, "home", return_value=home), \
+                    mock.patch.object(render, "MAC_APP_DIRS", (apps,)):
+                user_chrome = self._touch(home / "Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
+                self.assertEqual(render.find_chrome(), str(user_chrome))
+                sys_chromium = self._touch(apps / "Chromium.app/Contents/MacOS/Chromium")
+                self.assertEqual(render.find_chrome(), str(sys_chromium))
+                sys_chrome = self._touch(apps / "Google Chrome.app/Contents/MacOS/Google Chrome")
+                self.assertEqual(render.find_chrome(), str(sys_chrome))
+                pw = self._touch(home / "Library/Caches/ms-playwright/chromium-1150/chrome-mac/Chromium.app/Contents/MacOS/Chromium")
+                self.assertEqual(render.find_chrome(), str(pw))
+
+    def test_find_chrome_skips_non_executable(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            home, apps = root / "home", root / "Applications"
+            env = {k: v for k, v in os.environ.items() if k != "PJL_CHROME"}
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(render.Path, "home", return_value=home), \
+                    mock.patch.object(render, "MAC_APP_DIRS", (apps,)):
+                with mock.patch.object(render.sys, "platform", "darwin"):
+                    self._touch(home / "Library/Caches/ms-playwright/chromium-1208/chrome-mac/Chromium.app/Contents/MacOS/Chromium",
+                                executable=False)
+                    self._touch(apps / "Google Chrome.app/Contents/MacOS/Google Chrome", executable=False)
+                    good = self._touch(apps / "Chromium.app/Contents/MacOS/Chromium", executable=True)
+                    self.assertEqual(render.find_chrome(), str(good))
+                with mock.patch.object(render.sys, "platform", "linux"):
+                    self._touch(home / ".cache/ms-playwright/chromium-1208/chrome-linux/chrome", executable=False)
+                    good = self._touch(home / ".cache/ms-playwright/chromium-1140/chrome-linux/chrome", executable=True)
+                    self.assertEqual(render.find_chrome(), str(good))
+
+    def test_find_chrome_missing_error(self):
+        with tempfile.TemporaryDirectory() as t:
+            home = Path(t)
+            env = {k: v for k, v in os.environ.items() if k != "PJL_CHROME"}
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(render.Path, "home", return_value=home), \
+                    mock.patch.object(render, "MAC_APP_DIRS", ()):
+                with mock.patch.object(render.sys, "platform", "darwin"):
+                    with self.assertRaises(SystemExit) as ctx:
+                        render.find_chrome()
+                    msg = str(ctx.exception)
+                    self.assertIn("Library/Caches/ms-playwright", msg)
+                    self.assertIn("/Applications", msg)
+                    self.assertIn("PJL_CHROME", msg)
+                with mock.patch.object(render.sys, "platform", "linux"):
+                    with self.assertRaises(SystemExit) as ctx:
+                        render.find_chrome()
+                    msg = str(ctx.exception)
+                    self.assertIn(".cache/ms-playwright", msg)
+                    self.assertIn("PJL_CHROME", msg)
+
+    def test_chrome_env_conditional(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            here, profile = root / "pjl", root / "profile"
+            profile.mkdir()
+            usr = here / ".render-libs/root/usr"
+            libs = usr / "lib" / f"{os.uname().machine}-linux-gnu"
+            fonts = usr / "share/fonts"
+            with mock.patch.object(render, "HERE", here):
+                with mock.patch.object(render.sys, "platform", "linux"):
+                    env = render._chrome_env(profile, base_env={})
+                    self.assertNotIn("FONTCONFIG_FILE", env)
+                    self.assertNotIn("LD_LIBRARY_PATH", env)
+                    self.assertFalse((profile / "fonts.conf").exists())
+
+                    fonts.mkdir(parents=True)
+                    env = render._chrome_env(profile, base_env={})
+                    self.assertEqual(env["FONTCONFIG_FILE"], str(profile / "fonts.conf"))
+                    self.assertTrue((profile / "fonts.conf").is_file())
+                    self.assertNotIn("LD_LIBRARY_PATH", env)
+
+                    libs.mkdir(parents=True)
+                    env = render._chrome_env(profile, base_env={})
+                    self.assertEqual(env["LD_LIBRARY_PATH"], str(libs))
+                    env = render._chrome_env(profile, base_env={"LD_LIBRARY_PATH": "/existing/lib"})
+                    self.assertEqual(env["LD_LIBRARY_PATH"], f"{libs}:/existing/lib")
+
+                (profile / "fonts.conf").unlink()
+                with mock.patch.object(render.sys, "platform", "darwin"):
+                    env = render._chrome_env(profile, base_env={})
+                    self.assertNotIn("FONTCONFIG_FILE", env)
+                    self.assertNotIn("LD_LIBRARY_PATH", env)
+                    self.assertFalse((profile / "fonts.conf").exists())
+
+    def test_exit_hint_matches_platform(self):
+        for plat, needle in (("darwin", "otool -L"), ("linux", "ldd")):
+            r, w = os.pipe()
+            os.close(w)
+            ch = object.__new__(render.Chrome)
+            ch.r, ch.buf = r, b""
+            try:
+                with mock.patch.object(render.sys, "platform", plat):
+                    with self.assertRaises(RuntimeError) as ctx:
+                        ch._read(1)
+                    self.assertIn(needle, str(ctx.exception))
+            finally:
+                os.close(r)
 
 
 class Flip(unittest.TestCase):
@@ -277,160 +431,6 @@ class Suite(unittest.TestCase):
             code, out = run("--rev", b, "--against", a, "--args=-q --deselect test_a.py::test_1")
             self.assertEqual((code, out["changed"]), (1, ["test_a.py::test_2: passed -> failed"]))
             self.assertEqual(run("--rev", commit("", "import missing_module\n"))[0], 4)
-
-
-class Render(unittest.TestCase):
-    def _touch(self, path: Path, executable: bool = True) -> Path:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("")
-        path.chmod(0o755 if executable else 0o644)
-        return path
-
-    def test_pjl_chrome_override(self):
-        for plat in ("linux", "darwin"):
-            with mock.patch.dict(os.environ, {"PJL_CHROME": "/custom/chrome"}, clear=False), \
-                    mock.patch.object(render.sys, "platform", plat):
-                self.assertEqual(render.find_chrome(), "/custom/chrome")
-
-    def test_find_chrome_linux_playwright(self):
-        with tempfile.TemporaryDirectory() as t:
-            home = Path(t)
-            cache = home / ".cache/ms-playwright"
-            env = {k: v for k, v in os.environ.items() if k != "PJL_CHROME"}
-            with mock.patch.dict(os.environ, env, clear=True), \
-                    mock.patch.object(render.sys, "platform", "linux"), \
-                    mock.patch.object(render.Path, "home", return_value=home):
-                shell = self._touch(cache / "chromium_headless_shell-1300/chrome-headless-shell-linux64/chrome-headless-shell")
-                self.assertEqual(render.find_chrome(), str(shell))
-                old = self._touch(cache / "chromium-999/chrome-linux/chrome")
-                self.assertEqual(render.find_chrome(), str(old))
-                new = self._touch(cache / "chromium-1200/chrome-linux64/chrome")
-                self.assertEqual(render.find_chrome(), str(new))
-
-    def test_find_chrome_macos_playwright(self):
-        with tempfile.TemporaryDirectory() as t:
-            home = Path(t)
-            cache = home / "Library/Caches/ms-playwright"
-            env = {k: v for k, v in os.environ.items() if k != "PJL_CHROME"}
-            with mock.patch.dict(os.environ, env, clear=True), \
-                    mock.patch.object(render.sys, "platform", "darwin"), \
-                    mock.patch.object(render.Path, "home", return_value=home), \
-                    mock.patch.object(render, "MAC_APP_DIRS", ()):
-                shell_old = self._touch(cache / "chromium_headless_shell-1140/chrome-mac/headless_shell")
-                self.assertEqual(render.find_chrome(), str(shell_old))
-                shell_new = self._touch(cache / "chromium_headless_shell-1208/chrome-headless-shell-mac-arm64/chrome-headless-shell")
-                self.assertEqual(render.find_chrome(), str(shell_new))
-                c_old = self._touch(cache / "chromium-1140/chrome-mac/Chromium.app/Contents/MacOS/Chromium")
-                self.assertEqual(render.find_chrome(), str(c_old))
-                c_new = self._touch(
-                    cache / "chromium-1208/chrome-mac-arm64/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing")
-                self.assertEqual(render.find_chrome(), str(c_new))
-
-    def test_find_chrome_macos_app_fallback(self):
-        with tempfile.TemporaryDirectory() as t:
-            root = Path(t)
-            home, apps = root / "home", root / "Applications"
-            env = {k: v for k, v in os.environ.items() if k != "PJL_CHROME"}
-            with mock.patch.dict(os.environ, env, clear=True), \
-                    mock.patch.object(render.sys, "platform", "darwin"), \
-                    mock.patch.object(render.Path, "home", return_value=home), \
-                    mock.patch.object(render, "MAC_APP_DIRS", (apps,)):
-                user_chrome = self._touch(home / "Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
-                self.assertEqual(render.find_chrome(), str(user_chrome))
-                sys_chromium = self._touch(apps / "Chromium.app/Contents/MacOS/Chromium")
-                self.assertEqual(render.find_chrome(), str(sys_chromium))
-                sys_chrome = self._touch(apps / "Google Chrome.app/Contents/MacOS/Google Chrome")
-                self.assertEqual(render.find_chrome(), str(sys_chrome))
-                pw = self._touch(home / "Library/Caches/ms-playwright/chromium-1150/chrome-mac/Chromium.app/Contents/MacOS/Chromium")
-                self.assertEqual(render.find_chrome(), str(pw))
-
-    def test_find_chrome_skips_non_executable(self):
-        with tempfile.TemporaryDirectory() as t:
-            root = Path(t)
-            home, apps = root / "home", root / "Applications"
-            env = {k: v for k, v in os.environ.items() if k != "PJL_CHROME"}
-            with mock.patch.dict(os.environ, env, clear=True), \
-                    mock.patch.object(render.Path, "home", return_value=home), \
-                    mock.patch.object(render, "MAC_APP_DIRS", (apps,)):
-                with mock.patch.object(render.sys, "platform", "darwin"):
-                    self._touch(home / "Library/Caches/ms-playwright/chromium-1208/chrome-mac/Chromium.app/Contents/MacOS/Chromium",
-                                executable=False)
-                    self._touch(apps / "Google Chrome.app/Contents/MacOS/Google Chrome", executable=False)
-                    good = self._touch(apps / "Chromium.app/Contents/MacOS/Chromium", executable=True)
-                    self.assertEqual(render.find_chrome(), str(good))
-                with mock.patch.object(render.sys, "platform", "linux"):
-                    self._touch(home / ".cache/ms-playwright/chromium-1208/chrome-linux/chrome", executable=False)
-                    good = self._touch(home / ".cache/ms-playwright/chromium-1140/chrome-linux/chrome", executable=True)
-                    self.assertEqual(render.find_chrome(), str(good))
-
-    def test_find_chrome_missing_error(self):
-        with tempfile.TemporaryDirectory() as t:
-            home = Path(t)
-            env = {k: v for k, v in os.environ.items() if k != "PJL_CHROME"}
-            with mock.patch.dict(os.environ, env, clear=True), \
-                    mock.patch.object(render.Path, "home", return_value=home), \
-                    mock.patch.object(render, "MAC_APP_DIRS", ()):
-                with mock.patch.object(render.sys, "platform", "darwin"):
-                    with self.assertRaises(SystemExit) as ctx:
-                        render.find_chrome()
-                    msg = str(ctx.exception)
-                    self.assertIn("Library/Caches/ms-playwright", msg)
-                    self.assertIn("/Applications", msg)
-                    self.assertIn("PJL_CHROME", msg)
-                with mock.patch.object(render.sys, "platform", "linux"):
-                    with self.assertRaises(SystemExit) as ctx:
-                        render.find_chrome()
-                    msg = str(ctx.exception)
-                    self.assertIn(".cache/ms-playwright", msg)
-                    self.assertIn("PJL_CHROME", msg)
-
-    def test_chrome_env_conditional(self):
-        with tempfile.TemporaryDirectory() as t:
-            root = Path(t)
-            here, profile = root / "pjl", root / "profile"
-            profile.mkdir()
-            usr = here / ".render-libs/root/usr"
-            libs = usr / "lib" / f"{os.uname().machine}-linux-gnu"
-            fonts = usr / "share/fonts"
-            with mock.patch.object(render, "HERE", here):
-                with mock.patch.object(render.sys, "platform", "linux"):
-                    env = render._chrome_env(profile, base_env={})
-                    self.assertNotIn("FONTCONFIG_FILE", env)
-                    self.assertNotIn("LD_LIBRARY_PATH", env)
-                    self.assertFalse((profile / "fonts.conf").exists())
-
-                    fonts.mkdir(parents=True)
-                    env = render._chrome_env(profile, base_env={})
-                    self.assertEqual(env["FONTCONFIG_FILE"], str(profile / "fonts.conf"))
-                    self.assertTrue((profile / "fonts.conf").is_file())
-                    self.assertNotIn("LD_LIBRARY_PATH", env)
-
-                    libs.mkdir(parents=True)
-                    env = render._chrome_env(profile, base_env={})
-                    self.assertEqual(env["LD_LIBRARY_PATH"], str(libs))
-                    env = render._chrome_env(profile, base_env={"LD_LIBRARY_PATH": "/existing/lib"})
-                    self.assertEqual(env["LD_LIBRARY_PATH"], f"{libs}:/existing/lib")
-
-                (profile / "fonts.conf").unlink()
-                with mock.patch.object(render.sys, "platform", "darwin"):
-                    env = render._chrome_env(profile, base_env={})
-                    self.assertNotIn("FONTCONFIG_FILE", env)
-                    self.assertNotIn("LD_LIBRARY_PATH", env)
-                    self.assertFalse((profile / "fonts.conf").exists())
-
-    def test_exit_hint_matches_platform(self):
-        for plat, needle in (("darwin", "otool -L"), ("linux", "ldd")):
-            r, w = os.pipe()
-            os.close(w)
-            ch = object.__new__(render.Chrome)
-            ch.r, ch.buf = r, b""
-            try:
-                with mock.patch.object(render.sys, "platform", plat):
-                    with self.assertRaises(RuntimeError) as ctx:
-                        ch._read(1)
-                    self.assertIn(needle, str(ctx.exception))
-            finally:
-                os.close(r)
 
 
 if __name__ == "__main__":
