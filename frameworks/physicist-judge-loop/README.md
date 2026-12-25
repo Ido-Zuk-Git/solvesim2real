@@ -325,10 +325,19 @@ UPLIFT.md              the last setup or uplift: versions, checks, scene changes
 
 You may read: everything in the working directory; the web. Outside the working directory you
 may only run the system tools the workspace uses ("Requirements": `python3`, `git`, the memory-cap
-mechanism, the video encoder, the headless browser, and the package tools the Uplift used), and
+mechanism, the video tools, the headless browser, an optional PDF text tool, and the package tools the Uplift used), and
 the Uplift may also run (not change) the interpreter named in `sim/version.old.json`. Do not browse other directories (other workspaces, the
 SolveSim2Real repository checkout this framework was copied from). The simulator source to read is `sim/<simulator>/`; the
 environment holds only its dependencies.
+
+Write only inside the workspace: save downloaded web sources (datasheets, manuals, papers) and
+scratch scripts in your role's run directory (for example `<casedir>/runs/judge/sources/` or
+`pjl/scout/runs/rNN/`), never in an external scratch or temp folder. The only writes outside the
+workspace are those managed by the core and scene tools themselves: the machine-wide slot and
+render lock files (`$PJL_SLOT_DIR`, `$PJL_LOCK_DIR`, defaulting to the system temp directory),
+`render.py`'s temporary browser profile (`pjl-render-*` in the system temp directory), and,
+where a scene command caches patched simulator exports outside the workspace, `$PJL_TMP` (set
+`$PJL_TMP` to a path inside the workspace if the host restricts writes outside it).
 
 On the web, search freely for the real hardware (manufacturer datasheets, manuals, official
 description files), material properties, standards, physics references and papers, and the
@@ -341,6 +350,11 @@ RUN=...  CLONE=...  VIDEO=...  UPSTREAM=...  PY=...
 CAPPED=pjl/capped.sh                 # CAP=6G $CAPPED <command>: memory cap (default 8G, at most $PJL_CAP_MAX)
 ```
 Run from the working directory.
+
+**Shell note (zsh).** The scene commands (`$RUN`, `$CLONE`, `$VIDEO`, `$UPSTREAM`) are often
+multi-word shell strings (such as `"python3 sim/tools/run.py"`). `bash` word-splits unquoted
+`$RUN`, whereas `zsh` does not: on `zsh`, run scene commands and `reproduce` scripts under `bash`,
+or invoke them via shell functions, arrays, or `${=RUN}`.
 
 **The pinned version.** `sim/version.json` (written by the Uplift; fields in `formats.md`) names the
 pinned commit, the upstream head at the last uplift. The scene commands read it and fail (exit 7)
@@ -417,18 +431,26 @@ under `$CAPPED`; `SCENE.md` says how to make the simulator load from an export.
 ## Requirements
 Defaults, each with a setting or a fallback where a tool is absent. Set the environment variables in
 the shell that starts `launch.py` (agents inherit them).
-- **Operating system:** Linux (the tools read `/proc/meminfo` and use `flock`).
+- **Operating system:** Linux or macOS. The tools lock with Python's `fcntl.flock`, on both; for
+  available memory (`pjl/lib/common.py`, `memfree_mb`), Linux reads `/proc/meminfo`
+  (`MemAvailable`) and macOS falls back to `vm_stat` (free, inactive and speculative pages). On
+  macOS, set `PJL_CAP_MODE=none` (no systemd user session), set `PJL_CHROME` to the browser binary,
+  and set `PJL_FFMPEG` if `ffmpeg` is not on `PATH`.
 - **`python3`** (3.9 or newer, standard library only) for the core tools; `git`; `tar`.
 - **Memory caps** (`pjl/capped.sh`): by default a transient systemd user scope with a memory and swap
-  limit. Where there is no systemd user session, `PJL_CAP_MODE=none` runs jobs without a cap (you
-  then own the risk).
-- **Video encoder:** `ffmpeg` with an H.264 encoder, found on `PATH` or at `$PJL_FFMPEG` (used by the
-  scene's video command; without it no videos can be made and the Uplift's checks fail).
+  limit. Where there is no systemd user session (including macOS), `PJL_CAP_MODE=none` runs jobs
+  without a cap (you then own the risk).
+- **Video tools:** `ffmpeg` with an H.264 encoder (`libx264`), found on `PATH` or at `$PJL_FFMPEG`,
+  and `ffprobe` on `PATH` to inspect duration, dimensions and codec (packages that bundle `ffmpeg`
+  without `ffprobe` are not enough; without `ffmpeg` no videos can be made and the Uplift's checks
+  fail).
 - **Headless browser** for `render.py`: a Chromium-family browser at `$PJL_CHROME`, else the newest one in
-  this user's Playwright browser cache. Shared libraries or math fonts the system lacks may be unpacked
+  this user's Playwright browser cache (Linux path; on macOS set `PJL_CHROME`). Shared libraries or math fonts the system lacks may be unpacked
   without root into `pjl/.render-libs/root` (git-ignored; for example with `apt-get download <package>`
   and `dpkg -x <deb> pjl/.render-libs/root` on Debian-family systems); without the math fonts, Greek
   letters in MathML may show as boxes.
+- **PDF text tool (optional):** a command-line PDF reader such as `pdftotext` (or `pdftoppm`) on
+  `PATH`, so roles can read manufacturer datasheets and manuals published as PDF.
 - **Whatever the simulator needs** (a package manager, a GPU, gated assets): the Uplift finds out,
   records it in `UPLIFT.md`, and stops with `blocked` if the machine lacks it. A simulator that runs
   on more than one device (CPU, GPU) is set up on the one this machine has, if the case runs there:

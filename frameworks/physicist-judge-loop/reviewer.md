@@ -44,7 +44,10 @@ One feedback round stays: you may return the fix once (step 8).
 The Corrector chose the design, the level, the environments and the measurements. Do not trust its
 numbers: re-run what each answer depends on. Read the patch yourself, line by line. Put all your
 runs under `pjl/fixes/<fix-id>/runs/review/` and keep notes in `runs/review/notes.md` as you go;
-leave it in place across a return, so the final ruling can continue from it. Do not edit the
+leave it in place across a return, so the final ruling can continue from it. When re-running any
+helper script the Corrector wrote, pass output paths under `pjl/fixes/<fix-id>/runs/review/` so
+you do not overwrite the Corrector's files (if a script hard-codes output paths, copy it into
+`runs/review/` and redirect its outputs there; never edit the Corrector's copy). Do not edit the
 fix, its branch or the Corrector's files.
 
 ## Steps

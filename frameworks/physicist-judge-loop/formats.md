@@ -9,12 +9,33 @@ scene commands `$RUN`, `$CLONE`, `$VIDEO`, `$UPSTREAM`, `$PY` set as `SCENE.md` 
 (fixed: the tools find cases and fixes by these patterns).
 Numbers written "default N" below are defaults from `pjl/config.json`.
 
+## Quick index
+| Section | Written by | Key headings / contents |
+|---|---|---|
+| `## UPLIFT.md` | Uplift | `outcome`, `from`, `to`, `environment`, `scene_changes`, `model_changes`, `behaviour`, `differences`, `checks`, `baseline`, `carried_fixes`, `not_ported`, `commands` |
+| `## SCENE.md` | Uplift | Scene description, `## log`, `## commands` |
+| `## Scene commands` | Uplift | Contract for `$RUN`, `$CLONE`, `$VIDEO`, `$UPSTREAM`, `$PY` |
+| `## sim/version.json` | Uplift | Pinned commit, engine, device, determinism, paths |
+| `## candidates.md` | Scout | `Top:` line, `## Cnn` entries, `## Parked` |
+| `## case.md` | Investigator | `id`, `simulator`, `scene`, `kind`, `claim`, `bug_location`, `bug`, `parts`, `demo_correction`, `evidence`, `why_problem`, `why_reality`, `sources`, `strongest_objection`, `flips`, `alternatives`, `reproduce` |
+| `## explanation.html` | Investigator | Sections `map`, `roadmap`, `see`, `physics`, `algorithm`, `gap`, `alternatives`, `fix`, `open`, `sources`; Figure 1, 3-level steps, 4 checks |
+| `## verdict.md` | Orchestrator | `ACCEPT <id> \| BASE yes/no`, `REJECT <id>`, or `STOP` |
+| `## review.md` | Judge (return) | Section-by-section defects in `explanation.html` |
+| `## ruling.md` | Judge | `reran`, `explanation_check`, `sources_check`, `alternatives_tried`, `answers` (Q1–Q8), `flips`, `overall`, `deciding_reason`, `open_doubts` |
+| `## fix.md` | Corrector | `case`, `level`, `patch`, `upstream_status`, `tests`, `generality`, `cost`, `correctness`, `interactions`, `video`, `balance`, `pr_text`, `review_answers` |
+| `## fix_review.md` | Reviewer | `answers` (F1–F5), `outcome`, `points`, `checks_run` |
+| `## send_verdict.md` | Orchestrator | `SEND <fix-id>` or `HOLD <fix-id>: <reason>` |
+| `## history.md entry` | Orchestrator | Per-round summary (`case`, `parts`, `outcome`, `reason`, `fix`, `send`) |
+| `## lessons.md line` | Judge / Reviewer | One-line generalised rule with single role tag |
+
 ## UPLIFT.md (Uplift; workspace root, rewritten at each setup or uplift, a copy in `sim/uplift/<NEW>/`)
 
 `## outcome` is exactly `passed` or `blocked` on its first line; the orchestrator reads it. `OLD`
 and `NEW` are the first 12 hex of the previous and the new pinned commit (`OLD` is `none` at
-setup; then `## from`, `## behaviour` old columns and `## carried_fixes` say "setup"); `$W` is
-`sim/uplift/<NEW>`.
+initial setup: then `## from` and the `old` column of `## behaviour` say `none (initial setup)`,
+`## scene_changes`, `## model_changes`, `## differences` and `## carried_fixes` each say
+`none (initial setup)`, and there is no `$W/scene.diff`, `$W/seeds.csv`, `$W/compare.py` or
+`$W/compare.csv`); `$W` is `sim/uplift/<NEW>`.
 
 ````markdown
 # Uplift <scene>: <simulator> <OLD> -> <NEW>
@@ -122,6 +143,10 @@ command reads the pinned version from `sim/version.json` (or the file `$PJL_VERS
 fails with exit 7 if there is none; heavy ones (`RUN`, `VIDEO`) refuse to start with less than
 `$PJL_MIN_FREE_MB` available (exit 6), take the machine-wide slot (rule 6) and run their
 simulation under `pjl/capped.sh` with `$PJL_CAP_SIM` (killed by the cap: exit 137).
+Keep `RUN=` a one-line string or executable path (`pjl/flip.py` reads it from `SCENE.md`); to stay
+safe under `zsh`, either point each variable at a single executable wrapper script in `sim/tools/`
+or note in `SCENE.md` that multi-word command strings need `bash` (or a caller-side workaround; see
+`README.md`, "Shell note (zsh)").
 
 **`$RUN --seed N --out DIR [--base B] [--diff F] [--no-log]`** (scene options, if any, listed in
 `SCENE.md`). Runs seed N on the pinned commit with B applied, then F on top: B is a cumulative
@@ -290,12 +315,17 @@ $VIDEO $CASE/runs/as_is $CASE/runs/corrected --out $CASE/evidence/key.mp4 --cam 
 
 Every reproduce command takes its output path as an argument (`--out`, `--angles`, a script
 argument), under `$CASE/runs/` or `$CASE/evidence/`, never a fixed path inside a script: the
-Judge re-runs the commands with those paths redirected to `$CASE/runs/judge/`.
+Judge re-runs the commands with those paths redirected to `$CASE/runs/judge/`. Write `## reproduce`
+commands so they run cleanly in `bash` (on `zsh`, see `README.md`, "Shell note (zsh)").
 
 Evidence lines: one per file, five fields separated by `|` (no `|` inside a field); the file
 name is relative to `evidence/`. A listed file that does not exist is flagged "missing" on the
 card. `key.mp4` and `angles/*.mp4` are shown on the card from their fixed paths; the angle
-videos need not be listed. Alternative lines: four fields separated by `|`; at least three,
+videos need not be listed. Question tags in the fourth field refer to the Judge's eight questions
+(`judge.md`, step 5): `Q1` unreal problem evidence; `Q2` correction closer to reality; `Q3` causal
+link (demo changes only the bug); `Q4` bug predicts problem read alone (bonus); `Q5` plausible
+sim2real gap and convincing argument; `Q6` documented/intended or scene setting; `Q7` plausible
+alternatives refuted; `Q8` correcting it flips the overall result. Alternative lines: four fields separated by `|`; at least three,
 always including the three above. A case has every alternative refuted (else `WITHDRAWN.md`).
 Source lines: four fields separated by `|`. Every real-world number in the case cites an `S#`;
 a number with no source is written `estimate: <value>, <basis>`.
@@ -470,7 +500,7 @@ Figure 1 or a separate construction figure next to the step.
    that passage harder to misread. A report with no problems proves nothing: it does not show the page is clear, and
    it is never cited as evidence of clarity. Its reports vary a lot from run to run (different items, different counts on the same page):
    treat each item on its merits, and an item that recurs in two runs as a strong signal. Run it after the page is
-   finished and again after each round of fixes, at most three times in all; each run takes a few minutes.
+   finished and again after each round of fixes, at most three times before the Judge's review, plus once on a return; each run takes a few minutes.
    When you fix an item, search the page for every other place with the same wording or number (title, lede,
    roadmap, steps, captions, closing lines) and fix those too; when a caption describes a plot, check it against how
    the plot is actually drawn. Answer
@@ -698,5 +728,7 @@ with the proposal under `frameworks/physicist-judge-loop/proposals/` and the PR 
 ```
 The Judge writes one per human verdict (`accept`/`reject`, case id); the Reviewer writes at most one
 per fix review (`approve`/`reject`, fix id), with role `corrector` or `reviewer`.
+Use a single role tag: when a lesson spans more than one role, tag the primary role (the one that
+acts first in the loop and can prevent the mistake earliest; every role reads `pjl/lessons.md`).
 Struck-through (contradicted by a later verdict):
 `- ~~<old rule> | judge | accept | <scene>-R01~~ (contradicted by <scene>-R03)`

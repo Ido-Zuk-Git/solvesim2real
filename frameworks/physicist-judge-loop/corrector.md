@@ -16,8 +16,10 @@ are in `pjl/fixes/*/fix.md` (listed in `pjl/history.md`); they are already in `b
 pinned commit (`sim/version.json`) is the upstream head at the last uplift (README rule 9): the case
 was found on upstream's own code, and your fix is written directly against it.
 
-**If `pjl/fixes/<fix-id>/fix_review.md` exists with `## outcome` `return`, this launch is the
-return:** do only "On a return" below.
+What this launch does depends on `pjl/fixes/<fix-id>/fix_review.md`:
+- absent: a first fix, from step 1.
+- `## outcome` is `return`: this launch is the return; do only "On a return" below.
+- `## outcome` is `approve` or `reject`: the review is already final; stop without changes.
 
 ## Your job
 Write the real upstream fix and pull request text, meeting the simulator's own standards. A
@@ -147,6 +149,11 @@ leave the evidence for each in `fix.md`:
     each knob, flag, gate or code path in the fix is needed (with its measurement), or that there
     is none.
 14. Write `pjl/fixes/<fix-id>/fix.md` following `formats.md` exactly, including the PR text.
+
+**Helper scripts.** Every helper script you write under `pjl/fixes/<fix-id>/` takes its output
+paths (and export or diff paths) as command-line arguments — just like `case.md` `## reproduce` —
+never fixed paths inside your own folders, so the Reviewer can re-run it into `runs/review/`
+without editing it or overwriting your files.
 
 **Do not wait idle.** Steps 6, 8 and 10 are long runs that need nothing from you: when the fix is written, put them into one
 script, start it in the background, and write `fix.md` while it works; run the cost of step 9 when it is done.
