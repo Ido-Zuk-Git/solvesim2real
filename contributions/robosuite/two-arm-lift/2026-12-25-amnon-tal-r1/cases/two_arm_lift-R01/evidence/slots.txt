@@ -1,0 +1,17 @@
+slots  closed_gap  open_gap  mm   can grip a 20 mm bar
+1+1       0.0       36.8        yes
+1+2       4.6       46.3        yes
+1+3      14.1       55.8        yes
+1+4      23.6       65.3        no
+2+2      14.1       55.8        yes
+2+3      23.6       65.3        no
+2+4      33.1       74.8        no
+3+3      33.1       74.8        no
+3+4      42.6       84.3        no
+4+4      52.1       93.8        no
+sim closed stop: joint -11.5 mm -> gap 14.1 mm
+sim commanded open, as is: joint 11.5 mm -> gap 60.1 mm
+sim joint stop / Scout's correction: joint 20.833 mm -> gap 78.8 mm
+slot-2 open: joint 9.333 mm -> gap 55.8 mm
+stroke of the gap: real 41.7; sim as is 46.0; Scout's correction 64.7 mm
+any real hand that closes on a 20 mm bar opens to at most 61.7 mm = joint 12.28 mm in the simulated frame

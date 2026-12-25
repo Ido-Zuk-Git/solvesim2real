@@ -1,0 +1,27 @@
+pjl/cases/two_arm_lift-R01/runs/as_is success 0 t_close 7.8
+  joint ranges mm [('gripper0_right_l_finger_joint', [-11.5, 20.83]), ('gripper0_right_r_finger_joint', [-20.83, 11.5])]
+  t= 0.00 joints mm [ 20.83 -20.83  20.83 -20.83] hand0: pad gap 78.8 tip gap 79.2 hand1: pad gap 78.8 tip gap 79.2
+  t= 0.50 joints mm [ 10.04 -10.7   10.11 -10.64] hand0: pad gap 57.8 tip gap 58.2 hand1: pad gap 57.8 tip gap 58.2
+  t= 2.00 joints mm [ 11.15 -11.32  11.15 -11.31] hand0: pad gap 59.6 tip gap 60.0 hand1: pad gap 59.6 tip gap 60.0
+  t= 3.00 joints mm [ 11.62 -11.43  11.34 -11.43] hand0: pad gap 60.1 tip gap 60.5 hand1: pad gap 59.9 tip gap 60.3
+  t= 7.75 joints mm [ 10.92 -11.5   11.38 -11.5 ] hand0: pad gap 59.5 tip gap 59.9 hand1: pad gap 60.0 tip gap 60.4
+  t= 8.40 joints mm [-11.91  11.86 -11.88  11.86] hand0: pad gap 13.3 tip gap 13.7 hand1: pad gap 13.4 tip gap 13.8
+  t=24.90 joints mm [-11.84  11.84 -11.84  11.84] hand0: pad gap 13.4 tip gap 13.8 hand1: pad gap 13.4 tip gap 13.8
+pjl/cases/two_arm_lift-R01/runs/corrected success 1 t_close 6.7
+  joint ranges mm [('gripper0_right_l_finger_joint', [-11.5, 20.83]), ('gripper0_right_r_finger_joint', [-20.83, 11.5])]
+  t= 0.00 joints mm [ 20.83 -20.83  20.83 -20.83] hand0: pad gap 78.8 tip gap 79.2 hand1: pad gap 78.8 tip gap 79.2
+  t= 0.50 joints mm [ 19.25 -19.9   19.31 -19.86] hand0: pad gap 76.3 tip gap 76.7 hand1: pad gap 76.3 tip gap 76.7
+  t= 2.00 joints mm [ 20.48 -20.63  20.47 -20.63] hand0: pad gap 78.2 tip gap 78.6 hand1: pad gap 78.2 tip gap 78.6
+  t= 3.00 joints mm [ 20.69 -20.76  20.69 -20.76] hand0: pad gap 78.5 tip gap 78.9 hand1: pad gap 78.5 tip gap 78.9
+  t= 6.65 joints mm [ 20.82 -20.83  20.83 -20.83] hand0: pad gap 78.8 tip gap 79.2 hand1: pad gap 78.8 tip gap 79.2
+  t= 7.50 joints mm [-3.65 11.84 -5.78 11.61] hand0: pad gap 21.6 tip gap 22.0 hand1: pad gap 19.7 tip gap 20.1
+  t=24.90 joints mm [-6.16 11.27 -6.14 11.25] hand0: pad gap 19.7 tip gap 20.1 hand1: pad gap 19.7 tip gap 20.1
+pjl/cases/two_arm_lift-R01/runs/real_stroke success 0 t_close 6.15
+  joint ranges mm [('gripper0_right_l_finger_joint', [-11.5, 20.83]), ('gripper0_right_r_finger_joint', [-20.83, 11.5])]
+  t= 0.00 joints mm [ 20.83 -20.83  20.83 -20.83] hand0: pad gap 78.8 tip gap 79.2 hand1: pad gap 78.8 tip gap 79.2
+  t= 0.50 joints mm [ 12.01 -12.67  12.05 -12.64] hand0: pad gap 61.8 tip gap 62.2 hand1: pad gap 61.8 tip gap 62.2
+  t= 2.00 joints mm [ 13.15 -13.31  13.15 -13.31] hand0: pad gap 63.6 tip gap 64.0 hand1: pad gap 63.6 tip gap 64.0
+  t= 3.00 joints mm [ 21.08 -13.44  13.36 -16.1 ] hand0: pad gap 71.6 tip gap 72.0 hand1: pad gap 66.6 tip gap 67.0
+  t= 6.10 joints mm [ 13.75 -12.69  13.52 -14.24] hand0: pad gap 63.5 tip gap 63.9 hand1: pad gap 64.9 tip gap 65.3
+  t= 6.70 joints mm [-7.83  1.72 -1.72  7.85] hand0: pad gap 27.5 tip gap 27.9 hand1: pad gap 27.5 tip gap 27.9
+  t=24.90 joints mm [-3.6   5.92 -3.59  5.92] hand0: pad gap 27.6 tip gap 28.0 hand1: pad gap 27.6 tip gap 28.0

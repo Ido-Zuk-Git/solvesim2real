@@ -1,0 +1,15 @@
+diff --git a/robosuite/models/assets/grippers/rethink_gripper.xml b/robosuite/models/assets/grippers/rethink_gripper.xml
+index 072542a7..e8bc29fe 100644
+--- a/robosuite/models/assets/grippers/rethink_gripper.xml
++++ b/robosuite/models/assets/grippers/rethink_gripper.xml
+@@ -11,8 +11,8 @@
+ 	<mesh name="connector_plate" file="obj_meshes/rethink_gripper/connector_plate/connector_plate.obj"/>
+     </asset>
+     <actuator>
+-        <position ctrllimited="true" ctrlrange="-0.0115 0.020833" joint="r_finger_joint" kp="1000" name="gripper_r_finger_joint" forcelimited="true" forcerange="-20 20"/>
+-        <position ctrllimited="true" ctrlrange="-0.020833 0.0115" joint="l_finger_joint" kp="1000" name="gripper_l_finger_joint" forcelimited="true" forcerange="-20 20"/>
++        <position ctrllimited="true" ctrlrange="-0.019 0.020833" joint="r_finger_joint" kp="1000" name="gripper_r_finger_joint" forcelimited="true" forcerange="-20 20"/>
++        <position ctrllimited="true" ctrlrange="-0.020833 0.019" joint="l_finger_joint" kp="1000" name="gripper_l_finger_joint" forcelimited="true" forcerange="-20 20"/>
+     </actuator>
+     <default>
+       <default class="visual">

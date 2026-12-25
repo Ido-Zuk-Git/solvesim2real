@@ -1,0 +1,12 @@
+diff --git a/robosuite/models/robots/manipulators/sawyer_robot.py b/robosuite/models/robots/manipulators/sawyer_robot.py
+index dec1251c..5c3e805f 100644
+--- a/robosuite/models/robots/manipulators/sawyer_robot.py
++++ b/robosuite/models/robots/manipulators/sawyer_robot.py
+@@ -16,6 +16,7 @@ class Sawyer(ManipulatorModel):
+ 
+     def __init__(self, idn=0):
+         super().__init__(xml_path_completion("robots/sawyer/robot.xml"), idn=idn)
++        self.set_joint_attribute(attrib="armature", values=np.array([5.25, 2.625, 1.75, 1.3125, 1.05, 0.875, 0.75]))
+ 
+     @property
+     def default_base(self):

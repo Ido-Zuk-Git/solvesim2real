@@ -1,0 +1,2 @@
+env,robot,joint_inertia_kgm2,time_to_cross_6rad_s,touch_fraction,max_speed_rad_s,mean_speed_2nd_half_rad_s
+NutAssembly,0,6.157,8,1,0.0003715,0.0003715
