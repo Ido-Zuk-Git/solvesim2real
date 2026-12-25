@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>two_arm_lift-R02 explanation</title>
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0; --param: #7b3fb0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8; --param: #d0a8ff;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why, .pjl .eq .dir, .pjl .eq .num { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.3rem; }
+.pjl .eq .why::before { content: "Why: "; font-weight: 600; }
+.pjl .eq .dir::before { content: "Logic: "; font-weight: 600; }
+.pjl .eq .num::before { content: "Numbers: "; font-weight: 600; }
+/* derivation steps: Level 0 (claim + .eq), Level 1 (details.steps), Level 2 (details.bg) */
+.pjl .step { margin: 1.6rem 0; }
+.pjl .step > .claim { font-weight: 600; margin: 0 0 .2rem; }
+.pjl details { margin: .4rem 0 .6rem; border-left: 3px solid var(--rule); padding: .1rem 0 .1rem .8rem; }
+.pjl details > summary { cursor: pointer; color: var(--accent); font-size: .95rem; }
+.pjl details.bg { border-left-color: var(--param); }
+.pjl details.bg > summary { color: var(--param); }
+.pjl details[open] { background: var(--box); border-radius: 0 4px 4px 0; padding: .3rem .8rem .5rem; }
+.pjl details ol.lines { padding-left: 1.4rem; }
+.pjl details ol.lines li { margin: .35rem 0; }
+.pjl details ol.lines .r { color: var(--muted); font-size: .88rem; }
+/* the roadmap: numbered steps drawn as boxes with arrows */
+.pjl figure.roadmap ol { list-style: none; margin: 0; padding: 0; counter-reset: rm; }
+.pjl figure.roadmap li { counter-increment: rm; border: 1.5px solid var(--fg); border-radius: 6px; padding: .45rem .7rem;
+  margin: 0 0 1.6rem; position: relative; background: var(--bg); }
+.pjl figure.roadmap li::before { content: counter(rm) ". "; font-weight: 600; }
+.pjl figure.roadmap li:not(:last-child)::after { content: "\2193"; position: absolute; left: 50%; bottom: -1.55rem;
+  color: var(--muted); font-size: 1.2rem; }
+.pjl figure.roadmap li a { font-size: .88rem; margin-left: .3rem; }
+.pjl .lede { margin: .3rem 0 1rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; overflow-wrap: anywhere; }
+.pjl .meas { color: var(--motion); }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .p { fill: var(--param); font-style: italic; } .pjl svg .pl { stroke: var(--param); stroke-width: 2; fill: none; }
+.pjl svg .meas { fill: var(--motion); font-style: normal; }  /* the measured marker ◉ */
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+/* added for the worked example: label colours, data curves, upright labels of at least 15 units */
+.pjl svg text.lab { font-style: normal; font-size: 15px; fill: var(--muted); }
+.pjl svg text.ft { fill: var(--force); } .pjl svg text.vt { fill: var(--motion); } .pjl svg text.rt { fill: var(--ref); }
+.pjl svg .pad { fill: var(--rule); stroke: var(--fg); stroke-width: 1.5; }
+.pjl svg .vs { stroke: var(--motion); stroke-width: 2.5; fill: none; }
+.pjl svg .rs { stroke: var(--ref); stroke-width: 2.5; fill: none; }
+.pjl svg .rsd { stroke: var(--ref); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .pld { stroke: var(--param); stroke-width: 2.5; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .vd { fill: var(--motion); stroke: none; }
+.pjl svg .dim.head { fill: var(--muted); } .pjl svg .pl.head { fill: var(--param); } .pjl svg .ref.head { fill: var(--ref); }
+.pjl figure svg.inset { max-width: 560px; margin-bottom: .6rem; }
+.pjl figure svg.plot { max-width: 560px; }
+.pjl td.sym { white-space: nowrap; }
+.pjl ul.src li { overflow-wrap: anywhere; } /* long URLs must wrap on a phone */
+.pjl svg .cs { stroke: var(--ref); stroke-width: 2.5; fill: none; }
+.pjl svg .hot { stroke: var(--force); stroke-width: 2.5; fill: none; }
+.pjl svg .hd { fill: var(--force); stroke: none; }
+.pjl svg .arm { stroke: var(--fg); stroke-width: 5; fill: none; opacity: .55; stroke-linejoin: round; }
+</style>
+</head>
+<body>
+<main class="pjl">
+<h1>The simulated Sawyer robot's shoulder scrapes on its own base, so its hands miss the pot they should lift</h1>
+<p class="lede">In the simulator (robosuite, which computes its physics with the engine MuJoCo), two collision shapes at the robot's base joint touch with a gap of exactly zero, and friction there brakes the joint with up to 162 N m, twice the motor's 80 N m limit; in the real robot nothing rubs there, and the files of its maker, Rethink Robotics, say that this pair must not be tested for collision [S1]. Of 10 lifts from different starts, 5 succeed as is and 9 succeed when this one false contact is switched off, and no success is lost; a lift succeeds if at the end of the run the pot is more than 100 mm above the table and tilted by less than 30 degrees.</p>
+<p class="lede"><small>two_arm_lift-R02 · robosuite 1.5.2 (commit 5ce6643f) · MuJoCo 3.9.0 · seed 2 · demo correction</small></p>
+<section id="map"><h2>1. The scene</h2>
+<figure id="fig1">
+<svg viewBox="0 0 480 326" class="inset" role="img" aria-label="Figure 1a: the scene from above" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" text-anchor="start" class="lab">(a) from above, 2.28 s, to scale</text>
+<polygon points="112.0,44.0 368.0,44.0 368.0,300.0 112.0,300.0" class="ground"/>
+<text x="118.0" y="292.0" text-anchor="start" class="lab">table</text>
+<polygon points="275.1,181.1 241.7,211.0 211.8,177.7 245.2,147.8" class="body"/>
+<polygon points="196.0,198.3 219.5,224.5 214.7,228.8 191.2,202.6" class="pad"/>
+<polyline points="60.8,172.0 90.0,163.1 129.6,126.5 174.8,151.5 161.3,199.1 184.1,224.3 212.6,208.4 212.5,208.5" class="arm"/>
+<circle cx="203.6" cy="216.4" r="4" class="hd"/>
+<circle cx="219.9" cy="202.0" r="4" class="hd"/>
+<circle cx="60.8" cy="172.0" r="25.6" class="body"/>
+<circle cx="60.8" cy="172.0" r="4" style="fill:var(--fg)"/>
+<polygon points="272.2,129.9 295.7,156.1 290.9,160.4 267.4,134.2" class="pad"/>
+<polyline points="419.2,172.0 390.1,181.2 353.2,218.9 311.7,195.1 323.7,148.9 301.0,130.6 274.5,149.7 274.7,149.6" class="arm"/>
+<circle cx="283.5" cy="141.9" r="4" class="hd"/>
+<circle cx="267.2" cy="156.3" r="4" class="hd"/>
+<circle cx="419.2" cy="172.0" r="25.6" class="body"/>
+<circle cx="419.2" cy="172.0" r="4" style="fill:var(--fg)"/>
+<text x="62.0" y="220.0" text-anchor="middle" class="lab">robot 1</text>
+<text x="418.0" y="220.0" text-anchor="middle" class="lab">robot 2</text>
+<text x="247.0" y="181.0" text-anchor="middle" class="lab">pot</text>
+<line x1="30.0" y1="282.0" x2="60.0" y2="282.0" class="ax"/><path d="M68.0,282.0 L58.0,277.8 L58.0,286.2 Z" class="ax head"/>
+<line x1="30.0" y1="282.0" x2="30.0" y2="306.0" class="ax"/><path d="M30.0,314.0 L34.2,304.0 L25.8,304.0 Z" class="ax head"/>
+<circle cx="30.0" cy="282.0" r="3" style="fill:var(--fg)"/>
+<text x="74.0" y="288.0" text-anchor="start">y</text>
+<text x="12.0" y="316.0" text-anchor="start">x</text>
+<text x="40.0" y="272.0" text-anchor="start" class="lab">z up</text>
+</svg>
+<svg viewBox="0 0 480 444" class="inset" role="img" aria-label="Figure 1b: base cylinder and shoulder ball from the side" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" text-anchor="start" class="lab">(b) base joint from the side, to scale</text>
+<line x1="30.0" y1="405.0" x2="450.0" y2="405.0" class="ax"/>
+<polygon points="139.0,405.0 291.0,405.0 291.0,177.0 139.0,177.0" class="ground"/>
+<text x="147.0" y="391.0" text-anchor="start" class="lab">base,</text>
+<text x="223.0" y="391.0" text-anchor="start" class="lab">fixed</text>
+<circle cx="291.0" cy="110.5" r="66.5" class="body"/>
+<text x="363.0" y="88.5" text-anchor="start" class="lab">shoulder ball</text>
+<circle cx="291.0" cy="110.5" r="3" style="fill:var(--fg)"/>
+<circle cx="291.0" cy="177.0" r="4.5" style="fill:var(--fg)"/>
+<line x1="215.0" y1="413.0" x2="215.0" y2="56.0" class="guide"/>
+<text x="207.0" y="90.0" text-anchor="end" class="lab">axis z of joint 1</text>
+<line x1="48.0" y1="405.0" x2="48.0" y2="177.0" class="dim"/><path d="M48.0,177.0 L44.6,185.0 L51.4,185.0 Z" class="dim head"/><path d="M48.0,405.0 L51.4,397.0 L44.6,397.0 Z" class="dim head"/>
+<line x1="48.0" y1="177.0" x2="139.0" y2="177.0" class="guide"/>
+<text x="56.0" y="300.0" text-anchor="start">H = 240</text>
+<line x1="432.0" y1="405.0" x2="432.0" y2="110.5" class="dim"/><path d="M432.0,110.5 L428.6,118.5 L435.4,118.5 Z" class="dim head"/><path d="M432.0,405.0 L435.4,397.0 L428.6,397.0 Z" class="dim head"/>
+<line x1="291.0" y1="110.5" x2="432.0" y2="110.5" class="guide"/>
+<text x="425.0" y="270.0" text-anchor="end">s = 310</text>
+<line x1="291.0" y1="110.5" x2="345.9" y2="148.0" class="dim"/><path d="M345.9,148.0 L341.2,140.8 L337.4,146.3 Z" class="dim head"/><path d="M291.0,110.5 L295.7,117.8 L299.5,112.2 Z" class="dim head"/>
+<text x="237.0" y="140.5" text-anchor="start">r = 70</text>
+<line x1="215.0" y1="68.0" x2="291.0" y2="68.0" class="dim"/><path d="M291.0,68.0 L283.0,64.6 L283.0,71.4 Z" class="dim head"/><path d="M215.0,68.0 L223.0,71.4 L223.0,64.6 Z" class="dim head"/>
+<text x="207.0" y="72.0" text-anchor="end">ℓ = 80</text>
+<line x1="291.0" y1="68.0" x2="291.0" y2="110.5" class="guide"/>
+<text x="301.0" y="201.0" text-anchor="start">P: gap g = 0</text>
+<text x="301.0" y="223.0" text-anchor="start">computed g<tspan dy="5" font-size="15">c</tspan><tspan dy="-5"> <tspan class="meas">◉</tspan></tspan></text>
+<text x="8.0" y="436.0" text-anchor="start" class="lab">lengths in mm</text>
+</svg>
+<svg viewBox="0 0 480 550" class="inset" role="img" aria-label="Figure 1c: base joint from above with torques" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" text-anchor="start" class="lab">(c) base joint from above, 0.960 s</text>
+<circle cx="190" cy="190" r="124" class="ground"/>
+<circle cx="190.0" cy="190.0" r="4" style="fill:var(--fg)"/>
+<circle cx="314.0" cy="190" r="108" class="ref" style="stroke:var(--fg);stroke-dasharray:none;stroke-width:1.5"/>
+<circle cx="314.0" cy="190.0" r="4.5" style="fill:var(--fg)"/>
+<line x1="195.0" y1="190.0" x2="308.0" y2="190.0" class="dim"/><path d="M308.0,190.0 L300.0,186.6 L300.0,193.4 Z" class="dim head"/><path d="M195.0,190.0 L203.0,193.4 L203.0,186.6 Z" class="dim head"/>
+<text x="252.0" y="182.0" text-anchor="middle">ℓ</text>
+<text x="324.0" y="212.0" text-anchor="start">P</text>
+<polyline points="231.5,96.8 229.4,95.9 227.4,95.1 225.3,94.3 223.2,93.6 221.1,92.9 219.0,92.2 216.8,91.6 214.7,91.0 212.5,90.5 210.3,90.0 208.2,89.6 206.0,89.3 203.8,88.9 201.5,88.7 199.3,88.4 197.1,88.2 194.9,88.1 192.7,88.0 190.4,88.0 188.2,88.0 186.0,88.1 183.8,88.2 181.6,88.4" class="dim"/><path d="M179.3,88.6 L189.7,91.9 L189.0,83.5 Z" class="dim head"/>
+<text x="198.0" y="112.0" text-anchor="start">+q</text>
+<polyline points="133.8,216.2 132.6,213.5 131.6,210.8 130.7,208.0 129.9,205.2 129.2,202.3 128.7,199.4 128.3,196.5 128.1,193.6 128.0,190.7 128.0,187.7 128.2,184.8 128.5,181.9 129.0,179.0 129.6,176.1 130.3,173.3 131.1,170.5 132.1,167.7 133.3,165.0 134.5,162.4 135.9,159.8 137.3,157.3 139.0,154.8 140.7,152.4" class="v"/><path d="M142.5,150.1 L133.1,155.6 L139.8,160.6 Z" class="v head"/>
+<text x="92.0" y="136.0" text-anchor="start" class="vt">ω = 0.244 rad/s <tspan class="meas">◉</tspan></text>
+<line x1="314.0" y1="186.0" x2="314.0" y2="68.0" class="f"/><path d="M314.0,60.0 L309.8,70.0 L318.2,70.0 Z" class="f head"/>
+<text x="326.0" y="70.0" text-anchor="start" class="ft">T = 2029 N <tspan class="meas">◉</tspan></text>
+<polyline points="178.4,221.9 175.2,220.6 172.2,218.9 169.3,217.0 166.7,214.7 164.3,212.2 162.1,209.5 160.3,206.6 158.8,203.5 157.6,200.2 156.7,196.9 156.2,193.5 156.0,190.0 156.2,186.5 156.7,183.1 157.6,179.8 158.8,176.5 160.3,173.4 162.1,170.5 164.3,167.8 166.7,165.3 169.3,163.0 172.2,161.1 175.2,159.4" class="f"/><path d="M178.4,158.1 L167.5,158.6 L171.2,166.2 Z" class="f head"/>
+<text x="92.0" y="248.0" text-anchor="start" class="ft">τ = 12.7 N m <tspan class="meas">◉</tspan></text>
+<polyline points="137.2,265.4 141.1,267.9 145.2,270.3 149.3,272.5 153.6,274.5 157.9,276.2 162.3,277.7 166.8,279.0 171.4,280.1 176.0,280.9 180.6,281.5 185.3,281.9 190.0,282.0 194.7,281.9 199.4,281.5 204.0,280.9 208.6,280.1 213.2,279.0 217.7,277.7 222.1,276.2 226.4,274.5 230.7,272.5 234.8,270.3 238.9,267.9" class="f"/><path d="M242.8,265.4 L232.1,267.1 L236.5,274.2 Z" class="f head"/>
+<text x="190.0" y="336.0" text-anchor="middle" class="ft">M = 162 N m <tspan class="meas">◉</tspan></text>
+<text x="240.0" y="362.0" text-anchor="middle" class="ft">N = 2029 N <tspan class="meas">◉</tspan> at P, pointing out of the page</text>
+<line x1="8.0" y1="378.0" x2="472.0" y2="378.0" class="guide"/>
+<text x="8.0" y="400.0" text-anchor="start" class="lab">Values of the contact at P inside the solver:</text>
+<text x="16.0" y="426.0" text-anchor="start" class="p">μ = 1</text>
+<text x="120.0" y="426.0" text-anchor="start" class="p">b = 105.3 s⁻¹</text>
+<text x="270.0" y="426.0" text-anchor="start" class="p">Δt = 0.002 s (one step)</text>
+<text x="16.0" y="454.0" text-anchor="start" class="p">A = 1.07 × 10⁻³ kg⁻¹</text>
+<text x="236.0" y="454.0" text-anchor="start" class="p">R<tspan dy="5" font-size="15">n</tspan><tspan dy="-5"> = 2.98 × 10⁻⁶ kg⁻¹</tspan></text>
+<text x="16.0" y="482.0" text-anchor="start" class="vt">α<tspan dy="5" font-size="15">0</tspan><tspan dy="-5"> = 1.38 rad/s²</tspan></text>
+<text x="236.0" y="482.0" text-anchor="start" class="p">R<tspan dy="5" font-size="15">t</tspan><tspan dy="-5"> = 1.49 × 10⁻⁷ kg⁻¹</tspan></text>
+<text x="16.0" y="510.0" text-anchor="start" class="p">I = 6.01 kg m² (about the axis z)</text>
+<text x="16.0" y="538.0" text-anchor="start" class="p">p = 0.12 <tspan class="meas">◉</tspan> (share of time steps with contact)</text>
+</svg>
+<svg viewBox="0 0 480 276" class="inset" role="img" aria-label="Figure 1d: fingers and bar" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" text-anchor="start" class="lab">(d) hand of robot 1 at the bar, 2.28 s, to scale</text>
+<polygon points="228.0,150.0 296.0,150.0 296.0,218.0 228.0,218.0" class="pad"/>
+<text x="233.0" y="194.0" text-anchor="start" class="lab">bar</text>
+<polygon points="78.1,62.0 50.9,62.0 50.9,150.0 78.1,150.0" class="body"/>
+<polygon points="282.1,62.0 309.3,62.0 309.3,150.0 282.1,150.0" class="body"/>
+<polygon points="44.1,40.0 316.1,40.0 316.1,64.0 44.1,64.0" class="body"/>
+<text x="180.1" y="57.0" text-anchor="middle" class="lab">hand</text>
+<line x1="180.1" y1="64.0" x2="180.1" y2="250.0" class="guide"/>
+<line x1="262.0" y1="120.0" x2="262.0" y2="250.0" class="guide"/>
+<line x1="180.1" y1="242.0" x2="262.0" y2="242.0" class="dim"/><path d="M262.0,242.0 L254.0,238.6 L254.0,245.4 Z" class="dim head"/><path d="M180.1,242.0 L188.1,245.4 L188.1,238.6 Z" class="dim head"/>
+<text x="221.0" y="264.0" text-anchor="middle">e = 24.1 mm <tspan class="meas">◉</tspan></text>
+<line x1="78.1" y1="136.0" x2="180.1" y2="136.0" class="dim"/><path d="M180.1,136.0 L172.1,132.6 L172.1,139.4 Z" class="dim head"/><path d="M78.1,136.0 L86.1,139.4 L86.1,132.6 Z" class="dim head"/>
+<text x="129.1" y="128.0" text-anchor="middle">h = 30 mm</text>
+<line x1="262.0" y1="226.0" x2="296.0" y2="226.0" class="dim"/><path d="M296.0,226.0 L288.0,222.6 L288.0,229.4 Z" class="dim head"/><path d="M262.0,226.0 L270.0,229.4 L270.0,222.6 Z" class="dim head"/>
+<text x="304.0" y="232.0" text-anchor="start">w = 10 mm</text>
+<text x="316.0" y="110.0" text-anchor="start" class="ft">finger lands</text>
+<text x="316.0" y="130.0" text-anchor="start" class="ft">on the bar</text>
+</svg>
+<figcaption>Figure 1. The scene map, seed 2, as is (a seed is the number of a random start; each of the 10 seeds gives another pose of the pot and arms). <b>(a)</b> Two Sawyer arms (thick lines through their joints) reach for the two handle bars (grey) of a pot; red dots: finger tips; circles: the fixed bases. World axes <var>x</var>, <var>y</var>, <var>z</var> (<var>z</var> up); to scale, the side of the square table is 0.8 m. <b>(b)</b> The simulator's collision shapes at the base joint of robot 1: a cylinder of height <var>H</var> fixed to the pedestal, and a ball of radius <var>r</var> that belongs to the turning shoulder, its centre at height <var>s</var> and at distance ℓ from the axis; <var>g</var> is the exact gap between them at <var>P</var> and <var>g</var><sub>c</sub> the gap the program computes. <b>(c)</b> The same from above at the hardest contact of the reach, not to scale in force: the shoulder turns clockwise, opposite to +<var>q</var>, at speed <var>ω</var>, so <var>P</var> moves down the page and the friction <var>T</var> points up; the motor torque <var>τ</var> and the acceleration <var>α</var><sub>0</sub> it would have without the contact act the same way (<var>α</var><sub>0</sub> is the motor torque less 4.4 N m of air drag, divided by <var>I</var>: 8.3/6.01 = 1.38 rad/s² [E10]); the contact gives this friction force <var>T</var> on the ball, hence a braking torque <var>M</var>, and a normal force <var>N</var> straight up, which in this view points at the reader. The arrows give directions and the labels magnitudes, so <var>ω</var> is a speed, the size of d<var>q</var>/d<var>t</var> without its sign; <var>ω</var>, <var>τ</var>, <var>α</var><sub>0</sub> count positive along the motion and <var>T</var>, <var>M</var> against it. +<var>q</var> marks the positive sense of the angle turned. Listed below the line, for the solver (the part of MuJoCo that computes the contact forces): the friction coefficient <var>μ</var>, the inertia <var>I</var> of the arm about the axis and the solver values explained in section 5. <b>(d)</b> Seen along the bar: half opening <var>h</var> of the fingers, half width <var>w</var> of the bar, and the miss <var>e</var>, the sideways distance between the middle of the hand and the middle of the bar. Red: forces and torques; green: motion; purple: parameters; <span class="meas">◉</span>: read from the log [E1, E2, E4].</figcaption>
+</figure>
+<p>Joints, robots and steps are numbered from 1; joint 1 and robot 1 are joint 0 and robot 0 in the code.</p>
+<div class="scroll"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene</th><th>Where in Figure 1</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td class="sym"><var>x</var>, <var>y</var>, <var>z</var></td><td>world axes, <var>z</var> up; <var>z</var> is also the direction of the axis of joint 1</td><td>–</td><td>–</td><td>(a), (b)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>P</var></td><td>point where ball and cylinder are nearest</td><td>–</td><td>–</td><td>(b), (c)</td><td>[E1]</td></tr>
+<tr><td class="sym">ℓ</td><td>distance of <var>P</var> from the axis</td><td>mm</td><td>80</td><td>(b), (c)</td><td>[E7], [S2]</td></tr>
+<tr><td class="sym"><var>H</var>, <var>s</var>, <var>r</var></td><td>height of the cylinder; height of the ball's centre; radius of the ball</td><td>mm</td><td>240, 310, 70</td><td>(b)</td><td>[E7], [S2]</td></tr>
+<tr><td class="sym"><var>g</var></td><td>exact gap between ball and cylinder</td><td>m</td><td>0</td><td>(b)</td><td>eq. (1)</td></tr>
+<tr><td class="sym"><var>g</var><sub>c</sub></td><td>the same gap as the program computes it, with rounding error</td><td>m</td><td>−1.7 × 10<sup>−16</sup> or ≥ 0 <span class="meas">◉</span></td><td>(b)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>q</var></td><td>angle turned by joint 1 since the start; positive counter-clockwise from above</td><td>rad</td><td>−0.113 at 0.960 s <span class="meas">◉</span></td><td>(c)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>ω</var>, <var>ω</var>′</td><td>turning speed of joint 1 (size of d<var>q</var>/d<var>t</var>), before and after one step</td><td>rad/s</td><td>0.244, 0.193 <span class="meas">◉</span></td><td>(c); eq. (5)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>α</var>, <var>α</var><sub>0</sub></td><td>acceleration of joint 1, positive along the motion, so a negative value slows the joint: actual; without the contact</td><td>rad/s²</td><td>−25.6; 1.38 at 0.960 s, different in every step</td><td>eq. (2); (c)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>τ</var></td><td>motor torque on joint 1</td><td>N m</td><td>12.7 <span class="meas">◉</span>; limit 80</td><td>(c)</td><td>[E2], [S2]</td></tr>
+<tr><td class="sym"><var>I</var></td><td>inertia that joint 1 has to turn (arm and motor)</td><td>kg m²</td><td>6.01 in the lift, eqs. (4), (5); 6.2 when all other joints are held, in the test of eqs. (2), (6), (7)</td><td>(c)</td><td>[E2], [E5]</td></tr>
+<tr><td class="sym"><var>N</var>, <var>T</var></td><td>normal and friction force at <var>P</var> on the ball</td><td>N</td><td>2029, 2029 <span class="meas">◉</span></td><td>(c)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>M</var></td><td>braking torque of the contact, ℓ<var>T</var></td><td>N m</td><td>162 <span class="meas">◉</span></td><td>(c)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>μ</var></td><td>friction coefficient at <var>P</var></td><td>1</td><td>1</td><td>(c), list</td><td>[E7]</td></tr>
+<tr><td class="sym"><var>A</var>, <var>a</var><sub>d</sub></td><td>inverse inertia the friction force acts on; slip acceleration the friction has to undo</td><td>kg<sup>−1</sup>, m/s²</td><td>1.07 × 10<sup>−3</sup>; 2.17</td><td>(c), list; eq. (4)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>R</var><sub>n</sub>, <var>R</var><sub>t</sub></td><td>solver softness for <var>N</var> and for <var>T</var>: how much a large force is penalised</td><td>kg<sup>−1</sup></td><td>2.98 × 10<sup>−6</sup>, 1.49 × 10<sup>−7</sup></td><td>(c), list</td><td>[E2], [S6]</td></tr>
+<tr><td class="sym"><var>b</var></td><td>damping rate the solver gives to slip</td><td>s<sup>−1</sup></td><td>105.3</td><td>(c), list</td><td>[S5], [E2]</td></tr>
+<tr><td class="sym">Δ<var>t</var></td><td>time step</td><td>s</td><td>0.002</td><td>(c), list</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>t</var></td><td>time in the run</td><td>s</td><td>–</td><td>plot axes</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>p</var></td><td>share of time steps in which the pair touches</td><td>1</td><td>0.12 in the lift; 0.109 in the test of Figure 7, 0.102 in the same test without air; 1 in other scenes <span class="meas">◉</span></td><td>(c), list</td><td>[E2], [E5], [E10]</td></tr>
+<tr><td class="sym"><var>ω</var><sub>∞</sub></td><td>steady speed under a constant motor torque</td><td>rad/s</td><td>1.0 predicted; 1.08 without air</td><td>eq. (7)</td><td>eq. (7)</td></tr>
+<tr><td class="sym"><var>h</var>, <var>w</var></td><td>half opening of the fingers; half width of the bar</td><td>mm</td><td>30, 10</td><td>(d)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>e</var></td><td>miss: distance between the middle of the hand and the middle of the bar</td><td>mm</td><td>24.1 <span class="meas">◉</span></td><td>(d)</td><td>[E3]</td></tr>
+</tbody></table></div>
+</section>
+<section id="roadmap"><h2>2. The argument in six steps</h2>
+<figure class="roadmap"><ol>
+<li>As is, the base joint turns less than half as far in the first second, both hands arrive more than 20 mm off, and in the run shown the pot stays on the table. <a href="#see">§3</a></li>
+<li>In the real robot nothing presses the shoulder on the base while it turns, so there is nothing to scrape. <a href="#physics">§4</a></li>
+<li>In the simulator the two shapes have a gap of exactly zero, so rounding error decides in which time steps they “touch”. <a href="#algorithm">§5</a></li>
+<li>In each touching step the solver creates a friction force as large as needed to stop the slip, and it brakes the joint. <a href="#algorithm">§5</a></li>
+<li>Averaged over the steps, that brake keeps the joint, even at full motor torque, below the real robot's fast setting; in other scenes it locks the joint completely. <a href="#gap">§6</a></li>
+<li>Excluding this one pair from collision removes the brake, and nothing else. <a href="#fix">§8</a></li>
+</ol>
+<figcaption>Figure 2. The argument. Each box names the section that proves it.</figcaption></figure>
+</section>
+<section id="see"><h2>3. What is observed</h2>
+<figure>
+<video src="evidence/key.mp4" poster="evidence/key_poster.png" controls muted loop playsinline preload="metadata"></video>
+<figcaption>Video 1. The same start, seed 2, and the same controller, from the front camera: left as is, right corrected. Run time is the clock stamped in the picture. The video starts at run time 1 s, ends at 11 s and plays in real time, so run time = video time + 1 s; the still is run time 5 s. Watch the fingers at the green and blue handles from 1.3 s into the video (run time 2.3 s): on the left one finger of each hand stands on top of the bar, on the right the bar is between the fingers. The camera follows the pot, so a lifted pot stays in the middle of the picture and the table drops away below it: this is what happens on the right from 3 s into the video (run time 4 s). On the left the pot and the table do not move; at 9 s (run time 10 s) the hands go up empty. Final pot height: 0 mm on the left, 196 mm on the right [E3].</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 480 320" class="plot" role="img" aria-label="joint 1 angle against time" xmlns="http://www.w3.org/2000/svg">
+<line x1="64.0" y1="274.0" x2="462.0" y2="274.0" class="ax"/>
+<line x1="64.0" y1="36.0" x2="64.0" y2="274.0" class="ax"/>
+<line x1="64.0" y1="274.0" x2="64.0" y2="279.0" class="ax"/>
+<text x="64.0" y="295.0" text-anchor="middle" class="lab">0</text>
+<line x1="163.5" y1="274.0" x2="163.5" y2="279.0" class="ax"/>
+<text x="163.5" y="295.0" text-anchor="middle" class="lab">0.4</text>
+<line x1="263.0" y1="274.0" x2="263.0" y2="279.0" class="ax"/>
+<text x="263.0" y="295.0" text-anchor="middle" class="lab">0.8</text>
+<line x1="362.5" y1="274.0" x2="362.5" y2="279.0" class="ax"/>
+<text x="362.5" y="295.0" text-anchor="middle" class="lab">1.2</text>
+<line x1="462.0" y1="274.0" x2="462.0" y2="279.0" class="ax"/>
+<text x="462.0" y="295.0" text-anchor="middle" class="lab">1.6</text>
+<line x1="59.0" y1="48.5" x2="64.0" y2="48.5" class="ax"/>
+<text x="55.0" y="53.5" text-anchor="end" class="lab">0</text>
+<line x1="59.0" y1="111.2" x2="64.0" y2="111.2" class="ax"/>
+<text x="55.0" y="116.2" text-anchor="end" class="lab">−0.1</text>
+<line x1="59.0" y1="173.8" x2="64.0" y2="173.8" class="ax"/>
+<text x="55.0" y="178.8" text-anchor="end" class="lab">−0.2</text>
+<line x1="59.0" y1="236.4" x2="64.0" y2="236.4" class="ax"/>
+<text x="55.0" y="241.4" text-anchor="end" class="lab">−0.3</text>
+<text x="462.0" y="314.0" text-anchor="end">t (s)</text>
+<text x="6.0" y="20.0" text-anchor="start">q (rad)</text>
+<polyline points="64.0,48.5 69.0,49.4 74.0,51.0 78.9,53.1 83.9,54.8 88.9,56.4 93.8,58.2 98.8,60.2 103.8,62.1 108.8,63.4 113.8,64.3 118.7,65.1 123.7,66.1 128.7,67.3 133.7,68.6 138.6,69.8 143.6,71.4 148.6,72.7 153.6,74.0 158.5,75.3 163.5,76.8 168.5,78.2 173.4,79.8 178.4,81.2 183.4,83.0 188.4,84.8 193.3,86.9 198.3,88.1 203.3,89.4 208.3,90.7 213.2,92.0 218.2,93.3 223.2,94.2 228.2,95.1 233.2,96.4 238.1,97.7 243.1,99.1 248.1,100.9 253.0,102.5 258.0,103.8 263.0,105.1 268.0,106.2 272.9,107.3 277.9,108.6 282.9,110.0 287.9,111.7 292.9,113.8 297.8,116.4 302.8,119.3 307.8,121.9 312.8,124.4 317.7,127.0 322.7,129.2 327.7,131.0 332.7,133.0 337.6,135.1 342.6,136.5 347.6,137.8 352.5,138.7 357.5,139.7 362.5,140.7 367.5,141.6 372.4,142.9 377.4,144.7 382.4,146.6 387.4,148.2 392.3,149.8 397.3,151.0 402.3,152.2 407.3,153.5 412.2,154.7 417.2,156.3 422.2,158.2 427.2,160.2 432.1,162.0 437.1,163.5 442.1,164.6 447.1,165.8 452.1,167.1 457.0,168.1 462.0,169.0" class="hot"/>
+<polyline points="64.0,48.5 69.0,49.5 74.0,51.5 78.9,53.8 83.9,56.3 88.9,58.8 93.8,61.4 98.8,64.0 103.8,66.7 108.8,69.5 113.8,72.3 118.7,75.3 123.7,78.3 128.7,81.4 133.7,84.6 138.6,87.9 143.6,91.2 148.6,94.7 153.6,98.2 158.5,101.8 163.5,105.4 168.5,109.2 173.4,113.0 178.4,116.8 183.4,120.7 188.4,124.7 193.3,128.7 198.3,132.7 203.3,136.6 208.3,140.6 213.2,144.5 218.2,148.4 223.2,152.3 228.2,156.1 233.2,160.0 238.1,163.8 243.1,167.6 248.1,171.4 253.0,175.2 258.0,179.0 263.0,182.7 268.0,186.5 272.9,190.2 277.9,193.9 282.9,197.6 287.9,201.2 292.9,204.9 297.8,208.4 302.8,211.9 307.8,215.4 312.8,218.9 317.7,222.2 322.7,225.4 327.7,228.5 332.7,231.4 337.6,234.1 342.6,236.7 347.6,239.0 352.5,241.1 357.5,243.1 362.5,244.8 367.5,246.3 372.4,247.6 377.4,248.7 382.4,249.6 387.4,250.3 392.3,250.9 397.3,251.3 402.3,251.5 407.3,251.9 412.2,252.3 417.2,252.8 422.2,253.4 427.2,254.0 432.1,254.6 437.1,255.3 442.1,256.1 447.1,256.9 452.1,257.7 457.0,258.7 462.0,259.7" class="cs"/>
+<text x="352.5" y="114.3" text-anchor="start" class="ft">as is <tspan class="meas">◉</tspan></text>
+<text x="193.3" y="217.6" text-anchor="end" class="rt">corrected <tspan class="meas">◉</tspan></text>
+</svg>
+<figcaption>Figure 3. Angle <var>q</var> of joint 1 of robot 1 during the reach; negative is clockwise. After 1.0 s it has turned 0.121 rad as is (red) and 0.272 rad corrected (blue) [E1].</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 480 320" class="plot" role="img" aria-label="miss against time" xmlns="http://www.w3.org/2000/svg">
+<line x1="64.0" y1="274.0" x2="462.0" y2="274.0" class="ax"/>
+<line x1="64.0" y1="36.0" x2="64.0" y2="274.0" class="ax"/>
+<line x1="64.0" y1="274.0" x2="64.0" y2="279.0" class="ax"/>
+<text x="64.0" y="295.0" text-anchor="middle" class="lab">0</text>
+<line x1="139.1" y1="274.0" x2="139.1" y2="279.0" class="ax"/>
+<text x="139.1" y="295.0" text-anchor="middle" class="lab">2</text>
+<line x1="214.2" y1="274.0" x2="214.2" y2="279.0" class="ax"/>
+<text x="214.2" y="295.0" text-anchor="middle" class="lab">4</text>
+<line x1="289.3" y1="274.0" x2="289.3" y2="279.0" class="ax"/>
+<text x="289.3" y="295.0" text-anchor="middle" class="lab">6</text>
+<line x1="364.4" y1="274.0" x2="364.4" y2="279.0" class="ax"/>
+<text x="364.4" y="295.0" text-anchor="middle" class="lab">8</text>
+<line x1="439.5" y1="274.0" x2="439.5" y2="279.0" class="ax"/>
+<text x="439.5" y="295.0" text-anchor="middle" class="lab">10</text>
+<line x1="59.0" y1="274.0" x2="64.0" y2="274.0" class="ax"/>
+<text x="55.0" y="279.0" text-anchor="end" class="lab">0</text>
+<line x1="59.0" y1="194.7" x2="64.0" y2="194.7" class="ax"/>
+<text x="55.0" y="199.7" text-anchor="end" class="lab">20</text>
+<line x1="59.0" y1="115.3" x2="64.0" y2="115.3" class="ax"/>
+<text x="55.0" y="120.3" text-anchor="end" class="lab">40</text>
+<line x1="59.0" y1="36.0" x2="64.0" y2="36.0" class="ax"/>
+<text x="55.0" y="41.0" text-anchor="end" class="lab">60</text>
+<text x="462.0" y="314.0" text-anchor="end">t (s)</text>
+<text x="6.0" y="20.0" text-anchor="start">e (mm)</text>
+<polyline points="105.3,46.1 107.2,66.8 109.1,88.2 110.9,110.5 112.8,132.8 114.7,151.3 116.6,167.5 118.4,183.6 120.3,196.8 122.2,207.4 124.1,215.8 126.0,223.7 127.8,230.6 129.7,235.2 131.6,238.8 133.5,241.6 135.3,243.6 137.2,241.4 139.1,231.0 141.0,219.6 142.8,207.3 144.7,197.2 146.6,188.6 148.5,181.9 150.4,178.1 152.2,177.9 154.1,179.6 156.0,181.0 157.9,182.5 159.7,183.6 161.6,184.4 163.5,185.2 165.4,185.5 167.3,185.9 169.1,186.3 171.0,186.6 172.9,186.9 174.8,186.9 176.6,187.0 178.5,187.1 180.4,187.1 182.3,187.2 184.2,187.2 186.0,187.2 187.9,187.2 189.8,187.2 191.7,187.3 193.5,187.4 195.4,187.4 197.3,187.4 199.2,187.5 201.0,187.5 202.9,187.6 204.8,187.7 206.7,187.8 208.6,187.8 210.4,187.9 212.3,188.0 214.2,188.1 216.1,188.2 217.9,188.3 219.8,188.4 221.7,188.5 223.6,188.6 225.5,188.8 227.3,188.8 229.2,188.9 231.1,189.0 233.0,189.1 234.8,189.1 236.7,189.2 238.6,189.3 240.5,189.4 242.3,189.4 244.2,189.5 246.1,189.6 248.0,189.7 249.9,189.8 251.7,189.9 253.6,189.9 255.5,189.9 257.4,190.0 259.2,190.1 261.1,190.1 263.0,190.2 264.9,190.2 266.8,190.3 268.6,190.3 270.5,190.3 272.4,190.4 274.3,190.5 276.1,190.5 278.0,190.6 279.9,190.6 281.8,190.7 283.7,190.7 285.5,190.8 287.4,190.9 289.3,190.9 291.2,190.9 293.0,191.0 294.9,191.0 296.8,191.1 298.7,191.1 300.5,191.1 302.4,191.2 304.3,191.2 306.2,191.3 308.1,191.3 309.9,191.3 311.8,191.3 313.7,191.4 315.6,191.4 317.4,191.5 319.3,191.5 321.2,191.5 323.1,191.5 325.0,191.5 326.8,191.6 328.7,191.6 330.6,191.6 332.5,191.7 334.3,191.7 336.2,191.7 338.1,191.8 340.0,191.8 341.8,191.8 343.7,191.8 345.6,191.9 347.5,191.9 349.4,191.9 351.2,191.9 353.1,191.9 355.0,191.9 356.9,192.0 358.7,192.0 360.6,192.0 362.5,192.8 364.4,196.0 366.3,199.3 368.1,199.7 370.0,201.9 371.9,202.9 373.8,204.2 375.6,205.3 377.5,206.0 379.4,202.0 381.3,201.2 383.2,201.1 385.0,201.1 386.9,201.1 388.8,202.0 390.7,204.0 392.5,207.0 394.4,210.5 396.3,214.3 398.2,218.7 400.0,222.4 401.9,226.0 403.8,229.6 405.7,232.7 407.6,235.6 409.4,238.2 411.3,240.0 413.2,241.0 415.1,241.4 416.9,240.8 418.8,240.0 420.7,239.5 422.6,238.0 424.5,237.0 426.3,235.4 428.2,233.1 430.1,231.4 432.0,230.2 433.8,228.5 435.7,226.3 437.6,224.3 439.5,222.9 441.3,221.5 443.2,220.2 445.1,218.3 447.0,216.6 448.9,215.9 450.7,215.5 452.6,215.5 454.5,215.8 456.4,216.0 458.2,216.2 460.1,216.9 462.0,217.0" class="hot"/>
+<line x1="64.0" y1="194.7" x2="462.0" y2="194.7" class="ref"/>
+<polyline points="94.0,37.2 95.9,54.0 97.8,73.9 99.7,97.5 101.5,124.1 103.4,150.8 105.3,175.1 107.2,196.5 109.1,214.7 110.9,229.9 112.8,242.0 114.7,251.4 116.6,255.2 118.4,251.9 120.3,246.1 122.2,240.0 124.1,234.3 126.0,229.2 127.8,225.3 129.7,223.8 131.6,224.8 133.5,227.6 135.3,231.5 137.2,236.1 139.1,240.7 141.0,245.2 142.8,248.4 144.7,250.9 146.6,253.2 148.5,255.2 150.4,256.8 152.2,258.0 154.1,259.8 156.0,268.2 157.9,272.7 159.7,273.6 161.6,273.8 163.5,273.8 165.4,273.8 167.3,273.8 169.1,273.8 171.0,273.8 172.9,273.8 174.8,273.7 176.6,273.6 178.5,273.6 180.4,273.5 182.3,273.5 184.2,273.5 186.0,273.5 187.9,273.6 189.8,273.6 191.7,273.6 193.5,273.6 195.4,273.7 197.3,273.8 199.2,273.8 201.0,273.9 202.9,274.0 204.8,274.0 206.7,274.0 208.6,273.9 210.4,273.9 212.3,273.8 214.2,273.8 216.1,273.8 217.9,273.8 219.8,273.8 221.7,273.8 223.6,273.8 225.5,273.8 227.3,273.8 229.2,274.0 231.1,274.0 233.0,274.0 234.8,274.0 236.7,273.9 238.6,273.9 240.5,273.9 242.3,274.0 244.2,274.0 246.1,273.9 248.0,273.8 249.9,273.8 251.7,273.7 253.6,273.8 255.5,273.8 257.4,273.8 259.2,273.8 261.1,273.8 263.0,273.8 264.9,273.8 266.8,273.8 268.6,273.8 270.5,273.8 272.4,273.8 274.3,273.8 276.1,273.8 278.0,273.8 279.9,273.8 281.8,273.8 283.7,273.8 285.5,273.8 287.4,273.8 289.3,273.8 291.2,273.8 293.0,273.8 294.9,273.8 296.8,273.8 298.7,273.8 300.5,273.8 302.4,273.8 304.3,273.8 306.2,273.8 308.1,273.8 309.9,273.8 311.8,273.8 313.7,273.8 315.6,273.8 317.4,273.8 319.3,273.8 321.2,273.8 323.1,273.8 325.0,273.8 326.8,273.8 328.7,273.8 330.6,273.8 332.5,273.8 334.3,273.8 336.2,273.8 338.1,273.8 340.0,273.8 341.8,273.8 343.7,273.8 345.6,273.8 347.5,273.8 349.4,273.8 351.2,273.8 353.1,273.8 355.0,273.8 356.9,273.8 358.7,273.8 360.6,273.8 362.5,273.8 364.4,273.8 366.3,273.8 368.1,273.8 370.0,273.8 371.9,273.8 373.8,273.8 375.6,273.8 377.5,273.8 379.4,273.8 381.3,273.8 383.2,273.8 385.0,273.8 386.9,273.8 388.8,273.8 390.7,273.8 392.5,273.8 394.4,273.8 396.3,273.8 398.2,273.8 400.0,273.8 401.9,273.8 403.8,273.8 405.7,273.8 407.6,273.8 409.4,273.8 411.3,273.8 413.2,273.8 415.1,273.8 416.9,273.8 418.8,273.8 420.7,273.8 422.6,273.8 424.5,273.8 426.3,273.8 428.2,273.8 430.1,273.8 432.0,273.8 433.8,273.8 435.7,273.8 437.6,273.8 439.5,273.8 441.3,273.8 443.2,273.8 445.1,273.8 447.0,273.8 448.9,273.8 450.7,273.8 452.6,273.8 454.5,273.8 456.4,273.8 458.2,273.8 460.1,273.8 462.0,273.8" class="cs"/>
+<text x="214.2" y="170.9" text-anchor="start" class="ft">as is <tspan class="meas">◉</tspan>: on top of the bar</text>
+<text x="184.2" y="260.1" text-anchor="start" class="rt">corrected <tspan class="meas">◉</tspan>: bar between the fingers</text>
+<text x="184.2" y="222.4" text-anchor="start">limit h − w = 20</text>
+</svg>
+<figcaption>Figure 4. The miss <var>e</var> of robot 1's hand. Below 20 mm (dashed) both fingers clear the bar, eq. (8). As is, the finger tips come down to the height of the bar at 2.28 s (height from the same log, not plotted) with <var>e</var> = 24.1 mm (before that, at 1.4–2.1 s, the hand is still well above the bar, so a small <var>e</var> there does not put the bar between the fingers) and stays on top of it until the controller gives up at 7.9 s [E1, E3].</figcaption>
+</figure>
+<p>The controller is the program that watches the hands and the pot and commands the motors. It is the same in both runs, and so is the start; only the contact at <var>P</var> differs.</p>
+</section>
+<section id="physics"><h2>4. What the real system does</h2>
+<figure>
+<svg viewBox="0 0 480 244" class="plot" role="img" aria-label="the ball's centre stays at the same height while the joint turns" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" text-anchor="start" class="lab">side view of the ball's path as joint 1 turns</text>
+<polygon points="120.0,130.0 320.0,130.0 320.0,230.0 120.0,230.0" class="ground"/>
+<text x="136.0" y="214.0" text-anchor="start" class="lab">base</text>
+<line x1="220.0" y1="40.0" x2="220.0" y2="236.0" class="guide"/>
+<text x="228.0" y="214.0" text-anchor="start" class="lab">axis z</text>
+<circle cx="320.0" cy="82" r="48" class="body" style="fill:none;"/>
+<circle cx="284.3" cy="82" r="48" class="body" style="fill:none;opacity:.45"/>
+<circle cx="202.6" cy="82" r="48" class="body" style="fill:none;opacity:.45"/>
+<circle cx="120.0" cy="82" r="48" class="body" style="fill:none;opacity:.45"/>
+<line x1="120.0" y1="82.0" x2="320.0" y2="82.0" class="v"/>
+<path d="M330.0,82.0 L320.0,77.8 L320.0,86.2 Z" class="v head"/>
+<line x1="410.0" y1="130.0" x2="410.0" y2="82.0" class="dim"/><path d="M410.0,82.0 L406.6,90.0 L413.4,90.0 Z" class="dim head"/><path d="M410.0,130.0 L413.4,122.0 L406.6,122.0 Z" class="dim head"/>
+<line x1="320.0" y1="130.0" x2="420.0" y2="130.0" class="guide"/>
+<line x1="320.0" y1="82.0" x2="420.0" y2="82.0" class="guide"/>
+<text x="402.0" y="112.0" text-anchor="end">r</text>
+<text x="376.0" y="170.0" text-anchor="start">s = H + r,</text>
+<text x="376.0" y="192.0" text-anchor="start">constant</text>
+</svg>
+<figcaption>Figure 5. The simulator's ball at four angles of joint 1, from the side, not to scale. Its centre moves on a horizontal circle around the axis, which looks like a straight line from the side (green), so its lowest point keeps the same height.</figcaption>
+</figure>
+<div class="step" id="s1">
+<p class="claim">Step 1. The simulator's two stand-in shapes exactly touch, and turning the joint never changes that.</p>
+<div class="eq"><math display="block"><mtable columnalign="left" rowspacing="0.5em"><mtr><mtd><mi>g</mi><mo>=</mo><mi>s</mi><mo>−</mo><mi>r</mi><mo>−</mo><mi>H</mi><mo>=</mo><mn>0</mn></mtd></mtr><mtr><mtd><mfrac><mrow><mi>d</mi><mi>g</mi></mrow><mrow><mi>d</mi><mi>q</mi></mrow></mfrac><mo>=</mo><mn>0</mn></mtd></mtr></mtable></math><span class="n">(1)</span>
+<span class="why">Heights read from Figure 1(b). The second line is read from Figure 5: the axis is vertical, so <var>s</var> does not depend on <var>q</var>.</span>
+<span class="dir">Follows for every angle of joint 1: the two shapes can neither approach nor separate. This is a statement about the simulator's shapes, not about the real parts.</span>
+<span class="num">Here: 310 mm − 70 mm − 240 mm = 0 mm [E7]. The numbers are Rethink's own: robosuite copied them from the maker's robot description [S2].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Height of the ball's lowest point: <var>s</var> − <var>r</var> = 310 − 70 = 240 mm. <span class="r">— Figure 1(b)</span></li>
+<li>Height of the cylinder's top: <var>H</var> = 240 mm. <span class="r">— Figure 1(b)</span></li>
+<li><var>g</var> is the difference: 240 − 240 = 0 mm. <span class="r">— subtract</span></li>
+<li><var>s</var>, <var>r</var>, <var>H</var> are constants, so d<var>g</var>/d<var>q</var> = 0. <span class="r">— differentiate a constant</span></li>
+</ol></details>
+</div>
+<div class="step" id="s2">
+<p class="claim">Step 2. In the real robot the motor torque only accelerates the arm.</p>
+<div class="eq"><math display="block"><mi>α</mi><mo>=</mo><mfrac><mrow><mi>τ</mi></mrow><mrow><mi>I</mi></mrow></mfrac></math><span class="n">(2)</span>
+<span class="why">Newton's second law for rotation about the axis in Figure 1(c). There is no term for shoulder rubbing on base: in the real robot the two parts are joined by a bearing, which carries the arm, and the maker lists the pair as “Adjacent”, not to be tested for collision [S1].</span>
+<span class="dir">Assumed: the bearing's own friction is small beside the motor's 80 N m. No measured value is published; the maker's model for another simulator, Gazebo, uses 5 N m plus 10 N m per rad/s [S2], 20 N m at 1.48 rad/s (see section 9). Air drag is left out too: on the model's arm links of realistic size it is below 0.2 N m even at 2.24 rad/s [E10].</span>
+<span class="num">Here: 80 N m / 6.2 kg m² = 12.9 rad/s², so 1.48 rad/s, the maker's fastest planning speed for this joint [S7], takes 0.11 s: the motor is strong enough to bring the real joint to working speed almost at once. Units: N m / (kg m²) = s<sup>−2</sup>.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Sum of torques about the axis = <var>I</var><var>α</var>. <span class="r">— Newton's second law</span></li>
+<li>Only <var>τ</var> acts, because gravity is parallel to the vertical axis and has no torque about it. <span class="r">— Figure 1(b)</span></li>
+<li><var>α</var> = <var>τ</var>/<var>I</var>. <span class="r">— divide by <var>I</var></span></li>
+<li>1.48 rad/s ÷ 12.9 rad/s² = 0.11 s. <span class="r">— constant acceleration from rest</span></li>
+</ol></details>
+<details class="bg"><summary>Background: collision shapes and the parts of a joint</summary>
+<p>A simulator does not test the robot's detailed surfaces for contact. It uses simple stand-ins: here a cylinder for the base and a ball for the shoulder. The stand-ins need not fit together the way the real parts do. At a joint, neighbouring stand-ins often touch or overlap although the real parts are separated by a bearing.</p>
+<p>For this reason robot makers publish, next to the shapes, a list of pairs that must not be tested. Sawyer's list names the base and the shoulder with the reason “Adjacent” [S1]. The shapes without the list are an incomplete description.</p>
+</details>
+</div>
+</section>
+<section id="algorithm"><h2>5. What the simulator computes</h2>
+<figure><pre>&lt;body name="right_arm_base_link"&gt;
+  &lt;geom type="cylinder"
+        pos="0 0 0.12" size="0.08 0.12"/&gt;
+  &lt;body name="right_l0" pos="0 0 0.08"&gt;
+    &lt;joint name="right_j0" axis="0 0 1"/&gt;
+    &lt;geom type="sphere"
+          pos="0.08 0 0.23" size="0.07"/&gt;</pre>
+<figcaption>Listing 1. The two shapes in robosuite's Sawyer model (sawyer/robot.xml, lines 135–146, other attributes left out) [E7]. Lengths are in metres; a cylinder's size is its radius and half its height, so <var>H</var> = 2 × 0.12 m; a position is relative to the enclosing part, so <var>s</var> = 0.08 + 0.23 = 0.31 m. The file has no list of excluded pairs. robosuite's Baxter, Spot and GR1 models do have one.</figcaption></figure>
+<p>MuJoCo normally ignores contacts between a part and the part it is mounted on, “to avoid permanent contacts within bodies and joints” [S3]. It makes one exception: when the lower part is fixed to the world, as this base is.</p>
+<div class="step" id="s3">
+<p class="claim">Step 3. With a gap of zero, rounding error decides whether the shapes touch.</p>
+<div class="eq"><math display="block"><mi>touch</mi><mspace width="0.9em"/><mo>⇔</mo><mspace width="0.9em"/><msub><mi>g</mi><mi>c</mi></msub><mo>&lt;</mo><mn>0</mn></math><span class="n">(3)</span>
+<span class="why">The collision test creates a contact exactly when the computed gap <var>g</var><sub>c</sub> is negative. The exact gap <var>g</var> is 0 by (1), so <var>g</var><sub>c</sub> holds nothing but the rounding error of the computed heights.</span>
+<span class="dir">Holds in both directions: a negative <var>g</var><sub>c</sub> always creates a contact, and there is no contact otherwise. Separately: no contact, no force at <var>P</var>. Whether a step touches says nothing about the robot; it depends on the last digit of the arithmetic.</span>
+<span class="num">Here: in every touching step the logged <var>g</var><sub>c</sub> is −1.7 × 10<sup>−16</sup> m, a millionth of an atom's diameter. That happens in 144 of the first 1200 steps, <var>p</var> = 0.12 [E2].</span>
+</div>
+<details class="bg"><summary>Background: rounding error</summary>
+<p>A computer stores a number with about 16 significant digits. Heights near 1 m are therefore known to about 10<sup>−16</sup> m, and a difference that should be exactly 0 can come out slightly negative, here −1.7 × 10<sup>−16</sup>, or not. Which one appears changes with the angle of the joint and with where the robot stands, in a pattern that looks random.</p>
+</details>
+</div>
+<div class="step" id="s4">
+<p class="claim">Step 4. In a touching step, the solver chooses the friction that would undo the slip, and invents the normal force that this friction needs.</p>
+<div class="eq"><math display="block"><mtable columnalign="left" rowspacing="0.5em"><mtr><mtd><mi>T</mi><mo>=</mo><mfrac><mrow><msub><mi>a</mi><mi>d</mi></msub></mrow><mrow><mi>A</mi><mo>+</mo><msub><mi>R</mi><mi>t</mi></msub><mo>+</mo><msub><mi>R</mi><mi>n</mi></msub></mrow></mfrac><mo>≈</mo><mfrac><mrow><msub><mi>a</mi><mi>d</mi></msub></mrow><mrow><mi>A</mi></mrow></mfrac><mn>,</mn><mspace width="0.9em"/><mi>N</mi><mo>=</mo><mi>T</mi></mtd></mtr><mtr><mtd><msub><mi>a</mi><mi>d</mi></msub><mo>=</mo><mi>ℓ</mi><mo stretchy="false">(</mo><msub><mi>α</mi><mn>0</mn></msub><mo>+</mo><mi>b</mi><mi>ω</mi><mo stretchy="false">)</mo><mn>,</mn><mspace width="0.9em"/><mi>A</mi><mo>=</mo><mfrac><mrow><msup><mi>ℓ</mi><mn>2</mn></msup></mrow><mrow><mi>I</mi></mrow></mfrac></mtd></mtr></mtable></math><span class="n">(4)</span>
+<span class="why">MuJoCo picks the forces that minimise ½(<var>A</var> + <var>R</var><sub>t</sub>)<var>T</var>² + ½<var>R</var><sub>n</sub><var>N</var>² − <var>a</var><sub>d</sub><var>T</var> with <var>T</var> ≤ <var>μ</var><var>N</var>, <var>μ</var> = 1 [S4]. In words: <var>T</var> is the force that removes the unwanted slip acceleration <var>a</var><sub>d</sub> from a body of inverse inertia <var>A</var>. All terms act at <var>P</var> in Figure 1(c).</span>
+<span class="dir">Assumed: the pair touches. A real friction force needs a normal force first; here <var>N</var> is whatever <var>T</var> requires, at almost no cost, because <var>R</var><sub>n</sub> is about 360 times smaller than <var>A</var>.</span>
+<span class="num">Here: <var>a</var><sub>d</sub> = 0.08 m × (1.38 + 105.3 × 0.2444) rad/s² = 2.17 m/s²; <var>T</var> = 2.17/(1.07 × 10<sup>−3</sup>) = 2030 N; logged <var>T</var> = <var>N</var> = 2029 N, ten times the weight of the whole moving arm in the model (19.0 kg × 9.81 m/s² = 187 N), although nothing presses there. Over all touching steps the formula gives 1.00 times the logged force (median) [E2]. Units: m s<sup>−2</sup>/kg<sup>−1</sup> = N.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>The general rule [S4]: minimise ½<b>f</b>·(<b>A</b> + <b>R</b>)<b>f</b> + <b>f</b>·(<b>a</b><sub>u</sub> − <b>a</b><sub>ref</sub>), where <b>f</b> lists the contact forces, <b>a</b><sub>u</sub> the accelerations without them and <b>a</b><sub>ref</sub> the accelerations the solver aims at. <span class="r">— the source's definition</span></li>
+<li>Normal direction: turning does not change the gap, eq. (1), so <var>N</var> cannot accelerate the joint: its inverse inertia is 0, and because the shapes neither overlap nor approach each other, the solver has nothing to correct: its aim is 0. Only ½<var>R</var><sub>n</sub><var>N</var>² is left. <span class="r">— eq. (1)</span></li>
+<li>Friction direction: a force <var>T</var> at distance ℓ gives the torque ℓ<var>T</var>, the angular acceleration ℓ<var>T</var>/<var>I</var> and the acceleration ℓ²<var>T</var>/<var>I</var> at <var>P</var>. So <var>A</var> = ℓ²/<var>I</var> = 0.0064/6.01 = 1.07 × 10<sup>−3</sup> kg<sup>−1</sup>. <span class="r">— torque and Newton's second law; other joints free to move</span></li>
+<li>Without friction <var>P</var> accelerates by ℓ<var>α</var><sub>0</sub>. The aim for a friction direction is pure damping, −<var>b</var> × slip speed = −<var>b</var>ℓ<var>ω</var> [S4]. The difference is <var>a</var><sub>d</sub> = ℓ(<var>α</var><sub>0</sub> + <var>bω</var>). <span class="r">— the source; <var>α</var><sub>0</sub> and <var>ω</var> point the same way here</span></li>
+<li><var>N</var> only costs, so it takes its smallest allowed value, <var>N</var> = <var>T</var>/<var>μ</var> = <var>T</var>. <span class="r">— minimum over <var>N</var>, <var>μ</var> = 1</span></li>
+<li>What is left is ½(<var>A</var> + <var>R</var><sub>t</sub> + <var>R</var><sub>n</sub>)<var>T</var>² − <var>a</var><sub>d</sub><var>T</var>. Its derivative is zero at <var>T</var> = <var>a</var><sub>d</sub>/(<var>A</var> + <var>R</var><sub>t</sub> + <var>R</var><sub>n</sub>). <span class="r">— minimum of a parabola</span></li>
+<li><var>R</var><sub>t</sub> = <var>R</var><sub>n</sub>/20: MuJoCo makes friction stiffer than the normal force by a chosen ratio (its option impratio) [S6], which robosuite sets to 20; both are below 0.3 % of <var>A</var> and can be left out. <span class="r">— numbers in Figure 1(c)</span></li>
+<li><var>b</var> = 2/(0.95 × 0.02 s) = 105.3 s<sup>−1</sup>. The 0.02 s is the contact's time constant, the time in which the solver tries to remove an error; the 0.95 is its largest strength (1 would be perfectly hard). Both are MuJoCo's default values. <span class="r">— rule from [S5]; values from the logged contact [E2]</span></li>
+</ol></details>
+<details class="bg"><summary>Background: how MuJoCo computes contact forces</summary>
+<p>Many simulators find contact forces by solving a small optimisation problem in every time step. The unknowns are the forces. The function to minimise rewards forces that bring the contact close to a desired motion (no overlap, no slip) and adds a small penalty on large forces, the softness <var>R</var><sub>n</sub> and <var>R</var><sub>t</sub>, so that there is always exactly one answer.</p>
+<p>Coulomb's law enters as a limit: friction at most <var>μ</var> times normal force. In a normal situation, such as a box on a table, the weight fixes <var>N</var>, and that limits <var>T</var>. At <var>P</var> nothing fixes <var>N</var>: raising it moves nothing, because the ball can neither sink in nor lift off. The optimiser is free to raise <var>N</var> until the limit no longer matters.</p>
+</details>
+</div>
+<div class="step" id="s5">
+<p class="claim">Step 5. One touching step cancels the motor's push and removes a fifth of the joint's speed.</p>
+<div class="eq"><math display="block"><mtable columnalign="left" rowspacing="0.5em"><mtr><mtd><mi>M</mi><mo>=</mo><mi>ℓ</mi><mi>T</mi><mo>=</mo><mi>I</mi><mo stretchy="false">(</mo><msub><mi>α</mi><mn>0</mn></msub><mo>+</mo><mi>b</mi><mi>ω</mi><mo stretchy="false">)</mo></mtd></mtr><mtr><mtd><mi>α</mi><mo>=</mo><msub><mi>α</mi><mn>0</mn></msub><mo>−</mo><mfrac><mrow><mi>M</mi></mrow><mrow><mi>I</mi></mrow></mfrac><mo>=</mo><mo>−</mo><mi>b</mi><mi>ω</mi></mtd></mtr><mtr><mtd><msup><mi>ω</mi><mo>′</mo></msup><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>b</mi><mi>Δt</mi><mo stretchy="false">)</mo><mi>ω</mi></mtd></mtr></mtable></math><span class="n">(5)</span>
+<span class="why">Eq. (4) times ℓ, with <var>A</var> = ℓ²/<var>I</var>; then Newton's second law for rotation; then one time step of length Δ<var>t</var>.</span>
+<span class="dir">Holds for every touching step, whatever the motor does: <var>α</var><sub>0</sub> cancels.</span>
+<span class="num">Here: <var>M</var> = 6.01 × (1.38 + 25.7) = 163 N m, logged 162; <var>ω</var>′/<var>ω</var> = 1 − 105.3 × 0.002 = 0.789, logged 0.193/0.244 = 0.790 [E2]. Units: kg m² s<sup>−2</sup> = N m.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li><var>M</var> = ℓ<var>T</var> = ℓ<var>a</var><sub>d</sub>/<var>A</var> = ℓ · ℓ(<var>α</var><sub>0</sub> + <var>bω</var>) · <var>I</var>/ℓ². <span class="r">— insert (4)</span></li>
+<li>ℓ² cancels: <var>M</var> = <var>I</var>(<var>α</var><sub>0</sub> + <var>bω</var>). <span class="r">— cancel</span></li>
+<li><var>α</var> = <var>α</var><sub>0</sub> − <var>M</var>/<var>I</var> = <var>α</var><sub>0</sub> − <var>α</var><sub>0</sub> − <var>bω</var> = −<var>bω</var>. <span class="r">— <var>M</var> opposes the motion</span></li>
+<li><var>ω</var>′ = <var>ω</var> + <var>α</var>Δ<var>t</var> = (1 − <var>b</var>Δ<var>t</var>)<var>ω</var>. <span class="r">— one time step</span></li>
+</ol></details>
+</div>
+<figure>
+<svg viewBox="0 0 480 330" class="plot" role="img" aria-label="contact torque against speed" xmlns="http://www.w3.org/2000/svg">
+<line x1="64.0" y1="284.0" x2="462.0" y2="284.0" class="ax"/>
+<line x1="64.0" y1="36.0" x2="64.0" y2="284.0" class="ax"/>
+<line x1="64.0" y1="284.0" x2="64.0" y2="289.0" class="ax"/>
+<text x="64.0" y="305.0" text-anchor="middle" class="lab">0</text>
+<line x1="143.6" y1="284.0" x2="143.6" y2="289.0" class="ax"/>
+<text x="143.6" y="305.0" text-anchor="middle" class="lab">0.05</text>
+<line x1="223.2" y1="284.0" x2="223.2" y2="289.0" class="ax"/>
+<text x="223.2" y="305.0" text-anchor="middle" class="lab">0.1</text>
+<line x1="302.8" y1="284.0" x2="302.8" y2="289.0" class="ax"/>
+<text x="302.8" y="305.0" text-anchor="middle" class="lab">0.15</text>
+<line x1="382.4" y1="284.0" x2="382.4" y2="289.0" class="ax"/>
+<text x="382.4" y="305.0" text-anchor="middle" class="lab">0.2</text>
+<line x1="462.0" y1="284.0" x2="462.0" y2="289.0" class="ax"/>
+<text x="462.0" y="305.0" text-anchor="middle" class="lab">0.25</text>
+<line x1="59.0" y1="284.0" x2="64.0" y2="284.0" class="ax"/>
+<text x="55.0" y="289.0" text-anchor="end" class="lab">0</text>
+<line x1="59.0" y1="215.1" x2="64.0" y2="215.1" class="ax"/>
+<text x="55.0" y="220.1" text-anchor="end" class="lab">50</text>
+<line x1="59.0" y1="146.2" x2="64.0" y2="146.2" class="ax"/>
+<text x="55.0" y="151.2" text-anchor="end" class="lab">100</text>
+<line x1="59.0" y1="77.3" x2="64.0" y2="77.3" class="ax"/>
+<text x="55.0" y="82.3" text-anchor="end" class="lab">150</text>
+<text x="462.0" y="324.0" text-anchor="end">ω (rad/s)</text>
+<text x="6.0" y="20.0" text-anchor="start">M (N m)</text>
+<line x1="64.0" y1="284.0" x2="462.0" y2="66.1" class="pl"/>
+<circle cx="205.5" cy="159.4" r="3" class="vd"/>
+<circle cx="346.4" cy="124.5" r="3" class="vd"/>
+<circle cx="287.2" cy="153.9" r="3" class="vd"/>
+<circle cx="332.3" cy="126.0" r="3" class="vd"/>
+<circle cx="286.9" cy="150.4" r="3" class="vd"/>
+<circle cx="264.4" cy="165.0" r="3" class="vd"/>
+<circle cx="222.2" cy="185.8" r="3" class="vd"/>
+<circle cx="199.2" cy="198.6" r="3" class="vd"/>
+<circle cx="193.4" cy="203.8" r="3" class="vd"/>
+<circle cx="182.3" cy="199.1" r="3" class="vd"/>
+<circle cx="165.7" cy="208.9" r="3" class="vd"/>
+<circle cx="201.4" cy="196.9" r="3" class="vd"/>
+<circle cx="231.0" cy="175.2" r="3" class="vd"/>
+<circle cx="251.5" cy="170.2" r="3" class="vd"/>
+<circle cx="237.2" cy="178.7" r="3" class="vd"/>
+<circle cx="285.8" cy="150.5" r="3" class="vd"/>
+<circle cx="267.1" cy="161.7" r="3" class="vd"/>
+<circle cx="240.7" cy="175.4" r="3" class="vd"/>
+<circle cx="234.5" cy="169.5" r="3" class="vd"/>
+<circle cx="246.6" cy="168.1" r="3" class="vd"/>
+<circle cx="269.0" cy="160.7" r="3" class="vd"/>
+<circle cx="288.6" cy="144.8" r="3" class="vd"/>
+<circle cx="241.5" cy="168.0" r="3" class="vd"/>
+<circle cx="288.9" cy="149.8" r="3" class="vd"/>
+<circle cx="264.0" cy="162.9" r="3" class="vd"/>
+<circle cx="312.7" cy="135.2" r="3" class="vd"/>
+<circle cx="359.2" cy="109.6" r="3" class="vd"/>
+<circle cx="317.4" cy="131.2" r="3" class="vd"/>
+<circle cx="271.4" cy="154.1" r="3" class="vd"/>
+<circle cx="235.6" cy="172.3" r="3" class="vd"/>
+<circle cx="236.6" cy="173.9" r="3" class="vd"/>
+<circle cx="233.9" cy="171.0" r="3" class="vd"/>
+<circle cx="252.8" cy="164.8" r="3" class="vd"/>
+<circle cx="241.3" cy="171.6" r="3" class="vd"/>
+<circle cx="265.5" cy="161.8" r="3" class="vd"/>
+<circle cx="223.2" cy="177.5" r="3" class="vd"/>
+<circle cx="261.4" cy="161.8" r="3" class="vd"/>
+<circle cx="220.0" cy="182.0" r="3" class="vd"/>
+<circle cx="187.2" cy="198.0" r="3" class="vd"/>
+<circle cx="177.0" cy="203.8" r="3" class="vd"/>
+<circle cx="196.8" cy="195.3" r="3" class="vd"/>
+<circle cx="176.1" cy="201.6" r="3" class="vd"/>
+<circle cx="249.3" cy="167.4" r="3" class="vd"/>
+<circle cx="250.3" cy="167.2" r="3" class="vd"/>
+<circle cx="261.2" cy="159.2" r="3" class="vd"/>
+<circle cx="338.5" cy="122.1" r="3" class="vd"/>
+<circle cx="280.8" cy="146.9" r="3" class="vd"/>
+<circle cx="251.9" cy="161.9" r="3" class="vd"/>
+<circle cx="252.3" cy="162.9" r="3" class="vd"/>
+<circle cx="228.6" cy="175.0" r="3" class="vd"/>
+<circle cx="239.9" cy="170.5" r="3" class="vd"/>
+<circle cx="247.2" cy="164.7" r="3" class="vd"/>
+<circle cx="233.1" cy="172.3" r="3" class="vd"/>
+<circle cx="206.0" cy="185.9" r="3" class="vd"/>
+<circle cx="193.3" cy="192.7" r="3" class="vd"/>
+<circle cx="249.3" cy="166.3" r="3" class="vd"/>
+<circle cx="248.4" cy="164.4" r="3" class="vd"/>
+<circle cx="268.9" cy="155.5" r="3" class="vd"/>
+<circle cx="453.1" cy="60.4" r="3" class="vd"/>
+<circle cx="426.2" cy="75.8" r="3" class="vd"/>
+<circle cx="427.8" cy="73.6" r="3" class="vd"/>
+<circle cx="384.0" cy="96.6" r="3" class="vd"/>
+<circle cx="328.7" cy="124.6" r="3" class="vd"/>
+<circle cx="324.1" cy="124.5" r="3" class="vd"/>
+<circle cx="356.1" cy="111.8" r="3" class="vd"/>
+<circle cx="339.9" cy="116.3" r="3" class="vd"/>
+<circle cx="289.4" cy="142.0" r="3" class="vd"/>
+<circle cx="250.1" cy="162.2" r="3" class="vd"/>
+<circle cx="242.8" cy="167.2" r="3" class="vd"/>
+<circle cx="242.6" cy="168.5" r="3" class="vd"/>
+<circle cx="219.9" cy="180.4" r="3" class="vd"/>
+<circle cx="187.2" cy="196.8" r="3" class="vd"/>
+<circle cx="192.2" cy="190.9" r="3" class="vd"/>
+<circle cx="200.6" cy="188.1" r="3" class="vd"/>
+<circle cx="220.0" cy="179.7" r="3" class="vd"/>
+<circle cx="217.3" cy="181.6" r="3" class="vd"/>
+<circle cx="200.3" cy="190.6" r="3" class="vd"/>
+<circle cx="210.1" cy="182.0" r="3" class="vd"/>
+<circle cx="179.6" cy="197.6" r="3" class="vd"/>
+<circle cx="182.3" cy="197.2" r="3" class="vd"/>
+<circle cx="355.3" cy="111.6" r="3" class="vd"/>
+<circle cx="294.2" cy="142.2" r="3" class="vd"/>
+<circle cx="278.3" cy="150.9" r="3" class="vd"/>
+<circle cx="299.1" cy="141.7" r="3" class="vd"/>
+<circle cx="267.5" cy="157.9" r="3" class="vd"/>
+<circle cx="243.3" cy="170.3" r="3" class="vd"/>
+<circle cx="212.2" cy="186.2" r="3" class="vd"/>
+<circle cx="237.1" cy="174.7" r="3" class="vd"/>
+<circle cx="255.7" cy="166.2" r="3" class="vd"/>
+<circle cx="215.4" cy="186.5" r="3" class="vd"/>
+<circle cx="340.1" cy="126.0" r="3" class="vd"/>
+<circle cx="307.1" cy="143.2" r="3" class="vd"/>
+<circle cx="276.4" cy="159.4" r="3" class="vd"/>
+<circle cx="252.8" cy="171.8" r="3" class="vd"/>
+<circle cx="213.2" cy="192.0" r="3" class="vd"/>
+<circle cx="256.8" cy="171.8" r="3" class="vd"/>
+<circle cx="219.4" cy="190.9" r="3" class="vd"/>
+<circle cx="186.7" cy="207.4" r="3" class="vd"/>
+<circle cx="209.3" cy="197.2" r="3" class="vd"/>
+<circle cx="178.9" cy="212.6" r="3" class="vd"/>
+<circle cx="244.9" cy="181.4" r="3" class="vd"/>
+<circle cx="217.3" cy="195.7" r="3" class="vd"/>
+<circle cx="185.2" cy="211.9" r="3" class="vd"/>
+<circle cx="190.2" cy="210.3" r="3" class="vd"/>
+<circle cx="171.6" cy="219.9" r="3" class="vd"/>
+<circle cx="155.4" cy="228.3" r="3" class="vd"/>
+<circle cx="147.3" cy="232.9" r="3" class="vd"/>
+<circle cx="155.5" cy="229.2" r="3" class="vd"/>
+<circle cx="154.1" cy="230.4" r="3" class="vd"/>
+<circle cx="149.0" cy="233.2" r="3" class="vd"/>
+<circle cx="157.3" cy="229.4" r="3" class="vd"/>
+<circle cx="147.9" cy="234.4" r="3" class="vd"/>
+<circle cx="190.9" cy="199.8" r="3" class="vd"/>
+<circle cx="233.7" cy="179.8" r="3" class="vd"/>
+<circle cx="217.5" cy="186.7" r="3" class="vd"/>
+<circle cx="196.0" cy="197.9" r="3" class="vd"/>
+<circle cx="199.8" cy="196.5" r="3" class="vd"/>
+<circle cx="214.3" cy="189.8" r="3" class="vd"/>
+<circle cx="233.7" cy="177.9" r="3" class="vd"/>
+<circle cx="227.5" cy="181.5" r="3" class="vd"/>
+<circle cx="230.4" cy="180.7" r="3" class="vd"/>
+<circle cx="195.5" cy="195.1" r="3" class="vd"/>
+<circle cx="174.3" cy="206.3" r="3" class="vd"/>
+<circle cx="176.6" cy="205.7" r="3" class="vd"/>
+<circle cx="153.0" cy="217.9" r="3" class="vd"/>
+<circle cx="159.7" cy="215.1" r="3" class="vd"/>
+<circle cx="235.5" cy="174.2" r="3" class="vd"/>
+<circle cx="248.0" cy="168.3" r="3" class="vd"/>
+<circle cx="209.5" cy="188.1" r="3" class="vd"/>
+<circle cx="190.7" cy="197.9" r="3" class="vd"/>
+<circle cx="170.3" cy="208.6" r="3" class="vd"/>
+<circle cx="237.7" cy="171.8" r="3" class="vd"/>
+<circle cx="285.8" cy="147.2" r="3" class="vd"/>
+<circle cx="264.8" cy="158.3" r="3" class="vd"/>
+<circle cx="272.2" cy="154.9" r="3" class="vd"/>
+<circle cx="253.1" cy="165.0" r="3" class="vd"/>
+<circle cx="213.5" cy="185.6" r="3" class="vd"/>
+<circle cx="261.4" cy="161.2" r="3" class="vd"/>
+<circle cx="227.5" cy="192.1" r="3" class="vd"/>
+<circle cx="186.7" cy="207.7" r="3" class="vd"/>
+<circle cx="166.4" cy="217.2" r="3" class="vd"/>
+<circle cx="172.6" cy="211.7" r="3" class="vd"/>
+<circle cx="174.6" cy="211.0" r="3" class="vd"/>
+<circle cx="154.4" cy="222.1" r="3" class="vd"/>
+<text x="263.0" y="121.4" text-anchor="end" class="p">M = I b ω</text>
+<text x="334.6" y="201.3" text-anchor="start" class="vt">logged steps <tspan class="meas">◉</tspan></text>
+</svg>
+<figcaption>Figure 6. Braking torque <var>M</var> against speed <var>ω</var> for the 144 touching steps of robot 1 before 2.4 s, as is [E1]. Purple: eq. (5) with <var>α</var><sub>0</sub> = 0. The points lie above the line by the remaining term <var>I</var><var>α</var><sub>0</sub>, the push of the arm's motors, which varies. The contact is a brake whose torque grows with speed.</figcaption>
+</figure>
+</section>
+<section id="gap"><h2>6. Where they part ways</h2>
+<figure>
+<svg viewBox="0 0 480 330" class="plot" role="img" aria-label="speed under full motor torque" xmlns="http://www.w3.org/2000/svg">
+<line x1="64.0" y1="284.0" x2="462.0" y2="284.0" class="ax"/>
+<line x1="64.0" y1="36.0" x2="64.0" y2="284.0" class="ax"/>
+<line x1="64.0" y1="284.0" x2="64.0" y2="289.0" class="ax"/>
+<text x="64.0" y="305.0" text-anchor="middle" class="lab">0</text>
+<line x1="163.5" y1="284.0" x2="163.5" y2="289.0" class="ax"/>
+<text x="163.5" y="305.0" text-anchor="middle" class="lab">1</text>
+<line x1="263.0" y1="284.0" x2="263.0" y2="289.0" class="ax"/>
+<text x="263.0" y="305.0" text-anchor="middle" class="lab">2</text>
+<line x1="362.5" y1="284.0" x2="362.5" y2="289.0" class="ax"/>
+<text x="362.5" y="305.0" text-anchor="middle" class="lab">3</text>
+<line x1="462.0" y1="284.0" x2="462.0" y2="289.0" class="ax"/>
+<text x="462.0" y="305.0" text-anchor="middle" class="lab">4</text>
+<line x1="59.0" y1="284.0" x2="64.0" y2="284.0" class="ax"/>
+<text x="55.0" y="289.0" text-anchor="end" class="lab">0</text>
+<line x1="59.0" y1="232.3" x2="64.0" y2="232.3" class="ax"/>
+<text x="55.0" y="237.3" text-anchor="end" class="lab">0.5</text>
+<line x1="59.0" y1="180.7" x2="64.0" y2="180.7" class="ax"/>
+<text x="55.0" y="185.7" text-anchor="end" class="lab">1</text>
+<line x1="59.0" y1="129.0" x2="64.0" y2="129.0" class="ax"/>
+<text x="55.0" y="134.0" text-anchor="end" class="lab">1.5</text>
+<line x1="59.0" y1="77.3" x2="64.0" y2="77.3" class="ax"/>
+<text x="55.0" y="82.3" text-anchor="end" class="lab">2</text>
+<text x="462.0" y="324.0" text-anchor="end">t (s)</text>
+<text x="6.0" y="20.0" text-anchor="start">ω (rad/s), motor at 80 N m</text>
+<polyline points="64.2,281.3 65.2,273.4 66.2,260.1 67.2,247.0 68.2,234.2 69.2,221.6 70.2,209.5 71.2,197.7 72.2,186.5 73.2,217.2 74.1,205.2 75.1,193.6 76.1,204.5 77.1,211.6 78.1,217.1 79.1,205.1 80.1,193.5 81.1,182.4 82.1,195.9 83.1,184.7 84.1,198.3 85.1,187.0 86.1,176.2 87.1,166.1 88.1,205.1 89.1,193.6 90.1,182.5 91.1,213.1 92.1,201.2 93.1,208.5 94.0,196.8 95.0,185.6 96.0,174.9 97.0,188.2 98.0,177.4 99.0,210.6 100.0,215.7 101.0,203.7 102.0,192.2 103.0,218.9 104.0,237.3 105.0,224.6 106.0,212.4 107.0,200.5 108.0,189.2 109.0,178.3 110.0,168.0 111.0,158.3 112.0,178.2 113.0,212.1 113.9,218.1 114.9,222.1 115.9,226.4 116.9,230.3 117.9,233.4 118.9,246.4 119.9,244.8 120.9,231.9 121.9,234.0 122.9,235.1 123.9,222.5 124.9,210.3 125.9,198.6 126.9,223.0 127.9,210.8 128.9,199.0 129.9,187.7 130.9,218.0 131.9,205.9 132.9,194.3 133.8,183.2 134.8,172.7 135.8,208.3 136.8,216.3 137.8,204.3 138.8,212.6 139.8,217.3 140.8,205.3 141.8,193.7 142.8,182.7 143.8,213.8 144.8,218.2 145.8,206.2 146.8,194.6 147.8,183.5 148.8,172.9 149.8,207.2 150.8,214.2 151.8,202.3 152.8,209.9 153.7,215.2 154.7,219.9 155.7,223.5 156.7,211.3 157.7,199.5 158.7,188.2 159.7,177.4 160.7,190.1 161.7,179.2 162.7,192.8 163.7,204.4 164.7,192.9 165.7,181.9 166.7,194.2 167.7,183.1 168.7,172.6 169.7,162.6 170.7,180.8 171.7,192.7 172.7,204.4 173.6,192.9 174.6,181.8 175.6,171.3 176.6,161.4 177.6,152.1 178.6,143.4 179.6,135.2 180.6,127.6 181.6,120.6 182.6,114.2 183.6,108.3 184.6,102.8 185.6,165.6 186.6,182.4 187.6,194.6 188.6,222.2 189.6,210.0 190.6,198.3 191.6,187.0 192.6,198.7 193.5,207.8 194.5,196.1 195.5,184.9 196.5,195.9 197.5,204.4 198.5,212.7 199.5,200.9 200.5,209.4 201.5,197.7 202.5,186.4 203.5,198.3 204.5,187.0 205.5,217.6 206.5,205.5 207.5,193.9 208.5,182.9 209.5,172.3 210.5,206.8 211.5,212.8 212.5,233.0 213.4,235.4 214.4,222.9 215.4,238.7 216.4,226.0 217.4,213.7 218.4,218.7 219.4,206.7 220.4,195.0 221.4,205.5 222.4,193.9 223.4,202.9 224.4,210.3 225.4,198.6 226.4,208.2 227.4,196.6 228.4,204.9 229.4,193.3 230.4,203.6 231.4,192.1 232.4,202.0 233.3,190.6 234.3,217.9 235.3,205.9 236.3,230.5 237.3,232.4 238.3,219.9 239.3,225.3 240.3,229.4 241.3,217.0 242.3,205.0 243.3,228.2 244.3,241.7 245.3,229.0 246.3,216.6 247.3,204.6 248.3,212.8 249.3,201.0 250.3,226.6 251.3,228.5 252.3,216.2 253.2,204.2 254.2,213.2 255.2,201.3 256.2,209.7 257.2,198.0 258.2,207.8 259.2,196.1 260.2,184.9 261.2,174.3 262.2,164.2 263.2,154.7 264.2,145.8 265.2,137.5 266.2,129.8 267.2,156.0 268.2,147.1 269.2,138.6 270.2,162.7 271.2,180.2 272.2,192.9 273.1,220.1 274.1,223.1 275.1,225.5 276.1,213.2 277.1,201.3 278.1,209.7 279.1,216.8 280.1,236.0 281.1,223.4 282.1,226.8 283.1,214.5 284.1,202.5 285.1,209.5 286.1,197.8 287.1,186.5 288.1,175.8 289.1,165.6 290.1,203.8 291.1,192.3 292.1,203.4 293.0,191.9 294.0,203.2 295.0,191.7 296.0,180.7 297.0,215.2 298.0,221.6 299.0,209.4 300.0,197.7 301.0,186.5 302.0,175.7 303.0,165.6 304.0,181.7 305.0,171.3 306.0,185.4 307.0,174.8 308.0,164.7 309.0,155.1 310.0,173.8 311.0,188.0 312.0,200.8 312.9,208.6 313.9,196.9 314.9,185.7 315.9,175.0 316.9,188.9 317.9,200.2 318.9,210.1 319.9,198.4 320.9,187.1 321.9,198.2 322.9,186.9 323.9,176.2 324.9,209.8 325.9,198.0 326.9,186.8 327.9,230.7 328.9,218.3 329.9,224.0 330.9,227.3 331.9,215.0 332.8,220.9 333.8,208.7 334.8,197.0 335.8,185.8 336.8,196.6 337.8,205.5 338.8,213.6 339.8,220.4 340.8,208.3 341.8,196.6 342.8,222.9 343.8,210.6 344.8,198.9 345.8,187.6 346.8,199.8 347.8,188.5 348.8,177.6 349.8,192.2 350.8,181.2 351.8,170.8 352.7,160.9 353.7,179.5 354.7,169.1 355.7,159.3 356.7,218.0 357.7,223.2 358.7,211.0 359.7,232.6 360.7,247.0 361.7,234.1 362.7,236.3 363.7,223.7 364.7,226.5 365.7,214.2 366.7,202.2 367.7,190.8 368.7,179.9 369.7,169.5 370.7,159.7 371.7,176.6 372.6,166.4 373.6,183.7 374.6,173.1 375.6,163.1 376.6,181.8 377.6,194.8 378.6,183.7 379.6,173.1 380.6,163.1 381.6,181.8 382.6,171.3 383.6,186.1 384.6,175.4 385.6,165.3 386.6,180.9 387.6,170.4 388.6,160.6 389.6,177.3 390.6,191.3 391.6,219.7 392.5,236.5 393.5,246.6 394.5,233.8 395.5,221.2 396.5,224.0 397.5,211.7 398.5,199.9 399.5,209.9 400.5,216.4 401.5,204.4 402.5,192.8 403.5,203.8 404.5,210.5 405.5,218.0 406.5,206.0 407.5,194.4 408.5,205.0 409.5,227.9 410.5,242.4 411.5,240.8 412.4,239.2 413.4,226.5 414.4,214.2 415.4,202.3 416.4,210.5 417.4,198.7 418.4,209.0 419.4,215.1 420.4,203.1 421.4,191.6 422.4,180.7 423.4,170.3 424.4,205.4 425.4,240.1 426.4,238.7 427.4,239.9 428.4,239.7 429.4,227.0 430.4,228.5 431.4,216.1 432.3,234.9 433.3,236.9 434.3,224.3 435.3,228.1 436.3,215.7 437.3,221.5 438.3,209.3 439.3,197.6 440.3,186.3 441.3,215.5 442.3,203.5 443.3,192.0 444.3,202.6 445.3,191.1 446.3,180.2 447.3,169.8 448.3,184.9 449.3,198.4 450.3,187.2 451.3,199.5 452.2,225.2 453.2,228.8 454.2,216.4 455.2,204.4 456.2,211.0 457.2,231.5 458.2,219.1 459.2,207.0 460.2,195.3 461.2,204.5" class="hot"/>
+<polyline points="64.2,284.0 68.2,284.0 72.2,284.0 76.1,284.0 80.1,284.0 84.1,284.0 88.1,284.0 92.1,284.0 96.0,284.0 100.0,284.0 104.0,284.0 108.0,284.0 112.0,284.0 115.9,284.0 119.9,284.0 123.9,284.0 127.9,284.0 131.9,284.0 135.8,284.0 139.8,284.0 143.8,284.0 147.8,284.0 151.8,284.0 155.7,284.0 159.7,284.0 163.7,284.0 167.7,284.0 171.7,284.0 175.6,284.0 179.6,284.0 183.6,284.0 187.6,284.0 191.6,284.0 195.5,284.0 199.5,284.0 203.5,284.0 207.5,284.0 211.5,284.0 215.4,284.0 219.4,284.0 223.4,284.0 227.4,284.0 231.4,284.0 235.3,284.0 239.3,284.0 243.3,284.0 247.3,284.0 251.3,284.0 255.2,284.0 259.2,284.0 263.2,284.0 267.2,284.0 271.2,284.0 275.1,284.0 279.1,284.0 283.1,284.0 287.1,284.0 291.1,284.0 295.0,284.0 299.0,284.0 303.0,284.0 307.0,284.0 311.0,284.0 314.9,284.0 318.9,284.0 322.9,284.0 326.9,284.0 330.9,284.0 334.8,284.0 338.8,284.0 342.8,284.0 346.8,284.0 350.8,284.0 354.7,284.0 358.7,284.0 362.7,284.0 366.7,284.0 370.7,284.0 374.6,284.0 378.6,284.0 382.6,284.0 386.6,284.0 390.6,284.0 394.5,284.0 398.5,284.0 402.5,284.0 406.5,284.0 410.5,284.0 414.4,284.0 418.4,284.0 422.4,284.0 426.4,284.0 430.4,284.0 434.3,284.0 438.3,284.0 442.3,284.0 446.3,284.0 450.3,284.0 454.2,284.0 458.2,284.0" class="pl"/>
+<polyline points="64.2,281.3 66.2,254.9 68.2,229.1 70.2,204.7 72.2,182.1 74.1,161.7 76.1,143.6 78.1,127.8 80.1,114.4 82.1,103.0 84.1,93.4 86.1,85.6 88.1,79.1 90.1,73.9 92.1,69.6 94.0,66.2 96.0,63.4 98.0,61.2 100.0,59.4 102.0,58.0 104.0,56.9 106.0,56.0 108.0,55.3 110.0,54.7 112.0,54.2 113.9,53.9 115.9,53.6 117.9,53.4 119.9,53.2 121.9,53.0 123.9,52.9 125.9,52.8 127.9,52.8 129.9,52.7 131.9,52.7 133.8,52.6 135.8,52.6 137.8,52.6 139.8,52.6 141.8,52.5 143.8,52.5 145.8,52.5 147.8,52.5 149.8,52.5 151.8,52.5 153.7,52.5 155.7,52.5 157.7,52.5 159.7,52.5 161.7,52.5 163.7,52.5 165.7,52.5 167.7,52.5 169.7,52.5 171.7,52.5 173.6,52.5 175.6,52.5 177.6,52.5 179.6,52.5 181.6,52.5 183.6,52.5 185.6,52.5 187.6,52.5 189.6,52.5 191.6,52.5 193.5,52.5 195.5,52.5 197.5,52.5 199.5,52.5 201.5,52.5 203.5,52.5 205.5,52.5 207.5,52.5 209.5,52.5 211.5,52.5 213.4,52.5 215.4,52.5 217.4,52.5 219.4,52.5 221.4,52.5 223.4,52.5 225.4,52.5 227.4,52.5 229.4,52.5 231.4,52.5 233.3,52.5 235.3,52.5 237.3,52.5 239.3,52.5 241.3,52.5 243.3,52.5 245.3,52.5 247.3,52.5 249.3,52.5 251.3,52.5 253.2,52.5 255.2,52.5 257.2,52.5 259.2,52.5 261.2,52.5 263.2,52.5 265.2,52.5 267.2,52.5 269.2,52.5 271.2,52.5 273.1,52.5 275.1,52.5 277.1,52.5 279.1,52.5 281.1,52.5 283.1,52.5 285.1,52.5 287.1,52.5 289.1,52.5 291.1,52.5 293.0,52.5 295.0,52.5 297.0,52.5 299.0,52.5 301.0,52.5 303.0,52.5 305.0,52.5 307.0,52.5 309.0,52.5 311.0,52.5 312.9,52.5 314.9,52.5 316.9,52.5 318.9,52.5 320.9,52.5 322.9,52.5 324.9,52.5 326.9,52.5 328.9,52.5 330.9,52.5 332.8,52.5 334.8,52.5 336.8,52.5 338.8,52.5 340.8,52.5" class="cs"/>
+<line x1="64.0" y1="131.1" x2="462.0" y2="131.1" class="ref"/>
+<text x="462.0" y="124.9" text-anchor="end" class="rt">real robot, fast setting: 1.48</text>
+<text x="163.5" y="46.3" text-anchor="start" class="rt">corrected <tspan class="meas">◉</tspan></text>
+<text x="462.0" y="91.8" text-anchor="end" class="ft">as is, this scene <tspan class="meas">◉</tspan></text>
+<text x="462.0" y="276.8" text-anchor="end" class="p">as is, one-arm scene <tspan class="meas">◉</tspan>: 0.0004</text>
+</svg>
+<figcaption>Figure 7. A test without any controller: the motor of joint 1 gives a constant 80 N m, its limit, and every other joint is held [E5]. Red: this scene, as is; the speed drops each time the shapes touch. Purple, along the axis: robosuite's one-arm lifting scene, as is. Blue: this scene, corrected; it levels off at 2.24 rad/s because of the model's air drag, a separate error that is in both versions (step 6, section 9), and it ends when the joint has turned 6 rad. Dashed: the real robot's fastest planning speed [S7].</figcaption>
+</figure>
+<div class="step" id="s6">
+<p class="claim">Step 6. Averaged over many steps, the false contact is a strong brake on the joint.</p>
+<div class="eq"><math display="block"><mi>α</mi><mo>=</mo><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mfrac><mrow><mi>τ</mi></mrow><mrow><mi>I</mi></mrow></mfrac><mo>−</mo><mi>p</mi><mi>b</mi><mi>ω</mi></math><span class="n">(6)</span>
+<span class="why">A share 1 − <var>p</var> of the steps follows eq. (2) and a share <var>p</var> follows eq. (5).</span>
+<span class="dir">Assumed: touching steps are spread evenly. With <var>p</var> = 0 this is eq. (2), the joint without the false contact. Left out here and in (2), (7) and (9): the model's resistance in the joint's bearing, which is 0.1 N m per rad/s of damping (not the solver's <var>b</var>) plus a constant 0.1 N m of dry friction, and its air drag. The drag is about 1 N m at 0.24 rad/s when only this joint turns, 4.4 N m at the hardest contact of the lift and at most 12.4 N m in the whole reach, small beside the 162 N m brake; but it grows with <var>ω</var>² and reaches 79.7 N m at 2.24 rad/s, where it stops the blue curve [E10].</span>
+<span class="num">Here, for Figure 7: <var>p</var> = 0.109, so <var>p b</var> = 11.4 s<sup>−1</sup>: without the motor the joint would lose 63 % of its speed in 0.09 s [E5].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>In 1 − <var>p</var> of the steps <var>α</var> = <var>τ</var>/<var>I</var>. <span class="r">— eq. (2)</span></li>
+<li>In <var>p</var> of the steps <var>α</var> = −<var>bω</var>. <span class="r">— eq. (5)</span></li>
+<li>Mean = (1 − <var>p</var>)<var>τ</var>/<var>I</var> − <var>p b ω</var>. <span class="r">— weighted mean</span></li>
+<li>With <var>τ</var> = 0 the speed falls as exp(−<var>p b t</var>); 1/(<var>p b</var>) = 1/11.4 s = 0.088 s, and 1 − 1/e = 63 %. <span class="r">— solution of d<var>ω</var>/d<var>t</var> = −<var>p b ω</var></span></li>
+</ol></details>
+</div>
+<div class="step" id="s7">
+<p class="claim">Step 7. Even at full motor torque the simulated joint, as is, stays slower than the real one, and it stops completely if the shapes touch in every step.</p>
+<div class="eq"><math display="block"><msub><mi>ω</mi><mi>∞</mi></msub><mo>=</mo><mfrac><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo><mi>τ</mi></mrow><mrow><mi>p</mi><mi>b</mi><mi>I</mi></mrow></mfrac></math><span class="n">(7)</span>
+<span class="why">Eq. (6) with <var>α</var> = 0.</span>
+<span class="dir">Follows from (6). For <var>p</var> = 1 it gives 0: the joint is locked.</span>
+<span class="num">Here: 0.891 × 80 / (0.109 × 105.3 × 6.2) = 1.0 rad/s; logged mean 0.90 rad/s. The difference is mostly the air drag left out of (6), which uses up part of the motor's torque: with it the same balance gives 0.86 rad/s, and in a test without air (<var>p</var> = 0.102) eq. (7) gives 1.08 and the logged mean is 1.10 rad/s [E10]. The real robot's fast setting is 1.48 rad/s [S7]. For <var>p</var> = 1, logged: 0.0004 rad/s [E5]. Units: N m / (s<sup>−1</sup> kg m²) = s<sup>−1</sup>.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>0 = (1 − <var>p</var>)<var>τ</var>/<var>I</var> − <var>p b ω</var><sub>∞</sub>. <span class="r">— steady speed</span></li>
+<li><var>ω</var><sub>∞</sub> = (1 − <var>p</var>)<var>τ</var>/(<var>p b I</var>). <span class="r">— solve</span></li>
+<li>71.3/71.2 = 1.0 rad/s. <span class="r">— arithmetic</span></li>
+<li>With air drag: the drag torque is <var>c ω</var>², with <var>c</var> = 79.7/2.24² = 15.9 N m per (rad/s)² (a helper used only here). It is subtracted from <var>τ</var> in the steps without contact; in a touching step the solver cancels it with the rest of <var>α</var><sub>0</sub>, eq. (5). <span class="r">— measured drag at 2.24 rad/s [E10]</span></li>
+<li>0 = (1 − <var>p</var>)(<var>τ</var> − <var>c ω</var>²) − <var>p b I ω</var>, that is 14.2 <var>ω</var>² + 71.2 <var>ω</var> − 71.3 = 0, so <var>ω</var> = 0.86 rad/s. <span class="r">— positive root of the quadratic</span></li>
+</ol></details>
+</div>
+<figure>
+<div class="scroll"><table>
+<thead><tr><th>robosuite scene</th><th>robot</th><th>share <var>p</var>, as is</th><th>top speed as is, rad/s</th><th>top speed corrected, rad/s</th></tr></thead>
+<tbody>
+<tr><td>two arms facing (this scene)</td><td>1</td><td>0.11</td><td>1.8</td><td>2.24</td></tr>
+<tr><td>two arms facing (this scene)</td><td>2</td><td>0.11</td><td>1.7</td><td>2.24</td></tr>
+<tr><td>two arms side by side</td><td>1</td><td>1</td><td>0.00037</td><td>2.24</td></tr>
+<tr><td>two arms side by side</td><td>2</td><td>1</td><td>0.00037</td><td>2.14</td></tr>
+<tr><td>one arm, lift a cube</td><td>1</td><td>1</td><td>0.00037</td><td>2.25</td></tr>
+<tr><td>one arm, stack cubes</td><td>1</td><td>1</td><td>0.00037</td><td>2.25</td></tr>
+<tr><td>one arm, open a door</td><td>1</td><td>1</td><td>0.00037</td><td>2.22</td></tr>
+<tr><td>one arm, nut on a peg</td><td>1</td><td>1</td><td>0.00037</td><td>2.25</td></tr>
+</tbody></table></div>
+<figcaption>Table 1. The same test in six robosuite scenes. Where the robot stands changes the rounding, and with it <var>p</var>. This scene is the mild case: in the other five the base joint of the simulated Sawyer cannot turn [E5]. “Top speed” is the highest speed reached. The arm controller that robosuite itself supplies cannot turn the joint either: told to move the hand sideways for 2 s in the one-arm lifting scene, joint 1 turns 0.0002 rad as is and 0.47 rad corrected [E6].</figcaption>
+</figure>
+<div class="step" id="s8">
+<p class="claim">Step 8. A hand that arrives more than 20 mm off centre puts a finger on top of the bar.</p>
+<div class="eq"><math display="block"><mi>e</mi><mo>≤</mo><mi>h</mi><mo>−</mo><mi>w</mi></math><span class="n">(8)</span>
+<span class="why">Figure 1(d): the finger on the bar's side is at distance <var>h</var> − <var>e</var> from the middle of the bar, and it clears the bar if that is at least <var>w</var>.</span>
+<span class="dir">Required of each hand separately, for the bar to pass straight between its fingers. If it fails, a finger lands on the bar. Then either the bar bears it and the fingers close above the bar on nothing (seeds 0, 2, 9 as is), or the finger pushes its handle down and tips the pot (seeds 1, 4 as is), or the hand slides back into place (seed 0 corrected); see Table 2.</span>
+<span class="num">Here: 30 mm − 10 mm = 20 mm. For robots 1 and 2 of seed 2, as is, <var>e</var> = 24.1 and 22.6 mm: both land on the bar. Corrected: 12.5 and 14.7 mm [E3].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Distance from the hand's middle to the inner face of a finger: <var>h</var>. <span class="r">— Figure 1(d)</span></li>
+<li>The bar's middle is at distance <var>e</var> from the hand's middle, toward one finger (the right one in the figure). That finger is therefore <var>h</var> − <var>e</var> from the bar's middle; the other one is <var>h</var> + <var>e</var> away and always clears. <span class="r">— Figure 1(d)</span></li>
+<li>Clear if <var>h</var> − <var>e</var> ≥ <var>w</var>, that is <var>e</var> ≤ <var>h</var> − <var>w</var>. <span class="r">— rearrange</span></li>
+</ol></details>
+</div>
+<p>The false contact causes the miss: it is the only difference between the two runs. How the slowed joint leads to this particular miss, through the other six joints and the controller, was not traced.</p>
+</section>
+<section id="alternatives"><h2>7. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table>
+<thead><tr><th>Alternative</th><th>If it were true, we would see</th><th>Test and result</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Intended or documented behaviour</td><td>a reason for this contact in robosuite, or a maker's file that wants it</td><td>The maker excludes the pair [S1]; so does another published MuJoCo model of the robot [S8]; robosuite excludes such pairs for Baxter, Spot and GR1 [E7]. MuJoCo's rule for fixed bases is documented [S3] and leaves the exclusion to the model's author. No robosuite issue mentions it [S9].</td><td>refuted</td></tr>
+<tr><td>An artefact of this scene, its controller or its recording</td><td>a normal base joint without this controller, or in other scenes</td><td>With a constant motor torque and no controller the joint is braked here and locked in five other scenes (Table 1); it is also locked under robosuite's own controller [E5, E6].</td><td>refuted</td></tr>
+<tr><td>The real system would do the same</td><td>a real base joint slower than about 1 rad/s at full torque</td><td>The maker's motion planner, whose output the real arm must follow, moves this joint at up to 0.88 rad/s by default and 1.48 rad/s in its fast setting [S7]. The maker gives 1.74 rad/s as its absolute limit [S2]. The simulated joint averages 0.90 rad/s here and 0.0004 rad/s elsewhere [E5].</td><td>refuted</td></tr>
+<tr><td>The shapes really overlap, and the contact is a fair response</td><td>a contact that survives a tiny change of size</td><td>Making the ball's radius 1 µm smaller opens a gap of 1 µm. This gives, for all 10 seeds, runs identical to the last bit to the corrected ones [E8]. Parts that really pressed on each other would still touch after so small a change.</td><td>refuted</td></tr>
+<tr><td>The lifts are saved by chance: any small change flips them</td><td>as many flips from changes that should not matter</td><td>Changing the friction at <var>P</var> by ±5 % changes the result of 1 of 20 runs (10 seeds, once with +5 % and once with −5 %); the correction changes 4 of 10, that is 40 % against 5 %. Under six other ±5 % changes, 5–6 of 10 lifts succeed as is and 9 of 10 corrected, each time; none is lost [E9].</td><td>refuted</td></tr>
+<tr><td>Another effect of the contact, not its friction, is the cause</td><td>a brake that remains without friction</td><td>Friction at <var>P</var> set to almost zero: the pair still touches, and the joint reaches 2.24 rad/s, as corrected [E8].</td><td>refuted</td></tr>
+<tr><td>The model's too large air drag, not the contact, does the damage</td><td>no gain from the correction once the air is removed</td><td>Air removed from both versions: 10 of 20 lifts succeed as is, 20 of 20 corrected, none is lost [E10].</td><td>refuted</td></tr>
+<tr><td>A numerical setting (step size, solver accuracy, friction model)</td><td>no brake with other settings</td><td>Quarter time step, tighter solver, or the other friction model of MuJoCo: still locked in the one-arm scene; here the top speed is 1.3–1.9 rad/s, against 2.24 rad/s corrected [E8].</td><td>refuted</td></tr>
+</tbody></table></div>
+</section>
+<section id="fix"><h2>8. The correction and why it works</h2>
+<figure><pre>  &lt;contact&gt;
+    &lt;exclude body1="right_arm_base_link"
+             body2="right_l0"/&gt;
+  &lt;/contact&gt;</pre>
+<figcaption>Listing 2. The whole demo correction: added at the end of the Sawyer model file. It tells MuJoCo not to test this one pair, as the maker's own list does [S1].</figcaption></figure>
+<div class="step" id="s9">
+<p class="claim">Step 9. Without the pair there are no touching steps, and the false brake is gone.</p>
+<div class="eq"><math display="block"><mi>p</mi><mo>=</mo><mn>0</mn><mspace width="0.9em"/><mo>⇒</mo><mspace width="0.9em"/><mi>α</mi><mo>=</mo><mfrac><mrow><mi>τ</mi></mrow><mrow><mi>I</mi></mrow></mfrac></math><span class="n">(9)</span>
+<span class="why">Eq. (6) with <var>p</var> = 0 is eq. (2).</span>
+<span class="dir">As in (6), air drag, damping and dry friction are left out. The correction does not touch them: the model's too large air drag is a separate error, unrelated to this contact and present in both versions (section 9). No contact that the real robot has is lost, because by eq. (1) the two shapes never move toward each other; both are still tested against every other object.</span>
+<span class="num">Here: 0 touching steps; joint 1 turns 0.272 rad in the first second instead of 0.121; the hands miss by 12.5 and 14.7 mm instead of 24.1 and 22.6; the pot is lifted 196 mm [E1, E3].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Insert <var>p</var> = 0: <var>α</var> = (1 − 0)<var>τ</var>/<var>I</var> − 0. <span class="r">— eq. (6)</span></li>
+<li><var>α</var> = <var>τ</var>/<var>I</var>. <span class="r">— eq. (2)</span></li>
+</ol></details>
+</div>
+<figure>
+<div class="scroll"><table>
+<thead><tr><th>seed</th><th>as is: larger miss <var>e</var> of the two hands, mm</th><th>as is</th><th>corrected: larger miss, mm</th><th>corrected</th></tr></thead>
+<tbody>
+<tr><td>0</td><td>25.1</td><td>fails: on the table</td><td>21.3</td><td>lifted</td></tr>
+<tr><td>1</td><td>23.8</td><td>fails: tipped 48°</td><td>22.0</td><td>fails: tipped 49°</td></tr>
+<tr><td>2</td><td>24.1</td><td>fails: on the table</td><td>14.7</td><td>lifted</td></tr>
+<tr><td>3</td><td>4.3</td><td>lifted</td><td>7.0</td><td>lifted</td></tr>
+<tr><td>4</td><td>21.6</td><td>fails: tipped 48°</td><td>13.0</td><td>lifted</td></tr>
+<tr><td>5</td><td>15.3</td><td>lifted</td><td>12.2</td><td>lifted</td></tr>
+<tr><td>6</td><td>18.9</td><td>lifted</td><td>13.8</td><td>lifted</td></tr>
+<tr><td>7</td><td>4.5</td><td>lifted</td><td>6.3</td><td>lifted</td></tr>
+<tr><td>8</td><td>7.7</td><td>lifted</td><td>6.4</td><td>lifted</td></tr>
+<tr><td>9</td><td>24.4</td><td>fails: on the table</td><td>17.9</td><td>lifted</td></tr>
+</tbody></table></div>
+<figcaption>Table 2. Ten starts. “Miss” is the larger <var>e</var> of the two hands when the finger tips reach the bar [E3]. As is, eq. (8) separates all ten: every lift with a miss above 20 mm fails and every other one succeeds. “Lifted” means success as defined at the top of the page. A failed lift ends in one of two ways [E11]. “On the table”: both hands closed on nothing and rose empty. “Tipped”: while the hands were still coming down, a finger pressed on a handle and tipped the pot by about 50 degrees, which left one bar about 117 mm lower; both hands then closed on their bars and raised the tipped pot by about 220 mm, too tilted to count. Corrected, seed 0 lands on the bar and then slips into place, and seed 1 still misses.</figcaption>
+</figure>
+<p>Four of the five failures become successes and no success is lost. In seed 1 the hand of robot 2 still arrives 22.0 mm off, and the pot is tipped.</p>
+</section>
+<section id="open"><h2>9. What remains open</h2>
+<div class="scroll"><table>
+<thead><tr><th>Open point</th><th>Bearing on the result</th></tr></thead>
+<tbody>
+<tr><td>The real joint's own friction is not published. The maker's settings for the simulator Gazebo (step 2) are 5 N m on joint 1 plus smaller values on the others [S2]. With these friction values added to the model, both as is and corrected, the correction saves 2 lifts of 10 instead of 4; with the maker's damping values added as well, 1. None is lost [E9].</td><td>the false contact is a bug either way; how many lifts it costs in this scene depends on how well the rest of the arm is modelled</td></tr>
+<tr><td>Seed 1 still fails when corrected: one hand misses by 22.0 mm, more than eq. (8) allows. If the model's air drag is removed as well, seed 1 is lifted [E10].</td><td>the rest of its miss depends on the separate drag error of the next row, not on this contact</td></tr>
+<tr><td>How the slowed base joint leads to a miss of 24 mm rather than some other value was not traced joint by joint.</td><td>none on the cause: removing only this contact removes the miss</td></tr>
+<tr><td>Another error of the model remains in both versions: too much air drag. MuJoCo replaces each part by a solid box with the same mass and inertia and computes the push of the air on that box; a light part with much inertia therefore gets a huge box. The model gives four finger parts of 10–20 g the inertia of boxes 1.73 and 2.45 m wide, and three extra parts of the arm, with a mass of 0.01 mg each, that of boxes 2.45 m wide. Together they cause 79.5 of the 79.7 N m of drag that hold the corrected joint at 2.24 rad/s (Figure 7) [E10].</td><td>the finding does not depend on it: with the air removed from both versions, 10 of 20 lifts (seeds 0–19) succeed as is and 20 of 20 corrected; none is lost [E10]</td></tr>
+<tr><td>Only the facing arrangement was run as a full lifting task. In the other scenes of Table 1 only the joint was tested.</td><td>there the lock is complete, so the effect on those tasks should be larger, but it was not measured</td></tr>
+<tr><td>With the model's own air, ten seeds were run here; ten more are left for an independent check.</td><td>ten runs are few. The correction changed 4 of 10 results, harmless changes 1 of 20. If the correction were in truth as harmless, a difference at least this large would still appear by chance in 3 % of such tests (computed with Fisher's exact test)</td></tr>
+</tbody></table></div>
+</section>
+<section id="sources"><h2>Sources</h2>
+<p><b>References</b> (numbers as in the case)</p>
+<ul class="src">
+<li>[S1] Rethink's collision list, line 92: disable_collisions link1="right_arm_base_link" link2="right_l0" reason="Adjacent". https://raw.githubusercontent.com/RethinkRobotics/sawyer_moveit/master/sawyer_moveit_config/srdf/sawyer_base.srdf.xacro</li>
+<li>[S2] Rethink's robot description: collision shapes of right_arm_base_link (cylinder, length 0.24, radius 0.08, at z 0.12) and right_l0 (sphere, radius 0.07, at 0.08 0 0.23); joint right_j0 at z 0.08, effort 80, velocity 1.74; Gazebo-only dynamics of right_j0: damping 10, friction 5. https://raw.githubusercontent.com/RethinkRobotics/sawyer_robot/master/sawyer_description/urdf/sawyer_base.urdf.xacro</li>
+<li>[S3] MuJoCo documentation, Computation, collision filtering, item 3 (lines 1648-1653): parent and child bodies are not tested unless the parent is the world body; bodies welded together count as one. https://raw.githubusercontent.com/google-deepmind/mujoco/3.9.0/doc/computation/index.rst</li>
+<li>[S4] the same page, dual problem (label eq:dual), definition of the elliptic cone, and label eq:aref: for friction dimensions of elliptic cones "the reference acceleration reduces to pure damping". https://raw.githubusercontent.com/google-deepmind/mujoco/3.9.0/doc/computation/index.rst</li>
+<li>[S5] MuJoCo documentation, Modeling, solver parameters (line 412): b = 2 / (d_width x timeconst). https://raw.githubusercontent.com/google-deepmind/mujoco/3.9.0/doc/modeling.rst</li>
+<li>[S6] MuJoCo source, lines 2140-2141: R[1] = R[0]/impratio. https://raw.githubusercontent.com/google-deepmind/mujoco/3.9.0/src/engine/engine_core_constraint.c</li>
+<li>[S7] Rethink's planning limits of right_j0: medium 0.88 rad/s (active), fast and express 1.48 rad/s (commented alternatives). https://raw.githubusercontent.com/RethinkRobotics/sawyer_moveit/master/sawyer_moveit_config/config/joint_limits.yaml</li>
+<li>[S8] MuJoCo Menagerie's Sawyer model, line 211: exclude body1="base" body2="right_l0". https://raw.githubusercontent.com/google-deepmind/mujoco_menagerie/main/rethink_robotics_sawyer/sawyer.xml</li>
+<li>[S9] robosuite issues and pull requests searched through GitHub's search for: sawyer collision, sawyer contact, sawyer base joint, base_col, link0_collision, exclude contact robot (2026-12-25); titles read. https://github.com/ARISE-Initiative/robosuite/issues</li>
+</ul>
+<p><b>Evidence</b> (paths in the case directory unless they start with sim/)</p>
+<ul class="src">
+<li>[E1] evidence/series.json, layout.json (series.py, layout.py): joint angle, speed, contact, miss and positions of seed 2, as is and corrected; page.py draws the figures from them</li>
+<li>[E2] evidence/solver.md, peak.md (solver.py, peak.py): every touching step before 2.4 s against eq. (4), and the hardest one in full</li>
+<li>[E3] evidence/miss.md (miss.py): miss at the bar, joint turn and result for seeds 0–9; evidence/key.mp4</li>
+<li>[E4] evidence/angles/: the two runs from every camera</li>
+<li>[E5] evidence/torque/ (torque.py, torque_all.sh): 80 N m on joint 1 in six scenes; table.md</li>
+<li>[E6] evidence/lift_push_as_is.csv, lift_push_corrected.csv (lift_push.py): robosuite's own controller in its Lift scene, three seeds</li>
+<li>[E7] sim/robosuite/robosuite/models/assets/robots/sawyer/robot.xml lines 131–146; exclude lists in baxter/, spot/ and gr1/robot.xml, same folder</li>
+<li>[E8] evidence/controls.md, gap1um.md (controls.sh, diffs/gap1um.diff): one change at a time to the as-is model</li>
+<li>[E9] evidence/flips.md (pjl/flip.py), cloud.md (cloud.py, diffs/): results under small changes and with the maker's friction</li>
+<li>[E10] evidence/drag.md (drag.py): air drag, damping and dry friction on joint 1, their size in the test of Figure 7 and in the lift, and the test without air; noair.md (cloud.py, diffs/asis_noair.diff, excl_noair.diff): 20 seeds without air</li>
+<li>[E11] evidence/hands.md, hands_time.md (hands.py, hands_time.py): how each run of seeds 0–9 ends, what each hand touches, and the two hands over time in seeds 1, 2 and 4</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

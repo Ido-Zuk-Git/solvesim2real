@@ -1,0 +1,26 @@
+diff --git a/robosuite/models/assets/base.xml b/robosuite/models/assets/base.xml
+index b52d438e..71ffc57d 100644
+--- a/robosuite/models/assets/base.xml
++++ b/robosuite/models/assets/base.xml
+@@ -1,7 +1,7 @@
+ <!-- This is the base xml for all physics simulations. Set global configs here. -->
+ <mujoco model="base">
+   <compiler angle="radian" meshdir="meshes/" inertiagrouprange="0 0" autolimits="true"/>
+-  <option impratio="20" cone="elliptic" density="1.2" viscosity="0.00002"/>
++  <option impratio="20" cone="elliptic" density="0" viscosity="0"/>
+   <size nconmax="5000" njmax="5000"/>
+ 
+   <asset>
+diff --git a/robosuite/models/assets/robots/sawyer/robot.xml b/robosuite/models/assets/robots/sawyer/robot.xml
+index d0cef836..bcf2f0b9 100644
+--- a/robosuite/models/assets/robots/sawyer/robot.xml
++++ b/robosuite/models/assets/robots/sawyer/robot.xml
+@@ -261,4 +261,7 @@
+       </body>
+     </body>
+   </worldbody>
++  <contact>
++    <exclude body1="right_arm_base_link" body2="right_l0"/>
++  </contact>
+ </mujoco>
+\ No newline at end of file

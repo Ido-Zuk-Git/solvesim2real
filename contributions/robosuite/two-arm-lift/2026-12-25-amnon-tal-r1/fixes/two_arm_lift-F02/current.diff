@@ -1,0 +1,53 @@
+diff --git a/robosuite/models/assets/robots/sawyer/robot.xml b/robosuite/models/assets/robots/sawyer/robot.xml
+index d0cef836..13b82d74 100644
+--- a/robosuite/models/assets/robots/sawyer/robot.xml
++++ b/robosuite/models/assets/robots/sawyer/robot.xml
+@@ -261,4 +261,8 @@
+       </body>
+     </body>
+   </worldbody>
++  <contact>
++    <!-- These two shapes touch exactly at the base joint; Rethink's own collision list disables the pair as well -->
++    <exclude body1="right_arm_base_link" body2="right_l0"/>
++  </contact>
+ </mujoco>
+\ No newline at end of file
+diff --git a/tests/test_robots/test_all_robots.py b/tests/test_robots/test_all_robots.py
+index da22a8dc..155a1433 100644
+--- a/tests/test_robots/test_all_robots.py
++++ b/tests/test_robots/test_all_robots.py
+@@ -3,9 +3,13 @@ Tests the basic interface of all robots.
+ 
+ This runs some basic sanity checks on the robots, namely, checking that:
+     - Verifies that all single-arm robots have properly defined contact geoms.
++    - Verifies that no fixed-base arm collides with itself in its initial pose.
+ 
+ Obviously, if an environment crashes during runtime, that is considered a failure as well.
+ """
++import pytest
++
++import robosuite as suite
+ from robosuite.robots import ROBOT_CLASS_MAPPING, FixedBaseRobot, LeggedRobot, WheeledRobot
+ 
+ 
+@@ -25,6 +29,20 @@ def _test_contact_geoms(robot):
+         assert isinstance(geom, str), f"The geom {geom} is of type {type(geom)}, but should be {type('placeholder')}"
+ 
+ 
++@pytest.mark.parametrize("robot", ["Baxter", "IIWA", "Jaco", "Kinova3", "Panda", "Sawyer", "UR5e", "XArm7"])
++def test_no_arm_self_collision(robot):
++    env = suite.make("Lift", robots=robot, has_renderer=False, has_offscreen_renderer=False, use_camera_obs=False)
++    env.reset()
++    arm_geoms = set(env.robots[0].robot_model.contact_geoms)
++    contacts = [
++        (env.sim.model.geom_id2name(contact.geom1), env.sim.model.geom_id2name(contact.geom2))
++        for contact in env.sim.data.contact[: env.sim.data.ncon]
++    ]
++    env.close()
++    self_collisions = [pair for pair in contacts if arm_geoms.issuperset(pair)]
++    assert not self_collisions, f"{robot} collides with itself: {self_collisions}"
++
++
+ if __name__ == "__main__":
+     # test_single_arm_robots()
+     test_all_robots()

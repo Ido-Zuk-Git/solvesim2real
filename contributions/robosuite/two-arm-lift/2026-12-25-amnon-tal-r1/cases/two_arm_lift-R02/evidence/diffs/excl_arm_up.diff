@@ -1,0 +1,25 @@
+diff --git a/robosuite/models/assets/robots/sawyer/robot.xml b/robosuite/models/assets/robots/sawyer/robot.xml
+index d0cef836..bcf2f0b9 100644
+--- a/robosuite/models/assets/robots/sawyer/robot.xml
++++ b/robosuite/models/assets/robots/sawyer/robot.xml
+@@ -261,4 +261,7 @@
+       </body>
+     </body>
+   </worldbody>
++  <contact>
++    <exclude body1="right_arm_base_link" body2="right_l0"/>
++  </contact>
+ </mujoco>
+\ No newline at end of file
+diff --git a/robosuite/models/robots/manipulators/sawyer_robot.py b/robosuite/models/robots/manipulators/sawyer_robot.py
+index dec1251c..5c3e805f 100644
+--- a/robosuite/models/robots/manipulators/sawyer_robot.py
++++ b/robosuite/models/robots/manipulators/sawyer_robot.py
+@@ -16,6 +16,7 @@ class Sawyer(ManipulatorModel):
+ 
+     def __init__(self, idn=0):
+         super().__init__(xml_path_completion("robots/sawyer/robot.xml"), idn=idn)
++        self.set_joint_attribute(attrib="armature", values=np.array([5.25, 2.625, 1.75, 1.3125, 1.05, 0.875, 0.75]))
+ 
+     @property
+     def default_base(self):

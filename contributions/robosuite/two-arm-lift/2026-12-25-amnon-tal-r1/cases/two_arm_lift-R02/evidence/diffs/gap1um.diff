@@ -1,0 +1,13 @@
+diff --git a/robosuite/models/assets/robots/sawyer/robot.xml b/robosuite/models/assets/robots/sawyer/robot.xml
+index d0cef836..937a4b4e 100644
+--- a/robosuite/models/assets/robots/sawyer/robot.xml
++++ b/robosuite/models/assets/robots/sawyer/robot.xml
+@@ -143,7 +143,7 @@
+           <geom mesh="l0_4" material="Mtl3.013" type="mesh" contype="0" conaffinity="0" group="1"/>
+           <geom mesh="l0_5" material="Mtl2.014" type="mesh" contype="0" conaffinity="0" group="1"/>
+           <geom mesh="l0_6" material="Mtl1.014" type="mesh" contype="0" conaffinity="0" group="1"/>
+-          <geom pos="0.08 0 0.23" rgba="0.5 0.1 0.1 1" size="0.07" name="link0_collision"/>
++          <geom pos="0.08 0 0.23" rgba="0.5 0.1 0.1 1" size="0.069999" name="link0_collision"/>
+           <body name="head" pos="0 0 0.2965">
+             <inertial diaginertia="0.0118334 0.00827089 0.00496574" mass="1.5795" pos="0.0053207 -2.6549e-05 0.1021" quat="0.999993 7.08405e-05 -0.00359857 -0.000626247"/>
+             <!--Don't want to control the head joint so remove it from the kinematic tree-->

@@ -1,0 +1,22 @@
+diff --git a/robosuite/models/assets/robots/sawyer/robot.xml b/robosuite/models/assets/robots/sawyer/robot.xml
+index d0cef836..314f03b9 100644
+--- a/robosuite/models/assets/robots/sawyer/robot.xml
++++ b/robosuite/models/assets/robots/sawyer/robot.xml
+@@ -132,7 +132,7 @@
+         <inertial diaginertia="0.00740351 0.00681776 0.00672942" mass="2.0687" pos="-0.0006241 -2.8025e-05 0.065404" quat="-0.209285 0.674441 0.227335 0.670558"/>
+         <geom mesh="base_0" material="Mtl2.017" type="mesh" contype="0" conaffinity="0" group="1"/>
+         <geom mesh="base_1" material="Mtl1.017" type="mesh" contype="0" conaffinity="0" group="1"/>
+-        <geom pos="0 0 0.12" rgba="0.5 0.1 0.1 1" size="0.08 0.12" type="cylinder" name="base_col"/>
++        <geom pos="0 0 0.12" rgba="0.5 0.1 0.1 1" size="0.08 0.12" friction="1.05 0.005 0.0001" type="cylinder" name="base_col"/>
+         <body name="right_l0" pos="0 0 0.08">
+           <inertial diaginertia="0.0651588 0.0510944 0.0186218" mass="5.3213" pos="0.024366 0.010969 0.14363" quat="0.894823 0.00899958 -0.170275 0.412573"/>
+           <joint axis="0 0 1" limited="true" name="right_j0" pos="0 0 0" range="-3.0503 3.0503"/>
+@@ -143,7 +143,7 @@
+           <geom mesh="l0_4" material="Mtl3.013" type="mesh" contype="0" conaffinity="0" group="1"/>
+           <geom mesh="l0_5" material="Mtl2.014" type="mesh" contype="0" conaffinity="0" group="1"/>
+           <geom mesh="l0_6" material="Mtl1.014" type="mesh" contype="0" conaffinity="0" group="1"/>
+-          <geom pos="0.08 0 0.23" rgba="0.5 0.1 0.1 1" size="0.07" name="link0_collision"/>
++          <geom pos="0.08 0 0.23" rgba="0.5 0.1 0.1 1" friction="1.05 0.005 0.0001" size="0.07" name="link0_collision"/>
+           <body name="head" pos="0 0 0.2965">
+             <inertial diaginertia="0.0118334 0.00827089 0.00496574" mass="1.5795" pos="0.0053207 -2.6549e-05 0.1021" quat="0.999993 7.08405e-05 -0.00359857 -0.000626247"/>
+             <!--Don't want to control the head joint so remove it from the kinematic tree-->

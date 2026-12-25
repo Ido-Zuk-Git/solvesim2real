@@ -1,0 +1,976 @@
+{
+  "schema_version": 2,
+  "benchmark": "robosuite",
+  "case": "two-arm-lift",
+  "scene": "two_arm_lift",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-25-amnon-tal-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.4.0",
+        "commit": "a20d22c812330bf5ac4c074a0f2ea159ce5dcfde"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "amnon-tal",
+      "status": "finished",
+      "started": "2026-12-25T14:56:48Z",
+      "updated": "2026-12-25T20:12:00Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.9.0",
+        "python": "3.14.4"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T14:56:48Z",
+          "ended": "2026-12-25T15:14:44Z",
+          "duration_s": 1075.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T14:56:48Z",
+              "end": "2026-12-25T15:14:44Z",
+              "duration_s": 1075.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T15:15:03Z",
+          "ended": "2026-12-25T15:23:52Z",
+          "duration_s": 528.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T15:15:03Z",
+              "end": "2026-12-25T15:23:52Z",
+              "duration_s": 528.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "two_arm_lift-R01",
+          "status": "done",
+          "started": "2026-12-25T15:24:09Z",
+          "ended": "2026-12-25T15:34:47Z",
+          "duration_s": 638.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "withdrawn",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T15:24:09Z",
+              "end": "2026-12-25T15:34:47Z",
+              "duration_s": 638.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 2,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T15:35:05Z",
+          "ended": "2026-12-25T15:50:39Z",
+          "duration_s": 934.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T15:35:05Z",
+              "end": "2026-12-25T15:50:39Z",
+              "duration_s": 934.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 2,
+          "finding": "two_arm_lift-R02",
+          "status": "done",
+          "started": "2026-12-25T15:50:51Z",
+          "ended": "2026-12-25T16:17:08Z",
+          "duration_s": 1577.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T15:50:51Z",
+              "end": "2026-12-25T16:17:08Z",
+              "duration_s": 1577.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 2,
+          "finding": "two_arm_lift-R02",
+          "status": "done",
+          "started": "2026-12-25T16:17:16Z",
+          "ended": "2026-12-25T16:29:25Z",
+          "duration_s": 729.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T16:17:16Z",
+              "end": "2026-12-25T16:29:25Z",
+              "duration_s": 729.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 2,
+          "finding": "two_arm_lift-R02",
+          "status": "done",
+          "started": "2026-12-25T16:29:36Z",
+          "ended": "2026-12-25T16:38:44Z",
+          "duration_s": 548.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T16:29:36Z",
+              "end": "2026-12-25T16:38:44Z",
+              "duration_s": 548.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 2,
+          "finding": "two_arm_lift-R02",
+          "status": "done",
+          "started": "2026-12-25T16:38:45Z",
+          "ended": "2026-12-25T16:41:21Z",
+          "duration_s": 156.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T16:38:45Z",
+              "end": "2026-12-25T16:41:21Z",
+              "duration_s": 156.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 2,
+          "finding": "two_arm_lift-R02",
+          "status": "done",
+          "started": "2026-12-25",
+          "ended": "2026-12-25",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 2,
+          "finding": "two_arm_lift-R02",
+          "status": "done",
+          "started": "2026-12-25T18:01:00Z",
+          "ended": "2026-12-25T18:01:19Z",
+          "duration_s": 18.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T18:01:00Z",
+              "end": "2026-12-25T18:01:19Z",
+              "duration_s": 18.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 2,
+          "finding": "two_arm_lift-R02",
+          "status": "done",
+          "started": "2026-12-25T18:01:19Z",
+          "ended": "2026-12-25T18:24:35Z",
+          "duration_s": 1396.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T18:01:19Z",
+              "end": "2026-12-25T18:24:35Z",
+              "duration_s": 1396.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 2,
+          "finding": "two_arm_lift-R02",
+          "status": "done",
+          "started": "2026-12-25T18:24:35Z",
+          "ended": "2026-12-25T18:34:58Z",
+          "duration_s": 622.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T18:24:35Z",
+              "end": "2026-12-25T18:34:58Z",
+              "duration_s": 622.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 2,
+          "finding": "two_arm_lift-R02",
+          "status": "done",
+          "started": "2026-12-25",
+          "ended": "2026-12-25",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 3,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T19:23:48Z",
+          "ended": "2026-12-25T19:35:26Z",
+          "duration_s": 697.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T19:23:48Z",
+              "end": "2026-12-25T19:35:26Z",
+              "duration_s": 697.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 3,
+          "finding": "two_arm_lift-R03",
+          "status": "done",
+          "started": "2026-12-25T19:35:36Z",
+          "ended": "2026-12-25T19:42:17Z",
+          "duration_s": 400.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "withdrawn",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T19:35:36Z",
+              "end": "2026-12-25T19:42:17Z",
+              "duration_s": 400.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 4,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T19:42:30Z",
+          "ended": "2026-12-25T19:56:38Z",
+          "duration_s": 848.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T19:42:30Z",
+              "end": "2026-12-25T19:56:38Z",
+              "duration_s": 848.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "improve",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T20:12:00Z",
+          "ended": "2026-12-25T20:12:00Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": null
+          },
+          "outcome": "proposal",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "two_arm_lift-R01",
+          "title": "Sawyer's gripper opens only about half as far as the real one",
+          "claim": "not a bug: a real Rethink hand set up to grip this 20 mm bar opens no wider than the simulated one (55.8 mm against 60.1 mm); with the real stroke, \"0 of 10 results change (0 success to failure, 0 failure to success); a harmless change flips 0 of 20: does not flip\"",
+          "status": "withdrawn",
+          "explanation": null,
+          "videos": null,
+          "human_verification": null,
+          "correction": null,
+          "upstream_pr": null,
+          "contributor": "amnon-tal",
+          "links": []
+        },
+        {
+          "id": "two_arm_lift-R02",
+          "title": "Sawyer's shoulder rubs on its own base",
+          "claim": "The simulated Sawyer's shoulder scrapes on its own base, which brakes the base joint (and locks it completely in other scenes), so the hands miss the pot's handles; the real robot has no such contact.",
+          "status": "sent",
+          "explanation": "contributions/robosuite/two-arm-lift/2026-12-25-amnon-tal-r1/cases/two_arm_lift-R02/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robosuite/two-arm-lift/2026-12-25-amnon-tal-r1/fixes/two_arm_lift-F02/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": "amnon-tal",
+            "finding_real": true,
+            "finding_date": "2026-12-25",
+            "correction_ok": true,
+            "correction_date": "2026-12-25",
+            "note": null
+          },
+          "correction": {
+            "id": "two_arm_lift-F02",
+            "status": "approved",
+            "diff": "contributions/robosuite/two-arm-lift/2026-12-25-amnon-tal-r1/fixes/two_arm_lift-F02/fix.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes"
+            },
+            "cost_pct": 0.3,
+            "level": "Cause: two collision shapes of neighbouring links, copied from Rethink's description without Rethink's list of disabled pairs. It lives in the Sawyer model f..."
+          },
+          "upstream_pr": {
+            "url": "https://github.com/ARISE-Initiative/robosuite/pull/887",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "amnon-tal",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robosuite/two-arm-lift/2026-12-25-amnon-tal-r1/cases/two_arm_lift-R02/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robosuite/two-arm-lift/2026-12-25-amnon-tal-r1/cases/two_arm_lift-R02/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robosuite/two-arm-lift/2026-12-25-amnon-tal-r1/fixes/two_arm_lift-F02/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robosuite/two-arm-lift/2026-12-25-amnon-tal-r1/fixes/two_arm_lift-F02/fix_review.md"
+            }
+          ]
+        },
+        {
+          "id": "two_arm_lift-R03",
+          "title": "Sawyer's arm joints move almost without friction",
+          "claim": "not shown to be a bug: the \"real\" friction and damping are Gazebo tuning values, not measurements of a Sawyer; no source gives the real values, and the flips need about the full Gazebo values and a controller without integral action",
+          "status": "withdrawn",
+          "explanation": null,
+          "videos": null,
+          "human_verification": null,
+          "correction": null,
+          "upstream_pr": null,
+          "contributor": "amnon-tal",
+          "links": []
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01 (round 4)",
+          "title": "Air holds back the Sawyer's hand as if it carried metre-wide boxes"
+        },
+        {
+          "id": "C02 (round 4)",
+          "title": "The Rethink fingertips have no friction of their own"
+        },
+        {
+          "id": "C03 (round 4)",
+          "title": "Rethink fingertips are too soft where they touch"
+        },
+        {
+          "id": "C04 (round 4)",
+          "title": "The simulated Panda hand is 6 mm too short"
+        },
+        {
+          "id": "C05 (round 4)",
+          "title": "A held object creeps in a closed hand"
+        },
+        {
+          "id": "C01 (round 1)",
+          "title": "Sawyer's gripper opens only about half as far as the real one"
+        },
+        {
+          "id": "C02 (round 1)",
+          "title": "Sawyer's shoulder rubs on its own base"
+        },
+        {
+          "id": "C03 (round 1)",
+          "title": "Panda hand grips too weakly, with too much friction"
+        },
+        {
+          "id": "C04 (round 1)",
+          "title": "Panda joint 5 is almost seven times too strong"
+        },
+        {
+          "id": "C01 (round 2)",
+          "title": "Sawyer's shoulder rubs on its own base"
+        },
+        {
+          "id": "C02 (round 2)",
+          "title": "Sawyer's wrist carries placeholder inertia"
+        },
+        {
+          "id": "C03 (round 2)",
+          "title": "Panda's link and motor inertias are placeholders"
+        },
+        {
+          "id": "C04 (round 2)",
+          "title": "Arm joints have almost no friction"
+        },
+        {
+          "id": "C05 (round 2)",
+          "title": "Panda hand grips too weakly, with too much friction"
+        },
+        {
+          "id": "C06 (round 2)",
+          "title": "Panda joint 5 is almost seven times too strong"
+        },
+        {
+          "id": "C01 (round 3)",
+          "title": "Sawyer's arm joints move almost without friction"
+        },
+        {
+          "id": "C02 (round 3)",
+          "title": "Sawyer's 10-20 g finger parts have the rotational inertia of a large object"
+        },
+        {
+          "id": "C03 (round 3)",
+          "title": "The two fingers of a hand are not linked"
+        },
+        {
+          "id": "C04 (round 3)",
+          "title": "Panda hand is too light and far too hard to turn"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 4,
+            "title": "Air holds back the Sawyer's hand as if it carried metre-wide boxes",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 four finger bodies of 10-20 g with 0.01 kg m^2 per axis",
+              "P2 three helper links of 1e-8 kg with 1e-8 kg m^2"
+            ],
+            "top": false
+          },
+          {
+            "id": "C02",
+            "round": 4,
+            "title": "The Rethink fingertips have no friction of their own",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 4,
+            "title": "Rethink fingertips are too soft where they touch",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 4,
+            "title": "The simulated Panda hand is 6 mm too short",
+            "rank": 4,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C05",
+            "round": 4,
+            "title": "A held object creeps in a closed hand",
+            "rank": 5,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Sawyer's gripper opens only about half as far as the real one",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "Sawyer's shoulder rubs on its own base",
+            "rank": 2,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "Panda hand grips too weakly, with too much friction",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 grip force is a spring, kp 1000 x half the object's width, capped at 20 N",
+              "P2 pad friction 2.0, and MuJoCo takes the larger of the two surfaces"
+            ],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 1,
+            "title": "Panda joint 5 is almost seven times too strong",
+            "rank": 4,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 2,
+            "title": "Sawyer's shoulder rubs on its own base",
+            "rank": 1,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 2,
+            "title": "Sawyer's wrist carries placeholder inertia",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 each of the four finger bodies (10-20 g) has 0.01 kg m^2 per axis, which also gives MuJoCo's air drag a box 1.7-2.4 m wide",
+              "P2 reflected motor inertia is the generic 5/(joint number): 5.0 to 0.71 kg m^2"
+            ],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 2,
+            "title": "Panda's link and motor inertias are placeholders",
+            "rank": 4,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 2,
+            "title": "Arm joints have almost no friction",
+            "rank": 5,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C05",
+            "round": 2,
+            "title": "Panda hand grips too weakly, with too much friction",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 grip force is a spring, kp 1000 x the finger's position error, capped at 20 N",
+              "P2 pad friction 2.0"
+            ],
+            "top": false
+          },
+          {
+            "id": "C06",
+            "round": 2,
+            "title": "Panda joint 5 is almost seven times too strong",
+            "rank": 6,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 3,
+            "title": "Sawyer's arm joints move almost without friction",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 dry friction 0.1 N m on every joint, against 5, 2, 2, 0.5, 1, 0.5, 0.5",
+              "P2 damping 0.1 N m s/rad (0.2 on joint 5, set in the robot file), against 10, 5, 5, 1, 2, 1, 1"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 3,
+            "title": "Sawyer's 10-20 g finger parts have the rotational inertia of a large object",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 3,
+            "title": "The two fingers of a hand are not linked",
+            "rank": 3,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 3,
+            "title": "Panda hand is too light and far too hard to turn",
+            "rank": 4,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "two_arm_lift-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": null,
+            "bug_location": null,
+            "ruling": null,
+            "judge_answers": null,
+            "returned_once": false,
+            "human_verdict": null
+          },
+          {
+            "id": "two_arm_lift-R02",
+            "round": 2,
+            "candidate": "C01",
+            "kind": "wrong modeling",
+            "bug_location": "robosuite/models/assets/robots/sawyer/robot.xml:135; robosuite/models/assets/robots/sawyer/robot.xml:146",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base yes"
+          },
+          {
+            "id": "two_arm_lift-R03",
+            "round": 3,
+            "candidate": "C01",
+            "kind": null,
+            "bug_location": null,
+            "ruling": null,
+            "judge_answers": null,
+            "returned_once": false,
+            "human_verdict": null
+          }
+        ],
+        "fixes": [
+          {
+            "id": "two_arm_lift-F02",
+            "case": "two_arm_lift-R02",
+            "status": "approved",
+            "level": "Cause: two collision shapes of neighbouring links, copied from Rethink's description without Rethink's list of disabled pairs. It lives in the Sawyer model f...",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": false,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/robosuite/two-arm-lift/2026-12-25-amnon-tal-r1",
+      "note": null
+    }
+  ]
+}
