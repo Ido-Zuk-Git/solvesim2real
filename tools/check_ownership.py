@@ -4,7 +4,8 @@ run's results folder when that run (in the base branch) belongs to someone else.
 
     python3 tools/check_ownership.py --base origin/main --author <GitHub user of the PR> [--override]
 
-A run belongs to its `contributor` (registry/progress/<benchmark>/<case slug>.json).  Allowed without --override: your own runs; new runs; the PR tracker's own updates
+A run belongs to its `contributor` (registry/progress/<benchmark>/<case slug>.json; GitHub user names ignore letter
+case).  A file moved out of a results folder counts as removed from it.  Allowed without --override: your own runs; new runs; the PR tracker's own updates
 (author github-actions[bot]) of `upstream_pr` fields only.  --override (a maintainer's "maintainer-override" label on
 the PR, see .github/workflows/validate.yml) turns the problems into warnings.  Exit 1 when a problem remains.
 Needs git and the base branch fetched (actions/checkout with fetch-depth: 0).
@@ -25,6 +26,16 @@ TRACKED = {"state", "created_at", "merged_at", "closed_at", "author", "last_chec
 
 def git(*args, cwd=ROOT) -> str:
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout
+
+
+def git_paths(*args, cwd=ROOT) -> list[str]:
+    """The paths a git command lists with -z: as they are, never quoted or split at a space."""
+    return [p for p in git(*args, cwd=cwd).split("\0") if p]
+
+
+def same_user(a, b) -> bool:
+    """GitHub user names are compared without letter case."""
+    return bool(a) and bool(b) and str(a).lower() == str(b).lower()
 
 
 def slug(case_id) -> str:
@@ -66,7 +77,7 @@ def problems(base: dict[str, str | None], head: dict[str, str | None], changed: 
         new_runs.update(runs_of(t))
     for key, run in old_runs.items():
         owner = run.get("contributor")
-        if owner == author:
+        if same_user(owner, author):
             continue
         b, s, rid = key
         if key not in new_runs:
@@ -77,7 +88,7 @@ def problems(base: dict[str, str | None], head: dict[str, str | None], changed: 
         parts = p.split("/")
         if len(parts) >= 5 and parts[0] == "contributions":
             key = (parts[1], parts[2], parts[3])
-            if key in old_runs and old_runs[key].get("contributor") != author:
+            if key in old_runs and not same_user(old_runs[key].get("contributor"), author):
                 out.append(f"changes {p}, in the results of run {parts[3]} (contributor @{old_runs[key].get('contributor')})")
     return out
 
@@ -91,8 +102,9 @@ def main(argv=None) -> int:
     ap.add_argument("--root", type=Path, default=ROOT)
     a = ap.parse_args(argv)
     mb = git("merge-base", a.base, "HEAD", cwd=a.root).strip()
-    changed = [l for l in git("diff", "--name-only", mb, "HEAD", cwd=a.root).splitlines() if l]
-    paths = set(git("ls-tree", "-r", "--name-only", mb, "--", "registry/progress", cwd=a.root).split())
+    # --no-renames: a moved file is listed at its old path too (by default git names only the new one)
+    changed = git_paths("diff", "--name-only", "--no-renames", "-z", mb, "HEAD", cwd=a.root)
+    paths = set(git_paths("ls-tree", "-r", "--name-only", "-z", mb, "--", "registry/progress", cwd=a.root))
     paths |= {p for p in changed if p.startswith("registry/progress/") and p.endswith(".json")}
 
     def at_base(p):
