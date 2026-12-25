@@ -85,12 +85,12 @@ def parse_args(argv=None):
 def load_log(RL, arg):
     """Log from a run dir or a 'seed_XXXX[.ext]' file prefix."""
     p = Path(arg)
-    m = re.match(r"seed_(\d+)", p.name)
+    if p.is_dir():
+        return RL.Log(p)
+    m = None if str(arg).endswith(("/", os.sep)) else re.fullmatch(r"seed_(\d+)(?:\..+)?", p.name)
     if m:
         return RL.Log(p.parent, int(m.group(1)))
-    if not p.is_dir():
-        raise SystemExit(f"{arg}: not a run directory or seed_XXXX prefix")
-    return RL.Log(p)
+    raise SystemExit(f"{arg}: not a run directory or seed_XXXX prefix")
 
 
 def start_ffmpeg(out, w, h, fps):

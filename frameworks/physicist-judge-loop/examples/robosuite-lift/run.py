@@ -18,8 +18,8 @@ bin/python is a symlink to the base interpreter; following it would lose the ven
 Version run: B (--base, a diff against the pinned commit; default pjl/current.diff; the literal
 "none", or a missing / empty / whitespace-only file, means the pinned commit) is applied first, then FILE (--diff,
 made against B) on top.  Parent (any python3): exports the pinned commit of the clone (cached under $PJL_TMP, default
-/tmp/pjl-exports, as <package>-<c>-<kb>-<kd>: c = first 12 hex of the commit, kb = first 16 hex of sha256(B) or
-"pinned", kd = first 16 of sha256(FILE) or "nodiff"), applies B and FILE (each checked with `git apply --check` first),
+sim/.exports in the workspace, as <package>-<c>-<kb>-<kd>: c = first 12 hex of the commit, kb = first 16 hex of
+sha256(B) or "pinned", kd = first 16 of sha256(FILE) or "nodiff"), applies B and FILE (each checked with `git apply --check` first),
 waits for a free slot (at most $PJL_SLOTS, default 1, heavy jobs of run.py/video.py run at once machine-wide: flock on
 $PJL_SLOT_DIR/slot_<i>.lock, default <system temp directory>/pjl-slots, released when the tool exits), then re-executes itself with the
 version's python, passing --base on, under pjl/capped.sh (cap $PJL_CAP_SIM, default 4G) with PYTHONPATH,
@@ -170,12 +170,17 @@ def pinned(lc, v) -> str:
     return c
 
 
+def export_root() -> Path:
+    """Cache directory for exported simulator trees: $PJL_TMP if set, else sim/.exports inside the workspace."""
+    return Path(os.environ.get("PJL_TMP") or WS / "sim" / ".exports")
+
+
 def get_export(v, base: Path | None, diff: Path | None) -> Path:
     """Cached export of the pinned commit with base, then diff, applied. Returns the dir."""
     lc = load("pjl_loop_common", LIB / "common.py")
     kb = lc.sha256_file(base)[:16] if base else "pinned"
     kd = lc.sha256_file(diff)[:16] if diff else "nodiff"
-    dest = Path(os.environ.get("PJL_TMP") or "/tmp/pjl-exports") / f"{v['package']}-{v['commit'][:12]}-{kb}-{kd}"
+    dest = export_root() / f"{v['package']}-{v['commit'][:12]}-{kb}-{kd}"
     if (dest / MARKER).exists():
         return dest
     commit = pinned(lc, v)

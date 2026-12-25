@@ -32,6 +32,8 @@ common = load("pjl_common_under_test", FW / "lib" / "common.py")
 flip = load("pjl_flip_under_test", FW / "flip.py")
 cost = load("pjl_cost_under_test", FW / "cost.py")
 suite = load("pjl_suite_under_test", FW / "suite.py")
+example_run = load("pjl_example_run_under_test", FW / "examples" / "robosuite-lift" / "run.py")
+example_video = load("pjl_example_video_under_test", FW / "examples" / "robosuite-lift" / "video.py")
 
 VM_STAT = """Mach Virtual Memory Statistics: (page size of 16384 bytes)
 Pages free:                               10000.
@@ -276,6 +278,66 @@ class Suite(unittest.TestCase):
             code, out = run("--rev", b, "--against", a, "--args=-q --deselect test_a.py::test_1")
             self.assertEqual((code, out["changed"]), (1, ["test_a.py::test_2: passed -> failed"]))
             self.assertEqual(run("--rev", commit("", "import missing_module\n"))[0], 4)
+
+
+class RobosuiteExample(unittest.TestCase):
+    def test_video_load_log(self):
+        class FakeRL:
+            @staticmethod
+            def Log(*args):
+                return args
+
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            seed_dir = d / "runs" / "seed_0"
+            (seed_dir / "log").mkdir(parents=True)
+            normal_dir = d / "runs" / "as_is"
+            (normal_dir / "log").mkdir(parents=True)
+            npz = normal_dir / "log" / "seed_0003.npz"
+            npz.write_bytes(b"")
+
+            self.assertEqual(example_video.load_log(FakeRL, str(seed_dir)), (seed_dir,))
+            self.assertEqual(example_video.load_log(FakeRL, str(normal_dir)), (normal_dir,))
+            self.assertEqual(example_video.load_log(FakeRL, str(normal_dir / "log" / "seed_0003")),
+                             (normal_dir / "log", 3))
+            self.assertEqual(example_video.load_log(FakeRL, str(npz)), (normal_dir / "log", 3))
+            self.assertEqual(example_video.load_log(FakeRL, str(normal_dir / "log" / "seed_0003.mjb.gz")),
+                             (normal_dir / "log", 3))
+            for bad in (str(d / "runs" / "missing"), str(d / "runs" / "seed_0_missing"), str(d / "runs" / "seed_9") + "/"):
+                with self.assertRaises(SystemExit, msg=bad):
+                    example_video.load_log(FakeRL, bad)
+
+    def test_run_export_cache_dir(self):
+        with tempfile.TemporaryDirectory() as t:
+            ws = Path(t) / "ws"
+            repo = ws / "sim" / "sim-repo"
+            (repo / "pkg").mkdir(parents=True)
+            (repo / "pkg" / "__init__.py").write_text("X = 1\n")
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+            subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@b", "commit", "-qm", "init"],
+                           cwd=repo, check=True)
+            commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, text=True, capture_output=True,
+                                    check=True).stdout.strip()
+            v = {"package": "pkg", "commit": commit, "clone": repo}
+            name = f"pkg-{commit[:12]}-pinned-nodiff"
+
+            env_clean = {k: val for k, val in os.environ.items() if k != "PJL_TMP"}
+            with mock.patch.object(example_run, "WS", ws), mock.patch.dict(os.environ, env_clean, clear=True):
+                dest = example_run.get_export(v, None, None)
+                self.assertEqual(dest, ws / "sim" / ".exports" / name)
+                self.assertTrue((dest / example_run.MARKER).is_file())
+                self.assertTrue((dest / "pkg" / "__init__.py").is_file())
+
+            with mock.patch.object(example_run, "WS", ws), mock.patch.dict(os.environ, {**env_clean, "PJL_TMP": ""}, clear=True):
+                self.assertEqual(example_run.export_root(), ws / "sim" / ".exports")
+
+            custom = Path(t) / "custom-exports"
+            with mock.patch.object(example_run, "WS", ws), \
+                    mock.patch.dict(os.environ, {**env_clean, "PJL_TMP": str(custom)}, clear=True):
+                dest = example_run.get_export(v, None, None)
+                self.assertEqual(dest, custom / name)
+                self.assertTrue((dest / example_run.MARKER).is_file())
 
 
 if __name__ == "__main__":
