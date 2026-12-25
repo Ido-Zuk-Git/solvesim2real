@@ -124,6 +124,15 @@ def setting(path, key, default):
         return default
 
 
+def _pos_num(v):
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0
+
+
+def _valid_pair(got):
+    return (isinstance(got, dict)
+            and all(isinstance(got.get(s), dict) and _pos_num(got[s].get("wall_s")) for s in ("without", "with")))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -140,7 +149,8 @@ def main():
         print("cost.py: each --env needs its own LABEL=CMD, and --fix must be a file", file=sys.stderr)
         return 2
     min_runs = max(2, 2 * len(envs))
-    if a.seeds < 1 or not (math.isfinite(a.limit) and a.limit > 0) or a.max_runs < min_runs:
+    if (not isinstance(a.seeds, int) or isinstance(a.seeds, bool) or a.seeds < 1
+            or not _pos_num(a.limit) or a.max_runs < min_runs):
         print(f"cost.py: need --seeds >= 1, --limit > 0, and --max-runs >= {min_runs}", file=sys.stderr)
         return 2
     if a.warmup is None:
@@ -163,14 +173,14 @@ def main():
             d = json.loads(ln)
         except ValueError:   # half a line, left by a killed run
             continue
-        if d["key"] == key:
+        if isinstance(d, dict) and d.get("key") == key and "env" in d and "pair" in d and _valid_pair(d.get("got")):
             kept[d["env"], d["pair"]] = d["got"]
 
     def pair(env, i):
         got = kept.get((env, i)) or {s: run(env, i, s) for s in (("without", "with") if i % 2 == 0 else ("with", "without"))}
         for s in ("without", "with"):
             w = got[s].get("wall_s")
-            if not (isinstance(w, (int, float)) and not isinstance(w, bool) and math.isfinite(w) and w > 0):
+            if not _pos_num(w):
                 raise RuntimeError(f"{env} pair {i} ({s}): wall_s must be a positive number (got {w!r})")
         if (env, i) not in kept:
             a.out.mkdir(parents=True, exist_ok=True)

@@ -185,7 +185,7 @@ def main():
     ap.add_argument("--scene", action="append", default=[], metavar="LABEL=CMD")
     ap.add_argument("--success", default="success>=1")
     ap.add_argument("--repeats", type=int)
-    ap.add_argument("--jobs", type=int, default=int(os.environ.get("PJL_SLOTS") or 1))
+    ap.add_argument("--jobs", type=int, default=max(1, int(os.environ.get("PJL_SLOTS") or 1)))
     a = ap.parse_args()
     ws = Path.cwd()
     try:
@@ -194,7 +194,25 @@ def main():
         missing = [str(p) for p in [a.fix, *a.harmless] if not p.is_file()]
         if a.jobs < 1:
             raise ValueError(f"--jobs must be >= 1 (got {a.jobs})")
-        if a.repeats is not None and a.repeats < 1:
+        if a.repeats is None:
+            a.repeats = 1
+            try:
+                ver = json.loads((ws / (os.environ.get("PJL_VERSION") or "sim/version.json")).read_text())
+            except (OSError, ValueError):
+                ver = None
+            if isinstance(ver, dict) and ver.get("deterministic") is False:
+                try:
+                    cfg = json.loads((ws / "pjl/config.json").read_text())
+                except (OSError, ValueError):
+                    cfg = {}
+                raw = cfg.get("repeats", 5) if isinstance(cfg, dict) else 5
+                try:
+                    if isinstance(raw, bool):
+                        raise TypeError
+                    a.repeats = int(raw)
+                except (TypeError, ValueError):
+                    raise ValueError(f"pjl/config.json repeats must be >= 1 (got {raw!r})") from None
+        if a.repeats < 1:
             raise ValueError(f"--repeats must be >= 1 (got {a.repeats})")
         if len({s[0] for s in scenes}) < len(scenes):
             raise ValueError("two scenes have the same label")
@@ -203,13 +221,6 @@ def main():
     except ValueError as e:
         print(f"flip.py: {e}", file=sys.stderr)
         return 2
-    if a.repeats is None:
-        a.repeats = 1
-        try:
-            if json.loads((ws / (os.environ.get("PJL_VERSION") or "sim/version.json")).read_text()).get("deterministic") is False:
-                a.repeats = int(json.loads((ws / "pjl/config.json").read_text()).get("repeats", 5))
-        except (OSError, ValueError):
-            pass
     sides = {"as_is": None, "fix": a.fix, **{f"harmless{i}": h for i, h in enumerate(a.harmless, 1)}}
     inputs = digest(ws, [run for _, run in scenes], [a.base or "pjl/current.diff"])
     jobs = []

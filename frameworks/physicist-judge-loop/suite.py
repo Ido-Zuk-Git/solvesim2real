@@ -113,18 +113,15 @@ def run_pytest(tree_dir, py, args, targets, log, idle_s):
                 size, last = n, now
                 ended = now if read_events(events)[2] is not None else None
             if (ended and now - ended > 20) or now - last > idle_s:
-                try:
-                    os.killpg(p.pid, signal.SIGTERM)
-                except ProcessLookupError:
-                    pass
-                try:
-                    p.wait(timeout=3)
-                except subprocess.TimeoutExpired:
+                for sig, wait in ((signal.SIGTERM, 3), (signal.SIGKILL, None)):
                     try:
-                        os.killpg(p.pid, signal.SIGKILL)
-                    except ProcessLookupError:
+                        os.killpg(p.pid, sig)
+                    except (ProcessLookupError, PermissionError):   # EPERM possible on a zombie-only group
                         pass
-                    p.wait()
+                    try:
+                        p.wait(timeout=wait)
+                    except subprocess.TimeoutExpired:
+                        pass
                 break
     return read_events(events)
 

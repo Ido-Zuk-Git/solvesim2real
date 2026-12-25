@@ -207,6 +207,28 @@ class Flip(unittest.TestCase):
                     self.assertEqual(r.returncode, 2, r.stderr)
                     self.assertIn("flip.py:", r.stderr)
 
+    def test_config_repeats_and_pjl_slots_zero(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            for name in ("flip", "nudge"):
+                (d / f"{name}.diff").write_text(name)
+            (d / "run.py").write_text(FAKE_RUN)
+            (d / "sim").mkdir()
+            (d / "pjl").mkdir()
+            (d / "sim/version.json").write_text(json.dumps({"deterministic": False}))
+            cmd = [sys.executable, str(FW / "flip.py"), "--out", "o", "--fix", "flip.diff",
+                   "--harmless", "nudge.diff", "--seeds", "0", "--scene", f"s={sys.executable} run.py"]
+            for bad in (0, None, "bad", True):
+                with self.subTest(repeats=bad):
+                    (d / "pjl/config.json").write_text(json.dumps({"repeats": bad}))
+                    r = subprocess.run(cmd, cwd=d, text=True, capture_output=True)
+                    self.assertEqual(r.returncode, 2, r.stderr)
+                    self.assertIn("flip.py:", r.stderr)
+                    self.assertNotIn("Traceback", r.stderr)
+            (d / "pjl/config.json").write_text(json.dumps({"repeats": 1}))
+            r = subprocess.run(cmd, cwd=d, text=True, capture_output=True, env={**os.environ, "PJL_SLOTS": "0"})
+            self.assertEqual(r.returncode, 0, r.stderr)
+
 
 class Cost(unittest.TestCase):
     def verdict(self, slow, n=6, one=0.0, seed=0):
@@ -287,6 +309,35 @@ class Cost(unittest.TestCase):
                     self.assertEqual(r.returncode, 2, r.stderr)
                     self.assertIn("cost.py:", r.stderr)
 
+    def test_invalid_kept_pair_and_null_config(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "f.diff").write_text("x")
+            (d / "run.py").write_text("import json\nprint(json.dumps({'wall_s': 1.0}))\n")
+            cmd = [sys.executable, str(FW / "cost.py"), "--out", "o", "--fix", "f.diff",
+                   "--env", f"e={sys.executable} run.py {{side}}"]
+            # First run to get the exact cache key, then overwrite pair 0 with an invalid wall_s
+            r = subprocess.run([*cmd, "--max-runs", "2"], cwd=d, text=True, capture_output=True)
+            self.assertEqual(r.returncode, 3, r.stderr)
+            lines = [json.loads(ln) for ln in (d / "o/pairs.jsonl").read_text().splitlines() if ln.strip()]
+            key = lines[0]["key"]
+            (d / "o/pairs.jsonl").write_text(
+                json.dumps({"key": key, "env": "e", "pair": 0,
+                            "got": {"without": {"wall_s": 0}, "with": {"wall_s": 1.0}}}) + "\n"
+                + json.dumps({"key": key, "env": "e", "pair": 1,
+                              "got": {"without": {}, "with": {"wall_s": 1.0}}}) + "\n")
+            r = subprocess.run(cmd, cwd=d, text=True, capture_output=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+            (d / "pjl").mkdir()
+            for cfg in ({"runtime_limit_pct": None}, {"cost_seeds": None}):
+                with self.subTest(config=cfg):
+                    (d / "pjl/config.json").write_text(json.dumps(cfg))
+                    r = subprocess.run(cmd, cwd=d, text=True, capture_output=True)
+                    self.assertEqual(r.returncode, 2, r.stderr)
+                    self.assertIn("cost.py:", r.stderr)
+                    self.assertNotIn("Traceback", r.stderr)
+
 
 class Capped(unittest.TestCase):
     def test_missing_systemd_run_gives_actionable_error(self):
@@ -366,7 +417,42 @@ class Suite(unittest.TestCase):
                 suite.run_pytest(d, str(fake_py), [], [], d / "run.log", idle_s=0.1)
                 elapsed = time.monotonic() - t0
             self.assertLess(elapsed, 2.5)
-            self.assertEqual(signals_sent, [signal.SIGTERM])
+            self.assertEqual(signals_sent, [signal.SIGTERM, signal.SIGKILL])
+
+    def test_idle_kill_kills_sigterm_ignoring_child(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            pid_file = d / "child.pid"
+            fake_py = d / "fake_py.sh"
+            fake_py.write_text(
+                "#!/bin/sh\n"
+                f"sh -c 'trap \"\" TERM; echo $$ > \"{pid_file}\"; exec sleep 60' &\n"
+                f"while [ ! -s \"{pid_file}\" ]; do sleep 0.02; done\n"
+                "exec sleep 60\n"
+            )
+            fake_py.chmod(0o755)
+            with mock.patch.dict(os.environ, {"PJL_CAP_MODE": "none"}):
+                t0 = time.monotonic()
+                suite.run_pytest(d, str(fake_py), [], [], d / "run.log", idle_s=0.1)
+                elapsed = time.monotonic() - t0
+            self.assertLess(elapsed, 2.5)
+            child_pid = int(pid_file.read_text().strip())
+            try:
+                deadline = time.monotonic() + 1.0
+                alive = True
+                while time.monotonic() < deadline:
+                    try:
+                        os.kill(child_pid, 0)
+                    except ProcessLookupError:
+                        alive = False
+                        break
+                    time.sleep(0.02)
+                self.assertFalse(alive, f"child process {child_pid} survived idle kill")
+            finally:
+                try:
+                    os.kill(child_pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
 
     def test_idle_kill_escalates_to_sigkill_on_timeout(self):
         with tempfile.TemporaryDirectory() as t:
