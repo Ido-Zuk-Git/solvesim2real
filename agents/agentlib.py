@@ -90,7 +90,7 @@ def final_message(raw: str, output: str, final_file: Path | None):
                                                          "cache_creation_input_tokens") if k in u}}
                 return str(o.get("result") or ""), info
     if output == "gemini-stream-json":
-        chunks, last_text, info = [], None, {}
+        chunks, last_text, last_err, info = [], None, None, {}
 
         def flush():
             nonlocal last_text
@@ -116,14 +116,27 @@ def final_message(raw: str, output: str, final_file: Path | None):
                     chunks.append(c)
             elif t in ("tool_use", "tool_result") or (t == "message" and o.get("role") == "user"):
                 flush()
+            elif t == "error" and o.get("severity") == "error":
+                m = o.get("message")
+                if isinstance(m, str) and m:
+                    last_err = m
             elif t == "result":
                 s = o.get("stats") if isinstance(o.get("stats"), dict) else {}
-                info = {"is_error": o.get("status") != "success",
+                is_err = o.get("status") != "success"
+                info = {"is_error": is_err,
                         "tokens": {k: s[k] for k in ("input_tokens", "output_tokens", "cached", "total_tokens")
                                    if k in s}}
                 if "tool_calls" in s:
                     info["tool_calls"] = s["tool_calls"]
+                if isinstance(s.get("models"), dict) and s["models"]:
+                    info["models"] = list(s["models"])
+                err = o.get("error") if isinstance(o.get("error"), dict) else {}
+                err_msg = err.get("message") if isinstance(err.get("message"), str) and err.get("message") else None
+                if err_msg or (is_err and last_err):
+                    info["error"] = err_msg or last_err
         flush()
+        if not info and last_err:
+            info = {"is_error": True, "error": last_err}
         if last_text is not None or info:
             return last_text, info
     if final_file is not None and final_file.is_file():

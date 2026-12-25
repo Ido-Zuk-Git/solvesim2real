@@ -26,12 +26,12 @@
       "id": "gemini-cli",
       "name": "Google Gemini CLI",
       "program": "gemini",
-      "template": "gemini -p {prompt} -m {model} --output-format stream-json --approval-mode yolo",
+      "template": "gemini -p {prompt} -m {model} --output-format stream-json --approval-mode yolo --skip-trust",
       "model_hint": "pro",
       "small_model_hint": "flash",
       "output": "gemini-stream-json",
       "tested": false,
-      "notes": "UNTESTED: flags checked against the official Gemini CLI documentation and source only; no role has been run with it. --approval-mode yolo auto-approves all tool and shell calls without prompting; run workspaces in an isolated container, VM or separate user account (or set GEMINI_SANDBOX=true if your container runtime is configured)."
+      "notes": "UNTESTED: flags checked against the official Gemini CLI documentation, source and binary only; no role has been run with it. --approval-mode yolo auto-approves all tool and shell calls without prompting, and --skip-trust trusts the workspace for the session (which also loads the workspace's own .gemini settings): run workspaces in an isolated container, VM or separate user account (or set GEMINI_SANDBOX=true if your container runtime is configured). Gemini CLI's tools.shell.inactivityTimeout defaults to 300 s without output, which long silent simulation runs can hit; prefer a concrete model name over an alias if you want the exact model recorded directly."
     }
   ]
 }
