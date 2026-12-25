@@ -139,6 +139,10 @@ def main():
     if len(envs) != len(a.env) or not a.fix.is_file():
         print("cost.py: each --env needs its own LABEL=CMD, and --fix must be a file", file=sys.stderr)
         return 2
+    min_runs = max(2, 2 * len(envs))
+    if a.seeds < 1 or not (math.isfinite(a.limit) and a.limit > 0) or a.max_runs < min_runs:
+        print(f"cost.py: need --seeds >= 1, --limit > 0, and --max-runs >= {min_runs}", file=sys.stderr)
+        return 2
     if a.warmup is None:
         v = "sim/version.json"
         a.warmup = int(setting(v, "device", "cpu") != "cpu" or setting(v, "engine_in_export", False) is True)
@@ -164,6 +168,10 @@ def main():
 
     def pair(env, i):
         got = kept.get((env, i)) or {s: run(env, i, s) for s in (("without", "with") if i % 2 == 0 else ("with", "without"))}
+        for s in ("without", "with"):
+            w = got[s].get("wall_s")
+            if not (isinstance(w, (int, float)) and not isinstance(w, bool) and math.isfinite(w) and w > 0):
+                raise RuntimeError(f"{env} pair {i} ({s}): wall_s must be a positive number (got {w!r})")
         if (env, i) not in kept:
             a.out.mkdir(parents=True, exist_ok=True)
             with log.open("a") as f:

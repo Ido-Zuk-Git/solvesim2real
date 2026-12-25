@@ -46,8 +46,16 @@ MIN_PAIRS, MIN_FLIPS, ALPHA = 10, 3, 0.05
 def parse_seeds(text):
     out = []
     for part in text.split(","):
-        a, _, b = part.strip().partition("-")
-        out += range(int(a), int(b or a) + 1)
+        p = part.strip()
+        if not p:
+            continue
+        a, sep, b = p.partition("-")
+        lo, hi = int(a), int(b) if sep else int(a)
+        if lo > hi:
+            raise ValueError(f"empty seed range '{p}'")
+        out += range(lo, hi + 1)
+    if not out:
+        raise ValueError("--seeds must not be empty")
     return sorted(set(out))
 
 
@@ -160,6 +168,12 @@ def summarise(results, harmless, inert=()):
     return {"verdict": verdict, "p": p, "line": line, "fix": fix, "harmless": harm}
 
 
+def inert_sides(hashes):
+    """The (side, scene) pairs whose non-empty, complete state hashes match `as_is`."""
+    return [(s, c) for s, c in hashes if s != "as_is" and hashes[s, c] and None not in hashes[s, c]
+            and hashes[s, c] == hashes.get(("as_is", c))]
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -178,6 +192,10 @@ def main():
         seeds, (metric, op, limit) = parse_seeds(a.seeds), parse_success(a.success)
         scenes = [s.split("=", 1) for s in a.scene] or [["scene", scene_md_run(ws)]]
         missing = [str(p) for p in [a.fix, *a.harmless] if not p.is_file()]
+        if a.jobs < 1:
+            raise ValueError(f"--jobs must be >= 1 (got {a.jobs})")
+        if a.repeats is not None and a.repeats < 1:
+            raise ValueError(f"--repeats must be >= 1 (got {a.repeats})")
         if len({s[0] for s in scenes}) < len(scenes):
             raise ValueError("two scenes have the same label")
         if missing or not all(len(s) == 2 and s[1] for s in scenes):
@@ -217,7 +235,7 @@ def main():
             hashes.setdefault((job["side"], job["key"][0]), []).append((rec or {}).get("state_hash"))
             votes.setdefault(job["key"], {}).setdefault(job["side"], []).append(ok)
     results = {k: {s: None if None in v else sum(v) * 2 > len(v) for s, v in r.items()} for k, r in votes.items()}
-    inert = [(s, c) for s, c in hashes if s != "as_is" and None not in hashes[s, c] and hashes[s, c] == hashes["as_is", c]]
+    inert = inert_sides(hashes)
     out = summarise(results, [s for s in sides if s.startswith("harmless")], inert)
     out.update(seeds=seeds, scenes=dict(scenes), success=a.success, repeats=a.repeats, base=a.base, errors=errors,
                diffs={s: {"file": str(d), "sha256": sha(d)} for s, d in sides.items() if d},
