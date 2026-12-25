@@ -1,0 +1,289 @@
+{
+  "schema_version": 2,
+  "benchmark": "robosuite",
+  "case": "wipe",
+  "scene": "table_wiping",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-24-shahar-ship-it-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.4.0",
+        "commit": "a20d22c812330bf5ac4c074a0f2ea159ce5dcfde"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "judge": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "corrector": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "reviewer": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        }
+      },
+      "contributor": "shahar-ship-it",
+      "status": "finished",
+      "started": "2026-12-24T18:27:01Z",
+      "updated": "2026-12-24T20:57:16Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.9.0",
+        "python": "3.13.11"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "failed",
+          "started": "2026-12-24T18:27:01Z",
+          "ended": "2026-12-24T18:27:04Z",
+          "duration_s": 2.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": null,
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-24T18:27:01Z",
+              "end": "2026-12-24T18:27:04Z",
+              "duration_s": 2.5,
+              "exit": 1,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-24T18:42:16Z",
+          "ended": "2026-12-24T20:03:57Z",
+          "duration_s": 4901.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": null,
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-24T18:42:16Z",
+              "end": "2026-12-24T20:03:57Z",
+              "duration_s": 4901.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-24T20:15:30Z",
+          "ended": "2026-12-24T20:32:40Z",
+          "duration_s": 1030.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-24T20:15:30Z",
+              "end": "2026-12-24T20:32:40Z",
+              "duration_s": 1030.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-24T20:32:51Z",
+          "ended": "2026-12-24T20:57:16Z",
+          "duration_s": 1465.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-24T20:32:51Z",
+              "end": "2026-12-24T20:57:16Z",
+              "duration_s": 1465.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        }
+      ],
+      "findings": [],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "Panda arm far too heavy to accelerate: placeholder armature and inertias"
+        },
+        {
+          "id": "C02",
+          "title": "Wiping pad slides almost without friction"
+        },
+        {
+          "id": "C03",
+          "title": "Panda joint friction and damping are generic defaults"
+        },
+        {
+          "id": "C04",
+          "title": "Panda joint 5 may use 80 Nm; the real limit is 12 Nm"
+        },
+        {
+          "id": "C05",
+          "title": "Table friction randomization does nothing"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Panda arm far too heavy to accelerate: placeholder armature and inertias",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 joint armature defaults to 5/(i+1) = 5, 2.5, 1.67, 1.25, 1, 0.83, 0.71 kg m^2 for any robot whose XML gives none; the code comment calls it \"small\"",
+              "P2 link inertias are round placeholders (0.3, 0.3, 0.2, 0.2, 0.2, 0.1, 0.05 kg m^2 on every axis), and the bare flange `right_hand` carries 0.5 kg and 0.05 kg m",
+              "P3 the 30 g wiping pad has 0.01 kg m^2 on every axis; a uniform 12 x 5 x 3 cm box of 30 g has at most 4.2e-5"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "Wiping pad slides almost without friction",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "Panda joint friction and damping are generic defaults",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 1,
+            "title": "Panda joint 5 may use 80 Nm; the real limit is 12 Nm",
+            "rank": 4,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C05",
+            "round": 1,
+            "title": "Table friction randomization does nothing",
+            "rank": 5,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [],
+        "fixes": []
+      },
+      "results_dir": null,
+      "note": "Stopped by the user after the Scout, before any Investigator. The top candidate (C01, Panda placeholder armature) is already corrected in the open upstream PR https://github.com/ARISE-Initiative/robosuite/pull/878, found in the libero-pro ketchup case. No finding was judged or verified here."
+    }
+  ]
+}
