@@ -155,8 +155,11 @@ def default_case_dir() -> Path | None:
 
 def apply_diff(lc, root: Path, diff: Path, what: str, commit: str, with_base: bool = False) -> None:
     """git apply --check, then apply, inside root; exit code 4 naming `what` ("base" or "diff") if it fails."""
+    # Stop git from walking up to an enclosing workspace repository when root (an export with no .git) sits inside one.
+    env = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE")}
+    env["GIT_CEILING_DIRECTORIES"] = str(root.resolve().parent)
     for args in (["--check"], []):  # check first, then apply; fail loudly with git's message
-        r = lc.run_plain(["git", "apply", "--whitespace=nowarn", *args, str(diff)], cwd=root, check=False)
+        r = lc.run_plain(["git", "apply", "--whitespace=nowarn", *args, str(diff)], cwd=root, env=env, check=False)
         if r.returncode != 0:
             raise lc.LoopError(f"{what} {diff} does not apply to the simulator at {commit[:12]}"
                                f"{' (with the base applied)' if with_base else ''}:\n{r.stderr.strip()}", 4)

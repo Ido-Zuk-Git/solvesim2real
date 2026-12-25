@@ -339,6 +339,38 @@ class RobosuiteExample(unittest.TestCase):
                 self.assertEqual(dest, custom / name)
                 self.assertTrue((dest / example_run.MARKER).is_file())
 
+    def test_run_export_applies_diff_inside_git_workspace(self):
+        with tempfile.TemporaryDirectory() as t:
+            ws = Path(t) / "ws"
+            ws.mkdir()
+            subprocess.run(["git", "init", "-q"], cwd=ws, check=True)
+            repo = ws / "sim" / "sim-repo"
+            (repo / "pkg").mkdir(parents=True)
+            (repo / "pkg" / "__init__.py").write_text("X = 1\n")
+            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            subprocess.run(["git", "add", "-A"], cwd=repo, check=True)
+            subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a@b", "commit", "-qm", "init"],
+                           cwd=repo, check=True)
+            commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, text=True, capture_output=True,
+                                    check=True).stdout.strip()
+            (repo / "pkg" / "__init__.py").write_text("X = 2\n")
+            patch = subprocess.run(["git", "diff"], cwd=repo, text=True, capture_output=True, check=True).stdout
+            subprocess.run(["git", "checkout", "--", "pkg/__init__.py"], cwd=repo, check=True)
+            diff_file = ws / "fix.diff"
+            diff_file.write_text(patch)
+            bad_diff = ws / "bad.diff"
+            bad_diff.write_text(patch.replace("X = 1", "X = 999"))
+            v = {"package": "pkg", "commit": commit, "clone": repo}
+
+            env_clean = {k: val for k, val in os.environ.items() if k != "PJL_TMP"}
+            with mock.patch.object(example_run, "WS", ws), mock.patch.dict(os.environ, env_clean, clear=True):
+                dest = example_run.get_export(v, None, diff_file)
+                self.assertEqual(dest.parent, ws / "sim" / ".exports")
+                self.assertEqual((dest / "pkg" / "__init__.py").read_text(), "X = 2\n")
+                with self.assertRaises(Exception) as ctx:
+                    example_run.get_export(v, None, bad_diff)
+                self.assertEqual(getattr(ctx.exception, "code", None), 4)
+
 
 if __name__ == "__main__":
     unittest.main()
