@@ -434,8 +434,8 @@ the shell that starts `launch.py` (agents inherit them).
 - **Operating system:** Linux or macOS. The tools lock with Python's `fcntl.flock`, on both; for
   available memory (`pjl/lib/common.py`, `memfree_mb`), Linux reads `/proc/meminfo`
   (`MemAvailable`) and macOS falls back to `vm_stat` (free, inactive and speculative pages). On
-  macOS, set `PJL_CAP_MODE=none` (no systemd user session), set `PJL_CHROME` to the browser binary,
-  and set `PJL_FFMPEG` if `ffmpeg` is not on `PATH`.
+  macOS, set `PJL_CAP_MODE=none` (no systemd user session), and set `PJL_FFMPEG` if `ffmpeg` is not
+  on `PATH`.
 - **`python3`** (3.9 or newer, standard library only) for the core tools; `git`; `tar`.
 - **Memory caps** (`pjl/capped.sh`): by default a transient systemd user scope with a memory and swap
   limit. Where there is no systemd user session (including macOS), `PJL_CAP_MODE=none` runs jobs
@@ -445,9 +445,10 @@ the shell that starts `launch.py` (agents inherit them).
   without `ffprobe` are not enough; without `ffmpeg` no videos can be made and the Uplift's checks
   fail).
 - **Headless browser** for `render.py`: a Chromium-family browser at `$PJL_CHROME`, else the newest one in
-  this user's Playwright browser cache (Linux path; on macOS set `PJL_CHROME`). Shared libraries or math fonts the system lacks may be unpacked
-  without root into `pjl/.render-libs/root` (git-ignored; for example with `apt-get download <package>`
-  and `dpkg -x <deb> pjl/.render-libs/root` on Debian-family systems); without the math fonts, Greek
+  this user's Playwright browser cache, else, on macOS, a standard app of that family
+  (such as Google Chrome) in `/Applications` or `~/Applications`. On Linux, shared libraries or math
+  fonts the system lacks may be unpacked without root into `pjl/.render-libs/root` (git-ignored;
+  for example with `apt-get download <package>` and `dpkg -x <deb> pjl/.render-libs/root` on Debian-family systems); without the math fonts, Greek
   letters in MathML may show as boxes.
 - **PDF text tool (optional):** a command-line PDF reader such as `pdftotext` (or `pdftoppm`) on
   `PATH`, so roles can read manufacturer datasheets and manuals published as PDF.
