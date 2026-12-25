@@ -309,7 +309,7 @@ The **working directory** (the workspace) is the directory that contains `pjl/`.
 from it.
 ```
 pjl/                   this framework: docs, core tools (lib/common.py, capped.sh), records, candidates, cases/, fixes/, logs/
-SIMULATION.json        the pointer to the simulation (init_workspace.py, from the registry): read only
+SIMULATION.json        the pointer to the simulation, and the findings already known on its simulator (init_workspace.py, from the registry): read only
 cases/<scene>/         the scene (Uplift): read it, never edit it (Uplift: rule 4)
 sim/<simulator>/       READ-ONLY reference clone of the simulator, checked out at the pinned commit
 sim/tools/             the scene commands (Uplift; SCENE.md, ## commands)

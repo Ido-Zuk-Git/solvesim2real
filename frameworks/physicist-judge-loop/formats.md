@@ -199,7 +199,7 @@ Top: C<nn> — <one line: why this one first>
 - parts: <"none" for a single suspicion; for a merged candidate, one line on why the parts belong together, then:>
   - P1 <one line> | <path/to/file.py:LINE> | <quick check of this part>
   - P2 <one line> | <path/to/file.py:LINE> | <quick check of this part>
-- history: <"none", or the earlier round(s) that tried this, and what is new since>
+- history: <"none", or the earlier round(s) or known finding (another run's id) that tried this, and what is new since>
 - why_suspect: <why this looks wrong>
 - quick_check: <what you measured or read, with the command or source>
 - reference: <real-world source: URL and what was read there, or "estimate: <basis>">
@@ -210,6 +210,7 @@ Top: C<nn> — <one line: why this one first>
 
 ## Parked
 - <suspected bug inside the engine's compiled code that cannot be probed through the simulator, one line, with where it was seen (only when `engine_in_export` is false)>
+- <known: a finding of another run (`known_findings` in `SIMULATION.json`) already sent upstream that acts in this scene: its id, its pull request, and what it does here>
 ````
 
 ## case.md
