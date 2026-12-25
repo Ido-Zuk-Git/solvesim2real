@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import os
 import re
 import subprocess
 import sys
@@ -27,11 +28,18 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WS = HERE.parent
+RAW_WS = Path(os.path.abspath(__file__)).parent.parent
 FW_ID = "physicist-judge-loop"
+sys.path.insert(0, str(HERE / "lib"))
+from paths import path_aliases   # noqa: E402
 
 
 def scrub(t: str) -> str:
-    return t.replace(str(WS), "<workspace>").replace(str(Path.home()), "~")
+    for p in path_aliases(WS, RAW_WS):
+        t = t.replace(p, "<workspace>")
+    for p in path_aliases(Path.home()):
+        t = t.replace(p, "~")
+    return t
 
 
 def lessons() -> list[str]:

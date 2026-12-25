@@ -57,6 +57,9 @@ from pathlib import Path
 FW = Path(__file__).resolve().parent   # this framework's files (framework.json)
 HERE = FW                              # the workspace's pjl/ (set by --workspace)
 WS = HERE.parent
+RAW_WS = Path(os.path.abspath(__file__)).parent.parent
+sys.path.insert(0, str(FW / "lib"))
+from paths import path_aliases   # noqa: E402
 MAX_FILE = 3_000_000
 SKIP_DIRS = {"runs", "__pycache__", ".git"}
 SKIP_FILES = {"card.html", "send_card.html", "explanation_inlined.html", "improvement.md", "improvement_pr.md"}
@@ -198,8 +201,17 @@ def read_launches(logs: Path, tested_ids: set) -> list[dict]:
 
 
 
-HOME_PATH = re.compile(re.escape(str(Path.home())) + r"""(/[^\s"'`()<>|;,]*)?""")
-TMP_PATH = re.compile(r"""(?<![\w.~/])/(?:var/)?tmp(/[^\s"'`()<>|;,}]*)?""")
+def _home_re() -> re.Pattern | None:
+    paths = path_aliases(Path.home())
+    if not paths:
+        return None
+    alts = "|".join(re.escape(p) for p in paths)
+    return re.compile(f"(?:{alts})" + r"""(/[^\s"'`()<>|;,]*)?""")
+
+
+WS_PATHS = path_aliases(WS, RAW_WS)
+HOME_PATH = _home_re()
+TMP_PATH = re.compile(r"""(?<![\w.~/])/(?:private/)?(?:var/)?tmp(/[^\s"'`()<>|;,}]*)?""")
 
 
 def _last(m, prefix=""):
@@ -207,10 +219,19 @@ def _last(m, prefix=""):
     return (f"{prefix}{tail}" if prefix else f"<{tail}>") if tail else (prefix.rstrip("/") or "<home>")
 
 
+def scrub_ws(text: str) -> str:
+    """Replace every spelling of the workspace root (resolved or symlinked) with <workspace>."""
+    for p in WS_PATHS:
+        text = text.replace(p, "<workspace>")
+    return text
+
+
 def scrub(text: str) -> str:
-    """Paths under the home directory (outside the workspace) name the user and private folders: only the last part is
-    kept, as <python>; a temporary path becomes <tmp>/<its last part>."""
-    text = HOME_PATH.sub(lambda m: _last(m), text)
+    """Workspace paths become <workspace>; other paths under the home directory name the user and private folders so
+    only the last part is kept, as <python>; a temporary path becomes <tmp>/<its last part>."""
+    text = scrub_ws(text)
+    if HOME_PATH:
+        text = HOME_PATH.sub(lambda m: _last(m), text)
     return TMP_PATH.sub(lambda m: _last(m, "<tmp>/") if m.group(1) else "<tmp>", text)
 
 
@@ -358,10 +379,16 @@ def main(argv=None) -> int:
     ap.add_argument("--note", help="a note on the run")
     ap.add_argument("--workspace", type=Path, help="the workspace root (default: the folder that holds this pjl/)")
     a = ap.parse_args(argv)
-    global HERE, WS
+    global HERE, WS, WS_PATHS, HOME_PATH
     if a.workspace:
         WS = a.workspace.resolve()
         HERE = WS / "pjl"
+        WS_PATHS = path_aliases(WS, a.workspace)
+    else:
+        HERE = FW
+        WS = HERE.parent
+        WS_PATHS = path_aliases(WS, RAW_WS)
+    HOME_PATH = _home_re()
     repo = a.repo.resolve()
     sim_ptr = WS / "SIMULATION.json"   # what tools/init_workspace.py pointed this workspace at
     if sim_ptr.is_file() and not a.force:
@@ -647,7 +674,7 @@ def main(argv=None) -> int:
             elif src.name == "send_verdict.md":
                 out.write_text(verdict_only(src, SEND_LINE), encoding="utf-8")
             elif src.suffix in TEXT:
-                t = src.read_text(encoding="utf-8", errors="replace").replace(str(WS), "<workspace>")
+                t = scrub_ws(src.read_text(encoding="utf-8", errors="replace"))
                 t = ATTRIBUTION.sub("", t)   # "Generated with <agent tool>" lines: not part of the results
                 for why in reasons:   # a quoted verdict keeps its decision, not the human's words
                     t = re.sub(r"\s*:\s*" + re.escape(why), "", t).replace(why, "(the human's reason, not published)")
@@ -775,7 +802,7 @@ def main(argv=None) -> int:
             f["upstream_pr"] = tracked[f["upstream_pr"]["url"]]
     rec["runs"] = [r for r in rec["runs"] if r["id"] != run_id] + [run]
     rec_path.parent.mkdir(parents=True, exist_ok=True)
-    text = json.dumps(rec, indent=2, ensure_ascii=False).replace(str(WS), "<workspace>")
+    text = json.dumps(rec, indent=2, ensure_ascii=False)
     rec_path.write_text(scrub(text) + "\n", encoding="utf-8")
     print(f"record: {rec_path}")
     return 0
