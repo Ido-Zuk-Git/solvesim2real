@@ -23,6 +23,7 @@ virtual machine or a separate user account with no access to your other files an
 |---|---|---|
 | Claude Code (`claude -p`) | `claude -p {prompt} --model {model} --output-format stream-json --verbose --permission-mode acceptEdits --allowedTools=...` | **tested** (the Physicist–Judge Loop's first runs) |
 | OpenAI Codex CLI (`codex exec`) | `codex exec --json -m {model} -C {workspace} -s workspace-write --skip-git-repo-check -o {final} {prompt}` | **untested** (flags checked only against `codex exec --help`; its sandbox may block network access) |
+| Google Gemini CLI (`gemini -p`) | `gemini -p {prompt} -m {model} --output-format stream-json --approval-mode yolo` | **untested** (flags checked against official Gemini CLI docs and source; `--approval-mode yolo` auto-approves all tool and shell calls) |
 
 Adding an agent is a welcome contribution: add an entry with `"tested": false`; set it to `true`
 only in a pull request that reports a real framework run with it. A framework may also accept a

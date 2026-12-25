@@ -89,6 +89,43 @@ def final_message(raw: str, output: str, final_file: Path | None):
                         "tokens": {k: u.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens",
                                                          "cache_creation_input_tokens") if k in u}}
                 return str(o.get("result") or ""), info
+    if output == "gemini-stream-json":
+        chunks, last_text, info = [], None, {}
+
+        def flush():
+            nonlocal last_text
+            if chunks:
+                joined = "".join(chunks)
+                if joined.strip():
+                    last_text = joined
+                chunks.clear()
+
+        for line in raw.splitlines():
+            try:
+                o = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(o, dict):
+                continue
+            t = o.get("type")
+            if t == "message" and o.get("role") == "assistant":
+                c = o.get("content")
+                if isinstance(c, str) and c:
+                    if not o.get("delta"):
+                        flush()
+                    chunks.append(c)
+            elif t in ("tool_use", "tool_result") or (t == "message" and o.get("role") == "user"):
+                flush()
+            elif t == "result":
+                s = o.get("stats") if isinstance(o.get("stats"), dict) else {}
+                info = {"is_error": o.get("status") != "success",
+                        "tokens": {k: s[k] for k in ("input_tokens", "output_tokens", "cached", "total_tokens")
+                                   if k in s}}
+                if "tool_calls" in s:
+                    info["tool_calls"] = s["tool_calls"]
+        flush()
+        if last_text is not None or info:
+            return last_text, info
     if final_file is not None and final_file.is_file():
         return final_file.read_text(encoding="utf-8", errors="replace"), {}
     return None, {}

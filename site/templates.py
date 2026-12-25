@@ -84,7 +84,7 @@ LEDGER_HEAD = ('<thead><tr><th>Simulation</th><th>Engine</th><th>Phases · agent
 def legend(fw_legend: str) -> str:
     return (f'<div class="legend"><span><i class="sw d"></i>done</span><span><i class="sw h"></i>human verification</span>'
             f'<span><i class="sw r"></i>running</span><span><i class="sw"></i>not reached</span><span>{e(fw_legend)}</span>'
-            '<span>cc Claude Code · cx Codex · hu human</span></div>')
+            '<span>cc Claude Code · cx Codex · ge Gemini CLI · hu human</span></div>')
 
 
 SAT_LABEL = {"not_saturated": "not saturated", "saturated": "saturated", "borderline": "borderline",
