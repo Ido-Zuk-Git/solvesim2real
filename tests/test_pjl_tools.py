@@ -280,9 +280,10 @@ class Suite(unittest.TestCase):
 
 
 class Render(unittest.TestCase):
-    def _touch(self, path: Path) -> Path:
+    def _touch(self, path: Path, executable: bool = True) -> Path:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("")
+        path.chmod(0o755 if executable else 0o644)
         return path
 
     def test_pjl_chrome_override(self):
@@ -342,6 +343,25 @@ class Render(unittest.TestCase):
                 self.assertEqual(render.find_chrome(), str(sys_chrome))
                 pw = self._touch(home / "Library/Caches/ms-playwright/chromium-1150/chrome-mac/Chromium.app/Contents/MacOS/Chromium")
                 self.assertEqual(render.find_chrome(), str(pw))
+
+    def test_find_chrome_skips_non_executable(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            home, apps = root / "home", root / "Applications"
+            env = {k: v for k, v in os.environ.items() if k != "PJL_CHROME"}
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(render.Path, "home", return_value=home), \
+                    mock.patch.object(render, "MAC_APP_DIRS", (apps,)):
+                with mock.patch.object(render.sys, "platform", "darwin"):
+                    self._touch(home / "Library/Caches/ms-playwright/chromium-1208/chrome-mac/Chromium.app/Contents/MacOS/Chromium",
+                                executable=False)
+                    self._touch(apps / "Google Chrome.app/Contents/MacOS/Google Chrome", executable=False)
+                    good = self._touch(apps / "Chromium.app/Contents/MacOS/Chromium", executable=True)
+                    self.assertEqual(render.find_chrome(), str(good))
+                with mock.patch.object(render.sys, "platform", "linux"):
+                    self._touch(home / ".cache/ms-playwright/chromium-1208/chrome-linux/chrome", executable=False)
+                    good = self._touch(home / ".cache/ms-playwright/chromium-1140/chrome-linux/chrome", executable=True)
+                    self.assertEqual(render.find_chrome(), str(good))
 
     def test_find_chrome_missing_error(self):
         with tempfile.TemporaryDirectory() as t:

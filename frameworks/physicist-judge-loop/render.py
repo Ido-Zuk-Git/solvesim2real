@@ -81,8 +81,12 @@ def _natural_key(s):
     return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", s)]
 
 
+def _is_exec(p):
+    return p.is_file() and os.access(p, os.X_OK)
+
+
 def _newest_glob(root, patterns):
-    hits = [str(p) for pat in patterns for p in root.glob(pat) if p.is_file()]
+    hits = [str(p) for pat in patterns for p in root.glob(pat) if _is_exec(p)]
     return sorted(hits, key=_natural_key)[-1] if hits else None
 
 
@@ -104,7 +108,7 @@ def find_chrome():
         for app_dir in (*MAC_APP_DIRS, home / "Applications"):
             for rel in MAC_APP_BUNDLES:
                 p = app_dir / rel
-                if p.is_file():
+                if _is_exec(p):
                     return str(p)
         raise SystemExit(
             "render.py: no Chromium browser found in ~/Library/Caches/ms-playwright, /Applications, "
