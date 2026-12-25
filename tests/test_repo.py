@@ -777,6 +777,38 @@ class Tools(unittest.TestCase):
         self.assertIn("tools/check_ownership.py", wf)
         self.assertIn("maintainer-override", (REPO / "CONTRIBUTING.md").read_text())
 
+    def test_ownership_of_moved_files(self):
+        """On a real git history: a file moved out of (or renamed inside) another contributor's results folder is a
+        change of that run; the contributor may do it, however their user name is capitalised."""
+        tmp = Path(tempfile.mkdtemp(prefix="ss2r-own-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        git = lambda *x: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *x], cwd=tmp,
+                                        check=True, **NO_TTY)
+        check = lambda author: run([PY, str(REPO / "tools/check_ownership.py"), "--root", str(tmp), "--base", "base",
+                                    "--author", author], tmp)
+        rec = tmp / f"registry/progress/{TB}/{TS}.json"
+        rec.parent.mkdir(parents=True)
+        rec.write_text(json.dumps({"benchmark": TB, "case": TC, "runs": [{"id": "r1", "contributor": "alice"}]}))
+        results = f"contributions/{TB}/{TS}/r1"
+        (tmp / results).mkdir(parents=True)
+        for name in ("case.md", "mesure d'\u00e9t\u00e9.md"):   # git quotes the second name unless asked not to
+            (tmp / results / name).write_text(f"what the run found, in {name}\n" * 5)
+        git("init", "-q")
+        git("add", "-A")
+        git("commit", "-qm", "base")
+        git("branch", "base")
+        for src, dst in (("case.md", "elsewhere.md"), ("case.md", f"{results}/other.md"),
+                         ("mesure d'\u00e9t\u00e9.md", "elsewhere.md")):
+            with self.subTest(src=src, dst=dst):
+                git("reset", "-q", "--hard", "base")
+                git("mv", f"{results}/{src}", dst)
+                git("commit", "-qm", "move")
+                r = check("bob")
+                self.assertEqual(r.returncode, 1, r.stdout)
+                self.assertIn(f"changes {results}/{src}", r.stdout)
+                for owner in ("alice", "Alice"):
+                    self.assertEqual(check(owner).returncode, 0, owner)
+
     def test_workflows(self):
         """The tracker commits the progress records, pins its third-party action to a commit, and fails visibly; the site
         rebuilds when the start prompt changes, and only the deploy job may write to Pages."""
