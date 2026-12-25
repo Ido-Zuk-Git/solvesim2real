@@ -862,8 +862,10 @@ class Tools(unittest.TestCase):
         self.assertRegex(wf, r"(?m)^  validate:$")   # the check branch protection requires
 
     def test_compile_all(self):
+        """Every script of this repository compiles on the Python that runs the tests.  Not contributions/: evidence scripts
+        are records of a run, written for that run's own Python."""
         for p in REPO.rglob("*.py"):
-            if "dist" in p.parts:
+            if "dist" in p.parts or p.relative_to(REPO).parts[0] == "contributions":
                 continue
             compile(p.read_text(encoding="utf-8"), str(p), "exec")
 
