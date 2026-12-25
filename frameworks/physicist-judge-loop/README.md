@@ -243,7 +243,8 @@ NN counts rounds from 01.
 9. Export the run, at this or any earlier stop (only candidates, a case ruled not a bug or rejected,
    a verified finding without a fix, an approved fix, a fix sent upstream), from the workspace root:
    `python3 pjl/export.py --repo <your SolveSim2Real checkout> --benchmark <id> --case <case id>
-   --contributor <GitHub user> [--verifier <GitHub user>] [--pr <fix id>=<upstream PR URL>]`; then
+   --contributor <GitHub user> [--verifier <GitHub user>] [--pr <fix id>=<upstream PR URL>]`, with
+   `--ended` when the human stopped the run for good (otherwise its case stays taken); then
    `python3 tools/validate.py` in the checkout, and a pull request there (CONTRIBUTING.md).
 
 The loop stops when the Scout finds no candidate worth a case, or the human says stop. A blocked
