@@ -614,7 +614,7 @@ class Export(unittest.TestCase):
             f"## claim\nIt is wrong.\n## kind\nwrong parameter\n## note\n"
             f"via link {ws_link}/sim and real {ws_real}/sim; "
             f"tools {home_link}/bin/python and {real_home.resolve()}/other/tool; "
-            f"tmp /private/tmp/exports/sim-pinned\n"
+            f"tmp /private/tmp/exports/sim-pinned and /private/var/tmp/exports/sim-var\n"
         )
         (ws / "pjl/export_notes.md").write_text(
             f"Checked in {ws_link} and {ws_real}, outside {home_link}/cfg/file.txt\n"
@@ -636,7 +636,7 @@ class Export(unittest.TestCase):
                 readme = (out / "README.md").read_text()
                 rec_txt = (self.repo / f"registry/progress/{TB}/{TS}.json").read_text()
                 self.assertIn("via link <workspace>/sim and real <workspace>/sim; tools <python> and <tool>; "
-                              "tmp <tmp>/sim-pinned", case_md)
+                              "tmp <tmp>/sim-pinned and <tmp>/sim-var", case_md)
                 self.assertIn("Checked in <workspace> and <workspace>, outside <file.txt>", readme)
                 self.assertIn("exported from <workspace> (<workspace>)", rec_txt)
                 for leaked in (str(ws_link), str(ws_real), str(home_link), str(real_home.resolve())):

@@ -52,13 +52,14 @@ import os
 import re
 import shutil
 import sys
-import tempfile
 from pathlib import Path
 
 FW = Path(__file__).resolve().parent   # this framework's files (framework.json)
 HERE = FW                              # the workspace's pjl/ (set by --workspace)
 WS = HERE.parent
 RAW_WS = Path(os.path.abspath(__file__)).parent.parent
+sys.path.insert(0, str(FW / "lib"))
+from paths import path_aliases   # noqa: E402
 MAX_FILE = 3_000_000
 SKIP_DIRS = {"runs", "__pycache__", ".git"}
 SKIP_FILES = {"card.html", "send_card.html", "explanation_inlined.html", "improvement.md", "improvement_pr.md"}
@@ -200,74 +201,17 @@ def read_launches(logs: Path, tested_ids: set) -> list[dict]:
 
 
 
-def _path_aliases(path: Path, *extra: Path | str | None) -> list[str]:
-    """Every spelling of `path` (resolved, unresolved, via PWD, home/temp symlink or /private) that resolves to it,
-    longest first so a shorter alias cannot match only part of a longer one."""
-    real = path.resolve()
-    cands = [real, Path(os.path.abspath(path)), *(Path(os.path.abspath(x)) for x in extra if x)]
-    pwd = os.environ.get("PWD")
-    if pwd and os.path.isabs(pwd):
-        p_raw = Path(os.path.normpath(pwd))
-        try:
-            p_real = p_raw.resolve()
-        except OSError:
-            p_real = None
-        if p_real:
-            cands += [p_raw / b.relative_to(p_real) for b in list(cands) if b.is_relative_to(p_real)]
-            for anc in (p_raw, *p_raw.parents):
-                try:
-                    if anc.resolve() == real:
-                        cands.append(anc)
-                        break
-                except OSError:
-                    pass
-            try:
-                if Path.cwd().resolve() == p_real:
-                    cands += [Path(os.path.normpath(os.path.join(pwd, str(x))))
-                              for x in extra if x and not os.path.isabs(x)]
-            except OSError:
-                pass
-    prefixes = []
-    for raw in (Path.home(), Path(tempfile.gettempdir()),
-                *(Path(v) for k in ("HOME", "TMPDIR") if (v := os.environ.get(k)))):
-        a = Path(os.path.abspath(raw))
-        try:
-            r = a.resolve()
-        except OSError:
-            continue
-        if a != r:
-            prefixes.append((r, a))
-    out = {str(real).rstrip("/")} - {""}
-    for c in cands:
-        s = str(c)
-        variants = [c] + ([Path(s[len("/private"):])] if s.startswith("/private/")
-                          else [Path("/private" + s)] if s.startswith("/") else [])
-        for pre_real, pre_raw in prefixes:
-            for v in list(variants):
-                if v.is_relative_to(pre_real):
-                    variants.append(pre_raw / v.relative_to(pre_real))
-                elif v.is_relative_to(pre_raw):
-                    variants.append(pre_real / v.relative_to(pre_raw))
-        for v in variants:
-            try:
-                if v.resolve() == real and (sv := str(v).rstrip("/")):
-                    out.add(sv)
-            except OSError:
-                pass
-    return sorted(out, key=len, reverse=True)
-
-
 def _home_re() -> re.Pattern | None:
-    paths = _path_aliases(Path.home())
+    paths = path_aliases(Path.home())
     if not paths:
         return None
     alts = "|".join(re.escape(p) for p in paths)
     return re.compile(f"(?:{alts})" + r"""(/[^\s"'`()<>|;,]*)?""")
 
 
-WS_PATHS = _path_aliases(WS, RAW_WS)
+WS_PATHS = path_aliases(WS, RAW_WS)
 HOME_PATH = _home_re()
-TMP_PATH = re.compile(r"""(?<![\w.~/])/(?:(?:private|var)/)?tmp(/[^\s"'`()<>|;,}]*)?""")
+TMP_PATH = re.compile(r"""(?<![\w.~/])/(?:private/)?(?:var/)?tmp(/[^\s"'`()<>|;,}]*)?""")
 
 
 def _last(m, prefix=""):
@@ -439,11 +383,11 @@ def main(argv=None) -> int:
     if a.workspace:
         WS = a.workspace.resolve()
         HERE = WS / "pjl"
-        WS_PATHS = _path_aliases(WS, a.workspace)
+        WS_PATHS = path_aliases(WS, a.workspace)
     else:
         HERE = FW
         WS = HERE.parent
-        WS_PATHS = _path_aliases(WS, RAW_WS)
+        WS_PATHS = path_aliases(WS, RAW_WS)
     HOME_PATH = _home_re()
     repo = a.repo.resolve()
     sim_ptr = WS / "SIMULATION.json"   # what tools/init_workspace.py pointed this workspace at
