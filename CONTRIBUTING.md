@@ -43,7 +43,8 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
    cd ../solvesim2real && python3 tools/validate.py
    ```
    You may also submit a run that has not reached a fix yet (candidates, a withdrawn or rejected
-   case): that is progress too.
+   case): that is progress too. If you stop such a run for good, export it with `--ended` (and say why
+   with `--note`): it is then recorded as finished, and the case is open to others.
 
 ### What a simulation-correction pull request must contain
 - One progress record, `registry/progress/<benchmark>/<case slug>.json`, valid against

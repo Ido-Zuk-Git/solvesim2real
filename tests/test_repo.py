@@ -595,6 +595,33 @@ class Export(unittest.TestCase):
         self.assertEqual(templates.pr_state({"url": "https://github.com/a/b/pull/7", "state": None}), "not yet tracked")
         self.assertEqual(templates.NOT_A_FINDING, R.NOT_A_FINDING)
 
+    def test_ended_run_frees_its_case(self):
+        """A run stopped for good before its end is finished with --ended (active without): its findings keep their state,
+        and a launch that was cut off is not left running."""
+        ws = fake_workspace(self.tmp, send=None)
+        pjl = ws / "pjl"
+
+        def export(*extra):
+            r = self.export(ws, *extra)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
+            return json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())["runs"][0]
+        for ended, status in (((), "active"), (("--ended",), "finished")):   # an approved fix the human has not sent
+            run_ = export(*ended)
+            self.assertEqual((run_["status"], run_["findings"][0]["status"]), (status, "awaiting_send"))
+        shutil.rmtree(pjl / "fixes")
+        shutil.rmtree(pjl / "cases")
+        launches = (pjl / "logs/launches.jsonl").read_text().splitlines()
+        (pjl / "logs/launches.jsonl").write_text(launches[0] + "\n")   # the Scout was cut off: a transcript, no launch line
+        (pjl / "logs/scout-01.txt").unlink()
+        (pjl / "logs/scout-01.jsonl").write_text("{}\n")
+        (pjl / "logs/scout-01.err").write_text("")   # its time is the launch's start
+        (pjl / "candidates.md").unlink()
+        for ended, status, scout in (((), "active", "running"), (("--ended", "--note", "Stopped by the user."), "finished", "failed")):
+            run_ = export(*ended)
+            self.assertEqual((run_["status"], run_["phases"][-1]["status"]), (status, scout))
+        self.assertEqual(run_["note"], "Stopped by the user.")
+
     def test_hold_refuses_pr(self):
         ws = fake_workspace(self.tmp, send="HOLD s-F01: the cost is not measured on enough scenes\n")
         r = self.export(ws, "--pr", "s-F01=https://github.com/example/sim/pull/1", "--verifier", "octocat")

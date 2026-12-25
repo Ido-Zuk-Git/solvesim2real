@@ -3,7 +3,7 @@
 form of the framework contract) and a results folder.
 
     python3 pjl/export.py --repo PATH --benchmark ID --case CASE_ID [--run-id ID] [--contributor GITHUB_USER]
-                          [--replace] [--force]
+                          [--replace] [--force] [--ended]
                           [--verifier GITHUB_USER] [--orchestrator CLI:MODEL | --orchestrator human]
                           [--pr FIX_ID=URL ...] [--cost FIX_ID=PCT ...] [--omit PATH ...] [--record-only] [--record-out FILE] [--workspace DIR]
 
@@ -39,7 +39,9 @@ PATH (a branch of your fork):
 The agent of each phase comes from the launch log (the model as the agent CLI resolved it, from the first line of the
 role's transcript, when that line names it); the orchestrator from pjl/agent_choice.json or --orchestrator.  A launch
 without a launch line (its launcher was stopped) is recorded without a duration.  The run is "finished" when every
-finding has reached an end (sent, rejected, not a bug, withdrawn, stopped) and nothing is running.  In copied text the
+finding has reached an end (sent, rejected, not a bug, withdrawn, stopped) and nothing is running.  A run you stop for
+good before that (for example after the Scout) is "active", which keeps its case taken, unless you say --ended: then it
+is "finished", its findings keep the state they reached, and a launch that was cut off counts as failed.  In copied text the
 workspace path becomes <workspace>, any other path under your home directory becomes <its last part>, and a path under
 /tmp becomes <tmp>/<its last part>.
 Then run `python3 tools/validate.py` in PATH and open the pull request (CONTRIBUTING.md).
@@ -407,6 +409,8 @@ def main(argv=None) -> int:
                     help="replace a run with the same id recorded under another contributor (only your own)")
     ap.add_argument("--force", action="store_true",
                     help="export although --benchmark/--case differ from the workspace's SIMULATION.json")
+    ap.add_argument("--ended", action="store_true",
+                    help="the run was stopped for good: record it as finished, so that its case is open to others")
     ap.add_argument("--record-only", action="store_true", help="write only the progress record, copy no results")
     ap.add_argument("--record-out", type=Path, help="write the record to this file instead of the registry")
     ap.add_argument("--note", help="a note on the run")
@@ -555,7 +559,7 @@ def main(argv=None) -> int:
         fnd = finding_of(l)
         if not l["recorded"]:
             newest = all(not x["recorded"] for x in launches[i:])
-            status = "running" if newest and not l.get("has_txt") else "failed"
+            status = "running" if newest and not l.get("has_txt") and not a.ended else "failed"
             note = ("in progress when exported" if status == "running" else
                     "no launch line (its launcher was stopped): duration unknown")
             prev = [x for x in launches[:i] if x["recorded"] and finding_of(x)]
@@ -811,7 +815,7 @@ def main(argv=None) -> int:
     run = {"id": run_id,
            "framework": {"id": man["id"], "version": fwinfo.get("version") or man["version"], "commit": fwinfo.get("commit")},
            "agents": agents, "contributor": a.contributor,
-           "status": "finished" if (cf.is_file() and re.search(r"^Top:\s*none", cf.read_text(), re.M)) or (
+           "status": "finished" if a.ended or (cf.is_file() and re.search(r"^Top:\s*none", cf.read_text(), re.M)) or (
                findings and all(f["status"] in ENDED for f in findings) and not any(p["status"] == "running" for p in phases))
            else "active",
            "started": min(starts, key=lambda t: utc(t) if len(t) > 10 else t + "T00:00:00Z") if starts else None,
