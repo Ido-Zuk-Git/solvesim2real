@@ -45,7 +45,7 @@ REPO_URL = "https://github.com/Ido-Zuk-Git/solvesim2real"
 GITHUB_USER = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")   # a plain GitHub user name (bots and others: no link)
 START_PROMPT = HERE.parent / "START_PROMPT.md"   # the prompt to paste into a coding agent (home page, #correct)
 CNAME = "solvesim2real.com"
-AGENT_CODE = {"claude-code": "cc", "codex": "cx", "human": "hu"}
+AGENT_CODE = {"claude-code": "cc", "codex": "cx", "gemini-cli": "ge", "human": "hu"}
 _SRC_RE = re.compile(r"""(?<![\w-])(?:src|poster|href)\s*=\s*["']([^"'#?]+)""", re.I)
 
 

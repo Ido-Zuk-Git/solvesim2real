@@ -857,6 +857,54 @@ class Tools(unittest.TestCase):
         raw = '{"type":"x"}\n{"type":"result","result":"done","total_cost_usd":1.5,"usage":{"output_tokens":3}}\n'
         text, info = agentlib.final_message(raw, "claude-stream-json", None)
         self.assertEqual((text, info["cost_usd"], info["tokens"]["output_tokens"]), ("done", 1.5, 3))
+        g = agentlib.get("gemini-cli")
+        self.assertIsNotNone(g)
+        self.assertFalse(g["tested"])
+        self.assertEqual((g["program"], g["model_hint"], g["small_model_hint"], g["output"]),
+                         ("gemini", "pro", "flash", "gemini-stream-json"))
+        argv, shown = agentlib.build_argv(g, "pro", "hello world", Path("/w"), Path("/w/f.txt"))
+        self.assertEqual(argv, ["gemini", "-p", "hello world", "-m", "pro",
+                                "--output-format", "stream-json", "--approval-mode", "yolo", "--skip-trust"])
+        self.assertEqual(shown[shown.index("-p") + 1], "<prompt>")
+        g_raw = "\n".join(json.dumps(x) for x in [
+            {"type": "init", "session_id": "s1", "model": "gemini-2.5-pro"},
+            {"type": "message", "role": "user", "content": "hello world"},
+            {"type": "message", "role": "assistant", "content": "Checking files...", "delta": True},
+            {"type": "tool_use", "tool_name": "run_shell_command", "tool_id": "t1", "parameters": {}},
+            {"type": "tool_result", "tool_id": "t1", "status": "success", "output": "ok"},
+            {"type": "error", "severity": "warning", "message": "non-fatal warning"},
+            {"type": "message", "role": "assistant", "content": "Done. ", "delta": True},
+            {"type": "message", "role": "assistant", "content": "framework_feedback: none", "delta": True},
+            {"type": "result", "status": "success",
+             "stats": {"input_tokens": 120, "output_tokens": 15, "cached": 40, "total_tokens": 135, "tool_calls": 1,
+                       "models": {"gemini-2.5-pro": {"total_tokens": 135}}}},
+        ]) + "\n"
+        text, info = agentlib.final_message(g_raw, "gemini-stream-json", None)
+        self.assertEqual(text, "Done. framework_feedback: none")
+        self.assertEqual(info, {"is_error": False, "tool_calls": 1, "models": ["gemini-2.5-pro"],
+                                "tokens": {"input_tokens": 120, "output_tokens": 15, "cached": 40, "total_tokens": 135}})
+        # non-delta complete assistant message, error extraction (result.error, error event fallback, crash without result),
+        # truncated stream, and non-JSON fallback
+        text, info = agentlib.final_message(
+            '{"type":"message","role":"assistant","content":"first"}\n'
+            '{"type":"message","role":"assistant","content":"final"}\n', "gemini-stream-json", None)
+        self.assertEqual((text, info), ("final", {}))
+        text, info = agentlib.final_message(
+            '{"type":"result","status":"error","error":{"type":"API","message":"boom"},"stats":{"input_tokens":5}}\n',
+            "gemini-stream-json", None)
+        self.assertEqual((text, info), (None, {"is_error": True, "error": "boom", "tokens": {"input_tokens": 5}}))
+        text, info = agentlib.final_message(
+            '{"type":"error","severity":"error","message":"invalid stream"}\n'
+            '{"type":"result","status":"error","stats":{"input_tokens":7}}\n', "gemini-stream-json", None)
+        self.assertEqual((text, info), (None, {"is_error": True, "error": "invalid stream", "tokens": {"input_tokens": 7}}))
+        text, info = agentlib.final_message(
+            '{"type":"error","severity":"error","message":"fatal crash"}\n', "gemini-stream-json", None)
+        self.assertEqual((text, info), (None, {"is_error": True, "error": "fatal crash"}))
+        text, info = agentlib.final_message(
+            '{"type":"message","role":"assistant","content":"partial","delta":true}\n'
+            '{"type":"tool_use","tool_name":"x","tool_id":"1","parameters":{}}\n', "gemini-stream-json", None)
+        self.assertEqual((text, info), ("partial", {}))
+        self.assertEqual(agentlib.final_message("not json at all\n", "gemini-stream-json", None), (None, {}))
 
     def test_parse_pr(self):
         self.assertEqual(track_prs.parse_pr({"state": "closed", "merged_at": "2026-01-02T00:00:00Z",
