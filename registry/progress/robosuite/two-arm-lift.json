@@ -613,12 +613,12 @@
           },
           "upstream_pr": {
             "url": "https://github.com/ARISE-Initiative/robosuite/pull/887",
-            "state": null,
-            "created_at": null,
+            "state": "open",
+            "created_at": "2026-12-25T19:23:41Z",
             "merged_at": null,
             "closed_at": null,
-            "author": null,
-            "last_checked": null
+            "author": "amnon-tal",
+            "last_checked": "2026-12-26T11:02:55Z"
           },
           "contributor": "amnon-tal",
           "links": [
