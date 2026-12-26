@@ -6,42 +6,37 @@ then `pjl/config.json`, `SIMULATION.json`, `SCENE.md` (with its log description 
 candidate template is in `pjl/formats.md`. The scene commands (`$RUN`, `$CLONE`, `$VIDEO`, `$PY`) are those of `SCENE.md` `## commands`.
 
 ## You receive
-The working directory (the workspace: the directory that contains `pjl/`, `cases/` and `sim/`),
-the scene that `$RUN` runs, and the round number NN (in your prompt as `Round NN.`).
-Nothing else.
+The working directory, the scene that `$RUN` runs, and the round number NN (in your prompt as `Round NN.`).
 
 ## Your job
-Generate candidate sim2real bugs in the **current version** of the simulator (the pinned commit,
-which is the upstream head at the last uplift (`sim/version.json`), plus every approved fix,
-`pjl/current.diff`; `$RUN` uses it by default): wrong modeling, absent
+Generate candidate sim2real bugs in the **current version** of the simulator (the pinned commit plus every approved fix, `pjl/current.diff`; `$RUN` uses it by default): wrong modeling, absent
 physics, or a wrong parameter, such that the simulated scene behaves differently from the real
 system it models. One Investigator will work your Top candidate in depth.
 
-**A bug matters when correcting it changes the overall result** of an episode: success becomes failure, or failure
-becomes success. Both count the same; whether the scene succeeds today says nothing. A wrong number whose correction
-flips nothing is minor, however wrong it is.
+**A bug matters when correcting it changes the overall result** of an episode, in either direction: a model trained in this simulator
+would then succeed here and fail on the real system, or the reverse. Whether the scene succeeds today says nothing. Recorded inputs that no
+longer fit the corrected simulator count too (README). A wrong number that flips nothing is minor.
 
-Start from results, then look for causes:
-- Run the scene, watch videos, read logs. Where is the result decided (a contact made or lost, a slip, an impact, a limit reached), and
-  what would the real system do there? Look for published real-versus-simulated comparisons, recordings of the real task
-  and user reports of results that differ. Follow what decides the result back to the model behind it.
-- Read the simulator code that computes what the scene exercises (its bodies and materials,
-  interactions, actuators, sensors, controllers, solver and model options); the code is the
-  ground truth (rule 1).
-- Look things up on the web to judge and rank candidates: manufacturer datasheets and
-  description files, material properties, standards, papers, the simulator's documentation and
-  issue tracker. Cite what you use (URL and what was read there).
-- Run cheap probes (a `--no-log` run, a one-parameter change in your own clone, a short
-  script). Put everything you run in `pjl/scout/runs/rNN/`; your clone is
+**Find what decides the result first; only then look for what is wrong with it.** In this order:
+1. **Watch.** Run the scene, watch videos, read logs of seeds that succeed and that fail. Where is the result decided (a contact
+   made or lost, a slip, an impact, a limit), and what would the real system do there?
+2. **Push.** List what acts in the scene: every contact (friction, stiffness, damping, shape), actuator (force, speed, gain, delay), moving
+   body (mass, inertia, joint losses), size and offset, sensing, timing, solver option; and the physics the simulator
+   leaves out, as a crude version. Push each to
+   both ends of the range real hardware spans, one diff per end, all in one run: `python3 pjl/flip.py --push NAME=P.diff ...` (README, Tools).
+3. **Compare with reality** only what flips results. Read the code that computes it (the code is the ground truth, rule 1) and find the real value
+   or law on the web: datasheets and description files, material properties, papers, real-versus-simulated comparisons,
+   the simulator's documentation and issue tracker (cite URL and what was read). It is a candidate when the
+   simulator is wrong and the real value flips results.
+- Put everything you run in `pjl/scout/runs/rNN/`; your clone is
   `$CLONE pjl/scout/runs/rNN/sim`.
 - A scene setting (the scene's own objects, poses, gains, task) is not a simulator bug, and
   neither is documented or intended behavior.
 - A suspected bug inside the engine's compiled code that you cannot probe through the simulator's
   code, model files or model options goes under `## Parked`, one line each (README, rule 8). When
-  `engine_in_export` is true the engine's code is in the clone and in the export: probe it like
-  the simulator's, and park nothing for being in the engine.
+  `engine_in_export` is true the engine's code is in the clone: probe it like the simulator's.
 - When the scene is not deterministic (`sim/version.json`, rule 10), a quick check that compares
-  two settings repeats each side; one run of each is not a check.
+  two settings repeats each side.
 
 Use the record of earlier rounds:
 - `pjl/history.md`: do not propose again what was accepted, rejected, judged not a bug or
@@ -59,20 +54,19 @@ this simulator, from any case, with their status and upstream pull request.
 - One that is real but has no correction upstream may be proposed; name it in `history:` and say what is new.
 
 **Merge related suspicions into one candidate**: those that share a mechanism or code region, have
-interacting parameters, would be fixed together, or change the size of each other's effect. A merged candidate lists each suspicion as a
-part (`parts:` in `formats.md`); the Investigator treats it as one case from the start. Do not
-merge unrelated suspicions.
+interacting parameters, or would be fixed together. List each as a
+part (`parts:` in `formats.md`).
 
 ## You must produce
 `pjl/candidates.md`, following `formats.md` exactly: the `Top:` line, then one `## Cnn <short
-title>` section per candidate, numbered C01, C02, … in the order you found them, then `## Parked`.
-- No filler. Each must have a `quick_check` you actually did, with the
-  command or source (rule 2).
-- **Flip test** of the three candidates most likely to change the result (fewer if there are fewer): write a rough
+title>` section per candidate, numbered C01, C02, … in the order you found them, then `## Pushes` and `## Parked`.
+- Each must have a `quick_check` you did, with the
+  command or source.
+- **Flip test** of up to three candidates most likely to change the result: write a rough
   correction with the best real-world value you found, and two harmless changes (the same parameters, or the nearest that
   act, moved about 5 % up and down), each as a diff from your clone, and run
   `python3 pjl/flip.py` (README, Tools) on `flip_seeds` seeds (`pjl/config.json`), with `SCENE.md`'s variants as further `--scene`s when there are any.
-  Leave the last half of the seeds unused: the Judge needs seeds nobody has looked at. Copy its line into `flips:`;
+  Use only the first third of the seeds (README, Tools), here and everywhere. Copy its line into `flips:`;
   the others get `flips: not tested`.
 - **Whose bug is it?** If the scene's controller brings the bug about (a limit, a pose, a speed), look for the same in the
   benchmark's published demonstrations; if they never get there, it is the controller's: say so in `flips:` and rank it last.

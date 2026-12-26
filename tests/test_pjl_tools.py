@@ -277,12 +277,7 @@ class Flip(unittest.TestCase):
             flip.parse_success("success")
 
     def run_it(self, d, fix):
-        for name in ("flip", "nudge", "crash", "none"):
-            (d / f"{name}.diff").write_text(name)
-        (d / "run.py").write_text(FAKE_RUN)
-        r = subprocess.run([sys.executable, str(FW / "flip.py"), "--out", "o", "--fix", f"{fix}.diff", "--harmless", "nudge.diff",
-                            "--harmless", "none.diff", "--seeds", "0-9", "--jobs", "4", "--scene", f"s={sys.executable} run.py"],
-                           cwd=d, text=True, capture_output=True)
+        r = self.cli(d, "--fix", f"{fix}.diff", "--harmless", "nudge.diff", "--harmless", "none.diff", "--seeds", "0-9")
         return r, json.loads((d / "o/flips.json").read_text())
 
     def test_end_to_end(self):
@@ -312,18 +307,23 @@ class Flip(unittest.TestCase):
         self.assertEqual(flip.summarise(res(8), ["harmless1"])["verdict"], "flips")
 
     def test_nothing_stale_is_reused(self):
-        with tempfile.TemporaryDirectory() as t:
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(flip, "STORE", Path(t) / "store"):
             d = Path(t)
-            n = self.run_it(d, "none")[1]["fix"]
-            (d / "none.diff").write_text("crash")          # the same file name: a run that writes a result and then fails
-            (d / "run.py").write_text(FAKE_RUN)
-            job = {"cmd": [sys.executable, "-c", "import sys; open(r'%s', 'w').write('{}'); sys.exit(9)" % (d / "j/run.json")],
-                   "dir": d / "j", "diff": None, "inputs": "x"}
-            (d / "j").mkdir()
-            (d / "j/flip_key.json").write_text(json.dumps(flip.job_key({**job, "cmd": ["old"]})))
-            self.assertIn("exit 9", flip.run_one(job)[1])
-            self.assertIsNone(flip.finished({**job, "cmd": ["old"]}))
-            self.assertIn("cannot start", flip.run_one({**job, "cmd": ["$RUN"]})[1])
+            code = "import sys; open(sys.argv[2] + '/run.json', 'w').write('{\"n\": 1}'); open('n', 'a').write('.'); sys.exit(int(sys.argv[1]))"
+
+            def job(status="0", inputs="x", **kw):
+                out = d / f"j{len(list(d.iterdir()))}"
+                return {"run": ["run"], "seed": 0, "rep": 0, "dir": out, "diff": None, "inputs": inputs, "fresh": False,
+                        "cmd": [sys.executable, "-c", code.replace("'n'", repr(str(d / "n"))), status, str(out)], **kw}
+            self.assertIn("exit 9", flip.run_one(job("9"))[1])       # it wrote a result and then failed: never kept
+            self.assertEqual(flip.run_one(job())[0], {"n": 1})
+            again = job()                                            # another role, another folder: the same run
+            self.assertEqual(flip.run_one(again)[0], {"n": 1})
+            self.assertTrue((again["dir"] / "run.json").is_file())
+            self.assertEqual((d / "n").stat().st_size, 2)
+            flip.run_one(job(inputs="y")), flip.run_one(job(fresh=True)), flip.run_one(job(seed=1))
+            self.assertEqual((d / "n").stat().st_size, 5)
+            self.assertIn("cannot start", flip.run_one(job(seed=2, cmd=["$RUN"]))[1])
             (d / "cases/s").mkdir(parents=True)
             keys = []
             for text in ("a", "b"):                        # the scene's own code is part of what a kept run depends on
@@ -332,7 +332,73 @@ class Flip(unittest.TestCase):
             (d / "run.py").write_text("changed")
             keys.append(flip.digest(d, ["python3 run.py"]))
             self.assertEqual(len(set(keys)), 3)
-            self.assertEqual(n["flips"], 0)
+
+    def cli(self, d, *args, prefix=""):
+        shutil.copytree(FW / "lib", d / "pjl/lib", dirs_exist_ok=True)   # its own pjl/, so that the kept runs stay in here
+        shutil.copy(FW / "flip.py", d / "pjl/flip.py")
+        (d / "run.py").write_text(prefix + FAKE_RUN)
+        for name in ("flip", "nudge", "crash", "none"):
+            (d / f"{name}.diff").write_text(name)
+        return subprocess.run([sys.executable, "pjl/flip.py", "--out", "o", "--jobs", "4", "--scene", f"s={sys.executable} run.py", *args],
+                              cwd=d, text=True, capture_output=True)
+
+    def test_stops_when_clear(self):
+        with tempfile.TemporaryDirectory() as t:
+            args = ("--fix", "flip.diff", "--harmless", "nudge.diff", "--seeds", "0-49")
+            r = self.cli(Path(t), *args)
+            out = json.loads((Path(t) / "o/flips.json").read_text())
+            self.assertEqual((out["verdict"], out["stopped_early"], out["seeds"]), ("flips", True, list(range(10))), r.stderr)
+            self.cli(Path(t), *args, "--all")
+            self.assertEqual(json.loads((Path(t) / "o/flips.json").read_text())["fix"]["pairs"], 50)
+
+    def test_every_look_covers_whole_seeds(self):
+        with tempfile.TemporaryDirectory() as t:
+            r = self.cli(Path(t), "--fix", "flip.diff", "--harmless", "nudge.diff", "--seeds", "0-29", "--scene", f"b={sys.executable} ./run.py")
+            out = json.loads((Path(t) / "o/flips.json").read_text())
+            self.assertEqual((out["stopped_early"], out["seeds"], len(out["results"])), (True, list(range(10)), 20), r.stderr)
+
+    def test_edits_during_the_test(self):
+        """The diff that ran is the one on record; a run whose scene code changed under it is an error and is not kept."""
+        with tempfile.TemporaryDirectory() as t:
+            d, args = Path(t), ("--fix", "flip.diff", "--harmless", "nudge.diff", "--seeds", "0-9")
+            for target, code in (("flip.diff", 0), ("cases/s/x.py", 1)):
+                (d / "cases/s").mkdir(parents=True, exist_ok=True)
+                edit = f"import pathlib; pathlib.Path({str(d / target)!r}).write_text('none')\n"
+                r = self.cli(d, *args, "--fresh", prefix=edit)
+                out = json.loads((d / "o/flips.json").read_text())
+                self.assertEqual(r.returncode, code, r.stderr)
+                if code == 0:
+                    self.assertEqual((out["verdict"], out["diffs"]["fix"]["sha256"]), ("flips", flip.hashlib.sha256(b"flip").hexdigest()))
+                else:
+                    self.assertIn("changed during the test", out["errors"][0])
+                (d / "o").rename(d / f"o_{code}")
+
+    def test_bad_calls(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            self.assertEqual(self.cli(d, "--push", "a=flip.diff", "--seeds", "3-1").returncode, 2)
+            r = subprocess.run([sys.executable, str(d / "pjl/flip.py"), "--out", "o", "--push", f"a={d / 'flip.diff'}", "--seeds", "0", "--scene", "a=x"],
+                               cwd=d / "pjl", text=True, capture_output=True)
+            self.assertEqual((r.returncode, "workspace root" in r.stderr), (2, True))
+
+    def test_inputs_named_in_the_command(self):
+        with tempfile.TemporaryDirectory() as t:
+            d, keys = Path(t), []
+            (d / "data").mkdir()
+            for text in "ab":
+                (d / "data/x.json").write_text(text)
+                keys += [flip.digest(d, ["run --data=data/x.json"]), flip.digest(d, ["run --dir data"])]
+            with mock.patch.dict(flip.os.environ, PYTHONPATH="elsewhere"):
+                keys.append(flip.digest(d, ["run --dir data"]))
+            self.assertEqual(len(set(keys)), 3)   # a file and its folder name the same data
+
+    def test_pushes(self):
+        with tempfile.TemporaryDirectory() as t:
+            r = self.cli(Path(t), "--push", "big=flip.diff", "--push", "dead=none.diff", "--seeds", "0-9")
+            rows = json.loads((Path(t) / "o/pushes.json").read_text())["pushes"]
+            self.assertEqual((r.returncode, [x["success_to_failure"] + x["failure_to_success"] for x in rows]), (0, [10, 0]), r.stderr)
+            self.assertEqual([x["changes_nothing_in"] for x in rows], [[], ["s"]])
+            self.assertEqual(self.cli(Path(t), "--push", "big=flip.diff", "--fix", "flip.diff", "--harmless", "nudge.diff", "--seeds", "0").returncode, 2)
 
     def test_same_label_twice(self):
         with tempfile.TemporaryDirectory() as t:
@@ -371,9 +437,10 @@ class Flip(unittest.TestCase):
                 (d / f"{name}.diff").write_text(name)
             (d / "run.py").write_text(FAKE_RUN)
             (d / "sim").mkdir()
-            (d / "pjl").mkdir()
+            shutil.copytree(FW / "lib", d / "pjl/lib")
+            shutil.copy(FW / "flip.py", d / "pjl/flip.py")
             (d / "sim/version.json").write_text(json.dumps({"deterministic": False}))
-            cmd = [sys.executable, str(FW / "flip.py"), "--out", "o", "--fix", "flip.diff",
+            cmd = [sys.executable, "pjl/flip.py", "--out", "o", "--fix", "flip.diff",
                    "--harmless", "nudge.diff", "--seeds", "0", "--scene", f"s={sys.executable} run.py"]
             for bad in (0, None, "bad", True):
                 with self.subTest(repeats=bad):
@@ -385,6 +452,32 @@ class Flip(unittest.TestCase):
             (d / "pjl/config.json").write_text(json.dumps({"repeats": 1}))
             r = subprocess.run(cmd, cwd=d, text=True, capture_output=True, env={**os.environ, "PJL_SLOTS": "0"})
             self.assertEqual(r.returncode, 0, r.stderr)
+
+
+class Exports(unittest.TestCase):
+    """examples/robosuite-lift/run.py: exports share files, so nothing may write through one into the others."""
+    def test_shared_files_are_read_only(self):
+        run = load("lift_run", FW / "examples/robosuite-lift/run.py")
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(run.os.environ, PJL_TMP=str(Path(t) / "ex")), \
+                mock.patch.object(run, "LIB", FW / "lib"):
+            repo = Path(t) / "repo"
+            repo.mkdir()
+            git = ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t"]
+            for name in ("a.txt", "b.txt"):
+                (repo / name).write_text(name + "\n")
+            for cmd in (["init", "-q"], ["add", "-A"], ["commit", "-qm", "x"]):
+                subprocess.run([*git, *cmd], check=True)
+            (repo / "a.txt").write_text("changed\n")
+            diff = Path(t) / "d.diff"
+            diff.write_text(subprocess.run([*git, "diff"], text=True, capture_output=True, check=True).stdout)
+            v = {"package": "p", "clone": repo, "commit": subprocess.run([*git, "rev-parse", "HEAD"], text=True, capture_output=True).stdout.strip()}
+            plain = run.get_export(v, None, None)
+            (plain / "built.so").write_text("a build product")
+            patched = run.get_export(v, None, diff)
+            self.assertEqual([(p / "a.txt").read_text() for p in (plain, patched)], ["a.txt\n", "changed\n"])
+            self.assertTrue((patched / "b.txt").samefile(plain / "b.txt"))
+            self.assertFalse((patched / "b.txt").stat().st_mode & 0o222)
+            self.assertFalse((patched / "built.so").exists())
 
 
 class Cost(unittest.TestCase):

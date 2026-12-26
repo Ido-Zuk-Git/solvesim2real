@@ -15,14 +15,17 @@ def _add(h, name, p):
 
 
 def digest(ws, commands, files=()):
-    """sha256 over the pinned version, the scenes (cases/), the scene commands (sim/tools/), every file that a command names, and
-    `files`.  Files over 1 MB count by size and date."""
+    """sha256 over the pinned version, the scenes (cases/), the scene commands (sim/tools/), every file or folder that a command names
+    (also as --option=path), PYTHONPATH, and `files`.  Files over 1 MB count by size and date."""
     ws, h = Path(ws), hashlib.sha256()
-    named = {t for c in commands for t in shlex.split(c)}
+    words = {t for c in commands for t in shlex.split(c)}
+    named = {t for t in words | {w.partition("=")[2] for w in words} if t}
+    h.update(os.environ.get("PYTHONPATH", "").encode())
+    folders = [t for t in sorted(named) if (ws / t).is_dir() and (ws / t).resolve() not in (ws.resolve(), *ws.resolve().parents)]
     for f in sorted({os.environ.get("PJL_VERSION") or "sim/version.json", *named, *map(str, files)}):
         if (ws / f).is_file():
             _add(h, f, ws / f)
-    for top in ("cases", "sim/tools"):
+    for top in ("cases", "sim/tools", *folders):
         for d, dirs, names in os.walk(ws / top):
             dirs[:] = sorted(x for x in dirs if x not in ("__pycache__", ".git"))
             for n in sorted(names):

@@ -78,10 +78,9 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    the case defines. Recorded commands only where no such controller is feasible: a replay cannot adapt.
    `SCENE.md` says which (`Control:`). The controller uses what a real
    one could know (poses, joint angles), never model parameters. Where the benchmark publishes demonstrations, it does the task
-   their way (path, speed; ideally one demonstration per seed) and stays in the ranges they use, so that a bug it
-   meets is one the benchmark's users meet. It is tuned only until most seeds succeed: some may fail. Give the scene at least three times `flip_seeds` seeds (`pjl/config.json`), more when few of them fail (a correction can only
+   their way (path, timing; ideally one demonstration per seed), as a model trained on them would. It is tuned only until most seeds succeed: some may fail. Give the scene at least three times `flip_seeds` seeds (`pjl/config.json`), more when few of them fail (a correction can only
    rescue a failure), and, where it is cheap, one or two **variants** of the same task
-   (another of the benchmark's object sets, placements or robots) as an option of `$RUN`. Write it in `cases/<scene>/` (a short lower-case name). Controller and inputs are fixed once written: never edit them afterwards (rule 4). Choose and
+   (another of the benchmark's object sets, placements or robots) as an option of `$RUN`. Write it in `cases/<scene>/` (a short lower-case name). Controller and inputs are fixed once written (rule 4). Choose and
    write down the seeds, the **success test** (a scene metric and its threshold, decided from the
    benchmark's own success criterion where it has one), and the **key quantities** to compare over
    time. On an uplift, fix only what the new version breaks in the scene's code (renamed APIs,

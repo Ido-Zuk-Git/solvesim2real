@@ -233,6 +233,9 @@ Top: C<nn> — <one line: why this one first>
 - flips: <the line `flip.py` printed, with its command; or "not tested">
 - rank: <1 = most promising; rank 1 is the Top candidate>
 
+## Pushes
+<the table `flip.py --push` printed, with its command, and per row what was changed, from and to; for each that flips results: `right`, `wrong (Cnn)` or `unknown`, with the source>
+
 ## Parked
 - <suspected bug inside the engine's compiled code that cannot be probed through the simulator, one line, with where it was seen (only when `engine_in_export` is false)>
 - <known: a finding of another run (`known_findings` in `SIMULATION.json`) already sent upstream that acts in this scene: its id, its pull request, and what it does here>
@@ -297,7 +300,7 @@ Only the bug: <why nothing else changes>. Only a demo: <what a real fix would st
 
 ## alternatives
 - intended or documented behavior | <what we would see if true> | <test, number, evidence file or [S#]> | refuted
-- an artifact of this scene/controller/recording rather than the simulator | <...> | <...> | refuted
+- an artifact of this scene's controller rather than the simulator | <...> | <...> | refuted
 - the real system would do the same | <...> | <...> | refuted
 - <other alternative> | <...> | <...> | <refuted / not refuted>
 

@@ -90,6 +90,20 @@ def _newest_glob(root, patterns):
     return sorted(hits, key=_natural_key)[-1] if hits else None
 
 
+def missing_libs():
+    """-> the libraries the browser misses, when `ldd` names them (Linux), else how to look."""
+    if not sys.platform.startswith("linux"):
+        return " (does `otool -L` of the binary report missing libraries?)"
+    look = " (does `ldd` of the binary report missing libraries?)"
+    env = {**os.environ, "LD_LIBRARY_PATH": f"{_render_libs()[0]}:{os.environ.get('LD_LIBRARY_PATH', '')}".rstrip(":")}
+    try:
+        out = subprocess.run(["ldd", find_chrome()], text=True, capture_output=True, env=env).stdout
+    except (OSError, SystemExit):   # no ldd, or no browser
+        return look
+    names = [ln.split()[0] for ln in out.splitlines() if "not found" in ln]
+    return f": `ldd` misses {', '.join(names)}; unpack their packages into pjl/.render-libs/root (README, Tools)" if names else look
+
+
 def find_chrome():
     if os.environ.get("PJL_CHROME"):
         return os.environ["PJL_CHROME"]
@@ -211,8 +225,7 @@ class Chrome:
                 raise TimeoutError("no answer from Chromium")
             d = os.read(self.r, 1 << 20)
             if not d:
-                hint = "otool -L" if sys.platform == "darwin" else "ldd"
-                raise RuntimeError(f"Chromium exited (does `{hint}` of the binary report missing libraries?)")
+                raise RuntimeError(f"Chromium exited{missing_libs()}")
             self.buf += d
         msg, self.buf = self.buf.split(b"\0", 1)
         return json.loads(msg)
