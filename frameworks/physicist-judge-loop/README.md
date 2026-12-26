@@ -7,7 +7,9 @@ Goal: pointed at one simulation of the SolveSim2Real registry (a benchmark case,
 its physics engine), find sim2real bugs in that open-source simulator (wrong modeling, absent
 physics, wrong parameter) that matter, fix them, and prepare pull requests that meet the simulator's own
 runtime and quality standards. A bug matters when correcting it changes the overall result of an episode (success to
-failure, or failure to success); one that flips no result is recorded as minor and not fixed.
+failure, or failure to success): a model trained in this simulator would then succeed here and fail on the real system, or the
+reverse. The corrected scene stands for reality. A flip counts also when it comes from demonstrations recorded in this simulator that
+no longer fit the corrected one: a model trained there learns the same path and timing. A bug that flips no result is recorded as minor and not fixed.
 
 **Simulator-agnostic.** Nothing in the roles, formats or core tools assumes a particular simulator
 or engine. The first role (Uplift) is pointed at the simulation and works out, inside the
@@ -394,12 +396,14 @@ produces, and how the Uplift checks them, is in `formats.md`, "Scene commands". 
 **Three shared measurements** (each `--help` gives the options and the rule; do not write your own version):
 ```
 python3 pjl/flip.py --out DIR --fix F.diff --harmless UP.diff --harmless DOWN.diff --seeds 0-9 [--base B]     # does correcting this change the result?
+python3 pjl/flip.py --out DIR --push NAME=P.diff --push ... --seeds 0-9 [--base B]                           # which changes decide the result at all?
 python3 pjl/cost.py --out DIR --fix F.diff --env "scene=$RUN ... {fix}" --env "NAME=CMD ... {fix}"            # is the run time within the limit?
 python3 pjl/suite.py --repo CLONE --rev REV --against REV0 --py PY [--sample N --new TEST]                    # which upstream tests change?
 ```
 `flip.py` compares the correction with a harmless change (the same parameters moved about 5 %): some scenes flip at any touch,
-and only flips beyond that count. `cost.py` and `suite.py` stop as soon as the answer is clear and keep results, so that no role repeats
-another's runs.
+and only flips beyond that count. All three stop as soon as the answer is clear and keep results (`pjl/cache/`), so that no role repeats
+another's runs. The seeds of a scene, and of each variant, are split in thirds: the first for the Scout and for settling the correction, the
+middle for the Investigator's flip test, the last for the Judge's.
 
 **`python3 pjl/card.py CASEDIR`** builds `CASEDIR/card.html`: claim, lead clip, angle videos, the embedded
 `explanation.html`, parts, sources, the eight marks, the proposed correction (`demo.diff` in full and
@@ -489,7 +493,7 @@ pjl/export.py              builds the progress record (findings) and results fol
 pjl/improve.py             end of a run: the improvement proposal and a prepared PR to SolveSim2Real
 pjl/improvement.md         improve.py: the proposal (read and edit it before sending)
 pjl/proposals/             proposals collected from earlier runs (in the SolveSim2Real repository)
-pjl/flip.py, cost.py, suite.py  the shared measurements (Tools); kept test results in pjl/cache/
+pjl/flip.py, cost.py, suite.py  the shared measurements (Tools); kept results in pjl/cache/
 pjl/config.json            workspace settings (budgets, limits, language); see "Workspace settings"
 pjl/reader.py, reader.md   the first-year reader test of an explanation (a small model reads the rendered page)
 pjl/examples/explanations/  worked example explanations besides the template (incline; spring with explicit Euler)

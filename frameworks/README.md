@@ -7,7 +7,7 @@ which coding agents to use.
 
 | Framework | Id | Version | In short |
 |---|---|---|---|
-| [Physicist–Judge Loop](physicist-judge-loop/README.md) | `physicist-judge-loop` | 0.4.1 | Fixed agent roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer), one case at a time, hand-offs only through files, a human verification of every finding and of every correction. |
+| [Physicist–Judge Loop](physicist-judge-loop/README.md) | `physicist-judge-loop` | 0.5.0 | Fixed agent roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer), one case at a time, hand-offs only through files, a human verification of every finding and of every correction. |
 
 New frameworks are welcome (see [CONTRIBUTING.md](../CONTRIBUTING.md), path 3). Frameworks may
 differ in everything except the contract below. The website is built around it: it shows every

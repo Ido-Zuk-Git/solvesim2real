@@ -26,10 +26,10 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
 
 ## Steps
 0. **Does it matter (Q8)?** Do this first; it is quick and may save the rest. Run `python3 pjl/flip.py --out
-   <casedir>/runs/judge/flips --base <casedir>/base.diff --fix <casedir>/demo.diff --harmless ...` on at least `flip_seeds` (`pjl/config.json`) seeds (or variants of
-   `SCENE.md`) that are not in `<casedir>/runs/flips/flips.json`. Read the harmless diffs: they must move the parameters
+   <casedir>/runs/judge/flips --base <casedir>/base.diff --fix <casedir>/demo.diff --harmless ...` on the last third of the seeds (of each variant in
+   `SCENE.md`), at least `flip_seeds` (`pjl/config.json`), none of them in `<casedir>/runs/flips/flips.json`. Read the harmless diffs: they must move the parameters
    the bug is about by a believable 5 % or so, not something the result cannot feel. Watch one flipped seed: the result must
-   change through the physics the bug is about, not because fixed inputs no longer fit the corrected model. If the
+   change through what the bug is about, not through an error the correction adds. Recorded inputs that no longer fit the corrected model are no objection (README). If the
    answer is no, the finding is minor at most: skip steps 1 to 4, answer the other questions from the case as it stands, say
    so in `## open_doubts`, and write `ruling.md`.
 1. Re-run the `## reproduce` commands from the working directory (rule 6), with every output

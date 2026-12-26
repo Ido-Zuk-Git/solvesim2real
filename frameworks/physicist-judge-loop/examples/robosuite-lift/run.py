@@ -191,11 +191,24 @@ def get_export(v, base: Path | None, diff: Path | None) -> Path:
     tmp = dest.parent / f".tmp-{dest.name}-{os.getpid()}"
     shutil.rmtree(tmp, ignore_errors=True)
     try:
-        lc.export_repo(v["clone"], commit, tmp)
+        if base or diff:  # hard links to the plain export: a full copy per diff fills the disk (git apply replaces files, never edits them)
+            plain = get_export(v, None, None)
+            sealed = not (plain / MARKER).stat().st_mode & 0o222   # then a writable file is not the commit's: something was built there
+
+            def link(src, dst):
+                if not sealed or not os.stat(src).st_mode & 0o222:
+                    os.link(src, dst)
+            shutil.copytree(plain, tmp, symlinks=True, copy_function=link, ignore=shutil.ignore_patterns(MARKER, "__pycache__"))
+        else:
+            lc.export_repo(v["clone"], commit, tmp)
+            for p in tmp.rglob("*"):   # read-only: a write into one export would change them all
+                if p.is_file() and not p.is_symlink():
+                    p.chmod(p.stat().st_mode & ~0o222)
         for what, d in (("base", base), ("diff", diff)):
             if d:
                 apply_diff(lc, tmp, d, what, commit, with_base=what == "diff" and base is not None)
         (tmp / MARKER).write_text(commit + "\n")
+        (tmp / MARKER).chmod(0o444)
         try:
             os.rename(tmp, dest)
         except OSError:  # a concurrent run completed the same export first: use theirs
