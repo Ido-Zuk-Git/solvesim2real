@@ -1,0 +1,10 @@
+capped.sh: PJL_CAP_MODE=none, running without a memory cap
+== pjl/cases/hammer_handover-R01/runs/log_as_is_s9 table geoms [('table_collision', [0.4, 0.15, 0.025], [0.0, 0.0, 0.0], [0.0, -0.45, 0.775])]
+  start: centre of mass y = -0.3207 m, head centre y = -0.2659, x = -0.0766; past the edge by -20.7 mm
+  handle centre first below 0.75 m: never
+== pjl/cases/hammer_handover-R01/runs/log_demo_s9 table geoms [('table_collision', [0.4, 0.15, 0.025], [0.0, 0.0, 0.0], [0.0, -0.45, 0.775])]
+  start: centre of mass y = -0.2803 m, head centre y = -0.2659, x = -0.0730; past the edge by 19.7 mm
+  handle centre first below 0.75 m: t = 0.38 s, phase above
+== pjl/cases/hammer_handover-R01/runs/log_demo_s1 table geoms [('table_collision', [0.4, 0.15, 0.025], [0.0, 0.0, 0.0], [0.0, -0.45, 0.775])]
+  start: centre of mass y = -0.4407 m, head centre y = -0.4405, x = -0.0404; past the edge by -140.7 mm
+  handle centre first below 0.75 m: never

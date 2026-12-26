@@ -1,0 +1,463 @@
+{
+  "schema_version": 2,
+  "benchmark": "robosuite",
+  "case": "two-arm-handover",
+  "scene": "hammer_handover",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-25-ShuratCode-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.5.0",
+        "commit": "664080d92eead3223c80c98c5820112052c11020"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "corrector": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "reviewer": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        }
+      },
+      "contributor": "ShuratCode",
+      "status": "finished",
+      "started": "2026-12-25T13:07:57Z",
+      "updated": "2026-12-26T17:51:37Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.9.0",
+        "python": "3.12.3"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T13:07:57Z",
+          "ended": "2026-12-25T13:37:53Z",
+          "duration_s": 1796.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-25T13:07:57Z",
+              "end": "2026-12-25T13:37:53Z",
+              "duration_s": 1796.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T14:14:05Z",
+          "ended": "2026-12-25T14:48:03Z",
+          "duration_s": 2038.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-25T14:14:05Z",
+              "end": "2026-12-25T14:48:03Z",
+              "duration_s": 2038.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "hammer_handover-R01",
+          "status": "done",
+          "started": "2026-12-25T14:48:15Z",
+          "ended": "2026-12-25T15:00:09Z",
+          "duration_s": 714.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "withdrawn",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-25T14:48:15Z",
+              "end": "2026-12-25T15:00:09Z",
+              "duration_s": 714.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 2,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T15:00:35Z",
+          "ended": "2026-12-25T15:18:20Z",
+          "duration_s": 1065.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-25T15:00:35Z",
+              "end": "2026-12-25T15:18:20Z",
+              "duration_s": 1065.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 3,
+          "finding": "hammer_handover-R01",
+          "status": "done",
+          "started": "2026-12-26T17:20:45Z",
+          "ended": "2026-12-26T17:20:45Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-26T17:20:45Z",
+              "end": "2026-12-26T17:20:45Z",
+              "duration_s": null,
+              "exit": null,
+              "note": "no launch line (its launcher was stopped): duration unknown; its result files were written before it was stopped"
+            }
+          ],
+          "note": "no launch line (its launcher was stopped): duration unknown; its result files were written before it was stopped"
+        },
+        {
+          "phase": "scout",
+          "round": 4,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T17:21:05Z",
+          "ended": "2026-12-26T17:51:37Z",
+          "duration_s": 1831.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-26T17:21:05Z",
+              "end": "2026-12-26T17:51:37Z",
+              "duration_s": 1831.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "hammer_handover-R01",
+          "title": "The hammer weighs a tenth of a steel hammer and is gripped with impossible friction",
+          "claim": "minor: 2 of 40 results change (2 success to failure, 0 failure to success); a harmless change flips 0 of 80: unclear",
+          "status": "withdrawn",
+          "explanation": null,
+          "videos": null,
+          "human_verification": null,
+          "correction": null,
+          "upstream_pr": null,
+          "contributor": "ShuratCode",
+          "links": [
+            {
+              "label": "why it was withdrawn",
+              "href": "contributions/robosuite/two-arm-handover/2026-12-25-ShuratCode-r1/cases/hammer_handover-R01/WITHDRAWN.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01 (round 3)",
+          "title": "The Panda's gripper moves faster than the real one and without delay"
+        },
+        {
+          "id": "C02 (round 3)",
+          "title": "The two Panda fingers are not coupled, so the grip gives way sideways"
+        },
+        {
+          "id": "C01 (round 1)",
+          "title": "The hammer weighs a tenth of a steel hammer and is gripped with impossible friction"
+        },
+        {
+          "id": "C02 (round 1)",
+          "title": "The two Panda fingers are not coupled, so the grip gives way sideways"
+        },
+        {
+          "id": "C03 (round 1)",
+          "title": "The hammer starts sunk into the table and pops up"
+        },
+        {
+          "id": "C04 (round 1)",
+          "title": "The task's height formula has the wrong reference when the hammer hangs head down"
+        },
+        {
+          "id": "C01 (round 2)",
+          "title": "The Panda's fingers sit 6 mm too close to the palm"
+        },
+        {
+          "id": "C02 (round 2)",
+          "title": "The arm's motor torques may jump at any rate"
+        },
+        {
+          "id": "C03 (round 2)",
+          "title": "The two Panda fingers are not coupled, so the grip gives way sideways"
+        },
+        {
+          "id": "C04 (round 2)",
+          "title": "The task's height formula has the wrong reference when the hammer hangs head down"
+        },
+        {
+          "id": "C05 (round 2)",
+          "title": "The hammer starts sunk into the table and pops up"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 3,
+            "title": "The Panda's gripper moves faster than the real one and without delay",
+            "rank": 2,
+            "kind": "wrong parameter + absent physics",
+            "parts": [
+              "P1 the ramp of 0.2 per control step runs the full stroke in 0.5 s",
+              "P2 no delay between the command and the motion"
+            ],
+            "top": false
+          },
+          {
+            "id": "C02",
+            "round": 3,
+            "title": "The two Panda fingers are not coupled, so the grip gives way sideways",
+            "rank": 1,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "The hammer weighs a tenth of a steel hammer and is gripped with impossible friction",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 handle density 100-250 kg/m^3 and head only 2 times that (the docstring, line 26, says 4 times; the head's texture is `SteelScratched`)",
+              "P2 friction of the handle 3-5 and of the finger pads 2 with torsional 0.05 m (MuJoCo takes the larger of the two)",
+              "P3 the Panda's grip force is capped at 20 N per finger and, below that, is 1000 N/m times half the object's width; the real hand is force-controlled up to 70 N "
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "The two Panda fingers are not coupled, so the grip gives way sideways",
+            "rank": 3,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "The hammer starts sunk into the table and pops up",
+            "rank": 4,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 1,
+            "title": "The task's height formula has the wrong reference when the hammer hangs head down",
+            "rank": 2,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 2,
+            "title": "The Panda's fingers sit 6 mm too close to the palm",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C02",
+            "round": 2,
+            "title": "The arm's motor torques may jump at any rate",
+            "rank": 2,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 2,
+            "title": "The two Panda fingers are not coupled, so the grip gives way sideways",
+            "rank": 1,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 2,
+            "title": "The task's height formula has the wrong reference when the hammer hangs head down",
+            "rank": 4,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C05",
+            "round": 2,
+            "title": "The hammer starts sunk into the table and pops up",
+            "rank": 5,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "hammer_handover-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": null,
+            "bug_location": null,
+            "ruling": null,
+            "judge_answers": null,
+            "returned_once": false,
+            "human_verdict": null
+          }
+        ],
+        "fixes": []
+      },
+      "results_dir": "contributions/robosuite/two-arm-handover/2026-12-25-ShuratCode-r1",
+      "note": "Setup and rounds 1 and 2 ran with framework 0.4.0, round 3 with 0.5.0. No candidate passed the flip rule, so the framework corrected none and hammer_handover-R01 stays minor. The hammer's weight is wrong all the same: 43 to 194 g (seeds 0-59), against about 370 to 700 g for three real hammers. After the run, outside the framework's roles, a correction of the weight alone was sent to robosuite, https://github.com/ARISE-Initiative/robosuite/pull/891 (handle density 600-800 kg/m^3, head ratio 3.5: 336 to 995 g). With it 100 of 100 handovers succeed, as before (seeds 0-49, both variants). Friction and grip force are left as they are: realistic friction without a realistic grip force fails 4 of 40. No Judge, Reviewer or human expert has reviewed this correction."
+    }
+  ]
+}
