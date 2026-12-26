@@ -1,0 +1,173 @@
+{
+ "stack": {
+  "1.0": [
+   [
+    true,
+    [
+     0.0,
+     0.116
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.123
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.115
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.115
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     1.0
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.115
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.085
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.05
+    ]
+   ]
+  ],
+  "0.5": [
+   [
+    true,
+    [
+     0.0,
+     0.298
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.265
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.5
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.17
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.5
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.286
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.5
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.265
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.138
+    ]
+   ],
+   [
+    true,
+    [
+     0.0,
+     0.107
+    ]
+   ]
+  ]
+ },
+ "grippers": {
+  "RethinkGripper": [
+   0.0
+  ],
+  "PandaGripper": [],
+  "JacoThreeFingerGripper": [],
+  "JacoThreeFingerDexterousGripper": [],
+  "WipingGripper": [
+   0.001
+  ],
+  "Robotiq85Gripper": [],
+  "Robotiq140Gripper": [],
+  "RobotiqThreeFingerGripper": [],
+  "RobotiqThreeFingerDexterousGripper": [],
+  "BDGripper": [],
+  "InspireLeftHand": [],
+  "InspireRightHand": [],
+  "FourierLeftHand": [],
+  "FourierRightHand": [],
+  "XArm7Gripper": [
+   0.6,
+   0.7
+  ],
+  "SuctionGripper": []
+ }
+}
