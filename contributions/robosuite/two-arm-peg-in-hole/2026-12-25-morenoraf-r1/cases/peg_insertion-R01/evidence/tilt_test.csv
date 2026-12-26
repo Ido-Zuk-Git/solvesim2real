@@ -1,0 +1,23 @@
+version,tilt_deg,tan_tilt,slide_in_1s_mm,contact_mu
+as is,15,0.268,0.08,1.0
+as is,20,0.364,0.13,1.0
+as is,25,0.466,0.13,1.0
+as is,26,0.488,0.13,1.0
+as is,27,0.51,0.18,1.0
+as is,30,0.577,0.2,1.0
+as is,35,0.7,0.22,1.0
+as is,40,0.839,0.24,1.0
+as is,44,0.966,0.3,1.0
+as is,46,1.036,122.86,nan
+as is,50,1.192,1240.69,nan
+corrected,15,0.268,0.11,0.5
+corrected,20,0.364,0.12,0.5
+corrected,25,0.466,0.14,0.5
+corrected,26,0.488,0.08,0.5
+corrected,27,0.51,44.05,0.5
+corrected,30,0.577,445.78,nan
+corrected,35,0.7,1352.33,nan
+corrected,40,0.839,1991.18,nan
+corrected,44,0.966,2386.17,nan
+corrected,46,1.036,2616.0,nan
+corrected,50,1.192,2994.19,nan

@@ -1,0 +1,558 @@
+{
+  "schema_version": 2,
+  "benchmark": "robosuite",
+  "case": "two-arm-peg-in-hole",
+  "scene": "peg_insertion",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-25-morenoraf-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.4.0",
+        "commit": "a20d22c812330bf5ac4c074a0f2ea159ce5dcfde"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "morenoraf",
+      "status": "finished",
+      "started": "2026-12-25T17:41:00Z",
+      "updated": "2026-12-26T15:37:46Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.9.0",
+        "python": "3.14.4"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T17:41:00Z",
+          "ended": "2026-12-25T18:34:31Z",
+          "duration_s": 3211.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T17:41:00Z",
+              "end": "2026-12-25T18:34:31Z",
+              "duration_s": 3211.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T18:34:47Z",
+          "ended": "2026-12-25T18:57:21Z",
+          "duration_s": 1353.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T18:34:47Z",
+              "end": "2026-12-25T18:57:21Z",
+              "duration_s": 1353.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-25T18:57:41Z",
+          "ended": "2026-12-25T19:21:35Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-25T18:57:41Z",
+              "end": "2026-12-25T19:21:35Z",
+              "duration_s": null,
+              "exit": null,
+              "note": "no launch line (its launcher was stopped): duration unknown; its result files were written before it was stopped"
+            }
+          ],
+          "note": "no launch line (its launcher was stopped): duration unknown; its result files were written before it was stopped"
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "peg_insertion-R01",
+          "status": "done",
+          "started": "2026-12-26T11:02:48Z",
+          "ended": "2026-12-26T11:17:47Z",
+          "duration_s": 899.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T11:02:48Z",
+              "end": "2026-12-26T11:17:47Z",
+              "duration_s": 899.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "peg_insertion-R01",
+          "status": "done",
+          "started": "2026-12-26T11:18:05Z",
+          "ended": "2026-12-26T11:37:17Z",
+          "duration_s": 1151.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T11:18:05Z",
+              "end": "2026-12-26T11:37:17Z",
+              "duration_s": 1151.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "peg_insertion-R01",
+          "status": "done",
+          "started": "2026-12-26",
+          "ended": "2026-12-26",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "peg_insertion-R01",
+          "status": "done",
+          "started": "2026-12-26T11:54:52Z",
+          "ended": "2026-12-26T11:55:07Z",
+          "duration_s": 14.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T11:54:52Z",
+              "end": "2026-12-26T11:55:07Z",
+              "duration_s": 14.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "peg_insertion-R01",
+          "status": "done",
+          "started": "2026-12-26T11:55:07Z",
+          "ended": "2026-12-26T12:40:58Z",
+          "duration_s": 2751.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T11:55:07Z",
+              "end": "2026-12-26T12:40:58Z",
+              "duration_s": 2751.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "peg_insertion-R01",
+          "status": "done",
+          "started": "2026-12-26T12:40:58Z",
+          "ended": "2026-12-26T12:54:45Z",
+          "duration_s": 826.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T12:40:58Z",
+              "end": "2026-12-26T12:54:45Z",
+              "duration_s": 826.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 1,
+          "finding": "peg_insertion-R01",
+          "status": "done",
+          "started": "2026-12-26",
+          "ended": "2026-12-26",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "improve",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T15:37:46Z",
+          "ended": "2026-12-26T15:37:46Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": null
+          },
+          "outcome": "proposal",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "peg_insertion-R01",
+          "title": "Peg and plate slide on each other with friction 1.0, about twice that of dry wood",
+          "claim": "The peg sticks to the plate beside the hole because the simulator gives two wooden-looking parts a friction of 1.0, about twice that of real dry wood; with wood's friction it slides into the hole.",
+          "status": "sent",
+          "explanation": "contributions/robosuite/two-arm-peg-in-hole/2026-12-25-morenoraf-r1/cases/peg_insertion-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robosuite/two-arm-peg-in-hole/2026-12-25-morenoraf-r1/fixes/peg_insertion-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": null,
+            "finding_real": true,
+            "finding_date": "2026-12-26",
+            "correction_ok": true,
+            "correction_date": "2026-12-26",
+            "note": null
+          },
+          "correction": {
+            "id": "peg_insertion-F01",
+            "status": "approved",
+            "diff": "contributions/robosuite/two-arm-peg-in-hole/2026-12-25-morenoraf-r1/fixes/peg_insertion-F01/fix.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes"
+            },
+            "cost_pct": 0.2,
+            "level": "Cause: friction is a property of the two parts in contact, and the definitions of these two parts state none. The peg gets the `CylinderObject` default and t..."
+          },
+          "upstream_pr": {
+            "url": "https://github.com/ARISE-Initiative/robosuite/pull/890",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "morenoraf",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robosuite/two-arm-peg-in-hole/2026-12-25-morenoraf-r1/cases/peg_insertion-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robosuite/two-arm-peg-in-hole/2026-12-25-morenoraf-r1/cases/peg_insertion-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robosuite/two-arm-peg-in-hole/2026-12-25-morenoraf-r1/fixes/peg_insertion-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robosuite/two-arm-peg-in-hole/2026-12-25-morenoraf-r1/fixes/peg_insertion-F01/fix_review.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "Peg and plate slide on each other with friction 1.0, about twice that of dry wood"
+        },
+        {
+          "id": "C02",
+          "title": "Panda joint 5 may use 80 Nm; the real joint is rated 12 Nm"
+        },
+        {
+          "id": "C03",
+          "title": "Panda link inertias and rotor inertia are placeholders, several times too large"
+        },
+        {
+          "id": "C04",
+          "title": "Peg touches the plate through a 1 mm air gap"
+        },
+        {
+          "id": "C05",
+          "title": "Panda joint friction is lower than measured on the real arm"
+        },
+        {
+          "id": "C06",
+          "title": "Peg and plate have the density of water"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Peg and plate slide on each other with friction 1.0, about twice that of dry wood",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "Panda joint 5 may use 80 Nm; the real joint is rated 12 Nm",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "Panda link inertias and rotor inertia are placeholders, several times too large",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 1,
+            "title": "Peg touches the plate through a 1 mm air gap",
+            "rank": 4,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C05",
+            "round": 1,
+            "title": "Panda joint friction is lower than measured on the real arm",
+            "rank": 5,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C06",
+            "round": 1,
+            "title": "Peg and plate have the density of water",
+            "rank": 6,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "peg_insertion-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "wrong parameter",
+            "bug_location": "robosuite/models/objects/primitive/cylinder.py:36; robosuite/models/assets/objects/plate-with-hole.xml:9",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": false,
+            "human_verdict": "accept, base yes"
+          }
+        ],
+        "fixes": [
+          {
+            "id": "peg_insertion-F01",
+            "case": "peg_insertion-R01",
+            "status": "approved",
+            "level": "Cause: friction is a property of the two parts in contact, and the definitions of these two parts state none. The peg gets the `CylinderObject` default and t...",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": false,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/robosuite/two-arm-peg-in-hole/2026-12-25-morenoraf-r1",
+      "note": null
+    }
+  ]
+}

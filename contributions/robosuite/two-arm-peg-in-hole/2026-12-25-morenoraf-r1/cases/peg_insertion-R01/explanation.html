@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>peg_insertion-R01 explanation</title>
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0; --param: #7b3fb0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8; --param: #d0a8ff;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why, .pjl .eq .dir, .pjl .eq .num { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.3rem; }
+.pjl .eq .why::before { content: "Why: "; font-weight: 600; }
+.pjl .eq .dir::before { content: "Logic: "; font-weight: 600; }
+.pjl .eq .num::before { content: "Numbers: "; font-weight: 600; }
+/* derivation steps: Level 0 (claim + .eq), Level 1 (details.steps), Level 2 (details.bg) */
+.pjl .step { margin: 1.6rem 0; }
+.pjl .step > .claim { font-weight: 600; margin: 0 0 .2rem; }
+.pjl details { margin: .4rem 0 .6rem; border-left: 3px solid var(--rule); padding: .1rem 0 .1rem .8rem; }
+.pjl details > summary { cursor: pointer; color: var(--accent); font-size: .95rem; }
+.pjl details.bg { border-left-color: var(--param); }
+.pjl details.bg > summary { color: var(--param); }
+.pjl details[open] { background: var(--box); border-radius: 0 4px 4px 0; padding: .3rem .8rem .5rem; }
+.pjl details ol.lines { padding-left: 1.4rem; }
+.pjl details ol.lines li { margin: .35rem 0; }
+.pjl details ol.lines .r { color: var(--muted); font-size: .88rem; }
+/* the roadmap: numbered steps drawn as boxes with arrows */
+.pjl figure.roadmap ol { list-style: none; margin: 0; padding: 0; counter-reset: rm; }
+.pjl figure.roadmap li { counter-increment: rm; border: 1.5px solid var(--fg); border-radius: 6px; padding: .45rem .7rem;
+  margin: 0 0 1.6rem; position: relative; background: var(--bg); }
+.pjl figure.roadmap li::before { content: counter(rm) ". "; font-weight: 600; }
+.pjl figure.roadmap li:not(:last-child)::after { content: "\2193"; position: absolute; left: 50%; bottom: -1.55rem;
+  color: var(--muted); font-size: 1.2rem; }
+.pjl figure.roadmap li a { font-size: .88rem; margin-left: .3rem; }
+.pjl .lede { margin: .3rem 0 1rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; overflow-wrap: anywhere; }
+.pjl .meas { color: var(--motion); }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .p { fill: var(--param); font-style: italic; } .pjl svg .pl { stroke: var(--param); stroke-width: 2; fill: none; }
+.pjl svg .meas { fill: var(--motion); font-style: normal; }  /* the measured marker ◉ */
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+/* added for the worked example: label colours, data curves, upright labels of at least 15 units */
+.pjl svg text.lab { font-style: normal; font-size: 15px; fill: var(--muted); }
+.pjl svg text.ft { fill: var(--force); } .pjl svg text.vt { fill: var(--motion); } .pjl svg text.rt { fill: var(--ref); }
+.pjl svg .pad { fill: var(--rule); stroke: var(--fg); stroke-width: 1.5; }
+.pjl svg .vs { stroke: var(--motion); stroke-width: 2.5; fill: none; }
+.pjl svg .rs { stroke: var(--ref); stroke-width: 2.5; fill: none; }
+.pjl svg .rsd { stroke: var(--ref); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .pld { stroke: var(--param); stroke-width: 2.5; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .vd { fill: var(--motion); stroke: none; }
+.pjl svg .dim.head { fill: var(--muted); } .pjl svg .pl.head { fill: var(--param); } .pjl svg .ref.head { fill: var(--ref); }
+.pjl figure svg.inset { max-width: 560px; margin-bottom: .6rem; }
+.pjl figure svg.plot { max-width: 560px; }
+.pjl td.sym { white-space: nowrap; }
+.pjl ul.src li { overflow-wrap: anywhere; } /* long URLs must wrap on a phone */
+</style></head><body><main class="pjl">
+<h1>A wooden peg sticks beside its hole, because the simulator gives wood on wood about twice its real friction</h1>
+<p class="lede">In the simulation the peg's end sticks at the rim of the hole and never goes in: after 12 s of pressing and pulling it is still 43 mm from the centre. To stay stuck, it needs friction of 0.74 times the pressing force, while published values for dry wood on wood are 0.25 to 0.5 in general and 0.62 at the highest. With 0.5 instead of the simulator's 1.0, the same run puts the peg into the hole 0.5 s after it starts to slide.</p>
+<p class="lede"><small>peg_insertion-R01 · robosuite 1.5.2 (commit 5ce6643f) · MuJoCo 3.9.0 · random seed 3 · the correction shown is a trial change made for this page</small></p>
+<section id="map"><h2>1. The scene</h2>
+<figure id="fig1">
+<svg viewBox="0 0 480 350" class="inset" role="img" aria-label="Peg end resting on the rim of the hole" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" text-anchor="start" class="lab">(a) cut through peg and plate, t = 10.0 s</text>
+<polygon points="33.6,282.8 144.0,282.8 144.0,301.2 33.6,301.2" class="ground"/>
+<polygon points="236.0,282.8 346.4,282.8 346.4,301.2 236.0,301.2" class="ground"/>
+<polygon points="212.3,282.6 247.8,281.5 241.3,74.6 205.9,75.7" class="body"/>
+<text x="225.0" y="140.2" text-anchor="middle" class="lab">peg</text>
+<text x="223.1" y="66.6" text-anchor="middle" class="lab">held by arm 1</text>
+<text x="88.8" y="295.7" text-anchor="middle" class="lab">plate</text>
+<text x="291.2" y="295.7" text-anchor="middle" class="lab">plate</text>
+<text x="353.8" y="295.7" text-anchor="start" class="lab">held by</text>
+<text x="353.8" y="314.1" text-anchor="start" class="lab">arm 2</text>
+<line x1="190.0" y1="223.0" x2="190.0" y2="338.0" class="guide"/>
+<circle cx="190.0" cy="292.0" r="3" style="fill:var(--fg)"/>
+<text x="182.0" y="297.0" text-anchor="end">O</text>
+<line x1="230.1" y1="282.8" x2="230.1" y2="338.0" class="guide"/>
+<line x1="210.0" y1="330.6" x2="198.0" y2="330.6" class="dim"/><path d="M190.0,330.6 L198.0,327.0 L198.0,334.2 Z" class="dim head"/><line x1="210.0" y1="330.6" x2="222.1" y2="330.6" class="dim"/><path d="M230.1,330.6 L222.1,334.2 L222.1,327.0 Z" class="dim head"/>
+<text x="234.2" y="336.2" text-anchor="start">s = 43.5 mm <tspan class="meas">◉</tspan></text>
+<line x1="167.0" y1="264.4" x2="152.0" y2="264.4" class="dim"/><path d="M144.0,264.4 L152.0,260.8 L152.0,268.0 Z" class="dim head"/><line x1="167.0" y1="264.4" x2="182.0" y2="264.4" class="dim"/><path d="M190.0,264.4 L182.0,268.0 L182.0,260.8 Z" class="dim head"/>
+<text x="138.5" y="266.2" text-anchor="end">w = 50 mm</text>
+<circle cx="236.0" cy="282.3" r="7" class="pl"/>
+<line x1="241.5" y1="277.3" x2="259.9" y2="255.2" class="guide"/>
+<text x="261.8" y="251.5" text-anchor="start" class="lab">contact C, see (b)</text>
+<text x="261.8" y="229.4" text-anchor="start" class="p">pair: μ = 1</text>
+<text x="254.4" y="140.2" text-anchor="start" class="p">μ<tspan dy="5" font-size="15">peg</tspan><tspan dy="-5"> = 1</tspan></text>
+<line x1="233.1" y1="103.4" x2="232.3" y2="103.4" class="dim"/><path d="M224.3,103.4 L232.3,99.8 L232.3,107.0 Z" class="dim head"/><line x1="233.1" y1="103.4" x2="234.0" y2="103.4" class="dim"/><path d="M242.0,103.4 L234.0,107.0 L234.0,99.8 Z" class="dim head"/>
+<text x="254.4" y="108.0" text-anchor="start">r = 19.3 mm</text>
+<text x="88.8" y="325.1" text-anchor="middle" class="p">μ<tspan dy="5" font-size="15">plate</tspan><tspan dy="-5"> = 1</tspan></text>
+<line x1="204.7" y1="192.6" x2="178.9" y2="192.6" class="v"/><path d="M167.9,192.6 L178.9,187.7 L178.9,197.6 Z" class="v head"/>
+<text x="162.4" y="188.0" text-anchor="end" class="vt">arm 1 pulls</text>
+<text x="162.4" y="206.4" text-anchor="end" class="vt">to the hole</text>
+<line x1="30.0" y1="120.0" x2="64.0" y2="120.0" class="ax"/><path d="M75.0,120.0 L64.0,125.0 L64.0,115.0 Z" class="ax head"/>
+<line x1="30.0" y1="120.0" x2="30.0" y2="86.0" class="ax"/><path d="M30.0,75.0 L35.0,86.0 L25.1,86.0 Z" class="ax head"/>
+<text x="80.0" y="125.0" text-anchor="start">y</text>
+<text x="24.0" y="68.0" text-anchor="start">n</text>
+<circle cx="420" cy="60" r="13" class="pl"/>
+<line x1="420.0" y1="60.0" x2="420.0" y2="51.0" class="pl"/>
+<line x1="420.0" y1="60.0" x2="426.0" y2="63.0" class="pl"/>
+<text x="440.0" y="65.0" text-anchor="start">t</text>
+</svg>
+<svg viewBox="0 0 480 300" class="inset" role="img" aria-label="Normal and tangential force with the friction limits" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" text-anchor="start" class="lab">(b) force of the plate on the peg at C</text>
+<polygon points="20.0,250.0 460.0,250.0 460.0,286.0 20.0,286.0" class="ground"/>
+<text x="30.0" y="274.0" text-anchor="start" class="lab">plate</text>
+<line x1="150.0" y1="250.0" x2="150.0" y2="93.5" class="f"/><path d="M150.0,82.5 L154.9,93.5 L145.1,93.5 Z" class="f head"/>
+<text x="140.0" y="100.5" text-anchor="end" class="ft">F<tspan dy="5" font-size="15">n</tspan><tspan dy="-5"></tspan></text>
+<text x="140.0" y="124.5" text-anchor="end" class="ft">33.5 N <tspan class="meas">◉</tspan></text>
+<line x1="150.0" y1="247.0" x2="262.4" y2="247.0" class="f"/><path d="M273.4,247.0 L262.4,251.9 L262.4,242.1 Z" class="f head"/>
+<text x="283.4" y="228.0" text-anchor="start" class="ft">F<tspan dy="5" font-size="15">t</tspan><tspan dy="-5"> = 24.7 N <tspan class="meas">◉</tspan></tspan></text>
+<line x1="150.0" y1="82.5" x2="273.4" y2="82.5" class="guide"/>
+<line x1="273.4" y1="82.5" x2="273.4" y2="250.0" class="guide"/>
+<line x1="150.0" y1="250.0" x2="273.4" y2="82.5" class="f"/>
+<line x1="150.0" y1="250.0" x2="233.7" y2="82.5" class="ref"/>
+<line x1="150.0" y1="250.0" x2="317.5" y2="82.5" class="pl"/>
+<line x1="233.7" y1="82.5" x2="213.7" y2="60.5" class="guide"/>
+<text x="219.7" y="54.5" text-anchor="middle" class="rt">μ<tspan dy="5" font-size="15">w</tspan><tspan dy="-5"> = 0.5 (wood)</tspan></text>
+<text x="325.5" y="88.5" text-anchor="start" class="p">μ = 1 (simulator)</text>
+<text x="291.4" y="180.0" text-anchor="start" class="lab">away from the hole →</text>
+</svg>
+<svg viewBox="0 0 480 310" class="inset" role="img" aria-label="Peg on the tilted plate with its weight resolved" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" text-anchor="start" class="lab">(c) tilt test: peg lying on the plate, no robot</text>
+<polygon points="40.0,290.0 386.4,90.0 386.4,290.0" class="ground"/>
+<polyline points="110.0,290.0 109.9,286.9 109.7,283.9 109.4,280.9 108.9,277.8 108.3,274.8 107.6,271.9 106.8,269.0 105.8,266.1 104.7,263.2 103.4,260.4 102.1,257.7 100.6,255.0" class="dim"/>
+<text x="120.0" y="276.0" text-anchor="start">θ</text>
+<polygon points="182.9,207.5 295.5,142.5 281.5,118.3 168.9,183.3" class="body"/>
+<line x1="232.2" y1="162.9" x2="232.2" y2="251.9" class="f"/><path d="M232.2,262.9 L227.2,251.9 L237.1,251.9 Z" class="f head"/>
+<text x="224.2" y="272.9" text-anchor="end" class="ft">mg</text>
+<line x1="232.2" y1="162.9" x2="198.4" y2="182.4" class="f"/><path d="M188.9,187.9 L195.9,178.1 L200.9,186.7 Z" class="f head"/>
+<text x="174.9" y="175.9" text-anchor="end" class="ft">mg sin θ</text>
+<line x1="232.2" y1="162.9" x2="270.0" y2="228.3" class="f"/><path d="M275.5,237.9 L265.7,230.8 L274.3,225.9 Z" class="f head"/>
+<text x="285.5" y="235.9" text-anchor="start" class="ft">mg cos θ</text>
+<line x1="188.9" y1="187.9" x2="232.2" y2="262.9" class="guide"/>
+<line x1="275.5" y1="237.9" x2="232.2" y2="262.9" class="guide"/>
+<polyline points="232.2,196.9 234.4,196.8 236.6,196.6 238.8,196.2 241.0,195.7 243.1,195.1 245.2,194.3 247.2,193.4 249.2,192.3" class="dim"/>
+<text x="239.2" y="214.9" text-anchor="start">θ</text>
+<text x="8.0" y="48.0" text-anchor="start" class="lab">slides when θ &gt; θ<tspan dy="5" font-size="15">c</tspan><tspan dy="-5"></tspan></text>
+</svg>
+<figcaption>Figure 1. The scene map. One robot arm holds a round peg, the other a plate with a square hole; arm 1 presses the peg on the plate and pulls it towards the hole. <b>(a)</b> Cut through peg and plate at 10.0 s, turned so that the plate is horizontal (in the run arm 2 holds it tilted by 46°, close to the 45° chosen for this scene); this is only a turned view, the forces are not changed. Drawn to scale (<var>w</var> = 50 mm is the scale), the peg cut off at the top. The peg's end reaches from about 24 mm to 63 mm from <var>O</var>, so it lies partly on the plate, which begins at <var>w</var> = 50 mm, and partly over the hole. <b>(b)</b> The plate's force on the peg at C, arrow lengths to scale (<var>F</var><sub>n</sub> = 33.5 N is the scale), split into <var>F</var><sub>n</sub> and <var>F</var><sub>t</sub>; the red diagonal is the whole force. The friction force points away from the hole, but not exactly within the cut in (a): it is turned by 24° about <var>n</var> (Step 1 gives the two parts); (b) is drawn in the plane that contains the whole force. Where a sloping line meets the thin dashed line at the top, its distance from the <var>F</var><sub>n</sub> arrow is the largest friction that coefficient allows: 16.7 N for wood (blue dashed), 33.5 N in the simulator (purple). The 24.7 N needed lie between the two. <b>(c)</b> The tilt test of Step 6, drawn at 30°; the weight is split along and across the plate, with a right angle between the parts; the peg starts to slide at the angle <var>θ</var><sub>c</sub> of Step 6. Colours: red forces, green motion, purple simulator parameters, blue reference values, grey geometry; <span class="meas">◉</span> marks values measured in the logged run [E1].</figcaption>
+</figure>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene</th><th>Where in Figure 1</th><th>Source</th></tr></thead><tbody>
+<tr><td class=sym><var>O</var></td><td>centre of the hole</td><td>–</td><td>–</td><td>(a)</td><td>definition</td></tr>
+<tr><td class=sym><var>C</var></td><td>contact between the peg's end and the plate, at the rim of the hole</td><td>–</td><td>–</td><td>(a), (b)</td><td>[E1]</td></tr>
+<tr><td class=sym><var>y</var>, <var>n</var></td><td>axes fixed to the plate: along its surface, away from the hole; and out of the plate towards arm 1</td><td>–</td><td>–</td><td>(a)</td><td>definition</td></tr>
+<tr><td class=sym><var>t</var></td><td>time in the run</td><td>s</td><td>0 to 15</td><td>(a), clock</td><td>definition</td></tr>
+<tr><td class=sym><var>s</var></td><td>distance from <var>O</var> to the centre of the peg's end, along the plate</td><td>mm</td><td>43.5 at 10.0 s ◉</td><td>(a)</td><td>[E1]</td></tr>
+<tr><td class=sym><var>r</var></td><td>radius of the peg in this run (drawn at random between 15 and 30 mm)</td><td>mm</td><td>19.3</td><td>(a)</td><td>[E1]</td></tr>
+<tr><td class=sym><var>w</var></td><td>half width of the square hole</td><td>mm</td><td>50</td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class=sym><var>F</var><sub>n</sub></td><td>part of the plate's force on the peg along <var>n</var></td><td>N</td><td>33.5 at 10.0 s ◉</td><td>(b)</td><td>[E1]</td></tr>
+<tr><td class=sym><var>F</var><sub>t</sub></td><td>part of the same force along the plate's surface: friction</td><td>N</td><td>24.7 at 10.0 s ◉</td><td>(b)</td><td>[E1]</td></tr>
+<tr><td class=sym><var>q</var></td><td>friction ratio the contact needs</td><td>1</td><td>0.737 at 10.0 s</td><td>eq. (1); slope of the red diagonal in (b)</td><td>eq. (1)</td></tr>
+<tr><td class=sym><var>μ</var></td><td>coefficient of friction of the peg–plate pair in the simulator</td><td>1</td><td>1 (corrected: 0.5)</td><td>(a), (b)</td><td>eq. (4), [E1]</td></tr>
+<tr><td class=sym><var>μ</var><sub>peg</sub>, <var>μ</var><sub>plate</sub></td><td>the values set for each part</td><td>1</td><td>1, 1</td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class=sym><var>μ</var><sub>w</sub></td><td>static coefficient of clean dry wood on wood</td><td>1</td><td>0.25 to 0.5</td><td>(b), upper end</td><td>[S2]</td></tr>
+<tr><td class=sym><var>θ</var></td><td>tilt of the plate in the tilt test</td><td>°</td><td>15 to 50</td><td>(c)</td><td>[E3]</td></tr>
+<tr><td class=sym><var>θ</var><sub>c</sub></td><td>tilt at which the peg starts to slide</td><td>°</td><td>45.0 (0.5: 26.6)</td><td>(c)</td><td>eq. (6)</td></tr>
+<tr><td class=sym><var>mg</var></td><td>weight of the peg in the tilt test (mass times gravity); cancels</td><td>N</td><td>–</td><td>(c)</td><td>–</td></tr>
+</tbody></table></div>
+</section>
+<section id="roadmap"><h2>2. The argument in five steps</h2>
+<figure class="roadmap"><ol>
+<li>In the simulation the peg's end sticks at the rim of the hole; at the end of the run it is still 43 mm from the hole's centre. <a href="#see">Section 3</a></li>
+<li>To stay there it needs a friction ratio of 0.74; dry wood on wood gives 0.25 to 0.5 (highest value found: 0.62), so real parts would slide. <a href="#physics">Section 4</a></li>
+<li>The simulator uses a coefficient of 1 for both parts: a default value, not one chosen for wood. <a href="#algorithm">Section 5</a></li>
+<li>A coefficient of 1 allows the peg to stick, and lets it lie still on a plate tilted by 44°. <a href="#gap">Section 6</a></li>
+<li>With 0.5 on both parts the peg slides into the hole; of 20 runs (10 with these arms, 10 with another robot's), 4 put the peg into the hole as is and all 20 do so with the correction. <a href="#fix">Section 8</a></li>
+</ol><figcaption>Figure 2. The argument. Each box names the section that proves it; Section 7 rules out other explanations.</figcaption></figure>
+</section>
+<section id="see"><h2>3. What is observed</h2>
+<figure><video src="evidence/key.mp4" poster="evidence/key_poster.png" controls muted loop playsinline preload="metadata"></video>
+<figcaption>Video 1. Left: as is. Right: corrected (friction 0.5). Same seed, camera close to the hole, run time 2.8 to 4.6 s, played 4 times slower. Both pegs touch the plate at about 3.0 s (0.8 s into the video). Watch the peg's end from then on: on the left it stops at the rim of the hole; on the right it drops in at 3.5 s (2.8 s into the video). The still picture shows 4.3 s: left peg at the rim, right peg in the hole. Distances: Figure 3 [E1].</figcaption></figure>
+<figure><svg viewBox="0 0 480 340" class="plot" role="img" aria-label="Distance of the tip from the hole centre against time" xmlns="http://www.w3.org/2000/svg">
+<line x1="62.0" y1="290.0" x2="460.0" y2="290.0" class="ax"/>
+<line x1="62.0" y1="40.0" x2="62.0" y2="290.0" class="ax"/>
+<line x1="62.0" y1="290.0" x2="62.0" y2="295.0" class="ax"/>
+<text x="62.0" y="312.0" text-anchor="middle" class="lab">2</text>
+<line x1="123.2" y1="290.0" x2="123.2" y2="295.0" class="ax"/>
+<text x="123.2" y="312.0" text-anchor="middle" class="lab">4</text>
+<line x1="184.5" y1="290.0" x2="184.5" y2="295.0" class="ax"/>
+<text x="184.5" y="312.0" text-anchor="middle" class="lab">6</text>
+<line x1="245.7" y1="290.0" x2="245.7" y2="295.0" class="ax"/>
+<text x="245.7" y="312.0" text-anchor="middle" class="lab">8</text>
+<line x1="306.9" y1="290.0" x2="306.9" y2="295.0" class="ax"/>
+<text x="306.9" y="312.0" text-anchor="middle" class="lab">10</text>
+<line x1="368.2" y1="290.0" x2="368.2" y2="295.0" class="ax"/>
+<text x="368.2" y="312.0" text-anchor="middle" class="lab">12</text>
+<line x1="429.4" y1="290.0" x2="429.4" y2="295.0" class="ax"/>
+<text x="429.4" y="312.0" text-anchor="middle" class="lab">14</text>
+<line x1="57.0" y1="290.0" x2="62.0" y2="290.0" class="ax"/>
+<text x="53.0" y="295.0" text-anchor="end" class="lab">0</text>
+<line x1="57.0" y1="206.7" x2="62.0" y2="206.7" class="ax"/>
+<text x="53.0" y="211.7" text-anchor="end" class="lab">20</text>
+<line x1="57.0" y1="123.3" x2="62.0" y2="123.3" class="ax"/>
+<text x="53.0" y="128.3" text-anchor="end" class="lab">40</text>
+<line x1="57.0" y1="40.0" x2="62.0" y2="40.0" class="ax"/>
+<text x="53.0" y="45.0" text-anchor="end" class="lab">60</text>
+<text x="460.0" y="334.0" text-anchor="end">t (s)</text>
+<text x="8.0" y="22.0" text-anchor="start">s (mm)</text>
+<polyline points="80.4,61.5 83.4,60.5 86.5,59.7 89.6,59.2 92.6,59.0 95.7,58.9 98.7,71.4 101.8,83.0 104.9,89.6 107.9,93.4 111.0,94.3 114.0,94.4 117.1,94.5 120.2,94.5 123.2,94.5 126.3,94.5 129.4,94.5 132.4,94.5 135.5,94.6 138.5,94.7 141.6,94.8 144.7,94.9 147.7,95.1 150.8,95.3 153.8,95.5 156.9,95.8 160.0,96.0 163.0,96.3 166.1,96.6 169.2,96.8 172.2,97.1 175.3,97.4 178.3,97.7 181.4,98.0 184.5,98.3 187.5,98.6 190.6,98.9 193.6,99.1 196.7,99.4 199.8,99.7 202.8,100.0 205.9,100.3 209.0,100.6 212.0,100.9 215.1,101.1 218.1,101.4 221.2,101.7 224.3,102.0 227.3,102.3 230.4,102.6 233.4,102.9 236.5,103.2 239.6,103.4 242.6,103.7 245.7,104.0 248.8,104.3 251.8,104.5 254.9,104.8 257.9,105.0 261.0,105.3 264.1,105.5 267.1,105.8 270.2,106.0 273.2,106.3 276.3,106.5 279.4,106.8 282.4,107.0 285.5,107.2 288.6,107.4 291.6,107.6 294.7,107.8 297.7,108.0 300.8,108.2 303.9,108.4 306.9,108.5 310.0,108.7 313.0,108.9 316.1,109.0 319.2,109.2 322.2,109.3 325.3,109.5 328.4,109.6 331.4,109.7 334.5,109.8 337.5,109.9 340.6,110.0 343.7,110.1 346.7,110.2 349.8,110.3 352.8,110.3 355.9,110.4 359.0,110.5 362.0,110.5 365.1,110.6 368.2,110.6 371.2,110.6 374.3,110.7 377.3,110.7 380.4,110.8 383.5,110.8 386.5,110.8 389.6,110.9 392.6,110.9 395.7,110.9 398.8,111.0 401.8,111.0 404.9,111.1 408.0,111.1 411.0,111.1 414.1,111.2 417.1,111.2 420.2,111.3 423.3,111.3 426.3,111.3 429.4,111.4 432.4,111.4 435.5,111.5 438.6,111.5 441.6,111.6 444.7,111.6 447.8,111.6 450.8,111.7 453.9,111.7 456.9,111.7" class="pl"/>
+<polyline points="80.4,60.5 81.0,60.3 81.6,60.1 82.2,60.0 82.8,59.8 83.4,59.7 84.0,59.6 84.7,59.4 85.3,59.3 85.9,59.2 86.5,59.2 87.1,59.1 87.7,59.1 88.3,59.0 88.9,59.0 89.6,58.9 90.2,58.9 90.8,58.9 91.4,58.9 92.0,58.9 92.6,58.9 93.2,61.9 93.8,66.1 94.5,71.3 95.1,77.7 95.7,84.1 96.3,90.8 96.9,96.5 97.5,102.4 98.1,108.8 98.7,115.1 99.4,121.3 100.0,127.7 100.6,133.7 101.2,139.9 101.8,145.8 102.4,151.7 103.0,157.9 103.6,163.8 104.2,174.2 104.9,187.1 105.5,200.6 106.1,213.7 106.7,225.8 107.3,236.6 107.9,246.1 108.5,254.2 109.1,261.1 109.8,266.9 110.4,271.7 111.0,275.8 111.6,279.1 112.2,281.7 112.8,283.7 113.4,285.2 114.0,286.1 114.7,286.6 115.3,286.8 115.9,286.7 116.5,286.6 117.1,286.5 117.7,286.4 118.3,286.4 118.9,286.4 119.6,286.5 120.2,286.6 120.8,286.7 121.4,286.9 122.0,287.0 122.6,287.2 123.2,287.4 123.8,287.6 124.5,287.8 125.1,288.0 125.7,288.2 126.3,288.4 126.9,288.6 127.5,288.7 128.1,288.9 128.7,289.0 129.4,289.1 138.5,289.4 153.8,289.2 169.2,289.3 184.5,289.4 199.8,289.4 215.1,289.5 230.4,289.5 245.7,289.5 261.0,289.6 276.3,289.6 291.6,289.6 306.9,289.6 322.2,289.7 337.5,289.7 352.8,289.7 368.2,289.7 383.5,289.7 398.8,289.7 414.1,289.7 429.4,289.7 444.7,289.8" class="rs"/>
+<text x="184.5" y="85.8" text-anchor="start" class="p">as is: stuck <tspan class="meas">◉</tspan></text>
+<text x="123.2" y="269.2" text-anchor="start" class="rt">corrected: in the hole <tspan class="meas">◉</tspan></text>
+</svg>
+<figcaption>Figure 3. Distance <var>s</var> from the peg's end to the hole's centre, from the state logs of the two runs [E1]. Purple: as is; <var>s</var> goes from 55.4 mm at the first touch to 47 mm half a second later, then creeps to 43.5 mm at 10 s and 42.8 mm at the end. Blue: corrected; <var>s</var> falls below 1 mm.</figcaption></figure>
+<p>Arm 1 presses and pulls from the first touch at 3 s to the end of the run at 15 s. From 3.5 s on the tip creeps only 4 mm, and the run ends with the peg outside the hole.</p>
+</section>
+<section id="physics"><h2>4. What the real parts would do</h2>
+<figure><svg viewBox="0 0 480 340" class="plot" role="img" aria-label="Friction ratio against time with published wood values" xmlns="http://www.w3.org/2000/svg">
+<line x1="62.0" y1="290.0" x2="460.0" y2="290.0" class="ax"/>
+<line x1="62.0" y1="40.0" x2="62.0" y2="290.0" class="ax"/>
+<line x1="62.0" y1="290.0" x2="62.0" y2="295.0" class="ax"/>
+<text x="62.0" y="312.0" text-anchor="middle" class="lab">3</text>
+<line x1="128.3" y1="290.0" x2="128.3" y2="295.0" class="ax"/>
+<text x="128.3" y="312.0" text-anchor="middle" class="lab">5</text>
+<line x1="194.7" y1="290.0" x2="194.7" y2="295.0" class="ax"/>
+<text x="194.7" y="312.0" text-anchor="middle" class="lab">7</text>
+<line x1="261.0" y1="290.0" x2="261.0" y2="295.0" class="ax"/>
+<text x="261.0" y="312.0" text-anchor="middle" class="lab">9</text>
+<line x1="327.3" y1="290.0" x2="327.3" y2="295.0" class="ax"/>
+<text x="327.3" y="312.0" text-anchor="middle" class="lab">11</text>
+<line x1="393.7" y1="290.0" x2="393.7" y2="295.0" class="ax"/>
+<text x="393.7" y="312.0" text-anchor="middle" class="lab">13</text>
+<line x1="460.0" y1="290.0" x2="460.0" y2="295.0" class="ax"/>
+<text x="460.0" y="312.0" text-anchor="middle" class="lab">15</text>
+<line x1="57.0" y1="290.0" x2="62.0" y2="290.0" class="ax"/>
+<text x="53.0" y="295.0" text-anchor="end" class="lab">0</text>
+<line x1="57.0" y1="233.2" x2="62.0" y2="233.2" class="ax"/>
+<text x="53.0" y="238.2" text-anchor="end" class="lab">0.25</text>
+<line x1="57.0" y1="176.4" x2="62.0" y2="176.4" class="ax"/>
+<text x="53.0" y="181.4" text-anchor="end" class="lab">0.5</text>
+<line x1="57.0" y1="119.5" x2="62.0" y2="119.5" class="ax"/>
+<text x="53.0" y="124.5" text-anchor="end" class="lab">0.75</text>
+<line x1="57.0" y1="62.7" x2="62.0" y2="62.7" class="ax"/>
+<text x="53.0" y="67.7" text-anchor="end" class="lab">1</text>
+<text x="460.0" y="334.0" text-anchor="end">t (s)</text>
+<text x="8.0" y="22.0" text-anchor="start">q = F<tspan dy="5" font-size="15">t</tspan><tspan dy="-5">/F</tspan><tspan dy="5" font-size="15">n</tspan></text>
+<rect x="62.0" y="176.4" width="398.0" height="56.8" style="fill:var(--ref);opacity:.18"/>
+<line x1="62.0" y1="149.1" x2="460.0" y2="149.1" class="ref"/>
+<line x1="62.0" y1="130.9" x2="460.0" y2="130.9" class="ref"/>
+<line x1="62.0" y1="62.7" x2="460.0" y2="62.7" class="pld"/>
+<polyline points="72.0,70.8 78.6,76.5 85.2,97.1 91.8,109.6 98.5,119.0 105.1,123.9 111.8,127.0 118.4,130.0 125.0,132.2 131.6,133.3 138.3,133.8 144.9,133.9 151.5,134.4 158.2,134.4 164.8,134.1 171.4,133.6 178.1,133.3 184.7,133.0 191.3,132.7 198.0,132.3 204.6,131.9 211.2,131.4 217.9,131.3 224.5,131.1 231.2,131.2 237.8,130.3 244.4,130.0 251.0,128.7 257.7,128.2 264.3,127.6 270.9,126.4 277.6,125.9 284.2,125.3 290.9,124.4 297.5,122.6 304.1,121.4 310.8,120.3 317.4,119.6 324.0,118.7 330.6,117.7 337.3,116.7 343.9,115.9 350.6,115.0 357.2,114.4 363.8,113.8 370.4,113.5 377.1,112.9 383.7,112.5 390.4,112.2 397.0,111.7 403.6,111.5 410.2,111.1 416.9,110.9 423.5,110.7 430.1,110.2 436.8,110.1 443.4,109.7 450.1,109.3 456.7,108.9" class="vs" style="stroke:var(--force)"/>
+<text x="456.7" y="55.9" text-anchor="end" class="p">μ = 1, the simulator's limit</text>
+<text x="456.7" y="101.4" text-anchor="end" class="ft">needed to stay stuck <tspan class="meas">◉</tspan></text>
+<text x="68.6" y="166.1" text-anchor="start" class="rt">0.62 oak, 0.70 moist timber</text>
+<text x="261.0" y="210.5" text-anchor="middle" class="rt">dry wood μ<tspan dy="5" font-size="15">w</tspan><tspan dy="-5"> = 0.25 to 0.5</tspan></text>
+</svg>
+<figcaption>Figure 4. Red: the friction ratio <var>q</var> = <var>F</var><sub>t</sub>/<var>F</var><sub>n</sub> in the as-is run (each point is the median of one interval of 0.2 s) [E1]. It is the friction the contact actually supplies; because the tip hardly moves, it is also the friction needed to hold it. Blue band and dashed lines: published static coefficients of wood on wood [S2, S3]. Purple dotted: the simulator's coefficient. The red line stays above every dry wood value. From about 5 to 8 s it runs at 0.68 to 0.70, just under the value for moist timber, and then rises above it.</figcaption></figure>
+<div class="step" id="s1">
+<p class="claim">Step 1. The stuck tip needs a friction force 0.74 times the force that presses it on the plate.</p>
+<div class="eq"><math display="block"><mi>q</mi><mo>=</mo><mfrac><mrow><msub><mi>F</mi><mtext>t</mtext></msub></mrow><mrow><msub><mi>F</mi><mtext>n</mtext></msub></mrow></mfrac></math><span class="n">(1)</span>
+<span class="why">Definition of <var>q</var>; <var>F</var><sub>t</sub> and <var>F</var><sub>n</sub> are the two parts of the measured force of the plate on the peg, Figure 1(b).</span>
+
+<span class="num">At 10.0 s: 24.67 N / 33.49 N = 0.737. Units: N / N = 1. From 10 s to the end the median is 0.779 and the minimum 0.730 [E1].</span></div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li>The simulator represents the touching edge C by three points close together. Their forces on the peg add up to 22.55 N along <var>y</var> (positive: away from the hole), 33.49 N along <var>n</var>, and 10.01 N along the plate's surface at right angles to <var>y</var>. <span class="r">— read from the log at 10.0 s [E1]</span></li><li><var>F</var><sub>n</sub> = 33.49 N. <span class="r">— the part along <var>n</var></span></li><li><var>F</var><sub>t</sub> = √(10.01² + 22.55²) N = 24.67 N. <span class="r">— Pythagoras in the plate's surface</span></li><li><var>q</var> = 24.67 / 33.49 = 0.737. <span class="r">— divide</span></li></ol></details>
+</div>
+<div class="step" id="s2">
+<p class="claim">Step 2. A contact can rest only if its friction coefficient is at least that ratio.</p>
+<div class="eq"><math display="block"><msub><mi>F</mi><mtext>t</mtext></msub><mo>≤</mo><mi>μ</mi><msub><mi>F</mi><mtext>n</mtext></msub><mspace width="1em"/><mtext>so</mtext><mspace width="1em"/><mi>q</mi><mo>≤</mo><mi>μ</mi></math><span class="n">(2)</span>
+<span class="why">Coulomb's law of static friction [S1]; the second form divides by <var>F</var><sub>n</sub> &gt; 0 and uses (1).</span>
+<span class="dir">Assumed: the tip rests. Required: (2). The converse is false: (2) alone does not prove that it rests.</span>
+<span class="num">Here: resting at 10.0 s requires <var>μ</var> ≥ 0.737.</span></div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li><var>F</var><sub>t</sub> ≤ <var>μ</var> <var>F</var><sub>n</sub>. <span class="r">— Coulomb's law at rest [S1], eq. 5.1</span></li><li><var>F</var><sub>t</sub>/<var>F</var><sub>n</sub> ≤ <var>μ</var>. <span class="r">— divide by <var>F</var><sub>n</sub>, which is positive</span></li><li><var>q</var> ≤ <var>μ</var>. <span class="r">— eq. (1)</span></li></ol></details>
+<details class="bg"><summary>Background: the coefficient of friction</summary><p>Press a block on a table and push it sideways gently: it stays, because friction grows to match the push exactly. It can grow only up to a limit, which is proportional to the pressing force. The factor of proportionality is the coefficient of static friction, a property of the two surfaces. If the push asks for more than the limit, the block slides, and the friction while it slides is usually a little lower (the kinetic coefficient).</p></details></div>
+<div class="step" id="s3">
+<p class="claim">Step 3. Dry wood on wood cannot supply it, so real wooden parts would slide.</p>
+<div class="eq"><math display="block"><msub><mi>μ</mi><mtext>w</mtext></msub><msub><mi>F</mi><mtext>n</mtext></msub><mo>&lt;</mo><msub><mi>F</mi><mtext>t</mtext></msub></math><span class="n">(3)</span>
+<span class="why">Condition (2) fails when <var>μ</var> is the coefficient of wood on wood, <var>μ</var><sub>w</sub> = 0.25 to 0.5 [S2].</span>
+<span class="dir">Assumed: wooden parts carrying the forces of Figure 1(b). Follows: the tip cannot rest there. It does not say where the tip goes next; the corrected run shows that (Section 8).</span>
+<span class="num">Upper end: 0.5 × 33.49 N = 16.7 N &lt; 24.7 N. Highest dry value found (oak along the grain, 0.62 [S2]): 20.8 N. Timber at 18 % moisture (0.70 [S3]): 23.4 N. All too small.</span></div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li>0.5 × 33.49 N = 16.75 N. <span class="r">— upper end of the clean dry range [S2]</span></li><li>0.62 × 33.49 N = 20.76 N; 0.70 × 33.49 N = 23.44 N. <span class="r">— highest values found [S2, S3]</span></li><li>All are below 24.67 N. <span class="r">— compare with <var>F</var><sub>t</sub> from (1)</span></li><li>Check: the peg leans by 1.8°, so its end face is not quite parallel to the plate. Splitting the same force along and across the peg's end face instead of the plate gives 0.78 instead of 0.737. <span class="r">— both exceed 0.70, so the conclusion is the same; the page uses 0.737 (rounded: 0.74) throughout</span></li></ol></details>
+</div>
+</section>
+<section id="algorithm"><h2>5. What the simulator computes</h2>
+<figure><pre># peg: cylinder.py, lines 34 to 36
+# We override solref, solimp, and joint default
+# values for better stability
+if friction is None:
+    friction = [1, 0.01, 0.001]
+
+&lt;!-- plate: plate-with-hole.xml, line 9 --&gt;
+&lt;geom pos="0 0 0" size="0.06 0.17 0.01"
+      type="box" group="0" material="plate_mat" /&gt;</pre>
+<figcaption>Listing 1. Where the coefficients come from (long lines wrapped) [E2]. The first of the peg's three numbers is <var>μ</var><sub>peg</sub>. The simulator has only this one number for friction along the surface: it is the limit of Step 2 for a resting contact and also the friction of a sliding one. Everything else in the listing (the other two numbers, solref, solimp, joint values) concerns other properties, which this page does not use and the correction does not change. The task passes no other friction value. The plate is made of four such boxes around the hole (lines 9 to 12); one is shown, the other three differ only in position and size. None sets a friction, so MuJoCo's default applies: “1 0.005 0.0001” [S4]. The material plate_mat is a picture of red wood; it has no mechanical effect.</figcaption></figure>
+<figure><svg viewBox="0 0 480 170" class="inset" role="img" aria-label="How the pair coefficient is formed" xmlns="http://www.w3.org/2000/svg">
+<polygon points="10.0,20.0 170.0,20.0 170.0,60.0 10.0,60.0" class="body"/>
+<text x="90.0" y="46.0" text-anchor="middle" class="p">peg: μ<tspan dy="5" font-size="15">peg</tspan><tspan dy="-5"> = 1</tspan></text>
+<polygon points="10.0,100.0 170.0,100.0 170.0,140.0 10.0,140.0" class="body"/>
+<text x="90.0" y="126.0" text-anchor="middle" class="p">plate: μ<tspan dy="5" font-size="15">plate</tspan><tspan dy="-5"> = 1</tspan></text>
+<line x1="170.0" y1="40.0" x2="206.0" y2="65.6" class="ax"/><path d="M215.0,72.0 L203.2,69.7 L208.9,61.6 Z" class="ax head"/>
+<line x1="170.0" y1="120.0" x2="206.0" y2="94.4" class="ax"/><path d="M215.0,88.0 L208.9,98.4 L203.2,90.3 Z" class="ax head"/>
+<polygon points="217.0,60.0 312.0,60.0 312.0,100.0 217.0,100.0" class="body"/>
+<text x="264.0" y="86.0" text-anchor="middle" class="lab">larger one</text>
+<line x1="312.0" y1="80.0" x2="341.0" y2="80.0" class="ax"/><path d="M352.0,80.0 L341.0,85.0 L341.0,75.0 Z" class="ax head"/>
+<polygon points="354.0,60.0 470.0,60.0 470.0,100.0 354.0,100.0" class="body"/>
+<text x="412.0" y="86.0" text-anchor="middle" class="p">pair: μ = 1</text>
+</svg>
+<figcaption>Figure 5. How the simulator forms the coefficient <var>μ</var> of the pair at contact C.</figcaption></figure>
+<div class="step" id="s4">
+<p class="claim">Step 4. The simulator gives the pair the larger of the two parts' coefficients, and both are 1.</p>
+<div class="eq"><math display="block"><mi>μ</mi><mo>=</mo><mi>max</mi><mo>(</mo><msub><mi>μ</mi><mtext>peg</mtext></msub><mo>,</mo><msub><mi>μ</mi><mtext>plate</mtext></msub><mo>)</mo></math><span class="n">(4)</span>
+<span class="why">documented rule of MuJoCo, the physics engine of this simulator (robosuite) [S4]. The engine's designers chose this rule; a model may override it for a part, and neither of these parts does. The two values are in Listing 1.</span>
+<span class="dir">Holds for every contact between these parts. Lowering only one of the two values changes nothing.</span>
+<span class="num">Here: max(1, 1) = 1, and the log shows <var>μ</var> = 1 at every peg–plate contact [E1].</span></div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li><var>μ</var><sub>peg</sub> = 1. <span class="r">— set in the peg's class, Listing 1</span></li><li><var>μ</var><sub>plate</sub> = 1. <span class="r">— the plate file sets none; MuJoCo's default is 1 [S4]</span></li><li>max(1, 1) = 1. <span class="r">— the rule</span></li></ol></details>
+<details class="bg"><summary>Background: what a physics engine does at a contact</summary><p>At every time step the engine finds the points where two bodies touch. For each point it chooses a pressing force and a friction force, so that the bodies do not pass through each other and the friction stays within Coulomb's limit. The coefficient of friction is an input: the engine does not know what the bodies are made of.</p></details></div>
+</section>
+<section id="gap"><h2>6. Where they part ways</h2>
+<div class="scroll"><table><thead><tr><th>At 10.0 s</th><th>Friction limit</th><th>Friction needed</th><th>Result</th></tr></thead><tbody>
+<tr><td>Dry wood, <var>μ</var><sub>w</sub> = 0.5</td><td>16.7 N</td><td>24.7 N</td><td>must slide</td></tr><tr><td>Simulator, <var>μ</var> = 1</td><td>33.5 N</td><td>24.7 N</td><td>may stick</td></tr></tbody></table></div>
+<div class="step" id="s5">
+<p class="claim">Step 5. With coefficient 1 the simulated contact may hold the tip, and it does.</p>
+<div class="eq"><math display="block"><msub><mi>F</mi><mtext>t</mtext></msub><mo>≤</mo><mi>μ</mi><msub><mi>F</mi><mtext>n</mtext></msub></math><span class="n">(5)</span>
+<span class="why">Condition (2) with the simulator's <var>μ</var> from (4).</span>
+<span class="dir">Follows: resting is allowed. That the tip does rest is observed, Figure 3. With wood, (3) forbids it.</span>
+<span class="num">Here: 24.7 N ≤ 1 × 33.5 N = 33.5 N. The simulator offers twice the friction of the best clean dry wood in the general range (16.7 N).</span></div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li>1 × 33.49 N = 33.49 N. <span class="r">— eq. (4)</span></li><li>24.67 N ≤ 33.49 N. <span class="r">— condition (2) holds</span></li><li>33.49 / 16.75 = 2.0. <span class="r">— ratio of the limits</span></li></ol></details>
+</div>
+<div class="step" id="s6">
+<p class="claim">Step 6. Without any robot, the same two parts show the same error: the peg starts to slide only when the plate is tilted past 45°.</p>
+<div class="eq"><math display="block"><mi>tan</mi><mspace width="0.2em"/><msub><mi>θ</mi><mtext>c</mtext></msub><mo>=</mo><mi>μ</mi></math><span class="n">(6)</span>
+<span class="why">Figure 1(c): the weight pulls the peg down the plate with <var>mg</var> sin <var>θ</var> and presses it on the plate with <var>mg</var> cos <var>θ</var>; put both into (2). <var>θ</var><sub>c</sub> is the angle at which the limit is reached.</span>
+<span class="dir">At rest below <var>θ</var><sub>c</sub>, sliding above it. Assumed: nothing else touches the peg.</span>
+<span class="num"><var>μ</var> = 1 gives <var>θ</var><sub>c</sub> = 45.0°; <var>μ</var> = 0.5 gives 26.6°. Measured: Table 1.</span></div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li><var>F</var><sub>t</sub> = <var>mg</var> sin <var>θ</var>, <var>F</var><sub>n</sub> = <var>mg</var> cos <var>θ</var>. <span class="r">— balance along and across the plate, right-angled triangle in Figure 1(c)</span></li><li><var>mg</var> sin <var>θ</var> ≤ <var>μ</var> <var>mg</var> cos <var>θ</var>. <span class="r">— insert in (2)</span></li><li>tan <var>θ</var> ≤ <var>μ</var>. <span class="r">— divide by <var>mg</var> cos <var>θ</var> &gt; 0</span></li><li>tan <var>θ</var><sub>c</sub> = <var>μ</var>. <span class="r">— equality at the limit</span></li></ol></details>
+</div>
+<div class="scroll"><table><thead><tr><th>Tilt <var>θ</var></th><th>tan <var>θ</var></th><th>As is, <var>μ</var> = 1</th><th>Corrected, <var>μ</var> = 0.5</th></tr></thead><tbody><tr><td>20°</td><td>0.36</td><td>stays (0.1 mm)</td><td>stays (0.1 mm)</td></tr><tr><td>26°</td><td>0.49</td><td>stays (0.1 mm)</td><td>stays (0.1 mm)</td></tr><tr><td>27°</td><td>0.51</td><td>stays (0.2 mm)</td><td>slides (44 mm)</td></tr><tr><td>35°</td><td>0.70</td><td>stays (0.2 mm)</td><td>slides (over 300 mm)</td></tr><tr><td>44°</td><td>0.97</td><td>stays (0.3 mm)</td><td>slides (over 300 mm)</td></tr><tr><td>46°</td><td>1.04</td><td>slides (123 mm)</td><td>slides (over 300 mm)</td></tr></tbody></table></div>
+<p><small>Table 1. The simulator's own peg lying on its own plate, no robot; distance slid in 1 s [E3].</small></p>
+</section>
+<section id="alternatives"><h2>7. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table><thead><tr><th>Alternative</th><th>If it were true, we would see</th><th>Test and result</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>Intended or documented behaviour</td><td>a stated reason for 1, or a stated material that has it</td><td>The plate file sets no friction. The peg's comment, “for better stability”, names solref, solimp and joint values, not friction. The task text says only “board” and “long peg” [S5]. No issue or pull request on this value was found [S6].</td><td>refuted</td></tr>
+<tr><td>An artefact of this scene or its controller (the program that moves the arms)</td><td>no error without the controller, or on another robot</td><td>Tilt test without robot: slides only past 45° (Table 1) [E3]. With the correction, 9 of 10 runs with two Sawyer arms (another robot) turn from failure to success, and 7 of 10 with the two Panda arms of this scene [E4].</td><td>refuted</td></tr>
+<tr><td>The real parts would stick too</td><td>wood coefficients of at least 0.74</td><td>Highest found: 0.62 dry, 0.70 at 18 % moisture [S2, S3]. With 0.62 and with 0.70 the same 16 of 20 results change [E5].</td><td>refuted</td></tr>
+<tr><td>The parts are not wood</td><td>no sign of a material in the model</td><td>Both parts carry the simulator's wood textures (red wood, green wood) [E2]. Bare aluminium on itself reaches 1.05 to 1.35 [S2], but nothing in the model suggests metal.</td><td>refuted</td></tr>
+<tr><td>Any small change flips this scene</td><td>as many changed results when μ is moved by only 5 %</td><td>Moving μ by ±5 %: 3 of 40 runs turn from failure to success. Correction: 16 of 20 [E4].</td><td>refuted</td></tr>
+<tr><td>The simulated arm is wrong, not the friction</td><td>success once the arm is realistic</td><td>Two known errors of the arm model were removed: the motor of its fifth joint may give 80 N m, the real one 12 N m [S7], and the model gives its links and motors too much inertia. With both changed, 2 of 10 runs succeed. With the friction correction added: 10 of 10 [E6].</td><td>refuted</td></tr>
+<tr><td>The engine's contact detection is at fault</td><td>sticking only where contacts are misreported</td><td>The simulator advances in time steps of 2 ms. In 503 of the 5950 steps after the touch, the engine reports one contact point with its direction reversed, an error of the engine; these points carry 2 % of the total pressing force. These steps are left out of <var>q</var>; leaving them in gives the same median after 10 s, 0.779. The run with seed 0 has none and also sticks, with <var>q</var> = 0.68, again above every dry wood value [E1].</td><td>refuted</td></tr>
+</tbody></table></div>
+</section>
+<section id="fix"><h2>8. The correction and why it works</h2>
+<figure><pre># peg: cylinder.py, line 36
+friction = [0.5, 0.01, 0.001]
+
+&lt;!-- plate: plate-with-hole.xml, lines 9 to 12 --&gt;
+friction="0.5 0.005 0.0001"</pre>
+<figcaption>Listing 2. The demonstration correction: only the friction coefficient <var>μ</var> changes, on both parts. The value 0.5 is the upper end of the range for clean dry wood [S2], so it favours sticking.</figcaption></figure>
+<div class="step" id="s7">
+<p class="claim">Step 7. With 0.5 on both parts the limit falls below what the stuck state needs, and the tip slides into the hole.</p>
+<div class="eq"><math display="block"><mi>μ</mi><mo>=</mo><mi>max</mi><mo>(</mo><mn>0.5</mn><mo>,</mo><mn>0.5</mn><mo>)</mo><mo>=</mo><mn>0.5</mn><mo>&lt;</mo><mi>q</mi></math><span class="n">(7)</span>
+<span class="why">Rule (4) with the corrected values, compared with (1).</span>
+<span class="dir">Assume that the tip rested as in Figure 1 with these forces. It would still need <var>q</var> = 0.737, because the need is set by the forces and not by <var>μ</var>; but (2) now allows only 0.5. So it cannot rest there. That it does not stick elsewhere, and reaches the hole, is measured, not derived.</span>
+<span class="num">0.5 &lt; 0.737. Measured in the corrected run: tip in the hole 0.50 s after the first touch; at the end of the run the tip has gone through the hole and stands out 70 mm, along <var>n</var>, on the far side of the 20 mm thick plate; while sliding under load the median ratio is 0.49, at the new limit [E1].</span></div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li>max(0.5, 0.5) = 0.5. <span class="r">— eq. (4)</span></li><li>0.5 &lt; 0.737. <span class="r">— so (2) fails</span></li><li>Slide begins at 3.00 s, tip 5 mm beyond the middle of the plate's thickness at 3.50 s. <span class="r">— read from the log [E1]</span></li></ol></details>
+</div>
+<div class="scroll"><table><thead><tr><th>Runs that succeed (peg's end through the hole)</th><th>As is</th><th>Friction 0.5</th><th>Friction 0.62</th><th>Friction 0.70</th></tr></thead><tbody>
+<tr><td>two Panda arms, seeds 0 to 9</td><td>3 of 10</td><td>10 of 10</td><td>10 of 10</td><td>10 of 10</td></tr><tr><td>two Sawyer arms, seeds 0 to 9</td><td>1 of 10</td><td>10 of 10</td><td>10 of 10</td><td>10 of 10</td></tr></tbody></table></div>
+<p>The result does not depend on the exact wood value [E4, E5].</p>
+</section>
+<section id="open"><h2>9. What remains open</h2>
+<div class="scroll"><table><thead><tr><th>Open point</th><th>Bearing on the result</th></tr></thead><tbody>
+<tr><td>robosuite names no material; wood is inferred from the textures.</td><td>For bare metal on itself a coefficient near 1 would be right. This is the strongest objection.</td></tr>
+<tr><td>The peg's value is the default of every cylinder in robosuite, not only of this peg.</td><td>A real fix has to choose where to set it.</td></tr>
+<tr><td>The path of press and slide comes from this scene's script; the simulator ships no demonstrations of the task.</td><td>How often other controllers rub the parts is not known. The coefficient is wrong whenever they do.</td></tr>
+<tr><td>On this page a run succeeds when the peg's end is through the hole. The task's own success check in robosuite is looser: it only asks that the peg is near the hole and aligned with it, so it also passes with the end resting beside the hole: 15 of 20 runs as is, 20 of 20 corrected [E4].</td><td>By the task's own check alone 5 results change instead of 16.</td></tr>
+<tr><td>The simulator has one coefficient; real sliding friction is lower than static friction (oak: 0.48 against 0.62 [S2]).</td><td>Real parts would slide more easily still.</td></tr>
+<tr><td>The stuck tip creeps 4 mm between 3.5 s and the end (0.8 mm in the last 5 s), and some contact forces are reversed (Section 7).</td><td>Not traced; small beside the 43 mm that remain.</td></tr>
+</tbody></table></div>
+</section>
+<section id="sources"><h2>Sources</h2><p><b>References</b></p><ul class="src">
+<li>[S1] OpenStax College Physics 2e, section 5.1: eq. 5.1 (static friction at most coefficient times normal force) and Table 5.1 (wood on wood 0.5 static, 0.3 kinetic), https://openstax.org/books/college-physics-2e/pages/5-1-friction</li>
+<li>[S2] Engineering ToolBox, table of friction coefficients: clean wood on clean wood 0.25 - 0.5; oak on oak parallel grain 0.62 static, 0.48 sliding; aluminum on aluminum 1.05 - 1.35 static, https://www.engineeringtoolbox.com/friction-coefficients-d_778.html</li>
+<li>[S3] Sustainability 16 (2024) 3886, abstract: timber-to-timber at 18 % moisture, static 0.70 and kinetic 0.48, https://mdpi.com/2071-1050/16/10/3886</li>
+<li>[S4] MuJoCo XML reference, geom attribute friction, default "1 0.005 0.0001"; the rule that equal-priority geoms take the element-wise maximum by default is in the Modeling chapter, Contact parameters (https://mujoco.readthedocs.io/en/stable/modeling.html), https://mujoco.readthedocs.io/en/stable/XMLreference.html</li>
+<li>[S5] robosuite documentation, Two Arm Peg-In-Hole: "a board with a square hole in the center", "a long peg"; no material or friction stated, https://robosuite.ai/docs/modules/environments.html</li>
+<li>[S6] GitHub issue and pull request search for "friction" (27 results), "peg" (13) and "CylinderObject" (2) on 2026-12-25: titles read, and the text of 73, 90, 151, 351 and 463; none about this value, https://github.com/ARISE-Initiative/robosuite/issues</li>
+<li>[S7] Franka's own description file, joint5: effort 12.0 (N m), https://raw.githubusercontent.com/frankarobotics/franka_description/main/robots/fer/joint_limits.yaml</li>
+</ul><p><b>Evidence</b> (paths in the case directory)</p><ul class="src">
+<li>[E1] runs/as_is, runs/corrected (seed 3, state logs); evidence/contact.py with its output contact.csv, series_as_is.csv, series_corrected.csv; evidence/key.mp4.</li>
+<li>[E2] robosuite at the pinned commit: models/objects/primitive/cylinder.py:34–36; models/assets/objects/plate-with-hole.xml:3–12; environments/manipulation/two_arm_peg_in_hole.py:341–356 (texture WoodGreen, no friction argument).</li>
+<li>[E3] evidence/tilt_test.py, tilt_test.csv.</li><li>[E4] evidence/flips.md (friction 0.5; ±5 % controls) and runs/flips (benchmark_success in each run.json).</li>
+<li>[E5] evidence/flips_mu062.md, flips_mu070.md.</li><li>[E6] evidence/arm_model.md.</li></ul></section>
+</main></body></html>

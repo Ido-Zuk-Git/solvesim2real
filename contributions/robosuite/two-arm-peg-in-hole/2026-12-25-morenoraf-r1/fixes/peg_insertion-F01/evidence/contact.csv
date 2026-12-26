@@ -1,0 +1,3 @@
+run,mu,final_phase,t_slide,t_drop,lat_touch_mm,lat_10s_mm,lat_end_mm,depth_end_mm,ratio_after10s_med,ratio_after10s_med_reversed_kept,ratio_after10s_min,Fn_after10s_med,Ft_after10s_med,Ft_toward_hole_med,ratio_slide_med,ratio_slide_max,peg_plate_angle_10s,plate_tilt_10s,reversed_steps,slide_steps,reversed_share_of_normal_force,normal_tilt_deg_med,force_10s_plate_axes_N,ratio_10s,ratio_10s_on_peg_end_face,loaded_frac_after10s
+as_is,1.0,slide,3.102,,55.43,43.55,42.78,-10.75,0.779,0.779,0.73,31.203,24.318,-23.013,0.744,0.999,1.78,46.21,503,5950,0.0211,1.82,-10.01 22.55 33.49,0.737,0.783,1.0
+fixed,0.5,insert,3.002,3.502,55.43,0.08,0.06,80.06,,,,,,,0.487,0.5,0.03,45.01,2,250,0.0239,0.38,0.00 0.00 0.00,,,0.0

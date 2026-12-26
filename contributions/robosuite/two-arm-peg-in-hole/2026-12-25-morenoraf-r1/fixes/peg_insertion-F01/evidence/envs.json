@@ -1,0 +1,1410 @@
+{
+ "without": {
+  "Lift Panda": {
+   "friction_sha": "fba781f884e38a6e",
+   "traj": "cf17ffd1eb12553b",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "Stack Sawyer": {
+   "friction_sha": "0952da4fd2b9b9b8",
+   "traj": "e6398cb88b99d5a5",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": [
+    [
+     "cubeA_main",
+     "cubeB_main",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "NutAssemblySingle Panda": {
+   "friction_sha": "85e48e00b33c65d0",
+   "traj": "f5bd74f75b83f001",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssemblySquare Sawyer": {
+   "friction_sha": "f7ed3093a768d723",
+   "traj": "152ec7d36b24d346",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlace Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "91d25e5652e8fc75",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceSingle Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "fc25b1e9f65b55c2",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceBread Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "6108d2c9dbf1c10d",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceCereal Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "7c6b49b4e3618803",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "Door Panda": {
+   "friction_sha": "9ef99cdbe91dd4f5",
+   "traj": "d879b2f264e5519c",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "Wipe Sawyer": {
+   "friction_sha": "8d6eb2000c2111fb",
+   "traj": "06e107043b271fc1",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmLift Panda,Panda opposed": {
+   "friction_sha": "e169b1a469726d9c",
+   "traj": "53e6c79ab5a9a372",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmPegInHole Sawyer,Sawyer opposed": {
+   "friction_sha": "ffd66db5cff2e5b7",
+   "traj": "5d22859add75158d",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {
+    "peg_g0": [
+     1.0,
+     0.01,
+     0.001
+    ],
+    "hole_g0": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g1": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g2": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g3": [
+     1.0,
+     0.005,
+     0.0001
+    ]
+   },
+   "wood_pairs": [
+    [
+     "peg_main",
+     "hole_main",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "TwoArmTransport Panda,Panda opposed": {
+   "friction_sha": "40868abdee53f9f7",
+   "traj": "ab8043880cec8bf2",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": [
+    [
+     "payload_root",
+     "trash_main",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_start_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_target_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_trash_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_start_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_target_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_target_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_target_bin_root",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_target_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_trash_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "TwoArmPegInHole UR5e,IIWA opposed": {
+   "friction_sha": "b5c24e62e6311f56",
+   "traj": "ac49dbeb6415b58e",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {
+    "peg_g0": [
+     1.0,
+     0.01,
+     0.001
+    ],
+    "hole_g0": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g1": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g2": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g3": [
+     1.0,
+     0.005,
+     0.0001
+    ]
+   },
+   "wood_pairs": [
+    [
+     "peg_main",
+     "hole_main",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "Lift Sawyer": {
+   "friction_sha": "95f002ff097e4d4b",
+   "traj": "4f346653a5d4eda2",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssembly Panda": {
+   "friction_sha": "85e48e00b33c65d0",
+   "traj": "d9126a75684c2a4e",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssemblySingle Sawyer": {
+   "friction_sha": "f7ed3093a768d723",
+   "traj": "4bac7e93685d9d0b",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssemblyRound Panda": {
+   "friction_sha": "85e48e00b33c65d0",
+   "traj": "c1219e248bf570cf",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlace Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "65ed52ef5413a4a7",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceMilk Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "579c9fe4d38a6084",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceBread Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "63977d33b91c447f",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceCan Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "99d78e2b0faff985",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "Door Sawyer": {
+   "friction_sha": "c7ce59b7516ec9fe",
+   "traj": "08cacb13d9d3ada9",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "ToolHang Panda": {
+   "friction_sha": "9132cce7b61a8dc9",
+   "traj": "904790123b8b8849",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmLift Sawyer,Sawyer opposed": {
+   "friction_sha": "97a4f3ab2f918ed5",
+   "traj": "ea6361156ceee842",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmHandover Panda,Panda opposed": {
+   "friction_sha": "ce189131bdae5812",
+   "traj": "005a6111f1b88ffb",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmTransport Sawyer,Sawyer opposed": {
+   "friction_sha": "07ad27322581763b",
+   "traj": "e9e6b760334070a2",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": [
+    [
+     "payload_root",
+     "trash_main",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_start_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_target_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_trash_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_start_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_target_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_target_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_target_bin_root",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_target_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_trash_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "TwoArmPegInHole Baxter single-robot": {
+   "friction_sha": "a33d4b21b7d59944",
+   "traj": "c14db4c992ecc9e9",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {
+    "peg_g0": [
+     1.0,
+     0.01,
+     0.001
+    ],
+    "hole_g0": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g1": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g2": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g3": [
+     1.0,
+     0.005,
+     0.0001
+    ]
+   },
+   "wood_pairs": [
+    [
+     "peg_main",
+     "hole_main",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "Stack Panda": {
+   "friction_sha": "4e8f22c74fc293df",
+   "traj": "84549ad8f0977fc7",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": [
+    [
+     "cubeA_main",
+     "cubeB_main",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "NutAssembly Sawyer": {
+   "friction_sha": "f7ed3093a768d723",
+   "traj": "bd3e7cc95128b020",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssemblySquare Panda": {
+   "friction_sha": "85e48e00b33c65d0",
+   "traj": "51358e9fff81125c",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssemblyRound Sawyer": {
+   "friction_sha": "f7ed3093a768d723",
+   "traj": "2023ce8731a10a0b",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceSingle Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "e0ff9b72a124d632",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceMilk Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "20ba6be410460993",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceCereal Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "14c0037601483ecf",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceCan Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "c6b60278693c3a44",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "Wipe Panda": {
+   "friction_sha": "8e5f3d8b950c8bef",
+   "traj": "259a0f07b81f1ffa",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "ToolHang Sawyer": {
+   "friction_sha": "2a79cb63142279c7",
+   "traj": "8a1bd34b97bc8bdf",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmPegInHole Panda,Panda opposed": {
+   "friction_sha": "46a3967e52fe76bc",
+   "traj": "0f8beba38f936baf",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {
+    "peg_g0": [
+     1.0,
+     0.01,
+     0.001
+    ],
+    "hole_g0": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g1": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g2": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g3": [
+     1.0,
+     0.005,
+     0.0001
+    ]
+   },
+   "wood_pairs": [
+    [
+     "peg_main",
+     "hole_main",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "TwoArmHandover Sawyer,Sawyer opposed": {
+   "friction_sha": "5dcacddd23595524",
+   "traj": "b1e1d56e452c7dd3",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmPegInHole Panda,Panda parallel": {
+   "friction_sha": "46a3967e52fe76bc",
+   "traj": "0b50c46c99cb07fd",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {
+    "peg_g0": [
+     1.0,
+     0.01,
+     0.001
+    ],
+    "hole_g0": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g1": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g2": [
+     1.0,
+     0.005,
+     0.0001
+    ],
+    "hole_g3": [
+     1.0,
+     0.005,
+     0.0001
+    ]
+   },
+   "wood_pairs": [
+    [
+     "peg_main",
+     "hole_main",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "TwoArmLift Baxter single-robot": {
+   "friction_sha": "dc9780bbea1e3040",
+   "traj": "981ffaac09ef9f0f",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  }
+ },
+ "with": {
+  "Lift Panda": {
+   "friction_sha": "fba781f884e38a6e",
+   "traj": "cf17ffd1eb12553b",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "Stack Sawyer": {
+   "friction_sha": "0952da4fd2b9b9b8",
+   "traj": "e6398cb88b99d5a5",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": [
+    [
+     "cubeA_main",
+     "cubeB_main",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "NutAssemblySingle Panda": {
+   "friction_sha": "85e48e00b33c65d0",
+   "traj": "f5bd74f75b83f001",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssemblySquare Sawyer": {
+   "friction_sha": "f7ed3093a768d723",
+   "traj": "152ec7d36b24d346",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlace Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "91d25e5652e8fc75",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceSingle Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "fc25b1e9f65b55c2",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceBread Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "6108d2c9dbf1c10d",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceCereal Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "7c6b49b4e3618803",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "Door Panda": {
+   "friction_sha": "9ef99cdbe91dd4f5",
+   "traj": "d879b2f264e5519c",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "Wipe Sawyer": {
+   "friction_sha": "8d6eb2000c2111fb",
+   "traj": "06e107043b271fc1",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmLift Panda,Panda opposed": {
+   "friction_sha": "e169b1a469726d9c",
+   "traj": "53e6c79ab5a9a372",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmPegInHole Sawyer,Sawyer opposed": {
+   "friction_sha": "a2df03f6f55060ef",
+   "traj": "5d22859add75158d",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {
+    "peg_g0": [
+     0.5,
+     0.01,
+     0.001
+    ],
+    "hole_g0": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g1": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g2": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g3": [
+     0.5,
+     0.005,
+     0.0001
+    ]
+   },
+   "wood_pairs": [
+    [
+     "peg_main",
+     "hole_main",
+     [
+      0.5
+     ]
+    ]
+   ]
+  },
+  "TwoArmTransport Panda,Panda opposed": {
+   "friction_sha": "40868abdee53f9f7",
+   "traj": "ab8043880cec8bf2",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": [
+    [
+     "payload_root",
+     "trash_main",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_start_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_target_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_trash_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_start_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_target_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_target_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_target_bin_root",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_target_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_trash_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "TwoArmPegInHole UR5e,IIWA opposed": {
+   "friction_sha": "70bf59fcf3e3524e",
+   "traj": "ac49dbeb6415b58e",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {
+    "peg_g0": [
+     0.5,
+     0.01,
+     0.001
+    ],
+    "hole_g0": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g1": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g2": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g3": [
+     0.5,
+     0.005,
+     0.0001
+    ]
+   },
+   "wood_pairs": [
+    [
+     "peg_main",
+     "hole_main",
+     [
+      0.5
+     ]
+    ]
+   ]
+  },
+  "Lift Sawyer": {
+   "friction_sha": "95f002ff097e4d4b",
+   "traj": "4f346653a5d4eda2",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssembly Panda": {
+   "friction_sha": "85e48e00b33c65d0",
+   "traj": "d9126a75684c2a4e",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssemblySingle Sawyer": {
+   "friction_sha": "f7ed3093a768d723",
+   "traj": "4bac7e93685d9d0b",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssemblyRound Panda": {
+   "friction_sha": "85e48e00b33c65d0",
+   "traj": "c1219e248bf570cf",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlace Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "65ed52ef5413a4a7",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceMilk Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "579c9fe4d38a6084",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceBread Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "63977d33b91c447f",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceCan Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "99d78e2b0faff985",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "Door Sawyer": {
+   "friction_sha": "c7ce59b7516ec9fe",
+   "traj": "08cacb13d9d3ada9",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "ToolHang Panda": {
+   "friction_sha": "9132cce7b61a8dc9",
+   "traj": "904790123b8b8849",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmLift Sawyer,Sawyer opposed": {
+   "friction_sha": "97a4f3ab2f918ed5",
+   "traj": "ea6361156ceee842",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmHandover Panda,Panda opposed": {
+   "friction_sha": "ce189131bdae5812",
+   "traj": "005a6111f1b88ffb",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmTransport Sawyer,Sawyer opposed": {
+   "friction_sha": "07ad27322581763b",
+   "traj": "e9e6b760334070a2",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": [
+    [
+     "payload_root",
+     "trash_main",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_start_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_target_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_trash_bin_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "payload_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0,
+      4.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_start_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_target_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "trash_main",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_target_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_start_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_target_bin_root",
+     "transport_trash_bin_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_target_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ],
+    [
+     "transport_trash_bin_root",
+     "transport_start_bin_lid_root",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "TwoArmPegInHole Baxter single-robot": {
+   "friction_sha": "98286469d206a92f",
+   "traj": "c14db4c992ecc9e9",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {
+    "peg_g0": [
+     0.5,
+     0.01,
+     0.001
+    ],
+    "hole_g0": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g1": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g2": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g3": [
+     0.5,
+     0.005,
+     0.0001
+    ]
+   },
+   "wood_pairs": [
+    [
+     "peg_main",
+     "hole_main",
+     [
+      0.5
+     ]
+    ]
+   ]
+  },
+  "Stack Panda": {
+   "friction_sha": "4e8f22c74fc293df",
+   "traj": "84549ad8f0977fc7",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": [
+    [
+     "cubeA_main",
+     "cubeB_main",
+     [
+      1.0
+     ]
+    ]
+   ]
+  },
+  "NutAssembly Sawyer": {
+   "friction_sha": "f7ed3093a768d723",
+   "traj": "bd3e7cc95128b020",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssemblySquare Panda": {
+   "friction_sha": "85e48e00b33c65d0",
+   "traj": "51358e9fff81125c",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "NutAssemblyRound Sawyer": {
+   "friction_sha": "f7ed3093a768d723",
+   "traj": "2023ce8731a10a0b",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceSingle Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "e0ff9b72a124d632",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceMilk Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "20ba6be410460993",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceCereal Panda": {
+   "friction_sha": "1bbd117331167635",
+   "traj": "14c0037601483ecf",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "PickPlaceCan Sawyer": {
+   "friction_sha": "f5714e48a38f3829",
+   "traj": "c6b60278693c3a44",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "Wipe Panda": {
+   "friction_sha": "8e5f3d8b950c8bef",
+   "traj": "259a0f07b81f1ffa",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "ToolHang Sawyer": {
+   "friction_sha": "2a79cb63142279c7",
+   "traj": "8a1bd34b97bc8bdf",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmPegInHole Panda,Panda opposed": {
+   "friction_sha": "d911c449fa54648e",
+   "traj": "0f8beba38f936baf",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {
+    "peg_g0": [
+     0.5,
+     0.01,
+     0.001
+    ],
+    "hole_g0": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g1": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g2": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g3": [
+     0.5,
+     0.005,
+     0.0001
+    ]
+   },
+   "wood_pairs": [
+    [
+     "peg_main",
+     "hole_main",
+     [
+      0.5
+     ]
+    ]
+   ]
+  },
+  "TwoArmHandover Sawyer,Sawyer opposed": {
+   "friction_sha": "5dcacddd23595524",
+   "traj": "b1e1d56e452c7dd3",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  },
+  "TwoArmPegInHole Panda,Panda parallel": {
+   "friction_sha": "d911c449fa54648e",
+   "traj": "0b50c46c99cb07fd",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {
+    "peg_g0": [
+     0.5,
+     0.01,
+     0.001
+    ],
+    "hole_g0": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g1": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g2": [
+     0.5,
+     0.005,
+     0.0001
+    ],
+    "hole_g3": [
+     0.5,
+     0.005,
+     0.0001
+    ]
+   },
+   "wood_pairs": [
+    [
+     "peg_main",
+     "hole_main",
+     [
+      0.5
+     ]
+    ]
+   ]
+  },
+  "TwoArmLift Baxter single-robot": {
+   "friction_sha": "dc9780bbea1e3040",
+   "traj": "981ffaac09ef9f0f",
+   "peg_plate_contact_steps": 0,
+   "peg_plate": {},
+   "wood_pairs": []
+  }
+ }
+}
