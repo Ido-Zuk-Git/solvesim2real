@@ -1,0 +1,111 @@
+{
+ "damping": 10.0,
+ "moving_mass_kg": 0.9190073668087706,
+ "as_is_first_36mm": {
+  "t0": 8.76,
+  "t1": 9.6,
+  "pull_median": 0.464,
+  "pull_max": 1.385,
+  "pull_mean": 0.5130232558139536,
+  "work_J": 0.0199673815,
+  "speed_median_mm_s": 34.281
+ },
+ "as_is_pull": {
+  "samples": 126,
+  "only_finger2": 125,
+  "pull_median": 1.5745,
+  "pull_max": 80.729,
+  "pull_p95": 3.477,
+  "speed_median": 146.1325,
+  "speed_max": 275.117,
+  "damper_max": 2.75117
+ },
+ "balance_9.5_10.5": {
+  "mean_pull": 1.6727299999999996,
+  "mean_damper": 1.4416699999999996,
+  "mean_inertia": 0.1381065890692884
+ },
+ "corrected_grip": {
+  "max_pull": 13.682,
+  "at": 8.912,
+  "normal2": 23.275,
+  "friction2": 23.275,
+  "use2": 1.0,
+  "max_opening_mm": 0.235,
+  "max_opening_after_grip_mm": -0.009,
+  "steps_above_14_6": 0,
+  "last_contact": 9.046
+ },
+ "flips_all": {
+  "line": "11 of 48 results change (11 success to failure, 0 failure to success); a harmless change flips 0 of 96: flips",
+  "p": 2.4168292232878202e-06,
+  "flipped": [
+   [
+    "scene",
+    2
+   ],
+   [
+    "respawn",
+    2
+   ],
+   [
+    "scene",
+    4
+   ],
+   [
+    "respawn",
+    4
+   ],
+   [
+    "scene",
+    5
+   ],
+   [
+    "respawn",
+    5
+   ],
+   [
+    "scene",
+    8
+   ],
+   [
+    "respawn",
+    8
+   ],
+   [
+    "scene",
+    11
+   ],
+   [
+    "scene",
+    14
+   ],
+   [
+    "respawn",
+    15
+   ]
+  ]
+ },
+ "flips_middle": {
+  "line": "2 of 24 results change (2 success to failure, 0 failure to success); a harmless change flips 0 of 48: unclear",
+  "p": 0.107981220657277,
+  "flipped": [
+   [
+    "scene",
+    14
+   ],
+   [
+    "respawn",
+    15
+   ]
+  ]
+ },
+ "pairs_not_used_to_settle": {
+  "pairs": 38,
+  "flips": 7,
+  "harmless": 0,
+  "as_is_success": 36
+ },
+ "as_is_max_opening_mm": 363.98502608256086,
+ "corrected_max_opening_mm": 0.23533454996969075
+}

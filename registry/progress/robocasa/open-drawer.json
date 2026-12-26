@@ -1,0 +1,435 @@
+{
+  "schema_version": 2,
+  "benchmark": "robocasa",
+  "case": "open-drawer",
+  "scene": "open_drawer",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-26-nevobiton8-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.5.0",
+        "commit": "664080d92eead3223c80c98c5820112052c11020"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "reviewer": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        }
+      },
+      "contributor": "nevobiton8",
+      "status": "finished",
+      "started": "2026-12-26T16:22:02Z",
+      "updated": "2026-12-26T20:30:20Z",
+      "simulator": {
+        "name": "robosuite + robocasa",
+        "version": null,
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "f98793181b8730cb5ac71a6a3fadda1ffa224950",
+        "commit_date": "2026-12-03T14:44:04-05:00",
+        "engine": "mujoco",
+        "engine_version": "3.3.1",
+        "python": "3.11.2"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T16:22:02Z",
+          "ended": "2026-12-26T17:44:11Z",
+          "duration_s": 4928.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T16:22:02Z",
+              "end": "2026-12-26T17:44:11Z",
+              "duration_s": 4928.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T17:44:34Z",
+          "ended": "2026-12-26T18:28:52Z",
+          "duration_s": 2657.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T17:44:34Z",
+              "end": "2026-12-26T18:28:52Z",
+              "duration_s": 2657.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "open_drawer-R01",
+          "status": "done",
+          "started": "2026-12-26T18:29:04Z",
+          "ended": "2026-12-26T19:14:38Z",
+          "duration_s": 2734.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T18:29:04Z",
+              "end": "2026-12-26T19:14:38Z",
+              "duration_s": 2734.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "open_drawer-R01",
+          "status": "done",
+          "started": "2026-12-26T19:14:49Z",
+          "ended": "2026-12-26T19:31:22Z",
+          "duration_s": 993.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T19:14:49Z",
+              "end": "2026-12-26T19:31:22Z",
+              "duration_s": 993.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 2,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T19:31:42Z",
+          "ended": "2026-12-26T20:01:53Z",
+          "duration_s": 1811.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T19:31:42Z",
+              "end": "2026-12-26T20:01:53Z",
+              "duration_s": 1811.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 3,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T20:02:07Z",
+          "ended": "2026-12-26T20:30:20Z",
+          "duration_s": 1692.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T20:02:07Z",
+              "end": "2026-12-26T20:30:20Z",
+              "duration_s": 1692.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "open_drawer-R01",
+          "status": "waiting",
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": null,
+          "launches": [],
+          "started": null,
+          "ended": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "open_drawer-R01",
+          "title": "Drawers have no runner friction and no closing mechanism",
+          "claim": "A closed kitchen drawer in the simulator has nothing that holds it shut, so one fingertip drags it open with about 0.5 N; real drawers take about 15 N to start, and that finger would slip off.",
+          "status": "stopped",
+          "explanation": "contributions/robocasa/open-drawer/2026-12-26-nevobiton8-r1/cases/open_drawer-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robocasa/open-drawer/2026-12-26-nevobiton8-r1/cases/open_drawer-R01/evidence/key.mp4",
+            "made_with": "demo",
+            "note": "as is (left) | with the demo correction (right); provisional"
+          },
+          "human_verification": null,
+          "correction": null,
+          "upstream_pr": null,
+          "contributor": "nevobiton8",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robocasa/open-drawer/2026-12-26-nevobiton8-r1/cases/open_drawer-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robocasa/open-drawer/2026-12-26-nevobiton8-r1/cases/open_drawer-R01/ruling.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01 (round 2)",
+          "title": "The hand's grip force depends on how far the fingers are open"
+        },
+        {
+          "id": "C02 (round 2)",
+          "title": "The Panda has no protective stop, however hard it presses"
+        },
+        {
+          "id": "C03 (round 2)",
+          "title": "Finger-on-handle friction may be higher than rubber on metal"
+        },
+        {
+          "id": "C04 (round 2)",
+          "title": "The Omron base can drive sideways"
+        },
+        {
+          "id": "C01 (round 1)",
+          "title": "Drawers have no runner friction and no closing mechanism"
+        },
+        {
+          "id": "C02 (round 1)",
+          "title": "The Panda hand's two fingers are independent, weak and too fast"
+        },
+        {
+          "id": "C03 (round 1)",
+          "title": "Finger-on-handle friction is higher than rubber on metal"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 2,
+            "title": "The hand's grip force depends on how far the fingers are open",
+            "rank": 4,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C02",
+            "round": 2,
+            "title": "The Panda has no protective stop, however hard it presses",
+            "rank": 2,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 2,
+            "title": "Finger-on-handle friction may be higher than rubber on metal",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 2,
+            "title": "The Omron base can drive sideways",
+            "rank": 3,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Drawers have no runner friction and no closing mechanism",
+            "rank": 1,
+            "kind": "absent physics + wrong parameter",
+            "parts": [
+              "P1 no dry (rolling/sliding) friction: the slide joint has only `damping=\"10\"`, no `frictionloss`",
+              "P2 no detent / self-closing pull over the first centimetres",
+              "P3 (minor) the moving drawer weighs 0.84 kg with its front"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "The Panda hand's two fingers are independent, weak and too fast",
+            "rank": 2,
+            "kind": "wrong modeling + wrong parameter",
+            "parts": [
+              "P1 no coupling between finger_joint1 and finger_joint2",
+              "P2 grip force is 1000 N/m x opening, at most 20 N per finger, instead of a commanded force",
+              "P3 closing speed"
+            ],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "Finger-on-handle friction is higher than rubber on metal",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "open_drawer-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "absent physics",
+            "bug_location": "robocasa/robocasa/models/assets/fixtures/cabinets/drawer.xml:24; robocasa/robocasa/models/fixtures/cabinets.py:855",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 no",
+            "returned_once": false,
+            "human_verdict": null
+          }
+        ],
+        "fixes": []
+      },
+      "results_dir": "contributions/robocasa/open-drawer/2026-12-26-nevobiton8-r1",
+      "note": "First RoboCasa run. The pinned commit f98793181b87 is a local join of two upstream commits: robosuite 5ce6643f3092639d08f7b0f90ed1c6a84f50552c (master) and robocasa 8471065f52d088a0070d310c0d6ed599d099089e (main). Round 1: closed drawers have nothing that holds them shut (real, ruled minor: 0 of 24 results change on the Judge's unseen seeds; 11 of 48 on the case's own seeds, mostly one-finger pulls and dependent on the weak simulated hand). A minor finding gets no human verification, so none is pending. The explanation page is published as it was ruled on, with the defects the Judge lists in ruling.md. Round 2: the Scout was launched twice (the record counts the second launch as round 3), the second time with the findings of two parallel runs; it named no top candidate. What decides this scene besides, the Panda hand's unlinked and too fast fingers, is covered by those runs (plate_push_swap-R01, pick_place_can-R01). Nothing was sent upstream. Kitchens: 36 light ones of the pretrain demonstrations, textures reduced to 256 px."
+    }
+  ]
+}
