@@ -1,0 +1,528 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nut_assembly_square-R01 explanation</title>
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0; --param: #7b3fb0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8; --param: #d0a8ff;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why, .pjl .eq .dir, .pjl .eq .num { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.3rem; }
+.pjl .eq .why::before { content: "Why: "; font-weight: 600; }
+.pjl .eq .dir::before { content: "Logic: "; font-weight: 600; }
+.pjl .eq .num::before { content: "Numbers: "; font-weight: 600; }
+/* derivation steps: Level 0 (claim + .eq), Level 1 (details.steps), Level 2 (details.bg) */
+.pjl .step { margin: 1.6rem 0; }
+.pjl .step > .claim { font-weight: 600; margin: 0 0 .2rem; }
+.pjl details { margin: .4rem 0 .6rem; border-left: 3px solid var(--rule); padding: .1rem 0 .1rem .8rem; }
+.pjl details > summary { cursor: pointer; color: var(--accent); font-size: .95rem; }
+.pjl details.bg { border-left-color: var(--param); }
+.pjl details.bg > summary { color: var(--param); }
+.pjl details[open] { background: var(--box); border-radius: 0 4px 4px 0; padding: .3rem .8rem .5rem; }
+.pjl details ol.lines { padding-left: 1.4rem; }
+.pjl details ol.lines li { margin: .35rem 0; }
+.pjl details ol.lines .r { color: var(--muted); font-size: .88rem; }
+/* the roadmap: numbered steps drawn as boxes with arrows */
+.pjl figure.roadmap ol { list-style: none; margin: 0; padding: 0; counter-reset: rm; }
+.pjl figure.roadmap li { counter-increment: rm; border: 1.5px solid var(--fg); border-radius: 6px; padding: .45rem .7rem;
+  margin: 0 0 1.6rem; position: relative; background: var(--bg); }
+.pjl figure.roadmap li::before { content: counter(rm) ". "; font-weight: 600; }
+.pjl figure.roadmap li:not(:last-child)::after { content: "\2193"; position: absolute; left: 50%; bottom: -1.55rem;
+  color: var(--muted); font-size: 1.2rem; }
+.pjl figure.roadmap li a { font-size: .88rem; margin-left: .3rem; }
+.pjl .lede { margin: .3rem 0 1rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; overflow-wrap: anywhere; }
+.pjl .meas { color: var(--motion); }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .p { fill: var(--param); font-style: italic; } .pjl svg .pl { stroke: var(--param); stroke-width: 2; fill: none; }
+.pjl svg .meas { fill: var(--motion); font-style: normal; }  /* the measured marker ◉ */
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+/* added for the worked example: label colours, data curves, upright labels of at least 15 units */
+.pjl svg text.lab { font-style: normal; font-size: 15px; fill: var(--muted); }
+.pjl svg text.ft { fill: var(--force); } .pjl svg text.vt { fill: var(--motion); } .pjl svg text.rt { fill: var(--ref); }
+.pjl svg .pad { fill: var(--rule); stroke: var(--fg); stroke-width: 1.5; }
+.pjl svg .vs { stroke: var(--motion); stroke-width: 2.5; fill: none; }
+.pjl svg .rs { stroke: var(--ref); stroke-width: 2.5; fill: none; }
+.pjl svg .rsd { stroke: var(--ref); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .pld { stroke: var(--param); stroke-width: 2.5; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .vd { fill: var(--motion); stroke: none; }
+.pjl svg .dim.head { fill: var(--muted); } .pjl svg .pl.head { fill: var(--param); } .pjl svg .ref.head { fill: var(--ref); }
+.pjl figure svg.inset { max-width: 560px; margin-bottom: .6rem; }
+.pjl figure svg.plot { max-width: 560px; }
+.pjl td.sym { white-space: nowrap; }
+.pjl ul.src li { overflow-wrap: anywhere; } /* long URLs must wrap on a phone */
+</style>
+</head>
+<body>
+<main class="pjl">
+<h1>Simulated finger pads resist the twisting of a held nut with almost three times the torque that friction can give pads of their size at the simulated grip force</h1>
+<p class="lede">When the nut lands crooked on the peg, it stays rigid in the simulated grip and still drops into place. The two finger pads then resist twisting with up to 2.9 times the largest torque that friction can give a 16 mm pad pressed as hard as the simulated hand presses it (about 15 N per pad), because the number that sets how strongly a contact resists twisting is 0.3 m, a length that fits a contact 300 mm wide. With 0.005 m the pads give at most 0.99 times that largest torque, the nut turns in the grip, and 8 of 40 simulated attempts (episodes) change between success and failure.</p>
+<p class="lede"><small>nut_assembly_square-R01 · robot simulator robosuite 1.5.2 (commit 5ce6643f) · physics engine MuJoCo 3.9.0 · episode shown: seed 4 (the seed is the number of a starting situation) · the simulated hand models the Franka Hand of the Panda robot, which this page calls “the real hand”</small></p>
+<section id="map"><h2>1. The scene</h2>
+<figure id="fig1">
+<svg viewBox="0 0 480 404" class="inset" role="img" aria-label="Figure 1a: side view of hand, nut and peg" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">(a) side view along the pads’ axis</text>
+<polygon points="34.6,67.6 93.2,54.4 135.8,244.7 77.3,257.8" class="body"/>
+<polygon points="409.3,179.0 43.8,211.1 49.1,270.8 414.6,238.8" class="ground"/>
+<polygon points="272.8,232.3 368.8,232.3 369.1,394.0 273.2,394.0" class="body"/>
+<polygon points="71.3,203.8 118.2,193.3 128.7,240.2 81.8,250.7" class="pad"/>
+<text x="321.0" y="322.1" text-anchor="middle" class="lab">peg</text>
+<line x1="273.1" y1="371.5" x2="369.1" y2="371.5" class="dim"/><path d="M273.1,371.5 L281.1,368.2 L281.1,374.9 Z" class="dim head"/><path d="M369.1,371.5 L361.1,374.9 L361.1,368.2 Z" class="dim head"/>
+<text x="321.0" y="362.5" text-anchor="middle" class="lab">32 mm</text>
+<text x="114.0" y="76.0" class="lab">finger</text>
+<text x="413.2" y="159.2" class="lab">nut</text>
+<line x1="349.7" y1="238.2" x2="300.2" y2="187.2" class="f"/><path d="M293.9,180.8 L304.9,185.4 L298.2,191.9 Z" class="f head"/>
+<text x="299.9" y="168.8" class="ft">F = 40.0 N <tspan class="meas">◉</tspan></text>
+<line x1="293.9" y1="180.8" x2="220.5" y2="105.1" class="guide"/>
+<line x1="100.0" y1="222.0" x2="220.5" y2="105.1" class="dim"/><path d="M100.0,222.0 L103.4,214.0 L108.1,218.8 Z" class="dim head"/><path d="M220.5,105.1 L217.0,113.1 L212.4,108.2 Z" class="dim head"/>
+<text x="234.5" y="107.1" class="lab">ℓ = 56.3 mm <tspan class="meas">◉</tspan></text>
+<path d="M214.0,111.4 L220.3,117.8 L226.7,111.5" class="dim"/>
+<circle cx="100.0" cy="222.0" r="4" style="fill:var(--fg)"/>
+<text x="90.0" y="228.0" text-anchor="end">O</text>
+<path d="M84.3,265.2 A46,46 0 0 1 64.1,193.2" class="f"/><path d="M67.5,189.5 L63.9,199.7 L57.7,194.1 Z" class="f head"/>
+<text x="8.0" y="310.0" class="ft">M<tspan dy="5" font-size="15">1</tspan><tspan dy="-5"> + </tspan>M<tspan dy="5" font-size="15">2</tspan><tspan dy="-5"> + </tspan>M<tspan dy="5" font-size="15">b</tspan><tspan dy="-5"> = 1.88 N m</tspan> <tspan class="meas">◉</tspan></text>
+<path d="M433.0,96.5 A26,26 0 1 0 402.9,93.6" class="v"/><path d="M407.0,96.5 L396.4,94.1 L401.3,87.3 Z" class="v head"/>
+<text x="420.0" y="80.0" text-anchor="middle" class="vt">+θ</text>
+<line x1="60.0" y1="390.0" x2="97.0" y2="390.0" class="ax"/><path d="M106.0,390.0 L95.0,394.6 L95.0,385.4 Z" class="ax head"/>
+<line x1="60.0" y1="390.0" x2="60.0" y2="353.0" class="ax"/><path d="M60.0,344.0 L64.6,355.0 L55.4,355.0 Z" class="ax head"/>
+<text x="112.0" y="396.0">x</text>
+<text x="54.0" y="342.0" text-anchor="end">z</text>
+<path d="M339.9,276.1 A17,17 0 0 1 347.7,245.3" class="f"/><path d="M352.6,245.5 L342.5,249.4 L342.8,241.0 Z" class="f head"/>
+<text x="375.0" y="278.2" class="ft">T<tspan dy="5" font-size="15">p</tspan><tspan dy="-5"> =</tspan></text>
+<text x="375.0" y="302.2" class="ft">0.37 N m <tspan class="meas">◉</tspan></text>
+</svg>
+<svg viewBox="0 0 480 215" class="inset" role="img" aria-label="Figure 1b: the two pads squeeze the handle" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">(b) the grip, seen along the handle</text>
+<polygon points="160.6,80.0 319.4,80.0 319.4,180.0 160.6,180.0" class="ground"/>
+<text x="240.0" y="108.0" text-anchor="middle" class="lab">handle</text>
+<polygon points="160.6,90.0 120.6,90.0 120.6,170.0 160.6,170.0" class="pad"/>
+<text x="140.6" y="80.0" text-anchor="middle" class="lab">pad 1</text>
+<line x1="42.6" y1="130.0" x2="147.6" y2="130.0" class="f"/><path d="M156.6,130.0 L145.6,134.6 L145.6,125.4 Z" class="f head"/>
+<text x="10.0" y="198.0" class="ft">N<tspan dy="5" font-size="15">1</tspan><tspan dy="-5"> = 15.1 N</tspan> <tspan class="meas">◉</tspan></text>
+<polygon points="319.4,90.0 359.4,90.0 359.4,170.0 319.4,170.0" class="pad"/>
+<text x="339.4" y="80.0" text-anchor="middle" class="lab">pad 2</text>
+<line x1="437.4" y1="130.0" x2="332.4" y2="130.0" class="f"/><path d="M323.4,130.0 L334.4,125.4 L334.4,134.6 Z" class="f head"/>
+<text x="470.0" y="198.0" text-anchor="end" class="ft">N<tspan dy="5" font-size="15">2</tspan><tspan dy="-5"> = 12.6 N</tspan> <tspan class="meas">◉</tspan></text>
+<line x1="60.0" y1="130.0" x2="420.0" y2="130.0" class="guide"/>
+<text x="462.0" y="118.0" text-anchor="end" class="lab">axis O</text>
+<text x="240.0" y="206.0" text-anchor="middle" class="p">μ = 2</text>
+</svg>
+<svg viewBox="0 0 480 286" class="inset" role="img" aria-label="Figure 1c: face of one pad" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">(c) one pad’s face, to scale</text>
+<polygon points="42.0,62.0 218.0,62.0 218.0,238.0 42.0,238.0" class="pad"/>
+<line x1="130.0" y1="150.0" x2="218.0" y2="62.0" class="dim"/><path d="M130.0,150.0 L133.3,142.0 L138.0,146.7 Z" class="dim head"/><path d="M218.0,62.0 L214.7,70.0 L210.0,65.3 Z" class="dim head"/>
+<text x="150.0" y="98.0" text-anchor="end">r<tspan dy="5" font-size="15">max</tspan></text>
+<circle cx="130.0" cy="150.0" r="4" style="fill:var(--fg)"/>
+<text x="121.0" y="170.0" text-anchor="end">O</text>
+<line x1="42.0" y1="256.0" x2="218.0" y2="256.0" class="dim"/><path d="M42.0,256.0 L50.0,252.6 L50.0,259.4 Z" class="dim head"/><path d="M218.0,256.0 L210.0,259.4 L210.0,252.6 Z" class="dim head"/>
+<text x="130.0" y="280.0" text-anchor="middle" class="lab">16 mm</text>
+<circle cx="216.9" cy="103.8" r="5" style="fill:var(--fg)"/>
+<circle cx="216.9" cy="238.0" r="5" style="fill:var(--fg)"/>
+<path d="M178.5,178.0 A56,56 0 0 1 75.9,164.6" class="f"/><path d="M74.9,159.7 L81.1,168.6 L72.9,170.4 Z" class="f head"/>
+<text x="126.0" y="230.0" text-anchor="middle" class="ft">M<tspan dy="5" font-size="15">k</tspan></text>
+<text x="236.0" y="84.0" class="lab">r<tspan dy="5" font-size="15">max</tspan><tspan dy="-5"> = 11.3 mm</tspan></text>
+<line x1="300.0" y1="118.0" x2="300.0" y2="118.0" class="dim"/>
+<text x="250.0" y="122.0" class="lab">twisting coefficients:</text>
+<text x="250.0" y="150.0" class="p">β<tspan dy="5" font-size="15">nut</tspan><tspan dy="-5"> = 0.3 m</tspan></text>
+<text x="250.0" y="178.0" class="p">β<tspan dy="5" font-size="15">pad</tspan><tspan dy="-5"> = 0.05 m</tspan></text>
+<text x="250.0" y="206.0" class="p">β = 0.3 m (larger)</text>
+<text x="250.0" y="234.0" class="ft">dots: points, twist T</text>
+</svg>
+<figcaption>Figure 1. The scene map at <var>t</var> = 6.65 s of seed 4, as is (no correction). A robot hand holds a square nut by its handle and lowers it over a square peg; one side of the nut has landed on the peg’s top. <b>(a)</b> Side view along the axis through both pads, drawn to scale (the peg is 32 mm wide) from the log, the simulator’s record of every position and force; <var>x</var> and <var>z</var> (up) are the world axes. The peg pushes on the nut with <var>F</var>, whose line of action (dashed) passes the axis O at the distance <var>ℓ</var>. Curved red arrows: torques on the nut about the axis O; the hand’s torques act clockwise and hold the nut against <var>F</var>. Green: the positive sense, counter-clockwise, of the angle <var>θ</var> by which the nut has turned in the hand since it was gripped. <b>(b)</b> The two pads squeeze the handle with <var>N</var><sub>1</sub> and <var>N</var><sub>2</sub> (bodies to scale, arrows not). <b>(c)</b> The face of one pad, to scale, with the torque <var>M</var><sub>k</sub> it puts on the nut (<var>k</var> = 1, 2 is the pad’s number) and the model’s twisting coefficients. Black dots: the two points where the simulator lets pad 1 touch the nut at this time (on one edge, because the nut is slightly tilted against the pad); each carries a twisting torque <var>T</var>. <span class="meas">◉</span> = read from the log. Red: forces and torques; green: motion; purple: model parameters; grey: geometry. Data [E1], [E2].</figcaption>
+</figure>
+<div class="scroll"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene</th><th>Where in Figure 1</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td class="sym"><var>x</var>, <var>z</var></td><td>world axes; <var>z</var> is up</td><td>–</td><td>–</td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>t</var></td><td>simulation time</td><td>s</td><td>6.65 for Figure 1</td><td>caption; plot axes</td><td>[E1]</td></tr>
+<tr><td class="sym">O</td><td>the axis through the centres of both pads</td><td>–</td><td>–</td><td>(a), (b), (c)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>F</var></td><td>force of the peg on the nut</td><td>N</td><td>40.0 <span class="meas">◉</span></td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>ℓ</var></td><td>distance from the axis O to the line of action of <var>F</var></td><td>mm</td><td>56.3 <span class="meas">◉</span></td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>M</var><sub>1</sub>, <var>M</var><sub>2</sub> (<var>M</var><sub>k</sub>)</td><td>torque of pad 1 and pad 2 on the nut about O, clockwise in (a)</td><td>N m</td><td>0.643, 0.576 <span class="meas">◉</span></td><td>(a), (c)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>M</var><sub>b</sub></td><td>torque of the two finger bodies, which touch the handle beside the pads, about O, clockwise</td><td>N m</td><td>0.657 <span class="meas">◉</span></td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>T</var><sub>p</sub></td><td>twisting torque at the point where the nut’s side touches the peg, about O, clockwise</td><td>N m</td><td>0.371 <span class="meas">◉</span></td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>N</var><sub>1</sub>, <var>N</var><sub>2</sub> (<var>N</var><sub>k</sub>)</td><td>normal force of pad 1 and pad 2</td><td>N</td><td>15.09, 12.58 <span class="meas">◉</span></td><td>(b)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>μ</var></td><td>sliding friction coefficient, pad on nut</td><td>1</td><td>2</td><td>(b)</td><td>[E6]</td></tr>
+<tr><td class="sym"><var>r</var><sub>max</sub></td><td>largest distance of a point of the pad from its centre</td><td>mm</td><td>11.3</td><td>(c)</td><td>eq. (2)</td></tr>
+<tr><td class="sym"><var>β</var><sub>nut</sub>, <var>β</var><sub>pad</sub></td><td>twisting coefficients in the nut’s and the hand’s model files</td><td>m</td><td>0.3, 0.05; corrected 0.005, 0.005</td><td>(c)</td><td>[E6]</td></tr>
+<tr><td class="sym"><var>β</var></td><td>twisting coefficient that the contact uses</td><td>m</td><td>0.3; corrected 0.005</td><td>(c)</td><td>eq. (4)</td></tr>
+<tr><td class="sym"><var>T</var></td><td>twisting torque that the simulator adds at one contact point</td><td>N m</td><td>0.24 at each of the two points of pad 1 <span class="meas">◉</span></td><td>(c)</td><td>eq. (5), [E2]</td></tr>
+<tr><td class="sym"><var>U</var></td><td>use of a pad’s friction: its torque divided by the largest possible one</td><td>1</td><td>1.88, 2.02</td><td>eq. (3)</td><td>eq. (3)</td></tr>
+<tr><td class="sym"><var>θ</var></td><td>angle by which the nut has turned in the hand since the grasp, counter-clockwise in (a)</td><td>°</td><td>−1.0 as is (a small settling in the grip before the peg is reached); 18.7 corrected, at 6.65 s <span class="meas">◉</span></td><td>(a)</td><td>[E1]</td></tr>
+</tbody></table></div>
+</section>
+<section id="roadmap"><h2>2. The argument in five steps</h2>
+<figure class="roadmap"><ol>
+<li>Pushed by the peg, the simulated nut does not turn in the grip; with a twisting coefficient of 0.005 m instead of 0.3 m it turns by 67°. <a href="#see">§3</a></li>
+<li>Friction on a pad can resist twisting only up to <var>μ</var> × <var>N</var><sub>k</sub> × <var>r</var><sub>max</sub>; the simulated pads, with their own <var>N</var><sub>k</sub>, give 1.9 and 2.0 times that at 6.65 s, and up to 2.9 times at 6.69 s. <a href="#physics">§4</a></li>
+<li>The simulator adds a twisting torque of up to <var>β</var> times the normal force, and <var>β</var> is 0.3 m. <a href="#algorithm">§5</a></li>
+<li>That allowance is 13 times the friction limit (the ceiling) of step 2, for any grip force: the push used 2.9 times the limit, and the simulator would have allowed far more. <a href="#gap">§6</a></li>
+<li>With <var>β</var> = 0.005 m the pads stay below their limit, the nut turns, and 8 of 40 results change. <a href="#fix">§8</a></li>
+</ol>
+<figcaption>Figure 2. The argument. Each box names the section that proves it.</figcaption></figure>
+</section>
+<section id="see"><h2>3. What is observed</h2>
+<figure>
+<video src="evidence/key.mp4" poster="evidence/key_poster.png" controls muted loop playsinline preload="metadata"></video>
+<figcaption>Video 1. Left: as is. Right: corrected (twisting coefficients 0.005 m). Same start and same control program, seen from the side of the peg; run time 5.8–8.0 s, played 4 times slower. The picture shown before it plays is run time 7.10 s (5.2 s into the 8.8 s video; “run time” is the clock printed in the picture). Watch the nut in the fingers from run time 6.65 s (3.4 s into the video): on the left it stays fixed in the grip and drops around the peg when the fingers open at 7.20 s; on the right it turns in the grip, by 67° at the release, and ends leaning beside the peg. The angle is measured in Figure 3 [E1].</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 480 342" class="plot" role="img" aria-label="turning angle in the grip against time" xmlns="http://www.w3.org/2000/svg">
+<line x1="60.0" y1="290.0" x2="460.0" y2="290.0" class="ax"/>
+<line x1="60.0" y1="50.0" x2="60.0" y2="290.0" class="ax"/>
+<line x1="60.0" y1="290.0" x2="60.0" y2="295.0" class="ax"/>
+<text x="60.0" y="312.0" text-anchor="middle" class="lab">5.8</text>
+<line x1="174.3" y1="290.0" x2="174.3" y2="295.0" class="ax"/>
+<text x="174.3" y="312.0" text-anchor="middle" class="lab">6.2</text>
+<line x1="288.6" y1="290.0" x2="288.6" y2="295.0" class="ax"/>
+<text x="288.6" y="312.0" text-anchor="middle" class="lab">6.6</text>
+<line x1="402.9" y1="290.0" x2="402.9" y2="295.0" class="ax"/>
+<text x="402.9" y="312.0" text-anchor="middle" class="lab">7.0</text>
+<line x1="55.0" y1="263.3" x2="60.0" y2="263.3" class="ax"/>
+<text x="51.0" y="268.3" text-anchor="end" class="lab">0</text>
+<line x1="55.0" y1="210.0" x2="60.0" y2="210.0" class="ax"/>
+<text x="51.0" y="215.0" text-anchor="end" class="lab">20</text>
+<line x1="55.0" y1="156.7" x2="60.0" y2="156.7" class="ax"/>
+<text x="51.0" y="161.7" text-anchor="end" class="lab">40</text>
+<line x1="55.0" y1="103.3" x2="60.0" y2="103.3" class="ax"/>
+<text x="51.0" y="108.3" text-anchor="end" class="lab">60</text>
+<line x1="55.0" y1="50.0" x2="60.0" y2="50.0" class="ax"/>
+<text x="51.0" y="55.0" text-anchor="end" class="lab">80</text>
+<text x="460.0" y="334.0" text-anchor="end">t (s)</text>
+<text x="8.0" y="26.0">θ (°)</text>
+<polyline points="60.0,266.4 60.6,266.4 61.1,266.4 61.7,266.4 62.3,266.4 62.9,266.4 63.4,266.4 64.0,266.4 64.6,266.4 65.1,266.4 65.7,266.4 66.3,266.4 66.9,266.4 67.4,266.4 68.0,266.4 68.6,266.4 69.1,266.4 69.7,266.4 70.3,266.4 70.9,266.4 71.4,266.4 72.0,266.4 72.6,266.4 73.1,266.4 73.7,266.4 74.3,266.4 74.9,266.4 75.4,266.4 76.0,266.4 76.6,266.4 77.1,266.4 77.7,266.4 78.3,266.4 78.9,266.4 79.4,266.4 80.0,266.4 80.6,266.4 81.1,266.4 81.7,266.4 82.3,266.4 82.9,266.4 83.4,266.4 84.0,266.4 84.6,266.4 85.1,266.4 85.7,266.4 86.3,266.4 86.9,266.4 87.4,266.4 88.0,266.4 88.6,266.4 89.1,266.4 89.7,266.4 90.3,266.4 90.9,266.4 91.4,266.4 92.0,266.4 92.6,266.4 93.1,266.4 93.7,266.4 94.3,266.4 94.9,266.4 95.4,266.4 96.0,266.4 96.6,266.4 97.1,266.4 97.7,266.4 98.3,266.4 98.9,266.4 99.4,266.4 100.0,266.4 100.6,266.4 101.1,266.4 101.7,266.4 102.3,266.4 102.9,266.4 103.4,266.4 104.0,266.4 104.6,266.4 105.1,266.4 105.7,266.4 106.3,266.4 106.9,266.4 107.4,266.4 108.0,266.3 108.6,266.3 109.1,266.3 109.7,266.3 110.3,266.3 110.9,266.3 111.4,266.3 112.0,266.3 112.6,266.3 113.1,266.3 113.7,266.3 114.3,266.3 114.9,266.3 115.4,266.3 116.0,266.3 116.6,266.3 117.1,266.3 117.7,266.3 118.3,266.3 118.9,266.3 119.4,266.3 120.0,266.3 120.6,266.3 121.1,266.3 121.7,266.3 122.3,266.3 122.9,266.3 123.4,266.3 124.0,266.3 124.6,266.3 125.1,266.3 125.7,266.3 126.3,266.3 126.9,266.3 127.4,266.3 128.0,266.3 128.6,266.3 129.1,266.3 129.7,266.3 130.3,266.3 130.9,266.3 131.4,266.3 132.0,266.3 132.6,266.3 133.1,266.3 133.7,266.3 134.3,266.3 134.9,266.3 135.4,266.3 136.0,266.3 136.6,266.3 137.1,266.3 137.7,266.3 138.3,266.3 138.9,266.3 139.4,266.3 140.0,266.3 140.6,266.3 141.1,266.3 141.7,266.3 142.3,266.3 142.9,266.3 143.4,266.3 144.0,266.3 144.6,266.3 145.1,266.3 145.7,266.3 146.3,266.3 146.9,266.3 147.4,266.3 148.0,266.3 148.6,266.3 149.1,266.3 149.7,266.3 150.3,266.3 150.9,266.3 151.4,266.3 152.0,266.3 152.6,266.3 153.1,266.3 153.7,266.3 154.3,266.3 154.9,266.3 155.4,266.3 156.0,266.3 156.6,266.2 157.1,266.2 157.7,266.2 158.3,266.2 158.9,266.2 159.4,266.2 160.0,266.2 160.6,266.2 161.1,266.2 161.7,266.2 162.3,266.2 162.9,266.2 163.4,266.2 164.0,266.2 164.6,266.2 165.1,266.2 165.7,266.2 166.3,266.2 166.9,266.2 167.4,266.2 168.0,266.2 168.6,266.2 169.1,266.2 169.7,266.2 170.3,266.2 170.9,266.2 171.4,266.2 172.0,266.2 172.6,266.2 173.1,266.2 173.7,266.2 174.3,266.2 174.9,266.2 175.4,266.2 176.0,266.2 176.6,266.2 177.1,266.2 177.7,266.2 178.3,266.2 178.9,266.2 179.4,266.2 180.0,266.2 180.6,266.2 181.1,266.2 181.7,266.2 182.3,266.2 182.9,266.2 183.4,266.2 184.0,266.2 184.6,266.2 185.1,266.2 185.7,266.2 186.3,266.2 186.9,266.2 187.4,266.2 188.0,266.2 188.6,266.2 189.1,266.2 189.7,266.2 190.3,266.2 190.9,266.2 191.4,266.2 192.0,266.2 192.6,266.1 193.1,266.1 193.7,266.1 194.3,266.1 194.9,266.1 195.4,266.1 196.0,266.1 196.6,266.1 197.1,266.1 197.7,266.1 198.3,266.1 198.9,266.1 199.4,266.1 200.0,266.1 200.6,266.1 201.1,266.1 201.7,266.1 202.3,266.1 202.9,266.1 203.4,266.1 204.0,266.1 204.6,266.1 205.1,266.1 205.7,266.1 206.3,266.1 206.9,266.1 207.4,266.1 208.0,266.1 208.6,266.1 209.1,266.1 209.7,266.1 210.3,266.1 210.9,266.1 211.4,266.1 212.0,266.1 212.6,266.1 213.1,266.1 213.7,266.1 214.3,266.1 214.9,266.1 215.4,266.1 216.0,266.1 216.6,266.1 217.1,266.1 217.7,266.1 218.3,266.1 218.9,266.1 219.4,266.1 220.0,266.1 220.6,266.1 221.1,266.1 221.7,266.1 222.3,266.1 222.9,266.1 223.4,266.1 224.0,266.1 224.6,266.1 225.1,266.1 225.7,266.1 226.3,266.1 226.9,266.1 227.4,266.1 228.0,266.1 228.6,266.1 229.1,266.1 229.7,266.1 230.3,266.1 230.9,266.1 231.4,266.1 232.0,266.1 232.6,266.1 233.1,266.1 233.7,266.1 234.3,266.1 234.9,266.1 235.4,266.1 236.0,266.1 236.6,266.1 237.1,266.1 237.7,266.1 238.3,266.1 238.9,266.1 239.4,266.1 240.0,266.1 240.6,266.1 241.1,266.1 241.7,266.1 242.3,266.1 242.9,266.1 243.4,266.1 244.0,266.1 244.6,266.1 245.1,266.1 245.7,266.1 246.3,266.1 246.9,266.1 247.4,266.1 248.0,266.1 248.6,266.1 249.1,266.1 249.7,266.1 250.3,266.1 250.9,266.1 251.4,266.1 252.0,266.1 252.6,266.1 253.1,266.1 253.7,266.1 254.3,266.1 254.9,266.1 255.4,266.1 256.0,266.1 256.6,266.1 257.1,266.1 257.7,266.1 258.3,266.1 258.9,266.1 259.4,266.1 260.0,266.1 260.6,266.1 261.1,266.1 261.7,266.1 262.3,266.1 262.9,266.1 263.4,266.1 264.0,266.1 264.6,266.1 265.1,266.1 265.7,266.1 266.3,266.1 266.9,266.1 267.4,266.1 268.0,266.1 268.6,266.1 269.1,266.1 269.7,266.1 270.3,266.1 270.9,266.1 271.4,266.1 272.0,266.1 272.6,266.1 273.1,266.1 273.7,266.1 274.3,266.1 274.9,266.1 275.4,266.1 276.0,266.1 276.6,266.1 277.1,266.1 277.7,266.1 278.3,266.1 278.9,266.1 279.4,266.1 280.0,266.1 280.6,266.1 281.1,266.1 281.7,266.1 282.3,266.1 282.9,266.1 283.4,266.1 284.0,266.1 284.6,266.1 285.1,266.1 285.7,266.1 286.3,266.1 286.9,266.1 287.4,266.1 288.0,266.1 288.6,266.1 289.1,266.1 289.7,266.1 290.3,266.1 290.9,266.1 291.4,266.1 292.0,266.1 292.6,266.1 293.1,266.1 293.7,266.1 294.3,266.1 294.9,266.1 295.4,266.1 296.0,266.1 296.6,266.1 297.1,266.1 297.7,266.1 298.3,266.1 298.9,266.1 299.4,266.1 300.0,266.1 300.6,266.1 301.1,266.1 301.7,266.1 302.3,266.1 302.9,266.1 303.4,266.1 304.0,266.1 304.6,266.1 305.1,266.1 305.7,266.1 306.3,266.1 306.9,266.1 307.4,266.1 308.0,266.1 308.6,266.1 309.1,266.1 309.7,266.1 310.3,266.1 310.9,266.1 311.4,266.1 312.0,266.1 312.6,266.1 313.1,266.0 313.7,266.0 314.3,266.0 314.9,266.0 315.4,266.0 316.0,266.0 316.6,266.0 317.1,266.0 317.7,266.0 318.3,266.0 318.9,266.0 319.4,266.0 320.0,266.0 320.6,266.0 321.1,266.0 321.7,266.0 322.3,266.0 322.9,266.0 323.4,266.0 324.0,266.0 324.6,266.0 325.1,266.0 325.7,266.0 326.3,266.0 326.9,266.0 327.4,266.0 328.0,266.0 328.6,266.0 329.1,266.0 329.7,266.0 330.3,266.0 330.9,266.0 331.4,266.0 332.0,266.0 332.6,266.0 333.1,266.0 333.7,266.0 334.3,266.0 334.9,266.0 335.4,266.0 336.0,266.0 336.6,266.0 337.1,266.0 337.7,266.0 338.3,266.0 338.9,266.0 339.4,266.0 340.0,266.0 340.6,266.0 341.1,266.0 341.7,266.0 342.3,266.0 342.9,266.0 343.4,266.0 344.0,266.0 344.6,266.0 345.1,266.0 345.7,266.0 346.3,266.0 346.9,266.0 347.4,266.0 348.0,266.0 348.6,266.0 349.1,266.0 349.7,266.0 350.3,266.0 350.9,266.0 351.4,266.0 352.0,266.0 352.6,266.0 353.1,266.0 353.7,266.0 354.3,266.0 354.9,266.0 355.4,266.0 356.0,266.0 356.6,266.0 357.1,266.0 357.7,266.0 358.3,266.0 358.9,266.0 359.4,266.0 360.0,266.0 360.6,266.0 361.1,266.0 361.7,266.0 362.3,266.0 362.9,266.0 363.4,266.0 364.0,266.0 364.6,266.0 365.1,266.0 365.7,266.0 366.3,266.0 366.9,266.0 367.4,266.0 368.0,266.0 368.6,266.0 369.1,266.0 369.7,266.0 370.3,266.0 370.9,266.0 371.4,266.0 372.0,266.0 372.6,266.0 373.1,266.0 373.7,266.0 374.3,266.0 374.9,266.0 375.4,266.0 376.0,266.0 376.6,266.0 377.1,266.0 377.7,266.0 378.3,266.0 378.9,266.0 379.4,266.0 380.0,266.0 380.6,266.0 381.1,266.0 381.7,266.0 382.3,266.0 382.9,266.0 383.4,266.0 384.0,266.0 384.6,266.0 385.1,266.0 385.7,266.0 386.3,266.0 386.9,266.0 387.4,266.0 388.0,266.0 388.6,266.0 389.1,266.0 389.7,266.0 390.3,266.0 390.9,266.0 391.4,266.0 392.0,266.0 392.6,266.0 393.1,266.0 393.7,266.0 394.3,266.0 394.9,266.0 395.4,266.0 396.0,266.0 396.6,266.0 397.1,266.0 397.7,266.0 398.3,266.0 398.9,266.0 399.4,266.0 400.0,266.0 400.6,266.0 401.1,266.0 401.7,266.0 402.3,266.0 402.9,266.0 403.4,266.0 404.0,266.0 404.6,266.0 405.1,266.0 405.7,266.0 406.3,266.0 406.9,266.0 407.4,266.0 408.0,266.0 408.6,266.0 409.1,266.0 409.7,266.0 410.3,266.0 410.9,266.0 411.4,266.0 412.0,266.0 412.6,266.0 413.1,266.0 413.7,266.0 414.3,266.0 414.9,266.0 415.4,266.0 416.0,266.0 416.6,266.0 417.1,266.0 417.7,266.0 418.3,266.0 418.9,266.0 419.4,266.0 420.0,266.0 420.6,266.0 421.1,266.0 421.7,266.0 422.3,266.0 422.9,266.0 423.4,266.0 424.0,266.0 424.6,266.0 425.1,266.0 425.7,266.0 426.3,266.0 426.9,266.0 427.4,266.0 428.0,266.0 428.6,266.0 429.1,266.0 429.7,266.0 430.3,266.0 430.9,266.0 431.4,266.0 432.0,266.0 432.6,266.0 433.1,266.0 433.7,266.0 434.3,266.0 434.9,266.0 435.4,266.0 436.0,266.0 436.6,266.0 437.1,266.0 437.7,266.0 438.3,266.0 438.9,266.0 439.4,266.0 440.0,266.0 440.6,266.0 441.1,266.0 441.7,266.0 442.3,266.0 442.9,266.0 443.4,266.0 444.0,266.0 444.6,266.0 445.1,266.0 445.7,266.0 446.3,266.0 446.9,266.0 447.4,266.0 448.0,266.0 448.6,266.0 449.1,266.0 449.7,266.0 450.3,266.0 450.9,266.0 451.4,266.0 452.0,266.0 452.6,266.0 453.1,266.0 453.7,266.0 454.3,266.0 454.9,266.0 455.4,266.0 456.0,266.0 456.6,266.0 457.1,266.0 457.7,266.0 458.3,266.0 458.9,266.0 459.4,266.0 460.0,266.0" class="vs" fill="none"/>
+<polyline points="60.0,250.9 60.6,250.8 61.1,250.7 61.7,250.6 62.3,250.5 62.9,250.4 63.4,250.3 64.0,250.2 64.6,250.1 65.1,250.0 65.7,249.9 66.3,249.8 66.9,249.7 67.4,249.6 68.0,249.5 68.6,249.4 69.1,249.3 69.7,249.2 70.3,249.1 70.9,249.0 71.4,248.9 72.0,248.8 72.6,248.7 73.1,248.6 73.7,248.5 74.3,248.4 74.9,248.3 75.4,248.2 76.0,248.0 76.6,247.9 77.1,247.8 77.7,247.7 78.3,247.6 78.9,247.5 79.4,247.3 80.0,247.2 80.6,247.1 81.1,247.0 81.7,246.9 82.3,246.7 82.9,246.6 83.4,246.5 84.0,246.4 84.6,246.2 85.1,246.1 85.7,246.0 86.3,245.9 86.9,245.7 87.4,245.6 88.0,245.5 88.6,245.4 89.1,245.2 89.7,245.1 90.3,245.0 90.9,244.9 91.4,244.7 92.0,244.6 92.6,244.5 93.1,244.3 93.7,244.2 94.3,244.1 94.9,243.9 95.4,243.8 96.0,243.7 96.6,243.5 97.1,243.4 97.7,243.3 98.3,243.1 98.9,243.0 99.4,242.9 100.0,242.7 100.6,242.6 101.1,242.5 101.7,242.3 102.3,242.2 102.9,242.1 103.4,241.9 104.0,241.8 104.6,241.7 105.1,241.5 105.7,241.4 106.3,241.3 106.9,241.1 107.4,241.0 108.0,240.9 108.6,240.7 109.1,240.6 109.7,240.5 110.3,240.3 110.9,240.2 111.4,240.1 112.0,239.9 112.6,239.8 113.1,239.7 113.7,239.6 114.3,239.6 114.9,239.5 115.4,239.4 116.0,239.3 116.6,239.2 117.1,239.1 117.7,239.0 118.3,238.9 118.9,238.8 119.4,238.7 120.0,238.6 120.6,238.5 121.1,238.4 121.7,238.3 122.3,238.1 122.9,238.0 123.4,237.9 124.0,237.8 124.6,237.7 125.1,237.6 125.7,237.4 126.3,237.3 126.9,237.2 127.4,237.1 128.0,236.9 128.6,236.8 129.1,236.7 129.7,236.5 130.3,236.4 130.9,236.3 131.4,236.1 132.0,236.0 132.6,235.9 133.1,235.7 133.7,235.6 134.3,235.5 134.9,235.3 135.4,235.2 136.0,235.0 136.6,234.9 137.1,234.7 137.7,234.6 138.3,234.4 138.9,234.3 139.4,234.1 140.0,234.0 140.6,233.8 141.1,233.7 141.7,233.5 142.3,233.4 142.9,233.2 143.4,233.1 144.0,232.9 144.6,232.8 145.1,232.6 145.7,232.4 146.3,232.3 146.9,232.1 147.4,232.0 148.0,231.8 148.6,231.7 149.1,231.5 149.7,231.4 150.3,231.2 150.9,231.0 151.4,230.9 152.0,230.7 152.6,230.5 153.1,230.4 153.7,230.2 154.3,230.1 154.9,229.9 155.4,229.7 156.0,229.6 156.6,229.4 157.1,229.3 157.7,229.1 158.3,228.9 158.9,228.8 159.4,228.6 160.0,228.4 160.6,228.3 161.1,228.1 161.7,228.0 162.3,227.8 162.9,227.6 163.4,227.5 164.0,227.3 164.6,227.1 165.1,227.0 165.7,226.8 166.3,226.7 166.9,226.5 167.4,226.3 168.0,226.2 168.6,226.0 169.1,225.8 169.7,225.7 170.3,225.5 170.9,225.4 171.4,225.2 172.0,225.1 172.6,224.9 173.1,224.7 173.7,224.6 174.3,224.4 174.9,224.3 175.4,224.1 176.0,224.0 176.6,223.8 177.1,223.7 177.7,223.5 178.3,223.4 178.9,223.2 179.4,223.1 180.0,223.0 180.6,222.8 181.1,222.7 181.7,222.6 182.3,222.4 182.9,222.3 183.4,222.2 184.0,222.0 184.6,221.9 185.1,221.8 185.7,221.6 186.3,221.5 186.9,221.4 187.4,221.3 188.0,221.2 188.6,221.0 189.1,220.9 189.7,220.8 190.3,220.7 190.9,220.6 191.4,220.5 192.0,220.4 192.6,220.3 193.1,220.1 193.7,220.0 194.3,219.9 194.9,219.8 195.4,219.8 196.0,219.7 196.6,219.6 197.1,219.5 197.7,219.4 198.3,219.3 198.9,219.2 199.4,219.1 200.0,219.1 200.6,219.0 201.1,218.9 201.7,218.8 202.3,218.7 202.9,218.7 203.4,218.6 204.0,218.5 204.6,218.5 205.1,218.4 205.7,218.3 206.3,218.3 206.9,218.2 207.4,218.2 208.0,218.1 208.6,218.0 209.1,218.0 209.7,218.0 210.3,217.9 210.9,217.9 211.4,217.8 212.0,217.8 212.6,217.7 213.1,217.7 213.7,217.7 214.3,217.6 214.9,217.6 215.4,217.6 216.0,217.5 216.6,217.5 217.1,217.5 217.7,217.5 218.3,217.4 218.9,217.4 219.4,217.4 220.0,217.4 220.6,217.3 221.1,217.3 221.7,217.3 222.3,217.3 222.9,217.3 223.4,217.3 224.0,217.2 224.6,217.2 225.1,217.2 225.7,217.2 226.3,217.2 226.9,217.2 227.4,217.2 228.0,217.2 228.6,217.2 229.1,217.2 229.7,217.2 230.3,217.1 230.9,217.1 231.4,217.1 232.0,217.1 232.6,217.1 233.1,217.1 233.7,217.1 234.3,217.1 234.9,217.1 235.4,217.1 236.0,217.1 236.6,217.1 237.1,217.1 237.7,217.1 238.3,217.1 238.9,217.2 239.4,217.2 240.0,217.2 240.6,217.2 241.1,217.2 241.7,217.2 242.3,217.2 242.9,217.2 243.4,217.2 244.0,217.2 244.6,217.2 245.1,217.2 245.7,217.2 246.3,217.2 246.9,217.2 247.4,217.2 248.0,217.2 248.6,217.2 249.1,217.2 249.7,217.2 250.3,217.2 250.9,217.2 251.4,217.2 252.0,217.2 252.6,217.2 253.1,217.2 253.7,217.2 254.3,217.2 254.9,217.2 255.4,217.2 256.0,217.2 256.6,217.2 257.1,217.2 257.7,217.2 258.3,217.2 258.9,217.2 259.4,217.2 260.0,217.2 260.6,217.2 261.1,217.2 261.7,217.2 262.3,217.2 262.9,217.2 263.4,217.2 264.0,217.2 264.6,217.2 265.1,217.2 265.7,217.2 266.3,217.2 266.9,217.2 267.4,217.2 268.0,217.2 268.6,217.2 269.1,217.2 269.7,217.2 270.3,217.2 270.9,217.2 271.4,217.2 272.0,217.2 272.6,217.2 273.1,217.2 273.7,217.2 274.3,217.2 274.9,217.2 275.4,217.2 276.0,217.2 276.6,217.2 277.1,217.3 277.7,217.3 278.3,217.3 278.9,217.3 279.4,217.3 280.0,217.3 280.6,217.3 281.1,217.3 281.7,217.3 282.3,217.3 282.9,217.3 283.4,217.2 284.0,217.2 284.6,217.2 285.1,217.2 285.7,217.1 286.3,217.1 286.9,217.0 287.4,217.0 288.0,216.9 288.6,216.9 289.1,216.8 289.7,216.7 290.3,216.6 290.9,216.5 291.4,216.4 292.0,216.3 292.6,216.2 293.1,216.1 293.7,216.0 294.3,215.9 294.9,215.7 295.4,215.6 296.0,215.5 296.6,215.3 297.1,215.2 297.7,215.0 298.3,214.9 298.9,214.7 299.4,214.5 300.0,214.3 300.6,214.2 301.1,214.0 301.7,213.8 302.3,213.6 302.9,213.4 303.4,213.2 304.0,213.0 304.6,212.7 305.1,212.5 305.7,212.2 306.3,212.0 306.9,211.7 307.4,211.4 308.0,211.1 308.6,210.8 309.1,210.6 309.7,210.3 310.3,210.0 310.9,209.7 311.4,209.3 312.0,209.0 312.6,208.7 313.1,208.4 313.7,208.1 314.3,207.7 314.9,207.4 315.4,207.1 316.0,206.7 316.6,206.4 317.1,206.1 317.7,205.7 318.3,205.4 318.9,205.0 319.4,204.7 320.0,204.3 320.6,204.0 321.1,203.6 321.7,203.2 322.3,202.8 322.9,202.4 323.4,202.0 324.0,201.6 324.6,201.2 325.1,200.8 325.7,200.4 326.3,200.0 326.9,199.6 327.4,199.2 328.0,198.8 328.6,198.4 329.1,198.0 329.7,197.6 330.3,197.1 330.9,196.7 331.4,196.3 332.0,195.9 332.6,195.5 333.1,195.1 333.7,194.6 334.3,194.2 334.9,193.7 335.4,193.2 336.0,192.7 336.6,192.3 337.1,191.8 337.7,191.3 338.3,190.8 338.9,190.3 339.4,189.9 340.0,189.4 340.6,188.9 341.1,188.4 341.7,187.9 342.3,187.5 342.9,187.0 343.4,186.5 344.0,186.1 344.6,185.6 345.1,185.1 345.7,184.7 346.3,184.2 346.9,183.7 347.4,183.3 348.0,182.8 348.6,182.3 349.1,181.8 349.7,181.3 350.3,180.8 350.9,180.3 351.4,179.8 352.0,179.2 352.6,178.6 353.1,178.0 353.7,177.3 354.3,176.6 354.9,175.9 355.4,175.2 356.0,174.4 356.6,173.7 357.1,173.0 357.7,172.3 358.3,171.5 358.9,170.8 359.4,170.1 360.0,169.4 360.6,168.7 361.1,168.0 361.7,167.2 362.3,166.5 362.9,165.7 363.4,165.0 364.0,164.2 364.6,163.5 365.1,162.8 365.7,162.1 366.3,161.4 366.9,160.7 367.4,160.0 368.0,159.3 368.6,158.7 369.1,158.0 369.7,157.3 370.3,156.7 370.9,156.1 371.4,155.4 372.0,154.8 372.6,154.2 373.1,153.6 373.7,152.9 374.3,152.3 374.9,151.6 375.4,150.9 376.0,150.2 376.6,149.6 377.1,148.9 377.7,148.2 378.3,147.5 378.9,146.7 379.4,146.0 380.0,145.3 380.6,144.5 381.1,143.8 381.7,143.1 382.3,142.4 382.9,141.7 383.4,140.9 384.0,140.2 384.6,139.5 385.1,138.8 385.7,138.1 386.3,137.3 386.9,136.6 387.4,135.9 388.0,135.1 388.6,134.4 389.1,133.7 389.7,133.0 390.3,132.2 390.9,131.4 391.4,130.7 392.0,129.9 392.6,129.1 393.1,128.4 393.7,127.6 394.3,126.8 394.9,126.1 395.4,125.4 396.0,124.7 396.6,124.0 397.1,123.3 397.7,122.6 398.3,121.8 398.9,121.1 399.4,120.4 400.0,119.7 400.6,119.0 401.1,118.4 401.7,117.8 402.3,117.3 402.9,116.8 403.4,116.3 404.0,115.8 404.6,115.3 405.1,114.7 405.7,114.2 406.3,113.7 406.9,113.1 407.4,112.6 408.0,112.0 408.6,111.5 409.1,110.9 409.7,110.3 410.3,109.6 410.9,109.0 411.4,108.4 412.0,107.7 412.6,107.1 413.1,106.5 413.7,105.9 414.3,105.3 414.9,104.8 415.4,104.2 416.0,103.7 416.6,103.2 417.1,102.7 417.7,102.3 418.3,101.8 418.9,101.4 419.4,101.0 420.0,100.6 420.6,100.1 421.1,99.6 421.7,99.1 422.3,98.7 422.9,98.2 423.4,97.7 424.0,97.3 424.6,96.9 425.1,96.4 425.7,96.0 426.3,95.6 426.9,95.2 427.4,94.8 428.0,94.5 428.6,94.1 429.1,93.8 429.7,93.5 430.3,93.2 430.9,93.0 431.4,92.8 432.0,92.5 432.6,92.3 433.1,92.1 433.7,91.9 434.3,91.6 434.9,91.4 435.4,91.1 436.0,90.8 436.6,90.6 437.1,90.3 437.7,90.0 438.3,89.8 438.9,89.5 439.4,89.3 440.0,89.1 440.6,88.8 441.1,88.6 441.7,88.4 442.3,88.2 442.9,88.0 443.4,87.8 444.0,87.6 444.6,87.4 445.1,87.3 445.7,87.1 446.3,86.9 446.9,86.7 447.4,86.6 448.0,86.4 448.6,86.2 449.1,86.1 449.7,85.9 450.3,85.7 450.9,85.5 451.4,85.4 452.0,85.2 452.6,85.1 453.1,84.9 453.7,84.8 454.3,84.6 454.9,84.5 455.4,84.4 456.0,84.2 456.6,84.1 457.1,84.0 457.7,83.9 458.3,83.7 458.9,83.6 459.4,83.5 460.0,83.4" class="rs" fill="none"/>
+<text x="454.3" y="252.7" text-anchor="end" class="vt">as is <tspan class="meas">◉</tspan></text>
+<text x="294.3" y="167.3" text-anchor="end" class="rt">corrected <tspan class="meas">◉</tspan></text>
+<line x1="302.9" y1="60.0" x2="302.9" y2="290.0" class="guide"/>
+<text x="300.0" y="66.0" text-anchor="end" class="lab">Figure 1</text>
+</svg>
+<figcaption>Figure 3. Angle <var>θ</var> by which the nut has turned in the hand since the grasp, seed 4, from the logs [E1]. Green: as is; blue: corrected. From 5.8 s to 7.2 s, <var>θ</var> stays between −1.2° and −1.0° as is, and grows from 4.7° to 67.5° with the correction. In the corrected run the peg touches the nut until 6.38 s and again from 6.58 s; <var>θ</var> grows only while it does. Dashed line: the time of Figure 1.</figcaption>
+</figure>
+<p>As is, the nut and the hand move as one rigid body although the peg pushes with 40 N far from the grip. The episode counts as a success: the nut ends flat around the peg. With the correction the same episode fails.</p>
+</section>
+<section id="physics"><h2>4. What a real pad can do</h2>
+<figure>
+<svg viewBox="0 0 480 268" class="inset" role="img" aria-label="friction forces over the face of a pad" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">friction of the pad on the nut</text>
+<polygon points="44.0,62.0 236.0,62.0 236.0,254.0 44.0,254.0" class="pad"/>
+<line x1="77.8" y1="239.8" x2="61.7" y2="223.7" class="f"/><path d="M55.3,217.3 L66.4,221.8 L59.8,228.4 Z" class="f head"/>
+<line x1="72.4" y1="195.1" x2="65.2" y2="173.5" class="f"/><path d="M62.3,165.0 L70.2,174.0 L61.4,176.9 Z" class="f head"/>
+<line x1="63.6" y1="147.1" x2="70.8" y2="125.5" class="f"/><path d="M73.7,117.0 L74.6,128.9 L65.8,126.0 Z" class="f head"/>
+<line x1="58.2" y1="95.8" x2="74.3" y2="79.7" class="f"/><path d="M80.7,73.3 L76.2,84.4 L69.6,77.8 Z" class="f head"/>
+<line x1="129.1" y1="234.4" x2="107.5" y2="227.2" class="f"/><path d="M99.0,224.3 L110.9,223.4 L108.0,232.2 Z" class="f head"/>
+<line x1="125.8" y1="191.8" x2="109.7" y2="175.7" class="f"/><path d="M103.3,169.3 L114.4,173.8 L107.8,180.4 Z" class="f head"/>
+<line x1="106.2" y1="143.8" x2="122.3" y2="127.7" class="f"/><path d="M128.7,121.3 L124.2,132.4 L117.6,125.8 Z" class="f head"/>
+<line x1="102.9" y1="90.4" x2="124.5" y2="83.2" class="f"/><path d="M133.0,80.3 L124.0,88.2 L121.1,79.4 Z" class="f head"/>
+<line x1="177.1" y1="225.6" x2="155.5" y2="232.8" class="f"/><path d="M147.0,235.7 L156.0,227.8 L158.9,236.6 Z" class="f head"/>
+<line x1="173.8" y1="172.2" x2="157.7" y2="188.3" class="f"/><path d="M151.3,194.7 L155.8,183.6 L162.4,190.2 Z" class="f head"/>
+<line x1="154.2" y1="124.2" x2="170.3" y2="140.3" class="f"/><path d="M176.7,146.7 L165.6,142.2 L172.2,135.6 Z" class="f head"/>
+<line x1="150.9" y1="81.6" x2="172.5" y2="88.8" class="f"/><path d="M181.0,91.7 L169.1,92.6 L172.0,83.8 Z" class="f head"/>
+<line x1="221.8" y1="220.2" x2="205.7" y2="236.3" class="f"/><path d="M199.3,242.7 L203.8,231.6 L210.4,238.2 Z" class="f head"/>
+<line x1="216.4" y1="168.9" x2="209.2" y2="190.5" class="f"/><path d="M206.3,199.0 L205.4,187.1 L214.2,190.0 Z" class="f head"/>
+<line x1="207.6" y1="120.9" x2="214.8" y2="142.5" class="f"/><path d="M217.7,151.0 L209.8,142.0 L218.6,139.1 Z" class="f head"/>
+<line x1="202.2" y1="76.2" x2="218.3" y2="92.3" class="f"/><path d="M224.7,98.7 L213.6,94.2 L220.2,87.6 Z" class="f head"/>
+<circle cx="140.0" cy="158.0" r="5" style="fill:var(--fg)"/>
+<text x="149.0" y="176.0">O</text>
+<line x1="140.0" y1="158.0" x2="236.0" y2="62.0" class="dim"/><path d="M140.0,158.0 L143.3,150.0 L148.0,154.7 Z" class="dim head"/><path d="M236.0,62.0 L232.7,70.0 L228.0,65.3 Z" class="dim head"/>
+<text x="242.0" y="64.0">r<tspan dy="5" font-size="15">max</tspan></text>
+<text x="262.0" y="120.0" class="lab">each small force:</text>
+<text x="262.0" y="144.0" class="lab">at most μ × its share of</text>
+<text x="262.0" y="168.0" class="lab">N<tspan dy="5" font-size="15">k</tspan><tspan dy="-5">, at an arm of at</tspan></text>
+<text x="262.0" y="192.0" class="lab">most r<tspan dy="5" font-size="15">max</tspan></text>
+</svg>
+<figcaption>Figure 4. Friction on the face of one pad when the nut starts to turn about O. Each small part of the face pushes against the motion, at right angles to the line from O. No part is farther from O than <var>r</var><sub>max</sub>, the distance to a corner. Red arrows: directions only.</figcaption>
+</figure>
+<p>How hard must the grip resist the peg, and how hard can it? Steps 1 to 3 answer with the balance of torques and Coulomb’s law of friction.</p>
+<div class="step" id="s1">
+<p class="claim">Step 1. To keep the nut from turning, the grip must balance the torque of the peg’s push.</p>
+<div class="eq"><math display="block"><msub><mi>M</mi><mi>1</mi></msub><mo>+</mo><msub><mi>M</mi><mi>2</mi></msub><mo>+</mo><msub><mi>M</mi><mi>b</mi></msub><mo>+</mo><msub><mi>T</mi><mi>p</mi></msub><mo>=</mo><mi>F</mi><mi>ℓ</mi></math><span class="n">(1)</span>
+<span class="why">Newton’s second law for rotation about O: the torques on the nut add up to zero, so the clockwise ones (left side) equal the counter-clockwise one (right side). The torque of a force is its size times the distance of its line of action, read from Figure 1(a).</span>
+<span class="dir">Assumed: the nut does not turn in the hand and is too light (16 g) for its weight or inertia to matter much. Follows: the torque that the hand and the peg’s side contact together must supply.</span>
+<span class="num">Here: 0.643 + 0.576 + 0.657 + 0.371 = 2.247 N m, and 40.05 N × 0.05628 m = 2.254 N m; the difference, 0.007 N m, is the clockwise torque of the nut’s weight, 0.155 N at an arm of 47 mm, which (1) leaves out because it is only 0.3 % [E2]. Units: N m = N × m.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Counter-clockwise torque: <var>F</var> acts at the arm <var>ℓ</var>: <var>F</var><var>ℓ</var> = 40.05 × 0.05628 = 2.254 N m. <span class="r">— definition of torque, Figure 1(a)</span></li>
+<li>Clockwise torques: pads <var>M</var><sub>1</sub> + <var>M</var><sub>2</sub> = 0.643 + 0.576 = 1.219 N m; finger bodies <var>M</var><sub>b</sub> = 0.194 + 0.462 = 0.657 N m (rounded); peg’s side contact <var>T</var><sub>p</sub> = 0.371 N m. <span class="r">— logged contact forces [E2]</span></li>
+<li>Weight: 0.0158 kg (16 g) × 9.81 m/s² = 0.155 N. Its line of action is the vertical through the nut’s centre of mass, which lies 47 mm to the right of O: 0.007 N m, clockwise. <span class="r">— too small to draw in Figure 1(a)</span></li>
+<li>Clockwise 2.247 + 0.007 = 2.254 N m equals counter-clockwise 2.254 N m. <span class="r">— the angular acceleration is negligible</span></li>
+</ol></details>
+</div>
+
+<div class="step" id="s2">
+<p class="claim">Step 2. A pad’s friction can resist twisting only up to a torque set by the grip force, however the pressure is spread.</p>
+<div class="eq"><math display="block"><mo>|</mo><msub><mi>M</mi><mi>k</mi></msub><mo>|</mo><mo>≤</mo><mi>μ</mi><msub><mi>N</mi><mi>k</mi></msub><msub><mi>r</mi><mi>max</mi></msub></math><span class="n">(2)</span>
+<span class="why">Coulomb’s law for each small part of the face: friction at most <var>μ</var> times its share of the normal force [S3], at an arm of at most <var>r</var><sub>max</sub> (Figure 4). The parts add up to the whole pad.</span>
+<span class="dir">Assumed: only that twisting is resisted by friction, which is proportional to pressure and acts on the pad’s face. Follows: a ceiling for every material with this <var>μ</var> and every pressure pattern. A real pad reaches less, because most of its face is nearer to O than the corner.</span>
+<span class="num">Here, with half the pad’s side, 8 mm: <var>r</var><sub>max</sub> = √(8² + 8²) mm = 11.3 mm. Pad 1: 2 × 15.09 N × 0.01131 m = 0.341 N m; pad 2: 2 × 12.58 N × 0.01131 m = 0.285 N m. Units: N × m.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Divide the face into small parts; part <var>i</var> carries the normal force <var>n</var><sub>i</sub> at the distance <var>r</var><sub>i</sub> from O, and the <var>n</var><sub>i</sub> add up to <var>N</var><sub>k</sub>. <span class="r">— definition; local symbols</span></li>
+<li>Its friction is at most <var>μ</var><var>n</var><sub>i</sub>. <span class="r">— Coulomb’s law</span></li>
+<li>Its torque about O is at most <var>μ</var><var>n</var><sub>i</sub><var>r</var><sub>i</sub>. <span class="r">— largest when the friction is at right angles to the arm, as in Figure 4</span></li>
+<li>|<var>M</var><sub>k</sub>| ≤ sum of <var>μ</var><var>n</var><sub>i</sub><var>r</var><sub>i</sub> ≤ <var>μ</var><var>r</var><sub>max</sub> × sum of <var>n</var><sub>i</sub> = <var>μ</var><var>N</var><sub>k</sub><var>r</var><sub>max</sub>. <span class="r">— every <var>r</var><sub>i</sub> ≤ <var>r</var><sub>max</sub></span></li>
+<li>For evenly spread pressure the average distance on a 16 mm square is 6.1 mm, so the real limit would be about half the ceiling. <span class="r">— average of √(<var>u</var>² + <var>v</var>²) for <var>u</var>, <var>v</var> from −8 to 8 mm; the integral gives 0.3826 times the side; <var>u</var>, <var>v</var> are local</span></li>
+</ol></details>
+<details class="bg"><summary>Background: Coulomb friction, and why a pad can resist twisting at all</summary>
+<p>Press a rubber eraser on a table and push it sideways: it stays until the push exceeds <var>μ</var> times the pressing force. That is Coulomb’s law; <var>μ</var> depends on the two materials.</p>
+<p>Now press the eraser down and twist it. Every point of its face would have to slide along a circle, and friction opposes each of these small motions. The torque is the sum of friction times distance from the centre. A pencil tip pressed equally hard hardly resists twisting, since all its friction acts close to the centre. So twisting resistance grows with the size of the contact, and is a torque: a coefficient that turns force into torque is a length.</p>
+</details>
+</div>
+
+<div class="step" id="s3">
+<p class="claim">Step 3. At this moment the simulated pads give about twice what this ceiling allows.</p>
+<div class="eq"><math display="block"><mi>U</mi><mo>=</mo><mfrac><mrow><mo>|</mo><msub><mi>M</mi><mi>k</mi></msub><mo>|</mo></mrow><mrow><mi>μ</mi><msub><mi>N</mi><mi>k</mi></msub><msub><mi>r</mi><mi>max</mi></msub></mrow></mfrac><mo>≤</mo><mn>1</mn></math><span class="n">(3)</span>
+<span class="why">Equation (2) divided by its right-hand side; the first equality defines <var>U</var>, the use of a pad’s friction.</span>
+<span class="dir">Required of every real pad: <var>U</var> ≤ 1. <var>M</var><sub>k</sub> is everything the simulated pad gives, friction and any added torque together; a real pad has only friction. The numbers below use the simulated normal forces, 12.58 N and 15.09 N. They are lower than the 30 to 70 N with which the real hand grips [S6]; a harder grip raises the ceiling (2) in proportion, and section 7 tests what then remains. The converse is false: <var>U</var> ≤ 1 alone does not make a grip realistic.</span>
+<span class="num">Here: 0.643/0.341 = 1.88 for pad 1 and 0.576/0.285 = 2.02 for pad 2 [E1]: both break (3). The real hand’s rubber tip is 17.5 × 18.5 mm [S2]; with its corner distance of √(8.75² + 9.25²) = 12.7 mm the ratios are still 1.67 and 1.80.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Pad 1: <var>U</var> = 0.643 N m / 0.341 N m = 1.88. <span class="r">— eq. (1) and (2) numbers</span></li>
+<li>Pad 2: <var>U</var> = 0.576 / 0.285 = 2.02. <span class="r">— the same</span></li>
+<li>Real tip: √(8.75² + 9.25²) mm = 12.73 mm; 1.88 × 11.31/12.73 = 1.67 and 2.02 × 11.31/12.73 = 1.80. <span class="r">— only the size changes</span></li>
+</ol></details>
+</div>
+
+</section>
+<section id="algorithm"><h2>5. What the simulator computes</h2>
+<figure><pre>&lt;!-- square-nut.xml, the nut --&gt;
+friction="0.95 0.3 0.1" condim="4"
+
+&lt;!-- panda_gripper.xml, a pad --&gt;
+friction = "2 0.05 0.0001"</pre>
+<figcaption>Listing 1. The friction settings of the nut and of the finger pads [E6]. The nut is built from five rectangular blocks; four read exactly so, and the fifth differs only in the third number. The three numbers are the sliding, twisting and rolling coefficients. The third resists rolling, like a soft tyre; condim="4" is the simulator’s setting for the kinds of friction a contact has: it switches the twisting one on and leaves the third unused. The second numbers are <var>β</var><sub>nut</sub> and <var>β</var><sub>pad</sub>.</figcaption></figure>
+<figure>
+<svg viewBox="0 0 480 284" class="plot" role="img" aria-label="how the twisting coefficient is chosen and used" xmlns="http://www.w3.org/2000/svg">
+<rect x="10" y="10" width="200" height="60" rx="6" class="body"/>
+<text x="110.0" y="34.0" text-anchor="middle" class="lab">nut’s model file</text>
+<text x="110.0" y="58.0" text-anchor="middle" class="p">β<tspan dy="5" font-size="15">nut</tspan><tspan dy="-5"> = 0.3 m</tspan></text>
+<rect x="270" y="10" width="200" height="60" rx="6" class="body"/>
+<text x="370.0" y="34.0" text-anchor="middle" class="lab">hand’s model file</text>
+<text x="370.0" y="58.0" text-anchor="middle" class="p">β<tspan dy="5" font-size="15">pad</tspan><tspan dy="-5"> = 0.05 m</tspan></text>
+<rect x="130" y="112" width="220" height="60" rx="6" class="body"/>
+<text x="240.0" y="136.0" text-anchor="middle" class="lab">MuJoCo takes the larger</text>
+<text x="240.0" y="160.0" text-anchor="middle" class="p">β = 0.3 m</text>
+<rect x="90" y="214" width="300" height="60" rx="6" class="body"/>
+<text x="240.0" y="238.0" text-anchor="middle" class="lab">each contact point may give</text>
+<text x="240.0" y="262.0" text-anchor="middle" class="ft">|T| ≤ β × its normal force</text>
+<line x1="110.0" y1="70.0" x2="182.0" y2="107.8" class="ax"/><path d="M190.0,112.0 L178.1,111.0 L182.4,102.8 Z" class="ax head"/>
+<line x1="370.0" y1="70.0" x2="298.0" y2="107.8" class="ax"/><path d="M290.0,112.0 L297.6,102.8 L301.9,111.0 Z" class="ax head"/>
+<line x1="240.0" y1="172.0" x2="240.0" y2="205.0" class="ax"/><path d="M240.0,214.0 L235.4,203.0 L244.6,203.0 Z" class="ax head"/>
+</svg>
+<figcaption>Figure 5. How the twisting coefficient of a pad–nut contact is found and used [S1]. The nut’s 0.3 m is larger than the pad’s 0.05 m, so it counts; if only the nut’s value were corrected, the pad’s 0.05 m would take over.</figcaption>
+</figure>
+<p>MuJoCo, the physics engine, replaces a pad by a few contact points, here two to four. Friction at points spread over the face already resists twisting as in Figure 4. On top of that, each point may add a twisting torque <var>T</var> of its own.</p>
+<div class="step" id="s4">
+<p class="claim">Step 4. The contact uses the larger of the two coefficients.</p>
+<div class="eq"><math display="block"><mi>β</mi><mo>=</mo><mi>max</mi><mo>(</mo><msub><mi>β</mi><mi>nut</mi></msub><mo>,</mo><msub><mi>β</mi><mi>pad</mi></msub><mo>)</mo></math><span class="n">(4)</span>
+<span class="why">MuJoCo’s rule for two bodies in contact: the larger value, coefficient by coefficient [S1]. (A model file can set a “priority” to change this; none here does.) Listing 1 gives both values.</span>
+<span class="dir">Holds for everything that touches the nut: also the finger bodies and the peg, whose own values are 0.005 m [E6], get 0.3 m from the nut’s file. For sliding, the same rule gives <var>μ</var> = max(0.95, 2) = 2.</span>
+<span class="num">Here: max(0.3 m, 0.05 m) = 0.3 m, as logged at every pad contact [E2].</span>
+</div>
+</div>
+
+<div class="step" id="s5">
+<p class="claim">Step 5. Each contact point may then resist twisting with 0.3 m times its normal force.</p>
+<div class="eq"><math display="block"><mo>|</mo><mi>T</mi><mo>|</mo><mo>≤</mo><mi>β</mi><mo>×</mo><mtext>(normal force at the point)</mtext></math><span class="n">(5)</span>
+<span class="why">MuJoCo’s contact model for condim 4 [S1]. Its documentation says that the coefficient is a length that “can be interpreted as the diameter of the surface contact patch”. A force times a length is a torque, just as in (2), where the length is <var>μ</var><var>r</var><sub>max</sub>; here the length is <var>β</var> itself.</span>
+<span class="dir">Follows from (4) for all points of a pad together: up to <var>β</var><var>N</var><sub>k</sub>, added to the friction of Figure 4. So 0.3 m describes a contact 300 mm wide; the pad is 16 mm wide.</span>
+<span class="num">Here: pad 1 may add 0.3 m × 15.09 N = 4.53 N m. It uses 0.484 N m of this (0.242 N m at each of its two points); sliding friction gives the other 0.159 N m of its 0.643 N m. The log records the two separately for every point [E2].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Pad 1 touches at two points with 7.17 N and 7.92 N. <span class="r">— log [E2]</span></li>
+<li>Their limits: 0.3 × 7.17 = 2.15 N m and 0.3 × 7.92 = 2.37 N m, together 4.53 N m. <span class="r">— eq. (5) at each point (rounded)</span></li>
+<li>How the length compares with a real patch: a round patch of radius <var>a</var> with evenly spread pressure resists twisting with 2/3 × <var>μ</var> × <var>a</var> × normal force. Setting this equal to 0.3 m × normal force with <var>μ</var> = 2 gives <var>a</var> = 225 mm, a patch 450 mm wide. <span class="r">— integral of friction × distance over the disc; the letter <var>a</var> is used only in this line. MuJoCo’s reading, 300 mm, is the milder one</span></li>
+<li>A point that slides and twists at once cannot reach both limits: MuJoCo requires (sliding friction / its limit)² + (twisting torque / its limit)² ≤ 1. So the sum of the two limits, used in step 8, is an upper bound that is not reached. <span class="r">— MuJoCo’s contact rule, called the elliptic friction cone, because the allowed pairs fill an ellipse [S1]</span></li>
+<li>How much of the allowance a point uses is set by the load: friction supplies what is needed to stop the motion, up to its limit. Here the balance (1) is met with 0.242 N m at each point. <span class="r">— the “sliding coefficient” <var>μ</var> also limits the friction of a pad that does not slide, as in the Background of step 2</span></li>
+</ol></details>
+<details class="bg"><summary>Background: contact points in a physics engine</summary>
+<p>An engine cannot follow the pressure at every spot of a rubber pad. It finds a few points where two shapes touch and computes one force for each. A single point has no width, so its friction cannot resist twisting. To model a soft fingertip with one point, the engine lets that point also give a torque about the contact’s normal. Its limit is a length times the normal force, and the length stands for the width of the patch that the point replaces. Box-shaped pads touch at several points, so most of the width is already represented by the points’ positions.</p>
+</details>
+</div>
+
+</section>
+<section id="gap"><h2>6. Where they part ways</h2>
+<figure>
+<svg viewBox="0 0 480 342" class="plot" role="img" aria-label="use of the pads' friction against time" xmlns="http://www.w3.org/2000/svg">
+<line x1="60.0" y1="290.0" x2="460.0" y2="290.0" class="ax"/>
+<line x1="60.0" y1="50.0" x2="60.0" y2="290.0" class="ax"/>
+<line x1="60.0" y1="290.0" x2="60.0" y2="295.0" class="ax"/>
+<text x="60.0" y="312.0" text-anchor="middle" class="lab">5.8</text>
+<line x1="174.3" y1="290.0" x2="174.3" y2="295.0" class="ax"/>
+<text x="174.3" y="312.0" text-anchor="middle" class="lab">6.2</text>
+<line x1="288.6" y1="290.0" x2="288.6" y2="295.0" class="ax"/>
+<text x="288.6" y="312.0" text-anchor="middle" class="lab">6.6</text>
+<line x1="402.9" y1="290.0" x2="402.9" y2="295.0" class="ax"/>
+<text x="402.9" y="312.0" text-anchor="middle" class="lab">7.0</text>
+<line x1="55.0" y1="290.0" x2="60.0" y2="290.0" class="ax"/>
+<text x="51.0" y="295.0" text-anchor="end" class="lab">0</text>
+<line x1="55.0" y1="215.0" x2="60.0" y2="215.0" class="ax"/>
+<text x="51.0" y="220.0" text-anchor="end" class="lab">1</text>
+<line x1="55.0" y1="140.0" x2="60.0" y2="140.0" class="ax"/>
+<text x="51.0" y="145.0" text-anchor="end" class="lab">2</text>
+<line x1="55.0" y1="65.0" x2="60.0" y2="65.0" class="ax"/>
+<text x="51.0" y="70.0" text-anchor="end" class="lab">3</text>
+<text x="460.0" y="334.0" text-anchor="end">t (s)</text>
+<text x="8.0" y="26.0">U (larger of the two pads)</text>
+<polyline points="60.0,206.6 60.6,206.4 61.1,206.2 61.7,205.9 62.3,205.6 62.9,205.3 63.4,205.1 64.0,204.8 64.6,204.6 65.1,204.4 65.7,204.3 66.3,204.1 66.9,204.0 67.4,203.9 68.0,203.9 68.6,203.8 69.1,203.9 69.7,204.0 70.3,204.1 70.9,204.2 71.4,204.3 72.0,204.4 72.6,204.5 73.1,204.6 73.7,204.7 74.3,200.6 74.9,200.8 75.4,200.8 76.0,200.7 76.6,200.6 77.1,200.4 77.7,200.2 78.3,200.0 78.9,199.9 79.4,199.7 80.0,199.5 80.6,199.4 81.1,199.3 81.7,199.2 82.3,199.1 82.9,199.1 83.4,199.0 84.0,199.0 84.6,199.0 85.1,199.0 85.7,199.1 86.3,199.1 86.9,199.2 87.4,199.2 88.0,199.3 88.6,197.3 89.1,197.9 89.7,198.3 90.3,198.6 90.9,198.8 91.4,199.0 92.0,199.2 92.6,199.4 93.1,199.7 93.7,199.9 94.3,200.1 94.9,196.5 95.4,196.8 96.0,197.1 96.6,197.4 97.1,197.8 97.7,198.1 98.3,198.5 98.9,198.9 99.4,199.3 100.0,193.2 100.6,195.3 101.1,197.2 101.7,203.4 102.3,203.8 102.9,203.1 103.4,204.0 104.0,204.7 104.6,205.3 105.1,198.1 105.7,206.8 106.3,199.6 106.9,208.1 107.4,208.4 108.0,208.7 108.6,209.0 109.1,200.9 109.7,202.2 110.3,210.9 110.9,211.1 111.4,211.4 112.0,211.7 112.6,212.1 113.1,203.4 113.7,204.6 114.3,213.6 114.9,213.9 115.4,214.2 116.0,205.6 116.6,206.6 117.1,212.2 117.7,212.5 118.3,212.8 118.9,213.1 119.4,213.3 120.0,201.9 120.6,202.4 121.1,202.8 121.7,213.2 122.3,213.2 122.9,213.3 123.4,213.4 124.0,213.6 124.6,200.8 125.1,201.4 125.7,213.8 126.3,213.9 126.9,214.1 127.4,200.5 128.0,201.1 128.6,214.0 129.1,214.1 129.7,214.2 130.3,200.2 130.9,200.6 131.4,210.5 132.0,210.5 132.6,194.7 133.1,194.3 133.7,209.3 134.3,208.9 134.9,208.5 135.4,193.2 136.0,192.8 136.6,207.3 137.1,207.0 137.7,191.7 138.3,191.3 138.9,205.8 139.4,190.5 140.0,205.1 140.6,205.0 141.1,189.9 141.7,189.6 142.3,189.1 142.9,203.7 143.4,203.6 144.0,188.8 144.6,188.5 145.1,202.7 145.7,200.1 146.3,185.5 146.9,185.5 147.4,185.4 148.0,199.5 148.6,199.4 149.1,185.4 149.7,185.2 150.3,198.8 150.9,185.1 151.4,198.6 152.0,185.1 152.6,198.5 153.1,185.3 153.7,198.4 154.3,185.5 154.9,185.5 155.4,197.9 156.0,197.6 156.6,186.0 157.1,197.0 157.7,186.4 158.3,186.3 158.9,195.9 159.4,195.8 160.0,198.1 160.6,186.2 161.1,186.6 161.7,199.1 162.3,187.3 162.9,199.6 163.4,187.9 164.0,200.0 164.6,188.4 165.1,200.5 165.7,189.0 166.3,200.8 166.9,189.6 167.4,200.3 168.0,190.3 168.6,199.7 169.1,191.0 169.7,199.1 170.3,191.6 170.9,198.5 171.4,192.1 172.0,198.0 172.6,197.9 173.1,193.1 173.7,192.9 174.3,205.4 174.9,206.5 175.4,207.6 176.0,201.1 176.6,202.0 177.1,202.9 177.7,203.6 178.3,211.0 178.9,211.6 179.4,206.9 180.0,207.6 180.6,208.3 181.1,213.1 181.7,213.6 182.3,211.6 182.9,212.1 183.4,214.5 184.0,213.7 184.6,214.2 185.1,215.4 185.7,215.9 186.3,217.1 186.9,216.6 187.4,217.9 188.0,218.2 188.6,228.4 189.1,230.4 189.7,228.9 190.3,230.2 190.9,231.4 191.4,232.5 192.0,233.5 192.6,234.6 193.1,239.4 193.7,240.5 194.3,239.4 194.9,240.4 195.4,241.3 196.0,244.3 196.6,244.2 197.1,246.1 197.7,247.0 198.3,261.3 198.9,260.2 199.4,261.0 200.0,261.7 200.6,262.1 201.1,262.5 201.7,262.8 202.3,263.5 202.9,266.8 203.4,268.8 204.0,270.6 204.6,272.0 205.1,273.3 205.7,274.5 206.3,275.6 206.9,276.5 207.4,277.4 208.0,278.1 208.6,278.6 209.1,279.0 209.7,279.3 210.3,279.7 210.9,279.9 211.4,280.2 212.0,280.4 212.6,280.6 213.1,280.7 213.7,280.9 214.3,281.0 214.9,281.1 215.4,281.2 216.0,281.2 216.6,281.3 217.1,281.3 217.7,281.9 218.3,282.4 218.9,282.7 219.4,283.0 220.0,283.1 220.6,283.2 221.1,283.3 221.7,283.3 222.3,283.3 222.9,283.4 223.4,283.4 224.0,283.4 224.6,283.4 225.1,283.4 225.7,283.5 226.3,279.1 226.9,279.5 227.4,283.7 228.0,283.8 228.6,283.9 229.1,284.0 229.7,281.3 230.3,281.8 230.9,284.2 231.4,284.3 232.0,284.7 232.6,282.8 233.1,283.1 233.7,285.5 234.3,285.6 234.9,285.6 235.4,287.7 236.0,287.7 236.6,287.6 237.1,287.5 237.7,287.4 238.3,287.3 238.9,287.2 239.4,287.1 240.0,287.0 240.6,286.9 241.1,286.8 241.7,286.7 242.3,286.6 242.9,286.5 243.4,286.4 244.0,286.4 244.6,286.3 245.1,286.2 245.7,286.2 246.3,286.4 246.9,286.5 247.4,286.6 248.0,286.7 248.6,286.7 249.1,286.7 249.7,286.6 250.3,286.6 250.9,286.5 251.4,286.4 252.0,286.4 252.6,286.3 253.1,286.2 253.7,286.2 254.3,286.1 254.9,286.0 255.4,286.0 256.0,285.9 256.6,285.8 257.1,285.8 257.7,285.7 258.3,285.7 258.9,285.6 259.4,285.6 260.0,285.5 260.6,285.7 261.1,285.8 261.7,285.9 262.3,285.9 262.9,285.9 263.4,285.9 264.0,285.8 264.6,285.8 265.1,285.7 265.7,285.6 266.3,285.6 266.9,284.3 267.4,283.7 268.0,283.2 268.6,282.7 269.1,278.7 269.7,277.4 270.3,275.9 270.9,274.0 271.4,271.7 272.0,269.2 272.6,266.6 273.1,224.5 273.7,236.8 274.3,235.6 274.9,237.2 275.4,239.3 276.0,241.9 276.6,232.2 277.1,229.2 277.7,235.0 278.3,240.4 278.9,245.4 279.4,250.0 280.0,254.2 280.6,258.1 281.1,266.2 281.7,270.3 282.3,274.2 282.9,277.9 283.4,281.5 284.0,285.1 284.6,281.9 285.1,271.0 285.7,267.4 286.3,264.0 286.9,260.9 287.4,258.2 288.0,255.7 288.6,245.3 289.1,240.9 289.7,236.5 290.3,232.1 290.9,227.9 291.4,224.2 292.0,209.0 292.6,205.6 293.1,201.8 293.7,198.2 294.3,194.7 294.9,191.4 295.4,188.2 296.0,185.2 296.6,182.2 297.1,178.4 297.7,174.6 298.3,170.9 298.9,167.3 299.4,164.1 300.0,161.5 300.6,158.9 301.1,156.4 301.7,153.9 302.3,151.5 302.9,138.2 303.4,135.6 304.0,133.0 304.6,130.1 305.1,127.1 305.7,124.1 306.3,121.2 306.9,118.2 307.4,115.3 308.0,112.3 308.6,108.7 309.1,105.2 309.7,101.7 310.3,98.2 310.9,94.7 311.4,91.3 312.0,88.0 312.6,84.6 313.1,81.1 313.7,77.7 314.3,74.3 314.9,110.7 315.4,126.7 316.0,140.6 316.6,152.8 317.1,152.1 317.7,160.1 318.3,167.1 318.9,173.2 319.4,178.6 320.0,183.3 320.6,187.2 321.1,190.7 321.7,193.8 322.3,196.5 322.9,199.0 323.4,201.4 324.0,203.5 324.6,204.8 325.1,205.9 325.7,207.0 326.3,208.0 326.9,208.9 327.4,209.8 328.0,210.7 328.6,211.6 329.1,196.6 329.7,197.2 330.3,197.9 330.9,198.6 331.4,193.1 332.0,193.6 332.6,207.8 333.1,208.5 333.7,209.0 334.3,209.4 334.9,209.7 335.4,211.9 336.0,212.3 336.6,212.9 337.1,213.3 337.7,203.8 338.3,204.4 338.9,214.4 339.4,215.9 340.0,217.5 340.6,219.2 341.1,220.7 341.7,221.7 342.3,220.8 342.9,221.0 343.4,225.5 344.0,234.7 344.6,234.5 345.1,232.0 345.7,229.9 346.3,230.5 346.9,231.3 347.4,232.2 348.0,234.3 348.6,234.2 349.1,237.1 349.7,236.3 350.3,237.2 350.9,240.5 351.4,241.3 352.0,238.8 352.6,239.4 353.1,239.8 353.7,243.7 354.3,244.1 354.9,244.6 355.4,244.9 356.0,241.2 356.6,241.5 357.1,245.9 357.7,246.3 358.3,246.6 358.9,246.9 359.4,246.3 360.0,241.7 360.6,246.2 361.1,245.8 361.7,245.4 362.3,245.0 362.9,244.7 363.4,244.4 364.0,244.0 364.6,243.7 365.1,243.4 365.7,243.1 366.3,242.8 366.9,242.6 367.4,242.3 368.0,242.1 368.6,229.4 369.1,238.1 369.7,238.0 370.3,237.9 370.9,237.8 371.4,247.4 372.0,247.7 372.6,247.9 373.1,248.0 373.7,248.1 374.3,248.1 374.9,248.1 375.4,248.0 376.0,248.0 376.6,248.0 377.1,247.9 377.7,247.9 378.3,247.9 378.9,247.9 379.4,248.0 380.0,248.0 380.6,248.1 381.1,248.1 381.7,248.2 382.3,248.3 382.9,248.4 383.4,248.5 384.0,248.6 384.6,248.8 385.1,248.9 385.7,249.0 386.3,249.2 386.9,249.4 387.4,249.6 388.0,249.8 388.6,249.9 389.1,249.8 389.7,249.8 390.3,249.9 390.9,250.0 391.4,250.2 392.0,250.4 392.6,250.6 393.1,250.8 393.7,251.0 394.3,251.2 394.9,251.4 395.4,251.6 396.0,251.8 396.6,252.0 397.1,252.3 397.7,252.5 398.3,252.7 398.9,252.9 399.4,253.1 400.0,253.4 400.6,253.6 401.1,253.8 401.7,254.0 402.3,254.2 402.9,254.5 403.4,254.5 404.0,254.5 404.6,254.6 405.1,254.7 405.7,254.9 406.3,255.0 406.9,255.2 407.4,255.4 408.0,255.6 408.6,255.9 409.1,256.1 409.7,256.3 410.3,256.5 410.9,256.7 411.4,256.9 412.0,257.2 412.6,257.4 413.1,257.6 413.7,257.8 414.3,258.0 414.9,258.2 415.4,258.4 416.0,258.6 416.6,258.8 417.1,259.1 417.7,259.2 418.3,259.4 418.9,259.6 419.4,259.8 420.0,260.0 420.6,260.2 421.1,260.3 421.7,260.5 422.3,260.7 422.9,260.9 423.4,261.1 424.0,261.2 424.6,261.4 425.1,261.6 425.7,261.7 426.3,261.9 426.9,262.1 427.4,262.3 428.0,262.4 428.6,262.6 429.1,263.3 429.7,263.5 430.3,263.7 430.9,263.9 431.4,264.0 432.0,264.2 432.6,264.4 433.1,264.6 433.7,264.8 434.3,264.9 434.9,265.1 435.4,265.3 436.0,265.5 436.6,261.5 437.1,261.5 437.7,261.7 438.3,261.8 438.9,262.0 439.4,262.2 440.0,262.4 440.6,262.6 441.1,262.8 441.7,263.0 442.3,263.3 442.9,263.5 443.4,263.8 444.0,264.0 444.6,264.3 445.1,264.5 445.7,264.3 446.3,264.4 446.9,264.6 447.4,264.8 448.0,265.0 448.6,265.2 449.1,265.4 449.7,265.6 450.3,265.8 450.9,266.0 451.4,267.7 452.0,267.9 452.6,268.1 453.1,268.4 453.7,268.6 454.3,268.9 454.9,269.2 455.4,269.4 456.0,269.8 456.6,270.1 457.1,270.4 457.7,270.7 458.3,271.1 458.9,271.4 459.4,271.8 460.0,268.0" class="vs" fill="none"/>
+<polyline points="60.0,236.1 60.6,235.8 61.1,235.6 61.7,235.3 62.3,235.1 62.9,234.9 63.4,234.6 64.0,234.4 64.6,234.3 65.1,234.1 65.7,234.0 66.3,233.9 66.9,233.8 67.4,233.7 68.0,233.7 68.6,233.6 69.1,233.6 69.7,233.6 70.3,233.7 70.9,233.8 71.4,234.0 72.0,234.1 72.6,234.3 73.1,234.4 73.7,234.6 74.3,233.2 74.9,233.1 75.4,233.1 76.0,233.0 76.6,233.0 77.1,233.0 77.7,232.9 78.3,232.9 78.9,233.0 79.4,233.0 80.0,233.0 80.6,233.1 81.1,233.2 81.7,233.2 82.3,233.3 82.9,233.4 83.4,233.5 84.0,233.6 84.6,233.7 85.1,233.8 85.7,234.0 86.3,234.1 86.9,234.2 87.4,234.3 88.0,234.5 88.6,234.0 89.1,234.0 89.7,234.0 90.3,234.1 90.9,234.2 91.4,234.2 92.0,234.3 92.6,234.4 93.1,234.5 93.7,234.6 94.3,234.7 94.9,234.9 95.4,235.0 96.0,235.1 96.6,235.2 97.1,235.4 97.7,235.5 98.3,235.7 98.9,235.8 99.4,236.0 100.0,236.1 100.6,236.3 101.1,236.4 101.7,236.6 102.3,236.7 102.9,236.3 103.4,236.4 104.0,236.4 104.6,236.5 105.1,236.5 105.7,236.6 106.3,236.7 106.9,236.8 107.4,236.8 108.0,236.9 108.6,237.0 109.1,237.1 109.7,237.1 110.3,237.2 110.9,237.3 111.4,250.2 112.0,250.8 112.6,251.2 113.1,251.5 113.7,247.4 114.3,247.3 114.9,243.7 115.4,243.4 116.0,243.2 116.6,243.0 117.1,240.9 117.7,240.3 118.3,239.8 118.9,239.4 119.4,239.2 120.0,238.9 120.6,238.6 121.1,238.4 121.7,238.1 122.3,237.8 122.9,237.5 123.4,237.3 124.0,237.0 124.6,236.8 125.1,236.6 125.7,236.4 126.3,236.2 126.9,236.1 127.4,235.9 128.0,235.8 128.6,235.7 129.1,235.6 129.7,235.6 130.3,235.6 130.9,235.5 131.4,234.3 132.0,234.1 132.6,233.9 133.1,233.7 133.7,233.6 134.3,233.4 134.9,233.3 135.4,233.2 136.0,233.0 136.6,233.0 137.1,232.9 137.7,232.8 138.3,232.8 138.9,232.8 139.4,232.8 140.0,232.8 140.6,232.8 141.1,232.8 141.7,232.9 142.3,232.9 142.9,233.0 143.4,233.0 144.0,233.1 144.6,233.2 145.1,233.3 145.7,232.2 146.3,232.0 146.9,231.9 147.4,231.8 148.0,231.7 148.6,231.6 149.1,231.6 149.7,231.5 150.3,231.5 150.9,231.5 151.4,231.5 152.0,231.5 152.6,231.5 153.1,231.6 153.7,231.6 154.3,231.7 154.9,231.7 155.4,231.8 156.0,231.9 156.6,232.0 157.1,232.1 157.7,232.2 158.3,232.3 158.9,232.4 159.4,232.5 160.0,231.3 160.6,231.3 161.1,231.3 161.7,231.3 162.3,231.4 162.9,231.4 163.4,231.5 164.0,231.6 164.6,231.6 165.1,231.7 165.7,231.8 166.3,231.9 166.9,232.1 167.4,232.2 168.0,232.3 168.6,232.4 169.1,232.6 169.7,232.7 170.3,232.8 170.9,233.0 171.4,233.1 172.0,233.3 172.6,233.4 173.1,233.6 173.7,233.7 174.3,233.6 174.9,233.8 175.4,234.0 176.0,234.4 176.6,234.6 177.1,234.8 177.7,235.1 178.3,235.3 178.9,235.6 179.4,235.8 180.0,236.1 180.6,236.3 181.1,236.6 181.7,236.8 182.3,237.0 182.9,237.3 183.4,237.5 184.0,237.7 184.6,238.0 185.1,238.2 185.7,238.4 186.3,238.6 186.9,239.0 187.4,239.5 188.0,240.0 188.6,242.1 189.1,243.0 189.7,243.9 190.3,243.9 190.9,244.8 191.4,245.6 192.0,246.5 192.6,247.3 193.1,248.1 193.7,248.9 194.3,249.7 194.9,250.5 195.4,251.2 196.0,251.9 196.6,252.5 197.1,253.2 197.7,253.8 198.3,254.4 198.9,255.1 199.4,255.7 200.0,256.3 200.6,256.9 201.1,257.5 201.7,258.1 202.3,258.8 202.9,261.1 203.4,262.1 204.0,263.0 204.6,264.0 205.1,264.9 205.7,265.8 206.3,266.7 206.9,267.6 207.4,268.5 208.0,269.3 208.6,270.1 209.1,270.9 209.7,271.7 210.3,272.6 210.9,273.4 211.4,274.1 212.0,274.9 212.6,275.5 213.1,276.1 213.7,276.7 214.3,277.3 214.9,277.7 215.4,278.2 216.0,278.6 216.6,279.0 217.1,279.6 217.7,280.1 218.3,280.5 218.9,281.0 219.4,281.5 220.0,282.0 220.6,282.4 221.1,282.8 221.7,283.3 222.3,283.7 222.9,284.2 223.4,284.7 224.0,285.1 224.6,285.5 225.1,285.9 225.7,286.3 226.3,286.6 226.9,286.9 227.4,287.2 228.0,287.4 228.6,287.6 229.1,287.8 229.7,288.0 230.3,288.2 230.9,288.4 231.4,288.4 232.0,288.4 232.6,288.4 233.1,288.4 233.7,288.4 234.3,288.4 234.9,288.4 235.4,288.4 236.0,288.4 236.6,288.4 237.1,288.4 237.7,288.4 238.3,288.4 238.9,288.4 239.4,288.4 240.0,288.4 240.6,288.4 241.1,288.4 241.7,288.4 242.3,288.4 242.9,288.4 243.4,288.4 244.0,288.4 244.6,288.4 245.1,288.4 245.7,288.4 246.3,288.4 246.9,288.4 247.4,288.4 248.0,288.4 248.6,288.4 249.1,288.4 249.7,288.4 250.3,288.5 250.9,288.5 251.4,288.5 252.0,288.5 252.6,288.5 253.1,288.5 253.7,288.5 254.3,288.5 254.9,288.5 255.4,288.5 256.0,288.5 256.6,288.5 257.1,288.5 257.7,288.5 258.3,288.5 258.9,288.5 259.4,288.5 260.0,288.5 260.6,288.5 261.1,288.5 261.7,288.5 262.3,288.5 262.9,288.5 263.4,288.5 264.0,288.5 264.6,288.5 265.1,288.5 265.7,288.5 266.3,288.5 266.9,288.5 267.4,288.5 268.0,288.5 268.6,288.5 269.1,288.5 269.7,288.5 270.3,288.5 270.9,288.5 271.4,288.5 272.0,288.5 272.6,288.5 273.1,288.5 273.7,288.5 274.3,288.6 274.9,288.6 275.4,288.6 276.0,288.6 276.6,288.5 277.1,288.5 277.7,288.5 278.3,288.5 278.9,288.5 279.4,288.5 280.0,288.5 280.6,288.5 281.1,288.5 281.7,288.5 282.3,273.7 282.9,272.8 283.4,271.7 284.0,270.5 284.6,269.0 285.1,267.3 285.7,265.3 286.3,263.3 286.9,261.2 287.4,259.1 288.0,257.2 288.6,252.3 289.1,250.1 289.7,248.2 290.3,246.5 290.9,245.1 291.4,244.2 292.0,243.6 292.6,243.1 293.1,242.6 293.7,242.1 294.3,241.7 294.9,241.2 295.4,232.9 296.0,232.1 296.6,231.3 297.1,230.6 297.7,230.0 298.3,229.4 298.9,228.8 299.4,228.2 300.0,227.7 300.6,227.2 301.1,226.8 301.7,226.3 302.3,223.0 302.9,223.0 303.4,223.0 304.0,223.1 304.6,223.1 305.1,223.1 305.7,222.9 306.3,222.8 306.9,222.7 307.4,222.6 308.0,223.0 308.6,223.0 309.1,222.9 309.7,222.8 310.3,222.7 310.9,222.6 311.4,222.5 312.0,222.4 312.6,222.3 313.1,222.3 313.7,221.4 314.3,221.4 314.9,221.3 315.4,221.3 316.0,221.2 316.6,221.2 317.1,219.7 317.7,219.3 318.3,218.9 318.9,218.6 319.4,218.4 320.0,218.2 320.6,218.0 321.1,217.9 321.7,217.8 322.3,217.1 322.9,217.1 323.4,217.1 324.0,217.1 324.6,217.1 325.1,217.1 325.7,217.1 326.3,217.1 326.9,217.0 327.4,217.0 328.0,217.0 328.6,216.3 329.1,216.4 329.7,216.5 330.3,216.5 330.9,216.6 331.4,215.9 332.0,215.9 332.6,215.9 333.1,216.0 333.7,216.0 334.3,216.1 334.9,216.1 335.4,216.2 336.0,216.2 336.6,216.3 337.1,216.4 337.7,216.5 338.3,216.5 338.9,216.6 339.4,216.7 340.0,216.7 340.6,216.8 341.1,216.8 341.7,216.9 342.3,217.0 342.9,217.0 343.4,217.1 344.0,217.1 344.6,217.2 345.1,217.2 345.7,217.9 346.3,218.1 346.9,218.1 347.4,218.3 348.0,218.5 348.6,218.7 349.1,218.9 349.7,219.1 350.3,219.3 350.9,219.5 351.4,218.4 352.0,218.6 352.6,218.6 353.1,218.7 353.7,218.7 354.3,218.8 354.9,218.9 355.4,218.9 356.0,219.0 356.6,219.1 357.1,219.2 357.7,219.3 358.3,219.3 358.9,219.4 359.4,219.5 360.0,219.7 360.6,219.6 361.1,220.4 361.7,220.4 362.3,220.5 362.9,220.6 363.4,220.7 364.0,220.3 364.6,220.3 365.1,220.3 365.7,220.3 366.3,220.2 366.9,220.2 367.4,220.1 368.0,220.1 368.6,220.1 369.1,220.1 369.7,220.1 370.3,220.1 370.9,220.2 371.4,220.2 372.0,220.6 372.6,220.6 373.1,220.7 373.7,220.7 374.3,219.8 374.9,219.8 375.4,219.7 376.0,219.7 376.6,219.6 377.1,219.6 377.7,219.6 378.3,219.8 378.9,219.6 379.4,219.5 380.0,219.6 380.6,219.6 381.1,219.6 381.7,219.6 382.3,219.9 382.9,219.6 383.4,219.5 384.0,219.6 384.6,219.8 385.1,219.2 385.7,219.3 386.3,219.3 386.9,219.7 387.4,219.8 388.0,220.0 388.6,219.9 389.1,219.9 389.7,220.0 390.3,220.1 390.9,220.1 391.4,220.2 392.0,220.2 392.6,220.3 393.1,220.4 393.7,221.3 394.3,221.5 394.9,221.7 395.4,221.9 396.0,222.1 396.6,222.4 397.1,223.0 397.7,223.3 398.3,224.1 398.9,224.6 399.4,225.0 400.0,221.8 400.6,221.7 401.1,221.9 401.7,221.8 402.3,221.8 402.9,221.8 403.4,221.7 404.0,221.5 404.6,221.1 405.1,221.0 405.7,221.1 406.3,221.1 406.9,221.0 407.4,221.0 408.0,220.4 408.6,220.1 409.1,220.1 409.7,220.4 410.3,220.4 410.9,220.4 411.4,220.5 412.0,220.7 412.6,221.6 413.1,221.8 413.7,221.9 414.3,221.8 414.9,221.9 415.4,221.9 416.0,224.9 416.6,225.3 417.1,226.6 417.7,227.8 418.3,228.6 418.9,229.7 419.4,231.8 420.0,221.5 420.6,221.3 421.1,221.0 421.7,221.0 422.3,221.0 422.9,220.9 423.4,220.9 424.0,220.8 424.6,220.8 425.1,220.7 425.7,220.6 426.3,220.2 426.9,220.2 427.4,220.1 428.0,219.7 428.6,221.2 429.1,221.2 429.7,221.2 430.3,219.6 430.9,219.5 431.4,219.3 432.0,221.1 432.6,221.1 433.1,219.5 433.7,219.4 434.3,220.3 434.9,220.2 435.4,220.1 436.0,219.3 436.6,219.2 437.1,220.0 437.7,219.9 438.3,219.8 438.9,219.0 439.4,219.0 440.0,219.0 440.6,222.3 441.1,219.7 441.7,219.7 442.3,219.6 442.9,218.9 443.4,218.9 444.0,218.9 444.6,221.0 445.1,221.1 445.7,220.1 446.3,218.6 446.9,218.5 447.4,220.6 448.0,220.5 448.6,220.5 449.1,218.4 449.7,218.4 450.3,218.4 450.9,221.6 451.4,221.6 452.0,221.6 452.6,218.2 453.1,218.7 453.7,222.5 454.3,222.5 454.9,219.7 455.4,223.2 456.0,220.7 456.6,221.4 457.1,224.8 457.7,224.9 458.3,225.0 458.9,222.9 459.4,223.5 460.0,285.5" class="rs" fill="none"/>
+<line x1="60.0" y1="215.0" x2="460.0" y2="215.0" class="ref"/>
+<text x="71.4" y="168.5" class="rt">dashed: physical limit, U = 1</text>
+<text x="334.3" y="95.0" class="vt">as is <tspan class="meas">◉</tspan></text>
+<text x="71.4" y="266.0" class="rt">corrected <tspan class="meas">◉</tspan></text>
+<line x1="302.9" y1="60.0" x2="302.9" y2="290.0" class="guide"/>
+<text x="300.0" y="66.0" text-anchor="end" class="lab">Figure 1</text>
+</svg>
+<figcaption>Figure 6. The larger use <var>U</var> of the two pads against time, seed 4 [E1]. Green: as is, up to 2.88 (at 6.69 s). Blue: corrected, never above 0.99. Blue dashed line: the ceiling of equation (3), which no real pad pressed with the same force can pass. As is, at least one pad is above it for 0.60 s of the 1.4 s shown.</figcaption>
+</figure>
+<div class="step" id="s6">
+<p class="claim">Step 6. The simulator’s twisting allowance is 13 times what the pad could physically give.</p>
+<div class="eq"><math display="block"><mfrac><mrow><mi>β</mi><msub><mi>N</mi><mi>k</mi></msub></mrow><mrow><mi>μ</mi><msub><mi>N</mi><mi>k</mi></msub><msub><mi>r</mi><mi>max</mi></msub></mrow></mfrac><mo>=</mo><mfrac><mrow><mi>β</mi></mrow><mrow><mi>μ</mi><msub><mi>r</mi><mi>max</mi></msub></mrow></mfrac></math><span class="n">(6)</span>
+<span class="why">The allowance of (5) for a whole pad, divided by the ceiling of (2); the normal force cancels.</span>
+<span class="dir">Follows: this ratio is the same for every grip force. It is what the simulator permits; the ratio <var>U</var> of (3) is what this push made it use, up to 2.88. It depends only on the coefficients and the size of the pad, not on this robot’s motion.</span>
+<span class="num">Here: 0.3 m / (2 × 0.01131 m) = 13.3 as is. With 0.05 m it is 2.2, still above 1; with 0.005 m it is 0.22. Units: m/m.</span>
+</div>
+</div>
+
+<div class="step" id="s7">
+<p class="claim">Step 7. If these pads, pressed with the simulated force, obeyed their ceiling, this push would turn the nut.</p>
+<div class="eq"><math display="block"><mi>μ</mi><mo>(</mo><msub><mi>N</mi><mi>1</mi></msub><mo>+</mo><msub><mi>N</mi><mi>2</mi></msub><mo>)</mo><msub><mi>r</mi><mi>max</mi></msub><mo>&lt;</mo><msub><mi>M</mi><mi>1</mi></msub><mo>+</mo><msub><mi>M</mi><mi>2</mi></msub></math><span class="n">(7)</span>
+<span class="why">Equation (2) summed over the two pads, against the torque that the two pads must supply in (1).</span>
+<span class="dir">Assumed: the finger bodies and the peg’s side contact supply no more than they do as is; they too use 0.3 m, by (4). Follows: real pads pressed with the simulated 15.09 N and 12.58 N could not hold the nut at this moment, so it would turn counter-clockwise, toward positive <var>θ</var>, until the peg’s push has become small enough for the grip to balance. That is what the corrected run does (Figure 3). For a real hand that grips harder this conclusion does not follow: two pads at 30 N each have a joint ceiling of <var>μ</var> × (30 + 30) N × <var>r</var><sub>max</sub> = 2 × 60 N × 0.01131 m = 1.36 N m, more than the 1.219 N m supplied here (grip-force test, section 7).</span>
+<span class="num">Here: 2 × (15.09 + 12.58) N × 0.01131 m = 0.626 N m, but the pads supply 1.219 N m. In the corrected run, also at 6.65 s, the pads press with 16.24 N and 14.40 N, so their ceiling is 2 × 30.64 N × 0.01131 m = 0.693 N m, and they supply 0.613 N m. The peg’s push is itself a reaction: it grows only as far as the grip holds the nut against the peg. In the corrected run the whole hand gives 0.637 N m (pads 0.613, finger bodies 0.024); with the weight’s 0.008 N m this balances a push of only 11.2 N at an arm of 57.4 mm [E2].</span>
+</div>
+</div>
+
+<p>The same coefficient acts where the nut touches the peg: there a single point gives up to 0.80 N m of twisting torque, and the ratio of twisting torque to normal force reaches 0.299 m [E1]. By the same argument as in (2), the 32 mm wide peg could reach at most 1 × 0.023 m: the sliding friction of nut on peg, max(0.95, 1) = 1 [E6], times the distance to its corner. So the peg contact exceeds its own limit too, 13 times.</p>
+</section>
+<section id="alternatives"><h2>7. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table>
+<thead><tr><th>Alternative</th><th>If it were true, we would see</th><th>Test and result</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Intended or documented behaviour</td><td>a stated reason for 0.3 m, or MuJoCo advising such values</td><td>MuJoCo describes the number as the patch’s diameter and uses 0.005 m by default [S1]. robosuite’s documentation, code and issue tracker give no reason for 0.3 m; it is in the file since the commit “robosuite initial release” of 2018 [S4].</td><td>refuted</td></tr>
+<tr><td>An artefact of this scene, controller or recording</td><td>a grip within the ceiling once this robot, its motion and its program are left out</td><td>Two pads and the handle alone, squeezed with 15.6 N per pad with a twisting torque that rises slowly until the handle has turned by 5°: this takes 3.96 N m as is, against a ceiling of 2 pads × 2 × 15.6 N × 0.01131 m = 0.71 N m; corrected it takes 0.31 N m. The excess is there without the scene [E3].</td><td>refuted</td></tr>
+<tr><td>A real pad pressed with the same force would hold as firmly</td><td>a pad large enough, or enough friction</td><td><var>U</var> = 2.88 would need <var>μ</var> = 2 × 2.88 = 5.8, or a pad 16 mm × 2.88 = 46 mm wide. Solids on rubber have <var>μ</var> from 1.0 to 4.0 [S5], and the real tip is 17.5 × 18.5 mm [S2]. Both at their best still give 2.88 × (2/4) × (11.3/12.7) = 1.28, above 1. This compares pads at the simulated force; the next row tests the force.</td><td>refuted</td></tr>
+<tr><td>The real hand grips harder, and then holds as firmly</td><td>no pad above its ceiling, and no changed results, once the hand grips with its real force of 30 to 70 N [S6]</td><td>The simulated hand was given 30 N and then 70 N per pad, with its two fingers linked as in the real hand [S2], [E7]. <b>Pads:</b> seed 4 reaches <var>U</var> = 1.59 at 30 N but only 0.34 at 70 N, so there a real hand could hold the nut. A second episode, seed 7, still reaches 3.63 at 30 N and 9.92 at 70 N, far above 1. <b>Results:</b> the correction changes 6 of 40 at 30 N and 2 of 40 at 70 N, against 8 at the simulated force; moving the coefficients by only 5 % changes 0 of 80 at 30 N and 0 of 80 at 70 N. Against that comparison 6 changes are statistically significant and 2 are not (Fisher’s exact test, limit 5 %). By (6) the allowance stays 13.3 times the ceiling at every force.</td><td>refuted for the excess torque, which remains over the whole real range; at 70 N the effect on results is too small to be established</td></tr>
+<tr><td>The pads’ few contact points need the extra torque</td><td>too little resistance without it</td><td>The points lie at the pad’s edge (Figure 1c), so their arm is nearly <var>r</var><sub>max</sub>, and sliding friction alone can come close to the ceiling. In the corrected run <var>U</var> reaches 0.99; at that moment sliding gives 0.323 N m and the added twisting torque 0.017 N m [E1].</td><td>refuted</td></tr>
+<tr><td>Another small value would give other results than 0.005 m</td><td>results that depend on the small value chosen</td><td>0, 0.002 and 0.005 m give the same result in all 40 episodes. 0.01 m also changes 8 results against as is, but not the same 8: 7 are shared, and 2 results differ from the corrected run [E4].</td><td>refuted</td></tr>
+<tr><td>Any small change of the model changes these results</td><td>changed results after moving the coefficients by only 5 %</td><td>Compared with the run as is, 0 of 80 results change (40 episodes with all twisting coefficients 5 % higher, 40 with them 5 % lower); with the correction 8 of 40 do [E5].</td><td>refuted</td></tr>
+<tr><td>Only the nut–peg contact matters, not the grip</td><td>all 8 changes when only the peg contact is corrected; none when only the pad contacts are</td><td>Only the peg contact corrected (<var>β</var> = 0.3 m left at the pads): 3 results differ from as is, 2 of them among the 8. Only the pad contacts corrected (<var>β</var> = 0.3 m left at the peg): 8 differ, 6 of them among the 8 [E4]. So correcting the pads alone gives most of the 8 changes, but not all: the peg contact contributes too, and one of the 8 needs both.</td><td>refuted</td></tr>
+</tbody></table></div>
+</section>
+<section id="fix"><h2>8. The correction and why it works</h2>
+<figure><pre>  square-nut.xml, 5 boxes
+- friction="0.95 0.3 0.1"
++ friction="0.95 0.005 0.1"
+
+  panda_gripper.xml, 2 pads
+- friction = "2 0.05 0.0001"
++ friction = "2 0.005 0.0001"</pre>
+<figcaption>Listing 2. The demonstration correction, shortened to the changed attribute [E6]. Only the twisting coefficients change, to MuJoCo’s default. The twisting torque that a point should add is close to zero, because the contact points already lie at the pad’s edge; every value from 0 to 0.005 m gives the same results (table below).</figcaption></figure>
+<div class="step" id="s8">
+<p class="claim">Step 8. With the small coefficient, a pad can hardly exceed its physical ceiling.</p>
+<div class="eq"><math display="block"><mfrac><mrow><mo>|</mo><msub><mi>M</mi><mi>k</mi></msub><mo>|</mo></mrow><mrow><mi>μ</mi><msub><mi>N</mi><mi>k</mi></msub><msub><mi>r</mi><mi>max</mi></msub></mrow></mfrac><mo>≤</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mi>β</mi></mrow><mrow><mi>μ</mi><msub><mi>r</mi><mi>max</mi></msub></mrow></mfrac></math><span class="n">(8)</span>
+<span class="why">Sliding friction gives at most the ceiling (2), and the twisting coefficient adds at most <var>β</var><var>N</var><sub>k</sub>, eq. (5); divide by the ceiling as in (6).</span>
+<span class="dir">Follows: an upper bound for the simulated pad (sliding and twisting cannot both be at their limits, so it is not reached). It is close to the physical bound of 1 only when <var>β</var> is small compared with <var>μ</var><var>r</var><sub>max</sub> = 22.6 mm.</span>
+<span class="num">Here: 1 + 0.22 = 1.22 with 0.005 m, against 1 + 13.3 = 14.3 as is. Logged maxima from 5.8 s to 7.2 s: 0.99 corrected, 2.88 as is [E1].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>|<var>M</var><sub>k</sub>| ≤ <var>μ</var><var>N</var><sub>k</sub><var>r</var><sub>max</sub> + <var>β</var><var>N</var><sub>k</sub>. <span class="r">— sliding part (2) plus twisting part (5)</span></li>
+<li>Divide by <var>μ</var><var>N</var><sub>k</sub><var>r</var><sub>max</sub>: the first term gives 1, the second <var>β</var>/(<var>μ</var><var>r</var><sub>max</sub>). <span class="r">— as in (6)</span></li>
+<li>Numbers: 0.005/0.02263 = 0.22; 0.3/0.02263 = 13.3. <span class="r">— arithmetic</span></li>
+</ol></details>
+</div>
+
+<div class="scroll"><table>
+<thead><tr><th>Twisting coefficient, nut / pads (m)</th><th>Successes in 40 episodes</th><th>Results that differ from as is</th><th>Results that differ from corrected</th></tr></thead>
+<tbody>
+<tr><td>0.3 / 0.05 (as is)</td><td>34</td><td>–</td><td>8</td></tr>
+<tr><td>0.005 / 0.05 (nut only)</td><td>33</td><td>3</td><td>7</td></tr>
+<tr><td>0.1 / 0.1</td><td>34</td><td>0</td><td>8</td></tr>
+<tr><td>0.05 / 0.05</td><td>33</td><td>1</td><td>7</td></tr>
+<tr><td>0.02 / 0.02</td><td>32</td><td>4</td><td>6</td></tr>
+<tr><td>0.01 / 0.01</td><td>28</td><td>8</td><td>2</td></tr>
+<tr><td><b>0.005 / 0.005 (corrected)</b></td><td>28</td><td>8</td><td>0</td></tr>
+<tr><td>0.002 / 0.002</td><td>28</td><td>8</td><td>0</td></tr>
+<tr><td>0 / 0</td><td>28</td><td>8</td><td>0</td></tr>
+</tbody></table></div>
+<p>An episode is one attempt from picking up the nut to letting it go. The table covers 40 of them: 20 start with the robot and the nut placed as in recordings of a person steering the robot, 20 from random positions [E4]. Of the 8 changed results, 7 turn from success to failure and one from failure to success. Correcting the nut alone changes fewer results, because the pads’ 0.05 m then takes over at the pads by equation (4); at the peg, 0.005 m counts.</p>
+</section>
+<section id="open"><h2>9. What remains open</h2>
+<div class="scroll"><table>
+<thead><tr><th>Open point</th><th>Bearing on the result</th></tr></thead>
+<tbody>
+<tr><td>The real friction of the hand’s rubber tip on a nut is not published; the model’s <var>μ</var> = 2 lies within the 1.0 to 4.0 of solids on rubber [S5].</td><td>A smaller <var>μ</var> lowers the ceiling (2) and makes the excess larger; at the simulated grip force even 4.0 does not remove it (section 7).</td></tr>
+<tr><td>The corrected grip turns 5° at 0.31 N m in the bench test, 0.8 times the 0.38 N m that two pads with evenly spread pressure would give (2 × 2 × 15.6 N × 6.1 mm; 6.1 mm is the average distance from O, expander of step 2) [E3].</td><td>Evenly spread pressure is the likely real case, the ceiling of 0.71 N m the extreme one. The corrected grip resists 20 % less than the likely case; as is, it resists 10 times more.</td></tr>
+<tr><td>The simulated hand grips with 12.6 to 15.1 N per pad at 6.65 s; the real hand grips with 30 to 70 N [S6]. The manual does not say whether this is the force of each finger or of both together; the test takes it per finger, the case less favourable to the claim.</td><td>It decides how many results change: 8 of 40 at the simulated force, 6 at 30 N and 2 at 70 N (4 and 1 of them among the 8) [E7]. The 13.3 of (6) does not depend on it.</td></tr>
+<tr><td>The program that moves the hand does not react to a turning nut; a person or a better program might.</td><td>It affects how many results change, not the torque that breaks (3).</td></tr>
+<tr><td>Seven other objects of the simulator carry the same 0.3 m (bottle, bread, can, cereal, lemon, milk, round nut), and the three-finger Jaco hand has 0.5 m [E6].</td><td>Not tested here; a general correction must cover them.</td></tr>
+</tbody></table></div>
+</section>
+<section id="sources"><h2>Sources</h2>
+<p><b>References</b> (numbers as in the case)</p>
+<ul class="src">
+<li>[S1] MuJoCo 3.9.0 documentation. Computation, “Contact”, condim = 4: “Torsional friction coefficients have units of length which can be interpreted as the diameter of the surface contact patch”, https://raw.githubusercontent.com/google-deepmind/mujoco/3.9.0/doc/computation/index.rst ; XML reference, geom/friction, default "1 0.005 0.0001", https://raw.githubusercontent.com/google-deepmind/mujoco/3.9.0/doc/XMLreference.rst ; Modeling, “Contact parameters”: “the element-wise maximum of each friction coefficient over the two geoms is used”, https://raw.githubusercontent.com/google-deepmind/mujoco/3.9.0/doc/modeling.rst</li>
+<li>[S2] Franka Robotics, official description of the Franka Hand, franka_hand.xacro, collision box “rubber tip with which to grasp”: 17.5 × 15.2 × 18.5 mm (the gripping face is 17.5 × 18.5 mm), https://raw.githubusercontent.com/frankaemika/franka_ros/develop/franka_description/robots/common/franka_hand.xacro</li>
+<li>[S3] M. Ciocarlie, C. Lackner, P. Allen, “Soft Finger Model with Adaptive Contact Geometry for Grasping and Manipulation Tasks”, appendix, eq. (14): each contact point contributes its distance from the centre times <var>μ</var> times its pressure to the largest frictional moment, https://roam.me.columbia.edu/sites/default/files/content/papers/haptics07_contact.pdf</li>
+<li>[S4] robosuite repository, https://github.com/ARISE-Initiative/robosuite : history of square-nut.xml (0.3 since commit db4a44ff, 2018-10-26) and of panda_gripper.xml (0.05 since commit 770ee4fd, 2020-02-08); documentation and issues searched for torsional friction, no rationale found.</li>
+<li>[S5] TeachEngineering (New York University), table of friction coefficients, row “Solids – Rubber”: static 1.0 to 4.0, https://www.teachengineering.org/content/nyu_/activities/nyu_heavy/nyu_heavy_activity1_coftable.pdf</li>
+<li>[S6] Franka Emika, Product Manual Franka Hand, April 2022, section 5 “Technical specifications”, mechanical data, page 12: “Grasping (continuous) force [N] adjustable: 30-70”, https://download.franka.de/documents/220010_Product%20Manual%20Franka%20Hand_1.0_EN.pdf</li>
+</ul>
+<p><b>Evidence</b> (paths in the case directory)</p>
+<ul class="src">
+<li>[E1] evidence/twist.py and evidence/page_numbers.md: torques, use <var>U</var> and angle <var>θ</var> at every step of runs/as_is and runs/corrected (seed 4).</li>
+<li>[E2] evidence/balance.py, evidence/balance_as_is.json, evidence/balance_corrected.json: every force and torque on the nut at 6.65 s.</li>
+<li>[E3] evidence/grip_test.py and evidence/grip_test.md: the bench test without a robot.</li>
+<li>[E4] evidence/variants.py and evidence/variants.md: results for other coefficients.</li>
+<li>[E5] evidence/flips.md: the comparison with harmless changes.</li>
+<li>[E6] demo.diff and the model files at the pinned commit: robosuite/models/assets/objects/square-nut.xml lines 9–13, robosuite/models/assets/grippers/panda_gripper.xml lines 35 and 45 (finger bodies: lines 32 and 42); the peg: robosuite/models/assets/arenas/pegs_arena.xml line 46; the Jaco hand: robosuite/models/assets/grippers/jaco_three_finger_gripper.xml line 77.</li>
+<li>[E7] evidence/mkgrip.sh, evidence/grip_force.sh, evidence/grip_force.py and evidence/grip_force.md: the correction at 30 N and 70 N per pad, 40 episodes each with harmless controls, and the pads’ torques in seeds 4 and 7.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>
