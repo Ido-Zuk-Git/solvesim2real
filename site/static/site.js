@@ -124,8 +124,8 @@
   function caseRow(i) {
     var r = idx.rows[i], bm = idx.benchmarks[r[0]], d = idx.detail[i], nn = d ? d.n : null, su = idx.suites[r[2]];
     var h = href(r);
-    return '<tr><td class="c-scene"><span class="scene">' + (h ? link(h, esc(r[1])) : esc(r[1])) + '</span><span class="sub">' +
-      esc(bm[1]) + (su ? " · " + esc(su) : "") + "</span></td>" +
+    return '<tr' + (d ? ' class="go"' : "") + '><td class="c-scene"><span class="scene">' + (h ? link(h, esc(r[1])) : esc(r[1])) + '</span><span class="sub">' +
+      '<span class="bm">' + esc(bm[1]) + (su ? " · " : "") + "</span>" + esc(su || "") + "</span></td>" +
       '<td class="c-sim mono">' + esc(bm[2]) + (bm[3] ? ' <span class="tag closed">engine closed</span>' : "") + "</td>" +
       '<td class="c-ph">' + strip(d, idx.claims && idx.claims[i]) + "</td>" +
       '<td class="n" data-l="Findings">' + (nn ? nn[0] : "–") + '</td><td class="n" data-l="Verified">' + (nn ? nn[1] : "–") +
@@ -159,6 +159,7 @@
       if (ok) visible++;
     });
     $("nob").hidden = visible > 0;
+    if (openRow && openRow.hidden) closePanel();
     // matching cases across all benchmarks: shown for a case search, a state or a framework
     var want = (si >= 0 || fi >= 0 || (!!t && (!idx || hits.length > 0))) && !(failed && !t && si < 0);
     casesBox.hidden = !want;
@@ -192,24 +193,67 @@
       if (x && x.classList.contains("bx")) tbody.appendChild(x);
     });
   }
-  // a benchmark's cases in place: the cases with progress first, then the first open ones
+  // On a phone the benchmarks are a row of cards (style.css), so one benchmark's cases open below the row, a few at first.
+  const phone = matchMedia("(max-width: 760px)"), cards = tbody.closest(".tw"), panel = $("bcases"), FEW = 6;
+  var openRow = null;
+  function expanded(btn, on) {
+    btn.setAttribute("aria-expanded", String(on));
+    btn.textContent = on ? "hide cases" : "show cases";
+  }
+  function closePanel() {
+    if (openRow) expanded(openRow.querySelector("button.exp"), false);
+    openRow = null;
+    panel.hidden = true;
+    panel.innerHTML = "";
+  }
+  function openPanel(tr) {
+    const {pick, n} = casesOf(tr);
+    closePanel();
+    openRow = tr;
+    expanded(tr.querySelector("button.exp"), true);
+    panel.innerHTML = "<h3>" + esc(idx.benchmarks[byId[tr.getAttribute("data-b")]][1]) + '</h3><div class="tw"><table class="ledger">' +
+      LEDGER_HEAD + "<tbody>" + pick.map(caseRow).join("") + "</tbody></table></div>" +
+      (pick.length > FEW ? '<button type="button" class="btn">Show ' + (pick.length - FEW) + " more</button>" : "") +
+      (n > pick.length ? '<p class="sub note">' + n.toLocaleString() + " cases in all; search for a case id to find any other.</p>" : "");
+    const rest = Array.from(panel.querySelectorAll("tbody tr")).slice(FEW), all = panel.querySelector(".btn");
+    rest.forEach(row => { row.hidden = true; });
+    if (all) all.onclick = () => { rest.forEach(row => { row.hidden = false; }); all.remove(); };
+    panel.hidden = false;
+    animate(panel, [{opacity: .3}, {opacity: 1}]);
+  }
+  var wasPhone = phone.matches;
+  phone.addEventListener("change", () => {   // the two layouts open cases in different places
+    if (phone.matches === wasPhone) return;
+    wasPhone = phone.matches;
+    closePanel();
+    tbody.querySelectorAll("tr.bx").forEach(x => {
+      expanded(x.previousElementSibling.querySelector("button.exp"), false);
+      x.remove();
+    });
+  });
+
+  // a benchmark's cases: those with progress first, then the first open ones
+  function casesOf(tr) {
+    var start = bstart[byId[tr.getAttribute("data-b")]], n = +tr.getAttribute("data-n"), pick = [], k;
+    for (k = 0; k < n; k++) if (idx.rows[start + k][3] > 0) pick.push(start + k);
+    for (k = 0; k < n && pick.length < 25; k++) if (idx.rows[start + k][3] === 0) pick.push(start + k);
+    return {pick, n};
+  }
   tbody.addEventListener("click", function (ev) {
     var btn = ev.target.closest("button.exp");
     if (!btn || !idx) return;
     var tr = btn.closest("tr"), x = tr.nextElementSibling;
+    if (phone.matches) return tr === openRow ? closePanel() : openPanel(tr);
     if (x && x.classList.contains("bx")) {
       const opening = btn.getAttribute("aria-expanded") === "false";
       const body = x.querySelector(".case-fold");
-      btn.setAttribute("aria-expanded", String(opening));
-      btn.textContent = opening ? "hide cases" : "show cases";
+      expanded(btn, opening);
       fold(body, body.getBoundingClientRect().height, opening, () => {
         if (!opening) x.remove();
       });
       return;
     }
-    var bi = byId[tr.getAttribute("data-b")], start = bstart[bi], n = +tr.getAttribute("data-n"), pick = [], k;
-    for (k = 0; k < n; k++) if (idx.rows[start + k][3] > 0) pick.push(start + k);
-    for (k = 0; k < n && pick.length < 25; k++) if (idx.rows[start + k][3] === 0) pick.push(start + k);
+    const {pick, n} = casesOf(tr);
     var row = document.createElement("tr");
     row.className = "bx";
     row.innerHTML = '<td colspan="' + tr.cells.length + '"><div class="case-fold"><div class="bxi"><div class="tw"><table class="ledger">' + LEDGER_HEAD + "<tbody>" + pick.map(caseRow).join("") +
@@ -217,11 +261,12 @@
       " cases, those with progress first; search for a case id to find any other.</p>" : "") + "</div></div></td>";
     tr.parentNode.insertBefore(row, tr.nextSibling);
     fold(row.querySelector(".case-fold"), 0, true);
-    btn.setAttribute("aria-expanded", "true"); btn.textContent = "hide cases";
+    expanded(btn, true);
   });
   function refresh() {
     shown = 100;
     apply();
+    cards.scrollLeft = 0;
     animate(tbody, [{opacity: .72}, {opacity: 1}]);
     if (!casesBox.hidden) animate(crows, [{opacity: .72}, {opacity: 1}]);
   }
@@ -230,6 +275,7 @@
   document.querySelectorAll('input[name="fs"]').forEach(el => el.addEventListener("change", refresh));
   sortSel.addEventListener("change", () => {
     sortRows();
+    cards.scrollLeft = 0;
     animate(tbody, [{opacity: .72}, {opacity: 1}]);
   });
   document.addEventListener("click", function (e) { if (e.target.closest && e.target.closest("a[data-href]")) e.preventDefault(); });

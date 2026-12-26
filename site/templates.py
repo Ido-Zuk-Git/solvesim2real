@@ -148,7 +148,7 @@ def bench_table(rows: list[dict], states: list[str], root: str, tid: str = "", s
             f'<td class="c-x"><button type="button" class="exp" hidden aria-expanded="false">show cases</button></td></tr>')
     head = ('<thead><tr><th>Benchmark</th><th>Simulator · engine</th><th class="n">Cases</th>'
             f'<th>Progress</th>{"<th>Saturation</th>" if sat else ""}<th><span class="vh">Cases</span></th></tr></thead>')
-    return f'<div class="tw"><table class="btab"{f" id={tid}" if tid else ""}>{head}<tbody>{"".join(out)}</tbody></table></div>'
+    return f'<div class="tw bench"><table class="btab"{f" id={tid}" if tid else ""}>{head}<tbody>{"".join(out)}</tbody></table></div>'
 
 
 # The home page hero, "the shared grasp" (motion: static/hero.js; styles: the #grasp rules in static/style.css).  The
@@ -315,6 +315,7 @@ understanding. Combining these enables finding gaps in open-source simulators.</
 <select id="ff" aria-label="Framework"><option value="">Any framework</option>{fopts}</select>
 <div class="chips" role="group" aria-label="Case state">{chips}</div></form>
 {bench_table(v["bench_rows"], st, root, "bt", sat=False)}
+<div id="bcases" class="bcases" hidden></div>
 <p class="sub nomatch" id="nob" hidden>No benchmark matches.</p>
 <div id="cases" class="cases" hidden><div class="sec-head sm"><h3>Matching cases</h3><span class="eyebrow" id="ccount" aria-live="polite"></span></div>
 <div class="tw"><table class="ledger">{LEDGER_HEAD}<tbody id="rows"></tbody></table></div><div class="more" id="more"></div>{legend(v["fw_legend"])}</div>
