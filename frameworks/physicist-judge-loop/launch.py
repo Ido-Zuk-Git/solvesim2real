@@ -127,12 +127,23 @@ def main():
         print(f"launch.py: {e}", file=sys.stderr)
         return 2
     prompt = prompt_for(a.role, ws, a.case, a.fix, a.note)
+    ok = lib.installed(agent)
+    prog = agent.get("program") or ((agent.get("template") or "").split() or ["?"])[0]
     if a.dry_run:
         argv, _ = lib.build_argv(agent, model, prompt, ws, pjl / "logs" / f"{a.role}-NN.final")
         print(f"slot: {a.role}", f"agent: {agent['id']} ({agent['name']}; "
               f"{'tested' if agent.get('tested') else 'UNTESTED template'})", f"model: {model or '-'}",
-              "argv: " + json.dumps(argv, ensure_ascii=False), "prompt:", prompt, sep="\n")
+              f"installed: {'yes' if ok else 'no'}", "argv: " + json.dumps(argv, ensure_ascii=False),
+              "prompt:", prompt, sep="\n")
+        if not ok and lib.get(agent["id"]) is None:
+            print(f"launch.py: agent '{agent['id']}' program '{prog}' not found on PATH (installed: no)",
+                  file=sys.stderr)
+            return 2
         return 0
+    if not ok:
+        print(f"launch.py: agent '{agent['id']}' program '{prog}' not found on PATH (installed: no)",
+              file=sys.stderr)
+        return 2
     record = {"slot": a.role, "case": a.case, "fix": a.fix}
     if a.role == "scout":
         record["round"] = round_of(a.note)
