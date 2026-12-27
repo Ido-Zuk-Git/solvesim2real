@@ -1,0 +1,55 @@
+{
+ "export": "/work/ws/sim/.exports/f98793181b87-pinned-nodiff",
+ "results": {
+  "0": {
+   "demo": 2,
+   "success": 1,
+   "max_opening_mm": 518.4
+  },
+  "1": {
+   "demo": 4,
+   "success": 1,
+   "max_opening_mm": 525.3
+  },
+  "2": {
+   "demo": 6,
+   "success": 1,
+   "max_opening_mm": 482.4
+  },
+  "3": {
+   "demo": 8,
+   "success": 1,
+   "max_opening_mm": 506.1
+  },
+  "4": {
+   "demo": 9,
+   "success": 1,
+   "max_opening_mm": 534.0
+  },
+  "5": {
+   "demo": 10,
+   "success": 1,
+   "max_opening_mm": 535.5
+  },
+  "6": {
+   "demo": 11,
+   "success": 1,
+   "max_opening_mm": 516.4
+  },
+  "7": {
+   "demo": 13,
+   "success": 1,
+   "max_opening_mm": 511.3
+  },
+  "8": {
+   "demo": 14,
+   "success": 1,
+   "max_opening_mm": 538.2
+  },
+  "9": {
+   "demo": 16,
+   "success": 1,
+   "max_opening_mm": 321.3
+  }
+ }
+}

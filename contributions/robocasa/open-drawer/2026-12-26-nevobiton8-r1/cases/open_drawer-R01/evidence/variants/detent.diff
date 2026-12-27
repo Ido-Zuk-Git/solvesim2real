@@ -1,0 +1,42 @@
+diff --git a/robocasa/robocasa/environments/kitchen/kitchen.py b/robocasa/robocasa/environments/kitchen/kitchen.py
+index f7f50935..22d6837e 100644
+--- a/robocasa/robocasa/environments/kitchen/kitchen.py
++++ b/robocasa/robocasa/environments/kitchen/kitchen.py
+@@ -1473,6 +1473,12 @@ class Kitchen(ManipulationEnv, metaclass=KitchenEnvMeta):
+ 
+         return sensors, names
+ 
++    def _pre_action(self, action, policy_step=False):
++        super()._pre_action(action, policy_step)
++        for fixture in self.fixtures.values():
++            if isinstance(fixture, Drawer):
++                fixture.apply_closing_force(self.sim)
++
+     def _post_action(self, action):
+         """
+         Do any housekeeping after taking an action.
+diff --git a/robocasa/robocasa/models/fixtures/cabinets.py b/robocasa/robocasa/models/fixtures/cabinets.py
+index 268fee24..25a6e213 100644
+--- a/robocasa/robocasa/models/fixtures/cabinets.py
++++ b/robocasa/robocasa/models/fixtures/cabinets.py
+@@ -1005,6 +1005,20 @@ class Drawer(Cabinet):
+     def nat_lang(self):
+         return "drawer"
+ 
++    # pull of the runners' self-closing spring (N), and the opening over which it acts (m)
++    CLOSING_FORCE = 14.6
++    CLOSING_TRAVEL = 0.015
++
++    def apply_closing_force(self, sim):
++        """
++        Pulls the drawer shut over the first CLOSING_TRAVEL of its opening, as the runners' spring does
++        """
++        joint = f"{self.name}_slidejoint"
++        opening = -sim.data.get_joint_qpos(joint)
++        sim.data.qfrc_applied[sim.model.get_joint_qvel_addr(joint)] = (
++            self.CLOSING_FORCE * (1 - max(opening, 0) / self.CLOSING_TRAVEL) if opening < self.CLOSING_TRAVEL else 0.0
++        )
++
+     def update_state(self, env):
+         """
+         Updates the interior bounding boxes of the drawer to be matched with

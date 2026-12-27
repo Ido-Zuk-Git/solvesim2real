@@ -1,0 +1,30 @@
+{
+ "forces_as_is.json": {
+  "max_opening_mm": 364.0,
+  "samples": 43,
+  "mean_pull_N": 0.51,
+  "max_pull_N": 1.385,
+  "both_fingers": 0
+ },
+ "forces_corrected.json": {
+  "max_opening_mm": 0.2,
+  "samples": 0,
+  "mean_pull_N": null,
+  "max_pull_N": null,
+  "both_fingers": 0
+ },
+ "forces_hand.json": {
+  "max_opening_mm": 358.6,
+  "samples": 41,
+  "mean_pull_N": 0.54,
+  "max_pull_N": 1.275,
+  "both_fingers": 25
+ },
+ "forces_hand_and_demo.json": {
+  "max_opening_mm": 357.8,
+  "samples": 42,
+  "mean_pull_N": 15.14,
+  "max_pull_N": 15.97,
+  "both_fingers": 21
+ }
+}
