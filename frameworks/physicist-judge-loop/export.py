@@ -193,7 +193,8 @@ def read_launches(logs: Path, tested_ids: set) -> list[dict]:
         role = r.get("role") or r.get("phase")
         seen.add((role, r.get("nn")))
         out.append({"role": role, "nn": r.get("nn"), "case": r.get("case"), "fix": r.get("fix"),
-                    "start": r.get("start"), "end": r.get("end"), "seconds": r.get("seconds"), "exit": r.get("exit"),
+                    "round": r.get("round"), "start": r.get("start"), "end": r.get("end"), "seconds": r.get("seconds"),
+                    "exit": r.get("exit"),
                     "agent": launch_agent(r, tested_ids), "recorded": True})
         out[-1]["agent"]["model"] = resolved_model(logs, role, r.get("nn")) or out[-1]["agent"]["model"]
     for t in sorted(logs.glob("*-[0-9][0-9].jsonl")) if logs.is_dir() else []:
@@ -201,7 +202,7 @@ def read_launches(logs: Path, tested_ids: set) -> list[dict]:
         if (role, int(nn)) in seen:
             continue
         err = t.with_suffix(".err")
-        out.append({"role": role, "nn": int(nn), "case": None, "fix": None,
+        out.append({"role": role, "nn": int(nn), "case": None, "fix": None, "round": None,
                     "start": iso_mtime(err) if err.exists() else None, "end": None, "seconds": None, "exit": None,
                     "agent": None, "recorded": False, "last_write": iso_mtime(t),
                     "has_txt": t.with_suffix(".txt").exists()})
@@ -569,7 +570,7 @@ def main(argv=None) -> int:
         if l["fix"] and "-F" in l["fix"]:
             return l["fix"].rsplit("-F", 1)[0] + "-R" + l["fix"].rsplit("-F", 1)[1]
         return None
-    phases, judge_seen = [], {}
+    phases, judge_seen, scout_round = [], {}, 0
     for i, l in enumerate(launches):
         role, note, outcome = l["role"], None, None
         fnd = finding_of(l)
@@ -609,7 +610,9 @@ def main(argv=None) -> int:
             later = [x for x in launches[i + 1:] if x["role"] == "reviewer" and finding_of(x) == fnd]
             outcome = "return" if later and fx_.get("returned_once") else fx_.get("reviewer")
         if role == "scout":
-            rnd = 1 + sum(1 for x in launches[:i] if x["role"] == "scout")
+            # the round launch.py recorded; a launch without one (an older log, or no launch line) counts as a new round
+            rnd = l["round"] or scout_round + 1
+            scout_round = max(scout_round, rnd)
         else:
             rnd = inf.get("round")
         if status == "failed" and outcome and not l["recorded"]:
@@ -633,15 +636,15 @@ def main(argv=None) -> int:
     def place(ph, at=None):   # at: the instant that orders it (a decision file's time); the record keeps the day
         t = when(at or ph["started"])
         ph["_at"] = at or ph["started"]
-        i = next((i for i, p in enumerate(phases) if t and when(p.get("_at") or p["started"])
-                  and when(p.get("_at") or p["started"]) > t), len(phases))
+        at_of = lambda p: when(p.get("_at") or p.get("started"))   # None: a phase still waiting has no time
+        i = next((i for i, p in enumerate(phases) if t and at_of(p) and at_of(p) > t), len(phases))
         phases.insert(i, ph)
     for cid, inf in info.items():
         if inf["verdict"]:
             place({"phase": "human_verdict", "round": inf["round"], "finding": cid, "status": "done",
                    "started": inf["verdict"]["date"], "ended": inf["verdict"]["date"], "duration_s": None, "agent": human,
                    "outcome": inf["verdict"]["decision"], "launches": [], "note": None}, inf["verdict"]["at"])
-        elif inf["ruling"] == "bug":
+        elif inf["ruling"] == "bug" and not inf["minor"]:   # a minor finding is not shown to the human
             phases.append({"phase": "human_verdict", "round": inf["round"], "finding": cid, "status": "waiting",
                            "agent": human, "outcome": None, "launches": []})
         fx = d_fixes.get(cid)
