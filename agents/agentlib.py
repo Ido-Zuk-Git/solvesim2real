@@ -77,18 +77,39 @@ def build_argv(a: dict, model: str | None, prompt: str, ws: Path, final: Path) -
 
 def final_message(raw: str, output: str, final_file: Path | None):
     """-> (final text or None, info) for the agent's output kind."""
+    return final_message_lines(raw.splitlines(), output, final_file)
+
+
+def tail_text(path: Path, limit: int = 4000) -> str:
+    """The last `limit` bytes of a file, decoded, without reading the whole file."""
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, 2)
+            size = f.tell()
+            f.seek(max(0, size - limit))
+            return f.read(limit).decode("utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
+def final_message_lines(lines, output: str, final_file: Path | None):
+    """-> (final text or None, info) for the agent's output kind, reading an iterable of lines (streaming)."""
     if output == "claude-stream-json":
-        for line in reversed(raw.splitlines()):
+        found, text, info = False, "", {}
+        for line in lines:
             try:
                 o = json.loads(line)
             except ValueError:
                 continue
             if isinstance(o, dict) and o.get("type") == "result":
+                found = True
                 u = o.get("usage") or {}
                 info = {"cost_usd": o.get("total_cost_usd"), "turns": o.get("num_turns"), "is_error": o.get("is_error"),
                         "tokens": {k: u.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens",
                                                          "cache_creation_input_tokens") if k in u}}
-                return str(o.get("result") or ""), info
+                text = str(o.get("result") or "")
+        if found:
+            return text, info
     if output == "gemini-stream-json":
         chunks, last_text, last_err, info = [], None, None, {}
 
@@ -100,7 +121,7 @@ def final_message(raw: str, output: str, final_file: Path | None):
                     last_text = joined
                 chunks.clear()
 
-        for line in raw.splitlines():
+        for line in lines:
             try:
                 o = json.loads(line)
             except ValueError:
@@ -165,9 +186,16 @@ def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: st
     except OSError as e:
         print(f"agentlib: cannot start {argv[0]}: {e}", file=sys.stderr)
         rc = 127
-    raw = Path(f"{base}.jsonl").read_text(encoding="utf-8", errors="replace") if Path(f"{base}.jsonl").exists() else ""
-    text, info = final_message(raw, a.get("output", "text"), final)
-    Path(f"{base}.txt").write_text((raw[-4000:] if text is None else text).strip() + "\n", encoding="utf-8")
+    jsonl = Path(f"{base}.jsonl")
+    output = a.get("output", "text")
+    if output in ("claude-stream-json", "gemini-stream-json") and jsonl.exists():
+        with open(jsonl, "r", encoding="utf-8", errors="replace") as lines:
+            text, info = final_message_lines(lines, output, final)
+    else:
+        text, info = final_message("", output, final)
+    if text is None:
+        text = tail_text(jsonl) if jsonl.exists() else ""
+    Path(f"{base}.txt").write_text(text.strip() + "\n", encoding="utf-8")
     final.unlink(missing_ok=True)
     rec = {"phase": phase, "nn": nn, **(record or {}), "agent": a["id"], "program": Path(argv[0]).name,
            "model": model or None, "tested": bool(a.get("tested")), "start": start,
