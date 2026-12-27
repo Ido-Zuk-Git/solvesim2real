@@ -133,14 +133,20 @@ ATTRIBUTION = re.compile(r"^[^\n]*(?:🤖|Generated with \[?(?:Claude|Codex|Curs
 
 
 def when(t):
-    """An ISO time (with or without an offset, or a bare date) -> an aware datetime; None if absent or not a time."""
+    """An ISO time (with or without an offset, or a bare date) -> an aware datetime; None if absent or not a time.
+    A bare date is UTC midnight, the same instant utc() and the launch-day logic use."""
     if not t:
         return None
+    s = str(t).strip()
     try:
-        d = datetime.datetime.fromisoformat(str(t).replace("Z", "+00:00"))
+        d = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
     except (TypeError, ValueError):
         return None
-    return d if d.tzinfo else d.astimezone()
+    if d.tzinfo:
+        return d
+    if len(s) <= 10:
+        return d.replace(tzinfo=datetime.timezone.utc)
+    return d.astimezone()
 
 
 def utc(t):
@@ -213,7 +219,8 @@ def read_launches(logs: Path, tested_ids: set) -> list[dict]:
                     "start": iso_mtime(err) if err.exists() else None, "end": None, "seconds": None, "exit": None,
                     "agent": None, "recorded": False, "last_write": iso_mtime(t),
                     "has_txt": t.with_suffix(".txt").exists()})
-    out.sort(key=lambda r: (when(r["start"]) is not None, when(r["start"]) or datetime.datetime.min))
+    out.sort(key=lambda r: (when(r["start"]) is not None,
+                            when(r["start"]) or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)))
     return out
 
 
@@ -842,7 +849,8 @@ def main(argv=None) -> int:
            "started": min(starts, key=lambda t: utc(t) if len(t) > 10 else t + "T00:00:00Z") if starts else None,
            "updated": max([p.get("ended") or p.get("started") for p in phases
                            if p.get("ended") or p.get("started")] or [None],
-                          key=lambda t: (when(t) is not None, when(t) or datetime.datetime.min)),
+                          key=lambda t: (when(t) is not None,
+                                         when(t) or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc))),
            "simulator": simulator, "phases": phases, "findings": findings,
            "candidates": [{"id": f"{k['id']}" + (f" (round {k['round']})" if len({x['round'] for x in candidates}) > 1 else ""),
                            "title": k["title"]} for k in candidates] or None,

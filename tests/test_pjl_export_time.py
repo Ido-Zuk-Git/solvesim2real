@@ -1,6 +1,7 @@
 """Regression test for issue #94: export.py orders launch times and run.updated by parsed instants across mixed UTC
 offsets."""
 import contextlib
+import datetime
 import importlib.util
 import io
 import json
@@ -46,6 +47,10 @@ class ExportMixedTimeOffsets(unittest.TestCase):
             self.assertEqual([(p["started"], p["ended"]) for p in run["phases"]],
                              [("2026-01-01T08:00:00Z", "2026-01-01T08:00:00Z"),
                               ("2026-01-01T09:30:00Z", "2026-01-01T09:30:00Z")])
+
+    def test_bare_date_is_utc_midnight(self):
+        self.assertEqual(export.when("2026-01-01"),
+                         datetime.datetime(2026, 1, 1, tzinfo=datetime.timezone.utc))
 
     def test_sort_handles_missing_and_bare_start(self):
         with tempfile.TemporaryDirectory() as tmp:
