@@ -1,14 +1,15 @@
 # Checks every pull request: registry records, results folders, framework manifests, unit tests, a site build, and
 # that the PR holds one run at most, its author's own, and nothing else beside it (tools/check_ownership.py), and that a
 # submitted correction is the one sent upstream (tools/check_upstream.py).  A maintainer can allow an exception to these
-# two with the label "maintainer-override".  .github/rulesets/main.json names the Linux jobs as
-# required before a merge; the macOS job is not, because GitHub sometimes has no machine for it.
+# two with the label "maintainer-override".  .github/rulesets/main.json names both jobs as
+# required before a merge.  The same checks on macOS are in macos.yml.
 name: validate
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
+  workflow_dispatch:   # tools/auto_merge.py starts it on main: a merge with the workflow's own token starts nothing
 permissions:
   contents: read
 jobs:
@@ -42,15 +43,13 @@ jobs:
       - name: Site builds
         run: python3 site/build.py --no-cname --out /tmp/site
 
-  # The tools promise Python 3.10+ and are used on macOS too: the same checks there. (The job above keeps its name: branch
-  # protection asks for it.)
+  # The tools promise Python 3.10+: the same checks there. (Both jobs keep their names: branch protection asks for them.)
   compatibility:
     strategy:
       fail-fast: false
       matrix:
         include:
           - {os: ubuntu-latest, python: "3.10"}
-          - {os: macos-latest, python: "3.12"}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:

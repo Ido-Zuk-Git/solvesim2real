@@ -4,6 +4,7 @@ and site/build.py.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -44,8 +45,8 @@ FORBIDDEN = [            # (regex on the path inside a results folder, why)
 RESULT_SUFFIXES = {".md", ".txt", ".log", ".json", ".jsonl", ".csv", ".tsv", ".diff", ".patch", ".html", ".htm", ".py", ".sh", ".yaml",
                    ".yml", ".toml", ".cfg", ".ini", ".xml", ".urdf", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp",
                    ".mp4"}   # the file types of a results folder
-# What the website may serve from its own address: types a browser never runs.  .html only as a finding's explanation
-# (site/build.py puts a content policy first), .svg only when check_svg() passes; the rest is linked on GitHub.
+# What the website may serve from its own address: types a browser never runs.  No .html (site/build.py shows
+# a finding's explanation inside its page, behind a content policy), .svg only when check_svg() passes; the rest is linked on GitHub.
 PUBLISH_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".csv", ".tsv", ".diff", ".patch", ".py", ".sh", ".yaml", ".yml", ".png",
                     ".jpg", ".jpeg", ".gif", ".webp", ".mp4"}
 AGENT_FILES = {"claude.md", "claude.local.md", "agents.md", "agent.md", "gemini.md", "skill.md", "copilot-instructions.md"}
@@ -176,7 +177,7 @@ class Registry:
         self.frameworks: dict[str, dict] = {}
         self.removed: list[dict] = []
         self.removed_doc: dict | None = None
-        self.vouched: set[str] = set()   # "<benchmark>/<case slug>/<run id>": runs whose finding texts a maintainer has read
+        self.vouched: dict[str, str] = {}   # "<benchmark>/<case slug>/<run id>" -> texts_hash() of what a maintainer has read
         self.load_errors: list[str] = []
 
     def load(self, progress=True, frameworks=True) -> "Registry":
@@ -199,11 +200,12 @@ class Registry:
         if vf.is_file():
             try:
                 runs = load_json(vf)["runs"]
-                if not isinstance(runs, list) or not all(isinstance(x, str) for x in runs):
-                    raise ValueError("'runs' must be a list of texts")
-                self.vouched = set(runs)
+                if not isinstance(runs, dict) or not all(re.fullmatch(r"[0-9a-f]{64}", str(x)) for x in runs.values()):
+                    raise ValueError("'runs' must give a hash for each run")
+                self.vouched = runs
             except (ValueError, KeyError, TypeError) as e:
-                self.load_errors.append(f"{self.rel(vf)}: must be {{\"runs\": [\"<benchmark>/<case slug>/<run id>\", ...]}} ({e})")
+                self.load_errors.append(f"{self.rel(vf)}: must be {{\"runs\": {{\"<benchmark>/<case slug>/<run id>\": \"<hash>\", ...}}}}, "
+                                        f"as tools/vouch.py writes it ({e})")
         if frameworks:
             for f in sorted((self.root / "frameworks").glob("*/framework.json")):
                 try:
@@ -227,11 +229,26 @@ class Registry:
         except ValueError:
             return str(p)
 
+    def runs(self) -> dict[str, dict]:
+        """Every recorded run, by its name in vouched.json."""
+        return {f"{b}/{slug(c)}/{x.get('id')}": x for (b, c), r in sorted(self.progress.items()) for x in r.get("runs") or []
+                if isinstance(x, dict)}
+
+    def has_read(self, name: str, run: dict) -> bool:
+        """A maintainer has read the titles and claims of this run as they are now: an edit since then counts as unread."""
+        return self.vouched.get(name) == texts_hash(run)
+
     def cases(self, bid: str) -> list[dict]:
         return (self.benchmarks.get(bid) or {}).get("cases") or []
 
 
 # ----------------------------------------------------------------------------- derived values
+def texts_hash(run: dict) -> str:
+    """Of the texts of a run that tools/init_workspace.py may hand to agents: the id, title and claim of each finding."""
+    texts = [[f.get("id"), f.get("title"), f.get("claim")] for f in run.get("findings") or []]
+    return hashlib.sha256(json.dumps(texts).encode()).hexdigest()
+
+
 NOT_A_FINDING = ("not_a_bug", "rejected", "withdrawn")   # a case examined that found no physics error to correct
 
 
@@ -611,8 +628,10 @@ def validate(reg: Registry) -> tuple[list[str], list[str]]:
             errors += e2
             warnings += w2
     errors += check_contributed_paths(reg.root)
-    recorded = {f"{b}/{slug(c)}/{x.get('id')}" for (b, c), r in reg.progress.items() for x in r.get("runs") or [] if isinstance(x, dict)}
-    warnings += [f"registry/vouched.json: no run {x} in registry/progress/" for x in sorted(reg.vouched - recorded)]
+    recorded = reg.runs()
+    warnings += [f"registry/vouched.json: no run {x} in registry/progress/" for x in sorted(set(reg.vouched) - set(recorded))]
+    warnings += [f"registry/vouched.json: the finding texts of {x} changed since a maintainer read them; new runs get them again "
+                 "after tools/vouch.py" for x in sorted(reg.vouched) if x in recorded and not reg.has_read(x, recorded[x])]
     cdir = reg.root / "contributions"
     for d in sorted(p for p in cdir.glob("*/*/*") if p.is_dir()) if cdir.is_dir() else []:
         b, s, rid = d.parts[-3:]

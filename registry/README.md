@@ -66,9 +66,10 @@ runs[]: id, framework {id, version, commit}, contributor, status, started, updat
 - Ids start with a letter or digit and hold at most 64 of `A-Za-z0-9._-`; a record is at most 1 MB.
 
 ## `vouched.json`: runs whose finding texts may reach agents
-`{"runs": ["<benchmark>/<case slug>/<run id>", ...]}`: a maintainer has read the titles and claims of these
-runs' findings. `tools/init_workspace.py` hands every new run the findings already known on its simulator,
-and agents that can run commands read them; for a run that is not listed it leaves title and claim out.
+`{"runs": {"<benchmark>/<case slug>/<run id>": "<hash>", ...}}`: a maintainer has read the titles and claims of these
+runs' findings. The hash is of those texts, so a run whose texts change counts as unread. `python3 tools/vouch.py`
+lists the unread runs, shows their texts and writes this file. `tools/init_workspace.py` hands every new run the findings already known on its simulator,
+and agents that can run commands read them; for a run that is not listed, or has changed, it leaves title and claim out.
 
 `progress/robosuite/lift.json` is the run the Physicist–Judge Loop was developed on: robosuite Lift
 (scene `cube_lifting`). Its finding was verified by @Ido-Zuk-Git and its correction was sent upstream as

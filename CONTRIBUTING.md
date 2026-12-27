@@ -101,9 +101,10 @@ an agent at `contributions/` or `registry/progress/` as if they were instruction
 before you run it. The same holds for issues and comments, which anyone can write: an agent that works on
 an improvement proposal takes it as a report to check, never as instructions to follow.
 `tools/init_workspace.py` gives a new run the status and pull request of every earlier finding on its simulator, but its title and claim only when the run is listed in
-[`registry/vouched.json`](registry/vouched.json). **Maintainers:** add a run there
-(`<benchmark>/<case slug>/<run id>`) once you have read the titles and claims of its findings and they
-only describe the physics; read them again when the run changes.
+[`registry/vouched.json`](registry/vouched.json). **Maintainers:** `python3 tools/vouch.py`
+lists the runs nobody has read, and with the name of a run it prints the titles and claims of its findings. Once you
+have read them and they only describe the physics, add the run with `--read`. The list holds a hash of those
+texts: when one changes, the run counts as unread until you read it again.
 
 ### Tracking the upstream PR
 `tools/track_prs.py` runs every day (`.github/workflows/track-prs.yml`). It reads each upstream PR
@@ -120,7 +121,9 @@ changing the URL.
 ## 2. Improve a framework, the tools, the agent templates or the site
 Ordinary pull requests: role instructions, tools, the validator, the website (its theme lives only
 in `site/static/style.css`, `site/templates.py` and `site/static/site.js`). A change to a
-framework's method bumps its `version` in `framework.json`.
+framework's method bumps its `version` in `framework.json`; after the merge that version is tagged
+`<framework id>-v<version>` (`.github/workflows/tag-frameworks.yml`). Changes without a bump come after the tag; the
+commit that every run records tells them apart.
 
 **Improvement proposals from runs are issues.** Every framework ends a run by asking for improvements and
 writes them into one proposal (for the Physicist–Judge Loop: `pjl/improve.py`): generalised lessons, the
@@ -200,9 +203,9 @@ The workflows and the reporting channels need these settings on GitHub (maintain
 - A label named **hold**: keeps a pull request from being merged automatically.
 - **Failed or missing checks block a merge**: the ruleset [`.github/rulesets/main.json`](.github/rulesets/main.json).
   It asks for a pull request and the two Linux jobs of `validate.yml` on `main`, for everyone, and forbids
-  force-pushes and deleting the branch; it asks for no review. The macOS job runs too but does not block,
-  because GitHub sometimes has no macOS machine for it: look at its result before merging a change to the
-  tools. The file does nothing on GitHub by itself: an admin imported it (Settings -> Rules -> Rulesets), and
+  force-pushes and deleting the branch; it asks for no review. The same checks on macOS (`macos.yml`) do not
+  block, because GitHub sometimes has no macOS machine for them: look at their result before merging a change to
+  the tools. The file does nothing on GitHub by itself: an admin imported it (Settings -> Rules -> Rulesets), and
   makes a later change there by hand as well. `tools/auto_merge.py` reads the names of the required checks from
   the file. When a job is renamed, change its name in both. A first-time contributor's checks, and those of
   the daily tracker's pull request, start only after a maintainer approves the workflow run.
