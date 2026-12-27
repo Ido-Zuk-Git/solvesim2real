@@ -11,7 +11,7 @@ agent); the render lock is held only while rendering.
 
 Agent and model: --agent/--model; else pjl/config.json "reader" {"agent", "model"}; a null agent means the agent of the
 investigator slot (pjl/agent_choice.json), a null model the agent's small_model_hint in agents/agents.json (e.g. haiku
-for Claude Code).  Logs (agent stdout, stderr, final message, launches.jsonl) go to CASEDIR/runs/reader/, with their
+for Claude Code), also when the agent is chosen explicitly.  Logs (agent stdout, stderr, final message, launches.jsonl) go to CASEDIR/runs/reader/, with their
 own lock, so the reader can run while the Investigator's own launch holds pjl/logs/.lock.
 Prints the report's path; exit codes: the agent's, 2 bad arguments or no agent, 4 the render failed.
 """
@@ -43,6 +43,7 @@ def reader_agent(ch, lib, agent=None, model=None):
         a = ch.agent_for(agent, ch.load(), lib)
         if not a:
             raise ch.NotConfigured(f"unknown agent '{agent}' (known: {[x['id'] for x in lib.known_agents()]})")
+        model = model or a.get("small_model_hint")
     else:
         a, inv_model = ch.role_agent("investigator", lib, interactive=False)
         model = model or a.get("small_model_hint") or inv_model
