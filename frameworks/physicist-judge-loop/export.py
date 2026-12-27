@@ -291,47 +291,100 @@ def select_cited(sources: dict, left_out) -> list[str]:
     folder or a glob is dropped when it is a byte-identical copy of a kept file.  sources: {results path: file}."""
     import fnmatch
     import hashlib
+    left_out_set = {rel for rel in sources if left_out(rel)}
+    keep = {rel for rel in sources if rel not in left_out_set
+            and rel.split("/", 2)[2] in CORE.get(rel.split("/", 1)[0], ())}
+    explicit, todo = set(keep), list(keep)
     by_dir = {}
     for rel in sources:
         kind, name, inner = rel.split("/", 2)
         by_dir.setdefault((kind, name), []).append(inner)
-    keep = {rel for rel in sources if not left_out(rel)
-            and rel.split("/", 2)[2] in CORE.get(rel.split("/", 1)[0], ())}
-    explicit, todo = set(keep), list(keep)
+
+    folder_tail = r"""(?=$|[\s`'")\],;:]|\.(?:\s|$))"""
+
+    def explicit_rx(cache, prefix, inner):
+        rx = cache.get(inner)
+        if rx is None:
+            rx = re.compile(r"(?<![\w.-])(?:[\w$.-]+/)*" + prefix + re.escape(inner) + r"(?![\w-])")
+            cache[inner] = rx
+        return rx
+
+    def folder_rx(cache, prefix, d):
+        rx = cache.get(d)
+        if rx is None:
+            rx = re.compile(r"(?<![\w.-])(?:[\w$.-]+/)*" + prefix + re.escape(d)
+                            + ("/?" if "/" in d else "/") + folder_tail, re.M)
+            cache[d] = rx
+        return rx
+
+    def base_rx(cache, base):
+        rx = cache.get(base)
+        if rx is None:
+            rx = re.compile(r"(?<![\w.-])" + re.escape(base) + r"(?![\w-])")
+            cache[base] = rx
+        return rx
+
+    # Index each case/fix folder once: names, directories, per-inner directory holders and pending inners.
+    groups = []
+    for (kind, name), inners in by_dir.items():
+        names = {}
+        for i in inners:
+            names.setdefault(i.rsplit("/", 1)[-1], []).append(i)
+        dirs = {i.rsplit("/", 1)[0] for i in inners if "/" in i}
+        dirs |= {d.rsplit("/", k)[0] for d in list(dirs) for k in range(1, d.count("/") + 1)}
+        unique = {b for b, v in names.items() if len(v) == 1}
+        holders = {i: [d for d in dirs if i.startswith(d + "/")] for i in inners}
+        pending = {i for i in inners
+                   if f"{kind}/{name}/{i}" not in keep and f"{kind}/{name}/{i}" not in left_out_set}
+        groups.append({"kind": kind, "name": name, "pending": pending, "dirs": dirs, "holders": holders,
+                       "unique": unique, "own_exp": {}, "other_exp": {}, "base_rx": {},
+                       "own_fold": {}, "other_fold": {}})
     while todo:
         rel = todo.pop()
         if not rel.endswith(CITING):
             continue
         text = sources[rel].read_text(encoding="utf-8", errors="replace")
         globs = re.findall(r"[\w$./-]*\*[\w*./-]*", text)
-        for (kind, name), inners in by_dir.items():
+        for g in groups:
+            pending = g["pending"]
+            if not pending:
+                continue
+            kind, name = g["kind"], g["name"]
             here = rel.startswith(f"{kind}/{name}/")
-            names = {}
-            for i in inners:
-                names.setdefault(i.rsplit("/", 1)[-1], []).append(i)
-            dirs = {i.rsplit("/", 1)[0] for i in inners if "/" in i}
-            dirs |= {d.rsplit("/", k)[0] for d in list(dirs) for k in range(1, d.count("/") + 1)}
-            pre = "" if here else re.escape(name) + "/"
-            for inner in inners:
-                full = f"{kind}/{name}/{inner}"
-                if full in keep or left_out(full):
-                    continue
+            pre = "" if here else name + "/"
+            pre_re = "" if here else re.escape(name) + "/"
+            mentioned_dirs = set()
+            fold_cache = g["own_fold"] if here else g["other_fold"]
+            for d in g["dirs"]:
+                if pre + d in text and folder_rx(fold_cache, pre_re, d).search(text):
+                    mentioned_dirs.add(d)
+            pats = [re.sub(r"^.*?(?=evidence/|scripts/)", "", gl.split(name + "/", 1)[-1])
+                    for gl in globs if "/" in gl and (here or name + "/" in gl)]
+            exp_cache = g["own_exp"] if here else g["other_exp"]
+            matched = []
+            for inner in pending:
                 base = inner.rsplit("/", 1)[-1]
-                how = None
-                if re.search(r"(?<![\w.-])(?:[\w$.-]+/)*" + pre + re.escape(inner) + r"(?![\w-])", text) or \
-                        (here and len(names[base]) == 1 and re.search(r"(?<![\w.-])" + re.escape(base) + r"(?![\w-])", text)):
+                if pre + inner in text and explicit_rx(exp_cache, pre_re, inner).search(text):
+                    cited = True
+                else:
+                    cited = False
+                if cited or (here and base in g["unique"] and base in text
+                             and base_rx(g["base_rx"], base).search(text)):
                     how = "explicit"
-                elif any(re.search(r"(?<![\w.-])(?:[\w$.-]+/)*" + pre + re.escape(d) + ("/?" if "/" in d else "/")
-                                   + r"""(?=$|[\s`'")\],;:]|\.(?:\s|$))""", text, re.M)
-                         for d in dirs if inner.startswith(d + "/")) or \
-                        any(fnmatch.fnmatch(inner, re.sub(r"^.*?(?=evidence/|scripts/)", "", g.split(name + "/", 1)[-1]))
-                            for g in globs if "/" in g and (here or name + "/" in g)):
+                elif any(d in mentioned_dirs for d in g["holders"][inner]) or \
+                        any(fnmatch.fnmatch(inner, p) for p in pats):
                     how = "folder"
+                else:
+                    how = None
                 if how:
-                    keep.add(full)
-                    todo.append(full)
-                    if how == "explicit":
-                        explicit.add(full)
+                    matched.append((inner, how))
+            for inner, how in matched:
+                pending.discard(inner)
+                full = f"{kind}/{name}/{inner}"
+                keep.add(full)
+                todo.append(full)
+                if how == "explicit":
+                    explicit.add(full)
     digest = {}
     for rel in sorted(explicit):
         digest.setdefault(hashlib.sha256(sources[rel].read_bytes()).hexdigest(), rel)
