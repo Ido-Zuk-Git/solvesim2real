@@ -24,6 +24,14 @@ class CardExternalLink(unittest.TestCase):
         self.assertIn("link", joined)
         self.assertIn("example.com", joined)
 
+    def test_unquoted_external_resources_are_reported(self):
+        for doc in ('<p id="map">x</p><link rel=stylesheet href=https://example.com/x.css>',
+                    '<p id="map">x</p><img src=https://example.com/a.png>'):
+            notes, _, _ = card.check_explanation(doc)
+            joined = "\n".join(notes).lower()
+            self.assertIn("external", joined)
+            self.assertIn("example.com", joined)
+
     def test_ordinary_anchor_is_not_flagged(self):
         doc = '<p id="map"><a href="https://example.com/page">source</a></p>'
         notes, _, _ = card.check_explanation(doc)

@@ -334,10 +334,10 @@ def check_explanation(doc):
     on = sorted({m.lower() for t in tags for m in re.findall(r"(?<=[\s\"'/])(on[a-z]+)\s*=", t, re.I)})
     if on:
         notes.append("event-handler attributes in the explanation: " + html.escape(", ".join(on)))
-    ext = re.findall(r"""(?<![\w-])src\s*=\s*["']\s*((?:https?:)?//[^"'\s]*)""", d, re.I)
+    ext = re.findall(r"""(?<![\w-])src\s*=\s*["']?\s*((?:https?:)?//[^"'\s>]*)""", d, re.I)
     if ext:
         notes.append("external src in the explanation (network use is not allowed): " + html.escape(", ".join(ext[:5])))
-    ext_links = re.findall(r"""<link\b[^>]*\bhref\s*=\s*["']((?:https?:)?//[^"']*)""", d, re.I)
+    ext_links = re.findall(r"""<link\b[^>]*\bhref\s*=\s*["']?\s*((?:https?:)?//[^"'\s>]*)""", d, re.I)
     if ext_links:
         notes.append("external link resource in the explanation (network use is not allowed): " + html.escape(", ".join(ext_links[:5])))
     if re.search(r"<marker\b", d, re.I) or re.search(r"url\(\s*[\"']?#", d, re.I) or re.search(r"<use\b", d, re.I):
