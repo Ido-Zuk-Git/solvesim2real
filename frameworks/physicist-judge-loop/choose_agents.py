@@ -66,7 +66,12 @@ def agent_for(cli: str, cfg: dict, lib) -> dict | None:
     if a:
         return a
     t = (cfg.get("custom") or {}).get(cli)
-    return lib.custom(cli, t["template"], t.get("output", "text")) if t else None
+    if not t:
+        return None
+    try:
+        return lib.custom(cli, t.get("template", ""), t.get("output", "text"))
+    except (ValueError, KeyError, TypeError, AttributeError):
+        return None
 
 
 def check(cfg: dict, lib) -> list[str]:
@@ -83,7 +88,10 @@ def check(cfg: dict, lib) -> list[str]:
             continue
         a = agent_for(c["cli"], cfg, lib)
         if not a:
-            out.append(f"{s['id']}: unknown agent '{c['cli']}' (known: {[x['id'] for x in lib.known_agents()]}; or add --template)")
+            if (cfg.get("custom") or {}).get(c["cli"]) is not None:
+                out.append(f"{s['id']}: custom agent '{c['cli']}' has an invalid template (must contain {{prompt}})")
+            else:
+                out.append(f"{s['id']}: unknown agent '{c['cli']}' (known: {[x['id'] for x in lib.known_agents()]}; or add --template)")
         elif lib.needs_model(a) and not c.get("model"):
             out.append(f"{s['id']}: agent '{c['cli']}' needs a model")
     return out
@@ -193,6 +201,8 @@ def role_agent(role: str, lib, agent: str | None = None, model: str | None = Non
         agent, model = c["cli"], model or c.get("model")
     a = agent_for(agent, cfg, lib)
     if not a:
+        if (cfg.get("custom") or {}).get(agent) is not None:
+            raise NotConfigured(f"custom agent '{agent}' has an invalid template (must contain {{prompt}})")
         raise NotConfigured(f"unknown agent '{agent}' for {role} (known: {[x['id'] for x in lib.known_agents()]})")
     if lib.needs_model(a) and not model:
         raise NotConfigured(f"agent '{agent}' needs a model for {role}: run choose_agents.py or pass --model")
@@ -216,7 +226,15 @@ def main(argv=None) -> int:
         print("\n".join(probs))
         return 2 if probs else 0
     for t in a.template:
-        name, _, tpl = t.partition("=")
+        name, sep, tpl = t.partition("=")
+        name = name.strip()
+        if not sep or not name or not tpl.strip():
+            print(f"choose_agents.py: --template {t!r}: expected ID=TEMPLATE with a nonempty name and template",
+                  file=sys.stderr)
+            return 2
+        if "{prompt}" not in tpl:
+            print(f"choose_agents.py: --template {name}: the template must contain {{prompt}}", file=sys.stderr)
+            return 2
         cfg.setdefault("custom", {})[name] = {"template": tpl, "output": "text"}
     specs = [x for x in os.environ.get("PJL_AGENTS", "").split(",") if x.strip()] if not (a.all or a.slot or a.accept_suggestions) else []
     if a.accept_suggestions:
