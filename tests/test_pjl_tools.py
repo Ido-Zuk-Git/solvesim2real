@@ -1,10 +1,13 @@
 """Checks of the Physicist–Judge Loop's own tools that need no agent, simulation or network: the launcher's refusal to
-start a role on a fix whose review is final, and the memory check on hosts without /proc/meminfo (macOS).
+start a role on a fix whose review is final, the phases export.py records, and the memory check on hosts without
+/proc/meminfo (macOS).
 
     python3 -m unittest discover -s tests -v
 """
+import contextlib
 import hashlib
 import importlib.util
+import io
 import json
 import math
 import os
@@ -15,6 +18,7 @@ import subprocess
 import sys
 import tempfile
 import time
+import types
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -30,6 +34,7 @@ def load(name, path):
 
 
 launch = load("pjl_launch_under_test", FW / "launch.py")
+export = load("pjl_export_under_test", FW / "export.py")
 common = load("pjl_common_under_test", FW / "lib" / "common.py")
 render = load("pjl_render_under_test", FW / "render.py")
 flip = load("pjl_flip_under_test", FW / "flip.py")
@@ -79,6 +84,118 @@ class LaunchFinalReview(unittest.TestCase):
     def test_other_roles_untouched(self):
         self.review("approve")
         self.assertIsNone(launch.check_final("judge", "lift-R01", None, self.pjl))
+
+
+class ExportPhases(unittest.TestCase):
+    """The phases of a progress record, exported from a workspace that holds only the small files export.py reads."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.ws = Path(tmp.name).resolve() / "ws"
+        self.pjl = self.ws / "pjl"
+        (self.pjl / "logs").mkdir(parents=True)
+
+    def launches(self, *roles):
+        """One launch line per (role, case, extra fields), an hour apart, from 10:00 on 2026-12-14."""
+        lines, nn = [], {}
+        for i, (role, case, extra) in enumerate(roles):
+            nn[role] = nn.get(role, 0) + 1
+            lines.append({"phase": role, "nn": nn[role], "case": case, "fix": None, "agent": "claude-code", "model": "opus",
+                          "tested": True, "start": f"2026-12-14T{10 + i}:00:00+00:00",
+                          "end": f"2026-12-14T{10 + i}:30:00+00:00", "seconds": 1800.0, "exit": 0, **extra})
+        (self.pjl / "logs/launches.jsonl").write_text("".join(json.dumps(x) + "\n" for x in lines))
+
+    def case(self, cid, q8="yes", verdict=None):
+        cd = self.pjl / "cases" / cid
+        cd.mkdir(parents=True)
+        (cd / "case.md").write_text("## claim\nIt is wrong.\n")
+        (cd / "ruling.md").write_text(f"## answers\n| Q1 | yes | r |\n| Q8 | {q8} | r |\n## overall\nbug\n")
+        if verdict:
+            (cd / "verdict.md").write_text(verdict)
+
+    def improvement(self):
+        (self.pjl / "improvement.md").write_text("# Improvement proposal\n")   # written now: after every launch
+
+    def export(self):
+        """-> the exported run."""
+        out = self.ws / "record.json"
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = export.main(["--workspace", str(self.ws), "--repo", str(self.ws / "repo"), "--benchmark", "b", "--case", "c",
+                              "--orchestrator", "human", "--record-only", "--record-out", str(out)])
+        self.assertEqual(rc, 0)
+        return json.loads(out.read_text())["runs"][0]
+
+    @staticmethod
+    def phases(run, key):
+        return [(p["phase"], p[key]) for p in run["phases"]]
+
+    def test_minor_finding_waits_for_no_verdict(self):
+        self.launches(("investigator", "s-R01", {}), ("judge", "s-R01", {}))
+        self.case("s-R01", q8="no")
+        run = self.export()
+        self.assertEqual(self.phases(run, "status"), [("investigator", "done"), ("judge", "done")])
+        self.assertEqual((run["findings"][0]["status"], run["status"]), ("stopped", "finished"))
+
+    def test_improvement_after_a_waiting_verdict(self):
+        self.launches(("investigator", "s-R01", {}), ("judge", "s-R01", {}))
+        self.case("s-R01")
+        self.improvement()
+        run = self.export()
+        self.assertEqual(self.phases(run, "status"), [("investigator", "done"), ("judge", "done"),
+                                                      ("human_verdict", "waiting"), ("improve", "done")])
+        self.assertEqual(run["findings"][0]["status"], "awaiting_verification")
+
+    def test_verdict_of_a_later_case_while_one_waits(self):
+        self.launches(("judge", "s-R01", {}), ("judge", "s-R02", {}))
+        self.case("s-R01")
+        self.case("s-R02", verdict="ACCEPT s-R02 | BASE yes\n")
+        at = 1797249600   # 2026-12-14 12:00 UTC, after the second Judge
+        os.utime(self.pjl / "cases/s-R02/verdict.md", (at, at))
+        self.assertEqual([(p["phase"], p["finding"], p["status"]) for p in self.export()["phases"]],
+                         [("judge", "s-R01", "done"), ("judge", "s-R02", "done"), ("human_verdict", "s-R01", "waiting"),
+                          ("human_verdict", "s-R02", "done")])
+
+    def test_second_scout_launch_in_a_round(self):
+        self.launches(("scout", None, {"round": 1}), ("scout", None, {"round": 2}), ("scout", None, {"round": 2}),
+                      ("scout", None, {"round": 3}))
+        self.assertEqual(self.phases(self.export(), "round"), [("scout", 1), ("scout", 2), ("scout", 2), ("scout", 3)])
+
+    def test_scout_rounds_without_a_recorded_round(self):
+        self.launches(("scout", None, {}), ("scout", None, {}))   # logs from before launch.py recorded it: counted
+        self.assertEqual(self.phases(self.export(), "round"), [("scout", 1), ("scout", 2)])
+        self.launches(("scout", None, {"round": 1}), ("scout", None, {"round": 1}), ("scout", None, {"round": None}))
+        self.assertEqual(self.phases(self.export(), "round"), [("scout", 1), ("scout", 1), ("scout", 2)])
+
+
+class LaunchRound(unittest.TestCase):
+    """launch.py records the round of the Scout's note in its launch line."""
+
+    def record(self, *argv):
+        """-> the framework's fields of the launch line, with the agent's start replaced."""
+        lib = mock.Mock()
+        lib.run.return_value = 0
+        choose = types.SimpleNamespace(shared=lambda: lib, role_agent=lambda *a: ({"id": "x"}, "m"), NotConfigured=KeyError)
+        with tempfile.TemporaryDirectory() as d:
+            pjl = Path(d) / "pjl"
+            (pjl / "cases/s-R02").mkdir(parents=True)
+            for role in launch.ROLES:
+                (pjl / f"{role}.md").write_text("x\n")
+            with mock.patch.object(launch, "choose_agents", lambda: choose), \
+                    mock.patch.object(launch.Path, "cwd", return_value=Path(d)), \
+                    mock.patch.object(sys, "argv", ["launch.py", *argv]):
+                self.assertEqual(launch.main(), 0)
+        return lib.run.call_args.kwargs["record"]
+
+    def test_scout(self):
+        self.assertEqual(self.record("scout", "--note", "Round 02.")["round"], 2)
+        self.assertEqual(self.record("scout", "--note", "Round 12. The first launch of this round was cut off.")["round"], 12)
+        self.assertIsNone(self.record("scout", "--note", "Look at the gripper.")["round"])
+        self.assertIsNone(self.record("scout")["round"])
+
+    def test_other_roles_have_their_case(self):
+        self.assertEqual(self.record("judge", "--case", "s-R02", "--note", "Round 01 is over."),
+                         {"slot": "judge", "case": "s-R02", "fix": None})
 
 
 class MemfreeWithoutProc(unittest.TestCase):

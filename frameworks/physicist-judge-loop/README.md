@@ -151,7 +151,7 @@ file; never a resumed conversation.
 Each role can run on any coding agent with a non-interactive mode; the user chooses, per agent
 slot (see "Agents" below). One role runs at a time. No role relies on features of a particular agent. Per launch, in `pjl/logs/`: the
 transcript `<role>-<NN>.jsonl` (or `.log`), the final message `<role>-<NN>.txt`, and one timing
-line in `launches.jsonl` (role, case/fix, agent, model, whether its template is tested, start, end, seconds, exit code, cost and
+line in `launches.jsonl` (role, case/fix, the Scout's round, agent, model, whether its template is tested, start, end, seconds, exit code, cost and
 tokens when the agent reports them; the progress record in the SolveSim2Real registry is built from it).
 
 The **orchestrator** (a human, or any agent) only: checks the version at the start of each round,
@@ -217,7 +217,8 @@ NN counts rounds from 01.
    is no longer the pinned commit); if moved: `launch.py uplift`. Go on only if `## outcome` in
    `UPLIFT.md` is `passed`, else the loop pauses for the human.
 1. `launch.py scout --note "Round NN."`; it writes `pjl/candidates.md`. If its Top line says
-   `none`, the loop stops.
+   `none`, the loop stops. If the Scout is launched again in the same round, keep the same
+   `Round NN.` in the note: the progress record takes the round from it.
 2. Create `pjl/cases/<scene>-RNN/`, copy `pjl/current.diff` into it as `base.diff` (an empty file
    if there is no `pjl/current.diff`), then `launch.py investigator --case <scene>-RNN`.
 3. If the case is complete (not withdrawn, not blocked): `launch.py judge --case <scene>-RNN`. If

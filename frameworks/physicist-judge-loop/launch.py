@@ -11,7 +11,8 @@ agents/agents.json (or the user's custom template); agents/agentlib.py starts it
 workspace root, one role at a time (flock on pjl/logs/.lock).
 
 Logs in pjl/logs/: <role>-NN.jsonl (agent stdout), <role>-NN.err (stderr), <role>-NN.txt (the final message), and one
-line per launch in launches.jsonl (phase = role, nn, case, fix, slot, agent, program, model, tested, start, end, seconds,
+line per launch in launches.jsonl (phase = role, nn, case, fix, round (Scout only: the number of the first "Round NN" in
+its --note, which export.py records; null without one), slot, agent, program, model, tested, start, end, seconds,
 exit, cmd without the prompt, cost_usd and tokens when the agent reports them).  The prompt ends by asking the agent to
 stop its background jobs before its final message: an agent CLI does not exit while a job it started still runs.
 The investigator, judge and corrector need --case, the reviewer --fix; the judge's and corrector's case and the
@@ -83,6 +84,12 @@ def prompt_for(role, ws, case=None, fix=None, note=None):
         "none if nothing>'.") if x)
 
 
+def round_of(note):
+    """-> NN of the first "Round NN" in the Scout's note, or None."""
+    m = re.search(r"\bRound (\d+)\b", note or "")
+    return int(m.group(1)) if m else None
+
+
 def choose_agents():
     spec = importlib.util.spec_from_file_location("pjl_choose_agents", Path(__file__).resolve().parent / "choose_agents.py")
     mod = importlib.util.module_from_spec(spec)
@@ -126,8 +133,10 @@ def main():
               f"{'tested' if agent.get('tested') else 'UNTESTED template'})", f"model: {model or '-'}",
               "argv: " + json.dumps(argv, ensure_ascii=False), "prompt:", prompt, sep="\n")
         return 0
-    return lib.run(agent, model, prompt, ws, pjl / "logs", a.role,
-                   record={"slot": a.role, "case": a.case, "fix": a.fix})
+    record = {"slot": a.role, "case": a.case, "fix": a.fix}
+    if a.role == "scout":
+        record["round"] = round_of(a.note)
+    return lib.run(agent, model, prompt, ws, pjl / "logs", a.role, record=record)
 
 
 if __name__ == "__main__":
