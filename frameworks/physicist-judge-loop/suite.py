@@ -53,22 +53,6 @@ def git(repo, *args):
     return r.stdout.strip()
 
 
-def tool_hash(root=None):
-    """Hash of suite.py and lib/suite_plugin.py, so a change to the tool code changes the suite cache key."""
-    root = PJL if root is None else Path(root)
-    h = hashlib.sha256()
-    for rel in ("suite.py", "lib/suite_plugin.py"):
-        h.update(rel.encode() + b"\0")
-        h.update((root / rel).read_bytes())
-        h.update(b"\0")
-    return h.hexdigest()
-
-
-def cache_key(tree, py, tests, args, envid, root=None):
-    """Cache id for one suite run: tree, command, environment and the tool code that runs it."""
-    return hashlib.sha256(json.dumps([tree, py, tests, args, envid, tool_hash(root)]).encode()).hexdigest()[:16]
-
-
 def checkout(repo, rev):
     """-> (tree id, folder with REV checked out; made once per content)."""
     sha, tree = git(repo, "rev-parse", rev + "^{commit}"), git(repo, "rev-parse", rev + "^{tree}")
@@ -106,6 +90,22 @@ def read_events(f):
         elif "finished" in e:
             running, done = None, e["finished"]
     return {t: "passed" if o == "passed?" and t != running else o for t, o in out.items() if o != "passed?" or t != running}, running, done
+
+
+def tool_hash(root=None):
+    """Hash of suite.py and lib/suite_plugin.py, so a change to the tool code changes the suite cache key."""
+    root = PJL if root is None else Path(root)
+    h = hashlib.sha256()
+    for rel in ("suite.py", "lib/suite_plugin.py"):
+        h.update(rel.encode() + b"\0")
+        h.update((root / rel).read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def cache_key(tree, py, tests, args, envid, root=None):
+    """Cache id for one suite run: tree, command, environment and the tool code that runs it."""
+    return hashlib.sha256(json.dumps([tree, py, tests, args, envid, tool_hash(root)]).encode()).hexdigest()[:16]
 
 
 def run_pytest(tree_dir, py, args, targets, log, idle_s):
