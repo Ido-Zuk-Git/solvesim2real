@@ -479,11 +479,11 @@ def check_manifest(reg: "Registry", fid: str, m: dict) -> list[str]:
         if not pid or (phases.get(pid) or {}).get("actor") != "human":
             errors.append(f"{f}: contract.human_verification.{k} must name a phase with actor human")
     imp = m.get("improvement") or {}
-    for k in ("command", "collects", "proposal_dir", "pull_request"):
+    for k in ("command", "collects", "issue"):
         if not imp.get(k):
             errors.append(f"{f}: improvement.{k} missing (the framework must ask for improvements at the end of a run)")
-    if imp.get("proposal_dir") and not (reg.root / "frameworks" / fid / imp["proposal_dir"]).is_dir():
-        errors.append(f"{f}: improvement.proposal_dir {imp['proposal_dir']} does not exist in frameworks/{fid}/")
+    if (reg.root / "frameworks" / fid / "proposals").exists():
+        errors.append(f"frameworks/{fid}/proposals: an improvement proposal is a GitHub issue, not a file here (CONTRIBUTING.md)")
     if m.get("readme") and not (reg.root / "frameworks" / fid / m["readme"]).is_file():
         errors.append(f"{f}: readme {m['readme']} not found")
     if m.get("simulator_agnostic") is not True:
@@ -498,9 +498,9 @@ def check_manifest(reg: "Registry", fid: str, m: dict) -> list[str]:
 
 
 # ---- simulator-agnostic core: words that tie a framework's core files to one simulator, scene, machine or agent.
-# The examples/ folder (labelled example output for one simulation), proposals/ (records of past runs) and blocks
-# between <!-- example --> and <!-- /example --> in .md / .html files are exempt; so is the manifest's "examples" key.
-LINT_EXEMPT_DIRS = ("examples", "proposals")
+# The examples/ folder (labelled example output for one simulation) and blocks between <!-- example --> and
+# <!-- /example --> in .md / .html files are exempt; so is the manifest's "examples" key.
+LINT_EXEMPT_DIRS = ("examples",)
 LINT_TERMS = {
     "simulator": r"robosuite|mujoco|mjcf|mjb|mj_\w+|mjdata|mjmodel|mjx|isaac\w*|physx|omniverse|omnigibson|sapien|maniskill"
                  r"|dm_control|pybullet|bullet|drake|gazebo|brax|osmesa|egl|base\.xml|solref|solimp|impratio|noslip"

@@ -30,7 +30,7 @@ flowchart LR
   P --> M["Merged"]
   M --> T["Tracked on<br/>solvesim2real.com"]
   F -. "progress record +<br/>results (a PR here)" .-> T
-  F -. "improvement proposal<br/>(a PR here)" .-> I["Better<br/>frameworks"]
+  F -. "improvement proposal<br/>(an issue here)" .-> I["Better<br/>frameworks"]
 ```
 
 ## Structure

@@ -705,12 +705,11 @@ in general terms (no case data). `pjl/improve.py` collects these lines at the en
 
 ## improvement.md (orchestrator, at the end of a run: pjl/improve.py)
 
-Written by `python3 pjl/improve.py --repo <SolveSim2Real checkout>`: the generalised lessons of
-`lessons.md` (case and fix ids removed), the roles' `framework_feedback` lines, the first line of
-every `BLOCKED.md`, and the user's own suggestions (asked at the end), plus a `## Proposed changes`
-section for the user to edit. It also prepares a local branch `improve/<run id>` in the checkout
-with the proposal under `frameworks/physicist-judge-loop/proposals/` and the PR text in
-`pjl/improvement_pr.md`. Nothing is committed, pushed or opened without the user's go-ahead.
+Written by `python3 pjl/improve.py`: the generalised lessons of `lessons.md` (case and fix ids
+removed), the roles' `framework_feedback` lines, the first line of every `BLOCKED.md`, and the user's
+own suggestions (asked at the end), plus a `## Proposed changes` section for the user to edit. It is the
+text of a GitHub issue at SolveSim2Real: general rules and defects only, no case data, paths or names.
+Nothing is sent without the user's go-ahead; `--recheck` cleans the edited text right before that.
 
 ## history.md entry (orchestrator, one per round, append only)
 

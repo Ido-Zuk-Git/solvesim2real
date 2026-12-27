@@ -418,7 +418,7 @@ class Site:
         contract = [("finding", c.get("finding") or ""), ("explanation", (c.get("explanation") or {}).get("file") or ""),
                     ("before / after video", ", ".join(vids.values())),
                     ("human verification", f'{names.get(hv.get("finding"), "?")} (finding), {names.get(hv.get("correction"), "?")} (correction)'),
-                    ("upstream PR", c.get("upstream_pr") or ""), ("improvements", imp.get("pull_request") or "")]
+                    ("upstream PR", c.get("upstream_pr") or ""), ("improvements", imp.get("issue") or "")]
         return {"id": fid, "name": m["name"], "version": m["version"], "description": m["description"],
                 "readme_href": f"{self.repo_url}/tree/main/frameworks/{fid}",
                 "phases": [{"name": p["name"], "actor": p.get("actor", "agent"), "summary": p.get("summary", "")} for p in m["phases"]],

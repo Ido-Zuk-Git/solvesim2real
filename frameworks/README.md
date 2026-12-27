@@ -98,16 +98,16 @@ The simulation **as is** and **with the correction**: same scene, seed, camera a
   from a constant.
 
 ### 6. Improvements asked for at the end of every run
-At the end of a run the framework asks for improvements to itself and turns them into a pull
-request to this repository. It collects:
+At the end of a run the framework asks for improvements to itself and turns them into an
+issue at this repository. It collects:
 - what the run learned, as generalised lessons;
 - the defects and friction its agents reported;
 - the user's own suggestions, asked in a short question.
 
-It writes them into one proposal under `frameworks/<id>/proposals/`, with concrete changes to its
-instructions or tools where possible. It prepares a branch and the PR text in the user's checkout.
-Nothing is sent automatically: the user reviews the proposal and opens the PR from their own
-account. No simulation-specific private data goes into it.
+It writes them into one proposal, the text of the issue, with concrete changes to its instructions or
+tools where possible, and takes out paths and credentials. Nothing is sent automatically: an issue is
+public at once, so the user reads the proposal first and opens the issue from their own account. No
+simulation-specific private data goes into it.
 
 ### 7. Files and records
 A framework lives in `frameworks/<id>/` and provides:
@@ -128,7 +128,7 @@ A framework lives in `frameworks/<id>/` and provides:
   | `contract` | where the explanation is and which element ids hold claim / evidence / unreal / cause / correction; where the video made with the correction is; which human phases are the verification of the finding and of the correction |
   | `result_files` | the files a results folder must contain per run, per finding, per correction (reviewed, verified) |
   | `exporter` | the command that writes the progress record and the results folder |
-  | `improvement` | the end-of-run step: `command`, what it `collects`, the `proposal_dir`, and how the `pull_request` is prepared |
+  | `improvement` | the end-of-run step: `command`, what it `collects`, and how the `issue` is prepared |
   | `simulator_agnostic` | `true`: the core assumes no simulator or engine (contract item 0) |
   | `examples` (optional) | labelled example outputs for particular simulations: `path` (a folder under `examples/`) and `note` |
 

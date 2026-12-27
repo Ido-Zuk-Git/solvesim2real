@@ -1,4 +1,4 @@
-"""Where a new branch of the user's SolveSim2Real checkout starts: results and proposals are separate pull requests."""
+"""Where a new branch of the user's SolveSim2Real checkout starts: a pull request with results holds one run."""
 from __future__ import annotations
 
 import subprocess

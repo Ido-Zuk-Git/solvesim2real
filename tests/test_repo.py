@@ -888,34 +888,63 @@ class Export(unittest.TestCase):
         self.assertEqual([p.read_text().splitlines()[0] for p in held], ["HOLD s-F01"])
         self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
 
-    def test_improve_prepares_branch_without_commit(self):
+    def test_improve_writes_an_issue_and_sends_nothing(self):
         ws = fake_workspace(self.tmp)
-        co = self.tmp / "checkout"
-        shutil.copytree(FW, co / "frameworks/physicist-judge-loop")
-        subprocess.run(["git", "init", "-q", "-b", "main", str(co)], check=True)
-        r = run([PY, "pjl/improve.py", "--repo", str(co), "--run-id", "2026-12-14-r1", "--no-ask",
-                 "--suggestion", f"ask for the camera earlier (seen in {ws})"], ws)
+        r = run([PY, "pjl/improve.py", "--run-id", "2026-12-14-r1", "--no-ask", "--suggestion",
+                 f"ask for the camera earlier (seen in {ws}; @octocat, a/b#12, https://github.com/a/b/pull/3)"], ws)
         self.assertEqual(r.returncode, 0, r.stderr)
-        body = (ws / "pjl/improvement.md").read_text()
+        f = ws / "pjl/improvement.md"
+        body = f.read_text()
         for needle in ("Measure the slip before ruling (judge, after accept)", "the Q7 wording is ambiguous (judge)",
-                       "ask for the camera earlier (seen in <workspace>)"):
+                       "(seen in \\<workspace>; `@octocat`, `a/b#12`, `https://github.com/a/b/pull/3`)"):
             self.assertIn(needle, body)
         self.assertNotIn("s-R01", body)
         self.assertNotIn(": none", body)
-        git = lambda *x: subprocess.run(["git", "-C", str(co), *x], capture_output=True, text=True).stdout.strip()
-        self.assertEqual(git("branch", "--show-current"), "improve/2026-12-14-r1")
-        self.assertIn("A  frameworks/physicist-judge-loop/proposals/2026-12-14-r1.md", git("status", "--porcelain"))
-        self.assertEqual(subprocess.run(["git", "-C", str(co), "rev-parse", "--verify", "--quiet", "HEAD"]).returncode, 1)
-        self.assertTrue((ws / "pjl/improvement_pr.md").is_file())
+        version = json.loads((FW / "framework.json").read_text())["version"]
+        self.assertIn(f"--title 'Improvement: physicist-judge-loop {version}, run 2026-12-14-r1' --body-file pjl/improvement.md", r.stdout)
+        # the printed command, with gh replaced: the text is cleaned again after the user's edits, before it is sent
+        command = next(l for l in r.stdout.splitlines() if "gh issue create" in l).strip()
+        (ws / "bin").mkdir()
+        (ws / "bin/gh").write_text("#!/bin/sh\necho SENT\n")
+        (ws / "bin/gh").chmod(0o755)
+        send = lambda: run(["sh", "-c", command], ws, env={"PATH": f"{ws / 'bin'}{os.pathsep}{os.environ['PATH']}"})
+        self.assertIn("SENT", send().stdout)
+        token = "ghp_" + "a1B2" * 9
+        f.write_text(body + f"see {ws}/pjl and {token}\n")
+        r = send()
+        self.assertEqual((r.returncode, "SENT" in r.stdout, token in r.stdout + r.stderr), (1, False, False))
+        self.assertIn("see \\<workspace>/pjl and \\<removed: GitHub token>", f.read_text())
+        self.assertIn("SENT", send().stdout)
+        f.write_text("x" * 70000)
+        self.assertNotIn("SENT", send().stdout)
+        self.assertNotEqual(run([PY, "pjl/improve.py", "--recheck", "--out", "none.md"], ws).returncode, 0)
 
-    def test_run_and_proposal_on_separate_branches(self):
-        """Both tools start a branch from main, wherever the checkout is: a run and a proposal are two pull requests."""
+    def test_issue_text(self):
+        """as_issue(): nothing vanishes or notifies someone on GitHub, code stays as it is, and twice changes nothing."""
+        import importlib.util
+        sys.path.insert(0, str(FW / "lib"))
+        self.addCleanup(sys.path.remove, str(FW / "lib"))
+        spec = importlib.util.spec_from_file_location("pjl_improve", FW / "improve.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        for text, want in (("a <run> </b> 1 < 2 <!-- note -->", "a \\<run> \\</b> 1 < 2 <!-- note -->"),
+                           ("`<run> @x #3` and <run>", "`<run> @x #3` and \\<run>"), ("``a ` <b>`` <c>", "``a ` <b>`` \\<c>"),
+                           ("one ` tick <run> @x", "one \\` tick \\<run> `@x`"), ("me@example.org", "me@example.org"),
+                           ("#12, (@org/team) &#39;", "`#12`, (`@org/team`) &#39;"),
+                           ("https://example.org/a#12 stays", "https://example.org/a#12 stays"),
+                           ("see https://github.com/a/b/pull/3; and", "see `https://github.com/a/b/pull/3`; and"),
+                           ("https://github.com/a/b/issues/3#issuecomment-1", "`https://github.com/a/b/issues/3#issuecomment-1`"),
+                           ("```\n<run> @x\n```\n<run>", "```\n<run> @x\n```\n\\<run>"), ("# Title\n- item", "# Title\n- item")):
+            with self.subTest(text=text):
+                got = m.as_issue(text)
+                self.assertEqual(got, want)
+                self.assertEqual(m.as_issue(got), got)
+
+    def test_run_on_a_branch_of_its_own(self):
+        """The printed commands start the run's branch from main, whatever branch the checkout is on."""
         ws = fake_workspace(self.tmp)
         env = {"GIT_CONFIG_GLOBAL": os.devnull, **{f"GIT_{w}_{k}": v for w in ("AUTHOR", "COMMITTER")
                                                    for k, v in (("NAME", "t"), ("EMAIL", "t@example.com"))}}
-        for link in ("frameworks", "site"):   # the sandbox links them; a checkout holds them
-            (self.repo / link).unlink()
-            shutil.copytree(REPO / link, self.repo / link, ignore=SKIP)
 
         def git(*x):
             r = run(["git", *x], self.repo, env=env)
@@ -924,23 +953,20 @@ class Export(unittest.TestCase):
         git("init", "-q", "-b", "main")
         git("add", "-A")
         git("commit", "-qm", "base")
-        send = lambda r: [run(["sh", "-c", l.strip().split(" && git -C")[0]], self.repo, env=env)
-                          for l in r.stdout.splitlines() if l.startswith("  git -C")]
-        files = lambda b: git("diff", "--name-only", "main", b).split()
-        for order in (("improve", "export"), ("export", "improve")):
-            with self.subTest(order=order):
-                for tool in order:
-                    r = self.export(ws) if tool == "export" else run([PY, "pjl/improve.py", "--repo", str(self.repo), "--no-ask",
-                                                                      "--run-id", "x"], ws, env=env)
-                    self.assertEqual(r.returncode, 0, r.stderr)
-                    for step in send(r):
-                        self.assertEqual(step.returncode, 0, step.stderr)
-                self.assertEqual(files("improve/x"), ["frameworks/physicist-judge-loop/proposals/x.md"])
-                results = files(f"run/{TB}-2026-12-14-r1")
-                self.assertGreater(len(results), 5)
-                self.assertTrue(all(f.startswith((f"contributions/{TB}/{TS}/2026-12-14-r1/", f"registry/progress/{TB}/")) for f in results))
-                git("switch", "-q", "main")
-                git("branch", "-D", "improve/x", f"run/{TB}-2026-12-14-r1")
+        git("switch", "-qc", "other")
+        (self.repo / "other.md").write_text("x")
+        git("add", "-A")
+        git("commit", "-qm", "other work")
+        r = self.export(ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        steps = [line.strip() for line in r.stdout.splitlines() if line.startswith("  git -C")]
+        self.assertEqual(len(steps), 3)
+        for step in steps:
+            done = run(["sh", "-c", step], self.repo, env=env)
+            self.assertEqual(done.returncode, 0, done.stderr)
+        results = git("diff", "--name-only", "main", f"run/{TB}-2026-12-14-r1").split()
+        self.assertGreater(len(results), 5)
+        self.assertTrue(all(f.startswith((f"contributions/{TB}/{TS}/2026-12-14-r1/", f"registry/progress/{TB}/")) for f in results))
 
     def test_scrubs_symlinked_workspace_and_home_paths(self):
         """export.py and improve.py scrub both resolved and symlinked workspace/home paths (Linux and macOS)."""
@@ -997,8 +1023,8 @@ class Export(unittest.TestCase):
                                "--suggestion", f"seen in {ws_link} and {ws_real}, cfg {home_link}/cfg"], cwd, env=env)
                 self.assertEqual(r.returncode, 0, r.stderr)
                 body = (ws / "pjl/improvement.md").read_text()
-                self.assertIn("Check <workspace>/sim not ~/bin/tool (judge, after accept)", body)
-                self.assertIn("seen in <workspace> and <workspace>, cfg ~/cfg", body)
+                self.assertIn("Check \\<workspace>/sim not ~/bin/tool (judge, after accept)", body)
+                self.assertIn("seen in \\<workspace> and \\<workspace>, cfg ~/cfg", body)
                 for leaked in (str(ws_link), str(ws_real), str(home_link), str(real_home.resolve())):
                     self.assertNotIn(leaked, body)
         # workspace inside a symlinked home: workspace aliases match before home aliases
@@ -1137,8 +1163,8 @@ class Tools(unittest.TestCase):
         self.assertEqual(scope([p, folder + "case.md", folder + "evidence/x.py"]), "")
         self.assertEqual(scope([p]), "")   # only candidates: no folder
         self.assertEqual(scope([folder + "case.md"], b=head), "")   # a correction of one's own files
-        self.assertEqual(scope(["tools/x.py", "contributions/README.md", "frameworks/f/proposals/r1.md"], h=base), "")
-        for extra in ("frameworks/f/proposals/r1.md", "README.md", ".github/workflows/validate.yml", "tools/x.py",
+        self.assertEqual(scope(["tools/x.py", "contributions/README.md", "frameworks/f/scout.md"], h=base), "")
+        for extra in ("frameworks/f/scout.md", "README.md", ".github/workflows/validate.yml", "tools/x.py",
                       "contributions/README.md", "contributions/b/c/x.md", "registry/vouched.json", "contributions/b/c/r10/x.md"):
             with self.subTest(extra=extra):
                 self.assertIn("pull request", scope([p, folder + "case.md", extra]))
@@ -1762,6 +1788,11 @@ class RegistryChecks(unittest.TestCase):
         text = "\n".join(R.check_manifest(reg, "physicist-judge-loop", m))
         self.assertIn("'simulator_agnostic' must be true", text)
         self.assertIn("examples: nowhere", text)
+        root = sandbox(Path(tempfile.mkdtemp(prefix="ss2r-prop-")) / "repo", frameworks="copy", lift=False)
+        self.addCleanup(shutil.rmtree, root.parent, ignore_errors=True)
+        self.assertEqual(R.validate(R.Registry(root).load())[0], [])
+        (root / "frameworks/physicist-judge-loop/proposals").mkdir()
+        self.assertIn("is a GitHub issue", "\n".join(R.validate(R.Registry(root).load())[0]))
 
     def test_tracker_updates_once(self):
         rec = copy.deepcopy(self.rec)
