@@ -1,0 +1,248 @@
+{
+ "RethinkGripper": {
+  "neq": 1,
+  "nu": 2,
+  "njnt": 3,
+  "joint_links": [
+   [
+    "gripper0_r_finger_joint",
+    "gripper0_l_finger_joint"
+   ]
+  ],
+  "free": {
+   "open": [
+    -0.011887836106959017,
+    0.011887836106959017
+   ],
+   "closed": [
+    0.011836629009077103,
+    -0.011836629009077101
+   ],
+   "max_mismatch": 3.2612801348363973e-16,
+   "t95_close_s": [
+    0.15,
+    0.15
+   ]
+  },
+  "push": {
+   "force": 25,
+   "end_travel": [
+    0.012261031281950179,
+    0.012228188796174834
+   ],
+   "max_mismatch": 3.284248577534697e-05
+  }
+ },
+ "PandaGripper": {
+  "neq": 1,
+  "nu": 2,
+  "njnt": 3,
+  "joint_links": [
+   [
+    "gripper0_finger_joint1",
+    "gripper0_finger_joint2"
+   ]
+  ],
+  "free": {
+   "open": [
+    0.03955617176879978,
+    -0.03955617176879978
+   ],
+   "closed": [
+    0.0004998954611717306,
+    -0.0004998954611717306
+   ],
+   "max_mismatch": 7.686906666748428e-14,
+   "t95_close_s": [
+    0.34400000000000003,
+    0.34400000000000003
+   ]
+  },
+  "push": {
+   "force": 25,
+   "end_travel": [
+    0.01141154345361002,
+    0.011381057063089357
+   ],
+   "max_mismatch": 3.0486390520667594e-05
+  }
+ },
+ "JacoThreeFingerGripper": {
+  "neq": 3,
+  "nu": 3,
+  "njnt": 7,
+  "joint_links": []
+ },
+ "JacoThreeFingerDexterousGripper": {
+  "neq": 3,
+  "nu": 3,
+  "njnt": 7,
+  "joint_links": []
+ },
+ "WipingGripper": {
+  "neq": 0,
+  "nu": 0,
+  "njnt": 1,
+  "joint_links": []
+ },
+ "Robotiq85Gripper": {
+  "neq": 1,
+  "nu": 2,
+  "njnt": 7,
+  "joint_links": [
+   [
+    "gripper0_finger_joint",
+    "gripper0_right_outer_knuckle_joint"
+   ]
+  ],
+  "free": {
+   "open": [
+    -0.05104802116900177,
+    -0.05104802116900177
+   ],
+   "closed": [
+    0.4364614429398255,
+    0.43646058218192135
+   ],
+   "max_mismatch": 0.00042567588726642736,
+   "t95_close_s": [
+    1.058,
+    1.058
+   ]
+  },
+  "push": {
+   "force": 3,
+   "end_travel": [
+    0.03500275865610329,
+    0.03146613812406719
+   ],
+   "max_mismatch": 0.0038383168206483007
+  }
+ },
+ "Robotiq140Gripper": {
+  "neq": 5,
+  "nu": 2,
+  "njnt": 7,
+  "joint_links": [
+   [
+    "gripper0_finger_joint",
+    "gripper0_right_outer_knuckle_joint"
+   ]
+  ],
+  "free": {
+   "open": [
+    0.014866741153654875,
+    -0.01440763681542745
+   ],
+   "closed": [
+    0.48196274045053467,
+    -0.48115936194428766
+   ],
+   "max_mismatch": 0.0012601642790095093,
+   "t95_close_s": [
+    0.04,
+    0.04
+   ]
+  },
+  "push": {
+   "force": 3,
+   "end_travel": [
+    0.05523132218378588,
+    0.05351675355096275
+   ],
+   "max_mismatch": 0.0017408318725233365
+  }
+ },
+ "RobotiqThreeFingerGripper": {
+  "neq": 7,
+  "nu": 4,
+  "njnt": 12,
+  "joint_links": [
+   [
+    "gripper0_palm_finger_2_joint",
+    "gripper0_palm_finger_1_joint"
+   ]
+  ]
+ },
+ "RobotiqThreeFingerDexterousGripper": {
+  "neq": 7,
+  "nu": 4,
+  "njnt": 12,
+  "joint_links": [
+   [
+    "gripper0_palm_finger_2_joint",
+    "gripper0_palm_finger_1_joint"
+   ]
+  ]
+ },
+ "BDGripper": {
+  "neq": 0,
+  "nu": 1,
+  "njnt": 2,
+  "joint_links": []
+ },
+ "InspireLeftHand": {
+  "neq": 0,
+  "nu": 12,
+  "njnt": 13,
+  "joint_links": []
+ },
+ "InspireRightHand": {
+  "neq": 0,
+  "nu": 12,
+  "njnt": 13,
+  "joint_links": []
+ },
+ "FourierLeftHand": {
+  "neq": 0,
+  "nu": 11,
+  "njnt": 12,
+  "joint_links": []
+ },
+ "FourierRightHand": {
+  "neq": 0,
+  "nu": 11,
+  "njnt": 12,
+  "joint_links": []
+ },
+ "XArm7Gripper": {
+  "neq": 3,
+  "nu": 1,
+  "njnt": 7,
+  "joint_links": [
+   [
+    "gripper0_left_driver_joint",
+    "gripper0_right_driver_joint"
+   ]
+  ],
+  "free": {
+   "open": [
+    0.004478000387660257,
+    0.0044781325593201676
+   ],
+   "closed": [
+    0.8216257581012036,
+    0.8216257581090625
+   ],
+   "max_mismatch": 1.9292382170965627e-07,
+   "t95_close_s": [
+    0.258,
+    0.258
+   ]
+  },
+  "push": {
+   "force": 3,
+   "end_travel": [
+    0.007196894270758328,
+    0.006416985993574192
+   ],
+   "max_mismatch": 0.000779908277184136
+  }
+ },
+ "SuctionGripper": {
+  "neq": 0,
+  "nu": 1,
+  "njnt": 1,
+  "joint_links": []
+ }
+}

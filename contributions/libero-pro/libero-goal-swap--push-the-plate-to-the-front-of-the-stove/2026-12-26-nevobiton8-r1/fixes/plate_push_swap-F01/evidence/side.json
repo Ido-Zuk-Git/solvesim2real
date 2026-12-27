@@ -1,0 +1,32 @@
+{
+ "pjl/fixes/plate_push_swap-F01/runs/s25/as_is": {
+  "steps": 7499,
+  "warnings_total": 0,
+  "kinetic_J_max": 11.057,
+  "kinetic_J_median": 0.00834,
+  "solver_iterations_median_p99_max": [
+   4.0,
+   13.0,
+   18
+  ],
+  "constraint_rows_median": 89.0,
+  "finger_speed_max_mm_s": 189.4,
+  "gap_mm_max": 31.278,
+  "finger_motor_N_max": 20.0
+ },
+ "pjl/fixes/plate_push_swap-F01/runs/s25/fixed": {
+  "steps": 6649,
+  "warnings_total": 0,
+  "kinetic_J_max": 11.0574,
+  "kinetic_J_median": 0.06148,
+  "solver_iterations_median_p99_max": [
+   4.0,
+   13.0,
+   18
+  ],
+  "constraint_rows_median": 86.0,
+  "finger_speed_max_mm_s": 50.6,
+  "gap_mm_max": 0.095,
+  "finger_motor_N_max": 8.16
+ }
+}

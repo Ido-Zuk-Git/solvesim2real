@@ -1,0 +1,13 @@
+fix_LiftrobotsPanda_1 fd9df0230bd54754 True 0 0.005
+fix_LiftrobotsPanda_2 fd9df0230bd54754 True 0 0.005
+fix_LiftrobotsSawyer_1 e53290aae0075ab9 True 0 0.062
+fix_LiftrobotsSawyer_2 e53290aae0075ab9 True 0 0.062
+fix_LiftrobotsUR5e_1 61fb6cd0071152be True 0 15.349
+fix_LiftrobotsUR5e_2 61fb6cd0071152be True 0 15.349
+fix_LiftrobotsIIWA_1 cf40b3bbb8acc1f5 True 0 9.334
+fix_LiftrobotsIIWA_2 cf40b3bbb8acc1f5 True 0 9.334
+fix_TwoArmLiftrobotsPandaSawyer_1 49103a831a377921 True 0 0.008
+fix_TwoArmLiftrobotsPandaSawyer_2 49103a831a377921 True 0 0.008
+fix_TwoArmTransportrobotsPandaPanda_1 419e6445b6823e81 True 0 0.099
+fix_TwoArmTransportrobotsPandaPanda_2 419e6445b6823e81 True 0 0.099
+base_TwoArmTransport dc5babe353716a9e True 0 22.658
