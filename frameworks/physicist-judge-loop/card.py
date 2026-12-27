@@ -26,6 +26,7 @@ MAXVID, MAXIMG, MAXTOTAL = 12_000_000, 2_000_000, 15_000_000  # card clips, <=2 
 MAXEXPLVID, MAXEXPLIMG = 3_000_000, 2_000_000                  # media inside the explanation
 HARD_LIMIT = 16_000_000
 MISSING = '<span class="miss">missing</span>'
+COST_LINE = re.compile(r"\b(?:pass|fail|undecided): run time ([+-]?\d+(?:\.\d+)?) % \(\d+ % interval")   # what cost.py prints
 SECTION_IDS = ("map", "roadmap", "see", "physics", "algorithm", "gap", "alternatives", "fix", "open", "sources")
 WORD_LIMIT, RUN_LIMIT = 1000, 3
 IMG_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
@@ -669,6 +670,32 @@ def fmarks(fr):
     return "".join(chips), "".join(lis)
 
 
+def runtime_limit_pct():
+    """runtime_limit_pct of pjl/config.json (the card.py folder), default 5."""
+    try:
+        cfg = json.loads((Path(__file__).resolve().parent / "config.json").read_text(encoding="utf-8"))
+        v = cfg.get("runtime_limit_pct", 5)
+        if isinstance(v, bool) or not isinstance(v, (int, float)):
+            return 5
+        return v
+    except (OSError, ValueError, AttributeError):
+        return 5
+
+
+def cost_section(fd, fx):
+    """The measured cost line from evidence/cost.md (cost.py's own file), else fix.md ## cost."""
+    md = fd / "evidence" / "cost.md"
+    text = md.read_text(encoding="utf-8", errors="replace") if md.is_file() else ""
+    for text in (text, fx.get("cost", "")):
+        lines = [l.strip() for l in text.splitlines() if COST_LINE.search(l)]
+        found = {float(x) + 0.0 for l in lines for x in COST_LINE.findall(l)}
+        if found:
+            if len(found) == 1:
+                return f'<div class="box rv">{html.escape(lines[0])}</div>'
+            return f'<div class="box rv">{html.escape(text.strip())}</div>'
+    return f'<div class="box rv">{html.escape(fx.get("cost", "missing"))}</div>'
+
+
 def fix_card(fixdir, embed="shadow"):
     fd = Path(fixdir)
     if not fd.is_dir():
@@ -685,6 +712,8 @@ def fix_card(fixdir, embed="shadow"):
     ide = html.escape(fid)
     warn = "" if outcome == "approve" else (f'<div class="box bad"><b>The Reviewer has not approved this fix (outcome: '
                                              f'{html.escape(outcome)}). It must not be sent.</b></div>')
+    limit = f"{float(runtime_limit_pct()):g}"
+    cost_html = cost_section(fd, fx)
     body = f"""<div class="c-wrap">
 <div class="meta">{ide} &middot; case {html.escape(cid)} &middot; {one(cd, "simulator")}</div>
 <h1 class="c-h1">{one(cd, "claim")}</h1>{warn}
@@ -693,7 +722,7 @@ def fix_card(fixdir, embed="shadow"):
 <h2 class="c-h2">The fix ({html.escape(fid)}/fix.diff)</h2>{diff_block(fd / "fix.diff", "fix.diff in the fix directory")}
 <h2 class="c-h2">Level</h2><p>{block(fx, "level")}</p>
 <h2 class="c-h2">Reviewer</h2><div class="marks">{chips}</div><ul class="q">{flist}</ul>
-<h2 class="c-h2">Cost (limit: at most 5 % run time above the uncorrected simulator)</h2><div class="box rv">{html.escape(fx.get("cost", "missing"))}</div>
+<h2 class="c-h2">Cost (limit: at most {limit} % run time above the uncorrected simulator)</h2>{cost_html}
 <h2 class="c-h2">Generality</h2><p>{block(fx, "generality")}</p>
 <h2 class="c-h2">Pull request text</h2><div class="box rv">{html.escape(fx.get("pr_text", "missing"))}</div>
 <h2 class="c-h2">Explanation (of the finding)</h2>{expl_notes}{expl}
