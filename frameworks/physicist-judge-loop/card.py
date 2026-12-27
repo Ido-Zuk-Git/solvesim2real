@@ -157,10 +157,10 @@ def defang(markup):
     event attributes and javascript: URLs are removed before the card embeds it (check_explanation still reports them)."""
     markup = re.sub(r"<(script|iframe|object|embed|form)\b.*?</\1\s*>|<(?:script|iframe|object|embed|form|base)\b[^>]*/?>",
                     "", markup, flags=re.I | re.S)
-    markup = re.sub(r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""",
+    markup = re.sub(r"""(<[a-zA-Z][^>]*?)(?:\s+|/)on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""",
                     lambda m: m.group(1), markup, flags=re.I)
-    while re.search(r"""<[a-zA-Z][^>]*?\son[a-z]+\s*=""", markup, re.I):   # several handlers in one tag
-        markup = re.sub(r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""",
+    while re.search(r"""<[a-zA-Z][^>]*?(?:\s+|/)on[a-z]+\s*=""", markup, re.I):   # several handlers in one tag
+        markup = re.sub(r"""(<[a-zA-Z][^>]*?)(?:\s+|/)on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""",
                         lambda m: m.group(1), markup, flags=re.I)
     return re.sub(r"""(\s(?:href|src|xlink:href)\s*=\s*["']?)\s*javascript:[^"'\s>]*""", r"\1#", markup, flags=re.I)
 
@@ -372,7 +372,8 @@ def explanation(case, mode, bud):
     fallback = ('<p class="note">The embedded explanation could not be shown by this viewer (it needs declarative shadow DOM). '
                 'Open explanation_inlined.html in the case directory, or build the card again with <code class="c-code">--embed '
                 'scoped</code>.</p>')
-    return f'<div class="expl"><template shadowrootmode="open">{"".join(styles)}{body}</template>{fallback}</div>', notes_html
+    safe_body = re.sub(r"(?i)</template", "&lt;/template", body)
+    return f'<div class="expl"><template shadowrootmode="open">{"".join(styles)}{safe_body}</template>{fallback}</div>', notes_html
 
 
 # ----------------------------------------------------------------------------- card parts
