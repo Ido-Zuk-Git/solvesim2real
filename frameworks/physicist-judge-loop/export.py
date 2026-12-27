@@ -106,27 +106,27 @@ SEND_LINE = re.compile(r"^(SEND|HOLD)\s+\S+")
 
 
 REASON = re.compile(r"^((?:ACCEPT|REJECT|SEND|HOLD)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?)\s*:.*$")
-VERDICT_QUOTE = re.compile(r"""(?:^\s*|(?<=`))(?P<verdict>(?:ACCEPT|REJECT)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?|(?:SEND|HOLD)\s+\S+|BASE\s+(?:yes|no))\s*:""")
 REASON_PLACEHOLDER = "(the human's reason, not published)"
+DISTINCTIVE_WORDS = 4   # a reason of this many words is taken out wherever it stands
+# a verdict on a case or fix, wherever a line quotes it: `ACCEPT <id> | BASE no`, **REJECT <id>**, "HOLD <id>", BASE no
+VERDICT_QUOTE = r"""(?<![\w-])(?:(?:ACCEPT|REJECT|SEND|HOLD)\s+[`*_]*[\w.-]+-[RF]\d+(?![\w-])[`*_]*(?:\s*\|\s*BASE\s+(?:yes|no))?""" \
+                r"""|BASE\s+(?:yes|no))[`*_"']*"""
 
 
 def redact_reasons(text: str, reasons: list[str]) -> str:
-    """Replace the human's reasons only in a verdict line or a backtick-quoted verdict (`ACCEPT <id> | BASE no:
-    <reason>`, `BASE no: <reason>`), never in ordinary prose."""
-    if not reasons:
-        return text
-    out = []
-    for line in text.splitlines(keepends=True):
-        m = VERDICT_QUOTE.search(line)
-        if not m:
-            out.append(line)
+    """Take the human's reasons out of text.  A distinctive one goes wherever it stands, also wrapped over lines; a short one,
+    such as `no`, only right after a verdict that is quoted, because the same words occur in ordinary prose."""
+    for why in reasons:
+        words = why.rstrip(".! ").split()
+        if not words:
             continue
-        head, tail = line[:m.end("verdict")], line[m.end("verdict"):]
-        for why in reasons:
-            if why:
-                tail = re.sub(r"\s*:\s*" + re.escape(why), "", tail).replace(why, REASON_PLACEHOLDER)
-        out.append(head + tail)
-    return "".join(out)
+        rx = r"(?:\s|[>#*](?=\s))+".join(map(re.escape, words))   # a quoted block may put > at the start of its lines
+        text = re.sub(rf"(?P<verdict>{VERDICT_QUOTE})\s*:(?P<close>[`*_]*)\s*(?P<q>[\"'`*_]*){rx}(?P=q)(?!\w)",
+                      r"\g<verdict>\g<close>", text)
+        if len(words) >= DISTINCTIVE_WORDS:
+            text = re.sub(r"\s*:\s*" + rx, "", text)
+            text = re.sub(rx, REASON_PLACEHOLDER, text)
+    return text
 
 
 def verdict_only(f: Path, rx) -> str:

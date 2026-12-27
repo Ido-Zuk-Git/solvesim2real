@@ -54,6 +54,44 @@ class ExportReasonRedaction(unittest.TestCase):
             self.assertNotIn("BASE no: no", copied)
             self.assertNotIn("(the human's reason, not published) issue here", copied)
 
+    LONG = "the vendor told me privately that it changes"
+
+    def test_long_reason_is_removed_everywhere(self):
+        for before, after in (
+                ("The human said: {}.", "The human said."),
+                ("> ACCEPT s-R01 | BASE no: {}", "> ACCEPT s-R01 | BASE no"),
+                ("- ACCEPT s-R01 | BASE no: {}", "- ACCEPT s-R01 | BASE no"),
+                ('Verdict "ACCEPT s-R01 | BASE no: {}"', 'Verdict "ACCEPT s-R01 | BASE no"'),
+                ("**REJECT s-R01**: {}", "**REJECT s-R01**"),
+                ("Because {}, we stopped.", "Because (the human's reason, not published), we stopped.")):
+            with self.subTest(before=before):
+                self.assertEqual(export.redact_reasons(before.format(self.LONG), [self.LONG]), after)
+                self.assertEqual(export.redact_reasons(before.format(self.LONG), [self.LONG + "."]), after)
+
+    def test_long_reason_wrapped_over_lines_is_removed(self):
+        got = export.redact_reasons("> He said the vendor told me\n> privately that it changes, so no.\n", [self.LONG])
+        self.assertEqual(got, "> He said (the human's reason, not published), so no.\n")
+
+    def test_short_reason_is_removed_after_any_quoted_verdict(self):
+        for before, after in (
+                ("ACCEPT s-R01 | BASE no: no", "ACCEPT s-R01 | BASE no"),
+                ("> ACCEPT s-R01 | BASE no: no", "> ACCEPT s-R01 | BASE no"),
+                ("- REJECT s-R01: no", "- REJECT s-R01"),
+                ('Verdict "ACCEPT s-R01 | BASE no: no", no more.', 'Verdict "ACCEPT s-R01 | BASE no", no more.'),
+                ("**REJECT s-R01**: no", "**REJECT s-R01**"),
+                ("**REJECT s-R01:** no", "**REJECT s-R01**"),
+                ("**REJECT s-R01: no**", "**REJECT s-R01**"),
+                ('HOLD `s-F01`: "no"', "HOLD `s-F01`"),
+                ("The base decision: BASE no: no.", "The base decision: BASE no.")):
+            with self.subTest(before=before):
+                self.assertEqual(export.redact_reasons(before, ["no"]), after)
+
+    def test_short_reason_leaves_prose_alone(self):
+        for text in ("No change is needed; no issue here.", "Result: no.", "Please SEND it: no later.",
+                     "We ACCEPT this: no problem.", "ACCEPT s-R01: nothing else", "| Q6 | no | documented: no |"):
+            with self.subTest(text=text):
+                self.assertEqual(export.redact_reasons(text, ["no"]), text)
+
 
 if __name__ == "__main__":
     unittest.main()
