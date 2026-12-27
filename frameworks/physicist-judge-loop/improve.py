@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import json
 import os
 import re
 import shlex
@@ -131,16 +132,31 @@ def ask_user(no_ask: bool) -> list[str]:
     return out
 
 
+def run_day() -> str:
+    """The day of the first launch in logs/launches.jsonl, else today (the same day export.py uses)."""
+    days = []
+    f = HERE / "logs" / "launches.jsonl"
+    if f.is_file():
+        for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
+            try:
+                start = json.loads(line).get("start")
+            except (ValueError, AttributeError):
+                continue
+            if isinstance(start, str) and len(start) >= 10:
+                days.append(start[:10])
+    return min(days) if days else datetime.date.today().isoformat()
+
+
 def default_run_id(contributor=None, today=None) -> str:
-    day = today or datetime.date.today().isoformat()
-    return f"{day}-{contributor}-r1" if contributor else f"{day}-r1"
+    day = today or run_day()
+    return f"{day}-{contributor or 'anonymous'}-r1"
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--run-id", help="default: <date>-<contributor>-r1 with --contributor, else <date>-r1")
-    ap.add_argument("--contributor", help="your GitHub user name; included in the default run id")
+    ap.add_argument("--run-id", help="default: <first launch day>-<contributor>-r1 (contributor defaults to anonymous)")
+    ap.add_argument("--contributor", help="your GitHub user name; included in the default run id (default: anonymous)")
     ap.add_argument("--suggestion", action="append", default=[], help="a suggestion of yours (repeatable)")
     ap.add_argument("--no-ask", action="store_true", help="do not ask for suggestions")
     ap.add_argument("--out", type=Path, default=HERE / "improvement.md")

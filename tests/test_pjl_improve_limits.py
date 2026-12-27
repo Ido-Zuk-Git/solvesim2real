@@ -1,5 +1,6 @@
 """Regression tests for improve.py: enforce MAX_CHARS on first write and optional contributor run id."""
 import datetime
+import importlib.util
 import json
 import re
 import subprocess
@@ -7,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 FW = REPO / "frameworks" / "physicist-judge-loop"
@@ -46,13 +48,26 @@ class ImproveLimits(unittest.TestCase):
         out = self.dir / "default.md"
         r = self.run_improve("--no-ask", "--suggestion", "hi", "--out", str(out))
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn(f"run {today}-r1", out.read_text().splitlines()[0])
+        self.assertIn(f"run {today}-anonymous-r1", out.read_text().splitlines()[0])
 
         out2 = self.dir / "explicit.md"
         r = self.run_improve("--no-ask", "--contributor", "octocat", "--run-id", "custom-1", "--suggestion", "hi",
                              "--out", str(out2))
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("run custom-1", out2.read_text().splitlines()[0])
+
+    def test_run_id_uses_first_launch_day(self):
+        spec = importlib.util.spec_from_file_location("improve_limits_under_test", IMPROVE)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        pjl = self.dir / "pjl"
+        (pjl / "logs").mkdir(parents=True)
+        (pjl / "logs" / "launches.jsonl").write_text(
+            json.dumps({"phase": "scout", "nn": 1, "start": "2026-12-01T10:00:00+00:00"}) + "\n" +
+            json.dumps({"phase": "scout", "nn": 2, "start": "2026-12-02T09:00:00+00:00"}) + "\n")
+        with mock.patch.object(mod, "HERE", pjl):
+            self.assertEqual(mod.default_run_id("octocat"), "2026-12-01-octocat-r1")
+            self.assertEqual(mod.default_run_id(), "2026-12-01-anonymous-r1")
 
     def test_invalid_contributor(self):
         out = self.dir / "bad.md"
