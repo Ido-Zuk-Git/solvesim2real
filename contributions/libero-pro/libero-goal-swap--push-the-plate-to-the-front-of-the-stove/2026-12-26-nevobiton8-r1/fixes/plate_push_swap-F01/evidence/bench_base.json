@@ -1,0 +1,228 @@
+{
+ "RethinkGripper": {
+  "neq": 0,
+  "nu": 2,
+  "njnt": 3,
+  "joint_links": [],
+  "free": {
+   "open": [
+    -0.011887836106959017,
+    0.011887836106959017
+   ],
+   "closed": [
+    0.011836629009077101,
+    -0.011836629009077101
+   ],
+   "max_mismatch": 0.0,
+   "t95_close_s": [
+    0.15,
+    0.15
+   ]
+  },
+  "push": {
+   "force": 25,
+   "end_travel": [
+    0.02359314089267694,
+    0.00023614589769154273
+   ],
+   "max_mismatch": 0.023670353278612166
+  }
+ },
+ "PandaGripper": {
+  "neq": 0,
+  "nu": 2,
+  "njnt": 3,
+  "joint_links": [],
+  "free": {
+   "open": [
+    0.03955617176879978,
+    -0.03955617176879978
+   ],
+   "closed": [
+    0.0004998954611717305,
+    -0.0004998954611717305
+   ],
+   "max_mismatch": 0.0,
+   "t95_close_s": [
+    0.34400000000000003,
+    0.34400000000000003
+   ]
+  },
+  "push": {
+   "force": 25,
+   "end_travel": [
+    0.03974942875840742,
+    -0.00025906083627637994
+   ],
+   "max_mismatch": 0.04013975829978957
+  }
+ },
+ "JacoThreeFingerGripper": {
+  "neq": 3,
+  "nu": 3,
+  "njnt": 7,
+  "joint_links": []
+ },
+ "JacoThreeFingerDexterousGripper": {
+  "neq": 3,
+  "nu": 3,
+  "njnt": 7,
+  "joint_links": []
+ },
+ "WipingGripper": {
+  "neq": 0,
+  "nu": 0,
+  "njnt": 1,
+  "joint_links": []
+ },
+ "Robotiq85Gripper": {
+  "neq": 0,
+  "nu": 2,
+  "njnt": 7,
+  "joint_links": [],
+  "free": {
+   "open": [
+    -0.051048021169001825,
+    -0.05104802116900179
+   ],
+   "closed": [
+    0.4364604867106694,
+    0.4363601002141438
+   ],
+   "max_mismatch": 0.01175265795054442,
+   "t95_close_s": [
+    1.058,
+    1.054
+   ]
+  },
+  "push": {
+   "force": 3,
+   "end_travel": [
+    0.07041195645666982,
+    -0.00011097577061810332
+   ],
+   "max_mismatch": 0.0854909142826271
+  }
+ },
+ "Robotiq140Gripper": {
+  "neq": 4,
+  "nu": 2,
+  "njnt": 7,
+  "joint_links": [],
+  "free": {
+   "open": [
+    0.01666588057232228,
+    -0.011207640371993906
+   ],
+   "closed": [
+    0.49477870787263034,
+    -0.4688707980903219
+   ],
+   "max_mismatch": 0.04763133440646139,
+   "t95_close_s": [
+    0.038,
+    0.042
+   ]
+  },
+  "push": {
+   "force": 3,
+   "end_travel": [
+    0.10881903027182334,
+    -2.1796856517260904e-06
+   ],
+   "max_mismatch": 0.12236803404287305
+  }
+ },
+ "RobotiqThreeFingerGripper": {
+  "neq": 7,
+  "nu": 4,
+  "njnt": 12,
+  "joint_links": [
+   [
+    "gripper0_palm_finger_2_joint",
+    "gripper0_palm_finger_1_joint"
+   ]
+  ]
+ },
+ "RobotiqThreeFingerDexterousGripper": {
+  "neq": 7,
+  "nu": 4,
+  "njnt": 12,
+  "joint_links": [
+   [
+    "gripper0_palm_finger_2_joint",
+    "gripper0_palm_finger_1_joint"
+   ]
+  ]
+ },
+ "BDGripper": {
+  "neq": 0,
+  "nu": 1,
+  "njnt": 2,
+  "joint_links": []
+ },
+ "InspireLeftHand": {
+  "neq": 0,
+  "nu": 12,
+  "njnt": 13,
+  "joint_links": []
+ },
+ "InspireRightHand": {
+  "neq": 0,
+  "nu": 12,
+  "njnt": 13,
+  "joint_links": []
+ },
+ "FourierLeftHand": {
+  "neq": 0,
+  "nu": 11,
+  "njnt": 12,
+  "joint_links": []
+ },
+ "FourierRightHand": {
+  "neq": 0,
+  "nu": 11,
+  "njnt": 12,
+  "joint_links": []
+ },
+ "XArm7Gripper": {
+  "neq": 3,
+  "nu": 1,
+  "njnt": 7,
+  "joint_links": [
+   [
+    "gripper0_left_driver_joint",
+    "gripper0_right_driver_joint"
+   ]
+  ],
+  "free": {
+   "open": [
+    0.004478000387660257,
+    0.0044781325593201676
+   ],
+   "closed": [
+    0.8216257581012036,
+    0.8216257581090625
+   ],
+   "max_mismatch": 1.9292382170965627e-07,
+   "t95_close_s": [
+    0.258,
+    0.258
+   ]
+  },
+  "push": {
+   "force": 3,
+   "end_travel": [
+    0.007196894270758328,
+    0.006416985993574192
+   ],
+   "max_mismatch": 0.000779908277184136
+  }
+ },
+ "SuctionGripper": {
+  "neq": 0,
+  "nu": 1,
+  "njnt": 1,
+  "joint_links": []
+ }
+}

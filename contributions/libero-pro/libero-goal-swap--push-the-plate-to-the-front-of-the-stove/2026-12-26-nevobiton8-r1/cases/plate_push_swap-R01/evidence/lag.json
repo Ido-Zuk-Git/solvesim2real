@@ -1,0 +1,20 @@
+{
+ "as_is": {
+  "h_mm": {
+   "3.6": 15.0,
+   "4.4": 34.7,
+   "6.4": 54.5
+  },
+  "plate_displacement_3.6_to_4.4_s_mm": 42.3,
+  "hand_displacement_3.6_to_4.4_s_mm": 60.6
+ },
+ "corrected": {
+  "h_mm": {
+   "3.6": 11.2,
+   "4.4": 25.7,
+   "6.4": 44.2
+  },
+  "plate_displacement_3.6_to_4.4_s_mm": 103.1,
+  "hand_displacement_3.6_to_4.4_s_mm": 117.4
+ }
+}
