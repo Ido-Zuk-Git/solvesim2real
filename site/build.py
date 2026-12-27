@@ -19,8 +19,9 @@ Data: data/index.json (the Ledger), the hero's per-benchmark PR counts inline in
 state of a case (STATES) is read from the registry's counters: a PR closed without merging counts as sent.  A case with
 no progress record but an open "Claim: <benchmark> / <case>" issue (--claims, see load_claims()) counts as work started
 and its Ledger row names who claimed it.  Contract files
-(explanations with their media, videos, diffs) are copied from contributions/ to files/, only of types a browser does not
-run (see Site.copy()); a link to any other file goes to GitHub.  Writes CNAME and .nojekyll.
+(videos, pictures, diffs) are copied from contributions/ to files/, only of types a browser does not run (see
+Site.copy()); a link to any other file goes to GitHub.  An explanation is shown inside its finding's page only (see
+Site.explanation()): a page of a contributor's own on this address could pass for one of the project's.  Writes CNAME and .nojekyll.
 All markup is in site/templates.py, all styling in site/static/style.css, all script in site/static/site.js (the table)
 and site/static/hero.js (the home page hero).
 """
@@ -35,6 +36,7 @@ import shutil
 import sys
 import time
 import urllib.parse
+from html import unescape
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -49,7 +51,7 @@ GITHUB_USER = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$")   # a plain Git
 START_PROMPT = HERE.parent / "START_PROMPT.md"   # the prompt to paste into a coding agent (home page, #correct)
 CNAME = "solvesim2real.com"
 AGENT_CODE = {"claude-code": "cc", "codex": "cx", "gemini-cli": "ge", "human": "hu"}
-_SRC_RE = re.compile(r"""(?<![\w-])(?:src|poster|href)\s*=\s*["']([^"'#?]+)""", re.I)
+_REF_RE = re.compile(r"""((?<![\w-])(?:src|poster|href)\s*=\s*["'])([^"'#?]*)""", re.I)
 
 
 EXPLANATION_CSP = ("default-src 'none'; img-src 'self' data:; media-src 'self' data:; style-src 'unsafe-inline'; "
@@ -145,26 +147,24 @@ class Site:
         return self.reg.frameworks.get(fid) or {"id": fid, "name": fid, "phases": [], "agent_signature": []}
 
     # ---------------------------------------------------------------- contract files
-    def copy(self, link: str, explanation=False) -> bool:
-        """Publish one contributed file under files/.  -> False when it is not served from here: not a regular file inside
-        contributions/, or a type a browser may run.  HTML only as a finding's explanation, behind a content policy."""
+    def own_file(self, link: str) -> bool:
+        """A regular file inside contributions/: not missing, and no path or symbolic link (also of a folder above it) that
+        leaves it."""
+        src = self.root / link
+        return link.startswith("contributions/") and src.is_file() and src.resolve() == self.root.resolve() / link
+
+    def copy(self, link: str) -> bool:
+        """Publish one contributed file under files/.  -> False when it is not served from here: not a file of
+        contributions/, or a type a browser may run (HTML always: see explanation())."""
         link = os.path.normpath(link).replace(os.sep, "/")
         src = self.root / link
         if link in self.copied:
             return True
-        if not link.startswith("contributions/") or not src.is_file() or src.resolve() != self.root.resolve() / link:
-            return False   # a path that leaves contributions/, missing, or a symbolic link (also of a folder above it)
+        if not self.own_file(link):
+            return False
         kind = src.suffix.lower()
         dst = self.out / "files" / link
-        if kind in (".html", ".htm") and explanation:   # opened on its own page: nothing may run or load
-            doc = src.read_text(encoding="utf-8-sig", errors="replace")
-            if re.search(r"http-equiv", doc, re.I):   # a refresh is not covered by the policy
-                return False
-            # the policy comes before anything of the file, so nothing in it can comment it out or precede it
-            head = f'<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{EXPLANATION_CSP}">'
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            dst.write_text(head + "\n" + doc, encoding="utf-8")
-        elif kind in R.PUBLISH_SUFFIXES or (kind == ".svg" and not R.check_svg(src)):
+        if kind in R.PUBLISH_SUFFIXES or (kind == ".svg" and not R.check_svg(src)):
             dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
         else:
@@ -172,9 +172,37 @@ class Site:
         self.copied.add(link)
         return True
 
-    def file_href(self, link: str | None, root: str, explanation=False) -> str | None:
-        """A record link -> an href: https URLs as they are; repository files copied to files/ (an explanation with its
-        media), or on GitHub when the site does not serve them."""
+    def explanation(self, link: str | None, root: str) -> str | None:
+        """The text of a finding's explanation, for the frame in its page (iframe srcdoc): it has no address of its own.
+        Its media are copied to files/ and named from the page that holds the frame.  -> None when it is not shown here."""
+        link = os.path.normpath(link or "").replace(os.sep, "/")
+        if not link.lower().endswith((".html", ".htm")) or not self.own_file(link):
+            return None
+        doc = (self.root / link).read_text(encoding="utf-8-sig", errors="replace")
+        if re.search(r"http-equiv", doc, re.I):   # a refresh is not covered by the policy
+            return None
+        base = Path(link).parent
+
+        def ref(m):
+            path = m[2]
+            if not path:   # a place in the explanation itself; a bare "#x" would mean the page around the frame
+                return m[1] + ("about:srcdoc" if m.string[m.end():m.end() + 1] == "#" else "")
+            if re.match(r"[a-zA-Z][\w+.-]*:|/", path):
+                return m[0]
+            return m[1] + (self.file_href(os.path.normpath(base / path).replace(os.sep, "/"), root) or path)
+
+        def tag(m):
+            t = _REF_RE.sub(ref, m[0])
+            if m[1].lower() == "a" and re.search(r"""(?<![\w-])href\s*=\s*["']https?:""", t, re.I) and not re.search(r"\btarget\s*=", t, re.I):
+                t = t[:2] + ' target="_blank" rel="noopener"' + t[2:]   # other sites, GitHub too, refuse to open in a frame
+            return t
+        # the policy comes before anything of the file, so nothing in it can comment it out or precede it
+        head = f'<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{EXPLANATION_CSP}">'
+        return head + "\n" + R._TAG_RE.sub(tag, doc)
+
+    def file_href(self, link: str | None, root: str) -> str | None:
+        """A record link -> an href: https URLs as they are; repository files copied to files/, or on GitHub when the site
+        does not serve them."""
         if not link:
             return None
         if link.startswith("https://"):
@@ -184,13 +212,8 @@ class Site:
             return None
         if (self.root / link).is_dir():
             return f"{self.repo_url}/tree/main/{urllib.parse.quote(link)}"
-        if not self.copy(link, explanation):
+        if not self.copy(link):
             return f"{self.repo_url}/blob/main/{urllib.parse.quote(link)}" if (self.root / link).is_file() else None
-        if explanation:
-            base = Path(link).parent
-            for ref in _SRC_RE.findall((self.root / link).read_text(encoding="utf-8", errors="replace")):
-                if not re.match(r"^[a-zA-Z][\w+.-]*:|^/", ref):
-                    self.copy((base / ref).as_posix())
         return f"{root}files/{link}"
 
     # ---------------------------------------------------------------- per record
@@ -479,13 +502,17 @@ class Site:
         if made == "demo":
             note = (note + " " if note else "") + "Made with the framework's demo correction, not yet with the correction sent upstream."
         ex = f.get("explanation")
+        doc = self.explanation(ex, root)
+        if doc is not None:   # where the explanation used to be: links to it that were shared still lead somewhere
+            up = "../" * len(Path("files", ex).parent.parts)
+            self.write(f"files/{os.path.normpath(ex)}", T.moved_page(up + urllib.parse.quote(fhref)))
         cor = dict(f.get("correction") or {})
         if cor:
             cor["diff_href"] = self.file_href(cor.get("diff"), root)
         self.write(fhref, T.finding_page({
             "b": bv, "case": case, "sim_href": sim_href, "run_id": run["id"],
-            "f": f, "videos": videos, "video_note": note, "explanation_href": self.file_href(ex, root, explanation=True),
-            "explanation_external": bool(ex and ex.startswith("https://")), "hv": f.get("human_verification"),
+            "f": f, "videos": videos, "video_note": note, "explanation_doc": doc,
+            "explanation_href": self.file_href(ex, root), "hv": f.get("human_verification"),
             "correction": cor or None, "pr": f.get("upstream_pr"), "contributor": f.get("contributor"),
             "links": [{"label": l["label"], "href": self.file_href(l["href"], root)} for l in f.get("links") or []]}, root))
 
@@ -509,13 +536,7 @@ def single_file(out: Path, rel: str, dest: Path) -> int:
 
     def data_uri(target: Path) -> str:
         mt = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
-        body = target.read_bytes()
-        if target.suffix == ".html":   # an explanation in a frame: its own media inlined first, so the frame is whole
-            inner = re.sub(r'\b(src)="([^"#:]+)"', lambda m: (f'{m.group(1)}="{data_uri(target.parent / m.group(2))}"'
-                                                                if (target.parent / m.group(2)).is_file() else m.group(0)),
-                           body.decode("utf-8"))
-            body = inner.encode("utf-8")
-        return f"data:{mt};base64,{base64.b64encode(body).decode()}"
+        return f"data:{mt};base64,{base64.b64encode(target.read_bytes()).decode()}"
 
     def media(m):
         attr, ref = m.group(1), m.group(2)
@@ -524,6 +545,8 @@ def single_file(out: Path, rel: str, dest: Path) -> int:
             return f'{attr}="{data_uri(target)}"'
         return m.group(0)
     html = re.sub(r'\b(src)="([^"#:]+)"', media, html)
+    html = re.sub(r'\bsrcdoc="([^"]*)"', lambda m: 'srcdoc="' + T.e(re.sub(r'\b(src|poster)="([^"#:]+)"', media, unescape(m[1]))) + '"',
+                  html)   # an explanation in its frame
 
     def anchor(m):
         ref = m.group(1)

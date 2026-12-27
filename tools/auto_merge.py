@@ -313,6 +313,7 @@ def act(gh, plan: dict, config: Path | None = None) -> str:
     gh("PUT", f"pulls/{n}/merge", {"merge_method": "squash", "sha": sha, "commit_title": str(m["title"])[:200],
                                    "commit_message": "Merged automatically (tools/auto_merge.py)."})
     start(gh, "pages.yml")
+    start(gh, "validate.yml")     # main as it is now, for the record and the badge
     start(gh, "auto-merge.yml")   # the next pull request, against the new main
     say(gh, n, f"{MARK}\nAll checks pass now; merged automatically.", only_edit=True)
     claims = close_claims(gh, pr, *m["case"])   # last: the merge stands and the site is built even if this fails

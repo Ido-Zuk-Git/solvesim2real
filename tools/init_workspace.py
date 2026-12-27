@@ -11,7 +11,7 @@ these into the progress record) and WORKSPACE/SIMULATION.json, the pointer to th
 on: the registry entry of the benchmark (without its case list, with its `simulator_repo` URL) and of the case; a
 framework's first role starts from it.  It also lists `known_findings`: what the runs in registry/progress/ already
 found on the same simulator (any case, of any benchmark), so that a run does not find it again; the title and claim
-only for runs whose texts a maintainer has read (registry/vouched.json).  --benchmark and --case are required (unless --no-simulation, for working on a
+only for runs whose texts a maintainer has read as they are now (registry/vouched.json).  --benchmark and --case are required (unless --no-simulation, for working on a
 framework itself).  CASE is the case id; its name, or its id in any letter case, is accepted when only one case has
 it.  Then, on a terminal, runs the framework's own `setup` command (framework.json), in
 which the framework asks you which coding agent and model fills each of its agent slots; choosing agents is the
@@ -75,7 +75,7 @@ def known_findings(reg, simulator_repo) -> list[dict]:
     """The findings of every run recorded on this simulator (by its repository), whatever the case or benchmark: the
     same simulator code is behind them all.  Their states are those of this checkout.  The list is read by agents that
     can run commands, and a contributor wrote its texts: title and claim are given only for the runs in
-    registry/vouched.json, whose texts a maintainer has read; for the others both are null."""
+    registry/vouched.json, and only while they are the texts a maintainer has read; for the others both are null."""
     want, out = repo_key(simulator_repo), []
     if not want:
         return out
@@ -84,7 +84,7 @@ def known_findings(reg, simulator_repo) -> list[dict]:
             repo = (run.get("simulator") or {}).get("repo") or (reg.benchmarks.get(bid) or {}).get("simulator_repo")
             if repo_key(repo) != want:
                 continue
-            read = f"{bid}/{R.slug(cid)}/{run.get('id')}" in reg.vouched
+            read = reg.has_read(f"{bid}/{R.slug(cid)}/{run.get('id')}", run)
             for f in run.get("findings") or []:
                 pr = f.get("upstream_pr") or {}
                 out.append({"id": f.get("id"), "benchmark": bid, "case": cid, "run": run.get("id"),

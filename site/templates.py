@@ -406,9 +406,15 @@ def pr_state(pr: dict | None) -> str:
     return (pr or {}).get("state") or "not yet tracked"
 
 
+def moved_page(href: str) -> str:
+    """Where an explanation used to have a page of its own: leads to its finding's page."""
+    return (f'<!doctype html><meta charset="utf-8"><title>Moved</title><meta name="robots" content="noindex">'
+            f'<meta http-equiv="refresh" content="0; url={e(href)}"><p><a href="{e(href)}">This explanation is on its finding\'s page.</a></p>')
+
+
 def finding_page(v: dict, root: str) -> str:
     """v: b (website), case, sim_href, run_id, f {id, title, claim, status}, videos [{label, href}], video_note,
-    explanation_href, explanation_external, hv, correction (+ diff_href), pr, contributor, links [{label, href}]"""
+    explanation_doc (its text, shown here) or explanation_href (it is elsewhere), hv, correction (+ diff_href), pr, contributor, links [{label, href}]"""
     f = v["f"]
     if v["videos"]:
         figs = "".join(f'<figure><video controls muted loop playsinline preload="metadata" src="{e(x["href"])}"></video>'
@@ -417,16 +423,16 @@ def finding_page(v: dict, root: str) -> str:
         vids = f'<div class="vbig{one}">{figs}</div><p class="sub">{e(v["video_note"])}</p>'
     else:
         vids = '<div class="ph-empty">Before / after videos: not submitted yet.</div>'
-    eh = v.get("explanation_href")
-    if eh and not v.get("explanation_external"):
-        # sandbox without allow-scripts: the explanation can never run script (the validator also refuses any); the
-        # same origin lets its media load and lets this page fit the frame to the explanation's height.
+    eh, doc = v.get("explanation_href"), v.get("explanation_doc")
+    if doc:
+        # the text is in the page, not at an address of its own.  sandbox without allow-scripts: it can never run script (the
+        # validator also refuses any); the same origin lets its media load and lets this page fit the frame to its height.
         fit = "try{var d=this.contentDocument.documentElement;this.style.height=(d.scrollHeight+24)+'px'}catch(x){}"
         expl = (f'<iframe class="expl" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" '
-                f'referrerpolicy="no-referrer" src="{e(eh)}" title="Explanation of {e(f["id"])}" onload="{e(fit)}"></iframe>'
-                f'<p class="sub"><a href="{e(eh)}">Open the explanation on its own page</a></p>')
+                f'referrerpolicy="no-referrer" srcdoc="{e(doc)}" title="Explanation of {e(f["id"])}" onload="{e(fit)}"></iframe>'
+                f'<p class="sub">Written by the contributor of this run. <a href="{e(eh)}">Source on GitHub</a></p>')
     elif eh:
-        expl = f'<p><a href="{e(eh)}">Read the explanation (hosted elsewhere)</a></p>'
+        expl = f'<p><a href="{e(eh)}">Read the explanation (not on this website)</a></p>'
     else:
         expl = '<div class="ph-empty">Explanation: not submitted yet.</div>'
     hv = v.get("hv") or {}
