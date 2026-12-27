@@ -418,6 +418,8 @@ case's explanation, and SEND / HOLD buttons.
 **`python3 pjl/render.py PAGE.html --out DIR [--width 1100] [--phone] [--dark] [--at S ...] [--select [CSS]]`** renders an HTML
 page (`explanation.html`, `card.html`) with a headless browser, so that you can look at it; there is no other way to see
 what a page looks like. Open the PNGs with an image reader.
+Every render first removes the `page_*.png` and `el_*.png` of an earlier one from DIR: give each render whose images you
+want to keep (`--dark`, `--phone`, another `--at`) its own `--out` folder.
 - `DIR/page_01.png`, `page_02.png`, ...: the full page in tiles of at most 1600 px height, top to bottom.
 - `--phone`: 400 px wide (default 1100, or `--width W`). `--dark`: dark colour scheme (`prefers-color-scheme: dark`).
 - `--at 0 1.5 3`: freezes every SVG and CSS animation at exactly those seconds after load and writes `page_t<S>_NN.png`

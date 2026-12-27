@@ -60,7 +60,7 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
      expander, the logs, the code or your own checks is a failure;
    - **the rendered page:** do check 1 with `python3 pjl/render.py <casedir>/explanation.html --out
      <casedir>/runs/judge/render_light --select`, then `--dark`, `--phone` and `--open-details` (`--at` several times for each
-     animation), and open the PNGs figure by figure: overlapping or clipped labels, an unlabelled arrow, a figure
+     animation), each with its own `--out` folder (a render removes the images of the one before it from its folder), and open the PNGs figure by figure: overlapping or clipped labels, an unlabelled arrow, a figure
      illegible at phone width or in dark mode, a sign the figure does not show, broken glyphs, missing images and
      horizontal overflow are failures;
    - **the first-year reader test** was run on the finished page and `<casedir>/runs/reader/response.md` answers every item. An item

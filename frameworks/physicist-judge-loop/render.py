@@ -8,7 +8,8 @@ Writes DIR/page_01.png, page_02.png, ... : the full page cut into tiles of at mo
 top, so each can be opened with an image reader.  --phone renders at 400 px width; --dark emulates
 prefers-color-scheme: dark (light otherwise); --width sets the width (default 1100, ignored with --phone).
 --open-details opens every <details> expander before capturing (by default the page is captured as loaded, with them
-closed, which is how a reader first sees it).  Old generated tiles (page_*.png, el_*.png) in DIR are removed first.
+closed, which is how a reader first sees it).  Old generated tiles (page_*.png, el_*.png) in DIR are removed first:
+use a separate --out for each render whose images you want to keep.
 --at 0 1.5 3 freezes every animation at exactly those times after load (SVG SMIL via setCurrentTime, CSS animations and
 transitions via Animation.currentTime, also inside shadow roots) and writes page_t<sec>_NN.png per time; without --at
 the page is captured once, as loaded, with animations running (timing then arbitrary).  <video> elements are not

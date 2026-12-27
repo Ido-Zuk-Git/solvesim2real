@@ -488,7 +488,7 @@ Figure 1 or a separate construction figure next to the step.
 
 ### Checks before finishing (the Investigator; the Judge repeats the first three)
 1. **Look at the page.** Render with `pjl/render.py` (light, `--dark`, `--phone`; animations with `--at` at several
-   times; `--select` for each figure), open the PNGs and fix every overlap, clipped label, broken glyph, unreadable
+   times; `--select` for each figure; a separate `--out` folder per render, which clears it first), open the PNGs and fix every overlap, clipped label, broken glyph, unreadable
    diagram and missing image. Judge the page from the images, not from the source. `render.py` shows the page as
    loaded, with every `<details>` closed; add `--open-details` to see their content.
 2. **Walk the symbols.** Go through the page symbol by symbol (equations, axes, tables, captions, sentences, expanders)
