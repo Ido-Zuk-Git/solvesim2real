@@ -178,7 +178,12 @@ def parent(argv):
     if avail < need:
         print(f"render.py: only {avail} MB available (< {need} MB): refusing to start", file=sys.stderr)
         return 6
-    lock = open(LOCK, "a")
+    try:
+        LOCK.parent.mkdir(parents=True, exist_ok=True)
+        lock = open(LOCK, "a")
+    except OSError as e:
+        print(f"render.py: cannot create or open lock file {LOCK}: {e}", file=sys.stderr)
+        return 1
     try:
         os.chmod(LOCK, 0o666)
     except OSError:
@@ -192,6 +197,7 @@ def parent(argv):
     r = subprocess.run([str(HERE / "capped.sh"), sys.executable, str(Path(__file__).resolve()), *argv], env=env)
     if r.returncode in (137, -9):
         print(f"render.py: killed by the {cap} memory cap", file=sys.stderr)
+    lock.close()
     return r.returncode
 
 
