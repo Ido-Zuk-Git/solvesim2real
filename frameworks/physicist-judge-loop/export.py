@@ -106,6 +106,27 @@ SEND_LINE = re.compile(r"^(SEND|HOLD)\s+\S+")
 
 
 REASON = re.compile(r"^((?:ACCEPT|REJECT|SEND|HOLD)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?)\s*:.*$")
+VERDICT_QUOTE = re.compile(r"(?P<verdict>(?:ACCEPT|REJECT)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?|(?:SEND|HOLD)\s+\S+|BASE\s+(?:yes|no))\s*:")
+REASON_PLACEHOLDER = "(the human's reason, not published)"
+
+
+def redact_reasons(text: str, reasons: list[str]) -> str:
+    """Replace the human's reasons only where a line quotes a verdict (`ACCEPT <id> | BASE no: <reason>`, `BASE no:
+    <reason>`), never in ordinary prose."""
+    if not reasons:
+        return text
+    out = []
+    for line in text.splitlines(keepends=True):
+        m = VERDICT_QUOTE.search(line)
+        if not m:
+            out.append(line)
+            continue
+        head, tail = line[:m.end("verdict")], line[m.end("verdict"):]
+        for why in reasons:
+            if why:
+                tail = re.sub(r"\s*:\s*" + re.escape(why), "", tail).replace(why, REASON_PLACEHOLDER)
+        out.append(head + tail)
+    return "".join(out)
 
 
 def verdict_only(f: Path, rx) -> str:
@@ -741,8 +762,7 @@ def main(argv=None) -> int:
             elif src.suffix in TEXT:
                 t = scrub_ws(src.read_text(encoding="utf-8", errors="replace"))
                 t = ATTRIBUTION.sub("", t)   # "Generated with <agent tool>" lines: not part of the results
-                for why in reasons:   # a quoted verdict keeps its decision, not the human's words
-                    t = re.sub(r"\s*:\s*" + re.escape(why), "", t).replace(why, "(the human's reason, not published)")
+                t = redact_reasons(t, reasons)   # a quoted verdict keeps its decision, not the human's words
                 # a kept file's mention of a left-out path, or of a workspace record that is never copied, says so
                 for o in omit + list(PRIVATE_RECORDS) + [c.name for c in HERE.glob("candidates*.md")]:
                     o_rel = o.split("/", 2)[2] if o.count("/") >= 2 else o
