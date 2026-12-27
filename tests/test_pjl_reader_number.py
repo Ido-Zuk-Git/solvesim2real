@@ -62,6 +62,13 @@ class ReaderNumbering(unittest.TestCase):
         (self.logs / "reader-02.jsonl").write_text("{}")
         self.assertEqual(reader.next_reader_number(self.logs), 8)
 
+    def test_report_without_transcript_uses_same_number_as_agentlib(self):
+        (self.logs / "reader-01.md").write_text("x")
+        reader = load("reader_number_report_only", self.ws / "pjl" / "reader.py")
+        lib = reader.choose_agents().shared()
+        self.assertEqual(reader.next_reader_number(self.logs), 2)
+        self.assertEqual(lib.next_run_number(self.logs, "reader"), 2)
+
     def test_report_and_transcript_same_number_still_increments(self):
         (self.logs / "reader-01.md").write_text("x")
         (self.logs / "reader-01.jsonl").write_text("{}")

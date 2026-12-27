@@ -63,6 +63,18 @@ def needs_model(a: dict) -> bool:
     return "{model}" in a.get("template", "")
 
 
+def next_run_number(logs: Path, phase: str) -> int:
+    """Next <phase>-NN number: one more than the highest NN over this log folder's .jsonl transcripts and .md reports."""
+    nums = []
+    for ext in ("jsonl", "md"):
+        for p in Path(logs).glob(f"{phase}-[0-9][0-9]*.{ext}"):
+            stem = p.stem
+            tail = stem[len(phase) + 1:] if stem.startswith(phase + "-") else ""
+            if tail.isdigit():
+                nums.append(int(tail))
+    return 1 + max(nums or [0])
+
+
 def build_argv(a: dict, model: str | None, prompt: str, ws: Path, final: Path) -> tuple[list[str], list[str]]:
     """-> (argv, the argv for logs with <prompt> in place of the prompt)."""
     subs = {"{prompt}": prompt, "{model}": model or "", "{workspace}": str(ws), "{final}": str(final)}
@@ -154,7 +166,7 @@ def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: st
     except OSError:
         print(f"agentlib: another launch is running (lock held on {logs / '.lock'}); one at a time", file=sys.stderr)
         return 3
-    nn = 1 + max([int(p.stem.rsplit("-", 1)[1]) for p in logs.glob(f"{phase}-[0-9][0-9]*.jsonl")] or [0])
+    nn = next_run_number(logs, phase)
     base = logs / f"{phase}-{nn:02d}"
     final = Path(f"{base}.final")
     argv, shown = build_argv(a, model, prompt, ws, final)
