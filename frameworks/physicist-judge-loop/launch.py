@@ -33,16 +33,30 @@ NEEDS = {"investigator": "case", "judge": "case", "corrector": "case", "reviewer
 MUST_EXIST = {"judge", "corrector", "reviewer"}   # the Investigator makes its case folder; the others need it
 
 
+CASE_ID = re.compile(r"(.+)-R([0-9]{2})")
+FIX_ID = re.compile(r"(.+)-F([0-9]{2})")
+
+
 def check_ids(role, case, fix, pjl):
-    """-> an error message, or None: the role's --case/--fix is given and, where it must, names an existing folder."""
+    """-> an error message, or None: the role's ids are given, their folders exist where required, and --case/--fix
+    name the same round."""
     need = NEEDS.get(role)
     if need and not (case if need == "case" else fix):
         return f"{role} needs --{need} <id>"
     for kind, x in (("case", case), ("fix", fix)):
-        if x and role in MUST_EXIST and need == kind and not (pjl / ("cases" if kind == "case" else "fixes") / x).is_dir():
+        if not x:
+            continue
+        if kind == "case" and role == "investigator":
+            continue   # the Investigator's case folder may be created by the orchestrator just before launch
+        if not (pjl / ("cases" if kind == "case" else "fixes") / x).is_dir():
             have = sorted(d.name for d in (pjl / ("cases" if kind == "case" else "fixes")).glob("*-[RF][0-9][0-9]")
                           if d.is_dir())
             return f"no {kind} '{x}' in pjl/{'cases' if kind == 'case' else 'fixes'}/ (there: {', '.join(have) or 'none yet'})"
+    if case and fix:
+        mc, mf = CASE_ID.fullmatch(case), FIX_ID.fullmatch(fix)
+        if not mc or not mf or mc.group(1) != mf.group(1) or mc.group(2) != mf.group(2):
+            return (f"--case '{case}' and --fix '{fix}' must be the same round: "
+                    f"<scene>-R<NN> and <scene>-F<NN>")
     return None
 
 
