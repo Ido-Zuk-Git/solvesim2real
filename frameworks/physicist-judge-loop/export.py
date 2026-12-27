@@ -599,7 +599,8 @@ def main(argv=None) -> int:
         if role == "uplift":
             outcome = first_line(up, "outcome") if l is [x for x in launches if x["role"] == "uplift"][-1] else None
         elif role == "scout":
-            outcome = ("candidates" if any(c["round"] == rnd for c in candidates) else "none") if rnd in tops else None
+            key = rnd if rnd in tops else None   # a candidates.md whose heading names no round counts for any round
+            outcome = ("candidates" if any(c["round"] == key for c in candidates) else "none") if key in tops else None
         elif role == "investigator":
             earlier = [x for x in launches[:i] if x["role"] == "investigator" and finding_of(x) == fnd]
             outcome = "answered_review" if earlier and inf.get("review") else ("withdrawn" if inf.get("withdrawn") else "case")
