@@ -47,14 +47,18 @@ def check_ids(role, case, fix, pjl):
         if not x:
             continue
         if kind == "case" and role == "investigator":
-            continue   # the Investigator's case folder may be created by the orchestrator just before launch
+            continue   # Investigator's case folder may be created by the orchestrator just before launch
         if not (pjl / ("cases" if kind == "case" else "fixes") / x).is_dir():
             have = sorted(d.name for d in (pjl / ("cases" if kind == "case" else "fixes")).glob("*-[RF][0-9][0-9]")
                           if d.is_dir())
             return f"no {kind} '{x}' in pjl/{'cases' if kind == 'case' else 'fixes'}/ (there: {', '.join(have) or 'none yet'})"
+    if case and not CASE_ID.fullmatch(case):
+        return f"--case '{case}' must be <scene>-R<NN>"
+    if fix and not FIX_ID.fullmatch(fix):
+        return f"--fix '{fix}' must be <scene>-F<NN>"
     if case and fix:
         mc, mf = CASE_ID.fullmatch(case), FIX_ID.fullmatch(fix)
-        if not mc or not mf or mc.group(1) != mf.group(1) or mc.group(2) != mf.group(2):
+        if mc.group(1) != mf.group(1) or mc.group(2) != mf.group(2):
             return (f"--case '{case}' and --fix '{fix}' must be the same round: "
                     f"<scene>-R<NN> and <scene>-F<NN>")
     return None

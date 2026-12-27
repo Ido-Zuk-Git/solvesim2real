@@ -68,6 +68,14 @@ class LaunchIds(unittest.TestCase):
             r = self.run_launch("judge", "--case", case, "--fix", fix, "--dry-run")
             self.assertEqual(r.returncode, 2, (case, fix, r.stderr))
 
+    def test_malformed_standalone_ids_rejected(self):
+        (self.ws / "pjl" / "cases" / "badfix").mkdir()
+        (self.ws / "pjl" / "fixes" / "badfix").mkdir()
+        for args in (("judge", "--case", "badfix", "--dry-run"), ("reviewer", "--fix", "badfix", "--dry-run")):
+            r = self.run_launch(*args)
+            self.assertEqual(r.returncode, 2, r.stderr)
+            self.assertIn("must be", r.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
