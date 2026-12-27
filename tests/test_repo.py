@@ -690,6 +690,40 @@ class Export(unittest.TestCase):
         self.assertEqual(subprocess.run(["git", "-C", str(co), "rev-parse", "--verify", "--quiet", "HEAD"]).returncode, 1)
         self.assertTrue((ws / "pjl/improvement_pr.md").is_file())
 
+    def test_run_and_proposal_on_separate_branches(self):
+        """Both tools start a branch from main, wherever the checkout is: a run and a proposal are two pull requests."""
+        ws = fake_workspace(self.tmp)
+        env = {"GIT_CONFIG_GLOBAL": os.devnull, **{f"GIT_{w}_{k}": v for w in ("AUTHOR", "COMMITTER")
+                                                   for k, v in (("NAME", "t"), ("EMAIL", "t@example.com"))}}
+        for link in ("frameworks", "site"):   # the sandbox links them; a checkout holds them
+            (self.repo / link).unlink()
+            shutil.copytree(REPO / link, self.repo / link, ignore=SKIP)
+
+        def git(*x):
+            r = run(["git", *x], self.repo, env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r.stdout
+        git("init", "-q", "-b", "main")
+        git("add", "-A")
+        git("commit", "-qm", "base")
+        send = lambda r: [run(["sh", "-c", l.strip().split(" && git -C")[0]], self.repo, env=env)
+                          for l in r.stdout.splitlines() if l.startswith("  git -C")]
+        files = lambda b: git("diff", "--name-only", "main", b).split()
+        for order in (("improve", "export"), ("export", "improve")):
+            with self.subTest(order=order):
+                for tool in order:
+                    r = self.export(ws) if tool == "export" else run([PY, "pjl/improve.py", "--repo", str(self.repo), "--no-ask",
+                                                                      "--run-id", "x"], ws, env=env)
+                    self.assertEqual(r.returncode, 0, r.stderr)
+                    for step in send(r):
+                        self.assertEqual(step.returncode, 0, step.stderr)
+                self.assertEqual(files("improve/x"), ["frameworks/physicist-judge-loop/proposals/x.md"])
+                results = files(f"run/{TB}-2026-12-14-r1")
+                self.assertGreater(len(results), 5)
+                self.assertTrue(all(f.startswith((f"contributions/{TB}/{TS}/2026-12-14-r1/", f"registry/progress/{TB}/")) for f in results))
+                git("switch", "-q", "main")
+                git("branch", "-D", "improve/x", f"run/{TB}-2026-12-14-r1")
+
     def test_scrubs_symlinked_workspace_and_home_paths(self):
         """export.py and improve.py scrub both resolved and symlinked workspace/home paths (Linux and macOS)."""
         ws = fake_workspace(self.tmp)
@@ -872,6 +906,140 @@ class Tools(unittest.TestCase):
         base = {p: json.dumps(rec)}
         self.assertIn(f"changes scene of {p}", check("bob", lambda r: r.update(scene="x")))
 
+    def test_one_run_per_pull_request(self):
+        """Results come alone: one run's folder and its case's record; the tracker and changes without results are free."""
+        import check_ownership as O
+        run_ = lambda rid, **kw: {"id": rid, "contributor": "bob", "findings": [], **kw}
+        rec = lambda case, *runs: json.dumps({"benchmark": "b", "case": case, "runs": list(runs)})
+        p, q = "registry/progress/b/c.json", "registry/progress/b/d.json"
+        folder = "contributions/b/c/r1/"
+        base = {p: None, q: rec("d", run_("r0"))}
+        head = {p: rec("c", run_("r1")), q: base[q]}
+        scope = lambda changed, h=head, b=base, who="bob": "\n".join(O.scope_problems(b, h, changed, who))
+        self.assertEqual(scope([p, folder + "case.md", folder + "evidence/x.py"]), "")
+        self.assertEqual(scope([p]), "")   # only candidates: no folder
+        self.assertEqual(scope([folder + "case.md"], b=head), "")   # a correction of one's own files
+        self.assertEqual(scope(["tools/x.py", "contributions/README.md", "frameworks/f/proposals/r1.md"], h=base), "")
+        for extra in ("frameworks/f/proposals/r1.md", "README.md", ".github/workflows/validate.yml", "tools/x.py",
+                      "contributions/README.md", "contributions/b/c/x.md", "registry/vouched.json", "contributions/b/c/r10/x.md"):
+            with self.subTest(extra=extra):
+                self.assertIn("pull request", scope([p, folder + "case.md", extra]))
+        self.assertIn("Move to another one: tools/x.py", scope([p, "tools/x.py"]))
+        self.assertIn("holds 2 runs", scope([p, q], h={p: head[p], q: rec("d", run_("r0"), run_("r2"))}))
+        self.assertIn("holds 2 runs", scope([p], h={p: rec("c", run_("r1"), run_("r2")), q: base[q]}))
+        self.assertIn("holds 2 runs", scope([p, folder + "a.md", "contributions/b/d/r0/a.md"]))
+        self.assertIn("progress/b/d.json", scope([p, q], h={p: head[p], q: base[q] + " "}))
+        both = {p: rec("c", run_("r1", status="x")), q: rec("d", run_("r0", status="x"))}
+        self.assertEqual(scope([p, q], h=both, who=O.BOT), "")   # the tracker updates many records ...
+        self.assertTrue(scope([p, q, "tools/x.py"], h=both, who=O.BOT))   # ... and nothing else
+
+    def test_upstream_comparison(self):
+        """The submitted correction and the upstream PR's diff: same changed lines, whatever their order and context."""
+        import check_upstream as U
+        up = ("diff --git a/sim/x.py b/sim/x.py\nindex 1..2 100644\n--- a/sim/x.py\n+++ b/sim/x.py\n@@ -1,3 +1,3 @@ def f\n"
+              " a\n-torque = 80\n+torque = 12\n b\n@@ -9 +9,2 @@\n-- old\n+++ new\n+\tx\n\\ No newline at end of file\n"
+              "diff --git a/tests/test_x.py b/tests/test_x.py\nnew file mode 100644\n--- /dev/null\n+++ b/tests/test_x.py\n@@ -0,0 +1 @@\n+t = 25\n")
+        self.assertEqual(U.changed_lines(up)["sim/x.py"], {"-torque = 80": 1, "+torque = 12": 1, "-- old": 1, "+++ new": 1, "+x": 1})
+        self.assertEqual(U.compare(up, up), ([], []))
+        plain = ("--- sim/x.py\t2026-01-01\n+++ sim/x.py\t2026-01-02\n@@ -5,1 +5,1 @@\n-- old\n+++ new\n@@ -6,0 +7 @@\n+x\n"
+                 "@@ -20,5 +20,5 @@\n c\n\n-torque  =  80\r\n+torque = 12\r\n d\n e\n--- /dev/null\n+++ tests/test_x.py\n@@ -0,0 +1 @@\n+t = 25\n")
+        self.assertEqual(U.compare(plain, up), ([], []))
+        errors, tests = U.compare(up.replace("t = 25", "t = 60"), up)
+        self.assertEqual((errors, len(tests)), ([], 1))
+        for other in (up.replace("torque = 12", "torque = 13"), up.replace("sim/x.py", "sim/y.py"), up.replace("newline at end of file\n", "newline at end of file\n+hidden = 1\n"),
+                      up + "diff --git a/z.bin b/z.bin\nBinary files a/z.bin and b/z.bin differ\n", ""):
+            self.assertTrue(U.compare(other, up)[0], other)
+            self.assertTrue(U.compare(up, other)[0], other)
+        only_tests = up[up.index("diff --git a/tests"):]
+        self.assertIn("nothing outside test files", U.compare(only_tests, only_tests)[0][0])
+        self.assertEqual(list(U.changed_lines("diff --git a/a b.txt b/a b.txt\nBinary files a/a b.txt and b/a b.txt differ\n")), ["a b.txt"])
+        renamed = "diff --git a/old.py b/new.py\nsimilarity index 100%\nrename from old.py\nrename to new.py\n"
+        self.assertEqual(list(U.changed_lines(renamed)), ["new.py"])
+
+    def test_upstream_check(self):
+        """On a real git history, with GitHub replaced: which findings are checked, and what is refused."""
+        import urllib.error
+        import check_upstream as U
+        tmp = Path(tempfile.mkdtemp(prefix="ss2r-up-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        git = lambda *x: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *x], cwd=tmp, check=True, **NO_TTY)
+        fix = "--- a/x.py\n+++ b/x.py\n@@ -1 +1 @@\n-a = 1\n+a = 2\n"
+        link = "contributions/b/c/r1/fixes/F/fix.diff"
+        finding = {"id": "f", "contributor": "bob", "correction": {"diff": link}, "upstream_pr": {"url": "https://github.com/a/b/pull/1"},
+                   "human_verification": {"correction_date": "2026-12-14"}}
+        rec = tmp / "registry/progress/b/c.json"
+
+        def write(f):
+            rec.parent.mkdir(parents=True, exist_ok=True)
+            rec.write_text(json.dumps({"benchmark": "b", "case": "c", "runs": [{"id": "r1", "contributor": "bob", "findings": [f]}]}))
+        git("init", "-q")
+        git("commit", "-q", "--allow-empty", "-m", "base")
+        git("branch", "base")
+        (tmp / link).parent.mkdir(parents=True)
+        (tmp / link).write_text(fix)
+        write(finding)
+        git("add", "-A")
+        git("commit", "-qm", "run")
+        import check_ownership as O
+        todo = lambda base: U.to_check(*O.read_change(tmp, base))
+        self.assertEqual(len(todo("base")), 1)
+        pr = {"author": "Bob", "created_at": "2026-12-15T00:00:00Z"}
+
+        def check(read=lambda url: (pr, fix), f=finding):
+            return "\n".join(U.check("w", {"contributor": "bob"}, f, tmp, read)[0])
+        self.assertEqual(check(), "")
+        self.assertIn("opened by @eve", check(lambda url: ({**pr, "author": "eve"}, fix)))
+        self.assertIn("before the human verified", check(lambda url: ({**pr, "created_at": "2026-12-10T00:00:00Z"}, fix)))
+        self.assertIn("x.py differs", check(lambda url: (pr, fix.replace("a = 2", "a = 3"))))
+        for bad in (None, "https://example.org/x.diff", "contributions/b/c/r1/none.diff", "contributions/../secret.diff"):
+            (tmp / "secret.diff").write_text(fix)
+            self.assertIn("as a file in the results folder", check(f={**finding, "correction": {"diff": bad}}), bad)
+
+        def fails(code):
+            def read(url):
+                raise urllib.error.HTTPError(url, code, "x", {}, None)
+            return read
+        self.assertIn("does not exist", check(fails(404)))
+        self.assertIn("run the check again", check(fails(502)))   # not read is not passed
+        git("branch", "merged")   # once merged, only a change of the PR, the correction or the credit is checked again
+        for change, n in (({"title": "t"}, 0), ({"upstream_pr": {**finding["upstream_pr"], "state": "open"}}, 0),
+                          ({"upstream_pr": {"url": "https://github.com/a/b/pull/2"}}, 1), ({"contributor": "eve"}, 1)):
+            git("reset", "-q", "--hard", "merged")
+            write({**finding, **change})
+            git("commit", "-qam", "edit")
+            self.assertEqual(len(todo("merged")), n, change)
+        git("reset", "-q", "--hard", "merged")
+        (tmp / link).write_text(fix + "\n")
+        git("commit", "-qam", "edit")
+        self.assertEqual(len(todo("merged")), 1)
+        calls = []
+
+        def opener(req, timeout):
+            calls.append(req)
+            raise urllib.error.HTTPError(req.full_url, 502 if len(calls) < 3 else 404, "x", {}, None)
+        with self.assertRaises(urllib.error.HTTPError):   # a passing failure is tried again, "not found" is final
+            U.read_upstream("https://github.com/a/b/pull/1", "t0ken", opener, wait=0)
+        self.assertEqual(len(calls), 3)
+
+    def test_checks_required_before_a_merge(self):
+        """The ruleset names the jobs of validate.yml as GitHub shows them: a renamed job would leave every PR waiting."""
+        doc = json.loads((REPO / ".github/rulesets/main.json").read_text())
+        rules = {x["type"]: x.get("parameters") or {} for x in doc["rules"]}
+        self.assertEqual((doc["enforcement"], doc["bypass_actors"], doc["conditions"]["ref_name"]["include"]),
+                         ("active", [], ["~DEFAULT_BRANCH"]))
+        self.assertLessEqual({"deletion", "non_fast_forward", "pull_request"}, set(rules))
+        self.assertEqual(rules["pull_request"]["required_approving_review_count"], 0)
+        wf = (REPO / ".github/workflows/validate.yml").read_text()
+        jobs = {"validate"} | {f"compatibility ({os_}, {py})" for os_, py in re.findall(r"\{os: ([\w-]+), python: \"([\d.]+)\"\}", wf)}
+        self.assertIn("\n  validate:\n", wf)
+        self.assertIn("\n  compatibility:\n", wf)
+        self.assertEqual({x["context"] for x in rules["required_status_checks"]["required_status_checks"]}, jobs)
+        validate_job = wf.split("\n  compatibility:\n")[0]
+        for tool in ("tools/validate.py", "tools/check_ownership.py", "tools/check_upstream.py"):
+            self.assertIn(tool, validate_job)
+        self.assertIn("contents: read", wf)
+        self.assertNotIn("write", wf.split("jobs:")[0])
+
     def test_open_cases(self):
         """The states an agent needs to choose a case, and none of the text contributors wrote."""
         tmp = sandbox(Path(tempfile.mkdtemp(prefix="ss2r-open-")))
@@ -916,8 +1084,10 @@ class Tools(unittest.TestCase):
                 r = check("bob")
                 self.assertEqual(r.returncode, 1, r.stdout)
                 self.assertIn(f"changes {results}/{src}", r.stdout)
-                for owner in ("alice", "Alice"):
-                    self.assertEqual(check(owner).returncode, 0, owner)
+                for owner in ("alice", "Alice"):   # their own run: only a file that leaves it is refused, as not a result
+                    r = check(owner)
+                    self.assertEqual(r.returncode, int(dst == "elsewhere.md"), owner)
+                    self.assertNotIn(f"changes {results}", r.stdout)
 
     def test_workflows(self):
         """The tracker commits the progress records, pins its third-party action to a commit, and fails visibly; the site

@@ -47,6 +47,9 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
    with `--note`): it is then recorded as finished, and the case is open to others.
 
 ### What a simulation-correction pull request must contain
+Results come in a pull request of their own: **one run**, that is its results folder and its case's progress
+record, **and no other file**. An improvement proposal, a tool or framework change, or a second run goes in
+another pull request (CI: `tools/check_ownership.py`).
 - One progress record, `registry/progress/<benchmark>/<case slug>.json`, valid against
   [`registry/schema/progress.schema.json`](registry/schema/progress.schema.json), with your run
   added (earlier runs kept), every agent slot of the framework recorded or marked not run yet, and
@@ -65,6 +68,10 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
 - Of the upstream PR only the URL: its state, dates and author come from the tracker. The PR must be in
   the benchmark's own repository or its simulator's (for another one, such as the physics engine's,
   ask a maintainer to add it to `upstream_repos` in the benchmark's file).
+- The correction in the results folder (`correction.diff`) is the one sent upstream. CI reads the upstream PR
+  (`tools/check_upstream.py`): opened by you, after the human verified the correction, and changing the same
+  lines of the same files. A difference in test files only is a warning. If you changed the upstream PR
+  since, update the diff here and have the human verify what changed.
 - Your run under your own GitHub handle, the one that opens the pull request.
 - `python3 tools/validate.py` passes (CI runs it on every pull request).
 - Other contributors' runs are left alone: a pull request may add a run, or change your own, but
@@ -165,14 +172,18 @@ The workflows and the reporting channels need these settings on GitHub (maintain
 - Settings -> Pages -> Source: **GitHub Actions** (`.github/workflows/pages.yml`), and DNS for the
   custom domain pointing at GitHub Pages.
 - Settings -> Actions -> General -> Workflow permissions: **Allow GitHub Actions to create and approve
-  pull requests** (the daily PR tracker opens its pull request with the workflow token). Pull requests
-  opened that way do not start `validate.yml`; the tracker runs the same check itself, and closing and
-  reopening its PR starts `validate.yml`.
+  pull requests** (the daily PR tracker opens its pull request with the workflow token).
 - Settings -> Code security -> **Private vulnerability reporting** on (the Code of Conduct uses it
   for private reports).
-- A label named **maintainer-override** (lets a maintainer allow a PR that changes another
-  contributor's run), and branch protection on `main` that requires the `validate` check and review
-  from code owners (`.github/CODEOWNERS`).
+- A label named **maintainer-override**: lets a maintainer allow an exception to `tools/check_ownership.py`
+  and `tools/check_upstream.py` (one run per pull request, another contributor's run, a correction that
+  differs from its upstream PR).
+- **Failed or missing checks block a merge**: the ruleset [`.github/rulesets/main.json`](.github/rulesets/main.json).
+  It asks for a pull request and the three jobs of `validate.yml` on `main`, for everyone, and forbids
+  force-pushes and deleting the branch; it asks for no review. The file does nothing by itself: an admin
+  imports it once (Settings -> Rules -> Rulesets -> New ruleset -> Import a ruleset), and again after a
+  change. When a job is renamed, change its name there too. A first-time contributor's checks, and those of
+  the daily tracker's pull request, start only after a maintainer approves the workflow run.
 
 ## Conduct and license
 By contributing you agree to the [Code of Conduct](CODE_OF_CONDUCT.md) and to license your

@@ -45,7 +45,8 @@ is "finished", its findings keep the state they reached, and a launch that was c
 workspace path becomes <workspace>, any other path under your home directory becomes <its last part>, and a path under
 /tmp becomes <tmp>/<its last part>.  A credential (an API key, an access token, a private key) becomes <removed: kind>, and
 the files it was in are listed; check a video's frames and a picture yourself.
-Then run `python3 tools/validate.py` in PATH and open the pull request (CONTRIBUTING.md).
+Then run `python3 tools/validate.py` in PATH and open the pull request (CONTRIBUTING.md), from a branch that holds this
+run and nothing else: the commands are printed, nothing is committed.
 """
 from __future__ import annotations
 
@@ -55,6 +56,7 @@ import json
 import math
 import os
 import re
+import shlex
 import shutil
 import sys
 from pathlib import Path
@@ -64,6 +66,7 @@ HERE = FW                              # the workspace's pjl/ (set by --workspac
 WS = HERE.parent
 RAW_WS = Path(os.path.abspath(__file__)).parent.parent
 sys.path.insert(0, str(FW / "lib"))
+from checkout import main_ref   # noqa: E402
 from leaks import redact   # noqa: E402
 from paths import path_aliases   # noqa: E402
 MAX_FILE = 3_000_000
@@ -864,6 +867,13 @@ def main(argv=None) -> int:
     text = json.dumps(rec, indent=2, ensure_ascii=False)
     rec_path.write_text(publishable(text, "the progress record") + "\n", encoding="utf-8")
     print(f"record: {rec_path}")
+    start = main_ref(repo) if not a.record_out else None
+    if start:
+        files = " ".join(shlex.quote(x) for x in (rec_path.relative_to(repo).as_posix(), rd if not a.record_only else None) if x)
+        at = f"git -C {shlex.quote(str(repo))}"
+        print("To send it, after tools/validate.py passes, put it on a branch of its own (a pull request holds one run and "
+              f"nothing else):\n  {at} switch --no-track -c run/{a.benchmark}-{run_id} {start}\n  {at} add {files}\n"
+              f'  {at} commit -m "{a.benchmark} / {slug(a.case)}: run {run_id}" -- {files}')
     if REMOVED:
         print("export.py: credentials were found in the workspace and removed from the export:\n" +
               "".join(f"  {x}\n" for x in dict.fromkeys(REMOVED)) +

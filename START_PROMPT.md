@@ -7,7 +7,7 @@ Help me correct a robot simulation with SolveSim2Real.
    python3 tools/init_workspace.py ../my-workspace --framework <framework id> --benchmark <benchmark id> --case <case id>
    It prints the next steps; do them.
 5. From then on, follow the chosen framework's README in the workspace exactly. Ask me which coding agent and model to use for each of its agent slots, then record my answers with the non-interactive command init printed; do not choose for me. Stop and wait for me at every human verification step.
-6. Whenever the run stops, early or late (only candidates, a case ruled not a bug or rejected, a verified finding, an approved or sent fix): export it into the checkout with the framework's export command (its README says how), run `python3 tools/validate.py`, and show me what would be submitted. Only on my explicit go-ahead, open a pull request to this repository from my fork with the record and results.
+6. Whenever the run stops, early or late (only candidates, a case ruled not a bug or rejected, a verified finding, an approved or sent fix): export it into the checkout with the framework's export command (its README says how), run `python3 tools/validate.py`, and show me what would be submitted. Only on my explicit go-ahead, open a pull request to this repository from my fork with only this run (record and results).
 7. A correction goes to the simulator's own repository as a separate pull request from my account, only on my explicit go-ahead. Never push to an upstream repository otherwise.
 
 Before each step, tell me in one line what you are about to do.

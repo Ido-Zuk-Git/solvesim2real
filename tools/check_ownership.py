@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Guard other contributors' results and credit: a pull request may not remove a run, change a run's record or change
-files in a run's results folder when that run (in the base branch) belongs to someone else, nor credit someone else.
+files in a run's results folder when that run (in the base branch) belongs to someone else, nor credit someone else.  A
+pull request with results holds one run (its results folder and its case's progress record) and nothing else.
 
     python3 tools/check_ownership.py --base origin/main --author <GitHub user of the PR> [--override]
 
@@ -100,6 +101,33 @@ def credit_problems(where: str, run: dict, author: str, known: dict[str, dict]) 
     return out
 
 
+def scope_problems(base: dict[str, str | None], head: dict[str, str | None], changed: list[str], author: str) -> list[str]:
+    """Results come in a pull request of their own: one run's folder, its case's record, and no other file.  A pull request
+    that touches no results is not concerned, nor is the tracker's, which updates many records."""
+    folders = {tuple(p.split("/")[1:4]) for p in changed if p.startswith("contributions/") and p.count("/") >= 4}
+    records = [p for p in changed if p.startswith("registry/progress/")]
+    if not folders and not records or author == BOT and len(records) == len(changed):
+        return []
+    old, new = {}, {}
+    for texts, runs in ((base, old), (head, new)):
+        for t in texts.values():
+            runs.update(runs_of(t))
+    runs = folders | {k for k in set(old) | set(new) if old.get(k) != new.get(k)}
+    out = []
+    if len(runs) > 1:
+        out.append(f"holds {len(runs)} runs ({', '.join('/'.join(map(str, k)) for k in sorted(runs, key=str)[:4])}"
+                   f"{', ...' if len(runs) > 4 else ''}): send one pull request per run")
+    elif not runs and len(records) > 1:
+        out.append(f"changes {len(records)} progress records: send one pull request per case")
+    mine = tuple(f"contributions/{b}/{s}/{r}/" for b, s, r in runs)
+    own = {f"registry/progress/{b}/{s}.json" for b, s, _ in runs} or set(records)
+    other = [p for p in changed if p not in own and not p.startswith(mine)]
+    if other:
+        out.append("holds results and other changes; results come in a pull request of their own. Move to another one: "
+                   + ", ".join(other[:5]) + (f" and {len(other) - 5} more" if len(other) > 5 else ""))
+    return out
+
+
 def problems(base: dict[str, str | None], head: dict[str, str | None], changed: list[str], author: str) -> list[str]:
     """base/head: {record path: text or None}; changed: paths changed by the PR; -> problems."""
     out = []
@@ -143,6 +171,27 @@ def problems(base: dict[str, str | None], head: dict[str, str | None], changed: 
     return out
 
 
+def read_change(root: Path, base: str) -> tuple[dict, dict, list[str]]:
+    """What a pull request changes, against where it left the base branch.  -> ({record path: text or None} in the base, the
+    same in the checkout, the changed paths)"""
+    mb = git("merge-base", base, "HEAD", cwd=root).strip()
+    # --no-renames: a moved file is listed at its old path too (by default git names only the new one)
+    changed = git_paths("diff", "--name-only", "--no-renames", "-z", mb, "HEAD", cwd=root)
+    paths = set(git_paths("ls-tree", "-r", "--name-only", "-z", mb, "--", "registry/progress", cwd=root))
+    paths |= {p for p in changed if p.startswith("registry/progress/") and p.endswith(".json")}
+
+    def at_base(p):
+        try:
+            return git("show", f"{mb}:{p}", cwd=root)
+        except subprocess.CalledProcessError:
+            return None
+
+    def at_head(p):
+        f = root / p
+        return f.read_text(encoding="utf-8") if f.is_file() else None
+    return {p: at_base(p) for p in paths}, {p: at_head(p) for p in paths}, changed
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -151,26 +200,12 @@ def main(argv=None) -> int:
     ap.add_argument("--override", action="store_true", help="a maintainer allowed it: report, do not fail")
     ap.add_argument("--root", type=Path, default=ROOT)
     a = ap.parse_args(argv)
-    mb = git("merge-base", a.base, "HEAD", cwd=a.root).strip()
-    # --no-renames: a moved file is listed at its old path too (by default git names only the new one)
-    changed = git_paths("diff", "--name-only", "--no-renames", "-z", mb, "HEAD", cwd=a.root)
-    paths = set(git_paths("ls-tree", "-r", "--name-only", "-z", mb, "--", "registry/progress", cwd=a.root))
-    paths |= {p for p in changed if p.startswith("registry/progress/") and p.endswith(".json")}
-
-    def at_base(p):
-        try:
-            return git("show", f"{mb}:{p}", cwd=a.root)
-        except subprocess.CalledProcessError:
-            return None
-
-    def at_head(p):
-        f = a.root / p
-        return f.read_text(encoding="utf-8") if f.is_file() else None
-    found = problems({p: at_base(p) for p in paths}, {p: at_head(p) for p in paths}, changed, a.author)
+    base, head, changed = read_change(a.root, a.base)
+    found = problems(base, head, changed, a.author) + scope_problems(base, head, changed, a.author)
     for x in found:
         print(f"{'warning' if a.override else 'error'}: {x}")
     if found and not a.override:
-        print("Only a run's contributor may add, change or remove it; a maintainer can allow it with the label "
+        print("One run per pull request, sent by its contributor; a maintainer can allow an exception with the label "
               "'maintainer-override' (CONTRIBUTING.md).", file=sys.stderr)
         return 1
     print(f"ownership: {len(found)} problem(s){' (overridden)' if found and a.override else ''}")

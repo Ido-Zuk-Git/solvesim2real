@@ -3,9 +3,9 @@
 # rate limit, to open the PR here and to open an issue when a check fails.
 #
 # Repository settings it needs: Settings -> Actions -> General -> Workflow permissions: "Allow GitHub Actions to create
-# and approve pull requests". A pull request opened with GITHUB_TOKEN does not trigger other workflows, so
-# validate.yml does not run on it by itself: this job runs the same check (tools/validate.py) before opening it, and a
-# maintainer can close and reopen the PR to run validate.yml.
+# and approve pull requests". The run of validate.yml on a pull request opened with GITHUB_TOKEN waits
+# for a maintainer to approve it, and .github/rulesets/main.json requires it before a merge; this job runs
+# tools/validate.py itself before opening the pull request.
 #
 # The check that no upstream PR was opened before the human verified the correction can only run once this job has
 # filled the PR's created_at; when it (or any other check) fails, this job opens an issue and fails.

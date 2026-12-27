@@ -10,7 +10,8 @@ Run from the workspace root by the orchestrator when the loop stops (or the user
   (c) the first line of every BLOCKED.md (pjl/scout/, cases, fixes), which usually names a tool or instruction defect;
   (d) the user's own suggestions: asked on a terminal ("What should change in the framework?"), or --suggestion.
 Writes the proposal to pjl/improvement.md (or --out) for the user to read and edit, then, in the SolveSim2Real checkout
-PATH, creates the local branch improve/<run id>, copies the proposal to
+PATH, creates the local branch improve/<run id> from the repository's main branch (upstream/main, else origin/main, else
+main; so that an exported run on your current branch stays out of it: results and proposals are separate pull requests), copies the proposal to
 frameworks/physicist-judge-loop/proposals/<run id>.md, stages it, and writes the PR title and body to
 pjl/improvement_pr.md.  It does not commit, push or open anything: the user reviews the proposal, and opens the pull
 request from their own account only if they choose to (the commands are printed).  Workspace and home-directory paths
@@ -31,6 +32,7 @@ WS = HERE.parent
 RAW_WS = Path(os.path.abspath(__file__)).parent.parent
 FW_ID = "physicist-judge-loop"
 sys.path.insert(0, str(HERE / "lib"))
+from checkout import main_ref   # noqa: E402
 from leaks import redact   # noqa: E402
 from paths import path_aliases   # noqa: E402
 
@@ -130,10 +132,11 @@ def main(argv=None) -> int:
     git = lambda *x: subprocess.run(["git", "-C", str(repo), *x], capture_output=True, text=True)
     if git("rev-parse", "--verify", "--quiet", branch).returncode == 0:
         sys.exit(f"improve.py: branch {branch} already exists in {repo}; use another --run-id")
-    r = git("switch", "-c", branch) if git("rev-parse", "--verify", "--quiet", "HEAD").returncode == 0 else \
-        git("checkout", "-b", branch)
+    start = main_ref(repo)
+    r = git("switch", "--no-track", "-c", branch, start) if start else git("checkout", "-b", branch)
     if r.returncode != 0:
-        sys.exit(f"improve.py: could not create {branch}: {r.stderr.strip()}")
+        sys.exit(f"improve.py: could not create {branch}: {r.stderr.strip()}\nCommit the run you exported on its own branch "
+                 "first (results and proposals are separate pull requests), then run this again.")
     dest = repo / "frameworks" / FW_ID / "proposals" / f"{a.run_id}.md"
     dest.write_text(body, encoding="utf-8")
     git("add", str(dest.relative_to(repo)))
@@ -144,7 +147,7 @@ def main(argv=None) -> int:
     (HERE / "improvement_pr.md").write_text(pr, encoding="utf-8")
     print(f"prepared in {repo}: branch {branch}, staged {dest.relative_to(repo)}; PR text: {HERE / 'improvement_pr.md'}")
     print("Nothing was committed, pushed or opened. If you want to send it, after reading it:")
-    print(f'  git -C {repo} commit -m "Improvement proposal from run {a.run_id}" && git -C {repo} push -u origin {branch}')
+    print(f'  git -C {repo} commit -m "Improvement proposal from run {a.run_id}" -- {dest.relative_to(repo)} && git -C {repo} push -u origin {branch}')
     print("  then open the pull request from your account with the text in pjl/improvement_pr.md")
     return 0
 

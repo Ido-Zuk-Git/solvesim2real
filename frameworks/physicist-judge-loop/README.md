@@ -247,7 +247,9 @@ NN counts rounds from 01.
    `python3 pjl/export.py --repo <your SolveSim2Real checkout> --benchmark <id> --case <case id>
    --contributor <GitHub user> [--verifier <GitHub user>] [--pr <fix id>=<upstream PR URL>]`, with
    `--ended` when the human stopped the run for good (otherwise its case stays taken); then
-   `python3 tools/validate.py` in the checkout, and a pull request there (CONTRIBUTING.md).
+   `python3 tools/validate.py` in the checkout, and a pull request there (CONTRIBUTING.md) that holds this
+   run and nothing else: the exporter prints the commands for its branch. The proposal of step 8 is a
+   pull request of its own.
 
 The loop stops when the Scout finds no candidate worth a case, or the human says stop. A blocked
 Uplift, Scout, Corrector or Reviewer pauses the loop for the human; a blocked Investigator or Judge

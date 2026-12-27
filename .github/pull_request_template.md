@@ -3,6 +3,8 @@
 **Type:** simulation correction / framework or tools / new framework / agent template
 
 ### Simulation correction
+- [ ] This pull request holds one run (its record and its results folder) and nothing else; a proposal or tool change is a separate one
+- [ ] The correction in the results folder is the one sent upstream (same changed lines)
 - [ ] One progress record `registry/progress/<benchmark>/<case slug>.json` with my run added (earlier runs kept)
 - [ ] Every agent slot of the framework recorded, or marked not run yet
 - [ ] Results folder `contributions/<benchmark>/<case slug>/<run id>/` within the size limits; heavy files linked in `LINKS.md`
