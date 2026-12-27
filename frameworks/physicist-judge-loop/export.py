@@ -590,10 +590,16 @@ def main(argv=None) -> int:
         else:
             status = "done" if l["exit"] == 0 else "failed"
         inf = info.get(fnd or "", {})
+        if role == "scout":
+            # the round launch.py recorded; a launch without one (an older log, or no launch line) counts as a new round
+            rnd = l["round"] or scout_round + 1
+            scout_round = max(scout_round, rnd)
+        else:
+            rnd = inf.get("round")
         if role == "uplift":
             outcome = first_line(up, "outcome") if l is [x for x in launches if x["role"] == "uplift"][-1] else None
         elif role == "scout":
-            outcome = "candidates" if candidates else None
+            outcome = ("candidates" if any(c["round"] == rnd for c in candidates) else "none") if rnd in tops else None
         elif role == "investigator":
             earlier = [x for x in launches[:i] if x["role"] == "investigator" and finding_of(x) == fnd]
             outcome = "answered_review" if earlier and inf.get("review") else ("withdrawn" if inf.get("withdrawn") else "case")
@@ -609,12 +615,6 @@ def main(argv=None) -> int:
             fx_ = d_fixes.get(fnd) or {}
             later = [x for x in launches[i + 1:] if x["role"] == "reviewer" and finding_of(x) == fnd]
             outcome = "return" if later and fx_.get("returned_once") else fx_.get("reviewer")
-        if role == "scout":
-            # the round launch.py recorded; a launch without one (an older log, or no launch line) counts as a new round
-            rnd = l["round"] or scout_round + 1
-            scout_round = max(scout_round, rnd)
-        else:
-            rnd = inf.get("round")
         if status == "failed" and outcome and not l["recorded"]:
             status = "done"
             note += "; its result files were written before it was stopped"
