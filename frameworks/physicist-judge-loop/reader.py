@@ -18,6 +18,7 @@ Prints the report's path; exit codes: the agent's, 2 bad arguments or no agent, 
 import argparse
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -49,6 +50,17 @@ def reader_agent(ch, lib, agent=None, model=None):
     if lib.needs_model(a) and not model:
         raise ch.NotConfigured(f"agent '{a['id']}' needs a model for the reader: set pjl/config.json reader.model or --model")
     return a, model
+
+
+def next_reader_number(logs):
+    """The next reader run number: one more than the highest reader-NN report (.md) or transcript (.jsonl)."""
+    nums = []
+    for pattern in ("reader-[0-9][0-9]*.md", "reader-[0-9][0-9]*.jsonl"):
+        for p in Path(logs).glob(pattern):
+            m = re.fullmatch(r"reader-(\d+)", p.stem)
+            if m:
+                nums.append(int(m.group(1)))
+    return 1 + max(nums or [0])
 
 
 def render(page, out, extra):
@@ -83,7 +95,7 @@ def main():
         print(f"reader.py: {e}", file=sys.stderr)
         return 2
     logs = case / "runs" / "reader"
-    nn = 1 + max([int(p.stem.split("-")[1]) for p in logs.glob("reader-[0-9][0-9].md")] or [0])
+    nn = next_reader_number(logs)
     shots = logs / f"{nn:02d}"
     report = logs / f"reader-{nn:02d}.md"
     prompt = " ".join((
