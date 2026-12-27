@@ -83,7 +83,7 @@ def acquire_slot(tool: str):
     d = Path(os.environ.get("PJL_SLOT_DIR") or Path(tempfile.gettempdir()) / "pjl-slots")
     d.mkdir(mode=0o777, exist_ok=True)
     try:
-        os.chmod(d, (os.stat(d).st_mode & 0o2000) | 0o777)   # shared: umask and other users' locks
+        os.chmod(d, (os.stat(d).st_mode & 0o3000) | 0o777)   # shared: umask, setgid/sticky and other users' locks
     except OSError:
         pass
     n, t0, said = max(1, int(os.environ.get("PJL_SLOTS") or 1)), time.monotonic(), False
@@ -92,7 +92,7 @@ def acquire_slot(tool: str):
             lock = d / f"slot_{i}.lock"
             fd = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o666)
             try:
-                os.fchmod(fd, (os.fstat(fd).st_mode & 0o2000) | 0o666)
+                os.fchmod(fd, (os.fstat(fd).st_mode & 0o3000) | 0o666)
             except OSError:
                 pass
             f = os.fdopen(fd, "a")

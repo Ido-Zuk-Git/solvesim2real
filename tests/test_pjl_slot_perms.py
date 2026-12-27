@@ -51,7 +51,7 @@ class SlotPermissions(unittest.TestCase):
             slot_dir.mkdir()
             lock = slot_dir / "slot_0.lock"
             lock.write_text("")
-            slot_dir.chmod(0o700)
+            slot_dir.chmod(0o1700)
             lock.chmod(0o600)
             with mock.patch.dict(os.environ, {"PJL_SLOT_DIR": str(slot_dir), "PJL_SLOTS": "1"}):
                 old = os.umask(0o077)
@@ -61,6 +61,7 @@ class SlotPermissions(unittest.TestCase):
                 finally:
                     os.umask(old)
             self.assertEqual(stat.S_IMODE(os.stat(slot_dir).st_mode) & 0o777, 0o777)
+            self.assertEqual(stat.S_IMODE(os.stat(slot_dir).st_mode) & 0o1000, 0o1000)
             self.assertEqual(stat.S_IMODE(os.stat(lock).st_mode) & 0o777, 0o666)
 
 
