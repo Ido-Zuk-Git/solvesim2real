@@ -2,7 +2,7 @@
 """improve.py: at the end of a run, collect what it taught about this framework into one improvement proposal, the text
 of an issue at SolveSim2Real (the framework contract's last step).
 
-    python3 pjl/improve.py [--run-id ID] [--suggestion "TEXT" ...] [--no-ask] [--out FILE]
+    python3 pjl/improve.py [--run-id ID] [--contributor GITHUB_USER] [--suggestion "TEXT" ...] [--no-ask] [--out FILE]
     python3 pjl/improve.py --recheck [--out FILE]      after editing the proposal, right before sending it
 
 Run from the workspace root by the orchestrator when the loop stops (or the user stops it).  Collects:
@@ -131,15 +131,24 @@ def ask_user(no_ask: bool) -> list[str]:
     return out
 
 
+def default_run_id(contributor=None, today=None) -> str:
+    day = today or datetime.date.today().isoformat()
+    return f"{day}-{contributor}-r1" if contributor else f"{day}-r1"
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--run-id", default=datetime.date.today().isoformat() + "-r1")
+    ap.add_argument("--run-id", help="default: <date>-<contributor>-r1 with --contributor, else <date>-r1")
+    ap.add_argument("--contributor", help="your GitHub user name; included in the default run id")
     ap.add_argument("--suggestion", action="append", default=[], help="a suggestion of yours (repeatable)")
     ap.add_argument("--no-ask", action="store_true", help="do not ask for suggestions")
     ap.add_argument("--out", type=Path, default=HERE / "improvement.md")
     ap.add_argument("--recheck", action="store_true", help="only clean the edited proposal again; exit 1 when that changed it")
     a = ap.parse_args(argv)
+    if a.contributor and not re.fullmatch(r"[A-Za-z0-9._-]+", a.contributor):
+        sys.exit("improve.py: --contributor may hold only letters, digits, . _ -")
+    a.run_id = a.run_id or default_run_id(a.contributor)
     if not re.fullmatch(r"[A-Za-z0-9._-]+", a.run_id):
         sys.exit("improve.py: --run-id may hold only letters, digits, . _ -")
     if a.recheck:
@@ -155,7 +164,10 @@ def main(argv=None) -> int:
             + sect("Blocked steps", bl, "none") + "\n"
             + sect("Suggestions from the user", mine, "none") + "\n"
             + "## Proposed changes\n<!-- For each item above worth acting on: the change to a role file or tool, or 'discuss'. -->\n")
-    a.out.write_text(as_issue(scrub(body)), encoding="utf-8")
+    clean = as_issue(scrub(body))
+    if len(clean) > MAX_CHARS:
+        sys.exit(f"improve.py: proposal has {len(clean)} characters, an issue holds {MAX_CHARS}: shorten it")
+    a.out.write_text(clean, encoding="utf-8")
     n = len(les) + len(fb) + len(bl) + len(mine)
     print(f"proposal: {a.out} ({n} items: {len(les)} lessons, {len(fb)} feedback, {len(bl)} blocked, {len(mine)} yours)")
     title = f"Improvement: {FW_ID} {version}, run {a.run_id}"
