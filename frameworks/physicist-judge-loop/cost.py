@@ -27,11 +27,11 @@ import hashlib
 import json
 import math
 import random
-import resource
 import shlex
 import statistics as st
 import subprocess
 import sys
+import tempfile
 import time
 from pathlib import Path
 
@@ -90,21 +90,75 @@ def decide(envs, pair, limit_pct, max_runs=400):
     return verdict or "undecided", x, still
 
 
+_RSS_WRAPPER = r"""
+import json, os, sys
+out, cmd = sys.argv[1], sys.argv[2:]
+pid = os.fork()
+if pid == 0:
+    try:
+        os.execvp(cmd[0], cmd)
+    except OSError as e:
+        with open(out, "w") as f:
+            json.dump({"start_error": str(e)}, f)
+        os._exit(127)
+_, status, ru = os.wait4(pid, 0)
+if os.WIFEXITED(status):
+    rc = os.WEXITSTATUS(status)
+elif os.WIFSIGNALED(status):
+    rc = -os.WTERMSIG(status)
+else:
+    rc = status
+res = {"returncode": rc, "peak_rss_mb": ru.ru_maxrss / ((1 << 20) if sys.platform == "darwin" else (1 << 10))}
+if rc == 127:
+    try:
+        with open(out) as f:
+            err = json.load(f).get("start_error")
+        if err is not None:
+            res = {"start_error": err}
+    except (OSError, ValueError):
+        pass
+with open(out, "w") as f:
+    json.dump(res, f)
+"""
+
+
+def measure_child(cmd):
+    """Run cmd -> (returncode, peak_rss_mb, wall_s, stdout, stderr), with this run's own peak RSS.
+
+    A small wrapper process forks and execs cmd, then uses os.wait4 to get the rusage of that one child (ru_maxrss is
+    the largest resident set of all waited children, so asking for it in cost.py itself would mix runs together).  The
+    wrapper writes its result to a temporary file, so cmd's stdout and stderr pass through unchanged.
+    """
+    with tempfile.TemporaryDirectory(prefix="pjl-cost-") as td:
+        result = Path(td) / "rusage.json"
+        t0 = time.monotonic()
+        try:
+            r = subprocess.run([sys.executable, "-c", _RSS_WRAPPER, str(result), *cmd], text=True, capture_output=True)
+        except OSError as e:
+            raise RuntimeError(f"cannot start '{cmd[0]}': {e} (the command runs without a shell)") from None
+        wall_s = time.monotonic() - t0
+        try:
+            got = json.loads(result.read_text())
+        except (OSError, ValueError):
+            detail = r.stderr.strip()[-500:] or "measurement wrapper failed"
+            raise RuntimeError(f"cannot start '{cmd[0]}': {detail} (the command runs without a shell)") from None
+        if "start_error" in got:
+            raise RuntimeError(f"cannot start '{cmd[0]}': {got['start_error']} (the command runs without a shell)")
+        if r.returncode != 0:
+            raise RuntimeError(f"measurement wrapper failed (exit {r.returncode}): {r.stderr.strip()[-500:]}")
+        return got["returncode"], got["peak_rss_mb"], wall_s, r.stdout, r.stderr
+
+
 def one(cmd, out):
     """-> {wall_s, peak_rss_mb} of one run."""
     out.mkdir(parents=True, exist_ok=True)
     (out / "run.json").unlink(missing_ok=True)
-    t0 = time.monotonic()
-    try:
-        r = subprocess.run(cmd, text=True, capture_output=True)
-    except OSError as e:
-        raise RuntimeError(f"cannot start '{cmd[0]}': {e} (the command runs without a shell)") from None
-    rec = {"wall_s": time.monotonic() - t0,
-           "peak_rss_mb": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / (1 << 20 if sys.platform == "darwin" else 1 << 10),
-           "measured_by": "cost.py (whole command; memory is the largest run so far)"}
-    if r.returncode:
-        raise RuntimeError(f"exit {r.returncode}: {' '.join(cmd)}\n{(r.stderr or r.stdout).strip()[-500:]}")
-    texts = [ln for ln in reversed(r.stdout.splitlines()) if ln.lstrip().startswith("{")]
+    rc, peak_rss_mb, wall_s, stdout, stderr = measure_child(cmd)
+    rec = {"wall_s": wall_s, "peak_rss_mb": peak_rss_mb,
+           "measured_by": "cost.py (whole command; memory is this run's peak)"}
+    if rc:
+        raise RuntimeError(f"exit {rc}: {' '.join(cmd)}\n{(stderr or stdout).strip()[-500:]}")
+    texts = [ln for ln in reversed(stdout.splitlines()) if ln.lstrip().startswith("{")]
     if (out / "run.json").is_file():
         texts.append((out / "run.json").read_text())
     for t in texts:
