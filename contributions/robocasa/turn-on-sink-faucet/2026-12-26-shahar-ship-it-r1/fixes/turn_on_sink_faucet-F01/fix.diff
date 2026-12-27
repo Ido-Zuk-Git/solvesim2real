@@ -1,0 +1,22 @@
+diff --git a/robosuite/environments/base.py b/robosuite/environments/base.py
+index 09d6c299..3b0f0e98 100644
+--- a/robosuite/environments/base.py
++++ b/robosuite/environments/base.py
+@@ -265,6 +265,17 @@ class MujocoEnv(metaclass=EnvMeta):
+         for processor in self._xml_processors:
+             xml = processor(xml)
+ 
++        # STAND-IN FOR MEASUREMENT, NOT TO BE SENT UPSTREAM: the fix is in RoboCasa (robocasa/models/fixtures/sink.py)
++        if "handle_temp_joint" in xml:
++            root = ET.fromstring(xml)
++            for joint in root.iter("joint"):
++                if joint.get("name", "").endswith(("_handle_joint", "_handle_temp_joint")):
++                    joint.set("armature", "0.0005")
++                    joint.set("frictionloss", "0.3")
++                    joint.set("damping", "0.05")
++                    joint.set("solimpfriction", "0.9999 0.9999")
++            xml = ET.tostring(root, encoding="unicode")
++
+         # Create the simulation instance
+         self.sim = MjSim.from_xml_string(xml)
+ 

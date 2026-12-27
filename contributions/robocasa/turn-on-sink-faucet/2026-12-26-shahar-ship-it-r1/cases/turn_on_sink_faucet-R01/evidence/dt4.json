@@ -1,0 +1,38 @@
+{
+ "asis_s0": {
+  "success": 1,
+  "handle_angle_max_rad": 0.40485922455951107,
+  "physics_steps": 26300,
+  "time_end_s": 13.65000000000519
+ },
+ "asis_s12": {
+  "success": 0,
+  "handle_angle_max_rad": 0.376764541664082,
+  "physics_steps": 32400,
+  "time_end_s": 16.70000000000643
+ },
+ "asis_s17": {
+  "success": 0,
+  "handle_angle_max_rad": 0.04205429456571215,
+  "physics_steps": 26000,
+  "time_end_s": 13.500000000005008
+ },
+ "fix_s0": {
+  "success": 0,
+  "handle_angle_max_rad": 0.3461557581530813,
+  "physics_steps": 30100,
+  "time_end_s": 15.550000000007513
+ },
+ "fix_s12": {
+  "success": 1,
+  "handle_angle_max_rad": 0.4157634680781519,
+  "physics_steps": 25200,
+  "time_end_s": 13.100000000004519
+ },
+ "fix_s17": {
+  "success": 1,
+  "handle_angle_max_rad": 0.4762845779438108,
+  "physics_steps": 17800,
+  "time_end_s": 9.399999999999997
+ }
+}

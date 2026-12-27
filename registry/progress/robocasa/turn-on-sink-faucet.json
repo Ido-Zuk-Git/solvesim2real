@@ -1,0 +1,537 @@
+{
+  "schema_version": 2,
+  "benchmark": "robocasa",
+  "case": "turn-on-sink-faucet",
+  "scene": "turn_on_sink_faucet",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-26-shahar-ship-it-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.5.0",
+        "commit": "664080d92eead3223c80c98c5820112052c11020"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "shahar-ship-it",
+      "status": "finished",
+      "started": "2026-12-26T18:55:47Z",
+      "updated": "2026-12-27T16:57:49Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.3.1",
+        "python": "3.11.18"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T18:55:47Z",
+          "ended": "2026-12-26T20:09:49Z",
+          "duration_s": 4442.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T18:55:47Z",
+              "end": "2026-12-26T20:09:49Z",
+              "duration_s": 4442.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T20:10:08Z",
+          "ended": "2026-12-26T21:01:53Z",
+          "duration_s": 3105.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T20:10:08Z",
+              "end": "2026-12-26T21:01:53Z",
+              "duration_s": 3105.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "turn_on_sink_faucet-R01",
+          "status": "done",
+          "started": "2026-12-26T21:02:04Z",
+          "ended": "2026-12-26T22:01:17Z",
+          "duration_s": 3552.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T21:02:04Z",
+              "end": "2026-12-26T22:01:17Z",
+              "duration_s": 3552.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "turn_on_sink_faucet-R01",
+          "status": "done",
+          "started": "2026-12-26T22:01:27Z",
+          "ended": "2026-12-26T22:23:49Z",
+          "duration_s": 1342.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T22:01:27Z",
+              "end": "2026-12-26T22:23:49Z",
+              "duration_s": 1342.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "turn_on_sink_faucet-R01",
+          "status": "done",
+          "started": "2026-12-26T22:23:58Z",
+          "ended": "2026-12-26T22:58:14Z",
+          "duration_s": 2056.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T22:23:58Z",
+              "end": "2026-12-26T22:58:14Z",
+              "duration_s": 2056.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "turn_on_sink_faucet-R01",
+          "status": "done",
+          "started": "2026-12-26T22:58:23Z",
+          "ended": "2026-12-26T23:01:25Z",
+          "duration_s": 182.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-26T22:58:23Z",
+              "end": "2026-12-26T23:01:25Z",
+              "duration_s": 182.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "turn_on_sink_faucet-R01",
+          "status": "done",
+          "started": "2026-12-27T15:22:55Z",
+          "ended": "2026-12-27T15:23:12Z",
+          "duration_s": 16.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-27T15:22:55Z",
+              "end": "2026-12-27T15:23:12Z",
+              "duration_s": 16.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "turn_on_sink_faucet-R01",
+          "status": "done",
+          "started": "2026-12-27",
+          "ended": "2026-12-27",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "turn_on_sink_faucet-R01",
+          "status": "done",
+          "started": "2026-12-27T15:23:23Z",
+          "ended": "2026-12-27T16:40:15Z",
+          "duration_s": 4611.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-27T15:23:23Z",
+              "end": "2026-12-27T16:40:15Z",
+              "duration_s": 4611.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "turn_on_sink_faucet-R01",
+          "status": "done",
+          "started": "2026-12-27T16:40:27Z",
+          "ended": "2026-12-27T16:57:49Z",
+          "duration_s": 1041.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-27T16:40:27Z",
+              "end": "2026-12-27T16:57:49Z",
+              "duration_s": 1041.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 1,
+          "finding": "turn_on_sink_faucet-R01",
+          "status": "done",
+          "started": "2026-12-27",
+          "ended": "2026-12-27",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "turn_on_sink_faucet-R01",
+          "title": "The faucet lever is as heavy to turn as a 300 to 400 kg load at its tip",
+          "claim": "The simulated faucet lever is as hard to get moving as a heavy flywheel and rubs several times harder than a real one, so pushes that would open a real faucet fail.",
+          "status": "sent",
+          "explanation": "contributions/robocasa/turn-on-sink-faucet/2026-12-26-shahar-ship-it-r1/cases/turn_on_sink_faucet-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robocasa/turn-on-sink-faucet/2026-12-26-shahar-ship-it-r1/fixes/turn_on_sink_faucet-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": "shahar-ship-it",
+            "finding_real": true,
+            "finding_date": "2026-12-27",
+            "correction_ok": true,
+            "correction_date": "2026-12-27",
+            "note": null
+          },
+          "correction": {
+            "id": "turn_on_sink_faucet-F01",
+            "status": "approved",
+            "diff": "contributions/robocasa/turn-on-sink-faucet/2026-12-26-shahar-ship-it-r1/fixes/turn_on_sink_faucet-F01/fix.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes"
+            },
+            "cost_pct": -2.0,
+            "level": "The cause is stored model data: the two lever joints in all 50 sink `model.xml` files of RoboCasa. These files come from RoboCasa's asset download and are gi..."
+          },
+          "upstream_pr": {
+            "url": "https://github.com/robocasa/robocasa/pull/250",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "shahar-ship-it",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robocasa/turn-on-sink-faucet/2026-12-26-shahar-ship-it-r1/cases/turn_on_sink_faucet-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robocasa/turn-on-sink-faucet/2026-12-26-shahar-ship-it-r1/cases/turn_on_sink_faucet-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robocasa/turn-on-sink-faucet/2026-12-26-shahar-ship-it-r1/fixes/turn_on_sink_faucet-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robocasa/turn-on-sink-faucet/2026-12-26-shahar-ship-it-r1/fixes/turn_on_sink_faucet-F01/fix_review.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "The faucet lever is as heavy to turn as a 300 to 400 kg load at its tip"
+        },
+        {
+          "id": "C02",
+          "title": "The water runs only when the lever is at 80 % of its travel"
+        },
+        {
+          "id": "C03",
+          "title": "Hand and faucet lever grip each other like rubber on dry concrete"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "The faucet lever is as heavy to turn as a 300 to 400 kg load at its tip",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 `armature=\"2\"` on `handle_joint` and `handle_temp_joint`",
+              "P2 `frictionloss=\"1\"` on both joints",
+              "P3 `damping=\"0.5\"` N·m·s/rad on both joints"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "The water runs only when the lever is at 80 % of its travel",
+            "rank": 3,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "Hand and faucet lever grip each other like rubber on dry concrete",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "turn_on_sink_faucet-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "wrong parameter",
+            "bug_location": "sim/robocasa/robocasa/models/assets/fixtures/sinks/Sink001/model.xml:58; sim/robocasa/robocasa/models/assets/fixtures/sinks/Sink001/model.xml:59",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base yes"
+          }
+        ],
+        "fixes": [
+          {
+            "id": "turn_on_sink_faucet-F01",
+            "case": "turn_on_sink_faucet-R01",
+            "status": "approved",
+            "level": "The cause is stored model data: the two lever joints in all 50 sink `model.xml` files of RoboCasa. These files come from RoboCasa's asset download and are gi...",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": false,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/robocasa/turn-on-sink-faucet/2026-12-26-shahar-ship-it-r1",
+      "note": null
+    }
+  ]
+}
