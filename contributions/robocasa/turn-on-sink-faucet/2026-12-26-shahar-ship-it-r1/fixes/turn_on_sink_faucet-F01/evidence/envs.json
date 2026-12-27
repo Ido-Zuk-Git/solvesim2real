@@ -1,0 +1,650 @@
+{
+ "AdjustWaterTemperature_s0": {
+  "identical": false,
+  "start_diff": 7.223194643107833e-07,
+  "max_diff": 3.6092613151517128e-06,
+  "max_joint": "robot0_joint4",
+  "robot_max_diff": 3.6092613151517128e-06,
+  "first_step_over_1e_3": null,
+  "lever_without": {
+   "sink_main_group_handle_temp_joint": [
+    -0.20832956609597003,
+    -0.20833060035329146
+   ],
+   "sink_main_group_handle_joint": [
+    0.41635615073124865,
+    0.41637455693601455
+   ]
+  },
+  "lever_with": {
+   "sink_main_group_handle_temp_joint": [
+    -0.20832982071367442,
+    -0.2083334548783872
+   ],
+   "sink_main_group_handle_joint": [
+    0.41636060789967066,
+    0.4164245281065207
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "AdjustWaterTemperature_s3": {
+  "identical": false,
+  "start_diff": 1.7318634146259865e-13,
+  "max_diff": 1.7318634146259865e-13,
+  "max_joint": "top_left_group_rightdoorhinge",
+  "robot_max_diff": 7.771561172376096e-15,
+  "first_step_over_1e_3": null,
+  "lever_without": {
+   "sink_left_group_handle_temp_joint": [
+    0.28481111121459257,
+    0.284811284897125
+   ],
+   "sink_left_group_handle_joint": [
+    0.4744020263672737,
+    0.47441618883782993
+   ]
+  },
+  "lever_with": {
+   "sink_left_group_handle_temp_joint": [
+    0.284811155684739,
+    0.2848117832525448
+   ],
+   "sink_left_group_handle_joint": [
+    0.47440559900394846,
+    0.47445624689162225
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "Door_s0": {
+  "identical": true,
+  "start_diff": 0.0,
+  "max_diff": 0.0,
+  "max_joint": "robot0_joint1",
+  "robot_max_diff": 0.0,
+  "first_step_over_1e_3": null,
+  "lever_without": {},
+  "lever_with": {},
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   null,
+   null
+  ]
+ },
+ "Door_s3": {
+  "identical": true,
+  "start_diff": 0.0,
+  "max_diff": 0.0,
+  "max_joint": "robot0_joint1",
+  "robot_max_diff": 0.0,
+  "first_step_over_1e_3": null,
+  "lever_without": {},
+  "lever_with": {},
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   null,
+   null
+  ]
+ },
+ "Lift_s0": {
+  "identical": true,
+  "start_diff": 0.0,
+  "max_diff": 0.0,
+  "max_joint": "robot0_joint1",
+  "robot_max_diff": 0.0,
+  "first_step_over_1e_3": null,
+  "lever_without": {},
+  "lever_with": {},
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   null,
+   null
+  ]
+ },
+ "Lift_s3": {
+  "identical": true,
+  "start_diff": 0.0,
+  "max_diff": 0.0,
+  "max_joint": "robot0_joint1",
+  "robot_max_diff": 0.0,
+  "first_step_over_1e_3": null,
+  "lever_without": {},
+  "lever_with": {},
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   null,
+   null
+  ]
+ },
+ "OpenDrawer_s0": {
+  "identical": false,
+  "start_diff": 0.0004038364655022664,
+  "max_diff": 0.0024257270567635686,
+  "max_joint": "distr_counter_2_joint0",
+  "robot_max_diff": 0.0011822395176825928,
+  "first_step_over_1e_3": 4,
+  "lever_without": {
+   "sink_main_group_handle_temp_joint": [
+    2.3431404735623994e-22,
+    2.343140473475224e-22
+   ],
+   "sink_main_group_handle_joint": [
+    1.4923394542567576e-06,
+    1.667571388753245e-05
+   ]
+  },
+  "lever_with": {
+   "sink_main_group_handle_temp_joint": [
+    1.1581602100906911e-20,
+    1.402391733439723e-19
+   ],
+   "sink_main_group_handle_joint": [
+    5.1690702784346e-06,
+    5.7897766121842085e-05
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "OpenDrawer_s3": {
+  "identical": false,
+  "start_diff": 1.6209256159527285e-14,
+  "max_diff": 5.8327812760786135e-05,
+  "max_joint": "drawer_obj_joint0",
+  "robot_max_diff": 5.995204332975845e-15,
+  "first_step_over_1e_3": null,
+  "lever_without": {
+   "sink_left_group_handle_temp_joint": [
+    9.88338904614993e-11,
+    1.1043875579224437e-09
+   ],
+   "sink_left_group_handle_joint": [
+    1.2626561023511297e-06,
+    1.4109149445263209e-05
+   ]
+  },
+  "lever_with": {
+   "sink_left_group_handle_temp_joint": [
+    3.554801947096535e-10,
+    3.9907752573811356e-09
+   ],
+   "sink_left_group_handle_joint": [
+    4.503315022098817e-06,
+    5.0445475195078533e-05
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "PickPlaceCounterToSink_s0": {
+  "identical": false,
+  "start_diff": 0.00019999276017559908,
+  "max_diff": 0.000419446029095466,
+  "max_joint": "distr_counter_joint0",
+  "robot_max_diff": 7.524535549086053e-07,
+  "first_step_over_1e_3": null,
+  "lever_without": {
+   "sink_main_group_handle_temp_joint": [
+    2.343140502913888e-22,
+    2.343140502826681e-22
+   ],
+   "sink_main_group_handle_joint": [
+    1.4923394542482351e-06,
+    1.667571388752393e-05
+   ]
+  },
+  "lever_with": {
+   "sink_main_group_handle_temp_joint": [
+    1.1579539834056003e-20,
+    1.4023711107630035e-19
+   ],
+   "sink_main_group_handle_joint": [
+    5.169069749247428e-06,
+    5.789776559262729e-05
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "PickPlaceCounterToSink_s3": {
+  "identical": false,
+  "start_diff": 1.2726082817896e-05,
+  "max_diff": 0.0012927851283542902,
+  "max_joint": "distr_sink_joint0",
+  "robot_max_diff": 7.424641457198788e-11,
+  "first_step_over_1e_3": 10,
+  "lever_without": {
+   "sink_left_group_handle_temp_joint": [
+    9.883389079568781e-11,
+    1.1043875582552067e-09
+   ],
+   "sink_left_group_handle_joint": [
+    1.2626561066248437e-06,
+    1.4109149449536981e-05
+   ]
+  },
+  "lever_with": {
+   "sink_left_group_handle_temp_joint": [
+    3.554865643049019e-10,
+    3.9907816271447555e-09
+   ],
+   "sink_left_group_handle_joint": [
+    4.503351568339133e-06,
+    5.044551174227285e-05
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "RinseSinkBasin_s0": {
+  "identical": false,
+  "start_diff": 5.154643509287793e-07,
+  "max_diff": 1.8619686899647048e-06,
+  "max_joint": "cab_2_main_group_leftdoorhinge",
+  "robot_max_diff": 5.273212400069838e-07,
+  "first_step_over_1e_3": null,
+  "lever_without": {
+   "sink_main_group_handle_temp_joint": [
+    2.3431404711778114e-22,
+    2.3431404710867877e-22
+   ],
+   "sink_main_group_handle_joint": [
+    0.0,
+    1.5183356284687717e-05
+   ]
+  },
+  "lever_with": {
+   "sink_main_group_handle_temp_joint": [
+    1.158171588162217e-20,
+    1.402392871182944e-19
+   ],
+   "sink_main_group_handle_joint": [
+    0.0,
+    5.272847759898694e-05
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "RinseSinkBasin_s3": {
+  "identical": false,
+  "start_diff": 2.0690777543036702e-15,
+  "max_diff": 8.881784197001252e-15,
+  "max_joint": "robot0_joint7",
+  "robot_max_diff": 8.881784197001252e-15,
+  "first_step_over_1e_3": null,
+  "lever_without": {
+   "sink_left_group_handle_temp_joint": [
+    9.883389046153767e-11,
+    1.1043875579312532e-09
+   ],
+   "sink_left_group_handle_joint": [
+    0.0,
+    1.2846484156523794e-05
+   ]
+  },
+  "lever_with": {
+   "sink_left_group_handle_temp_joint": [
+    3.554801963133918e-10,
+    3.990775261595024e-09
+   ],
+   "sink_left_group_handle_joint": [
+    0.0,
+    4.594204303745824e-05
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "TurnOffSinkFaucet_s0": {
+  "identical": false,
+  "start_diff": 6.866374026498479e-05,
+  "max_diff": 0.0006070938379260232,
+  "max_joint": "distr_counter_1_joint0",
+  "robot_max_diff": 1.7815521213826457e-07,
+  "first_step_over_1e_3": null,
+  "lever_without": {
+   "sink_main_group_handle_temp_joint": [
+    2.7395711978453046e-21,
+    3.593895452787121e-20
+   ],
+   "sink_main_group_handle_joint": [
+    0.42152760055086563,
+    0.42154643914604056
+   ]
+  },
+  "lever_with": {
+   "sink_main_group_handle_temp_joint": [
+    1.161308535056419e-20,
+    1.2505101506504395e-19
+   ],
+   "sink_main_group_handle_joint": [
+    0.42153216242088715,
+    0.4215975842353766
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "TurnOffSinkFaucet_s3": {
+  "identical": false,
+  "start_diff": 0.0002185018773294134,
+  "max_diff": 0.0002656367364330947,
+  "max_joint": "distr_sink_joint0",
+  "robot_max_diff": 5.428104632443365e-09,
+  "first_step_over_1e_3": null,
+  "lever_without": {
+   "sink_left_group_handle_temp_joint": [
+    9.88340902446019e-11,
+    1.1043840469696649e-09
+   ],
+   "sink_left_group_handle_joint": [
+    0.44147556936926524,
+    0.44149029809335943
+   ]
+  },
+  "lever_with": {
+   "sink_left_group_handle_temp_joint": [
+    3.482085715688103e-10,
+    3.9834551658469354e-09
+   ],
+   "sink_left_group_handle_joint": [
+    0.44147928426639993,
+    0.44153195723780103
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "TurnOnStove_s0": {
+  "identical": false,
+  "start_diff": 1.0125224709604808e-06,
+  "max_diff": 1.0999312541511153e-06,
+  "max_joint": "coffee_machine_main_group_Lid003_joint",
+  "robot_max_diff": 1.803568183689208e-08,
+  "first_step_over_1e_3": null,
+  "lever_without": {
+   "sink_main_group_handle_temp_joint": [
+    2.3431405458304323e-22,
+    2.343140545743199e-22
+   ],
+   "sink_main_group_handle_joint": [
+    1.4923394542358149e-06,
+    1.667571388751151e-05
+   ]
+  },
+  "lever_with": {
+   "sink_main_group_handle_temp_joint": [
+    1.157960171286242e-20,
+    1.4023717297283882e-19
+   ],
+   "sink_main_group_handle_joint": [
+    5.169070039491402e-06,
+    5.789776588288366e-05
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "TurnOnStove_s3": {
+  "identical": false,
+  "start_diff": 3.8502423471697966e-10,
+  "max_diff": 1.4108983935013036e-06,
+  "max_joint": "stack_2_main_group_1_rightdoorhinge",
+  "robot_max_diff": 1.5998390362655102e-07,
+  "first_step_over_1e_3": null,
+  "lever_without": {
+   "sink_left_group_handle_temp_joint": [
+    9.883389046352025e-11,
+    1.1043875579242891e-09
+   ],
+   "sink_left_group_handle_joint": [
+    1.2626561023769483e-06,
+    1.410914944528903e-05
+   ]
+  },
+  "lever_with": {
+   "sink_left_group_handle_temp_joint": [
+    3.5548023896476194e-10,
+    3.990775301636645e-09
+   ],
+   "sink_left_group_handle_joint": [
+    4.503315264157358e-06,
+    5.044547543714403e-05
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "TurnSinkSpout_s0": {
+  "identical": false,
+  "start_diff": 0.00017231325539985415,
+  "max_diff": 0.001262887478667543,
+  "max_joint": "distr_counter_0_joint0",
+  "robot_max_diff": 3.2441666125704316e-07,
+  "first_step_over_1e_3": 38,
+  "lever_without": {
+   "sink_main_group_handle_temp_joint": [
+    4.3933517219660017e-23,
+    -3.3050828759811822e-21
+   ],
+   "sink_main_group_handle_joint": [
+    0.4618301889439779,
+    0.46184920980119454
+   ]
+  },
+  "lever_with": {
+   "sink_main_group_handle_temp_joint": [
+    1.0234012581102953e-20,
+    1.2693688833419025e-19
+   ],
+   "sink_main_group_handle_joint": [
+    0.4618347949549869,
+    0.46190084964654765
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ },
+ "TurnSinkSpout_s3": {
+  "identical": false,
+  "start_diff": 2.0641116329323084e-15,
+  "max_diff": 1.0946014927792902e-11,
+  "max_joint": "distr_counter_0_joint0",
+  "robot_max_diff": 3.552713678800501e-15,
+  "first_step_over_1e_3": null,
+  "lever_without": {
+   "sink_left_group_handle_temp_joint": [
+    9.883409317226233e-11,
+    1.1043840254561234e-09
+   ],
+   "sink_left_group_handle_joint": [
+    0.4442432131113847,
+    0.4442579448239521
+   ]
+  },
+  "lever_with": {
+   "sink_left_group_handle_temp_joint": [
+    3.4972099526647287e-10,
+    3.9849672781090416e-09
+   ],
+   "sink_left_group_handle_joint": [
+    0.4442469293451796,
+    0.44429961300068643
+   ]
+  },
+  "warnings": [
+   0,
+   0
+  ],
+  "success": [
+   false,
+   false
+  ],
+  "robocasa": [
+   "<workspace>/sim/robocasa/robocasa/__init__.py",
+   "<workspace>/pjl/fixes/runs/robocasa/robocasa/__init__.py"
+  ]
+ }
+}
