@@ -1,0 +1,32 @@
+diff --git a/robosuite/models/assets/objects/plate-with-hole.xml b/robosuite/models/assets/objects/plate-with-hole.xml
+index 29ff23ac..033b1483 100644
+--- a/robosuite/models/assets/objects/plate-with-hole.xml
++++ b/robosuite/models/assets/objects/plate-with-hole.xml
+@@ -6,10 +6,10 @@
+   <worldbody>
+     <body>
+       <body name="object">
+-        <geom pos="0 0 0" size="0.06 0.17 0.01" type="box" group="0" material="plate_mat" />
+-        <geom pos="0.22 0 0" size="0.06 0.17 0.01" type="box" group="0" material="plate_mat" />
+-        <geom pos="0.11 0.11 0" size="0.05 0.06 0.01" type="box" group="0" material="plate_mat" />
+-        <geom pos="0.11 -0.11 0" size="0.05 0.06 0.01" type="box" group="0" material="plate_mat" />
++        <geom pos="0 0 0" size="0.06 0.17 0.01" type="box" friction="1.05 0.005 0.0001" group="0" material="plate_mat" />
++        <geom pos="0.22 0 0" size="0.06 0.17 0.01" type="box" friction="1.05 0.005 0.0001" group="0" material="plate_mat" />
++        <geom pos="0.11 0.11 0" size="0.05 0.06 0.01" type="box" friction="1.05 0.005 0.0001" group="0" material="plate_mat" />
++        <geom pos="0.11 -0.11 0" size="0.05 0.06 0.01" type="box" friction="1.05 0.005 0.0001" group="0" material="plate_mat" />
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.02" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.02" name="top_site"/>
+diff --git a/robosuite/models/objects/primitive/cylinder.py b/robosuite/models/objects/primitive/cylinder.py
+index c800209e..1159e8d7 100644
+--- a/robosuite/models/objects/primitive/cylinder.py
++++ b/robosuite/models/objects/primitive/cylinder.py
+@@ -33,7 +33,7 @@ class CylinderObject(PrimitiveObject):
+ 
+         # We override solref, solimp, and joint default values for better stability
+         if friction is None:
+-            friction = [1, 0.01, 0.001]
++            friction = [1.05, 0.01, 0.001]
+         if solref is None:
+             solref = [0.01, 0.5]
+         if joints == "default":
