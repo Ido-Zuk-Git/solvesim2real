@@ -528,7 +528,7 @@ def main(argv=None) -> int:
         claim = first_line(c, "claim") or ((cd / "WITHDRAWN.md").read_text().splitlines()[0]
                                            if (cd / "WITHDRAWN.md").is_file() else None) or "(no claim written yet)"
         info[cid] = {"dir": cd, "round": rnd, "ruling": ruling, "verdict": verdict, "review": (cd / "review.md").is_file(),
-                     "claim": claim, "title": title, "minor": answers.get("Q8", "yes") != "yes", "complete": bool(c.get("claim")),
+                     "claim": claim, "title": title, "minor": answers.get("Q8") != "yes", "complete": bool(c.get("claim")),
                      "withdrawn": (cd / "WITHDRAWN.md").is_file(), "blocked": (cd / "BLOCKED.md").is_file()}
         d_cases.append({"id": cid, "round": rnd, "candidate": cand, "kind": first_line(c, "kind"),
                         "bug_location": first_line(c, "bug_location"), "ruling": ruling,
