@@ -294,7 +294,7 @@ def select_cited(sources: dict, left_out) -> list[str]:
     left_out_set = {rel for rel in sources if left_out(rel)}
     keep = {rel for rel in sources if rel not in left_out_set
             and rel.split("/", 2)[2] in CORE.get(rel.split("/", 1)[0], ())}
-    explicit, todo = set(keep), list(keep)
+    explicit, todo = set(keep), sorted(keep)
     by_dir = {}
     for rel in sources:
         kind, name, inner = rel.split("/", 2)
@@ -334,8 +334,9 @@ def select_cited(sources: dict, left_out) -> list[str]:
         dirs |= {d.rsplit("/", k)[0] for d in list(dirs) for k in range(1, d.count("/") + 1)}
         unique = {b for b, v in names.items() if len(v) == 1}
         holders = {i: [d for d in dirs if i.startswith(d + "/")] for i in inners}
-        pending = {i for i in inners
-                   if f"{kind}/{name}/{i}" not in keep and f"{kind}/{name}/{i}" not in left_out_set}
+        # not yet cited by name, in a fixed order; a file kept through a folder stays here, since a later file may name it
+        pending = dict.fromkeys(i for i in sorted(inners)
+                                if f"{kind}/{name}/{i}" not in keep and f"{kind}/{name}/{i}" not in left_out_set)
         groups.append({"kind": kind, "name": name, "pending": pending, "dirs": dirs, "holders": holders,
                        "unique": unique, "own_exp": {}, "other_exp": {}, "base_rx": {},
                        "own_fold": {}, "other_fold": {}})
@@ -364,6 +365,9 @@ def select_cited(sources: dict, left_out) -> list[str]:
             matched = []
             for inner in pending:
                 base = inner.rsplit("/", 1)[-1]
+                full = f"{kind}/{name}/{inner}"
+                if full == rel:   # a file that names itself is not cited by that
+                    continue
                 if pre + inner in text and explicit_rx(exp_cache, pre_re, inner).search(text):
                     cited = True
                 else:
@@ -371,20 +375,22 @@ def select_cited(sources: dict, left_out) -> list[str]:
                 if cited or (here and base in g["unique"] and base in text
                              and base_rx(g["base_rx"], base).search(text)):
                     how = "explicit"
+                elif full in keep:
+                    how = None
                 elif any(d in mentioned_dirs for d in g["holders"][inner]) or \
                         any(fnmatch.fnmatch(inner, p) for p in pats):
                     how = "folder"
                 else:
                     how = None
                 if how:
-                    matched.append((inner, how))
-            for inner, how in matched:
-                pending.discard(inner)
-                full = f"{kind}/{name}/{inner}"
-                keep.add(full)
-                todo.append(full)
+                    matched.append((inner, full, how))
+            for inner, full, how in matched:
+                if full not in keep:
+                    keep.add(full)
+                    todo.append(full)
                 if how == "explicit":
                     explicit.add(full)
+                    del pending[inner]
     digest = {}
     for rel in sorted(explicit):
         digest.setdefault(hashlib.sha256(sources[rel].read_bytes()).hexdigest(), rel)

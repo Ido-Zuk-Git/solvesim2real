@@ -1,6 +1,9 @@
-"""Regression checks for export.py select_cited(): same citations and dedup as before, without quadratic rescanning."""
+"""Regression checks for export.py select_cited(): which files are cited, which copies are dropped, in any order."""
 import importlib.util
-import re
+import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -16,66 +19,6 @@ def load(name, path):
 
 
 export = load("pjl_export_select_under_test", FW / "export.py")
-
-
-def baseline_select_cited(sources: dict, left_out) -> list[str]:
-    """The original select_cited(), kept as the reference behaviour."""
-    import fnmatch
-    import hashlib
-    CORE = export.CORE
-    CITING = export.CITING
-    by_dir = {}
-    for rel in sources:
-        kind, name, inner = rel.split("/", 2)
-        by_dir.setdefault((kind, name), []).append(inner)
-    keep = {rel for rel in sources if not left_out(rel)
-            and rel.split("/", 2)[2] in CORE.get(rel.split("/", 1)[0], ())}
-    explicit, todo = set(keep), list(keep)
-    while todo:
-        rel = todo.pop()
-        if not rel.endswith(CITING):
-            continue
-        text = sources[rel].read_text(encoding="utf-8", errors="replace")
-        globs = re.findall(r"[\w$./-]*\*[\w*./-]*", text)
-        for (kind, name), inners in by_dir.items():
-            here = rel.startswith(f"{kind}/{name}/")
-            names = {}
-            for i in inners:
-                names.setdefault(i.rsplit("/", 1)[-1], []).append(i)
-            dirs = {i.rsplit("/", 1)[0] for i in inners if "/" in i}
-            dirs |= {d.rsplit("/", k)[0] for d in list(dirs) for k in range(1, d.count("/") + 1)}
-            pre = "" if here else re.escape(name) + "/"
-            for inner in inners:
-                full = f"{kind}/{name}/{inner}"
-                if full in keep or left_out(full):
-                    continue
-                base = inner.rsplit("/", 1)[-1]
-                how = None
-                if re.search(r"(?<![\w.-])(?:[\w$.-]+/)*" + pre + re.escape(inner) + r"(?![\w-])", text) or \
-                        (here and len(names[base]) == 1 and re.search(r"(?<![\w.-])" + re.escape(base) + r"(?![\w-])", text)):
-                    how = "explicit"
-                elif any(re.search(r"(?<![\w.-])(?:[\w$.-]+/)*" + pre + re.escape(d) + ("/?" if "/" in d else "/")
-                                   + r"""(?=$|[\s`'")\],;:]|\.(?:\s|$))""", text, re.M)
-                         for d in dirs if inner.startswith(d + "/")) or \
-                        any(fnmatch.fnmatch(inner, re.sub(r"^.*?(?=evidence/|scripts/)", "", g.split(name + "/", 1)[-1]))
-                            for g in globs if "/" in g and (here or name + "/" in g)):
-                    how = "folder"
-                if how:
-                    keep.add(full)
-                    todo.append(full)
-                    if how == "explicit":
-                        explicit.add(full)
-    digest = {}
-    for rel in sorted(explicit):
-        digest.setdefault(hashlib.sha256(sources[rel].read_bytes()).hexdigest(), rel)
-    out = []
-    for rel in sorted(keep):
-        h = hashlib.sha256(sources[rel].read_bytes()).hexdigest()
-        if rel not in explicit and h in digest:
-            continue
-        digest.setdefault(h, rel)
-        out.append(rel)
-    return out
 
 
 class SelectCited(unittest.TestCase):
@@ -124,13 +67,11 @@ class SelectCited(unittest.TestCase):
             sources[rel] = p
         return sources
 
-    def test_selection_matches_baseline_on_representative_set(self):
+    def test_selection_on_representative_set(self):
         with tempfile.TemporaryDirectory() as t:
             sources = self.make_sources(Path(t))
             left_out = lambda rel: "/omit/" in rel
             got = export.select_cited(sources, left_out)
-            expected = baseline_select_cited(sources, left_out)
-        self.assertEqual(got, expected)
         self.assertEqual(got, sorted([
             "cases/c-R01/case.md",
             "cases/c-R01/unique.txt",
@@ -169,9 +110,50 @@ class SelectCited(unittest.TestCase):
                 sources[rel] = p
             left_out = lambda rel: rel.startswith("cases/c-R01/private/")
             got = export.select_cited(sources, left_out)
-            expected = baseline_select_cited(sources, left_out)
-        self.assertEqual(got, expected)
         self.assertEqual(got, ["cases/c-R01/case.md"])
+
+    # note1.md reaches x.json through its folder, note2.md by name; fix.md names an identical file
+    NAMED_LATER = {
+        "cases/c-R01/case.md": "See evidence/note1.md and evidence/note2.md.\n",
+        "cases/c-R01/evidence/note1.md": "Traces: evidence/t/.\n",
+        "cases/c-R01/evidence/note2.md": "The trace evidence/t/x.json shows it.\n",
+        "cases/c-R01/evidence/t/x.json": "same",
+        "cases/c-R01/evidence/t/self.py": "# self.py: a copy that only names itself\n",
+        "fixes/c-F01/fix.md": "See evidence/x.json and evidence/tool.py.\n",
+        "fixes/c-F01/evidence/x.json": "same",
+        "fixes/c-F01/evidence/tool.py": "# self.py: a copy that only names itself\n",
+    }
+
+    def write(self, root, files):
+        for rel, text in files.items():
+            p = root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text, encoding="utf-8")
+        return {rel: root / rel for rel in files}
+
+    def test_file_named_after_its_folder_is_kept(self):
+        expected = sorted(set(self.NAMED_LATER) - {"cases/c-R01/evidence/t/self.py"})
+        for swap in (False, True):   # whichever note is read first
+            files = dict(self.NAMED_LATER)
+            if swap:
+                a, b = "cases/c-R01/evidence/note1.md", "cases/c-R01/evidence/note2.md"
+                files[a], files[b] = files[b], files[a]
+            with self.subTest(swap=swap), tempfile.TemporaryDirectory() as t:
+                self.assertEqual(export.select_cited(self.write(Path(t), files), lambda rel: False), expected)
+
+    def test_selection_does_not_depend_on_the_hash_seed(self):
+        code = ("import importlib.util, json, sys\nfrom pathlib import Path\n"
+                "spec = importlib.util.spec_from_file_location('e', sys.argv[1])\n"
+                "m = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\n"
+                "root = Path(sys.argv[2])\n"
+                "print(json.dumps(m.select_cited({r: root / r for r in json.loads(sys.argv[3])}, lambda rel: False)))\n")
+        with tempfile.TemporaryDirectory() as t:
+            self.write(Path(t), self.NAMED_LATER)
+            got = {subprocess.run([sys.executable, "-c", code, str(FW / "export.py"), t, json.dumps(list(self.NAMED_LATER))],
+                                  env={**os.environ, "PYTHONHASHSEED": str(seed)}, check=True, text=True,
+                                  capture_output=True).stdout for seed in range(8)}
+        self.assertEqual(len(got), 1)
+        self.assertIn("cases/c-R01/evidence/t/x.json", json.loads(got.pop()))
 
 
 if __name__ == "__main__":
