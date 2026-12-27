@@ -52,6 +52,12 @@ def reader_agent(ch, lib, agent=None, model=None):
     return a, model
 
 
+def next_reader_number(logs, lib=None):
+    """The next reader run number, from the shared agentlib numbering of reports (.md) and transcripts (.jsonl)."""
+    lib = lib or choose_agents().shared()
+    return lib.next_run_number(logs, "reader")
+
+
 def render(page, out, extra):
     r = subprocess.run([sys.executable, str(HERE / "render.py"), str(page), "--out", str(out), *extra],
                        capture_output=True, text=True)
@@ -84,7 +90,7 @@ def main():
         print(f"reader.py: {e}", file=sys.stderr)
         return 2
     logs = case / "runs" / "reader"
-    nn = 1 + max([int(p.stem.split("-")[1]) for p in logs.glob("reader-[0-9][0-9].md")] or [0])
+    nn = next_reader_number(logs, lib)
     shots = logs / f"{nn:02d}"
     report = logs / f"reader-{nn:02d}.md"
     prompt = " ".join((
