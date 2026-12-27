@@ -17,6 +17,11 @@ class CardDefang(unittest.TestCase):
         self.assertIn('src="x"', got)
         self.assertIn('alt="ok"', got)
 
+        got = card.defang('<img src="x"onerror="window.__pjl_pwn = 1" alt="ok">')
+        self.assertNotIn("onerror", got)
+        self.assertIn('src="x"', got)
+        self.assertIn('alt="ok"', got)
+
         got = card.defang('<p onclick="x()" onmouseover=y>a</p>')
         self.assertNotIn("onclick", got)
         self.assertNotIn("onmouseover", got)
@@ -24,6 +29,11 @@ class CardDefang(unittest.TestCase):
 
     def test_multiple_handlers_with_slash(self):
         got = card.defang('<p onclick="x()"/onmouseover="y()">a</p>')
+        self.assertNotIn("onclick", got)
+        self.assertNotIn("onmouseover", got)
+        self.assertIn("<p>a</p>", got)
+
+        got = card.defang('<p onclick="x()"onmouseover="y()">a</p>')
         self.assertNotIn("onclick", got)
         self.assertNotIn("onmouseover", got)
         self.assertIn("<p>a</p>", got)

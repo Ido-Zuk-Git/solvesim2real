@@ -157,11 +157,16 @@ def defang(markup):
     event attributes and javascript: URLs are removed before the card embeds it (check_explanation still reports them)."""
     markup = re.sub(r"<(script|iframe|object|embed|form)\b.*?</\1\s*>|<(?:script|iframe|object|embed|form|base)\b[^>]*/?>",
                     "", markup, flags=re.I | re.S)
-    markup = re.sub(r"""(<[a-zA-Z][^>]*?)(?:\s+|/)on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""",
-                    lambda m: m.group(1), markup, flags=re.I)
-    while re.search(r"""<[a-zA-Z][^>]*?(?:\s+|/)on[a-z]+\s*=""", markup, re.I):   # several handlers in one tag
-        markup = re.sub(r"""(<[a-zA-Z][^>]*?)(?:\s+|/)on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""",
-                        lambda m: m.group(1), markup, flags=re.I)
+    handler = re.compile(r"""(<[a-zA-Z][^>]*?)(?:\s+|/|(?<=["']))on[a-z]+\s*=\s*"""
+                         r"""(?:"[^"]*"|'[^']*'|[^\s>]+)""", re.I)
+
+    def drop_handler(m):
+        rest = m.string[m.end():]
+        return m.group(1) + (" " if rest and not rest[0].isspace() and rest[0] not in ">/" else "")
+
+    markup = handler.sub(drop_handler, markup)
+    while handler.search(markup):   # several handlers in one tag
+        markup = handler.sub(drop_handler, markup)
     return re.sub(r"""(\s(?:href|src|xlink:href)\s*=\s*["']?)\s*javascript:[^"'\s>]*""", r"\1#", markup, flags=re.I)
 
 
