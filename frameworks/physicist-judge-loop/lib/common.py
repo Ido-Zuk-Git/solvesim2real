@@ -9,9 +9,12 @@ Memory settings (environment variables, read at call time; see pjl/README.md, "R
 """
 from __future__ import annotations
 
+import contextlib
+import errno
 import hashlib
 import json
 import os
+import stat
 import subprocess
 import sys
 import tempfile
@@ -75,27 +78,60 @@ def require_memory(min_mb: int | None = None) -> None:
         raise LoopError(f"only {free} MB available (< {min_mb} MB, $PJL_MIN_FREE_MB): refusing to start a heavy job", 6)
 
 
+def _open_lock(lock: Path, repair: bool) -> int:
+    """Open a slot's lock file for every user of the machine.  Its mode is set only when this call made the file, or with
+    repair when it is the user's own.  Never through a link: in a folder others can write to, it may lead anywhere."""
+    flags = os.O_WRONLY | os.O_APPEND | os.O_NOFOLLOW | os.O_NONBLOCK   # O_NONBLOCK: do not wait on a planted FIFO
+    while True:
+        made = False
+        try:
+            fd = os.open(lock, flags)   # first without O_CREAT: in a sticky folder Linux refuses it on another user's file
+        except FileNotFoundError:
+            try:
+                fd, made = os.open(lock, flags | os.O_CREAT | os.O_EXCL, 0o666), True
+            except FileExistsError:
+                continue   # another process made it meanwhile
+        except OSError as e:
+            if e.errno in (errno.ELOOP, errno.ENXIO):
+                raise LoopError(f"{lock} is not a regular file: remove it", 2) from None
+            raise
+        st = os.fstat(fd)
+        if not stat.S_ISREG(st.st_mode):
+            os.close(fd)
+            raise LoopError(f"{lock} is not a regular file: remove it", 2)
+        if made or (repair and st.st_uid == os.geteuid() and st.st_nlink == 1):
+            with contextlib.suppress(OSError):   # a file system without modes
+                os.fchmod(fd, 0o666)
+        return fd
+
+
+def _slot_dir() -> tuple[Path, bool]:
+    """-> (the folder of the slot locks, whether it is the default one).  A folder made here, and the user's own default one,
+    is shared like /tmp (01777, whatever the umask); an existing $PJL_SLOT_DIR keeps the mode its owner chose."""
+    chosen = os.environ.get("PJL_SLOT_DIR")
+    d = Path(chosen or Path(tempfile.gettempdir()) / "pjl-slots")
+    try:
+        d.mkdir()
+        made = True
+    except FileExistsError:
+        made = False
+    st = os.lstat(d)
+    if made or (not chosen and stat.S_ISDIR(st.st_mode) and st.st_uid == os.geteuid()):
+        with contextlib.suppress(OSError):
+            os.chmod(d, 0o1777)
+    return d, not chosen
+
+
 def acquire_slot(tool: str):
     """Take one of $PJL_SLOTS (default 1) machine-wide slots for a heavy job: exclusive non-blocking flock on
     $PJL_SLOT_DIR/slot_<i>.lock (default <system temp directory>/pjl-slots), polling every 2 s.  Returns the open file:
     keep it until the heavy part is done (the OS drops the lock when the process dies).  For the scene commands."""
     import fcntl
-    d = Path(os.environ.get("PJL_SLOT_DIR") or Path(tempfile.gettempdir()) / "pjl-slots")
-    d.mkdir(mode=0o777, exist_ok=True)
-    try:
-        os.chmod(d, (os.stat(d).st_mode & 0o3000) | 0o777)   # shared: umask, setgid/sticky and other users' locks
-    except OSError:
-        pass
+    d, default = _slot_dir()
     n, t0, said = max(1, int(os.environ.get("PJL_SLOTS") or 1)), time.monotonic(), False
     while True:
         for i in range(n):
-            lock = d / f"slot_{i}.lock"
-            fd = os.open(lock, os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o666)
-            try:
-                os.fchmod(fd, (os.fstat(fd).st_mode & 0o3000) | 0o666)
-            except OSError:
-                pass
-            f = os.fdopen(fd, "a")
+            f = os.fdopen(_open_lock(d / f"slot_{i}.lock", repair=default), "a")
             try:
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except OSError:

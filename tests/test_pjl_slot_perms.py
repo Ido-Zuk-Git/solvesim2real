@@ -22,47 +22,76 @@ common = load("pjl_common_slot_perms_under_test", FW / "lib" / "common.py")
 
 @unittest.skipUnless(os.name == "posix", "POSIX permissions and flock")
 class SlotPermissions(unittest.TestCase):
-    def acquire(self, slot_dir, umask):
-        env = {"PJL_SLOT_DIR": str(slot_dir), "PJL_SLOTS": "1"}
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.default = self.root / "pjl-slots"   # with the system temp directory replaced by root
+
+    def acquire(self, slot_dir=None, umask=0o077):
+        """Take and release a slot in slot_dir ($PJL_SLOT_DIR), or in the default folder."""
         old = os.umask(umask)
         try:
-            with mock.patch.dict(os.environ, env):
-                f = common.acquire_slot("test")
-                try:
-                    return f
-                finally:
-                    f.close()
+            with mock.patch.dict(os.environ, {"PJL_SLOT_DIR": str(slot_dir or ""), "PJL_SLOTS": "1"}), \
+                    mock.patch.object(common.tempfile, "gettempdir", return_value=str(self.root)):
+                common.acquire_slot("test").close()
         finally:
             os.umask(old)
 
-    def test_umask_077_lock_and_dir_are_shared(self):
-        with tempfile.TemporaryDirectory() as t:
-            slot_dir = Path(t) / "pjl-slots"
-            self.acquire(slot_dir, 0o077)
-            d = os.stat(slot_dir)
-            f = os.stat(slot_dir / "slot_0.lock")
-            self.assertEqual(stat.S_IMODE(d.st_mode) & 0o777, 0o777)
-            self.assertEqual(stat.S_IMODE(f.st_mode) & 0o777, 0o666)
-            self.assertEqual(stat.S_IMODE(f.st_mode) & 0o066, 0o066)
+    def mode(self, path):
+        return stat.S_IMODE(os.stat(path).st_mode)
 
-    def test_existing_restrictive_files_are_fixed(self):
-        with tempfile.TemporaryDirectory() as t:
-            slot_dir = Path(t) / "pjl-slots"
-            slot_dir.mkdir()
-            lock = slot_dir / "slot_0.lock"
-            lock.write_text("")
-            slot_dir.chmod(0o1700)
-            lock.chmod(0o600)
-            with mock.patch.dict(os.environ, {"PJL_SLOT_DIR": str(slot_dir), "PJL_SLOTS": "1"}):
-                old = os.umask(0o077)
-                try:
-                    f = common.acquire_slot("test")
-                    f.close()
-                finally:
-                    os.umask(old)
-            self.assertEqual(stat.S_IMODE(os.stat(slot_dir).st_mode) & 0o777, 0o777)
-            self.assertEqual(stat.S_IMODE(os.stat(slot_dir).st_mode) & 0o1000, 0o1000)
-            self.assertEqual(stat.S_IMODE(os.stat(lock).st_mode) & 0o777, 0o666)
+    def test_new_folder_and_lock_are_shared(self):
+        for slot_dir in (None, self.root / "chosen"):
+            with self.subTest(slot_dir=slot_dir):
+                self.acquire(slot_dir)
+                d = slot_dir or self.default
+                self.assertEqual(self.mode(d), 0o1777)
+                self.assertEqual(self.mode(d / "slot_0.lock"), 0o666)
+
+    def test_own_default_folder_is_repaired(self):
+        self.default.mkdir()
+        lock = self.default / "slot_0.lock"
+        lock.write_text("")
+        lock.chmod(0o600)
+        self.default.chmod(0o700)
+        self.acquire()
+        self.assertEqual(self.mode(self.default), 0o1777)
+        self.assertEqual(self.mode(lock), 0o666)
+
+    def test_existing_chosen_folder_is_left_alone(self):
+        d = self.root / "private"
+        d.mkdir()
+        lock = d / "slot_0.lock"
+        lock.write_text("")
+        lock.chmod(0o600)
+        d.chmod(0o700)
+        self.acquire(d)
+        self.assertEqual(self.mode(d), 0o700)
+        self.assertEqual(self.mode(lock), 0o600)
+
+    def test_planted_files_are_refused(self):
+        target = self.root / "secret"
+        target.write_text("x")
+        target.chmod(0o600)
+        self.default.mkdir()
+        lock = self.default / "slot_0.lock"
+        for plant in (lambda: lock.symlink_to(target), lambda: lock.symlink_to(self.root / "absent"), lambda: os.mkfifo(lock)):
+            plant()
+            with self.assertRaises(common.LoopError):
+                self.acquire()
+            lock.unlink()
+        self.assertEqual(self.mode(target), 0o600)
+        self.assertFalse((self.root / "absent").exists())
+
+    def test_mode_of_a_hard_linked_file_is_kept(self):
+        target = self.root / "secret"
+        target.write_text("x")
+        target.chmod(0o600)
+        self.default.mkdir()
+        os.link(target, self.default / "slot_0.lock")
+        self.acquire()
+        self.assertEqual(self.mode(target), 0o600)
 
 
 if __name__ == "__main__":
