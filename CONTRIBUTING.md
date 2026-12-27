@@ -197,10 +197,12 @@ The workflows and the reporting channels need these settings on GitHub (maintain
   differs from its upstream PR).
 - A label named **hold**: keeps a pull request from being merged automatically.
 - **Failed or missing checks block a merge**: the ruleset [`.github/rulesets/main.json`](.github/rulesets/main.json).
-  It asks for a pull request and the three jobs of `validate.yml` on `main`, for everyone, and forbids
-  force-pushes and deleting the branch; it asks for no review. The file does nothing by itself: an admin
-  imports it once (Settings -> Rules -> Rulesets -> New ruleset -> Import a ruleset), and again after a
-  change. `tools/auto_merge.py` reads the names of the required checks from it too. When a job is renamed, change its name there too. A first-time contributor's checks, and those of
+  It asks for a pull request and the two Linux jobs of `validate.yml` on `main`, for everyone, and forbids
+  force-pushes and deleting the branch; it asks for no review. The macOS job runs too but does not block,
+  because GitHub sometimes has no macOS machine for it: look at its result before merging a change to the
+  tools. The file does nothing on GitHub by itself: an admin imported it (Settings -> Rules -> Rulesets), and
+  makes a later change there by hand as well. `tools/auto_merge.py` reads the names of the required checks from
+  the file. When a job is renamed, change its name in both. A first-time contributor's checks, and those of
   the daily tracker's pull request, start only after a maintainer approves the workflow run.
 
 ## Conduct and license

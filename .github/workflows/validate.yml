@@ -1,7 +1,8 @@
 # Checks every pull request: registry records, results folders, framework manifests, unit tests, a site build, and
 # that the PR holds one run at most, its author's own, and nothing else beside it (tools/check_ownership.py), and that a
 # submitted correction is the one sent upstream (tools/check_upstream.py).  A maintainer can allow an exception to these
-# two with the label "maintainer-override".  .github/rulesets/main.json names these jobs as required before a merge.
+# two with the label "maintainer-override".  .github/rulesets/main.json names the Linux jobs as
+# required before a merge; the macOS job is not, because GitHub sometimes has no machine for it.
 name: validate
 on:
   pull_request:

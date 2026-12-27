@@ -1306,7 +1306,9 @@ class Tools(unittest.TestCase):
         jobs = {"validate"} | {f"compatibility ({os_}, {py})" for os_, py in re.findall(r"\{os: ([\w-]+), python: \"([\d.]+)\"\}", wf)}
         self.assertIn("\n  validate:\n", wf)
         self.assertIn("\n  compatibility:\n", wf)
-        self.assertEqual({x["context"] for x in rules["required_status_checks"]["required_status_checks"]}, jobs)
+        required = {x["context"] for x in rules["required_status_checks"]["required_status_checks"]}
+        self.assertEqual(required, {j for j in jobs if "macos" not in j})   # GitHub may have no macOS machine for hours
+        self.assertLess(required, jobs)
         validate_job = wf.split("\n  compatibility:\n")[0]
         for tool in ("tools/validate.py", "tools/check_ownership.py", "tools/check_upstream.py"):
             self.assertIn(tool, validate_job)
