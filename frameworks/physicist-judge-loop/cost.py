@@ -91,8 +91,9 @@ def decide(envs, pair, limit_pct, max_runs=400):
 
 
 _RSS_WRAPPER = r"""
-import json, os, sys
+import json, os, sys, time
 out, cmd = sys.argv[1], sys.argv[2:]
+t0 = time.monotonic()
 pid = os.fork()
 if pid == 0:
     try:
@@ -102,13 +103,14 @@ if pid == 0:
             json.dump({"start_error": str(e)}, f)
         os._exit(127)
 _, status, ru = os.wait4(pid, 0)
+wall_s = time.monotonic() - t0
 if os.WIFEXITED(status):
     rc = os.WEXITSTATUS(status)
 elif os.WIFSIGNALED(status):
     rc = -os.WTERMSIG(status)
 else:
     rc = status
-res = {"returncode": rc, "peak_rss_mb": ru.ru_maxrss / ((1 << 20) if sys.platform == "darwin" else (1 << 10))}
+res = {"returncode": rc, "wall_s": wall_s, "peak_rss_mb": ru.ru_maxrss / ((1 << 20) if sys.platform == "darwin" else (1 << 10))}
 if rc == 127:
     try:
         with open(out) as f:
@@ -127,16 +129,15 @@ def measure_child(cmd):
 
     A small wrapper process forks and execs cmd, then uses os.wait4 to get the rusage of that one child (ru_maxrss is
     the largest resident set of all waited children, so asking for it in cost.py itself would mix runs together).  The
-    wrapper writes its result to a temporary file, so cmd's stdout and stderr pass through unchanged.
+    wrapper writes its result to a temporary file, so cmd's stdout and stderr pass through unchanged.  It also takes the
+    time, from the fork to the end of cmd, so that starting the wrapper's own Python is not counted.
     """
     with tempfile.TemporaryDirectory(prefix="pjl-cost-") as td:
         result = Path(td) / "rusage.json"
-        t0 = time.monotonic()
         try:
             r = subprocess.run([sys.executable, "-c", _RSS_WRAPPER, str(result), *cmd], text=True, capture_output=True)
         except OSError as e:
             raise RuntimeError(f"cannot start '{cmd[0]}': {e} (the command runs without a shell)") from None
-        wall_s = time.monotonic() - t0
         try:
             got = json.loads(result.read_text())
         except (OSError, ValueError):
@@ -146,7 +147,7 @@ def measure_child(cmd):
             raise RuntimeError(f"cannot start '{cmd[0]}': {got['start_error']} (the command runs without a shell)")
         if r.returncode != 0:
             raise RuntimeError(f"measurement wrapper failed (exit {r.returncode}): {r.stderr.strip()[-500:]}")
-        return got["returncode"], got["peak_rss_mb"], wall_s, r.stdout, r.stderr
+        return got["returncode"], got["peak_rss_mb"], got["wall_s"], r.stdout, r.stderr
 
 
 def one(cmd, out):

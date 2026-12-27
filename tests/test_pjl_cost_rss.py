@@ -1,10 +1,12 @@
 """Regression checks for cost.py peak RSS measurement: each run reports its own peak, not the largest child so far."""
 import importlib.util
 import json
+import shlex
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 FW = Path(__file__).resolve().parent.parent / "frameworks" / "physicist-judge-loop"
 
@@ -44,6 +46,17 @@ class CostPeakRss(unittest.TestCase):
         self.assertGreater(wall, 0)
         self.assertEqual(out.strip(), "hello")
         self.assertEqual(err.strip(), "warn")
+
+    def test_wall_time_leaves_out_the_wrapper_start(self):
+        with tempfile.TemporaryDirectory() as t:
+            slow = Path(t) / "slow-python"   # a Python that takes 2 s to start
+            slow.write_text(f"#!/bin/sh\nsleep 2\nexec {shlex.quote(sys.executable)} \"$@\"\n")
+            slow.chmod(0o755)
+            with mock.patch.object(cost.sys, "executable", str(slow)):
+                rc, _, wall, _, _ = cost.measure_child(["sh", "-c", "sleep 0.2"])
+        self.assertEqual(rc, 0)
+        self.assertGreaterEqual(wall, 0.2)
+        self.assertLess(wall, 2)
 
     def test_failing_command_keeps_exit_code_and_message(self):
         with tempfile.TemporaryDirectory() as t:
