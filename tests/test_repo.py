@@ -335,7 +335,7 @@ class AutoMerge(unittest.TestCase):
         p.write_text(json.dumps({"contributors": people, "per_day": per_day}))
         return p
 
-    def github(self, prs, checks=None, reviews=(), closed=(), main="m" * 40, comments=()):
+    def github(self, prs, checks=None, reviews=(), closed=(), main="m" * 40, comments=(), issues=()):
         """A stand-in for GitHub that notes every write."""
         M, need = self.M, self.M.required_checks(REPO)
 
@@ -348,6 +348,8 @@ class AutoMerge(unittest.TestCase):
                     return None
                 if path.startswith("pulls?state=open"):
                     return prs
+                if path.startswith("issues?state=open"):
+                    return list(issues)
                 if path.startswith("pulls?state=closed"):
                     return list(closed)
                 if "/check-runs" in path:
@@ -476,7 +478,7 @@ class AutoMerge(unittest.TestCase):
             self.assertIn("must be the author", plan["comments"][0]["body"])
             self.assertIn("tools/validate.py", plan["comments"][1]["body"])
             self.assertEqual(plan["merge"], {"number": 4, "sha": prs[3]["head"]["sha"],
-                                             "title": f"{TB} / {TS}: run 2026-12-20-octocat-r1 (#4)"})   # and stops there
+                                             "title": f"{TB} / {TS}: run 2026-12-20-octocat-r1 (#4)", "case": [TB, TS]})   # and stops there
             self.assertNotIn("\n", json.dumps(plan))   # one line, as the workflow passes it on
             self.assertEqual(M.content_problems(moved, main)[0], "other")
             now = datetime.datetime(2026, 12, 27, 12, tzinfo=datetime.timezone.utc)
@@ -494,7 +496,8 @@ class AutoMerge(unittest.TestCase):
 
     def test_act(self):
         M, sha, main = self.M, "a" * 40, "m" * 40
-        plan = {"main": main, "merge": {"number": 1, "sha": sha, "title": "t"}, "comments": [{"number": 2, "body": f"{M.MARK}\nno"}]}
+        plan = {"main": main, "merge": {"number": 1, "sha": sha, "title": "t", "case": ["b", "c"]},
+                "comments": [{"number": 2, "body": f"{M.MARK}\nno"}]}
         cfg = self.config([self.ME])
         gh = self.github([self.pr()])
         self.assertIn("merged at", M.act(gh, plan, cfg))
@@ -521,6 +524,28 @@ class AutoMerge(unittest.TestCase):
         self.assertEqual(body.count("```"), 2)   # a problem's text cannot leave the block
         self.assertIn("and 2 more", body)
 
+    def test_claims_of_a_merged_run(self):
+        """Only the author's own claims on the case, older than the pull request, are closed, and only after a merge."""
+        M, sha, main = self.M, "a" * 40, "m" * 40
+        issue = lambda n, title, user=self.ME, **kw: {"number": n, "title": title, "user": user, **kw}
+        claims = [issue(3, "Claim: b / c d"), issue(4, " claim: b/c_d "), issue(5, "Claim: b / c d", {"id": 8, "login": "eve"}),
+                  issue(6, "Claim: b / other"), issue(7, "Claim: x / c d"), issue(8, "Bug in b / c d"),
+                  issue(9, "Claim: b / c d", pull_request={}), issue(10, "Claim: b / c d", pull_request={"url": "u"}),
+                  issue(30, "Claim: b / c d")]
+        plan = {"main": main, "merge": {"number": 20, "sha": sha, "title": "t", "case": ["b", "c_d"]}, "comments": []}
+        gh = self.github([self.pr(20)], issues=claims)
+        out = M.act(gh, plan, self.config([self.ME]))
+        self.assertTrue(out.endswith("; closed claim #3; closed claim #4"), out)
+        writes = [w for w in gh.writes if w[1].startswith("issues/")]
+        self.assertEqual([w[:2] for w in writes], [("PATCH", "issues/3"), ("POST", "issues/3/comments"),
+                                                   ("PATCH", "issues/4"), ("POST", "issues/4/comments")])
+        self.assertEqual(writes[0][2]["state"], "closed")
+        self.assertIn("merged in #20", writes[1][2]["body"])
+        gh = self.github([self.pr(20)], main="n" * 40, issues=claims)   # not merged: the claims stay
+        M.act(gh, plan, self.config([self.ME]))
+        self.assertFalse([w for w in gh.writes if w[1].startswith("issues/")])
+        self.assertIn(f'r"{M.CLAIM_TITLE.pattern}"', (REPO / "site/build.py").read_text())   # the site reads the same titles
+
     def test_workflow(self):
         """The job that reads pull requests cannot write; the job that can write reads none; both run main's files."""
         wf = (REPO / ".github/workflows/auto-merge.yml").read_text()
@@ -533,6 +558,7 @@ class AutoMerge(unittest.TestCase):
         check, merge = code.split("\n  merge:\n")
         self.assertNotIn("write", check.split("jobs:")[1])
         self.assertIn("auto_merge.py act", merge)
+        self.assertIn("issues: write", merge)
         self.assertNotIn("auto_merge.py check", merge)
         self.assertEqual(code.count("ref: main"), 2)
         self.assertEqual(code.count("persist-credentials: false"), 2)

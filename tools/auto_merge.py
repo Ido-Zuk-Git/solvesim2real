@@ -19,6 +19,7 @@ waits for a maintainer, as before.
  - fewer than `per_day` pull requests of the author were merged in the last 24 hours.
 A listed contributor's results that fail one of the last three points get one comment that says why.  `act` runs in a job
 of its own, the only one that can write; it merges the exact commit that was checked, and only while main has not moved.
+After a merge it closes the author's own "Claim: <benchmark> / <case>" issues for that case, if older than the pull request.
 Used by .github/workflows/auto-merge.yml.  Needs git 2.38+, the network and $GITHUB_TOKEN.
 """
 from __future__ import annotations
@@ -43,6 +44,7 @@ ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.github.com"
 MARK = "<!-- solvesim2real auto-merge -->"
 SHA = re.compile(r"[0-9a-f]{40}")
+CLAIM_TITLE = re.compile(r"^\s*Claim:\s*(?P<b>[^/]+?)\s*/\s*(?P<c>.+?)\s*$", re.I)   # as in site/build.py
 HOLD, OVERRIDE = "hold", "maintainer-override"
 MAINTAINERS = ("OWNER", "MEMBER", "COLLABORATOR")
 
@@ -215,7 +217,7 @@ def comment(problems: list[str]) -> str:
 
 
 def check(gh, main: str, only: int | None = None, config: Path | None = None, now=None) -> dict:
-    """-> the plan: {"main", "merge": {"number", "sha", "title"} or None, "comments": [{"number", "body"}]}"""
+    """-> the plan: {"main", "merge": {"number", "sha", "title", "case"} or None, "comments": [{"number", "body"}]}"""
     plan = {"main": main, "merge": None, "comments": []}
     picked, per_day = read_list(config or ROOT / ".github/auto-merge.json")
     if not picked:
@@ -247,7 +249,7 @@ def check(gh, main: str, only: int | None = None, config: Path | None = None, no
         if state == "human":
             plan["comments"].append({"number": n, "body": comment(problems)})
         elif state == "ok":
-            plan["merge"] = {"number": n, "sha": sha, "title": f"{key[0]} / {key[1]}: run {key[2]} (#{n})"}
+            plan["merge"] = {"number": n, "sha": sha, "title": f"{key[0]} / {key[1]}: run {key[2]} (#{n})", "case": list(key[:2])}
             break   # main moves now: the next one is checked against the new main
     return plan
 
@@ -271,6 +273,22 @@ def start(gh, workflow: str, wait=5.0) -> None:
             if not left:
                 raise
             time.sleep(wait)
+
+
+def close_claims(gh, pr: dict, benchmark: str, case: str) -> list[int]:
+    """Close the claims that a merged run settles: the author's own, on this case, opened before the pull request (a later
+    one is for a further run).  -> their numbers"""
+    author, done = pr["user"], []
+    for it in gh.pages(f"issues?state=open&creator={author['login']}"):
+        m = CLAIM_TITLE.match(it["title"])
+        if (not m or "pull_request" in it or it["user"]["id"] != author["id"] or it["number"] >= pr["number"]
+                or (m["b"], O.slug(m["c"])) != (benchmark, case)):
+            continue
+        n = it["number"]
+        gh("PATCH", f"issues/{n}", {"state": "closed", "state_reason": "completed"})
+        gh("POST", f"issues/{n}/comments", {"body": f"{MARK}\nClosing this claim: its run was merged in #{pr['number']}."})
+        done.append(n)
+    return done
 
 
 def act(gh, plan: dict, config: Path | None = None) -> str:
@@ -297,7 +315,8 @@ def act(gh, plan: dict, config: Path | None = None) -> str:
     start(gh, "pages.yml")
     start(gh, "auto-merge.yml")   # the next pull request, against the new main
     say(gh, n, f"{MARK}\nAll checks pass now; merged automatically.", only_edit=True)
-    return f"#{n}: merged at {sha}"
+    claims = close_claims(gh, pr, *m["case"])   # last: the merge stands and the site is built even if this fails
+    return f"#{n}: merged at {sha}" + "".join(f"; closed claim #{c}" for c in claims)
 
 
 def main(argv=None) -> int:

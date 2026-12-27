@@ -51,6 +51,7 @@ jobs:
     permissions:
       contents: write        # merge
       pull-requests: write   # merge and comment
+      issues: write          # close the claim of a merged run
       actions: write         # start pages.yml, and this workflow for the next pull request
     steps:
       - uses: actions/checkout@v4
