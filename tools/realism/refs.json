@@ -1,0 +1,291 @@
+{
+ "sources": {
+  "wood": [
+   "Wood densities, Engineering ToolBox",
+   "https://engineeringtoolbox.com/wood-density-d_40.html"
+  ],
+  "metal": [
+   "Metal densities, Engineering ToolBox",
+   "https://engineeringtoolbox.com/metal-alloys-densities-d_50.html"
+  ],
+  "ycb": [
+   "YCB object set, table 2 (weighed real objects)",
+   "https://www.eng.yale.edu/grablab/pubs/Calli_RAM2015.pdf"
+  ],
+  "milk": [
+   "A 200 ml milk carton",
+   "https://world.openfoodfacts.org/product/8901262150088/amul-taaza-200ml"
+  ],
+  "bread": [
+   "Measured bread densities (Nussinovitch and others, 1990)",
+   "https://www.cerealsgrains.org/publications/cc/backissues/1990/Documents/67_101.pdf"
+  ],
+  "tote": [
+   "Plastic tote weights, Uline",
+   "https://www.uline.com/BL_318/Clear-Industrial-Totes"
+  ],
+  "friction": [
+   "Friction coefficients, Engineering ToolBox",
+   "https://engineeringtoolbox.com/friction-coefficients-d_778.html"
+  ],
+  "hammer_small": [
+   "Anvil 8 oz stubby hammer",
+   "https://www.homedepot.ca/product/anvil-8oz-stubby-hammer/1001221493"
+  ],
+  "hammer_16oz": [
+   "Klein 16 oz claw hammer",
+   "https://www.kleintools.com/catalog/straight-claw-hammers/smooth-face-hickory-handle-hammer-16-ounce"
+  ]
+ },
+ "objects": {
+  "cube_main": {
+   "name": "Red cube (Lift)",
+   "real": [
+    25,
+    70
+   ],
+   "src": [
+    "wood"
+   ],
+   "basis": "A solid wooden cube of the same size (pine to oak)."
+  },
+  "cubeA_main": {
+   "name": "Red cube (Stack)",
+   "real": [
+    22,
+    58
+   ],
+   "src": [
+    "wood"
+   ],
+   "basis": "A solid wooden 4 cm cube."
+  },
+  "cubeB_main": {
+   "name": "Green cube (Stack)",
+   "real": [
+    44,
+    113
+   ],
+   "src": [
+    "wood"
+   ],
+   "basis": "A solid wooden 5 cm cube."
+  },
+  "trash_main": {
+   "name": "Small cube to throw away (Transport)",
+   "real": [
+    22,
+    58
+   ],
+   "src": [
+    "wood"
+   ],
+   "basis": "A solid wooden 4 cm cube."
+  },
+  "Milk_main": {
+   "name": "Milk carton",
+   "real": [
+    200,
+    260
+   ],
+   "src": [
+    "milk"
+   ],
+   "basis": "A full carton of this size holds about 200 ml of milk. An empty one would be far lighter.",
+   "if": "full"
+  },
+  "Can_main": {
+   "name": "Drink can",
+   "real": [
+    150,
+    200
+   ],
+   "src": [
+    "ycb"
+   ],
+   "basis": "A full can of this size, scaled from a weighed 349 g soup can. An empty can would be close to the simulated weight.",
+   "if": "full"
+  },
+  "Bread_main": {
+   "name": "Bread piece",
+   "real": [
+    12,
+    31
+   ],
+   "src": [
+    "bread"
+   ],
+   "basis": "This volume of bread (0.13 to 0.34 g per cubic cm)."
+  },
+  "Cereal_main": {
+   "name": "Cereal box",
+   "real": [
+    50,
+    120
+   ],
+   "src": [
+    "ycb"
+   ],
+   "basis": "Rough: a weighed cracker box has 0.21 g per cubic cm, which gives about 90 g at this size."
+  },
+  "SquareNut_main": {
+   "name": "Square nut (brass texture)",
+   "real": [
+    55,
+    1400
+   ],
+   "src": [
+    "wood",
+    "metal"
+   ],
+   "basis": "Painted as brass, which would be about 1.3 kg. Even pine would be at least 55 g."
+  },
+  "RoundNut_main": {
+   "name": "Round nut (steel or brass texture)",
+   "real": [
+    68,
+    1650
+   ],
+   "src": [
+    "wood",
+    "metal"
+   ],
+   "basis": "Same: metal would be over 1 kg, pine at least 68 g."
+  },
+  "hammer_root": {
+   "name": "Hammer (Handover)",
+   "real": [
+    370,
+    700
+   ],
+   "src": [
+    "hammer_small",
+    "ycb",
+    "hammer_16oz"
+   ],
+   "basis": "Real claw hammers: a stubby one is 370 g, a 16 oz one about 700 g.",
+   "note": "A fix is open: https://github.com/ARISE-Initiative/robosuite/pull/891"
+  },
+  "payload_root": {
+   "name": "Hammer (Transport)",
+   "real": [
+    370,
+    700
+   ],
+   "src": [
+    "hammer_small",
+    "ycb",
+    "hammer_16oz"
+   ],
+   "basis": "Real claw hammers: a stubby one is 370 g, a 16 oz one about 700 g.",
+   "note": "A fix is open: https://github.com/ARISE-Initiative/robosuite/pull/891"
+  },
+  "tool_root": {
+   "name": "Wrench-like tool (Tool Hang)",
+   "real": [
+    170,
+    300
+   ],
+   "src": [
+    "ycb"
+   ],
+   "basis": "A weighed adjustable wrench of the same length is 252 g."
+  },
+  "pot_root": {
+   "name": "Pot with two handles",
+   "real": [
+    700,
+    1700
+   ],
+   "src": [
+    "ycb"
+   ],
+   "basis": "A weighed skillet is 950 g and its lid 652 g."
+  },
+  "transport_start_bin_root": {
+   "name": "Start bin",
+   "real": [
+    500,
+    1500
+   ],
+   "src": [
+    "tote"
+   ],
+   "basis": "Real totes of about this size weigh 0.9 to 1.4 kg.",
+   "note": "Probably heavy on purpose, so the bin does not slide.",
+   "on_purpose": true
+  },
+  "transport_target_bin_root": {
+   "name": "Target bin",
+   "real": [
+    500,
+    1500
+   ],
+   "src": [
+    "tote"
+   ],
+   "basis": "Same as the start bin.",
+   "note": "Probably heavy on purpose.",
+   "on_purpose": true
+  },
+  "transport_trash_bin_root": {
+   "name": "Trash bin",
+   "real": [
+    500,
+    1500
+   ],
+   "src": [
+    "tote"
+   ],
+   "basis": "Same as the start bin.",
+   "note": "Probably heavy on purpose.",
+   "on_purpose": true
+  },
+  "stand_root": {
+   "name": "Stand (Tool Hang)",
+   "real": null,
+   "basis": "Its density is 50,000 kg per cubic metre, over six times steel.",
+   "src": [
+    "metal"
+   ],
+   "note": "Surely on purpose, so it stays put.",
+   "on_purpose": true
+  },
+  "frame_root": {
+   "name": "Hanging frame (Tool Hang)",
+   "real": null,
+   "basis": "I don't know what it is meant to be made of."
+  },
+  "transport_start_bin_lid_root": {
+   "name": "Bin lid",
+   "real": null,
+   "basis": "No sourced comparison yet."
+  },
+  "Door_main": {
+   "name": "Small door",
+   "real": null,
+   "basis": "No sourced comparison for a door this small."
+  },
+  "peg_main": {
+   "name": "Peg, fixed to one arm",
+   "real": null,
+   "basis": "Depends on the wood meant. Its size changes each run."
+  },
+  "hole_main": {
+   "name": "Plate with a hole, fixed to the other arm",
+   "real": null,
+   "basis": "Would be 0.7 to 1.9 kg in wood (simulated 2.1 kg). Not sized exactly, because of the hole."
+  }
+ },
+ "ignore": [
+  "table",
+  "table0",
+  "table1",
+  "bin1",
+  "bin2",
+  "peg1",
+  "peg2",
+  "tool_hole1_root",
+  "tool_hole2_root"
+ ]
+}
