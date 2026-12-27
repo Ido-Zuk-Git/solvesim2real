@@ -34,7 +34,8 @@ class ExportReasonRedaction(unittest.TestCase):
             cd = pjl / "cases" / "s-R01"
             cd.mkdir(parents=True)
             (cd / "case.md").write_text(
-                "# s-R01\n\nOrdinary prose: No change is needed; no issue here.\n\n"
+                "# s-R01\n\nOrdinary prose: No change is needed; no issue here.\n"
+                "Please SEND it: no later.\nWe ACCEPT this: no problem.\n\n"
                 "The human replied `ACCEPT s-R01 | BASE no: no` on the card.\n")
             (cd / "ruling.md").write_text("## answers\n| Q8 | yes | r |\n## overall\nbug\n")
             (cd / "verdict.md").write_text("ACCEPT s-R01 | BASE no: no\ndate: 2026-12-14\n")
@@ -47,6 +48,8 @@ class ExportReasonRedaction(unittest.TestCase):
             run = json.loads(out.read_text())["runs"][0]
             copied = (repo / run["results_dir"] / "cases" / "s-R01" / "case.md").read_text()
             self.assertIn("No change is needed; no issue here.", copied)
+            self.assertIn("Please SEND it: no later.", copied)
+            self.assertIn("We ACCEPT this: no problem.", copied)
             self.assertIn("ACCEPT s-R01 | BASE no`", copied)
             self.assertNotIn("BASE no: no", copied)
             self.assertNotIn("(the human's reason, not published) issue here", copied)

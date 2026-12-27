@@ -106,13 +106,13 @@ SEND_LINE = re.compile(r"^(SEND|HOLD)\s+\S+")
 
 
 REASON = re.compile(r"^((?:ACCEPT|REJECT|SEND|HOLD)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?)\s*:.*$")
-VERDICT_QUOTE = re.compile(r"(?P<verdict>(?:ACCEPT|REJECT)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?|(?:SEND|HOLD)\s+\S+|BASE\s+(?:yes|no))\s*:")
+VERDICT_QUOTE = re.compile(r"""(?:^\s*|(?<=`))(?P<verdict>(?:ACCEPT|REJECT)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?|(?:SEND|HOLD)\s+\S+|BASE\s+(?:yes|no))\s*:""")
 REASON_PLACEHOLDER = "(the human's reason, not published)"
 
 
 def redact_reasons(text: str, reasons: list[str]) -> str:
-    """Replace the human's reasons only where a line quotes a verdict (`ACCEPT <id> | BASE no: <reason>`, `BASE no:
-    <reason>`), never in ordinary prose."""
+    """Replace the human's reasons only in a verdict line or a backtick-quoted verdict (`ACCEPT <id> | BASE no:
+    <reason>`, `BASE no: <reason>`), never in ordinary prose."""
     if not reasons:
         return text
     out = []
