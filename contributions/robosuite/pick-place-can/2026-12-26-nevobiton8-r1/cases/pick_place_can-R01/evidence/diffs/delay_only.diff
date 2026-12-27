@@ -1,0 +1,15 @@
+diff --git a/robosuite/models/grippers/panda_gripper.py b/robosuite/models/grippers/panda_gripper.py
+index 738d49f9..e9171cd0 100644
+--- a/robosuite/models/grippers/panda_gripper.py
++++ b/robosuite/models/grippers/panda_gripper.py
+@@ -52,6 +52,10 @@ class PandaGripper(PandaGripperBase):
+             AssertionError: [Invalid action dimension size]
+         """
+         assert len(action) == self.dof
++        # measured start delay of the real Franka Hand: 4 control steps (50 ms each) to close; opening already starts
++        # late enough here, because the integrated command below must first ramp back from the closed end
++        self._cmds = getattr(self, "_cmds", [-1.0] * 10)[-9:] + [float(np.sign(np.array(action)).item())]
++        action = np.array([1.0 if min(self._cmds[-1], self._cmds[-1 - 4]) > 0 else -1.0])
+         self.current_action = np.clip(
+             self.current_action + np.array([-1.0, 1.0]) * self.speed * np.sign(action), -1.0, 1.0
+         )

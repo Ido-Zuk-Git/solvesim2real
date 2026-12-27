@@ -1,0 +1,44 @@
+== none
+demo 23: XML recorded, damping 100, kp 1000, delay 0.0 s | closing starts 0.051 s, 130 mm/s | success 1
+demo 24: XML recorded, damping 100, kp 1000, delay 0.0 s | closing starts 0.052 s, 133 mm/s | success 1
+demo 28: XML recorded, damping 100, kp 1000, delay 0.0 s | closing starts 0.077 s, 129 mm/s | success 1
+demo 20: XML recorded, damping 100, kp 1000, delay 0.0 s | closing starts 0.053 s, 133 mm/s | success 1
+demo 27: XML recorded, damping 100, kp 1000, delay 0.0 s | closing starts 0.050 s, 132 mm/s | success 1
+demo 0: XML recorded, damping 100, kp 1000, delay 0.0 s | closing starts 0.047 s, 120 mm/s | success 1
+demo 1: XML recorded, damping 100, kp 1000, delay 0.0 s | closing starts 0.052 s, 133 mm/s | success 1
+demo 2: XML recorded, damping 100, kp 1000, delay 0.0 s | closing starts 0.052 s, 134 mm/s | success 1
+demo 3: XML recorded, damping 100, kp 1000, delay 0.0 s | closing starts 0.044 s, 111 mm/s | success 1
+demo 4: XML recorded, damping 100, kp 1000, delay 0.0 s | closing starts 0.052 s, 133 mm/s | success 1
+== fix
+demo 23: XML recorded, damping 100, kp 1000, delay 0.2 s | closing starts 0.228 s, 262 mm/s | success 1
+demo 24: XML recorded, damping 100, kp 1000, delay 0.2 s | closing starts 0.228 s, 261 mm/s | success 1
+demo 28: XML recorded, damping 100, kp 1000, delay 0.2 s | closing starts 0.221 s, 234 mm/s | success 1
+demo 20: XML recorded, damping 100, kp 1000, delay 0.2 s | closing starts 0.227 s, 254 mm/s | success 1
+demo 27: XML recorded, damping 100, kp 1000, delay 0.2 s | closing starts 0.227 s, 258 mm/s | success 1
+demo 0: XML recorded, damping 100, kp 1000, delay 0.2 s | closing starts 0.226 s, 252 mm/s | success 1
+demo 1: XML recorded, damping 100, kp 1000, delay 0.2 s | closing starts 0.227 s, 257 mm/s | success 1
+demo 2: XML recorded, damping 100, kp 1000, delay 0.2 s | closing starts 0.228 s, 263 mm/s | success 1
+demo 3: XML recorded, damping 100, kp 1000, delay 0.2 s | closing starts 0.225 s, 232 mm/s | success 1
+demo 4: XML recorded, damping 100, kp 1000, delay 0.2 s | closing starts 0.227 s, 257 mm/s | success 1
+== none, model of the code
+demo 23: XML of the code, damping 100, kp 1000, delay 0.0 s | closing starts 0.051 s, 130 mm/s | success 1
+demo 24: XML of the code, damping 100, kp 1000, delay 0.0 s | closing starts 0.054 s, 135 mm/s | success 1
+demo 28: XML of the code, damping 100, kp 1000, delay 0.0 s | closing starts 0.033 s, 94 mm/s | success 1
+demo 20: XML of the code, damping 100, kp 1000, delay 0.0 s | closing starts 0.051 s, 127 mm/s | success 1
+demo 27: XML of the code, damping 100, kp 1000, delay 0.0 s | closing starts 0.047 s, 125 mm/s | success 1
+demo 0: XML of the code, damping 100, kp 1000, delay 0.0 s | closing starts 0.052 s, 133 mm/s | success 1
+demo 1: XML of the code, damping 100, kp 1000, delay 0.0 s | closing starts 0.051 s, 132 mm/s | success 1
+demo 2: XML of the code, damping 100, kp 1000, delay 0.0 s | closing starts 0.040 s, 110 mm/s | success 1
+demo 3: XML of the code, damping 100, kp 1000, delay 0.0 s | closing starts 0.047 s, 119 mm/s | success 1
+demo 4: XML of the code, damping 100, kp 1000, delay 0.0 s | closing starts 0.052 s, 133 mm/s | success 1
+== fix, model of the code
+demo 23: XML of the code, damping 410, kp 10000, delay 0.2 s | closing starts 0.202 s, 92 mm/s | success 1
+demo 24: XML of the code, damping 410, kp 10000, delay 0.2 s | closing starts 0.202 s, 92 mm/s | success 1
+demo 28: XML of the code, damping 410, kp 10000, delay 0.2 s | closing starts 0.202 s, 92 mm/s | success 0
+demo 20: XML of the code, damping 410, kp 10000, delay 0.2 s | closing starts 0.202 s, 92 mm/s | success 0
+demo 27: XML of the code, damping 410, kp 10000, delay 0.2 s | closing starts 0.203 s, 93 mm/s | success 1
+demo 0: XML of the code, damping 410, kp 10000, delay 0.2 s | closing starts 0.203 s, 93 mm/s | success 1
+demo 1: XML of the code, damping 410, kp 10000, delay 0.2 s | closing starts 0.196 s, 84 mm/s | success 1
+demo 2: XML of the code, damping 410, kp 10000, delay 0.2 s | closing starts 0.203 s, 93 mm/s | success 1
+demo 3: XML of the code, damping 410, kp 10000, delay 0.2 s | closing starts 0.201 s, 91 mm/s | success 1
+demo 4: XML of the code, damping 410, kp 10000, delay 0.2 s | closing starts 0.203 s, 93 mm/s | success 1

@@ -1,0 +1,9 @@
+PR heads (git ls-remote, 2026-12-27): 855 503590a9da, 868 16e5a37689, 878 eedcbc1166, 888 37c4feb821, the same as on 2026-12-26.
+git apply --check on the new branch: 855, 868, 888 clean; 878 conflict in panda_gripper.xml (its finger inertials are the lines next to the joint damping).
+Resolved by keeping both sides (diffs/with_pr878_pr888.diff = 878 + 888 + this fix), seeds 24 and 28:
+prs_24 close at 2.30 s: width 80.0 -> 52.9 mm, travel 92 mm/s, start of motion 0.202 s, 95% of travel after 0.486 s
+prs_24 open at 4.70 s: width 51.2 -> 80.0 mm, travel 93 mm/s, start of motion 0.306 s, 95% of travel after 0.616 s
+prs_28 close at 3.80 s: width 80.0 -> 1.0 mm, travel 93 mm/s, start of motion 0.202 s, 95% of travel after 1.014 s
+prs_28 open at 6.35 s: width 1.0 -> 79.8 mm, travel 93 mm/s, start of motion 0.203 s, 95% of travel after 1.012 s
+prs_24: success 1, width while holding 52.4 mm, sideways offset: largest 0.27 mm, range 0.06 to 0.27 mm
+prs_28: success 0, width while holding 1.0 mm, sideways offset: largest 0.01 mm, range 0.00 to 0.01 mm

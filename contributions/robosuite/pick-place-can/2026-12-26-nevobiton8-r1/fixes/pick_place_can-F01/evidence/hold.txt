@@ -1,0 +1,12 @@
+as_is_23: success 1, width while holding 50.1 mm, sideways offset: largest 1.09 mm, range 0.24 to 1.09 mm
+as_is_24: success 1, width while holding 49.6 mm, sideways offset: largest 5.77 mm, range 1.03 to 5.77 mm
+as_is_28: success 1, width while holding 49.5 mm, sideways offset: largest 1.41 mm, range 0.48 to 1.41 mm
+fixed_23: success 1, width while holding 50.5 mm, sideways offset: largest 0.67 mm, range -0.16 to 0.67 mm
+fixed_24: success 1, width while holding 51.3 mm, sideways offset: largest 1.31 mm, range 0.30 to 1.31 mm
+fixed_28: success 0, width while holding 1.0 mm, sideways offset: largest 0.51 mm, range 0.04 to 0.51 mm
+current_23: success 1, width while holding 50.5 mm, sideways offset: largest 0.67 mm, range -0.16 to 0.67 mm
+current_24: success 1, width while holding 51.3 mm, sideways offset: largest 1.31 mm, range 0.30 to 1.31 mm
+current_28: success 0, width while holding 1.0 mm, sideways offset: largest 0.51 mm, range 0.04 to 0.51 mm
+both_23: success 1, width while holding 50.5 mm, sideways offset: largest 0.00 mm, range 0.00 to 0.00 mm
+both_24: success 1, width while holding 51.3 mm, sideways offset: largest 0.00 mm, range 0.00 to 0.00 mm
+both_28: success 0, width while holding 1.0 mm, sideways offset: largest 0.00 mm, range 0.00 to 0.00 mm

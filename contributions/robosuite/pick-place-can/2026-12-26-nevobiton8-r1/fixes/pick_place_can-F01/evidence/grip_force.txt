@@ -1,0 +1,14 @@
+== as is
+box 6 mm wide: motor force [2.9 2.9] N, lifted 223 mm
+box 10 mm wide: motor force [4.9 4.9] N, lifted 223 mm
+box 20 mm wide: motor force [9.9 9.9] N, lifted 223 mm
+box 30 mm wide: motor force [14.9 14.9] N, lifted 223 mm
+box 40 mm wide: motor force [19.8 19.8] N, lifted 222 mm
+box 50 mm wide: motor force [20. 20.] N, lifted 222 mm
+== fixed
+box 6 mm wide: motor force [14.1 14.1] N, lifted 223 mm
+box 10 mm wide: motor force [20. 20.] N, lifted 223 mm
+box 20 mm wide: motor force [20. 20.] N, lifted 223 mm
+box 30 mm wide: motor force [20. 20.] N, lifted 223 mm
+box 40 mm wide: motor force [20. 20.] N, lifted 222 mm
+box 50 mm wide: motor force [20. 20.] N, lifted 222 mm

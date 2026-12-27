@@ -1,0 +1,3 @@
+simulated n 200 hand 5 mm up after the close command, control steps: min/median/max 4 7.0 17 = 0.35 s at 20 Hz
+real n 10 hand 5 mm up after the close command, control steps: min/median/max 13 15.0 17 = 0.75 s at 20 Hz
+demos 20-39: {20: 6, 21: 5, 22: 7, 23: 8, 24: 9, 25: 6, 26: 5, 27: 8, 28: 5, 29: 8, 30: 8, 31: 8, 32: 10, 33: 6, 34: 10, 35: 7, 36: 7, 37: 9, 38: 9, 39: 8}

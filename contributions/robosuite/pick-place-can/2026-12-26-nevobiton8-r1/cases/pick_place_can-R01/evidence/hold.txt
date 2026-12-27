@@ -1,0 +1,19 @@
+as_is_23 close at 3.20 s: width 79.6 -> 50.1 mm, travel 124 mm/s, start of motion 0.048 s, 95% of travel after 0.270 s
+as_is_23 open at 6.45 s: width 50.1 -> 78.4 mm, travel 109 mm/s, start of motion 0.351 s, 95% of travel after 0.702 s
+corrected_23 close at 3.20 s: width 80.0 -> 52.4 mm, travel 86 mm/s, start of motion 0.202 s, 95% of travel after 0.532 s
+corrected_23 open at 6.45 s: width 50.1 -> 80.0 mm, travel 87 mm/s, start of motion 0.307 s, 95% of travel after 0.648 s
+no_coupling_23 close at 3.20 s: width 80.0 -> 52.3 mm, travel 86 mm/s, start of motion 0.202 s, 95% of travel after 0.532 s
+no_coupling_23 open at 6.45 s: width 50.1 -> 80.0 mm, travel 87 mm/s, start of motion 0.308 s, 95% of travel after 0.650 s
+as_is_24 close at 2.30 s: width 79.5 -> 49.7 mm, travel 133 mm/s, start of motion 0.053 s, 95% of travel after 0.272 s
+as_is_24 open at 4.70 s: width 49.6 -> 78.4 mm, travel 109 mm/s, start of motion 0.347 s, 95% of travel after 0.700 s
+corrected_24 close at 2.30 s: width 80.0 -> 52.8 mm, travel 86 mm/s, start of motion 0.202 s, 95% of travel after 0.506 s
+corrected_24 open at 4.70 s: width 51.3 -> 80.0 mm, travel 87 mm/s, start of motion 0.317 s, 95% of travel after 0.646 s
+no_coupling_24 close at 2.30 s: width 80.0 -> 52.9 mm, travel 86 mm/s, start of motion 0.202 s, 95% of travel after 0.502 s
+no_coupling_24 open at 4.70 s: width 51.5 -> 80.0 mm, travel 87 mm/s, start of motion 0.319 s, 95% of travel after 0.646 s
+as_is_23: success 1, width while holding 50.1 mm, sideways offset: largest 1.09 mm, range 0.24 to 1.09 mm
+corrected_23: success 1, width while holding 50.8 mm, sideways offset: largest 0.00 mm, range 0.00 to 0.00 mm
+no_coupling_23: success 1, width while holding 50.8 mm, sideways offset: largest 0.71 mm, range -0.14 to 0.71 mm
+as_is_24: success 1, width while holding 49.6 mm, sideways offset: largest 5.77 mm, range 1.03 to 5.77 mm
+corrected_24: success 1, width while holding 52.3 mm, sideways offset: largest 0.00 mm, range 0.00 to 0.00 mm
+no_coupling_24: success 1, width while holding 52.3 mm, sideways offset: largest 1.30 mm, range 0.22 to 1.30 mm
+as_is: success 1, width while holding 49.5 mm, sideways offset: largest 1.41 mm, range 0.48 to 1.41 mm
