@@ -1,0 +1,42 @@
+== pjl/cases/hammer_handover-R01/runs/flips
+   opposed/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -635.595, 'hammer_tilt_deg': 89.9967}
+   parallel/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -777.5183, 'hammer_tilt_deg': -0.1765}
+== pjl/cases/hammer_handover-R01/runs/flips_opposed10
+== pjl/scout/runs/r01/flip/mass
+   opposed/fix/seed1_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -779.9391, 'hammer_tilt_deg': -0.1386}
+   opposed/fix/seed5_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -778.9724, 'hammer_tilt_deg': -0.2081}
+   opposed/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -635.595, 'hammer_tilt_deg': 89.9967}
+   parallel/fix/seed5_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -778.9724, 'hammer_tilt_deg': -0.2081}
+   parallel/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -777.5183, 'hammer_tilt_deg': -0.1765}
+== pjl/scout/runs/r01/flip/massforce
+   opposed/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -777.5183, 'hammer_tilt_deg': -0.1765}
+   parallel/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -777.5183, 'hammer_tilt_deg': -0.1765}
+== pjl/scout/runs/r01/flip/massfric
+   opposed/fix/seed0_0 {'arm0_lifted': 1, 'both_gripped': 0, 'hammer_height_mm': -680.1674, 'hammer_tilt_deg': 89.9962}
+   opposed/fix/seed1_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -654.8459, 'hammer_tilt_deg': 89.8719}
+   opposed/fix/seed2_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -465.0632, 'hammer_tilt_deg': -0.4273}
+   opposed/fix/seed5_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -778.9724, 'hammer_tilt_deg': -0.2081}
+   opposed/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -635.595, 'hammer_tilt_deg': 89.9967}
+   parallel/fix/seed1_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -646.8014, 'hammer_tilt_deg': 68.3602}
+   parallel/fix/seed2_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -783.2888, 'hammer_tilt_deg': -0.0662}
+   parallel/fix/seed4_0 {'arm0_lifted': 1, 'both_gripped': 0, 'hammer_height_mm': -675.6059, 'hammer_tilt_deg': 89.9957}
+   parallel/fix/seed5_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -778.9724, 'hammer_tilt_deg': -0.2081}
+   parallel/fix/seed6_0 {'arm0_lifted': 1, 'both_gripped': 0, 'hammer_height_mm': -670.9201, 'hammer_tilt_deg': 89.9959}
+   parallel/fix/seed7_0 {'arm0_lifted': 1, 'both_gripped': 0, 'hammer_height_mm': -677.2604, 'hammer_tilt_deg': 89.9952}
+   parallel/fix/seed8_0 {'arm0_lifted': 1, 'both_gripped': 0, 'hammer_height_mm': -702.5487, 'hammer_tilt_deg': 89.9952}
+   parallel/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -777.5183, 'hammer_tilt_deg': -0.1765}
+== pjl/scout/runs/r01/flip/massfricforce40
+   opposed/fix/seed1_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -779.9391, 'hammer_tilt_deg': -0.1386}
+   opposed/fix/seed5_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -778.9724, 'hammer_tilt_deg': -0.2081}
+   opposed/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -635.595, 'hammer_tilt_deg': 89.9967}
+   parallel/fix/seed1_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -779.9391, 'hammer_tilt_deg': -0.1386}
+   parallel/fix/seed5_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -778.9724, 'hammer_tilt_deg': -0.2081}
+   parallel/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -777.5183, 'hammer_tilt_deg': -0.1765}
+== pjl/scout/runs/r01/flip/clawfric
+   opposed/fix/seed5_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -780.106, 'hammer_tilt_deg': -0.7533}
+   opposed/fix/seed9_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -778.9, 'hammer_tilt_deg': -0.823}
+   parallel/fix/seed5_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -780.106, 'hammer_tilt_deg': -0.7533}
+   parallel/fix/seed9_0 {'arm0_lifted': 1, 'both_gripped': 1, 'hammer_height_mm': -635.595, 'hammer_tilt_deg': 89.9964}
+== pjl/scout/runs/r01/flip/massfricforce
+   opposed/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -635.595, 'hammer_tilt_deg': 89.9967}
+   parallel/fix/seed9_0 {'arm0_lifted': 0, 'both_gripped': 0, 'hammer_height_mm': -777.5183, 'hammer_tilt_deg': -0.1765}
