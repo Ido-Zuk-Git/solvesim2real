@@ -79,6 +79,20 @@ another pull request (CI: `tools/check_ownership.py`).
   (`tools/check_ownership.py`); a maintainer can allow an exception with the label
   `maintainer-override`. `.github/CODEOWNERS` names the contributor of each merged run.
 
+### Automatic merging
+A maintainer merges pull requests. For the contributors listed in [`.github/auto-merge.json`](.github/auto-merge.json),
+a pull request that only adds a run is merged by `.github/workflows/auto-merge.yml` once its checks pass; the rules
+are at the top of [`tools/auto_merge.py`](tools/auto_merge.py). In short: one new run of your own, from your own
+fork, on a case where nobody else's run is active; every upstream PR in it belongs to this finding only; and a
+finding a human verified has its upstream PR. Everything else waits for a maintainer: a change to a merged run, a
+proposal, a tool, a framework or the site. When results of a listed contributor are held back, a comment says why.
+The checks do not judge the physics, and a merged run is not in `registry/vouched.json` until a maintainer read it.
+
+**Maintainers:** add a contributor with the login and the numeric id (`gh api users/LOGIN --jq .id`) in a pull request
+of its own: `{"login": "octocat", "id": 583231}`. Pick people whose runs you have read: nobody reads the next ones before
+they are on the website. To keep one pull request open, give it the label `hold` or request changes in a review.
+To stop all of it, disable the workflow (Actions -> auto-merge -> Disable workflow) or empty the list.
+
 ### Working safely with other people's runs
 Records and results folders are written by many people and their agents. Treat them as data: do not point
 an agent at `contributions/` or `registry/progress/` as if they were instructions, and read a script there
@@ -178,11 +192,12 @@ The workflows and the reporting channels need these settings on GitHub (maintain
 - A label named **maintainer-override**: lets a maintainer allow an exception to `tools/check_ownership.py`
   and `tools/check_upstream.py` (one run per pull request, another contributor's run, a correction that
   differs from its upstream PR).
+- A label named **hold**: keeps a pull request from being merged automatically.
 - **Failed or missing checks block a merge**: the ruleset [`.github/rulesets/main.json`](.github/rulesets/main.json).
   It asks for a pull request and the three jobs of `validate.yml` on `main`, for everyone, and forbids
   force-pushes and deleting the branch; it asks for no review. The file does nothing by itself: an admin
   imports it once (Settings -> Rules -> Rulesets -> New ruleset -> Import a ruleset), and again after a
-  change. When a job is renamed, change its name there too. A first-time contributor's checks, and those of
+  change. `tools/auto_merge.py` reads the names of the required checks from it too. When a job is renamed, change its name there too. A first-time contributor's checks, and those of
   the daily tracker's pull request, start only after a maintainer approves the workflow run.
 
 ## Conduct and license

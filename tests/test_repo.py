@@ -316,6 +316,224 @@ def fake_workspace(tmp, send="SEND s-F01\n", repo=None):
     return ws
 
 
+class AutoMerge(unittest.TestCase):
+    """tools/auto_merge.py: which pull requests it merges, with GitHub replaced and a local git repository as origin."""
+    ME = {"id": 7, "login": "octocat"}
+
+    def setUp(self):
+        import auto_merge
+        self.M = auto_merge
+        self.tmp = Path(tempfile.mkdtemp(prefix="ss2r-merge-test-"))
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+
+    def pr(self, n=1, sha="a" * 40, **kw):
+        return {"number": n, "state": "open", "draft": False, "user": self.ME, "labels": [], "base": {"ref": "main"},
+                "head": {"sha": sha, "repo": {"owner": {"id": 7}}}, **kw}
+
+    def config(self, people, per_day=5):
+        p = self.tmp / "list.json"
+        p.write_text(json.dumps({"contributors": people, "per_day": per_day}))
+        return p
+
+    def github(self, prs, checks=None, reviews=(), closed=(), main="m" * 40, comments=()):
+        """A stand-in for GitHub that notes every write."""
+        M, need = self.M, self.M.required_checks(REPO)
+
+        class Fake(M.GitHub):
+            writes = []
+
+            def __call__(self, method, path, body=None):
+                if method != "GET":
+                    self.writes.append((method, path, body))
+                    return None
+                if path.startswith("pulls?state=open"):
+                    return prs
+                if path.startswith("pulls?state=closed"):
+                    return list(closed)
+                if "/check-runs" in path:
+                    return {"check_runs": [{"name": n, "app": {"id": i}, "status": "completed", "conclusion": "success"}
+                                           for n, i in (need if checks is None else checks)]}
+                if "/reviews" in path:
+                    return list(reviews)
+                if "/comments" in path:
+                    return list(comments)
+                if path == "git/ref/heads/main":
+                    return {"object": {"sha": main}}
+                return next(p for p in prs if path == f"pulls/{p['number']}")
+        gh = Fake("o/r", None)
+        gh.writes = []
+        return gh
+
+    def test_the_list(self):
+        self.M.read_list(REPO / ".github/auto-merge.json")   # the real one is well formed
+        self.assertEqual(self.M.read_list(self.config([self.ME])), ({7}, 5))
+        for bad in ({"login": "x"}, {"login": "x", "id": "7"}, {"login": "x", "id": True}, {"id": 7}, {"login": "", "id": 7}):
+            with self.assertRaises(ValueError):
+                self.M.read_list(self.config([bad]))
+        gh = self.github([self.pr()])
+        with mock.patch("builtins.print"), mock.patch.object(self.M, "content_problems") as read:
+            self.assertIsNone(self.M.check(gh, "m", config=self.config([]))["merge"])
+        read.assert_not_called()   # an empty list: off
+
+    def test_who_and_what_is_left_alone(self):
+        held = lambda **kw: self.M.held(self.pr(**kw), {7})
+        self.assertIsNone(held())
+        self.assertIn("not on the list", held(user={"id": 8, "login": "octocat"}))   # the login was taken over by someone else
+        self.assertIn("draft", held(draft=True))
+        self.assertIn("hold", held(labels=[{"name": "hold"}]))
+        self.assertIn("override", held(labels=[{"name": "maintainer-override"}]))
+        for repo in (None, {"owner": {"id": 8}}):
+            self.assertIn("own fork", held(head={"sha": "a", "repo": repo}))
+        review = lambda who, state, by="COLLABORATOR": {"user": {"id": who}, "state": state, "author_association": by}
+        asks = self.M.review_asks_changes
+        self.assertTrue(asks([review(1, "CHANGES_REQUESTED"), review(1, "COMMENTED"), review(2, "APPROVED")]))
+        self.assertFalse(asks([review(1, "CHANGES_REQUESTED"), review(1, "APPROVED")]))
+        self.assertFalse(asks([review(1, "CHANGES_REQUESTED", "NONE")]))   # a passer-by cannot block it
+        need = sorted(self.M.required_checks(REPO))
+        for kw in ({"checks": need[1:]}, {"checks": [(n, 1) for n, _ in need]}, {"reviews": [review(1, "CHANGES_REQUESTED")]}):
+            with self.subTest(kw=kw), mock.patch("builtins.print"), mock.patch.object(self.M, "content_problems") as read:
+                plan = self.M.check(self.github([self.pr()], **kw), "m", config=self.config([self.ME]))
+                self.assertEqual((plan["merge"], plan["comments"]), (None, []))
+                read.assert_not_called()
+
+    def test_only_a_new_run(self):
+        url = "https://github.com/a/b/pull/1"
+        run_ = lambda rid, who="octocat", status="finished", findings=(): {"id": rid, "contributor": who, "status": status,
+                                                                           "findings": list(findings)}
+        find = lambda u=None, real=None: {"id": "f", "upstream_pr": {"url": u} if u else None, "human_verification": {"finding_real": real}}
+        rec = lambda *runs, case="c": json.dumps({"benchmark": "b", "case": case, "runs": list(runs)})
+        p, q = "registry/progress/b/c.json", "registry/progress/b/d.json"
+
+        def problems(old, new, folder=False):
+            return "\n".join(self.M.run_problems(old, new, [p], "octocat", lambda d: folder)[0])
+        self.assertEqual(problems({p: None}, {p: rec(run_("r1", findings=[find(url, True)]))}), "")
+        self.assertEqual(problems({p: rec(run_("r0", "eve"))}, {p: rec(run_("r0", "eve"), run_("r1"))}), "")
+        self.assertIn("one new run", problems({p: rec(run_("r1"))}, {p: rec(run_("r1", status="active"))}))
+        self.assertIn("one new run", problems({p: rec(run_("r1"))}, {p: rec()}))
+        self.assertIn("one new run", problems({p: rec(run_("r1"))}, {p: rec(run_("r1"))}))   # files of a merged run only
+        self.assertIn("is active", problems({p: rec(run_("r0", "eve", "paused"))}, {p: rec(run_("r0", "eve", "paused"), run_("r1"))}))
+        self.assertIn("already on main", problems({p: None}, {p: rec(run_("r1"))}, folder=True))
+        self.assertIn("no upstream PR", problems({p: None}, {p: rec(run_("r1", findings=[find(None, True)]))}))
+        other = rec(run_("r9", "eve", findings=[find(url.upper().replace("HTTPS", "https") + "/", True)]), case="d")
+        self.assertIn("another finding", problems({p: None, q: other}, {p: rec(run_("r1", findings=[find(url, True)])), q: other}))
+        self.assertIn("another finding", problems({p: None}, {p: rec(run_("r1", findings=[find(url, True), find(url, True)]))}))
+
+    def test_on_a_real_repository(self):
+        """Merged with main in git and read by main's own tools, whatever the pull request does to its copy of them."""
+        M, origin = self.M, sandbox(self.tmp / "origin")
+        for link in ("frameworks", "site"):
+            (origin / link).unlink()
+            shutil.copytree(REPO / link, origin / link, ignore=SKIP)
+        shutil.copytree(REPO / ".github", origin / ".github")
+        shutil.copy(REPO / "START_PROMPT.md", origin)   # the site shows it
+        env = {"GIT_CONFIG_GLOBAL": os.devnull, **{f"GIT_{w}_{k}": v for w in ("AUTHOR", "COMMITTER")
+                                                   for k, v in (("NAME", "t"), ("EMAIL", "t@example.com"))}}
+
+        def git(*x, cwd=origin):
+            r = run(["git", *x], cwd, env=env)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r.stdout.strip()
+        git("init", "-q", "-b", "main")
+        git("add", "-A")
+        git("commit", "-qm", "base")
+        rec = json.loads(LIFT.read_text())
+        first = dict(rec["runs"][0], id="2026-12-20-octocat-r1", contributor="octocat", findings=[], results_dir=None,
+                     phases=rec["runs"][0]["phases"][:2])
+        record = origin / f"registry/progress/{TB}/{TS}.json"
+
+        def pull(n, change, **kw):
+            git("switch", "-q", "-c", f"pr{n}", "main")
+            change()
+            git("add", "-A")
+            git("commit", "-qm", "change")
+            sha = git("rev-parse", "HEAD")
+            git("update-ref", f"refs/pull/{n}/head", sha)
+            git("switch", "-q", "main")
+            return self.pr(n, sha, **kw)
+
+        def add_run(**kw):
+            record.parent.mkdir(parents=True, exist_ok=True)
+            record.write_text(json.dumps({**rec, "benchmark": TB, "case": TC, "runs": [{**first, **kw}]}))
+
+        def cheat():   # a broken record beside a validator that accepts everything
+            add_run(contributor="eve")
+            for t in ("tools/validate.py", "tools/check_ownership.py", "tools/auto_merge.py"):
+                (origin / t).write_text("print('fine')\n")
+        prs = [pull(1, lambda: (origin / "README.md").write_text("x")), pull(2, cheat), pull(3, lambda: add_run(status="nonsense")),
+               pull(4, add_run), pull(5, lambda: add_run(id="2026-12-21-octocat-r1"))]
+        moved = dict(prs[3], head={**prs[3]["head"], "sha": "b" * 40})
+        clone = self.tmp / "clone"
+        git("clone", "-q", str(origin), str(clone), cwd=self.tmp)
+        main = git("rev-parse", "HEAD")
+        with mock.patch.object(M, "ROOT", clone), mock.patch.dict(os.environ, env), mock.patch("builtins.print"):
+            plan = M.check(self.github(prs, main=main), main, config=self.config([self.ME]))
+            self.assertEqual([c["number"] for c in plan["comments"]], [2, 3])   # 1 holds no results: not ours to comment on
+            self.assertIn("other changes", plan["comments"][0]["body"])
+            self.assertIn("must be the author", plan["comments"][0]["body"])
+            self.assertIn("tools/validate.py", plan["comments"][1]["body"])
+            self.assertEqual(plan["merge"], {"number": 4, "sha": prs[3]["head"]["sha"],
+                                             "title": f"{TB} / {TS}: run 2026-12-20-octocat-r1 (#4)"})   # and stops there
+            self.assertNotIn("\n", json.dumps(plan))   # one line, as the workflow passes it on
+            self.assertEqual(M.content_problems(moved, main)[0], "other")
+            now = datetime.datetime(2026, 12, 27, 12, tzinfo=datetime.timezone.utc)
+            done = [{"user": self.ME, "merged_at": "2026-12-27T01:00:00Z"}, {"user": self.ME, "merged_at": None},
+                    {"user": self.ME, "merged_at": "2026-12-26T01:00:00Z"}, {"user": {"id": 8}, "merged_at": "2026-12-27T01:00:00Z"}]
+            for per_day, n in ((2, 4), (1, None)):
+                plan = M.check(self.github(prs[3:4], closed=done), main, config=self.config([self.ME], per_day), now=now)
+                self.assertEqual((plan["merge"] or {}).get("number"), n)
+            git("merge", "-q", "--squash", "pr4")   # 4 is merged: 5 now changes the same new file
+            git("commit", "-qm", "run")
+            git("fetch", "-q", "origin", cwd=clone)
+            state, why, _ = M.content_problems(prs[4], git("rev-parse", "main"))
+            self.assertEqual((state, "conflicts with main" in why[0]), ("human", True))
+            self.assertEqual(len(git("worktree", "list", cwd=clone).splitlines()), 1)
+
+    def test_act(self):
+        M, sha, main = self.M, "a" * 40, "m" * 40
+        plan = {"main": main, "merge": {"number": 1, "sha": sha, "title": "t"}, "comments": [{"number": 2, "body": f"{M.MARK}\nno"}]}
+        cfg = self.config([self.ME])
+        gh = self.github([self.pr()])
+        self.assertIn("merged at", M.act(gh, plan, cfg))
+        self.assertEqual([w[1] for w in gh.writes], ["issues/2/comments", "pulls/1/merge", "actions/workflows/pages.yml/dispatches",
+                                                     "actions/workflows/auto-merge.yml/dispatches"])
+        self.assertEqual((gh.writes[1][2]["sha"], gh.writes[1][2]["merge_method"]), (sha, "squash"))
+        merged = lambda gh, c=cfg, p=plan: (M.act(gh, p, c), any(w[1].endswith("/merge") for w in gh.writes))[1]
+        self.assertFalse(merged(self.github([self.pr()], main="n" * 40)))                      # main moved
+        self.assertFalse(merged(self.github([self.pr(sha="b" * 40)])))                         # a new commit
+        self.assertFalse(merged(self.github([self.pr(labels=[{"name": "hold"}])])))            # held meanwhile
+        self.assertFalse(merged(self.github([self.pr(base={"ref": "other"})])))
+        self.assertFalse(merged(self.github([self.pr()]), self.config([])))                    # taken off the list
+        self.assertFalse(merged(self.github([self.pr()]), p={**plan, "merge": None}))
+        with self.assertRaises(ValueError):
+            M.act(self.github([self.pr()]), {**plan, "merge": {**plan["merge"], "sha": "main"}}, cfg)
+        mine = {"id": 9, "user": {"login": "github-actions[bot]"}, "body": f"{M.MARK}\nold"}
+        for have, write in ((mine, "PATCH"), ({**mine, "body": f"{M.MARK}\nno"}, None), ({**mine, "user": {"login": "eve"}}, "POST")):
+            gh = self.github([], comments=[have])
+            M.say(gh, 2, f"{M.MARK}\nno")
+            self.assertEqual([w[0] for w in gh.writes], [write] if write else [])
+        body = M.comment(["a ``` @someone\n# title"] * 12)
+        self.assertEqual(body.count("```"), 2)   # a problem's text cannot leave the block
+        self.assertIn("and 2 more", body)
+
+    def test_workflow(self):
+        """The job that reads pull requests cannot write; the job that can write reads none; both run main's files."""
+        wf = (REPO / ".github/workflows/auto-merge.yml").read_text()
+        code = "\n".join(line for line in wf.splitlines() if not line.lstrip().startswith("#"))
+        self.assertNotIn("pull_request:", code)   # its runs would use the pull request's own files
+        self.assertNotIn("pull_request_target", code)
+        self.assertIn("workflows: [validate]", code)
+        self.assertRegex((REPO / ".github/workflows/validate.yml").read_text(), r"(?m)^name: validate$")
+        self.assertIn("\npermissions: {}\n", code)
+        check, merge = code.split("\n  merge:\n")
+        self.assertNotIn("write", check.split("jobs:")[1])
+        self.assertIn("auto_merge.py act", merge)
+        self.assertNotIn("auto_merge.py check", merge)
+        self.assertEqual(code.count("ref: main"), 2)
+        self.assertEqual(code.count("persist-credentials: false"), 2)
+        for block in re.findall(r"run: \|\n((?: {10}.*\n?)+)", code):
+            self.assertNotIn("${{", block)   # values reach the shell through env only
+
+
 class Export(unittest.TestCase):
     """pjl/export.py on a small fake workspace -> a results folder and record that tools/validate.py accepts."""
 
