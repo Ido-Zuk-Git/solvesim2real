@@ -181,9 +181,10 @@ def main(argv=None) -> int:
             + sect("Suggestions from the user", mine, "none") + "\n"
             + "## Proposed changes\n<!-- For each item above worth acting on: the change to a role file or tool, or 'discuss'. -->\n")
     clean = as_issue(scrub(body))
+    a.out.write_text(clean, encoding="utf-8")   # also when it is too long: the user shortens this file
     if len(clean) > MAX_CHARS:
-        sys.exit(f"improve.py: proposal has {len(clean)} characters, an issue holds {MAX_CHARS}: shorten it")
-    a.out.write_text(clean, encoding="utf-8")
+        sys.exit(f"improve.py: {a.out} has {len(clean)} characters, an issue holds {MAX_CHARS}: shorten it, then run "
+                 f"python3 pjl/improve.py --recheck --out {shlex.quote(os.path.relpath(a.out))}")
     n = len(les) + len(fb) + len(bl) + len(mine)
     print(f"proposal: {a.out} ({n} items: {len(les)} lessons, {len(fb)} feedback, {len(bl)} blocked, {len(mine)} yours)")
     title = f"Improvement: {FW_ID} {version}, run {a.run_id}"

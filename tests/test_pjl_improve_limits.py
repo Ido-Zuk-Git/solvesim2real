@@ -24,14 +24,21 @@ class ImproveLimits(unittest.TestCase):
     def run_improve(self, *args):
         return subprocess.run([sys.executable, str(IMPROVE), *args], cwd=self.dir, text=True, capture_output=True)
 
-    def test_oversized_proposal_fails_without_writing(self):
+    def test_oversized_proposal_is_kept_but_not_offered_for_sending(self):
         out = self.dir / "too-big.md"
         r = self.run_improve("--no-ask", "--suggestion", "x" * 70000, "--out", str(out))
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("65536", r.stderr)
+        self.assertIn(str(out), r.stderr)
+        self.assertIn("x" * 70000, out.read_text())   # the user's own text is not lost
+        self.assertNotIn("gh issue create", r.stdout + r.stderr)
+
+        r = self.run_improve("--recheck", "--out", str(out))
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("65536", r.stderr)
-        self.assertIn("characters", r.stderr)
-        self.assertFalse(out.exists())
-        self.assertEqual(re.findall(r"too-big\.md", r.stdout), [])
+        out.write_text(out.read_text().replace("x" * 70000, "shorter"))
+        r = self.run_improve("--recheck", "--out", str(out))
+        self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_run_id_with_contributor(self):
         out = self.dir / "with-contributor.md"
