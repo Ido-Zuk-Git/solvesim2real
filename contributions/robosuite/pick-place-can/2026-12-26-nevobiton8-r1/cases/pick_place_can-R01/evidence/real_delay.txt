@@ -1,0 +1,12 @@
+== buds: travel 4.65 mm/step = 93 mm/s at the nominal 20 Hz; if the hand moves at its maximum 100 mm/s a step lasts 50 ms/10 = 47 ms; arm lag 1 steps
+   close: n 153; start of motion after the command, steps pct 5/25/50/75/95 [ 3.75  5.76  8.31  9.52 12.39]; s at 20 Hz: [0.19 0.29 0.42 0.48 0.62]; share under 0.2 s 0.065, under 0.25 s 0.183
+   open: n 134; start of motion after the command, steps pct 5/25/50/75/95 [3.24 4.1  5.15 5.77 6.2 ]; s at 20 Hz: [0.16 0.21 0.26 0.29 0.31]; share under 0.2 s 0.187, under 0.25 s 0.463
+== sailor: travel 4.61 mm/step = 92 mm/s at the nominal 20 Hz; if the hand moves at its maximum 100 mm/s a step lasts 50 ms/10 = 46 ms; arm lag 4 steps
+   close: n 1451; start of motion after the command, steps pct 5/25/50/75/95 [ 4.    5.88  8.07 10.3  12.68]; s at 20 Hz: [0.2  0.29 0.4  0.51 0.63]; share under 0.2 s 0.051, under 0.25 s 0.146
+   open: n 1424; start of motion after the command, steps pct 5/25/50/75/95 [3.32 4.3  5.22 5.89 6.67]; s at 20 Hz: [0.17 0.22 0.26 0.29 0.33]; share under 0.2 s 0.185, under 0.25 s 0.423
+== sirius: travel 4.60 mm/step = 92 mm/s at the nominal 20 Hz; if the hand moves at its maximum 100 mm/s a step lasts 50 ms/10 = 46 ms; arm lag 0 steps
+   close: n 960; start of motion after the command, steps pct 5/25/50/75/95 [ 0.96  6.23  8.59 11.12 13.78]; s at 20 Hz: [0.05 0.31 0.43 0.56 0.69]; share under 0.2 s 0.101, under 0.25 s 0.147
+   open: n 742; start of motion after the command, steps pct 5/25/50/75/95 [0.53 4.61 6.05 6.88 7.76]; s at 20 Hz: [0.03 0.23 0.3  0.34 0.39]; share under 0.2 s 0.185, under 0.25 s 0.313
+== mutex: travel 4.59 mm/step = 92 mm/s at the nominal 20 Hz; if the hand moves at its maximum 100 mm/s a step lasts 50 ms/10 = 46 ms; arm lag 3 steps
+   close: n 1978; start of motion after the command, steps pct 5/25/50/75/95 [ 3.92  5.79  8.07 10.32 12.6 ]; s at 20 Hz: [0.2  0.29 0.4  0.52 0.63]; share under 0.2 s 0.053, under 0.25 s 0.153
+   open: n 844; start of motion after the command, steps pct 5/25/50/75/95 [3.41 4.64 5.4  6.07 7.32]; s at 20 Hz: [0.17 0.23 0.27 0.3  0.37]; share under 0.2 s 0.142, under 0.25 s 0.359

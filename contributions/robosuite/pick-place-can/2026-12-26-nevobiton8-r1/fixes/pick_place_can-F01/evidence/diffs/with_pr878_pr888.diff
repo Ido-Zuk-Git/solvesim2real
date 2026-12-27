@@ -1,0 +1,684 @@
+diff --git a/docs/modeling/robot_model.rst b/docs/modeling/robot_model.rst
+index 71673dad..3090df7b 100644
+--- a/docs/modeling/robot_model.rst
++++ b/docs/modeling/robot_model.rst
+@@ -48,6 +48,7 @@ The ``GripperModel`` class serves as a direct intermediary class that reads in i
+ 
+   .. automethod:: format_action
+   .. autoproperty:: speed
++  .. autoproperty:: delay
+   .. autoproperty:: dof
+   .. autoproperty:: init_qpos
+   .. autoproperty:: _important_sites
+diff --git a/docs/modules/objects.md b/docs/modules/objects.md
+index 6bd907ac..ae32ec02 100644
+--- a/docs/modules/objects.md
++++ b/docs/modules/objects.md
+@@ -77,7 +77,7 @@ In the corresponding XML file, a few key definitions must be present. The top-le
+   <worldbody>
+     <body>
+       <body name="object">
+-        <geom pos="0 0 0" mesh="bread_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="50" friction="0.95 0.3 0.1"  material="bread" group="0" condim="4"/>
++        <geom pos="0 0 0" mesh="bread_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="50" friction="0.95 0.005 0.1"  material="bread" group="0" condim="4"/>
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.045" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.03" name="top_site"/>
+diff --git a/robosuite/controllers/parts/gripper/simple_grip.py b/robosuite/controllers/parts/gripper/simple_grip.py
+index 359b5ebc..c2d554a3 100644
+--- a/robosuite/controllers/parts/gripper/simple_grip.py
++++ b/robosuite/controllers/parts/gripper/simple_grip.py
+@@ -1,5 +1,7 @@
+ """This is a controller that controls the fingers / grippers to do naive gripping. No matter how many fingers the gripper has, they all move in the same direction."""
+ 
++from collections import deque
++
+ import numpy as np
+ 
+ from robosuite.controllers.parts.gripper.gripper_controller import GripperController
+@@ -53,6 +55,8 @@ class SimpleGripController(GripperController):
+         interpolator (Interpolator): Interpolator object to be used for interpolating from the current joint position to
+             the goal joint position during each timestep between inputted actions
+ 
++        delay (float): Time (in seconds) between a command and its effect on the actuators
++
+         **kwargs: Does nothing; placeholder to "sink" any additional arguments so that instantiating this controller
+             via an argument dict that has additional extraneous arguments won't raise an error
+ 
+@@ -73,6 +77,7 @@ class SimpleGripController(GripperController):
+         qpos_limits=None,
+         interpolator=None,
+         use_action_scaling=True,
++        delay=0.0,
+         **kwargs,  # does nothing; used so no error raised when dict is passed with extra terms used previously
+     ):
+         super().__init__(
+@@ -104,6 +109,10 @@ class SimpleGripController(GripperController):
+         # action scaling
+         self.use_action_scaling = use_action_scaling
+ 
++        # commands that have not reached the actuators yet, one per simulation step
++        self.delay_steps = int(round(delay / self.model_timestep))
++        self.pending_commands = None
++
+         # initialize
+         self.goal_qvel = None
+ 
+@@ -181,6 +190,12 @@ class SimpleGripController(GripperController):
+             weight = 0.5 * (ctrl_range[:, 1] - ctrl_range[:, 0])
+             self.vels = bias + weight * desired_qvel
+ 
++        # Apply the command from @delay ago. The first command after a reset has no predecessor, so it acts at once
++        if self.pending_commands is None:
++            self.pending_commands = deque([self.vels] * self.delay_steps)
++        self.pending_commands.append(self.vels)
++        self.vels = self.pending_commands.popleft()
++
+         # Always run superclass call for any cleanups at the end
+         super().run_controller()
+         return self.vels
+@@ -190,6 +205,7 @@ class SimpleGripController(GripperController):
+         Resets joint position goal to be current position
+         """
+         self.goal_qvel = self.joint_vel
++        self.pending_commands = None
+ 
+         # Reset interpolator if required
+         if self.interpolator is not None:
+diff --git a/robosuite/environments/manipulation/tool_hang.py b/robosuite/environments/manipulation/tool_hang.py
+index 1a603d63..7709a23d 100644
+--- a/robosuite/environments/manipulation/tool_hang.py
++++ b/robosuite/environments/manipulation/tool_hang.py
+@@ -336,7 +336,7 @@ class ToolHang(ManipulationEnv):
+             density=2000.0,
+             solref=(0.02, 1.0),
+             solimp=(0.998, 0.998, 0.001),
+-            friction=(0.95, 0.3, 0.1),
++            friction=(0.95, 0.005, 0.1),
+         )
+ 
+         self.tool_args = self.real_tool_args
+diff --git a/robosuite/models/assets/grippers/jaco_three_finger_gripper.xml b/robosuite/models/assets/grippers/jaco_three_finger_gripper.xml
+index da48f24a..a6613789 100644
+--- a/robosuite/models/assets/grippers/jaco_three_finger_gripper.xml
++++ b/robosuite/models/assets/grippers/jaco_three_finger_gripper.xml
+@@ -74,14 +74,14 @@
+                 <inertial pos="0.022 0 0" mass="0.01" diaginertia="7.89997e-07 7.89997e-07 8e-08" />
+                 <joint name="joint_thumb" pos="0 0 0" axis="1 0 0" ref="1.1" limited="true" range="0 1.51" damping="0.15"/>
+                 <geom name="thumb_proximal_visual" type="mesh" contype="0" conaffinity="0" group="1" euler="0 -1.5707 0" material="grey_plastic_hand" mesh="finger_proximal" />
+-                <geom name="thumb_proximal_collision" type="mesh" group="0" mesh="finger_proximal" euler="0 -1.5707 0" friction="1 0.5 0.01" />
++                <geom name="thumb_proximal_collision" type="mesh" group="0" mesh="finger_proximal" euler="0 -1.5707 0" friction="1 0.005 0.01" />
+ 
+                 <body name="thumb_distal" pos="0 -0.003 0.044">
+                     <inertial pos="0.022 0 0" mass="0.01" diaginertia="7.89997e-07 7.89997e-07 8e-08" />
+                     <joint name="joint_thumb_distal" pos="0 0 0" axis="-1 0 0" ref="-0.5" limited="true" range="0 2" damping="0.1" />
+                     <geom name="thumb_distal_visual" type="mesh" contype="0" conaffinity="0" group="1" euler="0 -1.5707 0" material="grey_plastic_hand" mesh="finger_distal" />
+-                    <geom name="thumb_distal_collision" type="mesh" group="0" mesh="finger_distal" euler="0 -1.5707 0" friction="1 0.5 0.01" />
+-                    <geom type="box" group="0" pos="0 -0.003 0.021" quat="0.9914449 0.1305262 0 0" size="0.01 0.005 0.02" name="thumb_tip_collision" solref="0.01 0.25" friction="2 0.05 0.001" />
++                    <geom name="thumb_distal_collision" type="mesh" group="0" mesh="finger_distal" euler="0 -1.5707 0" friction="1 0.005 0.01" />
++                    <geom type="box" group="0" pos="0 -0.003 0.021" quat="0.9914449 0.1305262 0 0" size="0.01 0.005 0.02" name="thumb_tip_collision" solref="0.01 0.25" friction="2 0.005 0.001" />
+                     <geom type="box" group="0" pos="0 0.0015 0.023" quat="0.9914449 0.1305262 0 0" size="0.008 0.001 0.018" name="thumb_pad_collision" />
+                 </body>
+             </body>
+@@ -90,14 +90,14 @@
+                 <inertial pos="0.022 0 0" mass="0.01" diaginertia="7.89997e-07 7.89997e-07 8e-08" />
+                 <joint name="joint_index" pos="0 0 0" axis="-1 0 0" ref="1.1" limited="true" range="0 1.51" damping="0.15"/>
+                 <geom name="index_proximal_visual" type="mesh" contype="0" conaffinity="0" group="1" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" material="grey_plastic_hand" mesh="finger_proximal" />
+-                <geom name="index_proximal_collision" type="mesh" group="0" mesh="finger_proximal" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" friction="1 0.5 0.01" />
++                <geom name="index_proximal_collision" type="mesh" group="0" mesh="finger_proximal" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" friction="1 0.005 0.01" />
+ 
+                 <body name="index_distal" pos="0 0.003 0.044">
+                     <inertial pos="0.022 0 0" mass="0.01" diaginertia="7.89997e-07 7.89997e-07 8e-08" />
+                     <joint name="joint_index_distal" pos="0 0 0" axis="1 0 0" ref="-0.5" limited="true" range="0 2" damping="0.1" />
+                     <geom name="index_distal_visual" type="mesh" contype="0" conaffinity="0" group="1" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" material="grey_plastic_hand" mesh="finger_distal" />
+-                    <geom name="index_distal_collision" type="mesh" group="0" mesh="finger_distal" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" friction="1 0.5 0.01" />
+-                    <geom type="box" group="0" pos="0 0.003 0.021" quat="0.9914449 -0.1305262 0 0" size="0.01 0.005 0.02" name="index_tip_collision" solref="0.01 0.25" friction="2 0.05 0.001" />
++                    <geom name="index_distal_collision" type="mesh" group="0" mesh="finger_distal" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" friction="1 0.005 0.01" />
++                    <geom type="box" group="0" pos="0 0.003 0.021" quat="0.9914449 -0.1305262 0 0" size="0.01 0.005 0.02" name="index_tip_collision" solref="0.01 0.25" friction="2 0.005 0.001" />
+                     <geom type="box" group="0" pos="0 -0.0015 0.023" quat="0.9914449 -0.1305262 0 0" size="0.008 0.001 0.018" name="index_pad_collision" />
+                 </body>
+             </body>
+@@ -106,14 +106,14 @@
+                 <joint name="joint_pinky" pos="0 0 0" axis="-1 0 0" ref="1.1" limited="true" range="0 1.51" damping="0.15"/>
+                 <inertial pos="0.022 0 0" mass="0.01" diaginertia="7.89997e-07 7.89997e-07 8e-08" />
+                 <geom name="pinky_proximal_visual" type="mesh" contype="0" conaffinity="0" group="1" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" material="grey_plastic_hand" mesh="finger_proximal" />
+-                <geom name="pinky_proximal_collision" type="mesh" group="0" mesh="finger_proximal" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" friction="1 0.5 0.01" />
++                <geom name="pinky_proximal_collision" type="mesh" group="0" mesh="finger_proximal" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" friction="1 0.005 0.01" />
+ 
+                 <body name="pinky_distal" pos="0 0.003 0.044">
+                     <inertial pos="0.022 0 0" mass="0.01" diaginertia="7.89997e-07 7.89997e-07 8e-08" />
+                     <joint name="joint_pinky_distal" pos="0 0 0" axis="1 0 0" ref="-0.5" limited="true" range="0 2" damping="0.1" />
+                     <geom name="pinky_distal_visual" type="mesh" contype="0" conaffinity="0" group="1" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" material="grey_plastic_hand" mesh="finger_distal" />
+-                    <geom name="pinky_distal_collision" type="mesh" group="0" mesh="finger_distal" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" friction="1 0.5 0.01" />
+-                    <geom type="box" group="0" pos="0 0.003 0.021" quat="0.9914449 -0.1305262 0 0" size="0.01 0.005 0.02" name="pinky_tip_collision" solref="0.01 0.25" friction="2 0.05 0.001" />
++                    <geom name="pinky_distal_collision" type="mesh" group="0" mesh="finger_distal" quat="5.63312174e-04  7.06824957e-01 -5.62863772e-04  7.07388045e-01" friction="1 0.005 0.01" />
++                    <geom type="box" group="0" pos="0 0.003 0.021" quat="0.9914449 -0.1305262 0 0" size="0.01 0.005 0.02" name="pinky_tip_collision" solref="0.01 0.25" friction="2 0.005 0.001" />
+                     <geom type="box" group="0" pos="0 -0.0015 0.023" quat="0.9914449 -0.1305262 0 0" size="0.008 0.001 0.018" name="pinky_pad_collision" />
+                 </body>
+             </body>
+diff --git a/robosuite/models/assets/grippers/panda_gripper.xml b/robosuite/models/assets/grippers/panda_gripper.xml
+index fb946348..a5788a42 100644
+--- a/robosuite/models/assets/grippers/panda_gripper.xml
++++ b/robosuite/models/assets/grippers/panda_gripper.xml
+@@ -7,13 +7,16 @@
+         <mesh name="finger_vis2" file="meshes/panda_gripper/finger_longer.stl" />
+     </asset>
+     <actuator>
+-        <position ctrllimited="true" ctrlrange="0.0 0.04" joint="finger_joint1" kp="1000" name="gripper_finger_joint1" forcelimited="true" forcerange="-20 20"/>
+-        <position ctrllimited="true" ctrlrange="-0.04 0.0" joint="finger_joint2" kp="1000" name="gripper_finger_joint2" forcelimited="true" forcerange="-20 20"/>
++        <position ctrllimited="true" ctrlrange="0.0 0.04" joint="finger_joint1" kp="10000" name="gripper_finger_joint1" forcelimited="true" forcerange="-20 20"/>
++        <position ctrllimited="true" ctrlrange="-0.04 0.0" joint="finger_joint2" kp="10000" name="gripper_finger_joint2" forcelimited="true" forcerange="-20 20"/>
+     </actuator>
+     <worldbody>
+         <body name="right_gripper" pos="0 0 0" quat="0.707107 0 0 -0.707107">
+             <site name="ft_frame" pos="0 0 0" size="0.01 0.01 0.01" rgba="1 0 0 1" type="sphere" group="1"/>
+-            <inertial pos="0 0 0.17" quat="0.707107 0.707107 0 0" mass="0.3" diaginertia="0.09 0.07 0.05" />
++            <!-- Inertials: Franka's description (franka_description end_effectors/franka_hand/inertials.yaml), rotated into
++                 this frame and products of inertia negated into MJCF's tensor convention. The fingertip bodies only
++                 hold the pad collision boxes; the pads' mass is part of the finger. -->
++            <inertial pos="-0.0119128 -3.76e-05 0.020726" mass="0.6544" fullinertia="0.0003 0.00186 0.00174 0 -2e-05 0" />
+             <geom pos="0 0 0." quat="0.707107 0 0 0.707107" type="mesh" contype="0" conaffinity="0" group="1" mesh="hand_vis" name="hand_visual" rgba="1 1 1 1" />
+             <geom pos="0 0 0." quat="0.707107 0 0 0.707107" type="mesh" mesh="hand"  group="0" name="hand_collision"/>
+             <!-- This site was added for visualization. -->
+@@ -26,23 +29,23 @@
+                 <site name="grip_site_cylinder" pos="0 0 0" size="0.005 10" rgba="0 1 0 0.3" type="cylinder" group="1"/>
+             </body>
+             <body name="leftfinger" pos="0 0 0.0524" quat="0.707107 0 0 0.707107">
+-                <inertial pos="0 0 0.05" mass="0.1" diaginertia="0.01 0.01 0.005" />
+-                <joint name="finger_joint1" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="0.0 0.04" damping="100" armature="1.0" frictionloss="1.0"/>
++                <inertial pos="0 0.015285 0.0219675" mass="0.0291" fullinertia="8.49e-06 8.53e-06 1.77e-06 0 0 1.06e-06" />
++                <joint name="finger_joint1" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="0.0 0.04" damping="410" armature="1.0" frictionloss="1.0"/>
+                 <geom type="mesh" contype="0" conaffinity="0" group="1" mesh="finger_vis" name="finger1_visual" rgba="0.499 0.499 0.499 1" />
+                 <geom type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger" name="finger1_collision"/>
+                 <body name="finger_joint1_tip" pos="0 0.0085 0.056">
+-                    <inertial pos="0 0 0" quat="0 0 0 1" mass="0.01" diaginertia="0.01 0.01 0.01" />
+-                    <geom size="0.008 0.004 0.008" pos="0 -0.005 -0.015" quat="0 0 0 1" type="box" group="0" solref="0.01 0.5" friction = "2 0.05 0.0001" conaffinity="1" contype="1" name="finger1_pad_collision"/>
++                    <inertial pos="0 -0.005 -0.015" mass="0.001" diaginertia="2.67e-8 4.27e-8 2.67e-8" />
++                    <geom size="0.008 0.004 0.008" pos="0 -0.005 -0.015" quat="0 0 0 1" type="box" group="0" solref="0.01 0.5" friction = "2 0.005 0.0001" conaffinity="1" contype="1" name="finger1_pad_collision"/>
+                 </body>
+             </body>
+             <body name="rightfinger" pos="0 0 0.0524" quat="0.707107 0 0 0.707107">
+-                <inertial pos="0 0 0.05" mass="0.1" diaginertia="0.01 0.01 0.005" />
+-                <joint name="finger_joint2" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="-0.04 0.0" damping="100" armature="1.0" frictionloss="1.0"/>
++                <inertial pos="0 -0.015285 0.0219675" mass="0.0291" fullinertia="8.49e-06 8.53e-06 1.77e-06 0 0 -1.06e-06" />
++                <joint name="finger_joint2" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="-0.04 0.0" damping="410" armature="1.0" frictionloss="1.0"/>
+                 <geom quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="1" mesh="finger_vis" name="finger2_visual" rgba="0.499 0.499 0.499 1" />
+                 <geom quat="0 0 0 1" type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger" name="finger2_collision"/>
+                 <body name="finger_joint2_tip" pos="0 -0.0085 0.056">
+-                    <inertial pos="0 0 0" quat="0 0 0 1" mass="0.01" diaginertia="0.01 0.01 0.01" />
+-                    <geom size="0.008 0.004 0.008" pos="0 0.005 -0.015" quat="0 0 0 1" type="box" group="0" solref="0.01 0.5" friction = "2 0.05 0.0001" conaffinity="1" contype="1" name="finger2_pad_collision"/>
++                    <inertial pos="0 0.005 -0.015" mass="0.001" diaginertia="2.67e-8 4.27e-8 2.67e-8" />
++                    <geom size="0.008 0.004 0.008" pos="0 0.005 -0.015" quat="0 0 0 1" type="box" group="0" solref="0.01 0.5" friction = "2 0.005 0.0001" conaffinity="1" contype="1" name="finger2_pad_collision"/>
+                 </body>
+             </body>
+         </body>
+diff --git a/robosuite/models/assets/objects/bottle.xml b/robosuite/models/assets/objects/bottle.xml
+index 5b83fb2f..73326e3a 100644
+--- a/robosuite/models/assets/objects/bottle.xml
++++ b/robosuite/models/assets/objects/bottle.xml
+@@ -7,8 +7,8 @@
+   <worldbody>
+     <body>
+       <body name="object">
+-        <geom pos="0 0 0" mesh="bottle_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="50" friction="0.95 0.3 0.1" material="glass" contype="0" conaffinity="0" group="1"/>
+-        <geom pos="0 0 0" mesh="bottle_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="50" friction="0.95 0.3 0.1" material="glass" group="0"/>
++        <geom pos="0 0 0" mesh="bottle_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="50" friction="0.95 0.005 0.1" material="glass" contype="0" conaffinity="0" group="1"/>
++        <geom pos="0 0 0" mesh="bottle_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="50" friction="0.95 0.005 0.1" material="glass" group="0"/>
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.082" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.075" name="top_site"/>
+diff --git a/robosuite/models/assets/objects/bread.xml b/robosuite/models/assets/objects/bread.xml
+index a5796c20..38071c80 100644
+--- a/robosuite/models/assets/objects/bread.xml
++++ b/robosuite/models/assets/objects/bread.xml
+@@ -7,7 +7,7 @@
+   <worldbody>
+     <body>
+       <body name="object">
+-        <geom pos="0 0 0" mesh="bread_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="50" friction="0.95 0.3 0.1"  material="bread" group="0" condim="4"/>
++        <geom pos="0 0 0" mesh="bread_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="50" friction="0.95 0.005 0.1"  material="bread" group="0" condim="4"/>
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.045" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.03" name="top_site"/>
+diff --git a/robosuite/models/assets/objects/can.xml b/robosuite/models/assets/objects/can.xml
+index d9c222b3..9416fe4d 100644
+--- a/robosuite/models/assets/objects/can.xml
++++ b/robosuite/models/assets/objects/can.xml
+@@ -7,7 +7,7 @@
+   <worldbody>
+     <body>
+       <body name="object">
+-        <geom pos="0 0 0" mesh="can_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" material="coke" group="0" condim="4"/>
++        <geom pos="0 0 0" mesh="can_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.005 0.1" material="coke" group="0" condim="4"/>
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.06" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.04" name="top_site"/>
+diff --git a/robosuite/models/assets/objects/cereal.xml b/robosuite/models/assets/objects/cereal.xml
+index 708de0f5..b4d0fa70 100644
+--- a/robosuite/models/assets/objects/cereal.xml
++++ b/robosuite/models/assets/objects/cereal.xml
+@@ -7,7 +7,7 @@
+   <worldbody>
+     <body>
+       <body name="object">
+-        <geom pos="0 0 0" mesh="cereal_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="150" friction="0.95 0.3 0.1" material="cereal" group="0" condim="4"/>
++        <geom pos="0 0 0" mesh="cereal_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="150" friction="0.95 0.005 0.1" material="cereal" group="0" condim="4"/>
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.10" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.03" name="top_site"/>
+diff --git a/robosuite/models/assets/objects/door.xml b/robosuite/models/assets/objects/door.xml
+index 5ef1c5a6..90c38514 100644
+--- a/robosuite/models/assets/objects/door.xml
++++ b/robosuite/models/assets/objects/door.xml
+@@ -21,7 +21,7 @@
+               <body name="door" pos="0.3 0 0">
+                   <inertial pos="0.0296816 -0.00152345 0" quat="0.701072 0 0 0.713091" mass="2.43455" diaginertia="0.0913751 0.0521615 0.043714" />
+                   <joint name="hinge" pos="0.255 0 0" axis="0 0 1" range="0.0 0.4" damping="1" frictionloss="1" limited="true"/>
+-                  <geom size="0.22 0.02 .29" type="box" friction="1 1 1" group="1" name="panel" material="MatDarkWood"/>
++                  <geom size="0.22 0.02 .29" type="box" friction="1 0.005 1" group="1" name="panel" material="MatDarkWood"/>
+                   <body name="latch" pos="-0.175 0 -0.025">
+                       <inertial pos="-0.017762 0.0138544 0" quat="0.365653 0.605347 -0.36522 0.605365" mass="0.1" diaginertia="0.0483771 0.0410001 0.0111013" />
+                       <geom fromto="0 0 0 0 -0.125 0" size="0.025" type="cylinder" group="1" name="handle_base" material="MatMetal"/>
+diff --git a/robosuite/models/assets/objects/door_lock.xml b/robosuite/models/assets/objects/door_lock.xml
+index 5337073f..00c26d76 100644
+--- a/robosuite/models/assets/objects/door_lock.xml
++++ b/robosuite/models/assets/objects/door_lock.xml
+@@ -21,7 +21,7 @@
+               <body name="door" pos="0.3 0 0">
+                   <inertial pos="0.0296816 -0.00152345 0" quat="0.701072 0 0 0.713091" mass="2.43455" diaginertia="0.0913751 0.0521615 0.043714" />
+                   <joint name="hinge" pos="0.255 0 0" axis="0 0 1" range="0.0 0.4" damping="1" frictionloss="1" limited="true"/>
+-                  <geom size="0.22 0.02 .29" type="box" friction="1 1 1" group="0" name="panel" material="MatDarkWood"/>
++                  <geom size="0.22 0.02 .29" type="box" friction="1 0.005 1" group="0" name="panel" material="MatDarkWood"/>
+                   <body name="latch" pos="-0.175 0 -0.025">
+                       <inertial pos="-0.017762 0.0138544 0" quat="0.365653 0.605347 -0.36522 0.605365" mass="0.1" diaginertia="0.0483771 0.0410001 0.0111013" />
+                       <joint name="latch_joint" pos="0 0 0" axis="0 1 0" range="-1.57 1.57" frictionloss="0.1" damping="0" limited="true" springref="0" stiffness="1" />
+diff --git a/robosuite/models/assets/objects/lemon.xml b/robosuite/models/assets/objects/lemon.xml
+index 6b2c6a2f..148400ac 100644
+--- a/robosuite/models/assets/objects/lemon.xml
++++ b/robosuite/models/assets/objects/lemon.xml
+@@ -7,7 +7,7 @@
+   <worldbody>
+     <body>
+       <body name="object">
+-        <geom pos="0 0 0" mesh="lemon_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="50" friction="0.95 0.3 0.1"  material="lemon" group="0" condim="4"/>
++        <geom pos="0 0 0" mesh="lemon_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="50" friction="0.95 0.005 0.1"  material="lemon" group="0" condim="4"/>
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.035" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.02" name="top_site"/>
+diff --git a/robosuite/models/assets/objects/milk.xml b/robosuite/models/assets/objects/milk.xml
+index c6a2404f..3edde20c 100644
+--- a/robosuite/models/assets/objects/milk.xml
++++ b/robosuite/models/assets/objects/milk.xml
+@@ -7,7 +7,7 @@
+   <worldbody>
+     <body>
+       <body name="object">
+-        <geom pos="0 0 0" mesh="milk_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" material="ceramic" group="0" condim="4"/>
++        <geom pos="0 0 0" mesh="milk_mesh" type="mesh" solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.005 0.1" material="ceramic" group="0" condim="4"/>
+       </body>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 -0.085" name="bottom_site"/>
+       <site rgba="0 0 0 0" size="0.005" pos="0 0 0.075" name="top_site"/>
+diff --git a/robosuite/models/assets/objects/round-nut.xml b/robosuite/models/assets/objects/round-nut.xml
+index 894547e5..a4e274f7 100644
+--- a/robosuite/models/assets/objects/round-nut.xml
++++ b/robosuite/models/assets/objects/round-nut.xml
+@@ -6,15 +6,15 @@
+   <worldbody>
+     <body>
+       <body name="object">
+-        <geom pos="-0.04245 0 0.0" size="0.01125 0.0225 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="smetal" />
+-        <geom pos="0.04245 0 0.0" size="0.01125 0.0225 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="smetal" />
+-        <geom pos="0 -0.04245 0.0" size="0.0225 0.01125 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="smetal" />
+-        <geom pos="0 0.04245 0.0" size="0.0225 0.01125 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="smetal" />
+-        <geom pos="-0.03 -0.03 0.0" size="0.01125 0.0225 0.01" axisangle='0 0 1 0.785398' type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="smetal" />
+-        <geom pos="0.03 0.03 0.0" size="0.01125 0.0225 0.01" axisangle='0 0 1 0.785398' type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="smetal" />
+-        <geom pos="0.03 -0.03 0.0" size="0.0225 0.01125 0.01" axisangle='0 0 1 0.785398' type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="smetal" />
+-        <geom pos="-0.03 0.03 0.0" size="0.0225 0.01125 0.01" axisangle='0 0 1 0.785398' type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="smetal" />
+-        <geom pos="0.06 0 0.0" size="0.02525 0.015875 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="smetal" />
++        <geom pos="-0.04245 0 0.0" size="0.01125 0.0225 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="smetal" />
++        <geom pos="0.04245 0 0.0" size="0.01125 0.0225 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="smetal" />
++        <geom pos="0 -0.04245 0.0" size="0.0225 0.01125 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="smetal" />
++        <geom pos="0 0.04245 0.0" size="0.0225 0.01125 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="smetal" />
++        <geom pos="-0.03 -0.03 0.0" size="0.01125 0.0225 0.01" axisangle='0 0 1 0.785398' type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="smetal" />
++        <geom pos="0.03 0.03 0.0" size="0.01125 0.0225 0.01" axisangle='0 0 1 0.785398' type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="smetal" />
++        <geom pos="0.03 -0.03 0.0" size="0.0225 0.01125 0.01" axisangle='0 0 1 0.785398' type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="smetal" />
++        <geom pos="-0.03 0.03 0.0" size="0.0225 0.01125 0.01" axisangle='0 0 1 0.785398' type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="smetal" />
++        <geom pos="0.06 0 0.0" size="0.02525 0.015875 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="smetal" />
+         <site rgba="1 0 0 1" size="0.005" pos="0.06 0 0.0" name="handle_site"/>
+         <site rgba="1 0 0 1" size="0.003" pos="0 0 0" name="center_site"/>
+       </body>
+diff --git a/robosuite/models/assets/objects/square-nut.xml b/robosuite/models/assets/objects/square-nut.xml
+index b33db2e8..93a77a03 100644
+--- a/robosuite/models/assets/objects/square-nut.xml
++++ b/robosuite/models/assets/objects/square-nut.xml
+@@ -6,11 +6,11 @@
+   <worldbody>
+     <body>
+       <body name="object">
+-        <geom pos="-0.03325 0 0" size="0.0105 0.04375 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.2" group="0" condim="4" material="bmetal" />
+-        <geom pos="0.0 0.03325 0" size="0.03125 0.0105 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="bmetal" />
+-        <geom pos="0.0 -0.03325 0" size="0.03125 0.0105 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="bmetal" />
+-        <geom pos="0.03325 0 0" size="0.0105 0.04375 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="bmetal" />
+-        <geom pos="0.054 0 0" size="0.02525 0.015875 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.3 0.1" group="0" condim="4" material="bmetal" />
++        <geom pos="-0.03325 0 0" size="0.0105 0.04375 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.2" group="0" condim="4" material="bmetal" />
++        <geom pos="0.0 0.03325 0" size="0.03125 0.0105 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="bmetal" />
++        <geom pos="0.0 -0.03325 0" size="0.03125 0.0105 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="bmetal" />
++        <geom pos="0.03325 0 0" size="0.0105 0.04375 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="bmetal" />
++        <geom pos="0.054 0 0" size="0.02525 0.015875 0.01" type="box" solimp="0.998 0.998 0.001" solref="0.02 1" density="100" friction="0.95 0.005 0.1" group="0" condim="4" material="bmetal" />
+         <site rgba="1 0 0 1" size="0.005" pos="0.054 0 0" name="handle_site"/>
+         <site rgba="1 0 0 1" size="0.003" pos="0 0 0" name="center_site"/>
+       </body>
+diff --git a/robosuite/models/assets/robots/panda/robot.xml b/robosuite/models/assets/robots/panda/robot.xml
+index 369cd416..f86f09ea 100644
+--- a/robosuite/models/assets/robots/panda/robot.xml
++++ b/robosuite/models/assets/robots/panda/robot.xml
+@@ -135,9 +135,12 @@
+       <camera mode="fixed" name="robotview" pos="1.0 0 0.4" quat="0.653 0.271 0.271 0.653"/>
+       <inertial diaginertia="0 0 0" mass="0" pos="0 0 0"/>
+       <!-- mount attached here -->
++      <!-- Inertials: Franka's FER description (franka_description robots/fer/inertials.yaml, products of inertia
++           negated into MJCF's tensor convention). Joint armature: reflected rotor inertia,
++           motor_inertia * gear_ratio^2 (franka_description robots/fer/dynamics.yaml). -->
+       <body name="link0" pos="0 0 0">
+         <site name="right_center" pos="0 0 0" size="0.01" rgba="1 0.3 0.3 1" group="2"/>
+-        <inertial pos="0 0 0.05" mass="4" diaginertia="0.4 0.4 0.4"/>
++        <inertial pos="-0.0172 0.0004 0.0745" mass="2.3966" fullinertia="0.009 0.0115 0.0085 0 -0.002 0"/>
+         <geom mesh="link0_vis_0" material="Shell010_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+         <geom mesh="link0_vis_1" material="Shell009_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+         <geom mesh="link0_vis_2" material="Shell003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+@@ -152,41 +155,41 @@
+         <geom mesh="link0_vis_11" material="Part__Feature017_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+         <geom type="mesh" group="0" mesh="link0" name="link0_collision"/>
+         <body name="link1" pos="0 0 0.333">
+-          <inertial pos="0 0 -0.07" mass="3" diaginertia="0.3 0.3 0.3"/>
+-          <joint name="joint1" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.1"/>
++          <inertial pos="0.00033 -0.02204 -0.04762" mass="2.7907" fullinertia="0.01564782655 0.01439883526 0.00500443991 -5.31236e-06 3.676721e-05 0.00248480843"/>
++          <joint name="joint1" pos="0 0 0" axis="0 0 1" armature="0.6057" limited="true" range="-2.8973 2.8973" damping="0.1"/>
+           <geom material="Part__Feature_001" mesh="link1_vis" type="mesh" contype="0" conaffinity="0" group="1"/>
+           <geom type="mesh" group="0" mesh="link1" name="link1_collision"/>
+           <body name="link2" pos="0 0 0" quat="0.707107 -0.707107 0 0">
+-            <inertial pos="0 -0.1 0" mass="3" diaginertia="0.3 0.3 0.3"/>
+-            <joint name="joint2" pos="0 0 0" axis="0 0 1" limited="true" range="-1.7628 1.7628" damping="0.1"/>
++            <inertial pos="0.00038 -0.09211 0.01908" mass="2.542" fullinertia="0.01662427728 0.00462501261 0.01545124526 -3.086077e-05 -8.3594e-06 -0.0035589983"/>
++            <joint name="joint2" pos="0 0 0" axis="0 0 1" armature="0.6057" limited="true" range="-1.7628 1.7628" damping="0.1"/>
+             <geom material="Part__Feature024" mesh="link2_vis" type="mesh" contype="0" conaffinity="0" group="1"/>
+             <geom type="mesh" group="0" mesh="link2" name="link2_collision"/>
+             <body name="link3" pos="0 -0.316 0" quat="0.707107 0.707107 0 0">
+-              <inertial pos="0.04 0 -0.05" mass="2" diaginertia="0.2 0.2 0.2"/>
+-              <joint name="joint3" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.1"/>
++              <inertial pos="0.05152 0.01696 -0.02971" mass="2.2513" fullinertia="0.00631741992 0.00866285493 0.00657804051 -0.00097309955 -0.00292525834 -0.00093469224"/>
++              <joint name="joint3" pos="0 0 0" axis="0 0 1" armature="0.4625" limited="true" range="-2.8973 2.8973" damping="0.1"/>
+               <geom mesh="link3_vis_0" material="Part__Feature003_004_001_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+               <geom mesh="link3_vis_1" material="Part__Feature002_007_001_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+               <geom mesh="link3_vis_2" material="Part__Feature001_010_001_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+               <geom mesh="link3_vis_3" material="Part__Feature_001_001_001_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+               <geom type="mesh" group="0" mesh="link3" name="link3_collision"/>
+               <body name="link4" pos="0.0825 0 0" quat="0.707107 0.707107 0 0">
+-                <inertial pos="-0.04 0.05 0" mass="2" diaginertia="0.2 0.2 0.2"/>
+-                <joint name="joint4" pos="0 0 0" axis="0 0 1" limited="true" range="-3.0718 -0.0698" damping="0.1"/>
++                <inertial pos="-0.05113 0.05825 0.01698" mass="2.2037" fullinertia="0.00784585566 0.00649543136 0.01003079917 0.00339591957 -0.00158704074 0.00181477884"/>
++                <joint name="joint4" pos="0 0 0" axis="0 0 1" armature="0.4625" limited="true" range="-3.0718 -0.0698" damping="0.1"/>
+                 <geom mesh="link4_vis_0" material="Part__Feature001_001_003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                 <geom mesh="link4_vis_1" material="Part__Feature003_001_003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                 <geom mesh="link4_vis_2" material="Part__Feature002_001_003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                 <geom mesh="link4_vis_3" material="Part__Feature_002_003_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                 <geom type="mesh" group="0" mesh="link4" name="link4_collision"/>
+                 <body name="link5" pos="-0.0825 0.384 0" quat="0.707107 -0.707107 0 0">
+-                  <inertial pos="0 0 -0.15" mass="2" diaginertia="0.2 0.2 0.2"/>
+-                  <joint name="joint5" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.1"/>
++                  <inertial pos="-5e-05 0.0373 -0.0928" mass="2.2855" fullinertia="0.02297014781 0.02095060919 0.00430606551 9.49345e-06 2.063156e-05 -0.00382345782"/>
++                  <joint name="joint5" pos="0 0 0" axis="0 0 1" armature="0.2055" limited="true" range="-2.8973 2.8973" damping="0.1"/>
+                   <geom mesh="link5_vis_0" material="Shell001_001_001_003" type="mesh" contype="0" conaffinity="0" group="1"/>
+                   <geom mesh="link5_vis_1" material="Shell_001_001_003" type="mesh" contype="0" conaffinity="0" group="1"/>
+                   <geom mesh="link5_vis_2" material="Part__Feature_002_004_003" type="mesh" contype="0" conaffinity="0" group="1"/>
+                   <geom type="mesh" group="0" mesh="link5" name="link5_collision"/>
+                   <body name="link6" pos="0 0 0" quat="0.707107 0.707107 0 0">
+-                    <inertial pos="0.06 0 0" mass="1.5" diaginertia="0.1 0.1 0.1"/>
+-                    <joint name="joint6" pos="0 0 0" axis="0 0 1" limited="true" range="-0.0175 3.7525" damping="0.01"/>
++                    <inertial pos="0.06572 -0.00371 0.00153" mass="1.353" fullinertia="0.00087964522 0.00277796968 0.00286701969 0.00021487814 0.00011911662 -1.274322e-05"/>
++                    <joint name="joint6" pos="0 0 0" axis="0 0 1" armature="0.2055" limited="true" range="-0.0175 3.7525" damping="0.01"/>
+                     <geom mesh="link6_vis_0" material="Shell006_003_002_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                     <geom mesh="link6_vis_1" material="Shell011_002_002_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                     <geom mesh="link6_vis_2" material="Shell007_002_002_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+@@ -206,8 +209,8 @@
+                     <geom mesh="link6_vis_16" material="Shell012_002_002_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+                     <geom type="mesh" group="0" mesh="link6" name="link6_collision"/>
+                     <body name="link7" pos="0.088 0 0" quat="0.707107 0.707107 0 0">
+-                      <inertial pos="0 0 0.08" mass="0.5" diaginertia="0.05 0.05 0.05"/>
+-                      <joint name="joint7" pos="0 0 0" axis="0 0 1" limited="true" range="-2.8973 2.8973" damping="0.01"/>
++                      <inertial pos="0.00089 -0.00044 0.05491" mass="0.35973" fullinertia="0.00019541063 0.00019210361 0.00017936256 -1.65231e-06 -1.48826e-06 1.31132e-06"/>
++                      <joint name="joint7" pos="0 0 0" axis="0 0 1" armature="0.2055" limited="true" range="-2.8973 2.8973" damping="0.01"/>
+                       <geom mesh="link7_vis_0" material="Part__Mirroring004_004_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+                       <geom mesh="link7_vis_1" material="Part__Mirroring001_004_002" type="mesh" contype="0" conaffinity="0" group="1"/>
+                       <geom mesh="link7_vis_2" material="Part__Mirroring007_004_001" type="mesh" contype="0" conaffinity="0" group="1"/>
+@@ -219,7 +222,8 @@
+                       <!-- rotate 135deg to align physically to the tool-->
+                       <geom type="mesh" group="0" mesh="link7" name="link7_collision"/>
+                       <body name="right_hand" pos="0 0 0.1065" quat="0.924 0 0 -0.383">
+-                        <inertial pos="0 0 0" mass="0.5" diaginertia="0.05 0.05 0.05"/>
++                        <!-- flange: no mass of its own in Franka's description -->
++                        <inertial pos="0 0 0" mass="0.001" diaginertia="1e-6 1e-6 1e-6"/>
+                         <!-- This camera points out from the eef. -->
+                         <camera mode="fixed" name="eye_in_hand" pos="0.05 0 0" quat="0 0.707108 0.707108 0" fovy="75"/>
+                         <!-- to add gripper -->
+diff --git a/robosuite/models/grippers/gripper_model.py b/robosuite/models/grippers/gripper_model.py
+index 5ebe18b3..b015c0d5 100644
+--- a/robosuite/models/grippers/gripper_model.py
++++ b/robosuite/models/grippers/gripper_model.py
+@@ -61,6 +61,16 @@ class GripperModel(MujocoXMLModel):
+         """
+         return 0.0
+ 
++    @property
++    def delay(self):
++        """
++        How long a command takes to reach the gripper's actuators
++
++        Returns:
++            float: Delay (in seconds)
++        """
++        return 0.0
++
+     @property
+     def dof(self):
+         """
+diff --git a/robosuite/models/grippers/panda_gripper.py b/robosuite/models/grippers/panda_gripper.py
+index 738d49f9..9f08491a 100644
+--- a/robosuite/models/grippers/panda_gripper.py
++++ b/robosuite/models/grippers/panda_gripper.py
+@@ -25,6 +25,11 @@ class PandaGripperBase(GripperModel):
+     def init_qpos(self):
+         return np.array([0.020833, -0.020833])
+ 
++    @property
++    def delay(self):
++        # Fixed part of the time between a command and the first finger motion in logs of real Franka Hands
++        return 0.2
++
+     @property
+     def _important_geoms(self):
+         return {
+@@ -59,7 +64,7 @@ class PandaGripper(PandaGripperBase):
+ 
+     @property
+     def speed(self):
+-        return 0.2
++        return 0.5
+ 
+     @property
+     def dof(self):
+diff --git a/robosuite/robots/robot.py b/robosuite/robots/robot.py
+index a30c99bf..ef30969c 100644
+--- a/robosuite/robots/robot.py
++++ b/robosuite/robots/robot.py
+@@ -967,6 +967,7 @@ class Robot(object):
+                 self.part_controller_config[gripper_name]["naming_prefix"] = self.robot_model.naming_prefix
+                 self.part_controller_config[gripper_name]["ndim"] = self.gripper[arm].dof
+                 self.part_controller_config[gripper_name]["policy_freq"] = self.control_freq
++                self.part_controller_config[gripper_name]["delay"] = self.gripper[arm].delay
+                 self.part_controller_config[gripper_name]["joint_indexes"] = {
+                     "joints": self._ref_joints_indexes_dict[gripper_name],
+                     "actuators": self._ref_joint_gripper_actuator_indexes[arm],
+diff --git a/tests/test_grippers/test_panda_gripper.py b/tests/test_grippers/test_panda_gripper.py
+index 7b785a71..219ca396 100644
+--- a/tests/test_grippers/test_panda_gripper.py
++++ b/tests/test_grippers/test_panda_gripper.py
+@@ -2,6 +2,9 @@
+ Tests panda gripper on grabbing task
+ """
+ 
++import numpy as np
++
++import robosuite
+ from robosuite.models.grippers import GripperTester, PandaGripper
+ 
+ 
+@@ -24,6 +27,50 @@ def panda_gripper_tester(render, total_iters=1, test_y=True):
+     tester.close()
+ 
+ 
++def test_panda_gripper_timing():
++    """
++    The fingers start 0.2 s after a command, at any control frequency, and move at the speed of the real Franka Hand (at
++    most 50 mm/s each). A reset drops the commands still under way.
++    """
++    for control_freq in (10, 20, 50):
++        env = robosuite.make(
++            "Lift",
++            robots="Panda",
++            has_renderer=False,
++            has_offscreen_renderer=False,
++            use_camera_obs=False,
++            control_freq=control_freq,
++        )
++        env.reset()
++        robot = env.robots[0]
++        fingers = []
++
++        def run(command, seconds):
++            action = np.zeros(env.action_dim)
++            action[-1] = command
++            fingers.clear()
++            for _ in range(int(round(seconds * control_freq))):
++                env.step(action)
++                fingers.append(env.sim.data.qpos[robot._ref_gripper_joint_pos_indexes["right"]].copy())
++            return np.array(fingers)
++
++        opened = run(-1, 1.0)[-1]
++        assert opened[0] > 0.039
++        closing = run(1, 0.6)
++        steps = int(round(0.2 * control_freq))
++        assert np.allclose(closing[:steps], opened, atol=2e-4)
++        assert closing[steps, 0] < opened[0] - 5e-4
++        speed = (closing[steps, 0] - closing[-1, 0]) * control_freq / (len(closing) - 1 - steps)
++        assert 0.044 < speed < 0.05
++
++        # the close command given last must not act after the reset
++        run(-1, 1.0)
++        run(1, 0.1)
++        env.reset()
++        assert np.all(np.diff(run(-1, 0.3)[:, 0]) > -1e-4)
++        env.close()
++
++
+ if __name__ == "__main__":
+     panda_gripper_tester(True, 20, True)
+     panda_gripper_tester(True, 20, True)
+diff --git a/tests/test_models/test_torsional_friction.py b/tests/test_models/test_torsional_friction.py
+new file mode 100644
+index 00000000..3fd10f46
+--- /dev/null
++++ b/tests/test_models/test_torsional_friction.py
+@@ -0,0 +1,54 @@
++"""
++Checks that no object or gripper resists twisting more strongly than its own size allows.
++
++MuJoCo's torsional friction coefficient is a length, the size of the contact patch. The torque that sliding friction can
++give about a contact normal is at most (sliding coefficient) x (normal force) x (radius of the patch), and the radius of
++the patch is at most the bounding radius of the geom. MuJoCo's own default (0.005 m) is always accepted.
++"""
++
++import inspect
++
++import pytest
++
++import robosuite as suite
++from robosuite.models.grippers import ALL_GRIPPERS, gripper_factory
++from robosuite.models.objects import MujocoXMLObject, xml_objects
++from robosuite.models.world import MujocoWorldBase
++
++MUJOCO_DEFAULT = 0.005  # torsional friction (m)
++
++XML_OBJECTS = [
++    cls
++    for _, cls in inspect.getmembers(xml_objects, inspect.isclass)
++    if issubclass(cls, MujocoXMLObject) and cls.__module__ == xml_objects.__name__
++]
++
++
++def check_torsional_friction(model):
++    for i in range(model.ngeom):
++        if model.geom_contype[i] == 0 and model.geom_conaffinity[i] == 0:
++            continue  # visual geom
++        sliding, torsional, _ = model.geom_friction[i]
++        limit = max(MUJOCO_DEFAULT, sliding * model.geom_rbound[i])
++        assert torsional <= limit, f"{model.geom(i).name}: torsional friction {torsional} m is above {limit:.3f} m"
++
++
++@pytest.mark.parametrize("cls", XML_OBJECTS)
++def test_xml_objects(cls):
++    world, obj = MujocoWorldBase(), cls(name="object")
++    world.merge_assets(obj)
++    world.worldbody.append(obj.get_obj())
++    check_torsional_friction(world.get_model(mode="mujoco"))
++
++
++@pytest.mark.parametrize("name", sorted(name for name in ALL_GRIPPERS if name is not None))
++def test_grippers(name):
++    world = MujocoWorldBase()
++    world.merge(gripper_factory(name))
++    check_torsional_friction(world.get_model(mode="mujoco"))
++
++
++def test_tool_hang():
++    env = suite.make("ToolHang", robots="Panda", has_renderer=False, has_offscreen_renderer=False, use_camera_obs=False)
++    check_torsional_friction(env.sim.model._model)
++    env.close()
+diff --git a/tests/test_robots/test_panda_inertials.py b/tests/test_robots/test_panda_inertials.py
+new file mode 100644
+index 00000000..959a1795
+--- /dev/null
++++ b/tests/test_robots/test_panda_inertials.py
+@@ -0,0 +1,33 @@
++"""
++Tests that the Panda arm and the Panda gripper have physically possible inertials.
++
++Every mass element of a rigid body lies within the body's own geometry, so its radius of gyration
++sqrt(I_max / m) cannot exceed the largest distance from its center of mass to its geoms. Placeholder
++inertias break this (e.g. a 10 g fingertip with 0.01 kg m^2 has a 1 m radius of gyration), and MuJoCo's
++fluid model then turns them into meter-sized drag boxes.
++"""
++import numpy as np
++
++from robosuite.models.grippers import PandaGripper
++from robosuite.models.robots import Panda
++
++
++def _check_radius_of_gyration(model):
++    m = model.get_model(mode="mujoco")
++    for b in range(1, m.nbody):
++        geoms = np.flatnonzero(m.geom_bodyid == b)
++        if m.body_mass[b] <= 0 or geoms.size == 0:
++            continue
++        k = np.sqrt(m.body_inertia[b].max() / m.body_mass[b])
++        r = max(np.linalg.norm(m.geom_pos[g] - m.body_ipos[b]) + m.geom_rbound[g] for g in geoms)
++        assert k <= r, f"{m.body(b).name}: radius of gyration {k:.3f} m exceeds body extent {r:.3f} m"
++
++
++def test_panda_inertials():
++    _check_radius_of_gyration(Panda())
++    _check_radius_of_gyration(PandaGripper())
++
++
++if __name__ == "__main__":
++    test_panda_inertials()
++    print("Panda inertial tests completed.")
