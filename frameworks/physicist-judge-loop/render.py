@@ -8,7 +8,7 @@ Writes DIR/page_01.png, page_02.png, ... : the full page cut into tiles of at mo
 top, so each can be opened with an image reader.  --phone renders at 400 px width; --dark emulates
 prefers-color-scheme: dark (light otherwise); --width sets the width (default 1100, ignored with --phone).
 --open-details opens every <details> expander before capturing (by default the page is captured as loaded, with them
-closed, which is how a reader first sees it).
+closed, which is how a reader first sees it).  Old generated tiles (page_*.png, el_*.png) in DIR are removed first.
 --at 0 1.5 3 freezes every animation at exactly those times after load (SVG SMIL via setCurrentTime, CSS animations and
 transitions via Animation.currentTime, also inside shadow roots) and writes page_t<sec>_NN.png per time; without --at
 the page is captured once, as loaded, with animations running (timing then arbitrary).  <video> elements are not
@@ -305,6 +305,17 @@ for (const r of roots) for (const e of r.querySelectorAll({json.dumps(css)})) {{
 return out; }})()"""
 
 
+def clear_output(out):
+    """Remove generated tiles (page_*.png, el_*.png) left in out by an earlier render; other files are kept."""
+    removed = 0
+    for pattern in ("page_*.png", "el_*.png"):
+        for f in Path(out).glob(pattern):
+            if f.is_file() or f.is_symlink():
+                f.unlink()
+                removed += 1
+    return removed
+
+
 def shot(ch, path, x, y, w, h):
     r = ch.call("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True,
                                            "clip": {"x": x, "y": y, "width": w, "height": h, "scale": 1}})
@@ -318,6 +329,7 @@ def main(argv=None):
         sys.exit(parent(argv))
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
+    clear_output(out)
     url = Path(a.page).resolve().as_uri()
     summary = {"page": str(a.page), "out": str(out), "width": a.width, "dark": a.dark, "phone": a.phone, "files": [], "console_errors": [],
                "failed_requests": []}
