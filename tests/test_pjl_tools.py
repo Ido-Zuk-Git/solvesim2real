@@ -844,27 +844,17 @@ class Suite(unittest.TestCase):
             subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
             (repo / "a.txt").write_text("hi\n")
             subprocess.run("git add -A && git -c user.name=a -c user.email=a@b commit -qm x", shell=True, cwd=repo, check=True)
-            real_run = subprocess.run
-
-            def fail_clone(cmd, *a, **kw):
-                if isinstance(cmd, list) and len(cmd) > 1 and cmd[1] == "clone":
-                    raise subprocess.CalledProcessError(128, cmd)
-                return real_run(cmd, *a, **kw)
-
             with mock.patch.object(suite, "CACHE", cache):
-                with mock.patch.object(suite.subprocess, "run", side_effect=fail_clone):
+                with mock.patch.object(suite, "export_tree",
+                                       side_effect=subprocess.CalledProcessError(128, ["git", "archive"])):
                     with self.assertRaises(subprocess.CalledProcessError):
                         suite.checkout(repo, "HEAD")
                 self.assertEqual(list((cache / "trees").glob("new-*")), [])
 
-                real_git = suite.git
+                def fail_export(r, sha, dest):
+                    suite.stop(2, "simulated export failure")
 
-                def fail_checkout(r, *args):
-                    if args and args[0] == "checkout":
-                        suite.stop(2, "simulated checkout failure")
-                    return real_git(r, *args)
-
-                with mock.patch.object(suite, "git", side_effect=fail_checkout), \
+                with mock.patch.object(suite, "export_tree", side_effect=fail_export), \
                         mock.patch.object(suite.sys, "stderr"):
                     with self.assertRaises(SystemExit) as cm:
                         suite.checkout(repo, "HEAD")

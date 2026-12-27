@@ -53,19 +53,37 @@ def git(repo, *args):
     return r.stdout.strip()
 
 
+def export_tree(repo, sha, dest):
+    """Write the content of commit sha into dest without a .git folder (executables and symlinks kept)."""
+    p1 = subprocess.Popen(["git", "-C", str(repo), "archive", "--format=tar", sha],
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    try:
+        p2 = subprocess.run(["tar", "-x", "-C", str(dest)], stdin=p1.stdout, capture_output=True)
+    finally:
+        p1.stdout.close()
+    err = p1.stderr.read()
+    p1.stderr.close()
+    rc1 = p1.wait()
+    if rc1 or p2.returncode:
+        msg = (err or p2.stderr or b"").decode(errors="replace").strip()
+        stop(2, f"git archive {sha}: {msg or f'exit {rc1}'}" if rc1 else
+             f"tar -x failed: {msg or f'exit {p2.returncode}'}")
+
+
 def checkout(repo, rev):
-    """-> (tree id, folder with REV checked out; made once per content)."""
+    """-> (tree id, folder with REV's content; exported once per content, no .git)."""
     sha, tree = git(repo, "rev-parse", rev + "^{commit}"), git(repo, "rev-parse", rev + "^{tree}")
     d = CACHE / "trees" / tree[:16]
-    if not (d / ".git").is_dir():
+    if not d.is_dir():
         d.parent.mkdir(parents=True, exist_ok=True)
         tmp = Path(tempfile.mkdtemp(prefix="new-", dir=d.parent))
         try:
-            subprocess.run(["git", "clone", "-q", "--no-checkout", str(Path(repo).resolve()), str(tmp)], check=True)
-            git(tmp, "checkout", "-q", "--detach", sha)
+            export_tree(repo, sha, tmp)
             try:
                 tmp.rename(d)
             except OSError:   # another call made it meanwhile
+                if not d.is_dir():
+                    raise
                 shutil.rmtree(tmp, ignore_errors=True)
         except BaseException:
             shutil.rmtree(tmp, ignore_errors=True)
