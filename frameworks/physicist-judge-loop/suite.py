@@ -53,6 +53,22 @@ def git(repo, *args):
     return r.stdout.strip()
 
 
+def tool_hash(root=None):
+    """Hash of suite.py and lib/suite_plugin.py, so a change to the tool code changes the suite cache key."""
+    root = PJL if root is None else Path(root)
+    h = hashlib.sha256()
+    for rel in ("suite.py", "lib/suite_plugin.py"):
+        h.update(rel.encode() + b"\0")
+        h.update((root / rel).read_bytes())
+        h.update(b"\0")
+    return h.hexdigest()
+
+
+def cache_key(tree, py, tests, args, envid, root=None):
+    """Cache id for one suite run: tree, command, environment and the tool code that runs it."""
+    return hashlib.sha256(json.dumps([tree, py, tests, args, envid, tool_hash(root)]).encode()).hexdigest()[:16]
+
+
 def checkout(repo, rev):
     """-> (tree id, folder with REV checked out; made once per content)."""
     sha, tree = git(repo, "rev-parse", rev + "^{commit}"), git(repo, "rev-parse", rev + "^{tree}")
@@ -137,7 +153,7 @@ def suite(a, rev):
     if r.returncode:
         stop(2, f"--py {a.py}: exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:]}")
     envid = r.stdout
-    key = hashlib.sha256(json.dumps([tree, a.py, a.tests, a.args, envid]).encode()).hexdigest()[:16]
+    key = cache_key(tree, a.py, a.tests, a.args, envid)
     f = CACHE / "suites" / f"{key}.json"
     if f.is_file() and not a.fresh:
         old = json.loads(f.read_text())
