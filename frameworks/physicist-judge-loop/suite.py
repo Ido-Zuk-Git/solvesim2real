@@ -3,7 +3,8 @@
 
 Checks REV (a commit or branch) out into its own folder, runs `PY -m pytest` there under the memory cap, and keeps the result
 in pjl/cache/suites/ under the content of REV, the command and the environment.  The same call again, by any role, returns the
-kept result at once, so the suite before a fix runs once per version.
+kept result at once, so the suite before a fix runs once per version.  The folder holds the version's files but no .git: a test or
+version tool that calls git does not find the project's own repository there.
 
   --against REV0        also run (or reuse) REV0 and list every test whose outcome differs: this is the before/after check
   --sample N [--new T]  rerun N kept tests drawn at random (and every test id T given) and compare them with the kept
@@ -54,20 +55,16 @@ def git(repo, *args):
 
 
 def export_tree(repo, sha, dest):
-    """Write the content of commit sha into dest without a .git folder (executables and symlinks kept)."""
-    p1 = subprocess.Popen(["git", "-C", str(repo), "archive", "--format=tar", sha],
-                          stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    try:
-        p2 = subprocess.run(["tar", "-x", "-C", str(dest)], stdin=p1.stdout, capture_output=True)
-    finally:
-        p1.stdout.close()
-    err = p1.stderr.read()
-    p1.stderr.close()
-    rc1 = p1.wait()
-    if rc1 or p2.returncode:
-        msg = (err or p2.stderr or b"").decode(errors="replace").strip()
-        stop(2, f"git archive {sha}: {msg or f'exit {rc1}'}" if rc1 else
-             f"tar -x failed: {msg or f'exit {p2.returncode}'}")
+    """Write every file of commit sha into dest, without a .git folder (executables and symlinks kept).  Through a temporary
+    index, not `git archive`, which leaves out files marked export-ignore (often the tests) and rewrites export-subst ones.
+    dest is the work tree, so REPO's own files, index and folder play no part."""
+    git_dir = git(repo, "rev-parse", "--absolute-git-dir")
+    with tempfile.TemporaryDirectory(prefix="pjl-index-") as t:
+        env = {**os.environ, "GIT_DIR": git_dir, "GIT_WORK_TREE": str(dest), "GIT_INDEX_FILE": str(Path(t) / "index")}
+        for args in (["read-tree", sha], ["checkout-index", "--all"]):
+            r = subprocess.run(["git", *args], cwd=dest, env=env, text=True, capture_output=True)
+            if r.returncode:
+                stop(2, f"git {' '.join(args)}: {r.stderr.strip()}")
 
 
 def checkout(repo, rev):

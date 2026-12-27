@@ -846,7 +846,7 @@ class Suite(unittest.TestCase):
             subprocess.run("git add -A && git -c user.name=a -c user.email=a@b commit -qm x", shell=True, cwd=repo, check=True)
             with mock.patch.object(suite, "CACHE", cache):
                 with mock.patch.object(suite, "export_tree",
-                                       side_effect=subprocess.CalledProcessError(128, ["git", "archive"])):
+                                       side_effect=subprocess.CalledProcessError(128, ["git", "checkout-index"])):
                     with self.assertRaises(subprocess.CalledProcessError):
                         suite.checkout(repo, "HEAD")
                 self.assertEqual(list((cache / "trees").glob("new-*")), [])

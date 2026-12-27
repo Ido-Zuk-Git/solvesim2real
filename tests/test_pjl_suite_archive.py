@@ -89,6 +89,31 @@ class SuiteArchiveCheckout(unittest.TestCase):
             self.assertEqual((folder2 / "new.txt").read_text(), "new\n")
             self.assertFalse((folder2 / ".git").exists())
 
+    def test_export_attributes_do_not_change_the_content(self):
+        (self.repo / ".gitattributes").write_text("tests export-ignore\nversion.txt export-subst\n")
+        (self.repo / "tests").mkdir()
+        (self.repo / "tests/test_a.py").write_text("def test_a(): pass\n")
+        (self.repo / "version.txt").write_text("$Format:%H$\n")
+        self.git("add", "-A")
+        self.git("commit", "-qm", "attributes")
+        with mock.patch.object(suite, "CACHE", self.root / "cache"):
+            _, folder = suite.checkout(self.repo, "HEAD")
+        self.assertEqual((folder / "tests/test_a.py").read_text(), "def test_a(): pass\n")
+        self.assertEqual((folder / "version.txt").read_text(), "$Format:%H$\n")
+        self.assertFalse((folder / ".git").exists())
+
+    def test_repo_state_and_subfolder_play_no_part(self):
+        (self.repo / "plain.txt").write_text("not committed\n")
+        (self.repo / "new.txt").write_text("staged\n")
+        self.git("add", "new.txt")
+        before = self.git("status", "--porcelain")
+        with mock.patch.object(suite, "CACHE", self.root / "cache"):
+            _, folder = suite.checkout(self.repo / "bin", self.c2)   # --repo may be a folder inside the clone
+        self.assertEqual((folder / "plain.txt").read_text(), "two\n")
+        self.assertEqual((folder / "new.txt").read_text(), "new\n")
+        self.assertTrue((folder / "bin/run.sh").is_file())
+        self.assertEqual(self.git("status", "--porcelain"), before)
+
     def test_existing_folder_is_reused_without_leftovers(self):
         cache = self.root / "cache"
         tree = self.rev(self.c2 + "^{tree}")
