@@ -32,6 +32,23 @@ def choose_agents():
     return mod
 
 
+def budget_timeout(role, pjl):
+    """-> the timeout in seconds from pjl/config.json budget_minutes, or None (no timeout)."""
+    try:
+        cfg = json.loads((pjl / "config.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cfg = {}
+    if not isinstance(cfg, dict) or "budget_minutes" not in cfg:
+        minutes = None
+    elif isinstance(cfg["budget_minutes"], dict):
+        minutes = cfg["budget_minutes"].get(role)
+    else:
+        minutes = None
+    if isinstance(minutes, bool) or not isinstance(minutes, (int, float)) or minutes <= 0:
+        return None
+    return minutes * 60
+
+
 def reader_agent(ch, lib, agent=None, model=None):
     """-> (agent dict, model): flags, else config.json "reader", else the investigator's agent and its small model."""
     try:
@@ -49,23 +66,6 @@ def reader_agent(ch, lib, agent=None, model=None):
     if lib.needs_model(a) and not model:
         raise ch.NotConfigured(f"agent '{a['id']}' needs a model for the reader: set pjl/config.json reader.model or --model")
     return a, model
-
-
-def budget_timeout(role, pjl):
-    """-> the timeout in seconds from pjl/config.json budget_minutes, or None (no timeout)."""
-    try:
-        cfg = json.loads((pjl / "config.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        cfg = {}
-    if not isinstance(cfg, dict) or "budget_minutes" not in cfg:
-        minutes = None
-    elif isinstance(cfg["budget_minutes"], dict):
-        minutes = cfg["budget_minutes"].get(role)
-    else:
-        minutes = None
-    if isinstance(minutes, bool) or not isinstance(minutes, (int, float)) or minutes <= 0:
-        return None
-    return minutes * 60
 
 
 def render(page, out, extra):
