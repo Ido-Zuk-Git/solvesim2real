@@ -390,6 +390,10 @@ class AutoMerge(unittest.TestCase):
         self.assertFalse(asks([review(1, "CHANGES_REQUESTED"), review(1, "APPROVED")]))
         self.assertFalse(asks([review(1, "CHANGES_REQUESTED", "NONE")]))   # a passer-by cannot block it
         need = sorted(self.M.required_checks(REPO))
+        ran = lambda i, end, status="completed": {"id": i, "name": "validate", "app": {"id": 1}, "status": status, "conclusion": end}
+        for runs, ok in (([ran(1, "success"), ran(2, "failure")], False), ([ran(2, "failure"), ran(1, "success")], False),
+                         ([ran(1, "failure"), ran(2, "success")], True), ([ran(1, "success"), ran(2, None, "queued")], False)):
+            self.assertEqual(self.M.passed_checks(runs), {("validate", 1)} if ok else set())   # the newest run counts
         for kw in ({"checks": need[1:]}, {"checks": [(n, 1) for n, _ in need]}, {"reviews": [review(1, "CHANGES_REQUESTED")]}):
             with self.subTest(kw=kw), mock.patch("builtins.print"), mock.patch.object(self.M, "content_problems") as read:
                 plan = self.M.check(self.github([self.pr()], **kw), "m", config=self.config([self.ME]))
@@ -503,6 +507,8 @@ class AutoMerge(unittest.TestCase):
         self.assertFalse(merged(self.github([self.pr(labels=[{"name": "hold"}])])))            # held meanwhile
         self.assertFalse(merged(self.github([self.pr(base={"ref": "other"})])))
         self.assertFalse(merged(self.github([self.pr()]), self.config([])))                    # taken off the list
+        self.assertFalse(merged(self.github([self.pr()], reviews=[{"user": {"id": 1}, "state": "CHANGES_REQUESTED",
+                                                                   "author_association": "OWNER"}])))
         self.assertFalse(merged(self.github([self.pr()]), p={**plan, "merge": None}))
         with self.assertRaises(ValueError):
             M.act(self.github([self.pr()]), {**plan, "merge": {**plan["merge"], "sha": "main"}}, cfg)
@@ -1176,6 +1182,29 @@ class Tools(unittest.TestCase):
         both = {p: rec("c", run_("r1", status="x")), q: rec("d", run_("r0", status="x"))}
         self.assertEqual(scope([p, q], h=both, who=O.BOT), "")   # the tracker updates many records ...
         self.assertTrue(scope([p, q, "tools/x.py"], h=both, who=O.BOT))   # ... and nothing else
+
+    def test_results_are_regular_files_in_git(self):
+        """A submodule in a results folder is an empty folder on disk: only git's own list shows it."""
+        import check_ownership as O
+        tmp = Path(tempfile.mkdtemp(prefix="ss2r-mode-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        git = lambda *x: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *x], cwd=tmp, check=True, **NO_TTY)
+        folder = "contributions/b/c/r1/"
+        git("init", "-q")
+        (tmp / folder).mkdir(parents=True)
+        (tmp / folder / "a b.md").write_text("x")
+        (tmp / folder / "run.sh").write_text("x")
+        (tmp / folder / "run.sh").chmod(0o755)
+        git("add", "-A")
+        git("commit", "-qm", "files")
+        names = [folder + x for x in ("a b.md", "run.sh", "sub", "link")]
+        self.assertEqual(O.mode_problems(tmp, names), [])
+        git("update-index", "--add", "--cacheinfo", f"160000,{'a' * 40},{folder}sub")
+        (tmp / folder / "link").symlink_to("run.sh")
+        git("add", folder + "link")
+        git("commit", "-qm", "others")
+        self.assertEqual([("a submodule" in p, "a symbolic link" in p) for p in O.mode_problems(tmp, names)], [(False, True), (True, False)])
+        self.assertEqual(O.mode_problems(tmp, names[:2]), [])   # what the pull request does not touch is not its problem
 
     def test_upstream_comparison(self):
         """The submitted correction and the upstream PR's diff: same changed lines, whatever their order and context."""

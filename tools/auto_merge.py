@@ -106,6 +106,14 @@ def held(pr: dict, picked: set[int]) -> str | None:
     return None
 
 
+def passed_checks(runs: list[dict]) -> set[tuple]:
+    """(name, app id) of the checks whose newest run succeeded: a label starts them again on the same commit."""
+    newest = {}
+    for c in sorted(runs, key=lambda c: c.get("id") or 0):
+        newest[(c["name"], (c.get("app") or {}).get("id"))] = c
+    return {k for k, c in newest.items() if c.get("status") == "completed" and c.get("conclusion") == "success"}
+
+
 def review_asks_changes(reviews: list[dict]) -> bool:
     last = {}
     for r in reviews:   # oldest first; a comment does not replace an earlier verdict
@@ -221,8 +229,7 @@ def check(gh, main: str, only: int | None = None, config: Path | None = None, no
             continue
         why = held(pr, picked)
         if not why:
-            passed = {(c["name"], (c.get("app") or {}).get("id")) for c in gh.pages(f"commits/{sha}/check-runs?filter=latest", "check_runs")
-                      if c.get("status") == "completed" and c.get("conclusion") == "success"}
+            passed = passed_checks(gh.pages(f"commits/{sha}/check-runs?filter=latest", "check_runs"))
             if not need or need - passed:
                 why = "waits for: " + ", ".join(sorted(x for x, _ in need - passed))
         if not why and review_asks_changes(gh.pages(f"pulls/{n}/reviews")):
@@ -281,6 +288,8 @@ def act(gh, plan: dict, config: Path | None = None) -> str:
         return f"#{n}: main moved since the check; checking again"
     pr = gh("GET", f"pulls/{n}")
     why = held(pr, read_list(config or ROOT / ".github/auto-merge.json")[0])
+    if not why and review_asks_changes(gh.pages(f"pulls/{n}/reviews")):
+        why = "a review asks for changes"
     if why or pr["head"]["sha"] != sha or pr["base"]["ref"] != "main":
         return f"#{n}: changed since the check ({why or 'new commit or base'}); left for the next check"
     gh("PUT", f"pulls/{n}/merge", {"merge_method": "squash", "sha": sha, "commit_title": str(m["title"])[:200],

@@ -77,7 +77,7 @@ an improvement proposal in an issue (CI: `tools/check_ownership.py`).
 - Other contributors' runs are left alone: a pull request may add a run, or change your own, but
   may not remove a run or change another contributor's run or its results folder. CI checks this
   (`tools/check_ownership.py`); a maintainer can allow an exception with the label
-  `maintainer-override`. `.github/CODEOWNERS` names the contributor of each merged run.
+  `maintainer-override`.
 
 ### Automatic merging
 A maintainer merges pull requests. For the contributors listed in [`.github/auto-merge.json`](.github/auto-merge.json),

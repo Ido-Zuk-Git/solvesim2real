@@ -38,6 +38,7 @@ jobs:
           python-version: "3.12"
       - id: check
         env:
+          GIT_LFS_SKIP_SMUDGE: "1"   # a pull request's files are read as they are, nothing is fetched for them
           GITHUB_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |

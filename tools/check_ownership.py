@@ -192,6 +192,18 @@ def read_change(root: Path, base: str) -> tuple[dict, dict, list[str]]:
     return {p: at_base(p) for p in paths}, {p: at_head(p) for p in paths}, changed
 
 
+def mode_problems(root: Path, changed: list[str]) -> list[str]:
+    """Changed results and records that git holds as something else than a file: a submodule checks out as an empty folder,
+    which no other check sees, and breaks a recursive clone."""
+    kinds = {"120000": "a symbolic link", "160000": "a submodule"}
+    out, mine = [], set(changed)
+    for entry in git_paths("ls-tree", "-r", "-z", "HEAD", "--", "contributions", "registry", cwd=root):
+        mode, path = entry.split(" ", 1)[0], entry.split("\t", 1)[1]
+        if path in mine and mode not in ("100644", "100755"):
+            out.append(f"{path} is {kinds.get(mode, 'mode ' + mode)}; only regular files are accepted")
+    return out
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -201,7 +213,7 @@ def main(argv=None) -> int:
     ap.add_argument("--root", type=Path, default=ROOT)
     a = ap.parse_args(argv)
     base, head, changed = read_change(a.root, a.base)
-    found = problems(base, head, changed, a.author) + scope_problems(base, head, changed, a.author)
+    found = problems(base, head, changed, a.author) + scope_problems(base, head, changed, a.author) + mode_problems(a.root, changed)
     for x in found:
         print(f"{'warning' if a.override else 'error'}: {x}")
     if found and not a.override:
