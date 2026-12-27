@@ -683,17 +683,18 @@ def runtime_limit_pct():
 
 
 def cost_section(fd, fx):
-    """The measured cost line from evidence/cost.md (cost.py's own file), else fix.md ## cost."""
+    """The line cost.py measured (evidence/cost.md, its own file), then all of fix.md ## cost: the table, what stayed open
+    and why a cost is needed.  Without ## cost, or when cost.md holds several different results, all of cost.md."""
     md = fd / "evidence" / "cost.md"
-    text = md.read_text(encoding="utf-8", errors="replace") if md.is_file() else ""
-    for text in (text, fx.get("cost", "")):
-        lines = [l.strip() for l in text.splitlines() if COST_LINE.search(l)]
-        found = {float(x) + 0.0 for l in lines for x in COST_LINE.findall(l)}
-        if found:
-            if len(found) == 1:
-                return f'<div class="box rv">{html.escape(lines[0])}</div>'
-            return f'<div class="box rv">{html.escape(text.strip())}</div>'
-    return f'<div class="box rv">{html.escape(fx.get("cost", "missing"))}</div>'
+    text = md.read_text(encoding="utf-8", errors="replace").strip() if md.is_file() else ""
+    written = fx.get("cost", "").strip()
+    lines = [l.strip() for l in text.splitlines() if COST_LINE.search(l)]
+    one_result = len({float(x) for l in lines for x in COST_LINE.findall(l)}) == 1
+    if not written or (lines and not one_result):
+        parts = [text, written]
+    else:
+        parts = [lines[0] if lines else "", written]
+    return "".join(f'<div class="box rv">{html.escape(p)}</div>' for p in parts if p) or f"<p>{MISSING}</p>"
 
 
 def fix_card(fixdir, embed="shadow"):

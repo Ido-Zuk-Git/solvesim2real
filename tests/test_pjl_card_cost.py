@@ -1,4 +1,5 @@
 """Regression tests for the fix card's runtime limit and measured cost (issue #93)."""
+import html
 import re
 import shutil
 import subprocess
@@ -35,32 +36,50 @@ class CardCost(unittest.TestCase):
             "## outcome\napprove\nreturned before: no\n", encoding="utf-8")
         self.fd = fd
 
-    def test_limit_and_evidence_cost(self):
-        (self.fd / "evidence" / "cost.md").write_text(
-            "pass: run time +1.2 % (98 % interval +0.5 to +2.0 %, limit 5 %) over 20 pairs\n\n"
-            "| environment | pairs |\n", encoding="utf-8")
-        r = subprocess.run([sys.executable, str(self.pjl / "card.py"), "--fix", "fixes/s-F01"],
-                           cwd=self.pjl, capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        html = (self.fd / "send_card.html").read_text(encoding="utf-8")
-        self.assertIn("at most 9 %", html)
-        self.assertIn("1.2", html)
-        cost_box = re.search(r"Cost \(limit:[^<]*</h2>(.*?)<h2", html, re.S)
-        self.assertIsNotNone(cost_box)
-        self.assertNotIn("missing", cost_box.group(1))
-        self.assertIn("pass: run time +1.2 %", cost_box.group(1))
+    LINE = "pass: run time +1.2 % (98 % interval +0.5 to +2.0 %, limit 5 %) over 20 pairs"
+    TABLE = "| environment | pairs |\n|---|---|\n| Lift | 3 |"
 
-    def test_falls_back_to_fix_md_cost(self):
-        (self.fd / "fix.md").write_text(
-            "## level\nmodel defaults\n## generality\nnone\n## pr_text\nFix it.\n\n"
-            "## cost\n`python3 pjl/cost.py`:\npass: run time +0.3 % (98 % interval +0.1 to +0.5 %, limit 5 %)\n",
-            encoding="utf-8")
+    def cost_box(self, cost_md=None, written=None):
+        """-> (card html, its cost section, unescaped) with this evidence/cost.md and this ## cost of fix.md."""
+        if cost_md is not None:
+            (self.fd / "evidence" / "cost.md").write_text(cost_md, encoding="utf-8")
+        if written is not None:
+            with open(self.fd / "fix.md", "a", encoding="utf-8") as f:
+                f.write(f"\n## cost\n{written}\n")
         r = subprocess.run([sys.executable, str(self.pjl / "card.py"), "--fix", "fixes/s-F01"],
                            cwd=self.pjl, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stderr)
-        html = (self.fd / "send_card.html").read_text(encoding="utf-8")
-        self.assertIn("at most 9 %", html)
-        self.assertIn("pass: run time +0.3 %", html)
+        page = (self.fd / "send_card.html").read_text(encoding="utf-8")
+        box = re.search(r"Cost \(limit:[^<]*</h2>(.*?)<h2", page, re.S)
+        self.assertIsNotNone(box)
+        return page, html.unescape(box.group(1))
+
+    def test_limit_comes_from_the_config(self):
+        self.assertIn("at most 9 %", self.cost_box(self.LINE)[0])
+
+    def test_measured_line_first_then_all_of_fix_md_cost(self):
+        written = "Command: cost.py ...\n" + self.TABLE + "\nopen: Wipe\nWhy it is needed: one extra contact."
+        box = self.cost_box(self.LINE + "\n\n| from cost.md |\n", written)[1]
+        self.assertIn(written, box)
+        self.assertLess(box.index(self.LINE), box.index(written))
+        self.assertNotIn("| from cost.md |", box)
+
+    def test_without_fix_md_cost_shows_all_of_cost_md(self):
+        box = self.cost_box(self.LINE + "\n\n" + self.TABLE + "\n")[1]
+        self.assertIn(self.LINE + "\n\n" + self.TABLE, box)
+        self.assertNotIn("missing", box)
+
+    def test_several_results_in_cost_md_are_all_shown(self):
+        other = self.LINE.replace("+1.2", "+3.4")
+        box = self.cost_box(self.LINE + "\n" + other + "\n", "Two measurements.")[1]
+        for text in (self.LINE, other, "Two measurements."):
+            self.assertIn(text, box)
+
+    def test_only_fix_md_cost(self):
+        self.assertIn("Measured by hand: none.", self.cost_box(written="Measured by hand: none.")[1])
+
+    def test_no_cost_anywhere_is_said(self):
+        self.assertIn("missing", self.cost_box()[1])
 
 
 if __name__ == "__main__":
