@@ -82,6 +82,14 @@
       ],
       "pattern": "^https://\\S+$"
     },
+    "upstream_repos": {
+      "description": "further repositories (URLs) a correction found on this benchmark may be sent to, such as the physics engine's; added by a maintainer",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^https://\\S+$"
+      }
+    },
     "license": {
       "type": [
         "string",

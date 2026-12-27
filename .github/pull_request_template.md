@@ -3,6 +3,8 @@
 **Type:** simulation correction / framework or tools / new framework / agent template
 
 ### Simulation correction
+- [ ] This pull request holds one run (its record and its results folder) and nothing else; a tool change is a separate one, an improvement proposal an issue
+- [ ] The correction in the results folder is the one sent upstream (same changed lines)
 - [ ] One progress record `registry/progress/<benchmark>/<case slug>.json` with my run added (earlier runs kept)
 - [ ] Every agent slot of the framework recorded, or marked not run yet
 - [ ] Results folder `contributions/<benchmark>/<case slug>/<run id>/` within the size limits; heavy files linked in `LINKS.md`
@@ -14,9 +16,9 @@
 
 Upstream PR (if any):
 
-### Framework, tools, site, agent template or improvement proposal
+### Framework, tools, site or agent template
 - [ ] `python3 -m unittest discover -s tests` passes
-- [ ] An improvement proposal (`frameworks/<id>/proposals/`) holds generalised rules only: no case data, paths or names
+- [ ] The issue it acts on, if any, is named (`Fixes #N`)
 - [ ] A changed method bumps the framework's `version`
 - [ ] A new agent template is `"tested": false` unless this PR reports a real run with it
 

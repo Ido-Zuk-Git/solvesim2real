@@ -19,7 +19,8 @@ Data: data/index.json (the Ledger), the hero's per-benchmark PR counts inline in
 state of a case (STATES) is read from the registry's counters: a PR closed without merging counts as sent.  A case with
 no progress record but an open "Claim: <benchmark> / <case>" issue (--claims, see load_claims()) counts as work started
 and its Ledger row names who claimed it.  Contract files
-(explanations with their media, videos, diffs) are copied from contributions/ to files/.  Writes CNAME and .nojekyll.
+(explanations with their media, videos, diffs) are copied from contributions/ to files/, only of types a browser does not
+run (see Site.copy()); a link to any other file goes to GitHub.  Writes CNAME and .nojekyll.
 All markup is in site/templates.py, all styling in site/static/style.css, all script in site/static/site.js (the table)
 and site/static/hero.js (the home page hero).
 """
@@ -28,10 +29,12 @@ from __future__ import annotations
 import argparse
 import datetime
 import json
+import os
 import re
 import shutil
 import sys
 import time
+import urllib.parse
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -142,38 +145,51 @@ class Site:
         return self.reg.frameworks.get(fid) or {"id": fid, "name": fid, "phases": [], "agent_signature": []}
 
     # ---------------------------------------------------------------- contract files
-    def copy(self, link: str) -> bool:
+    def copy(self, link: str, explanation=False) -> bool:
+        """Publish one contributed file under files/.  -> False when it is not served from here: not a regular file inside
+        contributions/, or a type a browser may run.  HTML only as a finding's explanation, behind a content policy."""
+        link = os.path.normpath(link).replace(os.sep, "/")
         src = self.root / link
         if link in self.copied:
             return True
-        if not src.is_file():
-            return False
+        if not link.startswith("contributions/") or not src.is_file() or src.resolve() != self.root.resolve() / link:
+            return False   # a path that leaves contributions/, missing, or a symbolic link (also of a folder above it)
+        kind = src.suffix.lower()
         dst = self.out / "files" / link
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        if src.suffix.lower() in (".html", ".htm"):   # an explanation opened on its own page: nothing may run or load
-            doc = src.read_text(encoding="utf-8", errors="replace")
-            meta = f'<meta http-equiv="Content-Security-Policy" content="{EXPLANATION_CSP}">'
-            doc, n = re.subn(r"(<head\b[^>]*>)", lambda m: m.group(1) + meta, doc, count=1, flags=re.I)
-            dst.write_text(doc if n else meta + doc, encoding="utf-8")
-        else:
+        if kind in (".html", ".htm") and explanation:   # opened on its own page: nothing may run or load
+            doc = src.read_text(encoding="utf-8-sig", errors="replace")
+            if re.search(r"http-equiv", doc, re.I):   # a refresh is not covered by the policy
+                return False
+            # the policy comes before anything of the file, so nothing in it can comment it out or precede it
+            head = f'<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{EXPLANATION_CSP}">'
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_text(head + "\n" + doc, encoding="utf-8")
+        elif kind in R.PUBLISH_SUFFIXES or (kind == ".svg" and not R.check_svg(src)):
+            dst.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy2(src, dst)
+        else:
+            return False
         self.copied.add(link)
         return True
 
-    def file_href(self, link: str | None, root: str, with_media=False) -> str | None:
-        """A record link -> an href: https URLs as they are; repository files copied to files/ (with their media)."""
+    def file_href(self, link: str | None, root: str, explanation=False) -> str | None:
+        """A record link -> an href: https URLs as they are; repository files copied to files/ (an explanation with its
+        media), or on GitHub when the site does not serve them."""
         if not link:
             return None
         if link.startswith("https://"):
             return link
-        if (self.root / link).is_dir():
-            return f"{self.repo_url}/tree/main/{link}"
-        if not self.copy(link):
+        parts = Path(link).parts
+        if parts[:1] != ("contributions",) or ".." in parts:   # tools/validate.py refuses these
             return None
-        if with_media:
+        if (self.root / link).is_dir():
+            return f"{self.repo_url}/tree/main/{urllib.parse.quote(link)}"
+        if not self.copy(link, explanation):
+            return f"{self.repo_url}/blob/main/{urllib.parse.quote(link)}" if (self.root / link).is_file() else None
+        if explanation:
             base = Path(link).parent
             for ref in _SRC_RE.findall((self.root / link).read_text(encoding="utf-8", errors="replace")):
-                if not re.match(r"^[a-zA-Z][\w+.-]*:|^//", ref):
+                if not re.match(r"^[a-zA-Z][\w+.-]*:|^/", ref):
                     self.copy((base / ref).as_posix())
         return f"{root}files/{link}"
 
@@ -361,8 +377,9 @@ class Site:
                     if not pr.get("url"):
                         continue
                     who = pr.get("author") or f.get("contributor") or run.get("contributor") or "(not recorded)"
-                    x = prs.setdefault(pr["url"], {"cases": set()})
-                    x.update(who=who, state=pr.get("state"))   # the last mention wins, as in the counters
+                    x = prs.setdefault(pr["url"], {"cases": set(), "read": False})
+                    if pr.get("author") or not x["read"]:   # what the tracker read is kept against a mention without it
+                        x.update(who=who, state=pr.get("state"), read=bool(pr.get("author")))
                     x["cases"].add((bid, cid))
         users: dict[str, dict] = {}
         for x in prs.values():
@@ -401,7 +418,7 @@ class Site:
         contract = [("finding", c.get("finding") or ""), ("explanation", (c.get("explanation") or {}).get("file") or ""),
                     ("before / after video", ", ".join(vids.values())),
                     ("human verification", f'{names.get(hv.get("finding"), "?")} (finding), {names.get(hv.get("correction"), "?")} (correction)'),
-                    ("upstream PR", c.get("upstream_pr") or ""), ("improvements", imp.get("pull_request") or "")]
+                    ("upstream PR", c.get("upstream_pr") or ""), ("improvements", imp.get("issue") or "")]
         return {"id": fid, "name": m["name"], "version": m["version"], "description": m["description"],
                 "readme_href": f"{self.repo_url}/tree/main/frameworks/{fid}",
                 "phases": [{"name": p["name"], "actor": p.get("actor", "agent"), "summary": p.get("summary", "")} for p in m["phases"]],
@@ -467,7 +484,7 @@ class Site:
             cor["diff_href"] = self.file_href(cor.get("diff"), root)
         self.write(fhref, T.finding_page({
             "b": bv, "case": case, "sim_href": sim_href, "run_id": run["id"],
-            "f": f, "videos": videos, "video_note": note, "explanation_href": self.file_href(ex, root, with_media=True),
+            "f": f, "videos": videos, "video_note": note, "explanation_href": self.file_href(ex, root, explanation=True),
             "explanation_external": bool(ex and ex.startswith("https://")), "hv": f.get("human_verification"),
             "correction": cor or None, "pr": f.get("upstream_pr"), "contributor": f.get("contributor"),
             "links": [{"label": l["label"], "href": self.file_href(l["href"], root)} for l in f.get("links") or []]}, root))

@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""improve.py: at the end of a run, collect what it taught about this framework into one improvement proposal, and
-prepare a pull request to SolveSim2Real (the framework contract's last step).
+"""improve.py: at the end of a run, collect what it taught about this framework into one improvement proposal, the text
+of an issue at SolveSim2Real (the framework contract's last step).
 
-    python3 pjl/improve.py --repo PATH [--run-id ID] [--suggestion "TEXT" ...] [--no-ask] [--out FILE]
+    python3 pjl/improve.py [--run-id ID] [--suggestion "TEXT" ...] [--no-ask] [--out FILE]
+    python3 pjl/improve.py --recheck [--out FILE]      after editing the proposal, right before sending it
 
 Run from the workspace root by the orchestrator when the loop stops (or the user stops it).  Collects:
   (a) the lessons of pjl/lessons.md, without their case and fix ids (generalised rules only);
   (b) every 'framework_feedback:' line of the roles' final messages (pjl/logs/<role>-NN.txt) that is not 'none';
   (c) the first line of every BLOCKED.md (pjl/scout/, cases, fixes), which usually names a tool or instruction defect;
   (d) the user's own suggestions: asked on a terminal ("What should change in the framework?"), or --suggestion.
-Writes the proposal to pjl/improvement.md (or --out) for the user to read and edit, then, in the SolveSim2Real checkout
-PATH, creates the local branch improve/<run id>, copies the proposal to
-frameworks/physicist-judge-loop/proposals/<run id>.md, stages it, and writes the PR title and body to
-pjl/improvement_pr.md.  It does not commit, push or open anything: the user reviews the proposal, and opens the pull
-request from their own account only if they choose to (the commands are printed).  Workspace and home-directory paths
-are replaced by <workspace> and ~; read the proposal before you send it.
+Writes the proposal to pjl/improvement.md (or --out) for the user to read and edit, and prints the command that opens the
+issue.  It sends nothing: the user opens the issue from their own account, or tells the orchestrator to, only if they
+choose to.  An issue is public at once and no check runs before that, so read the text first.  Workspace and
+home-directory paths are replaced by <workspace> and ~, credentials by <removed: kind>; names (@name) and links to issues
+and pull requests are set as code, so that the issue notifies nobody.  --recheck does the same to the edited text, and
+exits 1 when it had to change something: read it again, then send.  It cannot see case data or people's names.
 """
 from __future__ import annotations
 
@@ -22,7 +23,7 @@ import argparse
 import datetime
 import os
 import re
-import subprocess
+import shlex
 import sys
 from pathlib import Path
 
@@ -30,7 +31,10 @@ HERE = Path(__file__).resolve().parent
 WS = HERE.parent
 RAW_WS = Path(os.path.abspath(__file__)).parent.parent
 FW_ID = "physicist-judge-loop"
+GITHUB = "Ido-Zuk-Git/solvesim2real"   # where the issue goes
+MAX_CHARS = 65536   # of an issue on GitHub
 sys.path.insert(0, str(HERE / "lib"))
+from leaks import redact   # noqa: E402
 from paths import path_aliases   # noqa: E402
 
 
@@ -39,7 +43,40 @@ def scrub(t: str) -> str:
         t = t.replace(p, "<workspace>")
     for p in path_aliases(Path.home()):
         t = t.replace(p, "~")
-    return t
+    return redact(t)[0]
+
+
+_CODE = re.compile(r"(?<![\\`])(`+)(?!`).+?(?<!`)\1(?!`)")
+_PING = re.compile(r"(?P<gh>https?://(?:www\.)?github\.com/[^\s)>\]]+/(?:pull|issues|commit|discussions)/[^\s)>\]]*[\w/])"
+                   r"|(?P<url>https?://[^\s)>\]]+)"
+                   r"|(?P<name>(?<![\w./-])@[A-Za-z0-9][A-Za-z0-9-]*(?:/[\w.-]+)?|(?<![\w&])(?:[\w.-]+/[\w.-]+)?#\d+\b)")
+_TAG = re.compile(r"(?<!\\)<(?=[A-Za-z/])")   # GitHub drops <workspace> as an unknown HTML tag
+
+
+def as_issue(text: str) -> str:
+    """Markdown that reads on GitHub as it does here and notifies nobody: outside code, < and a lone ` are escaped, and
+    names and links to issues or pull requests are set as code.  Doing it twice changes nothing."""
+    def prose(t: str) -> str:
+        t = re.sub(r"(?<!\\)`", r"\\`", t)   # a backtick without its pair would pair with one added here
+        t = _PING.sub(lambda m: m[0] if m["url"] else f"`{m[0]}`", t)
+        out, at = [], 0
+        for m in _CODE.finditer(t):
+            out += [_TAG.sub(r"\\<", t[at:m.start()]), m[0]]
+            at = m.end()
+        return "".join(out) + _TAG.sub(r"\\<", t[at:])
+
+    def line_(t: str) -> str:
+        out, at = [], 0
+        for m in _CODE.finditer(t):
+            out += [prose(t[at:m.start()]), m[0]]
+            at = m.end()
+        return "".join(out) + prose(t[at:])
+    out, fence = [], False
+    for t in text.split("\n"):
+        mark = t.lstrip().startswith(("```", "~~~"))
+        out.append(t if fence or mark else line_(t))
+        fence ^= mark
+    return "\n".join(out)
 
 
 def lessons() -> list[str]:
@@ -97,55 +134,54 @@ def ask_user(no_ask: bool) -> list[str]:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--repo", type=Path, help="your SolveSim2Real checkout (omit to only write the proposal)")
     ap.add_argument("--run-id", default=datetime.date.today().isoformat() + "-r1")
     ap.add_argument("--suggestion", action="append", default=[], help="a suggestion of yours (repeatable)")
     ap.add_argument("--no-ask", action="store_true", help="do not ask for suggestions")
     ap.add_argument("--out", type=Path, default=HERE / "improvement.md")
+    ap.add_argument("--recheck", action="store_true", help="only clean the edited proposal again; exit 1 when that changed it")
     a = ap.parse_args(argv)
     if not re.fullmatch(r"[A-Za-z0-9._-]+", a.run_id):
         sys.exit("improve.py: --run-id may hold only letters, digits, . _ -")
+    if a.recheck:
+        return recheck(a.out)
     les, fb, bl = lessons(), feedback(), blocked()
     mine = a.suggestion + ask_user(a.no_ask)
     version = re.search(r'"version":\s*"([^"]+)"', (HERE / "framework.json").read_text()).group(1)
-    sect = lambda title, items, empty: f"## {title}\n" + ("".join(f"- {scrub(i)}\n" for i in items) if items else f"{empty}\n")
+    sect = lambda title, items, empty: f"## {title}\n" + ("".join(f"- {i}\n" for i in items) if items else f"{empty}\n")
     body = (f"# Improvement proposal: {FW_ID} {version}, run {a.run_id}\n\n"
             "Collected by pjl/improve.py at the end of a run. General rules and defects only; no simulation data.\n\n"
             + sect("Lessons (pjl/lessons.md, generalised)", les, "none") + "\n"
             + sect("Framework feedback from the roles", fb, "none") + "\n"
             + sect("Blocked steps", bl, "none") + "\n"
             + sect("Suggestions from the user", mine, "none") + "\n"
-            + "## Proposed changes\n<Edit: for each item above worth acting on, the change to a role file or tool, or "
-              "'discuss'.>\n")
-    a.out.write_text(body, encoding="utf-8")
+            + "## Proposed changes\n<!-- For each item above worth acting on: the change to a role file or tool, or 'discuss'. -->\n")
+    a.out.write_text(as_issue(scrub(body)), encoding="utf-8")
     n = len(les) + len(fb) + len(bl) + len(mine)
     print(f"proposal: {a.out} ({n} items: {len(les)} lessons, {len(fb)} feedback, {len(bl)} blocked, {len(mine)} yours)")
-    if not a.repo:
-        return 0
-    repo = a.repo.resolve()
-    if not (repo / "frameworks" / FW_ID / "framework.json").is_file():
-        sys.exit(f"improve.py: {repo} is not a SolveSim2Real checkout")
-    branch = f"improve/{a.run_id}"
-    git = lambda *x: subprocess.run(["git", "-C", str(repo), *x], capture_output=True, text=True)
-    if git("rev-parse", "--verify", "--quiet", branch).returncode == 0:
-        sys.exit(f"improve.py: branch {branch} already exists in {repo}; use another --run-id")
-    r = git("switch", "-c", branch) if git("rev-parse", "--verify", "--quiet", "HEAD").returncode == 0 else \
-        git("checkout", "-b", branch)
-    if r.returncode != 0:
-        sys.exit(f"improve.py: could not create {branch}: {r.stderr.strip()}")
-    dest = repo / "frameworks" / FW_ID / "proposals" / f"{a.run_id}.md"
-    dest.write_text(body, encoding="utf-8")
-    git("add", str(dest.relative_to(repo)))
-    pr = (f"Improve {FW_ID}: proposal from run {a.run_id}\n\n"
-          f"Adds `frameworks/{FW_ID}/proposals/{a.run_id}.md`: {len(les)} lessons, {len(fb)} framework_feedback notes, "
-          f"{len(bl)} blocked steps and {len(mine)} suggestions collected at the end of a run (framework {version}).\n"
-          "Generalised; no simulation-specific data. See CONTRIBUTING.md, path 2.\n")
-    (HERE / "improvement_pr.md").write_text(pr, encoding="utf-8")
-    print(f"prepared in {repo}: branch {branch}, staged {dest.relative_to(repo)}; PR text: {HERE / 'improvement_pr.md'}")
-    print("Nothing was committed, pushed or opened. If you want to send it, after reading it:")
-    print(f'  git -C {repo} commit -m "Improvement proposal from run {a.run_id}" && git -C {repo} push -u origin {branch}')
-    print("  then open the pull request from your account with the text in pjl/improvement_pr.md")
+    title = f"Improvement: {FW_ID} {version}, run {a.run_id}"
+    out = shlex.quote(os.path.relpath(a.out))
+    print("Nothing was sent. Read it, fill in 'Proposed changes', and take out anything about the case or a person: an issue is "
+          "public at once. If you want to send it, from your account:")
+    print(f"  python3 pjl/improve.py --recheck --out {out} && gh issue create --repo {GITHUB} --title {shlex.quote(title)} --body-file {out}")
+    print(f"  or, without gh, paste it into https://github.com/{GITHUB}/issues/new?template=improvement-proposal.md")
     return 0
+
+
+def recheck(path: Path) -> int:
+    """Clean the proposal as the user edited it. -> 1 when something had to change, so that it is read again"""
+    if not path.is_file():
+        sys.exit(f"improve.py: no proposal at {path}; run improve.py without --recheck first")
+    old = path.read_text(encoding="utf-8")
+    new = as_issue(scrub(old))
+    if len(new) > MAX_CHARS:
+        sys.exit(f"improve.py: {path} has {len(new)} characters, an issue holds {MAX_CHARS}: shorten it")
+    if new == old:
+        print(f"{path}: nothing to take out")
+        return 0
+    path.write_text(new, encoding="utf-8")
+    lines = [i for i, (x, y) in enumerate(zip(old.split("\n"), new.split("\n")), 1) if x != y]
+    print(f"improve.py: {path}: cleaned line(s) {', '.join(map(str, lines[:20])) or '?'}; read it again, then send it", file=sys.stderr)
+    return 1
 
 
 if __name__ == "__main__":

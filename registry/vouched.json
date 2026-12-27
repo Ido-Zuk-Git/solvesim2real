@@ -1,0 +1,12 @@
+{
+  "runs": [
+    "libero-pro/libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket/2026-12-16-r1",
+    "robosuite/door/2026-12-16-nlevhari-r1",
+    "robosuite/lift/2026-12-14-r1",
+    "robosuite/nut-assembly-square/2026-12-25-shaal-r1",
+    "robosuite/nut-assembly/2026-12-19-mrsandman17-r1",
+    "robosuite/pick-place/2026-12-16-tomirendo-r1",
+    "robosuite/two-arm-lift/2026-12-25-amnon-tal-r1",
+    "robosuite/wipe/2026-12-24-shahar-ship-it-r1"
+  ]
+}

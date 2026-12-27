@@ -1,7 +1,7 @@
 {
   "id": "physicist-judge-loop",
   "name": "Physicist–Judge Loop",
-  "version": "0.5.0",
+  "version": "0.5.1",
   "description": "Coding agents in fixed roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer) hand off through files to find a sim-to-real bug, prove it to a skeptical Judge and a human, and prepare a general, measured upstream fix that a human verifies before it is sent.",
   "simulator_agnostic": true,
   "input": "SIMULATION.json: a pointer to one simulation of the SolveSim2Real registry (benchmark, simulator, engine, case), written by tools/init_workspace.py --benchmark --case",
@@ -234,7 +234,7 @@
         "proposal",
         "nothing"
       ],
-      "summary": "The orchestrator collects lessons, the roles' framework_feedback and the user's suggestions into one proposal and prepares a pull request to SolveSim2Real; it is opened only on the user's go-ahead."
+      "summary": "The orchestrator collects lessons, the roles' framework_feedback and the user's suggestions into one proposal, the text of an issue at SolveSim2Real; it is opened only on the user's go-ahead."
     }
   ],
   "contract": {
@@ -295,7 +295,7 @@
   },
   "exporter": "python3 pjl/export.py --repo <solvesim2real checkout> --benchmark <id> --case <case id> --contributor <github user> [--verifier <github user of the human who verified, optional>] [--pr FIX_ID=URL]",
   "improvement": {
-    "command": "python3 pjl/improve.py --repo <solvesim2real checkout>",
+    "command": "python3 pjl/improve.py",
     "when": "at the end of each run (the loop stops, or the user stops it), and optionally after a round",
     "collects": [
       "the generalised lessons of pjl/lessons.md (case and fix ids removed)",
@@ -303,8 +303,7 @@
       "the first line of every BLOCKED.md (tool or instruction defects)",
       "the user's own suggestions (asked on a terminal, or --suggestion)"
     ],
-    "proposal_dir": "proposals",
-    "pull_request": "writes frameworks/physicist-judge-loop/proposals/<date>-<run>.md on a new local branch improve/<date>-<run> of the user's checkout, plus the PR text; nothing is committed, pushed or opened without the user's explicit go-ahead, from the user's account"
+    "issue": "writes pjl/improvement.md, the text of a GitHub issue at SolveSim2Real, and prints the command that opens it; nothing is sent without the user's explicit go-ahead, from the user's account"
   },
   "_suggestions_note": "The suggested agent and model per slot are a starting point shown to the user, who accepts or changes them; they are the ones the first runs used."
 }

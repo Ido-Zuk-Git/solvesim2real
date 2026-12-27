@@ -5,12 +5,32 @@ and site/build.py.
 from __future__ import annotations
 
 import json
+import os
 import re
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SLUG_RE = re.compile(r"[^A-Za-z0-9._-]+")
 PRIVATE_PATH_RE = re.compile(r"(/home/[^/\s]+|/Users/[^/\s]+|[A-Za-z]:\\Users\\[^\\\s]+)")
+# Credentials that must never be published: kind -> pattern.  The same table is in frameworks/physicist-judge-loop/lib/leaks.py,
+# which works in a workspace without this repository (tests/test_repo.py keeps the two equal).
+SECRETS = {
+    "GitHub token": r"gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,}",
+    "GitLab token": r"glpat-[A-Za-z0-9_-]{20,}",
+    "Anthropic API key": r"sk-ant-[A-Za-z0-9_-]{20,}",
+    "OpenAI API key": r"sk-(?:proj|svcacct|admin)-[A-Za-z0-9_-]{20,}|sk-[A-Za-z0-9]{40,}",
+    "Hugging Face token": r"hf_[A-Za-z0-9]{30,}",
+    "Google API key": r"AIza[A-Za-z0-9_-]{35}",
+    "AWS access key": r"(?:AKIA|ASIA)[A-Z0-9]{16}",
+    "Slack token": r"xox[abeoprs]-[A-Za-z0-9-]{10,}",
+    "NVIDIA API key": r"nvapi-[A-Za-z0-9_-]{40,}",
+    "Weights & Biases key": r"WANDB_API_KEY[\"']?\s*[=:]\s*[\"']?[A-Za-z0-9_-]{40,}",
+    "bearer token": r"[Bb]earer\s+[A-Za-z0-9._~+/-]{30,}",
+    "private key": r"-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----",
+}
+SECRET_RE = {k: re.compile("(?:" + v + r")(?![A-Za-z0-9_-])") for k, v in SECRETS.items()}
+MAX_RECORD_MB = 1        # one progress record
 MAX_FILE_MB = 3          # one file in a results folder
 MAX_RUN_MB = 20          # one results folder in total
 FORBIDDEN = [            # (regex on the path inside a results folder, why)
@@ -21,6 +41,14 @@ FORBIDDEN = [            # (regex on the path inside a results folder, why)
     (r"-[0-9]{2}\.(jsonl|err|txt)$", "agent transcripts are not committed; only launches.jsonl"),
     (r"(^|/)(\.git|__pycache__)(/|$)", "not a result"),
 ]
+RESULT_SUFFIXES = {".md", ".txt", ".log", ".json", ".jsonl", ".csv", ".tsv", ".diff", ".patch", ".html", ".htm", ".py", ".sh", ".yaml",
+                   ".yml", ".toml", ".cfg", ".ini", ".xml", ".urdf", ".svg", ".png", ".jpg", ".jpeg", ".gif", ".webp",
+                   ".mp4"}   # the file types of a results folder
+# What the website may serve from its own address: types a browser never runs.  .html only as a finding's explanation
+# (site/build.py puts a content policy first), .svg only when check_svg() passes; the rest is linked on GitHub.
+PUBLISH_SUFFIXES = {".md", ".txt", ".json", ".jsonl", ".csv", ".tsv", ".diff", ".patch", ".py", ".sh", ".yaml", ".yml", ".png",
+                    ".jpg", ".jpeg", ".gif", ".webp", ".mp4"}
+AGENT_FILES = {"claude.md", "claude.local.md", "agents.md", "agent.md", "gemini.md", "skill.md", "copilot-instructions.md"}
 STATUS_ORDER = ["open", "in progress", "finding verified", "PR open", "PR merged"]   # the state of a simulation
 # The framework contract (frameworks/README.md): what every finding must come with.
 EXPLANATION_SECTIONS = ("claim", "evidence", "unreal", "cause", "correction")  # required content, by element id (mappable)
@@ -35,6 +63,35 @@ def slug(case_id) -> str:
     """File-name form of a case id: every run of characters outside A-Z a-z 0-9 . _ - becomes one '_'."""
     s = SLUG_RE.sub("_", str(case_id)).strip("_")
     return s or "_"
+
+
+def repo_key(url) -> str:
+    """A repository URL, to compare: no letter case, no trailing slash or .git."""
+    return str(url or "").strip().lower().rstrip("/").removesuffix(".git")
+
+
+def known_repos(b: dict | None) -> set[str]:
+    """The repositories a run on this benchmark may work on and send corrections to (as repo_key): the benchmark's, its
+    simulator's, and any further one a maintainer listed in upstream_repos (e.g. the physics engine's)."""
+    b = b or {}
+    return {repo_key(u) for u in [b.get("repo"), b.get("simulator_repo"), *(b.get("upstream_repos") or [])] if u}
+
+
+def starts_word(m: re.Match) -> bool:
+    """The match does not continue a longer word.  (Tested here, not in the pattern: a pattern that starts with fixed text
+    is found ten times faster.)"""
+    return not re.match(r"[A-Za-z0-9_-]", m.string[max(m.start() - 1, 0):m.start()])
+
+
+def secrets_in(text: str) -> list[tuple[int, str]]:
+    """-> [(line number, kind)] of the credentials in a text; the value itself is never returned, so never printed."""
+    return sorted({(text.count("\n", 0, m.start()) + 1, kind) for kind, rx in SECRET_RE.items() for m in rx.finditer(text)
+                   if starts_word(m)})
+
+
+def secret_errors(where: str, text: str) -> list[str]:
+    return [f"{where}: line {n} holds what looks like a credential ({kind}): revoke it now (once pushed it is public, also "
+            "in the history), then remove it" for n, kind in secrets_in(text)]
 
 
 def load_json(p: Path):
@@ -81,7 +138,8 @@ def schema_errors(v, s, root=None, path="$") -> list[str]:
         out.append(f"{path}: must be {s['const']!r}")
     if "enum" in s and v not in s["enum"]:
         out.append(f"{path}: {v!r} is not one of {s['enum']}")
-    if isinstance(v, str) and "pattern" in s and not re.search(s["pattern"], v):
+    # ($ also matches before a last line break in Python, unlike in JSON Schema)
+    if isinstance(v, str) and "pattern" in s and (not re.search(s["pattern"], v) or v.endswith("\n")):
         out.append(f"{path}: {v!r} does not match {s['pattern']}")
     if isinstance(v, str) and len(v) < s.get("minLength", 0):
         out.append(f"{path}: must not be empty")
@@ -118,6 +176,7 @@ class Registry:
         self.frameworks: dict[str, dict] = {}
         self.removed: list[dict] = []
         self.removed_doc: dict | None = None
+        self.vouched: set[str] = set()   # "<benchmark>/<case slug>/<run id>": runs whose finding texts a maintainer has read
         self.load_errors: list[str] = []
 
     def load(self, progress=True, frameworks=True) -> "Registry":
@@ -136,6 +195,15 @@ class Registry:
                 self.removed = [x for x in self.removed_doc.get("benchmarks", []) if isinstance(x, dict)]
             except ValueError as e:
                 self.load_errors.append(f"{self.rel(rf)}: not valid JSON ({e})")
+        vf = self.reg / "vouched.json"
+        if vf.is_file():
+            try:
+                runs = load_json(vf)["runs"]
+                if not isinstance(runs, list) or not all(isinstance(x, str) for x in runs):
+                    raise ValueError("'runs' must be a list of texts")
+                self.vouched = set(runs)
+            except (ValueError, KeyError, TypeError) as e:
+                self.load_errors.append(f"{self.rel(vf)}: must be {{\"runs\": [\"<benchmark>/<case slug>/<run id>\", ...]}} ({e})")
         if frameworks:
             for f in sorted((self.root / "frameworks").glob("*/framework.json")):
                 try:
@@ -240,14 +308,14 @@ def check_explanation(path: Path, results_dir: Path, ids: dict | None = None) ->
     doc = path.read_text(encoding="utf-8", errors="replace")
     if re.search(r"<script\b", doc, re.I):
         out.append(f"{path.name}: contains <script> (no scripts allowed)")
+    if re.search(r"http-equiv", doc, re.I):   # anywhere: a tag can be hidden from the scan below, this word cannot
+        out.append(f"{path.name}: <meta http-equiv> is not allowed (it can redirect or change the page's policy)")
     if re.search(r"@import\b", doc, re.I) or re.search(r"url\(\s*[\"']?\s*(?:[a-zA-Z][\w+.-]*:(?!data)|//)", doc):
         out.append(f"{path.name}: CSS loads an external resource (@import or url(...))")
     for tag, attrs in _TAG_RE.findall(doc):
         t = tag.lower()
         if t in ("iframe", "object", "embed", "base", "frame", "applet", "form", "animate", "set"):
             out.append(f"{path.name}: <{t}> is not allowed")
-        if t == "meta" and re.search(r"\bhttp-equiv\b", attrs, re.I):
-            out.append(f"{path.name}: <meta http-equiv> is not allowed (it can redirect or change the page's policy)")
         for name, val in _ATTR_RE.findall(attrs):
             n, v = name.lower(), val.strip("\"'").strip()
             if n.startswith("on"):
@@ -269,12 +337,51 @@ def check_explanation(path: Path, results_dir: Path, ids: dict | None = None) ->
                     continue
                 if not target.is_file():
                     out.append(f"{path.name}: <{t} {n}={v[:60]}>: file not found")
+                elif target.suffix.lower() == ".svg":
+                    out += check_svg(target)
+                elif target.suffix.lower() not in PUBLISH_SUFFIXES:
+                    out.append(f"{path.name}: <{t} {n}={v[:60]}>: the website does not serve this file type")
     ids = ids or {k: k for k in EXPLANATION_SECTIONS}
     have = set(re.findall(r"\bid\s*=\s*[\"']?([\w.-]+)", doc))
     for k in EXPLANATION_SECTIONS:
         if ids.get(k, k) not in have:
             out.append(f"{path.name}: lacks the {k!r} content (an element with id=\"{ids.get(k, k)}\")")
     return out
+
+
+def check_svg(path: Path) -> list[str]:
+    """An SVG opened on its own page runs its scripts: only a plain drawing passes.  -> problems (empty = ok)."""
+    data = path.read_bytes()
+    bad = lambda why: [f"{path.name}: {why} (an SVG must be a plain drawing; or use a PNG)"]
+    try:
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return bad("not UTF-8")
+    enc = re.match(r"\s*<\?xml[^>]*\bencoding\s*=\s*[\"']([^\"']+)", text)
+    if enc and enc.group(1).lower() not in ("utf-8", "utf8", "us-ascii", "ascii"):
+        return bad(f"encoding {enc.group(1)}")
+    if re.search(r"<!ENTITY|<\?xml-stylesheet", text, re.I):
+        return bad("an entity or a stylesheet instruction")
+    if re.search(r"@import\b", text, re.I) or re.search(r"url\(\s*[\"']?\s*(?!#|data:|[\"'\s])", text, re.I):
+        return bad("loads an external resource")
+    try:
+        root = ET.fromstring(text)
+    except (ET.ParseError, ValueError):   # ValueError: a declaration this Python cannot decode
+        return bad("not well-formed XML")
+    for el in root.iter():
+        ns, _, tag = str(el.tag).rpartition("}")
+        tag = tag.lower()
+        if "xhtml" in ns.lower() or tag in ("script", "foreignobject", "handler", "listener", "iframe", "object", "embed",
+                                            "set") or tag.startswith("animate"):
+            return bad(f"<{tag}> is not allowed")
+        for k, v in el.attrib.items():
+            k, v = k.rpartition("}")[2].lower(), v.strip().lower()
+            if k.startswith("on"):
+                return bad(f"{k}=... is a script")
+            if k in ("href", "src") and not (v.startswith(("#", "data:image/png", "data:image/jpeg"))
+                                             or (tag == "a" and v.startswith("https://"))):
+                return bad(f"{k} to another resource")
+    return []
 
 
 def check_video(path: Path) -> list[str]:
@@ -294,6 +401,42 @@ def check_video(path: Path) -> list[str]:
 
 
 # ----------------------------------------------------------------------------- validation
+def check_contributed_paths(root: Path) -> list[str]:
+    """The files under contributions/ and registry/progress/, by name and kind: regular files in their place, of the allowed
+    types, that no other system or agent treats specially.  -> errors."""
+    errors, seen = [], {}
+    for top in ("contributions", "registry/progress"):
+        for d, dirs, files in os.walk(root / top):   # links are listed, not followed
+            for name in sorted(dirs + files):
+                p = Path(d) / name
+                rel = p.relative_to(root).as_posix()
+                parts = rel.split("/")
+                if name == ".DS_Store":   # made by the macOS Finder in a checkout, git-ignored
+                    continue
+                if p.is_symlink():
+                    errors.append(f"{rel}: a symbolic link (its target would be published): commit the file itself")
+                    continue
+                if seen.setdefault(rel.lower(), rel) != rel:
+                    errors.append(f"{rel}: differs from {seen[rel.lower()]} only in letter case (one overwrites the other on "
+                                  "macOS and Windows)")
+                if name.startswith("."):
+                    errors.append(f"{rel}: a hidden file or folder is not a result")
+                elif not name.isprintable() or re.search(r'[\\:*?"<>|]', name):
+                    errors.append(f"{rel!r}: a character that some systems do not allow in a file name")
+                elif name.lower() in AGENT_FILES:
+                    errors.append(f"{rel}: coding agents read a file of this name as instructions; rename it")
+                if name in dirs or rel == "contributions/README.md":
+                    continue
+                if top == "registry/progress":
+                    if len(parts) != 4 or p.suffix != ".json":
+                        errors.append(f"{rel}: only registry/progress/<benchmark>/<case slug>.json belongs here")
+                elif len(parts) < 5:
+                    errors.append(f"{rel}: results go in contributions/<benchmark>/<case slug>/<run id>/")
+                elif p.suffix.lower() not in RESULT_SUFFIXES and not any(re.search(rx, "/".join(parts[4:])) for rx, _ in FORBIDDEN):
+                    errors.append(f"{rel}: file type {p.suffix or '(none)'} is not a result; host it elsewhere and link it in LINKS.md")
+    return errors
+
+
 def _schema(name: str) -> dict:
     return load_json(ROOT / "registry" / "schema" / f"{name}.schema.json")
 
@@ -336,11 +479,11 @@ def check_manifest(reg: "Registry", fid: str, m: dict) -> list[str]:
         if not pid or (phases.get(pid) or {}).get("actor") != "human":
             errors.append(f"{f}: contract.human_verification.{k} must name a phase with actor human")
     imp = m.get("improvement") or {}
-    for k in ("command", "collects", "proposal_dir", "pull_request"):
+    for k in ("command", "collects", "issue"):
         if not imp.get(k):
             errors.append(f"{f}: improvement.{k} missing (the framework must ask for improvements at the end of a run)")
-    if imp.get("proposal_dir") and not (reg.root / "frameworks" / fid / imp["proposal_dir"]).is_dir():
-        errors.append(f"{f}: improvement.proposal_dir {imp['proposal_dir']} does not exist in frameworks/{fid}/")
+    if (reg.root / "frameworks" / fid / "proposals").exists():
+        errors.append(f"frameworks/{fid}/proposals: an improvement proposal is a GitHub issue, not a file here (CONTRIBUTING.md)")
     if m.get("readme") and not (reg.root / "frameworks" / fid / m["readme"]).is_file():
         errors.append(f"{f}: readme {m['readme']} not found")
     if m.get("simulator_agnostic") is not True:
@@ -355,9 +498,9 @@ def check_manifest(reg: "Registry", fid: str, m: dict) -> list[str]:
 
 
 # ---- simulator-agnostic core: words that tie a framework's core files to one simulator, scene, machine or agent.
-# The examples/ folder (labelled example output for one simulation), proposals/ (records of past runs) and blocks
-# between <!-- example --> and <!-- /example --> in .md / .html files are exempt; so is the manifest's "examples" key.
-LINT_EXEMPT_DIRS = ("examples", "proposals")
+# The examples/ folder (labelled example output for one simulation) and blocks between <!-- example --> and
+# <!-- /example --> in .md / .html files are exempt; so is the manifest's "examples" key.
+LINT_EXEMPT_DIRS = ("examples",)
 LINT_TERMS = {
     "simulator": r"robosuite|mujoco|mjcf|mjb|mj_\w+|mjdata|mjmodel|mjx|isaac\w*|physx|omniverse|omnigibson|sapien|maniskill"
                  r"|dm_control|pybullet|bullet|drake|gazebo|brax|osmesa|egl|base\.xml|solref|solimp|impratio|noslip"
@@ -438,6 +581,11 @@ def validate(reg: Registry) -> tuple[list[str], list[str]]:
     for key, r in reg.progress.items():
         pf = reg.progress_files[key]
         f = reg.rel(pf)
+        size = pf.stat().st_size
+        if size > MAX_RECORD_MB * 1_000_000:
+            errors.append(f"{f}: {size / 1e6:.1f} MB > {MAX_RECORD_MB} MB for one progress record")
+            continue
+        errors += secret_errors(f, pf.read_text(encoding="utf-8"))
         es = schema_errors(r, ps)
         errors += [f"{f}: {e}" for e in es]
         if es:
@@ -456,12 +604,15 @@ def validate(reg: Registry) -> tuple[list[str], list[str]]:
         if m:
             errors.append(f"{f}: contains a machine-specific path ({m.group(0)}...)")
         run_ids = [x["id"] for x in r["runs"]]
-        if len(set(run_ids)) != len(run_ids):
+        if len({x.lower() for x in run_ids}) != len(run_ids):
             errors.append(f"{f}: duplicate run ids")
         for run in r["runs"]:
             e2, w2 = _check_run(reg, f, bid, cid, run)
             errors += e2
             warnings += w2
+    errors += check_contributed_paths(reg.root)
+    recorded = {f"{b}/{slug(c)}/{x.get('id')}" for (b, c), r in reg.progress.items() for x in r.get("runs") or [] if isinstance(x, dict)}
+    warnings += [f"registry/vouched.json: no run {x} in registry/progress/" for x in sorted(reg.vouched - recorded)]
     cdir = reg.root / "contributions"
     for d in sorted(p for p in cdir.glob("*/*/*") if p.is_dir()) if cdir.is_dir() else []:
         b, s, rid = d.parts[-3:]
@@ -614,7 +765,7 @@ def _check_run(reg, f, bid, cid, run):
         if fw and sid not in sig:
             errors.append(f"{w}: agents.{sid}: not a slot of {fw['id']} ({list(sig)})")
     fids = [x["id"] for x in run["findings"]]
-    if len(set(fids)) != len(fids):
+    if len({x.lower() for x in fids}) != len(fids):
         errors.append(f"{w}: duplicate finding ids")
     for i, ph in enumerate(run["phases"]):
         p = phases.get(ph["phase"])
@@ -626,6 +777,15 @@ def _check_run(reg, f, bid, cid, run):
             errors.append(f"{w}: phases[{i}] {ph['phase']}: agent is required")
         if ph.get("finding") and ph["finding"] not in fids:
             errors.append(f"{w}: phases[{i}] {ph['phase']}: finding {ph['finding']!r} is not in this run")
+    repos = known_repos(reg.benchmarks.get(bid))
+    more = f"registry/benchmarks/{bid}.json; a maintainer can add one to its upstream_repos"
+    sim_repo = (run.get("simulator") or {}).get("repo")
+    if sim_repo and repo_key(sim_repo) not in repos:
+        errors.append(f"{w}: simulator.repo {sim_repo} is not a repository of this benchmark ({more})")
+    for x in run["findings"]:
+        url = (x.get("upstream_pr") or {}).get("url")
+        if url and repo_key(url.rsplit("/pull/", 1)[0]) not in repos:
+            errors.append(f"{w} finding {x['id']}: the upstream PR {url} is not in a repository of this benchmark ({more})")
     rd = run.get("results_dir")
     want = f"contributions/{bid}/{slug(cid)}/{run['id']}"
     if rd and rd != want:
@@ -658,10 +818,12 @@ def _check_results(reg, w, d: Path, run, fw) -> list[str]:
                 break
         if size > MAX_FILE_MB * 1_000_000:
             errors.append(f"{w}: {rel}: {size / 1e6:.1f} MB > {MAX_FILE_MB} MB per file; host it elsewhere and link it in LINKS.md")
-        if p.suffix.lower() in (".md", ".json", ".jsonl", ".diff", ".html", ".txt", ".csv", ".py", ".svg") and size < 5_000_000:
-            m = PRIVATE_PATH_RE.search(p.read_text(encoding="utf-8", errors="replace"))
+        if size <= MAX_FILE_MB * 1_000_000:   # every type: a script, or a video's metadata, can name them too
+            text = p.read_text(encoding="utf-8", errors="replace")
+            m = PRIVATE_PATH_RE.search(text)
             if m:
                 errors.append(f"{w}: {rel}: contains a machine-specific path ({m.group(0)}...); remove it")
+            errors += secret_errors(f"{w}: {rel}", text)
     if total > MAX_RUN_MB * 1_000_000:
         errors.append(f"{w}: results folder is {total / 1e6:.1f} MB > {MAX_RUN_MB} MB")
     req = (fw or {}).get("result_files") or {}

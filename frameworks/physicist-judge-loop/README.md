@@ -62,7 +62,7 @@ flowchart TD
   PR --> H
   R -->|reject| H
   H["orchestrator: one history.md entry;<br/>next round"] --> V
-  IM(["<b>Improvement proposal</b> (end of the run)<br/>improve.py: lessons, framework_feedback, your suggestions<br/>→ a PR to SolveSim2Real, only on your go-ahead"])
+  IM(["<b>Improvement proposal</b> (end of the run)<br/>improve.py: lessons, framework_feedback, your suggestions<br/>→ an issue at SolveSim2Real, only on your go-ahead"])
 ```
 Solid arrows are hand-offs, dotted arrows the single allowed return. After a return the Judge (or
 Reviewer) rules finally and cannot return again. A blocked Scout or Reviewer also pauses the loop
@@ -170,7 +170,7 @@ no role's work.
 | Before / after videos | `pjl/fixes/<fix-id>/evidence/key.mp4`, as is (left) and with the fix (right), made by the Corrector with the same camera, seed and time window as the case; until then the case's `evidence/key.mp4` (demo correction) is shown as provisional |
 | Human verification | the finding: `verdict.md` (`ACCEPT`); the correction: `send_verdict.md` (`SEND`); `pjl/export.py --verifier <GitHub user>` may name the verifier (optional) |
 | Upstream PR | never opened by an agent on its own; only after `SEND` |
-| Improvements | `pjl/improve.py` at the end of a run; proposals land in `proposals/` through a PR the user opens |
+| Improvements | `pjl/improve.py` at the end of a run; each proposal is a GitHub issue the user opens |
 
 ## Agents
 The framework's **agent signature** (`agent_signature` in [`framework.json`](framework.json)) lists
@@ -237,17 +237,19 @@ NN counts rounds from 01.
    text of `fix.md`). On `HOLD`, nothing is sent. On `reject`: `pjl/current.diff` stays as it is.
 7. Append the round's entry to `pjl/history.md` (`formats.md`), rename `pjl/candidates.md` to
    `pjl/candidates.round-NN.md`, and start round NN+1.
-8. When the loop stops: `python3 pjl/improve.py --repo <your SolveSim2Real checkout>`. It asks the
-   user what should change in the framework, writes `pjl/improvement.md` (lessons without case
-   ids, the roles' `framework_feedback`, `BLOCKED.md` reasons, the user's suggestions) and prepares
-   a local branch with the proposal and the PR text. The user reads it and opens the PR from their
-   own account only if they choose to.
+8. When the loop stops: `python3 pjl/improve.py`. It asks the user what should change in the
+   framework and writes `pjl/improvement.md` (lessons without case ids, the roles'
+   `framework_feedback`, `BLOCKED.md` reasons, the user's suggestions), the text of an issue at
+   SolveSim2Real. The user reads and edits it. The issue is public at once, so it is opened only if they
+   choose to, from their own account, with the command that `improve.py` printed (its `--recheck`
+   cleans the edited text once more).
 9. Export the run, at this or any earlier stop (only candidates, a case ruled not a bug or rejected,
    a verified finding without a fix, an approved fix, a fix sent upstream), from the workspace root:
    `python3 pjl/export.py --repo <your SolveSim2Real checkout> --benchmark <id> --case <case id>
    --contributor <GitHub user> [--verifier <GitHub user>] [--pr <fix id>=<upstream PR URL>]`, with
    `--ended` when the human stopped the run for good (otherwise its case stays taken); then
-   `python3 tools/validate.py` in the checkout, and a pull request there (CONTRIBUTING.md).
+   `python3 tools/validate.py` in the checkout, and a pull request there (CONTRIBUTING.md) that holds this
+   run and nothing else: the exporter prints the commands for its branch.
 
 The loop stops when the Scout finds no candidate worth a case, or the human says stop. A blocked
 Uplift, Scout, Corrector or Reviewer pauses the loop for the human; a blocked Investigator or Judge
@@ -491,9 +493,8 @@ pjl/framework.json         the framework manifest (id, version, phases, agent si
 pjl/choose_agents.py       asks which agent and model fills each slot; writes pjl/agent_choice.json
 pjl/agent_choice.json      the choice (not copied by init_workspace; one per workspace)
 pjl/export.py              builds the progress record (findings) and results folder for a SolveSim2Real pull request
-pjl/improve.py             end of a run: the improvement proposal and a prepared PR to SolveSim2Real
+pjl/improve.py             end of a run: the improvement proposal, the text of an issue at SolveSim2Real
 pjl/improvement.md         improve.py: the proposal (read and edit it before sending)
-pjl/proposals/             proposals collected from earlier runs (in the SolveSim2Real repository)
 pjl/flip.py, cost.py, suite.py  the shared measurements (Tools); kept results in pjl/cache/
 pjl/config.json            workspace settings (budgets, limits, language); see "Workspace settings"
 pjl/reader.py, reader.md   the first-year reader test of an explanation (a small model reads the rendered page)

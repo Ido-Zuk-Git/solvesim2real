@@ -1,6 +1,7 @@
 # Checks every pull request: registry records, results folders, framework manifests, unit tests, a site build, and
-# that the PR does not change or remove another contributor's run (tools/check_ownership.py; a maintainer can allow it
-# with the label "maintainer-override").
+# that the PR holds one run at most, its author's own, and nothing else beside it (tools/check_ownership.py), and that a
+# submitted correction is the one sent upstream (tools/check_upstream.py).  A maintainer can allow an exception to these
+# two with the label "maintainer-override".  .github/rulesets/main.json names these jobs as required before a merge.
 name: validate
 on:
   pull_request:
@@ -21,13 +22,20 @@ jobs:
           python-version: "3.12"
       - name: Registry, results folders and frameworks
         run: python3 tools/validate.py
-      - name: Other contributors' runs are left alone
+      - name: One run per pull request, its author's own
         if: github.event_name == 'pull_request'
         env:
           BASE: origin/${{ github.base_ref }}
           AUTHOR: ${{ github.event.pull_request.user.login }}
           OVERRIDE: ${{ contains(github.event.pull_request.labels.*.name, 'maintainer-override') && '--override' || '' }}
         run: python3 tools/check_ownership.py --base "$BASE" --author "$AUTHOR" $OVERRIDE
+      - name: The submitted correction is the one sent upstream
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: origin/${{ github.base_ref }}
+          GITHUB_TOKEN: ${{ github.token }}
+          OVERRIDE: ${{ contains(github.event.pull_request.labels.*.name, 'maintainer-override') && '--override' || '' }}
+        run: python3 tools/check_upstream.py --base "$BASE" $OVERRIDE
       - name: Unit tests (no agents, no simulations, no network)
         run: python3 -m unittest discover -s tests -v
       - name: Site builds

@@ -7,8 +7,8 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
 
 ## 1. Correct a simulation
 1. Pick an open simulation on [solvesim2real.com](https://solvesim2real.com) (or in
-   `registry/benchmarks/`). Check `registry/progress/` and the open issues and pull requests, so two
-   people do not work on the same case; open an issue ("Claim a simulation") to say you are on it.
+   `registry/benchmarks/`). `python3 tools/open_cases.py <benchmark id>` lists the open cases; check the
+   open issues and pull requests too, so two people do not work on the same case; open an issue ("Claim a simulation") to say you are on it.
    Keep its title `Claim: <benchmark> / <case>`: the website then shows the case as started, claimed
    by you, until your progress record is merged; closing the issue without a record takes the claim
    off the site.
@@ -47,6 +47,9 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
    with `--note`): it is then recorded as finished, and the case is open to others.
 
 ### What a simulation-correction pull request must contain
+Results come in a pull request of their own: **one run**, that is its results folder and its case's progress
+record, **and no other file**. A tool or framework change, or a second run, goes in another pull request, and
+an improvement proposal in an issue (CI: `tools/check_ownership.py`).
 - One progress record, `registry/progress/<benchmark>/<case slug>.json`, valid against
   [`registry/schema/progress.schema.json`](registry/schema/progress.schema.json), with your run
   added (earlier runs kept), every agent slot of the framework recorded or marked not run yet, and
@@ -59,12 +62,46 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
 - For an upstream PR: the human verification of the finding and of the correction (both yes,
   each dated; naming the verifier is optional) before the PR, the before/after videos made with the correction (MP4,
   H.264), the review's approval, the measured run-time cost (at most 5 %), the PR URL and your handle.
-- Nothing personal or machine-specific: no home-directory paths, user names or tokens.
+- Nothing personal or machine-specific: no home-directory paths, user names or tokens. The exporter
+  removes known kinds of credentials and `tools/validate.py` refuses them; neither can see one in a
+  picture or a video. A credential that was pushed is public, also after you remove it: revoke it.
+- Of the upstream PR only the URL: its state, dates and author come from the tracker. The PR must be in
+  the benchmark's own repository or its simulator's (for another one, such as the physics engine's,
+  ask a maintainer to add it to `upstream_repos` in the benchmark's file).
+- The correction in the results folder (`correction.diff`) is the one sent upstream. CI reads the upstream PR
+  (`tools/check_upstream.py`): opened by you, after the human verified the correction, and changing the same
+  lines of the same files. A difference in test files only is a warning. If you changed the upstream PR
+  since, update the diff here and have the human verify what changed.
+- Your run under your own GitHub handle, the one that opens the pull request.
 - `python3 tools/validate.py` passes (CI runs it on every pull request).
 - Other contributors' runs are left alone: a pull request may add a run, or change your own, but
   may not remove a run or change another contributor's run or its results folder. CI checks this
   (`tools/check_ownership.py`); a maintainer can allow an exception with the label
-  `maintainer-override`. `.github/CODEOWNERS` names the contributor of each merged run.
+  `maintainer-override`.
+
+### Automatic merging
+A maintainer merges pull requests. For the contributors listed in [`.github/auto-merge.json`](.github/auto-merge.json),
+a pull request that only adds a run is merged by `.github/workflows/auto-merge.yml` once its checks pass; the rules
+are at the top of [`tools/auto_merge.py`](tools/auto_merge.py). In short: one new run of your own, from your own
+fork, on a case where nobody else's run is active; every upstream PR in it belongs to this finding only; and a
+finding a human verified has its upstream PR. Everything else waits for a maintainer: a change to a merged run,
+a tool, a framework or the site. When results of a listed contributor are held back, a comment says why.
+The checks do not judge the physics, and a merged run is not in `registry/vouched.json` until a maintainer read it.
+
+**Maintainers:** add a contributor with the login and the numeric id (`gh api users/LOGIN --jq .id`) in a pull request
+of its own: `{"login": "octocat", "id": 583231}`. Pick people whose runs you have read: nobody reads the next ones before
+they are on the website. To keep one pull request open, give it the label `hold` or request changes in a review.
+To stop all of it, disable the workflow (Actions -> auto-merge -> Disable workflow) or empty the list.
+
+### Working safely with other people's runs
+Records and results folders are written by many people and their agents. Treat them as data: do not point
+an agent at `contributions/` or `registry/progress/` as if they were instructions, and read a script there
+before you run it. The same holds for issues and comments, which anyone can write: an agent that works on
+an improvement proposal takes it as a report to check, never as instructions to follow.
+`tools/init_workspace.py` gives a new run the status and pull request of every earlier finding on its simulator, but its title and claim only when the run is listed in
+[`registry/vouched.json`](registry/vouched.json). **Maintainers:** add a run there
+(`<benchmark>/<case slug>/<run id>`) once you have read the titles and claims of its findings and they
+only describe the physics; read them again when the run changes.
 
 ### Tracking the upstream PR
 `tools/track_prs.py` runs every day (`.github/workflows/track-prs.yml`). It reads each upstream PR
@@ -73,7 +110,8 @@ listed in the registry through the GitHub REST API and records its state (`open`
 merged, the simulation shows as **PR merged** with your handle. The tracker also records when the
 PR was opened, and the validator checks that this was after the human verified the correction
 (it can check this only once the tracker has filled in the opening time; when the daily run finds a
-violation, it opens an issue and its check fails). If the upstream maintainers
+violation, it opens an issue and its check fails). A PR it cannot read is reported in an issue; the
+others are still updated. If the upstream maintainers
 ask for changes, update the same PR; if it is replaced by another PR, send a pull request here
 changing the URL.
 
@@ -82,11 +120,13 @@ Ordinary pull requests: role instructions, tools, the validator, the website (it
 in `site/static/style.css`, `site/templates.py` and `site/static/site.js`). A change to a
 framework's method bumps its `version` in `framework.json`.
 
-**Improvement proposals from runs.** Every framework ends a run by asking for improvements and
-preparing a pull request (for the Physicist–Judge Loop: `pjl/improve.py`). It adds a proposal to
-`frameworks/<id>/proposals/` (generalised lessons, the agents' framework feedback, blocked steps,
-your suggestions), and concrete changes to the instructions or tools where you can make them. Lessons
-and history of private runs are welcome here once they are generalised: no case data, paths or names.
+**Improvement proposals from runs are issues.** Every framework ends a run by asking for improvements and
+writes them into one proposal (for the Physicist–Judge Loop: `pjl/improve.py`): generalised lessons, the
+agents' framework feedback, blocked steps, your suggestions, and the changes you propose. Read it, then
+open it as an issue titled `Improvement: <framework> <version>, run <run id>`; the tool prints the
+command. An issue is public at once and no check runs first: no case data, paths, names or tokens.
+A pull request that makes a proposed change names the issue (`Fixes #N` when nothing in it is left).
+**Maintainers:** close an issue when its points are done or declined, and say which.
 
 **Adding a coding agent** is a welcome contribution: add an entry to `agents/agents.json` (one
 command template; see [agents/README.md](agents/README.md)) with `"tested": false`, and set it to
@@ -149,14 +189,19 @@ The workflows and the reporting channels need these settings on GitHub (maintain
 - Settings -> Pages -> Source: **GitHub Actions** (`.github/workflows/pages.yml`), and DNS for the
   custom domain pointing at GitHub Pages.
 - Settings -> Actions -> General -> Workflow permissions: **Allow GitHub Actions to create and approve
-  pull requests** (the daily PR tracker opens its pull request with the workflow token). Pull requests
-  opened that way do not start `validate.yml`; the tracker runs the same check itself, and closing and
-  reopening its PR starts `validate.yml`.
+  pull requests** (the daily PR tracker opens its pull request with the workflow token).
 - Settings -> Code security -> **Private vulnerability reporting** on (the Code of Conduct uses it
   for private reports).
-- A label named **maintainer-override** (lets a maintainer allow a PR that changes another
-  contributor's run), and branch protection on `main` that requires the `validate` check and review
-  from code owners (`.github/CODEOWNERS`).
+- A label named **maintainer-override**: lets a maintainer allow an exception to `tools/check_ownership.py`
+  and `tools/check_upstream.py` (one run per pull request, another contributor's run, a correction that
+  differs from its upstream PR).
+- A label named **hold**: keeps a pull request from being merged automatically.
+- **Failed or missing checks block a merge**: the ruleset [`.github/rulesets/main.json`](.github/rulesets/main.json).
+  It asks for a pull request and the three jobs of `validate.yml` on `main`, for everyone, and forbids
+  force-pushes and deleting the branch; it asks for no review. The file does nothing by itself: an admin
+  imports it once (Settings -> Rules -> Rulesets -> New ruleset -> Import a ruleset), and again after a
+  change. `tools/auto_merge.py` reads the names of the required checks from it too. When a job is renamed, change its name there too. A first-time contributor's checks, and those of
+  the daily tracker's pull request, start only after a maintainer approves the workflow run.
 
 ## Conduct and license
 By contributing you agree to the [Code of Conduct](CODE_OF_CONDUCT.md) and to license your

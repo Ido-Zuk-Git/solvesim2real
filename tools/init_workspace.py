@@ -10,7 +10,8 @@ WORKSPACE/.solvesim2real.json (framework id, version, the repository commit it w
 these into the progress record) and WORKSPACE/SIMULATION.json, the pointer to the simulation the framework is to work
 on: the registry entry of the benchmark (without its case list, with its `simulator_repo` URL) and of the case; a
 framework's first role starts from it.  It also lists `known_findings`: what the runs in registry/progress/ already
-found on the same simulator (any case, of any benchmark), so that a run does not find it again.  --benchmark and --case are required (unless --no-simulation, for working on a
+found on the same simulator (any case, of any benchmark), so that a run does not find it again; the title and claim
+only for runs whose texts a maintainer has read (registry/vouched.json).  --benchmark and --case are required (unless --no-simulation, for working on a
 framework itself).  CASE is the case id; its name, or its id in any letter case, is accepted when only one case has
 it.  Then, on a terminal, runs the framework's own `setup` command (framework.json), in
 which the framework asks you which coding agent and model fills each of its agent slots; choosing agents is the
@@ -31,6 +32,10 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO / "tools"))
+import ss2r_registry as R  # noqa: E402
+from ss2r_registry import repo_key  # noqa: E402
+
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", ".render-libs", "logs", "agent_choice.json")
 
 
@@ -66,14 +71,11 @@ def find_case(cases: list[dict], q: str):
         f"; it has {len(cases)} cases (registry file, cases[].id)"
 
 
-def repo_key(url) -> str:
-    """A repository URL, to compare: no letter case, no trailing slash or .git."""
-    return str(url or "").strip().lower().rstrip("/").removesuffix(".git")
-
-
 def known_findings(reg, simulator_repo) -> list[dict]:
     """The findings of every run recorded on this simulator (by its repository), whatever the case or benchmark: the
-    same simulator code is behind them all.  Their states are those of this checkout."""
+    same simulator code is behind them all.  Their states are those of this checkout.  The list is read by agents that
+    can run commands, and a contributor wrote its texts: title and claim are given only for the runs in
+    registry/vouched.json, whose texts a maintainer has read; for the others both are null."""
     want, out = repo_key(simulator_repo), []
     if not want:
         return out
@@ -82,10 +84,11 @@ def known_findings(reg, simulator_repo) -> list[dict]:
             repo = (run.get("simulator") or {}).get("repo") or (reg.benchmarks.get(bid) or {}).get("simulator_repo")
             if repo_key(repo) != want:
                 continue
+            read = f"{bid}/{R.slug(cid)}/{run.get('id')}" in reg.vouched
             for f in run.get("findings") or []:
                 pr = f.get("upstream_pr") or {}
                 out.append({"id": f.get("id"), "benchmark": bid, "case": cid, "run": run.get("id"),
-                            "title": f.get("title"), "claim": f.get("claim"), "status": f.get("status"),
+                            "title": f.get("title") if read else None, "claim": f.get("claim") if read else None, "status": f.get("status"),
                             "upstream_pr": {"url": pr["url"], "state": pr.get("state")} if pr.get("url") else None})
     return out
 
@@ -108,8 +111,6 @@ def main(argv=None) -> int:
         ap.error("which simulation? give --benchmark ID --case CASE (the framework's first role starts from that "
                  "pointer, SIMULATION.json); --no-simulation only to work on a framework itself")
     if a.benchmark:
-        sys.path.insert(0, str(REPO / "tools"))
-        import ss2r_registry as R
         reg = R.Registry(REPO).load(frameworks=False)
         b = reg.benchmarks.get(a.benchmark)
         if b is None:
