@@ -155,7 +155,7 @@ def split_doc(doc):
 def defang(markup):
     """The explanation's markup without anything that runs: <script>/<iframe>/<object>/<embed>/<form> elements, on*=
     event attributes and javascript: URLs are removed before the card embeds it (check_explanation still reports them)."""
-    markup = re.sub(r"<(script|iframe|object|embed|form)\b.*?</\1\s*>|<(?:script|iframe|object|embed|form|base)\b[^>]*/?>",
+    markup = re.sub(r"<(script|iframe|object|embed|form)\b.*?</\1\s*>|<(?:script|iframe|object|embed|form|base|link)\b[^>]*/?>",
                     "", markup, flags=re.I | re.S)
     markup = re.sub(r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""",
                     lambda m: m.group(1), markup, flags=re.I)
@@ -337,6 +337,9 @@ def check_explanation(doc):
     ext = re.findall(r"""(?<![\w-])src\s*=\s*["']\s*((?:https?:)?//[^"'\s]*)""", d, re.I)
     if ext:
         notes.append("external src in the explanation (network use is not allowed): " + html.escape(", ".join(ext[:5])))
+    ext_links = re.findall(r"""<link\b[^>]*\bhref\s*=\s*["']((?:https?:)?//[^"']*)""", d, re.I)
+    if ext_links:
+        notes.append("external link resource in the explanation (network use is not allowed): " + html.escape(", ".join(ext_links[:5])))
     if re.search(r"<marker\b", d, re.I) or re.search(r"url\(\s*[\"']?#", d, re.I) or re.search(r"<use\b", d, re.I):
         notes.append("the explanation uses &lt;marker&gt;, url(#id) or &lt;use&gt; (id references; draw arrowheads as paths)")
     if re.search(r"</template", d, re.I):
