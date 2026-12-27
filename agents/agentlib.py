@@ -75,6 +75,23 @@ def build_argv(a: dict, model: str | None, prompt: str, ws: Path, final: Path) -
     return [fill(t) for t in toks], [fill(t, hide=True) for t in toks]
 
 
+def final_message(raw: str, output: str, final_file: Path | None):
+    """-> (final text or None, info) for the agent's output kind."""
+    return final_message_lines(raw.splitlines(), output, final_file)
+
+
+def tail_text(path: Path, limit: int = 4000) -> str:
+    """The last `limit` bytes of a file, decoded, without reading the whole file."""
+    try:
+        with open(path, "rb") as f:
+            f.seek(0, 2)
+            size = f.tell()
+            f.seek(max(0, size - limit))
+            return f.read(limit).decode("utf-8", errors="replace")
+    except OSError:
+        return ""
+
+
 def final_message_lines(lines, output: str, final_file: Path | None):
     """-> (final text or None, info) for the agent's output kind, reading an iterable of lines (streaming)."""
     if output == "claude-stream-json":
@@ -146,23 +163,6 @@ def final_message_lines(lines, output: str, final_file: Path | None):
     if final_file is not None and final_file.is_file():
         return final_file.read_text(encoding="utf-8", errors="replace"), {}
     return None, {}
-
-
-def final_message(raw: str, output: str, final_file: Path | None):
-    """-> (final text or None, info) for the agent's output kind."""
-    return final_message_lines(raw.splitlines(), output, final_file)
-
-
-def tail_text(path: Path, limit: int = 4000) -> str:
-    """The last `limit` bytes of a file, decoded, without reading the whole file."""
-    try:
-        with open(path, "rb") as f:
-            f.seek(0, 2)
-            size = f.tell()
-            f.seek(max(0, size - limit))
-            return f.read(limit).decode("utf-8", errors="replace")
-    except OSError:
-        return ""
 
 
 def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: str, record: dict | None = None) -> int:
