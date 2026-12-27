@@ -14,7 +14,7 @@ PATH, creates the local branch improve/<run id>, copies the proposal to
 frameworks/physicist-judge-loop/proposals/<run id>.md, stages it, and writes the PR title and body to
 pjl/improvement_pr.md.  It does not commit, push or open anything: the user reviews the proposal, and opens the pull
 request from their own account only if they choose to (the commands are printed).  Workspace and home-directory paths
-are replaced by <workspace> and ~; read the proposal before you send it.
+are replaced by <workspace> and ~, credentials by <removed: kind>; read the proposal before you send it.
 """
 from __future__ import annotations
 
@@ -31,6 +31,7 @@ WS = HERE.parent
 RAW_WS = Path(os.path.abspath(__file__)).parent.parent
 FW_ID = "physicist-judge-loop"
 sys.path.insert(0, str(HERE / "lib"))
+from leaks import redact   # noqa: E402
 from paths import path_aliases   # noqa: E402
 
 
@@ -39,7 +40,7 @@ def scrub(t: str) -> str:
         t = t.replace(p, "<workspace>")
     for p in path_aliases(Path.home()):
         t = t.replace(p, "~")
-    return t
+    return redact(t)[0]
 
 
 def lessons() -> list[str]:

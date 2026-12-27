@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Guard other contributors' results: a pull request may not remove a run, change a run's record or change files in a
-run's results folder when that run (in the base branch) belongs to someone else.
+"""Guard other contributors' results and credit: a pull request may not remove a run, change a run's record or change
+files in a run's results folder when that run (in the base branch) belongs to someone else, nor credit someone else.
 
     python3 tools/check_ownership.py --base origin/main --author <GitHub user of the PR> [--override]
 
 A run belongs to its `contributor` (registry/progress/<benchmark>/<case slug>.json; GitHub user names ignore letter
-case).  A file moved out of a results folder counts as removed from it.  Allowed without --override: your own runs; new runs; the PR tracker's own updates
-(author github-actions[bot]) of `upstream_pr` fields only.  --override (a maintainer's "maintainer-override" label on
+case).  A file moved out of a results folder counts as removed from it.  Allowed without --override: your own runs; new
+runs under your own name; the PR tracker's own updates (author github-actions[bot]) of `upstream_pr` fields only.  Of an
+upstream PR a contributor gives only the URL: its state, dates and author, which decide the leaderboard, come from the
+tracker.  The fields above the runs of a record that holds someone else's run stay as they are (an empty scene may be
+named).  --override (a maintainer's "maintainer-override" label on
 the PR, see .github/workflows/validate.yml) turns the problems into warnings.  Exit 1 when a problem remains.
 Needs git and the base branch fetched (actions/checkout with fetch-depth: 0).
 """
@@ -55,6 +58,15 @@ def runs_of(text: str | None) -> dict:
             if isinstance(r, dict)}
 
 
+def top_fields(text: str) -> dict:
+    """A record's fields other than its runs."""
+    try:
+        doc = json.loads(text)
+    except ValueError:
+        return {}
+    return {k: v for k, v in doc.items() if k != "runs"} if isinstance(doc, dict) else {}
+
+
 def only_tracker_fields(old: dict, new: dict) -> bool:
     """The two runs differ only in upstream_pr fields the PR tracker writes."""
     def strip(run):
@@ -67,14 +79,52 @@ def only_tracker_fields(old: dict, new: dict) -> bool:
     return strip(old) == strip(new)
 
 
+def credit_problems(where: str, run: dict, author: str, known: dict[str, dict]) -> list[str]:
+    """A run that this PR adds or changes: credited to the PR's author only, with no tracker field of their own making.
+    known: {PR URL: the upstream_pr fields already in the base branch}."""
+    out = []
+    who = [("contributor", run.get("contributor"))]
+    for f in run.get("findings") or []:
+        if not isinstance(f, dict):
+            continue
+        if f.get("contributor"):
+            who.append((f"finding {f.get('id')}: contributor", f["contributor"]))
+        pr = f.get("upstream_pr") or {}
+        have = known.get(pr.get("url"), {})
+        own = sorted(k for k in TRACKED if pr.get(k) is not None and pr[k] != have.get(k))
+        if own:
+            out.append(f"{where}: finding {f.get('id')}: upstream_pr {', '.join(own)}: leave null; the daily tracker reads "
+                       "it from GitHub")
+    out += [f"{where}: {k} must be the author of this pull request (@{author}), not {'@' + v if v else 'empty'}"
+            for k, v in who if not same_user(v, author)]
+    return out
+
+
 def problems(base: dict[str, str | None], head: dict[str, str | None], changed: list[str], author: str) -> list[str]:
     """base/head: {record path: text or None}; changed: paths changed by the PR; -> problems."""
     out = []
-    old_runs, new_runs = {}, {}
+    old_runs, new_runs, known = {}, {}, {}
     for p, t in base.items():
         old_runs.update(runs_of(t))
     for p, t in head.items():
         new_runs.update(runs_of(t))
+    for run in old_runs.values():
+        for f in run.get("findings") or []:
+            pr = f.get("upstream_pr") or {}
+            if pr.get("url"):
+                known[pr["url"]] = pr
+    if author != BOT:
+        for (b, s, rid), run in new_runs.items():
+            old = old_runs.get((b, s, rid))
+            if old != run and (old is None or same_user(old.get("contributor"), author)):   # another's run: reported below
+                out += credit_problems(f"run {rid} of {b}/{s}", run, author, known)
+    for p, t in base.items():
+        others = [r for r in runs_of(t).values() if not same_user(r.get("contributor"), author)]
+        if not others or not head.get(p):
+            continue
+        old, new = top_fields(t), top_fields(head[p])
+        out += [f"changes {k} of {p}, a record that holds another contributor's run" for k in sorted(set(old) | set(new))
+                if old.get(k) != new.get(k) and not (k == "scene" and not old.get(k))]
     for key, run in old_runs.items():
         owner = run.get("contributor")
         if same_user(owner, author):
@@ -120,7 +170,7 @@ def main(argv=None) -> int:
     for x in found:
         print(f"{'warning' if a.override else 'error'}: {x}")
     if found and not a.override:
-        print("Only a run's contributor may change or remove it; a maintainer can allow it with the label "
+        print("Only a run's contributor may add, change or remove it; a maintainer can allow it with the label "
               "'maintainer-override' (CONTRIBUTING.md).", file=sys.stderr)
         return 1
     print(f"ownership: {len(found)} problem(s){' (overridden)' if found and a.override else ''}")

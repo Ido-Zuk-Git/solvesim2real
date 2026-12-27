@@ -15,6 +15,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 REPO = Path(__file__).resolve().parent.parent
 FW = REPO / "frameworks" / "physicist-judge-loop"
@@ -57,6 +58,7 @@ def sandbox(dest: Path, frameworks: str = "link", lift: bool = True) -> Path:
         shutil.copytree(REPO / d, dest / d, ignore=SKIP)
     if lift:
         add_lift(dest)
+    (dest / "registry/vouched.json").write_text(json.dumps({"runs": ["robosuite/lift/2026-12-14-r1"] if lift else []}))
     if frameworks == "copy":
         shutil.copytree(REPO / "frameworks", dest / "frameworks", ignore=SKIP)
     else:
@@ -207,6 +209,11 @@ class Workspace(unittest.TestCase):
                                 "upstream_pr": {"url": f["upstream_pr"]["url"], "state": f["upstream_pr"]["state"]}}])
         other = json.loads((REPO / "registry/benchmarks/behavior-1k.json").read_text())["cases"][0]["id"]
         self.assertEqual(known("k2", "behavior-1k", other)[0], [])
+        # agents that can run commands read this list: a run no maintainer vouched for gives no text of its own
+        (self.repo / "registry/vouched.json").write_text('{"runs": []}')
+        held = known("k3", TB, TC)[0]
+        self.assertEqual((held[0]["title"], held[0]["claim"], held[0]["status"]), (None, None, "sent"))
+        self.assertNotIn(f["claim"], (self.tmp / "k3/SIMULATION.json").read_text())
         self.assertIn("known_findings", (FW / "scout.md").read_text())
 
     def test_repository_urls_compare(self):
@@ -325,7 +332,7 @@ class Export(unittest.TestCase):
 
     def test_send_then_pr(self):
         ws = fake_workspace(self.tmp)
-        pr = "s-F01=https://github.com/example/sim/pull/1"
+        pr = "s-F01=https://github.com/ARISE-Initiative/robosuite/pull/1"
         r = self.export(ws, "--pr", pr)  # the verifier need not be named
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
@@ -380,7 +387,7 @@ class Export(unittest.TestCase):
         stamp(cd / "verdict.md", "10:35")
         stamp(fd / "send_verdict.md", "11:40")
         args = [PY, "pjl/export.py", "--repo", str(self.repo), "--benchmark", "robosuite", "--case", "lift",
-                "--orchestrator", "human", "--contributor", "octocat", "--pr", "s-F01=https://github.com/a/b/pull/7"]
+                "--orchestrator", "human", "--contributor", "octocat", "--pr", "s-F01=https://github.com/ARISE-Initiative/robosuite/pull/7"]
         r = run(args, ws)   # the workspace was made for another simulation (SIMULATION.json): refused without --force
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("SIMULATION.json", r.stderr)
@@ -425,7 +432,7 @@ class Export(unittest.TestCase):
             fh.write("")
         (pjl / "logs/judge-02.jsonl").write_text("{}\n")
         (pjl / "logs/judge-02.txt").write_text("done\n")
-        r = self.export(ws, "--pr", "s-F01=https://github.com/a/b/pull/7", "--omit", "fixes/s-F01/evidence/old")
+        r = self.export(ws, "--pr", "s-F01=https://github.com/ARISE-Initiative/robosuite/pull/7", "--omit", "fixes/s-F01/evidence/old")
         self.assertEqual(r.returncode, 0, r.stderr)
         out = self.repo / f"contributions/{TB}/{TS}/2026-12-14-r1"
         self.assertEqual((out / "cases/s-R01/verdict.md").read_text(), "ACCEPT s-R01 | BASE yes\ndate: 2026-12-14\n")
@@ -451,7 +458,7 @@ class Export(unittest.TestCase):
         f = rec["runs"][0]["findings"][0]
         f["upstream_pr"].update(state="open", author="octocat", created_at="2026-12-15T09:00:00Z")
         (self.repo / f"registry/progress/{TB}/{TS}.json").write_text(json.dumps(rec))
-        r = self.export(ws, "--pr", "s-F01=https://github.com/a/b/pull/7", "--omit", "fixes/s-F01/evidence/old")
+        r = self.export(ws, "--pr", "s-F01=https://github.com/ARISE-Initiative/robosuite/pull/7", "--omit", "fixes/s-F01/evidence/old")
         self.assertEqual(r.returncode, 0, r.stderr)
         pr = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())["runs"][0]["findings"][0]["upstream_pr"]
         self.assertEqual((pr["state"], pr["author"]), ("open", "octocat"))
@@ -591,7 +598,7 @@ class Export(unittest.TestCase):
                                    "Co-Authored-By: Some Agent <agent@example.org>\n")
         (fd / "scripts").mkdir()
         (fd / "scripts/run.sh").write_text('EA=${EA:-/tmp/exports/sim-pinned}\necho "$EA"\n')
-        r = self.export(ws, "--orchestrator", "claude-code:Some Model 5.2", "--pr", "s-F01=https://github.com/a/b/pull/7")
+        r = self.export(ws, "--orchestrator", "claude-code:Some Model 5.2", "--pr", "s-F01=https://github.com/ARISE-Initiative/robosuite/pull/7")
         self.assertEqual(r.returncode, 0, r.stderr)
         out = self.repo / f"contributions/{TB}/{TS}/2026-12-14-r1"
         self.assertEqual((out / "cases/s-R01/verdict.md").read_text(), "ACCEPT s-R01 | BASE no\ndate: 2026-12-14\n")
@@ -617,7 +624,7 @@ class Export(unittest.TestCase):
         self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
         sys.path.insert(0, str(REPO / "site"))
         import templates
-        self.assertEqual(templates.pr_state({"url": "https://github.com/a/b/pull/7", "state": None}), "not yet tracked")
+        self.assertEqual(templates.pr_state({"url": "https://github.com/ARISE-Initiative/robosuite/pull/7", "state": None}), "not yet tracked")
         self.assertEqual(templates.NOT_A_FINDING, R.NOT_A_FINDING)
 
     def test_ended_run_frees_its_case(self):
@@ -649,7 +656,7 @@ class Export(unittest.TestCase):
 
     def test_hold_refuses_pr(self):
         ws = fake_workspace(self.tmp, send="HOLD s-F01: the cost is not measured on enough scenes\n")
-        r = self.export(ws, "--pr", "s-F01=https://github.com/example/sim/pull/1", "--verifier", "octocat")
+        r = self.export(ws, "--pr", "s-F01=https://github.com/ARISE-Initiative/robosuite/pull/1", "--verifier", "octocat")
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("has not replied SEND", r.stderr)
         r = self.export(ws, "--verifier", "octocat")
@@ -756,6 +763,33 @@ class Export(unittest.TestCase):
         case_md = (self.repo / f"contributions/{TB}/{TS}/2026-12-14-r2/cases/s-R01/case.md").read_text()
         self.assertIn("in <workspace>/sim and <workspace>/sim, plus <py>", case_md)
 
+    def test_credentials_never_leave_the_workspace(self):
+        """export.py and improve.py take credentials out, say where one was, and never print it."""
+        ws = fake_workspace(self.tmp)
+        token, key = "ghp_" + "A1b2" * 9, "hf_" + "Zz9" * 12
+        with (ws / "pjl/cases/s-R01/case.md").open("a") as f:
+            f.write(f"cloned with {token}, see evidence/run.sh and evidence/conf.yaml\n")
+        (ws / "pjl/cases/s-R01/evidence/run.sh").write_text(f"export HF_TOKEN={key}\n")
+        (ws / "pjl/cases/s-R01/evidence/conf.yaml").write_text(f"path: {ws}/x\ntoken: {key}\n")
+        r = self.export(ws, "--note", f"with {token}")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for where in ("cases/s-R01/case.md: GitHub token", "cases/s-R01/evidence/run.sh: Hugging Face token", "the progress record: GitHub token"):
+            self.assertIn(where, r.stderr)
+        out = self.repo / f"contributions/{TB}/{TS}/2026-12-14-r1"
+        self.assertEqual((out / "cases/s-R01/evidence/run.sh").read_text(), "export HF_TOKEN=<removed: Hugging Face token>\n")
+        self.assertIn("path: <workspace>/x", (out / "cases/s-R01/evidence/conf.yaml").read_text())
+        with (ws / "pjl/logs/scout-01.txt").open("a") as f:
+            f.write(f"framework_feedback: the tool printed {token}\n")
+        r2 = run([PY, "pjl/improve.py", "--no-ask"], ws)
+        self.assertEqual(r2.returncode, 0, r2.stderr)
+        self.assertIn("<removed: GitHub token>", (ws / "pjl/improvement.md").read_text())
+        published = "".join(p.read_text(errors="replace") for p in self.repo.rglob("*") if p.is_file() and "contributions" in str(p)
+                            or p.name == f"{TS}.json")
+        for text in (published, (ws / "pjl/improvement.md").read_text(), r.stdout + r.stderr + r2.stdout + r2.stderr):
+            self.assertFalse(token in text or key in text)
+        r = run([PY, str(self.repo / "tools/validate.py")], self.repo)
+        self.assertEqual(r.returncode, 0, r.stdout)
+
     def test_card_defangs_the_explanation(self):
         sys.path.insert(0, str(FW))
         import card
@@ -780,7 +814,7 @@ class Tools(unittest.TestCase):
         runs and the tracker's PR fields are allowed."""
         import check_ownership as O
         rec = {"benchmark": TB, "case": TC, "runs": [{"id": "r1", "contributor": "alice", "findings": [
-            {"id": "f", "upstream_pr": {"url": "https://github.com/a/b/pull/1", "state": None}}]}]}
+            {"id": "f", "upstream_pr": {"url": "https://github.com/ARISE-Initiative/robosuite/pull/1", "state": None}}]}]}
         p = f"registry/progress/{TB}/{TS}.json"
         base = {p: json.dumps(rec)}
         own = f"contributions/{TB}/{TS}/r1/case.md"
@@ -801,6 +835,57 @@ class Tools(unittest.TestCase):
         wf = (REPO / ".github/workflows/validate.yml").read_text()
         self.assertIn("tools/check_ownership.py", wf)
         self.assertIn("maintainer-override", (REPO / "CONTRIBUTING.md").read_text())
+
+    def test_credit_rule(self):
+        """A run is credited to the PR's author; what the tracker reads from GitHub cannot be filled in by hand; the fields
+        above someone else's run stay."""
+        import check_ownership as O
+        url = "https://github.com/a/b/pull/1"
+        pr = {"url": url, "state": "open", "author": "alice", "merged_at": None}
+        old = {"id": "r1", "contributor": "alice", "findings": [{"id": "f", "contributor": "alice", "upstream_pr": pr}]}
+        rec = {"benchmark": TB, "case": TC, "scene": None, "notes": None, "runs": [old]}
+        p = f"registry/progress/{TB}/{TS}.json"
+        base = {p: json.dumps(rec)}
+
+        def check(author, change):
+            new = copy.deepcopy(rec)
+            change(new)
+            return "\n".join(O.problems(base, {p: json.dumps(new)}, [p], author))
+
+        def add(run_contributor="bob", finding_contributor="bob", **fields):
+            return lambda r: r["runs"].append({"id": "r2", "contributor": run_contributor, "findings": [
+                {"id": "f", "contributor": finding_contributor, "upstream_pr": {"url": "https://github.com/a/b/pull/2", **fields}}]})
+        self.assertEqual(check("Bob", add(state=None, author=None)), "")
+        self.assertIn("contributor must be the author of this pull request (@bob), not @alice", check("bob", add("alice")))
+        self.assertIn("not empty", check("bob", add(None)))
+        self.assertIn("finding f: contributor must be", check("bob", add("bob", "alice")))
+        self.assertIn("merged_at, state: leave null", check("bob", add(state="merged", merged_at="2026-12-20T00:00:00Z")))
+        same_pr = lambda r: r["runs"].append({"id": "r2", "contributor": "bob", "findings": [
+            {"id": "f", "upstream_pr": dict(pr)}]})   # the exporter keeps what the tracker already read about a PR
+        self.assertEqual(check("bob", same_pr), "")
+        self.assertIn("state: leave null", check("alice", lambda r: r["runs"][0]["findings"][0]["upstream_pr"].update(state="merged")))
+        self.assertIn("contributor must be", check("alice", lambda r: r["runs"][0].update(contributor="bob")))
+        self.assertIn(f"changes notes of {p}", check("bob", lambda r: r.update(notes="x")))
+        self.assertEqual(check("alice", lambda r: r.update(notes="x")), "")
+        self.assertEqual(check("bob", lambda r: (r.update(scene="lift"), add()(r))), "")   # an empty scene may be named
+        rec["scene"] = "lift"
+        base = {p: json.dumps(rec)}
+        self.assertIn(f"changes scene of {p}", check("bob", lambda r: r.update(scene="x")))
+
+    def test_open_cases(self):
+        """The states an agent needs to choose a case, and none of the text contributors wrote."""
+        tmp = sandbox(Path(tempfile.mkdtemp(prefix="ss2r-open-")))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        show = lambda *x: run([PY, str(tmp / "tools/open_cases.py"), *x], tmp)
+        self.assertIn("open (1 earlier run): lift\n", show("robosuite").stdout)
+        f = tmp / "registry/progress/robosuite/lift.json"
+        rec = json.loads(f.read_text())
+        rec["runs"][0]["status"] = "paused"
+        f.write_text(json.dumps(rec))
+        self.assertEqual(show("robosuite", "--case", "lift").stdout, "taken: lift\n")
+        self.assertIn(f"{TB}: 2 open, 0 taken\n", show().stdout)
+        self.assertNotIn(rec["runs"][0]["findings"][0]["claim"][:20], show("robosuite").stdout)
+        self.assertEqual(show("robosuite", "--case", "nope").returncode, 2)
 
     def test_ownership_of_moved_files(self):
         """On a real git history: a file moved out of (or renamed inside) another contributor's results folder is a
@@ -843,6 +928,9 @@ class Tools(unittest.TestCase):
         self.assertNotIn("pilots", tr)
         self.assertRegex(tr, r"peter-evans/create-pull-request@[0-9a-f]{40}")
         self.assertIn("gh issue create", tr)
+        step = tr.split("- name: Update PR states")[1].split("- name:")[0]
+        self.assertIn("continue-on-error: true", step)   # one unreadable PR does not stop the update of the others
+        self.assertIn("steps.track.outcome == 'failure'", tr)
         pg = (REPO / ".github/workflows/pages.yml").read_text()
         self.assertIn("START_PROMPT.md", pg)
         top, deploy = pg.split("  deploy:")
@@ -962,7 +1050,7 @@ def verified_with_pr(rec, state="open"):
     f = rec["runs"][0]["findings"][0]
     f.update(status="sent", contributor="octocat", explanation="https://example.org/explanation.html",
              videos={"side_by_side": "https://example.org/key.mp4", "made_with": "correction", "note": None},
-             upstream_pr={"url": "https://github.com/a/b/pull/7", "state": state, "created_at": None, "merged_at": None,
+             upstream_pr={"url": "https://github.com/ARISE-Initiative/robosuite/pull/7", "state": state, "created_at": None, "merged_at": None,
                           "closed_at": None, "author": None, "last_checked": None})
     f["human_verification"].update(by="octocat", correction_ok=True, correction_date="2026-12-15T10:00:00+00:00")
     f["correction"].update(status="approved", review={"outcome": "approve", "by": "Reviewer (agent)", "summary": None},
@@ -1110,6 +1198,136 @@ class RegistryChecks(unittest.TestCase):
         rec["runs"].append(second)
         c = R.counters(rec)
         self.assertEqual((c["runs"], c["findings"], c["verified"], c["prs"], c["prs_open"]), (2, 1, 1, 1, 1))
+
+    def results(self):
+        """A valid record on the test case with a results folder. -> (record, the folder, its path in the repository)"""
+        rec = copy.deepcopy(self.rec)
+        run_ = rec["runs"][0]
+        rd = f"contributions/{TB}/{TS}/{run_['id']}"
+        c = self.tmp / rd / "cases/cube_lifting-R01"
+        (c / "evidence").mkdir(parents=True)
+        (c / "evidence/plot.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>')
+        for f in ("case.md", "demo.diff", "ruling.md", "verdict.md"):
+            (c / f).write_text("x\n")
+        (c / "explanation.html").write_text(EXPLANATION)
+        run_["results_dir"] = rd
+        run_["findings"][0].update(explanation=f"{rd}/cases/cube_lifting-R01/explanation.html", correction=None)
+        self.assertEqual(self.errors(rec), [])
+        return rec, self.tmp / rd, rd
+
+    def test_contributed_files(self):
+        """What may not be in a results folder: links out of it, files that act on another system or agent, stray files."""
+        rec, d, rd = self.results()
+        (self.tmp / "secret.txt").write_text("not a result")
+        for name, make, needle in (
+                ("notes.txt", lambda p: p.symlink_to(self.tmp / "secret.txt"), "symbolic link"),
+                ("folder", lambda p: p.symlink_to(self.tmp / "tools"), "symbolic link"),
+                ("CLAUDE.md", lambda p: p.write_text("x"), "coding agents read"),
+                ("agents.MD", lambda p: p.write_text("x"), "coding agents read"),
+                (".cursorrules", lambda p: p.write_text("x"), "hidden file"),
+                ("tool.exe", lambda p: p.write_text("x"), "file type .exe"),
+                ("a\nb.md", lambda p: p.write_text("x"), "some systems do not allow"),
+                ("../../AGENTS2.md", lambda p: p.write_text("x"), "results go in"),
+                (f"../../../../registry/progress/{TB}/x.md", lambda p: p.write_text("x"), "belongs here")):
+            with self.subTest(name=name):
+                make(d / name)
+                self.assertIn(needle, "\n".join(self.errors(rec)))
+                (d / name).unlink()
+        self.assertEqual(self.errors(rec), [])
+        (d / ".DS_Store").write_text("x")   # the macOS Finder's, ignored by git
+        self.assertEqual(self.errors(rec), [])
+
+    def test_names_that_differ_in_letter_case(self):
+        tmp = Path(tempfile.mkdtemp(prefix="ss2r-case-"))
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        listing = [(str(tmp / "contributions/b/c/r"), [], ["Case.md", "case.md"])]   # this system may not hold both
+        with mock.patch.object(R.os, "walk", side_effect=lambda top: listing if str(top).endswith("contributions") else []):
+            self.assertIn("only in letter case", "\n".join(R.check_contributed_paths(tmp)))
+
+    def test_credentials_are_refused(self):
+        rec, d, rd = self.results()
+        token = "ghp_" + "A1b2" * 9
+        for name, text in (("run.sh", f"x\nexport T={token}\n"), ("evidence.md", f"`{token}`"), ("v.mp4", f"\0\0{token}\0"),
+                           ("key.txt", "-----BEGIN OPENSSH PRIVATE " + "KEY-----\n"), ("c.yaml", "k: sk-ant-" + "a1" * 20)):
+            with self.subTest(name=name):
+                (d / name).write_text(text)
+                out = "\n".join(self.errors(rec))
+                self.assertIn("looks like a credential", out)
+                self.assertNotIn(token, out)   # the message is public: it never shows the value
+                (d / name).unlink()
+        self.assertEqual(R.secrets_in(f"x\nexport T={token}\n"), [(2, "GitHub token")])
+        for harmless in ("0" * 40, "task-" + "a" * 50, "sk-learn", "a" * 300, "hf_hub_download", "Bearer <token>"):
+            self.assertEqual(R.secrets_in(harmless), [], harmless)
+        (d / "run.sh").write_text("cd /Users/someone/x\n")   # not only in documents
+        self.assertIn("machine-specific path", "\n".join(self.errors(rec)))
+        (d / "run.sh").unlink()
+        rec["notes"] = token
+        self.assertIn("looks like a credential", "\n".join(self.errors(rec)))
+
+    def test_the_two_credential_tables_are_equal(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("pjl_leaks", FW / "lib/leaks.py")
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        self.assertEqual(m.SECRETS, R.SECRETS)
+        self.assertEqual({k: v.pattern for k, v in m.SECRET_RE.items()}, {k: v.pattern for k, v in R.SECRET_RE.items()})
+
+    def test_ids_and_sizes(self):
+        """An id becomes a page's file name on the site: '..' would replace another page."""
+        for bad in ("..", ".x", "-x", "a/b", "a\n", "a" * 65):
+            with self.subTest(id=bad):
+                rec = copy.deepcopy(self.rec)
+                rec["runs"][0]["id"] = bad
+                self.assertIn("does not match", "\n".join(self.errors(rec)))
+                rec = copy.deepcopy(self.rec)
+                rec["runs"][0]["findings"][0]["id"] = bad
+                self.assertIn("does not match", "\n".join(self.errors(rec)))
+        rec = copy.deepcopy(self.rec)
+        rec["runs"].append(copy.deepcopy(rec["runs"][0]))
+        rec["runs"][1]["id"] = rec["runs"][0]["id"].upper()
+        self.assertIn("duplicate run ids", "\n".join(self.errors(rec)))
+        rec = copy.deepcopy(self.rec)
+        rec["runs"][0]["framework_detail"] = {"x": "a" * 1_100_000}
+        self.assertIn("1 MB for one progress record", "\n".join(self.errors(rec)))
+
+    def test_repositories_of_the_benchmark(self):
+        """Credit and the findings given to other runs go by repository: only the benchmark's own ones count."""
+        rec = copy.deepcopy(self.rec)
+        f = verified_with_pr(rec)
+        self.assertEqual(self.errors(rec), [])
+        f["upstream_pr"]["url"] = "https://github.com/someone/toy/pull/1"
+        self.assertIn("is not in a repository of this benchmark", "\n".join(self.errors(rec)))
+        b = self.tmp / f"registry/benchmarks/{TB}.json"
+        doc = json.loads(b.read_text())
+        b.write_text(json.dumps({**doc, "upstream_repos": ["https://github.com/Someone/Toy"]}))   # a maintainer's addition
+        self.assertEqual(self.errors(rec), [])
+        rec["runs"][0]["simulator"]["repo"] = "https://github.com/someone/else"
+        self.assertIn("simulator.repo", "\n".join(self.errors(rec)))
+
+    def test_vouched_list(self):
+        self.assertEqual(self.errors(self.rec), [])
+        f = self.tmp / "registry/vouched.json"
+        f.write_text('{"runs": ["no/such/run"]}')
+        self.assertIn("vouched.json: no run no/such/run", "\n".join(R.validate(R.Registry(self.tmp).load())[1]))
+        f.write_text('{"runs": "all"}')
+        self.assertIn("vouched.json", "\n".join(self.errors(self.rec)))
+
+    def test_svg_rules(self):
+        d = self.tmp / "s.svg"
+        svg = lambda inner, attrs="": f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"{attrs}>{inner}</svg>'
+        for ok in (svg('<path d="M0 0" style="fill:url(#g)"/><use xlink:href="#a"/><a href="https://example.org"><text>x</text></a>'),
+                   '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/x.dtd">' + svg("")):
+            d.write_text(ok)
+            self.assertEqual(R.check_svg(d), [], ok)
+        for bad in (svg("<script>1</script>"), svg("", ' onload="x()"'), svg("<foreignObject/>"), svg('<a href="javascript:x()"/>'),
+                    svg('<image href="https://x.org/a.png"/>'), svg('<animate attributeName="href" to="a"/>'),
+                    svg('<h:script xmlns:h="http://www.w3.org/1999/xhtml">1</h:script>'), svg("<path>"),
+                    svg('<rect style="fill:url(https://x.org/a)"/>'), '<?xml-stylesheet href="a.xsl"?>' + svg(""),
+                    '<!DOCTYPE svg [<!ENTITY x "y">]>' + svg("&x;"), '<?xml version="1.0" encoding="utf-7"?>' + svg("")):
+            d.write_text(bad)
+            self.assertTrue(R.check_svg(d), bad)
+        d.write_bytes(svg("<script>1</script>").encode("utf-16"))
+        self.assertTrue(R.check_svg(d))
 
     def test_explanation_and_video_rules(self):
         d = self.tmp / "c"
@@ -1449,17 +1667,24 @@ class Site(unittest.TestCase):
             run_.update(contributor="octocat", results_dir=None)
             f = run_["findings"][0]
             f.update(explanation=None, videos=None, links=[], contributor="octocat")
-            f["upstream_pr"].update(url="https://github.com/example/sim/pull/5", state="merged", author=None)
+            f["upstream_pr"].update(url="https://github.com/ARISE-Initiative/robosuite/pull/5", state="merged", author=None)
             twin = copy.deepcopy(f)
             twin["id"] = "s-R02"
             closed = copy.deepcopy(f)
             closed["id"] = "s-R03"
-            closed["upstream_pr"].update(url="https://github.com/example/sim/pull/6", state="closed")
+            closed["upstream_pr"].update(url="https://github.com/ARISE-Initiative/robosuite/pull/6", state="closed")
             run_["findings"] = [f, twin, closed]
             (tmp / f"registry/progress/{TB}").mkdir(parents=True)
             (tmp / f"registry/progress/{TB}/{TS}.json").write_text(json.dumps(rec))
             out = build(tmp)
             self.assertEqual(rows(out), [("1", "@octocat", "2", "1", "1"), ("2", "@Ido-Zuk-Git", "1", "0", "1")])
+            # a later record that names a PR the tracker already read does not take its credit
+            f["upstream_pr"].update(url="https://github.com/ARISE-Initiative/robosuite/pull/876", state=None)
+            run_["findings"] = [f]
+            lift = json.loads(LIFT.read_text())
+            self.assertTrue(lift["runs"][0]["findings"][0]["upstream_pr"]["author"])
+            (tmp / f"registry/progress/{TB}/{TS}.json").write_text(json.dumps(rec))
+            self.assertEqual(rows(build(tmp)), [("1", "@Ido-Zuk-Git", "1", "0", "2")])
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
         tmp = sandbox(Path(tempfile.mkdtemp(prefix="ss2r-lb0-")), lift=False)
@@ -1532,6 +1757,61 @@ class Site(unittest.TestCase):
             self.assertEqual(text.count("<details>"), 2)  # contract and agent signature, collapsed
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
+
+
+class Publishing(unittest.TestCase):
+    """What site/build.py serves from the site's own address, whatever the validator let through."""
+
+    def setUp(self):
+        sys.path.insert(0, str(REPO / "site"))
+        import build
+        self.tmp = Path(tempfile.mkdtemp(prefix="ss2r-pub-")).resolve()
+        self.addCleanup(shutil.rmtree, self.tmp, ignore_errors=True)
+        self.run_dir = self.tmp / "contributions/b/c/r"
+        self.run_dir.mkdir(parents=True)
+        self.site = build.Site(self.tmp, self.tmp / "dist", "https://github.com/o/r")
+
+    def href(self, name, text=None, **kw):
+        if text is not None:
+            (self.run_dir / name).write_text(text)
+        return self.site.file_href(f"contributions/b/c/r/{name}", "../", **kw)
+
+    def served(self):
+        return sorted(p.name for p in (self.tmp / "dist").rglob("*") if p.is_file())
+
+    def test_nothing_that_runs(self):
+        on_github = "https://github.com/o/r/blob/main/contributions/b/c/r/"
+        for name, text in (("x.html", "<p>"), ("x.xml", "<html xmlns='http://www.w3.org/1999/xhtml'/>"), ("x.js", "1"),
+                           ("bad.svg", "<svg onload='x()'/>")):
+            self.assertEqual(self.href(name, text), on_github + name)
+        self.assertEqual(self.served(), [])
+        self.assertEqual(self.href("ok.svg", "<svg/>"), "../files/contributions/b/c/r/ok.svg")
+        self.assertEqual(self.href("a.md", "x"), "../files/contributions/b/c/r/a.md")
+
+    def test_no_file_from_elsewhere(self):
+        (self.tmp / "private.txt").write_text("private")
+        (self.run_dir / "l.txt").symlink_to(self.tmp / "private.txt")
+        (self.tmp / "contributions/b/c/linked").symlink_to(self.run_dir)
+        (self.run_dir / "a.txt").write_text("x")
+        self.assertFalse(self.site.copy("contributions/b/c/r/l.txt"))
+        self.assertFalse(self.site.copy("contributions/b/c/linked/a.txt"))
+        self.assertFalse(self.site.copy("contributions/b/c/r/../../../../private.txt"))
+        self.assertIsNone(self.site.file_href("private.txt", ""))
+        self.assertIsNone(self.site.file_href("contributions/../private.txt", ""))
+        self.assertEqual(self.served(), [])
+
+    def test_policy_comes_first(self):
+        (self.run_dir / "fixes").mkdir()
+        (self.run_dir / "fixes/key.mp4").write_bytes(b"x")
+        (self.run_dir / "cases").mkdir()
+        doc = '\ufeff<!-- <head> --><html><head><title>t</title></head><video src="../fixes/key.mp4"></video><a href="x.html">x</a>'
+        (self.run_dir / "cases/x.html").write_text("<p>")
+        self.assertEqual(self.href("cases/e.html", doc, explanation=True), "../files/contributions/b/c/r/cases/e.html")
+        page = (self.tmp / "dist/files/contributions/b/c/r/cases/e.html").read_text()
+        self.assertRegex(page, r'^<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\';')
+        self.assertNotIn("\ufeff", page)
+        self.assertEqual(self.served(), ["e.html", "key.mp4"])   # its media, also from another folder of the run; no other page
+        self.assertIn("/blob/main/", self.href("r.html", '<p title="><meta http-equiv=refresh content=0>', explanation=True))
 
 
 class StartPrompt(unittest.TestCase):

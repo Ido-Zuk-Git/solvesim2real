@@ -28,9 +28,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Update PR states in registry/progress
+        id: track
+        continue-on-error: true   # it fails when a PR could not be read (deleted, say); the others are still updated
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 tools/track_prs.py
+        run: python3 tools/track_prs.py 2>&1 | tee /tmp/track.txt; exit "${PIPESTATUS[0]}"
       - name: Check the result
         id: check
         continue-on-error: true
@@ -47,6 +49,24 @@ jobs:
             listed in `registry/progress/` and updated their state, merge date and author.
           add-paths: registry/progress
           delete-branch: true
+      - name: Report pull requests that could not be read
+        if: steps.track.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITLE: "PR tracker: some upstream pull requests could not be read"
+        run: |
+          echo "::warning::$TITLE"
+          if [ -n "$(gh issue list --state open --limit 200 --json title --jq '.[] | select(.title == env.TITLE) | .title')" ]; then
+            exit 0   # already reported
+          fi
+          {
+            echo "The daily PR tracker could not read these; it updated the others. Close this issue once the record is corrected."
+            echo
+            echo '```'
+            tail -50 /tmp/track.txt
+            echo '```'
+          } > /tmp/track-issue.md
+          gh issue create --title "$TITLE" --body-file /tmp/track-issue.md
       - name: Report a failed check
         if: steps.check.outcome == 'failure'
         env:

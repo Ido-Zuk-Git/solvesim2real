@@ -14,7 +14,7 @@ and `cases[].id` are required; [`schema/benchmark.schema.json`](schema/benchmark
  license, robots[], used_by[], recent, selection_exception, n_cases, case_unit, case_list_source, case_list_complete,
  cases: [{id, name, suite, description}], notes, saturation {status, best_reported, source, note}}
 ```
-`simulator_repo` is one URL, the simulator's source repository (more detail goes in `notes`); `tools/init_workspace.py` copies it into the workspace's `SIMULATION.json`. `website` is the benchmark's own site (its homepage, or its repository when it has none); the website has no page per
+`simulator_repo` is one URL, the simulator's source repository (more detail goes in `notes`); a run works on, and sends corrections to, `repo`, `simulator_repo` or one of the optional `upstream_repos[]` (e.g. the physics engine's), which a maintainer adds; `tools/init_workspace.py` copies it into the workspace's `SIMULATION.json`. `website` is the benchmark's own site (its homepage, or its repository when it has none); the website has no page per
 benchmark and links each benchmark there, in a new tab. An optional `saturation {status, best_reported, source, note}` says whether top models still leave
 room on the standard protocol (`status`: not_saturated, saturated, borderline, no_standard_score for a
 training suite without a standard score, unknown when no recent score was found). `selection_exception`
@@ -61,7 +61,14 @@ runs[]: id, framework {id, version, commit}, contributor, status, started, updat
 - The state of a simulation (**open, in progress, finding verified, PR open, PR merged**) and the
   counters are derived from the findings, never stored (`tools/ss2r_registry.py`: `status`, `counters`).
 - `upstream_pr.state`, `created_at`, `merged_at`, `closed_at`, `author` and `last_checked` are
-  written by `tools/track_prs.py`. A contributor sets only the `url`.
+  written by `tools/track_prs.py`. A contributor sets only the `url` (`tools/check_ownership.py`
+  refuses the rest), and a run is credited to whoever opens its pull request.
+- Ids start with a letter or digit and hold at most 64 of `A-Za-z0-9._-`; a record is at most 1 MB.
+
+## `vouched.json`: runs whose finding texts may reach agents
+`{"runs": ["<benchmark>/<case slug>/<run id>", ...]}`: a maintainer has read the titles and claims of these
+runs' findings. `tools/init_workspace.py` hands every new run the findings already known on its simulator,
+and agents that can run commands read them; for a run that is not listed it leaves title and claim out.
 
 `progress/robosuite/lift.json` is the run the Physicist–Judge Loop was developed on: robosuite Lift
 (scene `cube_lifting`). Its finding was verified by @Ido-Zuk-Git and its correction was sent upstream as

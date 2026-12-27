@@ -37,10 +37,10 @@ flowchart LR
 | Folder | What it holds |
 |---|---|
 | [`frameworks/`](frameworks/README.md) | The frameworks and **the framework contract** (per finding: an explanation file, before/after videos, a human verification before any upstream PR). Each framework has its own README, a manifest and its own way of asking which agents to use. The first is the [Physicist–Judge Loop](frameworks/physicist-judge-loop/README.md); more are welcome. |
-| [`registry/`](registry/README.md) | `benchmarks/`: the launch set, with all their cases ([how they were chosen](registry/SOURCES.md)). `progress/`: one record per simulation that has work on it. `removed.json`: benchmarks removed as saturated. `schema/`: the JSON Schemas. |
+| [`registry/`](registry/README.md) | `benchmarks/`: the launch set, with all their cases ([how they were chosen](registry/SOURCES.md)). `progress/`: one record per simulation that has work on it. `removed.json`: benchmarks removed as saturated. `vouched.json`: runs whose finding texts a maintainer has read. `schema/`: the JSON Schemas. |
 | [`contributions/`](contributions/README.md) | The results of each run (cases, evidence, fixes), size-limited; heavy files are linked. |
 | [`agents/`](agents/README.md) | Shared command templates for coding-agent CLIs (Claude Code, Codex, ...), marked tested or untested. |
-| [`tools/`](tools) | `init_workspace.py`, `validate.py` (the CI check), `track_prs.py` (follows upstream PRs until merged). |
+| [`tools/`](tools) | `open_cases.py` (which cases are open), `init_workspace.py`, `validate.py` (the CI check), `track_prs.py` (follows upstream PRs until merged). |
 | [`site/`](site) | The static website generator (`python3 site/build.py`). |
 
 ## Quickstart

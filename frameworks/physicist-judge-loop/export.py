@@ -43,7 +43,8 @@ finding has reached an end (sent, rejected, not a bug, withdrawn, stopped) and n
 good before that (for example after the Scout) is "active", which keeps its case taken, unless you say --ended: then it
 is "finished", its findings keep the state they reached, and a launch that was cut off counts as failed.  In copied text the
 workspace path becomes <workspace>, any other path under your home directory becomes <its last part>, and a path under
-/tmp becomes <tmp>/<its last part>.
+/tmp becomes <tmp>/<its last part>.  A credential (an API key, an access token, a private key) becomes <removed: kind>, and
+the files it was in are listed; check a video's frames and a picture yourself.
 Then run `python3 tools/validate.py` in PATH and open the pull request (CONTRIBUTING.md).
 """
 from __future__ import annotations
@@ -63,6 +64,7 @@ HERE = FW                              # the workspace's pjl/ (set by --workspac
 WS = HERE.parent
 RAW_WS = Path(os.path.abspath(__file__)).parent.parent
 sys.path.insert(0, str(FW / "lib"))
+from leaks import redact   # noqa: E402
 from paths import path_aliases   # noqa: E402
 MAX_FILE = 3_000_000
 SKIP_DIRS = {"runs", "__pycache__", ".git"}
@@ -139,11 +141,11 @@ def utc(t):
     return d.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
-SAFE_ID = re.compile(r"^[A-Za-z0-9._-]+$")
+SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 
 def safe_id(x: str) -> bool:
-    return bool(SAFE_ID.match(x or "")) and ".." not in x and x not in (".",)
+    return bool(SAFE_ID.fullmatch(x or "")) and ".." not in x
 
 
 def slug(case_id) -> str:
@@ -239,6 +241,16 @@ def scrub(text: str) -> str:
     return TMP_PATH.sub(lambda m: _last(m, "<tmp>/") if m.group(1) else "<tmp>", text)
 
 
+REMOVED: list[str] = []   # "<file>: <kind>" of each credential taken out of what is written, to tell the user
+
+
+def publishable(text: str, where: str) -> str:
+    """scrub(), and credentials replaced by <removed: kind>."""
+    text, kinds = redact(scrub(text))
+    REMOVED.extend(f"{where}: {k}" for k in kinds)
+    return text
+
+
 PRIVATE_RECORDS = ("history.md", "lessons.md", "launches.jsonl", "UPLIFT.md", "SCENE.md")   # stay in the workspace
 ABOUT = """# About these files
 
@@ -258,7 +270,8 @@ after the run.
 - `verdict.md` and `send_verdict.md` hold only the human's decision and its date.
 """
 ENDED = ("sent", "rejected", "not_a_bug", "withdrawn", "stopped")   # a finding that needs nothing more from the run
-TEXT = (".md", ".json", ".jsonl", ".diff", ".html", ".txt", ".csv", ".py", ".svg", ".sh")
+TEXT = (".md", ".json", ".jsonl", ".diff", ".patch", ".html", ".htm", ".txt", ".log", ".csv", ".tsv", ".py", ".svg", ".sh",
+        ".yaml", ".yml", ".toml", ".cfg", ".ini", ".xml", ".urdf")
 CITING = (".md", ".html", ".txt", ".py", ".sh")   # the files whose mentions of other files are followed
 CORE = {"cases": ("case.md", "ruling.md", "review.md", "verdict.md", "explanation.html", "demo.diff", "base.diff",
                   "evidence/key.mp4", "WITHDRAWN.md", "BLOCKED.md"),
@@ -674,6 +687,8 @@ def main(argv=None) -> int:
     for what, x in (("--benchmark", a.benchmark), ("--case (as a folder name)", slug(a.case)), ("--run-id", run_id)):
         if not safe_id(x):
             sys.exit(f"export.py: {what} {x!r}: only letters, digits, '.', '_' and '-' (and no '..')")
+    if len(run_id) > 64:
+        sys.exit(f"export.py: --run-id {run_id!r} is longer than 64 characters")
     rd = f"contributions/{a.benchmark}/{slug(a.case)}/{run_id}"
     dest = repo / rd
     if not dest.resolve().is_relative_to((repo / "contributions").resolve()):
@@ -727,7 +742,7 @@ def main(argv=None) -> int:
                     o_rel = o.split("/", 2)[2] if o.count("/") >= 2 else o
                     t = re.sub(r"(?<![\w.-])((?:[\w$.-]+/)*" + re.escape(o_rel) + r"/?)(?![\w.-]*[\w-])",
                                r"\1 (not included)", t)
-                t = scrub(t)
+                t = publishable(t, rel)
                 if src.suffix in (".sh", ".py"):   # a default path that only existed on the run's machine: required now
                     t = re.sub(r"\$\{(\w+):-<tmp>/([^}]*)\}", r"${\1:?set \1 to your folder like \2}", t)
                 out.write_text(t, encoding="utf-8")
@@ -735,7 +750,7 @@ def main(argv=None) -> int:
                 shutil.copy2(src, out)
         if keep:
             notes = HERE / "export_notes.md"   # the orchestrator's notes for readers (known issues), if any
-            (dest / "README.md").write_text(ABOUT + ("\n## Notes on this run\n\n" + scrub(notes.read_text(encoding="utf-8")).strip()
+            (dest / "README.md").write_text(ABOUT + ("\n## Notes on this run\n\n" + publishable(notes.read_text(encoding="utf-8"), "export_notes.md").strip()
                                                      + "\n" if notes.is_file() else ""), encoding="utf-8")
         if omitted:
             (dest / "LINKS.md").write_text("# Files not in this folder\nEach was over the size limit; host it elsewhere "
@@ -847,8 +862,12 @@ def main(argv=None) -> int:
     rec["runs"] = [r for r in rec["runs"] if r["id"] != run_id] + [run]
     rec_path.parent.mkdir(parents=True, exist_ok=True)
     text = json.dumps(rec, indent=2, ensure_ascii=False)
-    rec_path.write_text(scrub(text) + "\n", encoding="utf-8")
+    rec_path.write_text(publishable(text, "the progress record") + "\n", encoding="utf-8")
     print(f"record: {rec_path}")
+    if REMOVED:
+        print("export.py: credentials were found in the workspace and removed from the export:\n" +
+              "".join(f"  {x}\n" for x in dict.fromkeys(REMOVED)) +
+              "They are still in the workspace and its agent transcripts: revoke any that was shared or published.", file=sys.stderr)
     return 0
 
 

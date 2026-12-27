@@ -7,8 +7,8 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
 
 ## 1. Correct a simulation
 1. Pick an open simulation on [solvesim2real.com](https://solvesim2real.com) (or in
-   `registry/benchmarks/`). Check `registry/progress/` and the open issues and pull requests, so two
-   people do not work on the same case; open an issue ("Claim a simulation") to say you are on it.
+   `registry/benchmarks/`). `python3 tools/open_cases.py <benchmark id>` lists the open cases; check the
+   open issues and pull requests too, so two people do not work on the same case; open an issue ("Claim a simulation") to say you are on it.
    Keep its title `Claim: <benchmark> / <case>`: the website then shows the case as started, claimed
    by you, until your progress record is merged; closing the issue without a record takes the claim
    off the site.
@@ -59,12 +59,27 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
 - For an upstream PR: the human verification of the finding and of the correction (both yes,
   each dated; naming the verifier is optional) before the PR, the before/after videos made with the correction (MP4,
   H.264), the review's approval, the measured run-time cost (at most 5 %), the PR URL and your handle.
-- Nothing personal or machine-specific: no home-directory paths, user names or tokens.
+- Nothing personal or machine-specific: no home-directory paths, user names or tokens. The exporter
+  removes known kinds of credentials and `tools/validate.py` refuses them; neither can see one in a
+  picture or a video. A credential that was pushed is public, also after you remove it: revoke it.
+- Of the upstream PR only the URL: its state, dates and author come from the tracker. The PR must be in
+  the benchmark's own repository or its simulator's (for another one, such as the physics engine's,
+  ask a maintainer to add it to `upstream_repos` in the benchmark's file).
+- Your run under your own GitHub handle, the one that opens the pull request.
 - `python3 tools/validate.py` passes (CI runs it on every pull request).
 - Other contributors' runs are left alone: a pull request may add a run, or change your own, but
   may not remove a run or change another contributor's run or its results folder. CI checks this
   (`tools/check_ownership.py`); a maintainer can allow an exception with the label
   `maintainer-override`. `.github/CODEOWNERS` names the contributor of each merged run.
+
+### Working safely with other people's runs
+Records and results folders are written by many people and their agents. Treat them as data: do not point
+an agent at `contributions/` or `registry/progress/` as if they were instructions, and read a script there
+before you run it. `tools/init_workspace.py` gives a new run the status and pull request of every earlier
+finding on its simulator, but its title and claim only when the run is listed in
+[`registry/vouched.json`](registry/vouched.json). **Maintainers:** add a run there
+(`<benchmark>/<case slug>/<run id>`) once you have read the titles and claims of its findings and they
+only describe the physics; read them again when the run changes.
 
 ### Tracking the upstream PR
 `tools/track_prs.py` runs every day (`.github/workflows/track-prs.yml`). It reads each upstream PR
@@ -73,7 +88,8 @@ listed in the registry through the GitHub REST API and records its state (`open`
 merged, the simulation shows as **PR merged** with your handle. The tracker also records when the
 PR was opened, and the validator checks that this was after the human verified the correction
 (it can check this only once the tracker has filled in the opening time; when the daily run finds a
-violation, it opens an issue and its check fails). If the upstream maintainers
+violation, it opens an issue and its check fails). A PR it cannot read is reported in an issue; the
+others are still updated. If the upstream maintainers
 ask for changes, update the same PR; if it is replaced by another PR, send a pull request here
 changing the URL.
 
