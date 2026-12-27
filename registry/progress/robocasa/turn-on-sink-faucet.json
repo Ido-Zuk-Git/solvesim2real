@@ -416,7 +416,7 @@
           "correction": {
             "id": "turn_on_sink_faucet-F01",
             "status": "approved",
-            "diff": "contributions/robocasa/turn-on-sink-faucet/2026-12-26-shahar-ship-it-r1/fixes/turn_on_sink_faucet-F01/fix.diff",
+            "diff": "contributions/robocasa/turn-on-sink-faucet/2026-12-26-shahar-ship-it-r1/fixes/turn_on_sink_faucet-F01/evidence/robocasa_fix.patch",
             "branch": null,
             "review": {
               "outcome": "approve",
