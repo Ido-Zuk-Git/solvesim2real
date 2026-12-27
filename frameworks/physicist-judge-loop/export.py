@@ -132,16 +132,29 @@ ATTRIBUTION = re.compile(r"^[^\n]*(?:🤖|Generated with \[?(?:Claude|Codex|Curs
                          re.M | re.I)
 
 
+def when(t):
+    """An ISO time (with or without an offset, or a bare date) -> an aware datetime; None if absent or not a time.
+    A bare date is UTC midnight, the same instant utc() and the launch-day logic use."""
+    if not t:
+        return None
+    s = str(t).strip()
+    try:
+        d = datetime.datetime.fromisoformat(s.replace("Z", "+00:00"))
+    except (TypeError, ValueError):
+        return None
+    if d.tzinfo:
+        return d
+    if len(s) <= 10:
+        return d.replace(tzinfo=datetime.timezone.utc)
+    return d.astimezone()
+
+
 def utc(t):
     """An ISO time with an offset -> the same instant in UTC ("...Z"); a bare date or None is kept."""
     if not t or len(str(t)) <= 10:
         return t
-    try:
-        d = datetime.datetime.fromisoformat(str(t).replace("Z", "+00:00"))
-    except ValueError:
-        return t
-    d = d if d.tzinfo else d.astimezone()
-    return d.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    d = when(t)
+    return d.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ") if d else t
 
 
 SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
@@ -206,7 +219,8 @@ def read_launches(logs: Path, tested_ids: set) -> list[dict]:
                     "start": iso_mtime(err) if err.exists() else None, "end": None, "seconds": None, "exit": None,
                     "agent": None, "recorded": False, "last_write": iso_mtime(t),
                     "has_txt": t.with_suffix(".txt").exists()})
-    out.sort(key=lambda r: r["start"] or "")
+    out.sort(key=lambda r: (when(r["start"]) is not None,
+                            when(r["start"]) or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)))
     return out
 
 
@@ -626,13 +640,6 @@ def main(argv=None) -> int:
                                      "exit": l["exit"], "note": note}], "note": note})
     human = {"cli": "human", "model": None, "tested_template": None}
 
-    def when(t):  # launch lines and file times may carry different UTC offsets: compare instants, not strings
-        try:
-            d = datetime.datetime.fromisoformat(t)
-            return d if d.tzinfo else d.astimezone()
-        except (TypeError, ValueError):
-            return None
-
     def place(ph, at=None):   # at: the instant that orders it (a decision file's time); the record keeps the day
         t = when(at or ph["started"])
         ph["_at"] = at or ph["started"]
@@ -840,7 +847,10 @@ def main(argv=None) -> int:
                findings and all(f["status"] in ENDED for f in findings) and not any(p["status"] == "running" for p in phases))
            else "active",
            "started": min(starts, key=lambda t: utc(t) if len(t) > 10 else t + "T00:00:00Z") if starts else None,
-           "updated": max([p.get("ended") or p.get("started") or "" for p in phases] or [""]) or None,
+           "updated": max([p.get("ended") or p.get("started") for p in phases
+                           if p.get("ended") or p.get("started")] or [None],
+                          key=lambda t: (when(t) is not None,
+                                         when(t) or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc))),
            "simulator": simulator, "phases": phases, "findings": findings,
            "candidates": [{"id": f"{k['id']}" + (f" (round {k['round']})" if len({x['round'] for x in candidates}) > 1 else ""),
                            "title": k["title"]} for k in candidates] or None,
