@@ -32,23 +32,6 @@ def choose_agents():
     return mod
 
 
-def budget_timeout(role, pjl):
-    """-> the timeout in seconds from pjl/config.json budget_minutes, or None (no timeout)."""
-    try:
-        cfg = json.loads((pjl / "config.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        cfg = {}
-    if not isinstance(cfg, dict) or "budget_minutes" not in cfg:
-        minutes = None
-    elif isinstance(cfg["budget_minutes"], dict):
-        minutes = cfg["budget_minutes"].get(role)
-    else:
-        minutes = None
-    if isinstance(minutes, bool) or not isinstance(minutes, (int, float)) or minutes <= 0:
-        return None
-    return minutes * 60
-
-
 def reader_agent(ch, lib, agent=None, model=None):
     """-> (agent dict, model): flags, else config.json "reader", else the investigator's agent and its small model."""
     try:
@@ -118,7 +101,7 @@ def main():
         print("reader.py: rendering the page failed (see above)", file=sys.stderr)
         return 4
     rc = lib.run(agent, model, prompt, ws, logs, "reader", record={"page": str(page), "report": str(report)},
-                 timeout=budget_timeout("reader", HERE))
+                 timeout=ch.hard_limit("reader", HERE))
     print(report if report.is_file() else f"reader.py: the reader wrote no report (exit {rc}); see {logs}")
     return rc if report.is_file() else (rc or 1)
 

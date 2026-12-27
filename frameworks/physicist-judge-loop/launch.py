@@ -19,7 +19,8 @@ The investigator, judge and corrector need --case, the reviewer --fix; the judge
 reviewer's fix must exist (checked also with --dry-run).  The corrector and the reviewer are not launched when the fix's
 review is already final (`## outcome` of pjl/fixes/<fix>/fix_review.md is approve or reject; the corrector's fix is the
 one of its case's round, <scene>-RNN -> <scene>-FNN): there is nothing left for them to do.  --force launches anyway.
-Prints the .txt path; exits with the agent's exit code (2 bad arguments or no agent chosen, 3 another role is running).
+Prints the .txt path; exits with the agent's exit code (2 bad arguments or no agent chosen, 3 another role is running,
+124 the role was stopped at its hard limit: README, "Workspace settings").
 """
 import argparse
 import importlib.util
@@ -31,24 +32,6 @@ from pathlib import Path
 ROLES = ("uplift", "scout", "investigator", "judge", "corrector", "reviewer")
 NEEDS = {"investigator": "case", "judge": "case", "corrector": "case", "reviewer": "fix"}   # the id each role works on
 MUST_EXIST = {"judge", "corrector", "reviewer"}   # the Investigator makes its case folder; the others need it
-DEFAULT_BUDGET_MINUTES = {"uplift": 90, "scout": 75, "investigator": 60}
-
-
-def budget_timeout(role, pjl):
-    """-> the timeout in seconds from pjl/config.json budget_minutes, or None (no timeout)."""
-    try:
-        cfg = json.loads((pjl / "config.json").read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        cfg = {}
-    if not isinstance(cfg, dict) or "budget_minutes" not in cfg:
-        minutes = DEFAULT_BUDGET_MINUTES.get(role)
-    elif isinstance(cfg["budget_minutes"], dict):
-        minutes = cfg["budget_minutes"].get(role)
-    else:
-        minutes = None
-    if isinstance(minutes, bool) or not isinstance(minutes, (int, float)) or minutes <= 0:
-        return None
-    return minutes * 60
 
 
 def check_ids(role, case, fix, pjl):
@@ -155,7 +138,7 @@ def main():
     if a.role == "scout":
         record["round"] = round_of(a.note)
     return lib.run(agent, model, prompt, ws, pjl / "logs", a.role, record=record,
-                   timeout=budget_timeout(a.role, pjl))
+                   timeout=ch.hard_limit(a.role, pjl))
 
 
 if __name__ == "__main__":

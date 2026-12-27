@@ -8,6 +8,9 @@
     "corrector": null,
     "reviewer": null
   },
+  "hard_limit_minutes": {
+    "_comment": "minutes after which pjl/launch.py stops a role that still runs, e.g. \"uplift\": 400; null = never. A role not named here is stopped after 3 times its budget, and never when it has none"
+  },
   "runtime_limit_pct": 5,
   "cost_seeds": 10,
   "flip_seeds": 10,

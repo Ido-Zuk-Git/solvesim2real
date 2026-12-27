@@ -25,6 +25,7 @@ output, tested: false until a framework has run its roles with it), or a custom 
 """
 from __future__ import annotations
 
+import contextlib
 import datetime
 import fcntl
 import json
@@ -34,6 +35,7 @@ import shutil
 import signal
 import subprocess
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -147,28 +149,49 @@ def final_message(raw: str, output: str, final_file: Path | None):
 
 
 def _stop_group(proc: subprocess.Popen, grace: float = 2.0) -> None:
-    """Stop the process and every process in its process group: SIGTERM, then SIGKILL."""
+    """Stop the process and every process in its process group: SIGTERM, then SIGKILL (also when interrupted meanwhile)."""
+    def send(sig):
+        try:
+            os.killpg(proc.pid, sig)
+        except (ProcessLookupError, PermissionError):   # macOS: PermissionError when only zombies are left
+            pass
+
     try:
-        os.killpg(proc.pid, signal.SIGTERM)
-    except ProcessLookupError:
+        send(signal.SIGTERM)
+        proc.wait(timeout=grace)
+    except subprocess.TimeoutExpired:
         pass
+    finally:
+        send(signal.SIGKILL)
     try:
         proc.wait(timeout=grace)
     except subprocess.TimeoutExpired:
         pass
+
+
+@contextlib.contextmanager
+def _signals_as_exit():
+    """SIGTERM and SIGHUP end the launcher as an exception, like Ctrl-C, so that it stops its agent first."""
+    def leave(signum, frame):
+        raise SystemExit(128 + signum)
+
+    old = {}
+    if threading.current_thread() is threading.main_thread():   # only there may handlers be set
+        for s in (signal.SIGTERM, signal.SIGHUP):
+            if signal.getsignal(s) is signal.SIG_DFL:   # not one that is ignored (nohup) or handled by the caller
+                old[s] = signal.signal(s, leave)
     try:
-        os.killpg(proc.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    try:
-        proc.wait(timeout=grace)
-    except subprocess.TimeoutExpired:
-        pass
+        yield
+    finally:
+        for s, h in old.items():
+            signal.signal(s, h)
 
 
 def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: str, record: dict | None = None,
         timeout: float | None = None) -> int:
-    """Start one agent; returns its exit code (3: another launch holds the lock of this log directory, 124: timeout)."""
+    """Start one agent; returns its exit code (3: another launch holds the lock of this log directory, 124: stopped
+    after timeout seconds).  The agent runs in a process group of its own, which is stopped as a whole at the timeout and
+    when the launcher itself is interrupted (Ctrl-C, SIGTERM, SIGHUP)."""
     ws, logs = Path(ws).resolve(), Path(logs)
     logs.mkdir(parents=True, exist_ok=True)
     lock = open(logs / ".lock", "a")
@@ -184,7 +207,7 @@ def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: st
     t0, start = time.monotonic(), datetime.datetime.now().astimezone().isoformat(timespec="seconds")
     timed_out = False
     try:
-        with open(f"{base}.jsonl", "wb") as out, open(f"{base}.err", "wb") as err:
+        with open(f"{base}.jsonl", "wb") as out, open(f"{base}.err", "wb") as err, _signals_as_exit():
             proc = subprocess.Popen(argv, cwd=ws, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
                                     start_new_session=True)
             try:
@@ -193,6 +216,9 @@ def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: st
                 timed_out = True
                 _stop_group(proc)
                 rc = 124
+            except BaseException:   # Ctrl-C reaches only the launcher: the agent is in another process group
+                _stop_group(proc)
+                raise
     except OSError as e:
         print(f"agentlib: cannot start {argv[0]}: {e}", file=sys.stderr)
         rc = 127
@@ -206,6 +232,7 @@ def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: st
            "seconds": round(time.monotonic() - t0, 1), "exit": rc, "cmd": shown, **info}
     if timed_out:
         rec["timed_out"] = True
+        print(f"agentlib: {phase} stopped: still running after {timeout / 60:g} minutes", file=sys.stderr)
     with open(logs / "launches.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     print(f"{base}.txt")

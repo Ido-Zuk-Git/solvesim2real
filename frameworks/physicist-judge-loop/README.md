@@ -257,7 +257,9 @@ Uplift, Scout, Corrector or Reviewer pauses the loop for the human; a blocked In
 ends the round with outcome `blocked`.
 
 Budgets per role: `budget_minutes` in `pjl/config.json` (defaults: Uplift 90, Scout 75,
-Investigator 60 minutes per round; none set for the others).
+Investigator 60 minutes per round; none set for the others). A role keeps its budget itself and may
+need more; `launch.py` stops one that still runs after 3 times its budget (`hard_limit_minutes`,
+"Workspace settings").
 
 Two records, both append only: `pjl/history.md` says what happened (one entry per round: the
 candidate, its parts, the outcome, the reason, the fix and its review outcome), so the next Scout
@@ -482,7 +484,8 @@ memory; with more memory, raise `PJL_CAP_MAX` and `PJL_SLOTS` together.
 
 ## Workspace settings
 `pjl/config.json` holds the defaults a workspace may change: the time budget of each role
-(`budget_minutes`), the run-time limit of a fix (`runtime_limit_pct`, default 5), the number of
+(`budget_minutes`), the minutes after which a role that still runs is stopped, as it probably hangs (`hard_limit_minutes`:
+per role, also `reader`; null = never; default 3 times the budget, never without one; the exit code is then 124), the run-time limit of a fix (`runtime_limit_pct`, default 5), the number of
 seeds of a cost measurement (`cost_seeds`; a scene with fewer seeds repeats them) and of a flip test (`flip_seeds`), the number of runs
 per side of a comparison in a non-deterministic scene (`repeats`, rule 10), and of the Uplift's logged comparison
 (`uplift_logged_seeds`), the size limit of a video, the
