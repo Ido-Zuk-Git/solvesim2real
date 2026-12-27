@@ -32,8 +32,8 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
 4. **Only after you verified the correction, open the upstream pull request to the simulator
    yourself**, from your own account (or let the agent open it, on your explicit instruction). No
    agent opens it on its own. Your GitHub handle is the credit.
-5. At the end of the run the framework asks you what should change in it and prepares an
-   improvement pull request to this repository; send it if you want to (path 2).
+5. At the end of the run the framework asks you what should change in it and writes an improvement
+   proposal, the text of an issue here; read it, and open the issue if you want to (path 2).
 6. Export the run and open a pull request here. For the Physicist–Judge Loop:
    ```
    cd ../my-workspace
