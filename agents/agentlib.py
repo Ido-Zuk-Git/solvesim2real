@@ -28,8 +28,10 @@ from __future__ import annotations
 import datetime
 import fcntl
 import json
+import os
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import time
@@ -144,8 +146,29 @@ def final_message(raw: str, output: str, final_file: Path | None):
     return None, {}
 
 
-def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: str, record: dict | None = None) -> int:
-    """Start one agent; returns its exit code (3: another launch holds the lock of this log directory)."""
+def _stop_group(proc: subprocess.Popen, grace: float = 2.0) -> None:
+    """Stop the process and every process in its process group: SIGTERM, then SIGKILL."""
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except ProcessLookupError:
+        pass
+    try:
+        proc.wait(timeout=grace)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(proc.pid, signal.SIGKILL)
+    except ProcessLookupError:
+        pass
+    try:
+        proc.wait(timeout=grace)
+    except subprocess.TimeoutExpired:
+        pass
+
+
+def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: str, record: dict | None = None,
+        timeout: float | None = None) -> int:
+    """Start one agent; returns its exit code (3: another launch holds the lock of this log directory, 124: timeout)."""
     ws, logs = Path(ws).resolve(), Path(logs)
     logs.mkdir(parents=True, exist_ok=True)
     lock = open(logs / ".lock", "a")
@@ -159,9 +182,17 @@ def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: st
     final = Path(f"{base}.final")
     argv, shown = build_argv(a, model, prompt, ws, final)
     t0, start = time.monotonic(), datetime.datetime.now().astimezone().isoformat(timespec="seconds")
+    timed_out = False
     try:
         with open(f"{base}.jsonl", "wb") as out, open(f"{base}.err", "wb") as err:
-            rc = subprocess.run(argv, cwd=ws, stdin=subprocess.DEVNULL, stdout=out, stderr=err).returncode
+            proc = subprocess.Popen(argv, cwd=ws, stdin=subprocess.DEVNULL, stdout=out, stderr=err,
+                                    start_new_session=True)
+            try:
+                rc = proc.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                timed_out = True
+                _stop_group(proc)
+                rc = 124
     except OSError as e:
         print(f"agentlib: cannot start {argv[0]}: {e}", file=sys.stderr)
         rc = 127
@@ -173,6 +204,8 @@ def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: st
            "model": model or None, "tested": bool(a.get("tested")), "start": start,
            "end": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
            "seconds": round(time.monotonic() - t0, 1), "exit": rc, "cmd": shown, **info}
+    if timed_out:
+        rec["timed_out"] = True
     with open(logs / "launches.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     print(f"{base}.txt")
