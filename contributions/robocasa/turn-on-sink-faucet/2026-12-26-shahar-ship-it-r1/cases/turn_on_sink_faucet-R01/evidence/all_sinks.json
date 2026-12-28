@@ -1,0 +1,7 @@
+{
+ "sink_models": 50,
+ "joints": {
+  "handle_temp_joint range=-0.7853981633974483 0.7853981633974483 armature=2 frictionloss=1 damping=0.5 solimpfriction=None": 50,
+  "handle_joint range=0 0.5 armature=2 frictionloss=1 damping=0.5 solimpfriction=None": 50
+ }
+}

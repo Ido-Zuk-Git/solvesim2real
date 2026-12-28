@@ -152,5 +152,10 @@
     "best_reported": "n/a",
     "source": "https://robosuite.ai/",
     "note": "Simulation framework / RL env suite; policy evaluations are reported through robomimic, MimicGen, LIBERO, RoboCasa rather than a robosuite score."
+  },
+  "activity": {
+    "status": "dormant",
+    "checked": "2026-12-27",
+    "note": "No commit on main and no pull request merged since 2026-07-11; about 90 are open. It has merged in batches before, so corrections may still be taken later."
   }
 }

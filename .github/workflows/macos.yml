@@ -1,0 +1,33 @@
+# The checks of validate.yml on macOS, where the tools are used too.  A workflow of its own, and not required before a
+# merge: GitHub sometimes has no macOS machine for it, and the job is then cancelled after a while.  In validate.yml that
+# made the whole run on main fail, and automatic merging wait.  Look at its result before merging a change to the tools.
+name: macOS
+on:
+  pull_request:
+    paths-ignore: ["contributions/**", "registry/progress/**"]
+  push:
+    branches: [main]
+    paths-ignore: ["contributions/**", "registry/progress/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: macos-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  macos:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Registry, results folders and frameworks
+        run: python3 tools/validate.py
+      - name: Unit tests (no agents, no simulations, no network)
+        run: python3 -m unittest discover -s tests -v
+      - name: Site builds
+        run: python3 site/build.py --no-cname --out "$RUNNER_TEMP/site"
