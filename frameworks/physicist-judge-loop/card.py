@@ -521,9 +521,14 @@ def check_explanation(doc: str) -> tuple[list[str], str, bool]:
             "left out of the embedded explanation (not on the card's list of allowed elements, attributes and link "
             "types): " + html.escape(", ".join(others[:20]))
         )
-    ext = re.findall(r"""(?<![\w-])src\s*=\s*["']\s*((?:https?:)?//[^"'\s]*)""", d, re.I)
+    ext = re.findall(r"""(?<![\w-])src\s*=\s*["']?\s*((?:https?:)?//[^"'\s>]*)""", d, re.I)
     if ext:
         notes.append("external src in the explanation (network use is not allowed): " + html.escape(", ".join(ext[:5])))
+    ext_links = re.findall(r"""<link\b[^>]*\bhref\s*=\s*["']?\s*((?:https?:)?//[^"'\s>]*)""", d, re.I)
+    if ext_links:
+        notes.append(
+            "external link resource in the explanation (network use is not allowed): " + html.escape(", ".join(ext_links[:5]))
+        )
     if re.search(r"<marker\b", d, re.I) or re.search(r"url\(\s*[\"']?#", d, re.I) or re.search(r"<use\b", d, re.I):
         notes.append("the explanation uses &lt;marker&gt;, url(#id) or &lt;use&gt; (id references; draw arrowheads as paths)")
     if re.search(r"</template", d, re.I):
