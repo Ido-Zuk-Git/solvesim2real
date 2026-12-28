@@ -84,6 +84,13 @@ leave the evidence for each in `fix.md`:
    upstream head is still the pinned commit, nothing more to check. If it has moved, check what
    changed since in the files of each part (`git log --oneline <pin>..FETCH_HEAD -- <files>`); if a
    part is already fixed upstream, say so in `fix.md`.
+   **Open pull requests.** When the branch is final (after step 5), list the open upstream pull requests that change a file
+   of the fix, and every fix of this workspace that is sent but not merged. For each: `git -C pjl/fixes/runs/upstream fetch
+   origin pull/<n>/head` and `git -C pjl/fixes/runs/upstream merge-tree --write-tree --name-only pjl/<fix-id> FETCH_HEAD`
+   (git 2.38 or newer; exit 1: they conflict, and the files are listed). When one that corrects the same part merges
+   cleanly, also run the new tests of both on the merged code: fixes that merge without a conflict can still break each
+   other's tests. Write each result in `## upstream_status`; when they conflict or a test fails, `## pr_text` names the
+   other pull request and says what the one merged second must change.
 3. **Level (F3).** Trace the cause down to where it lives. For each level, from the most
    fundamental: engine, simulator core, model defaults, special case: one design alternative,
    what it would change, whether it is feasible and acceptable, and why it is or is not chosen.

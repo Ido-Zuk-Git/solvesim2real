@@ -608,6 +608,7 @@ Branch `pjl/<scene>-FNN` in `pjl/fixes/runs/upstream` (and/or the engine clone `
 
 ## upstream_status
 <Upstream head at fix time (commit <sha>): the pinned commit, or what changed since in the files of each part and whether the part is still there. Related issues/PRs with links, or "none found" and what you searched.>
+- open PR <URL> | <the files both change> | <merges cleanly | conflicts in ...> | <the new tests of both on the merged code: pass | which fail | not needed: why>
 
 ## tests
 <The `suite.py` command and its line: counts before and after, every changed test; any new test.>
