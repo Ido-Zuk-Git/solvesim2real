@@ -953,6 +953,23 @@ class SuiteSplit(unittest.TestCase):
             self.assertEqual((code, out["sample"]["disagree"], len(out["sample"]["logs"])), (0, [], 2))
 
 
+@unittest.skipUnless(importlib.util.find_spec("pytest"), "needs pytest")
+class SuiteOneSided(unittest.TestCase):
+    def test_a_test_that_one_version_does_not_have(self):
+        with tempfile.TemporaryDirectory() as t:
+            d, repo, commit, run = suite_repo(t)
+            tests = "import mod\ndef test_1(): assert mod.x == 1\ndef test_2(): pass\n"
+            a = commit("x = 1\n", tests)
+            c = commit("x = 1\n", tests + "def test_new(): pass\n")                  # a test that only the new version has
+            for named in (["test_a.py::test_2", "test_a.py::test_new"], ["test_a.py::test_new"]):
+                code, out = run("--rev", c, "--against", a, "--tests", *named)
+                self.assertEqual((code, out["changed"], out["only_after"], out["only_before"]),
+                                 (0, ["test_a.py::test_new: absent -> passed"], ["test_a.py::test_new"], []))
+            code, out = run("--rev", a, "--against", c, "--tests", "test_a.py::test_new", "test_a.py::test_2")
+            self.assertEqual((code, out["only_before"]), (1, ["test_a.py::test_new"]))   # the fix took a test away
+            self.assertEqual(run("--rev", c, "--against", a, "--tests", "test_a.py::test_typo", "test_a.py")[0], 2)
+
+
 class Suite(unittest.TestCase):
     def test_events(self):
         with tempfile.TemporaryDirectory() as t:

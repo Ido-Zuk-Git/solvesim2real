@@ -122,7 +122,8 @@ leave the evidence for each in `fix.md`:
    the branch onto the upstream head when it is done (resolve conflicts) and run step 6 there too.
 6. **Tests.** `python3 pjl/suite.py --repo pjl/fixes/runs/upstream --rev pjl/<fix-id> --against <pinned commit> --py $PY` (README,
    Tools) runs upstream's suite on both versions and lists every test whose outcome changed; it keeps each result, so
-   nothing runs twice. Then the style tools.
+   nothing runs twice. A suite that does not fit in memory (`killed`) runs in parts with `--split file`, or `--split test`. Then the
+   style tools.
 7. **Current version.** `$CLONE pjl/fixes/<fix-id>/runs/sim --base
    <casedir>/base.diff`, apply the fix's own change there with `git apply --index` (the diff of
    your commits before any rebase: `git -C pjl/fixes/runs/upstream diff <branch start> <last commit>`), then

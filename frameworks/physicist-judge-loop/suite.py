@@ -23,7 +23,8 @@ slots ($PJL_SLOTS, README rule 6), so never start it from a command that holds o
                         same --split; both sides of --against use it
   --fresh               run again even when there is a kept result
 
-Prints one JSON line: counts, `hung`, `killed`, `kept` (reused), the result file; with --against also `changed`, and `error_on_both`: test
+Prints one JSON line: counts, `hung`, `killed`, `kept` (reused), the result file; with --against also `changed`, `only_after` and
+`only_before` (what --tests names that exists on one version only: it runs there and reads `absent -> passed` or `passed -> absent`), and `error_on_both`: test
 files that fail to import on both sides, which say nothing about the fix.  Exit 0 when nothing differs (no --against: when the
 suite ran), 1 when a test changed or a sample disagrees, 2 on bad arguments, 3 when a suite or a sample did not reach its end (`complete`
 false: the comparison misses tests; such a result is not reused), 4 when no test could run (pytest itself failed).  A suite that is not pytest: run it yourself under pjl/capped.sh.
@@ -199,27 +200,46 @@ def environment(a):
     return r.stdout
 
 
-def suite(a, rev):
+def present(a, rev):
+    """--tests as they exist on rev -> (those to run, those that are not there).  pytest refuses the whole call for one id it
+    does not find, and a fix's own new test does not exist on the version before it."""
+    d, lost = checkout(a.repo, rev)[1], []
+    (CACHE / "suites").mkdir(parents=True, exist_ok=True)
+    there = [t for t in a.tests if (d / t.split("::")[0]).exists()]
+    if named := [t for t in there if "::" in t]:
+        with acquire_slot("suite.py"):
+            ids, errors = collect(d, a.py, shlex.split(a.args), sorted({t.split("::")[0] for t in named}),
+                                  CACHE / "suites" / f"list-{os.getpid()}.log", a.idle_min * 60)
+        lost = [t for t in named if t.split("::")[0] not in errors and not any(x == t or x.startswith((t + "::", t + "[")) for x in ids)]
+        # a file that cannot be imported is run as a whole, so that it counts as an error
+        there = list(dict.fromkeys(t.split("::")[0] if t in named and t.split("::")[0] in errors else t for t in there if t not in lost))
+    return there, [t for t in a.tests if t in lost or not (d / t.split("::")[0]).exists()]
+
+
+def suite(a, rev, targets):
     """Run or reuse the suite on rev -> (record, folder of the checkout)."""
     tree, d = checkout(a.repo, rev)
-    key = cache_key(tree, a.py, a.tests, [a.args, a.split] if a.split else a.args, environment(a))
+    if a.tests and not targets:   # nothing to run here: not the same as no --tests, which is the whole suite
+        return {"rev": rev, "tree": tree, "counts": {}, "hung": [], "killed": [], "complete": True, "kept": False, "seconds": 0,
+                "file": None, "logs": [], "tests": {}}, d
+    key = cache_key(tree, a.py, targets, [a.args, a.split] if a.split else a.args, environment(a))
     f = CACHE / "suites" / f"{key}.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
     if f.is_file() and not a.fresh:
         old = json.loads(f.read_text())
         if old["complete"] and not old["killed"]:   # with more memory a killed test may pass
             return {**old, "kept": True}, d
-    f.parent.mkdir(parents=True, exist_ok=True)
     t0, args = time.monotonic(), shlex.split(a.args)
-    groups = [a.tests]
+    groups = [targets]
     if a.jobs > 1:
-        files = sorted(str(x.relative_to(d)) for t in (a.tests or ["."])
+        files = sorted(str(x.relative_to(d)) for t in (targets or ["."])
                        for x in ([d / t] if (d / t).is_file() else list((d / t).rglob("test_*.py")) + list((d / t).rglob("*_test.py"))))
-        groups = [g for g in (files[i::a.jobs] for i in range(a.jobs)) if g] or [a.tests]
+        groups = [g for g in (files[i::a.jobs] for i in range(a.jobs)) if g] or [targets]
     ids, errors = None, {}
     with acquire_slot("suite.py"):
         if a.split:
-            ids, errors = collect(d, a.py, args, a.tests, f.with_name(f"{key}.list.log"), a.idle_min * 60)
-            groups = split_groups(ids, a.split, not any("::" in t for t in a.tests))
+            ids, errors = collect(d, a.py, args, targets, f.with_name(f"{key}.list.log"), a.idle_min * 60)
+            groups = split_groups(ids, a.split, not any("::" in t for t in targets))
         parts = run_groups(d, a, args, groups, f.with_suffix(""), a.jobs if a.split else len(groups))
     tests = {**errors, **{t: o for p in parts for t, o in p[1].items()}}
     stopped = {p[2]: p[4] for p in parts if p[2]}
@@ -228,7 +248,7 @@ def suite(a, rev):
     tests.update(stopped)
     hung, killed = ([t for t, how in stopped.items() if how == x] for x in ("hung", "killed"))
     ended = all(p[3] in (0, 1, 5) for p in parts)
-    rec = {"rev": rev, "tree": tree, "py": a.py, "tests_arg": a.tests, "args": a.args, "counts": dict(Counter(tests.values())),
+    rec = {"rev": rev, "tree": tree, "py": a.py, "tests_arg": targets, "args": a.args, "counts": dict(Counter(tests.values())),
            "hung": hung, "killed": killed, "complete": ended or (ids is not None and set(ids) <= set(tests)), "seconds": round(time.monotonic() - t0), "file": str(f),
            "logs": [str(p[0]) for p in parts], "split": a.split, "tests": tests}
     broken = [str(p[0]) for p in parts if p[3] not in (0, 1, 5) and not p[2] and not (a.split and p[4] == "killed")]
@@ -256,8 +276,13 @@ def main():
     ap.add_argument("--fresh", action="store_true")
     a = ap.parse_args()
     a.py = str(Path(a.py).absolute()) if "/" in a.py else a.py
-    before = suite(a, a.against)[0] if a.against else None
-    rec, d = suite(a, a.rev)
+    old_targets, targets, only_after, only_before = a.tests, a.tests, [], []
+    if a.against and a.tests:
+        (old_targets, only_after), (targets, only_before) = present(a, a.against), present(a, a.rev)
+        if nowhere := [t for t in only_after if t in only_before]:
+            stop(2, f"--tests {' '.join(nowhere)}: on neither version")
+    before = suite(a, a.against, old_targets)[0] if a.against else None
+    rec, d = suite(a, a.rev, targets)
     new = []
     for t in a.new:   # a file or a parametrized test stands for the ids under it
         ids = [x for x in rec["tests"] if x == t or x.startswith((t + "::", t + "["))]
@@ -271,6 +296,7 @@ def main():
     if before:
         ids = sorted(set(before["tests"]) | set(rec["tests"]))
         out["against"] = {k: before[k] for k in ("rev", "counts", "hung", "killed", "complete", "kept", "seconds")}
+        out["only_after"], out["only_before"] = only_after, only_before
         out["error_on_both"] = [t for t in ids if before["tests"].get(t) == rec["tests"].get(t) == "error"]
         out["changed"] = [f"{t}: {before['tests'].get(t, 'absent')} -> {rec['tests'].get(t, 'absent')}" for t in ids
                           if before["tests"].get(t) != rec["tests"].get(t)]
