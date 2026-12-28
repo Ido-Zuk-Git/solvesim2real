@@ -58,9 +58,18 @@ class Reader(unittest.TestCase):
                 (out / "page_01.png").write_bytes(b"png")
             return subprocess.CompletedProcess(cmd, render, "", "no browser\n" if render else "")
 
-        def start(a, model, prompt, ws, logs, phase, record):
+        def start(a, model, prompt, ws, logs, phase, record, timeout):
             launched.append(
-                {"agent": a["id"], "model": model, "prompt": prompt, "ws": ws, "logs": logs, "phase": phase, **record}
+                {
+                    "agent": a["id"],
+                    "model": model,
+                    "prompt": prompt,
+                    "ws": ws,
+                    "logs": logs,
+                    "phase": phase,
+                    "timeout": timeout,
+                    **record,
+                }
             )
             Path(record["report"]).with_suffix(".jsonl").write_text("")  # the transcript, as agentlib writes it
             if report:
@@ -96,6 +105,7 @@ class Reader(unittest.TestCase):
         (job,) = launched
         self.assertEqual((job["agent"], job["model"], job["phase"]), ("claude-code", "haiku", "reader"))
         self.assertEqual((job["ws"], job["logs"], job["page"]), (self.ws, self.logs, page))
+        self.assertIsNone(job["timeout"])  # no hard limit unless the config sets one
         for part in (
             f"{self.logs}/01/closed/page_NN.png",
             f"{self.logs}/01/open/page_NN.png",

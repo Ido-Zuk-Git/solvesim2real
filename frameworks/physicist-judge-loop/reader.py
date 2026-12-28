@@ -127,7 +127,16 @@ def main() -> int:
     if not closed or not opened:
         print("reader.py: rendering the page failed (see above)", file=sys.stderr)
         return 4
-    rc = lib.run(agent, model, prompt, ws, logs, "reader", record={"page": str(page), "report": str(report)})
+    rc = lib.run(
+        agent,
+        model,
+        prompt,
+        ws,
+        logs,
+        "reader",
+        record={"page": str(page), "report": str(report)},
+        timeout=ch.hard_limit("reader", HERE),
+    )
     if draft.is_file():
         draft.replace(report)
     print(report if report.is_file() else f"reader.py: the reader wrote no report (exit {rc}); see {logs}")

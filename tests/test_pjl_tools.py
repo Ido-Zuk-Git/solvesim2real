@@ -337,7 +337,9 @@ class LaunchRound(unittest.TestCase):
         """-> the framework's fields of the launch line, with the agent's start replaced."""
         lib = mock.Mock()
         lib.run.return_value = 0
-        choose = types.SimpleNamespace(shared=lambda: lib, role_agent=lambda *a: ({"id": "x"}, "m"), NotConfigured=KeyError)
+        choose = types.SimpleNamespace(
+            shared=lambda: lib, role_agent=lambda *a: ({"id": "x"}, "m"), NotConfigured=KeyError, hard_limit=lambda *a: None
+        )
         with tempfile.TemporaryDirectory() as d:
             pjl = Path(d) / "pjl"
             (pjl / "cases/s-R02").mkdir(parents=True)

@@ -72,7 +72,7 @@ class ReaderNumbering(unittest.TestCase):
         reader = load("reader_draft_under_test", self.ws / "pjl" / "reader.py")
         lib, seen = mock.Mock(), []
 
-        def agent(a, model, prompt, ws, logs, name, record=None):
+        def agent(a, model, prompt, ws, logs, name, record=None, timeout=None):
             draft = Path(re.search(r"Write your report to (\S+)\.\s", prompt).group(1))
             draft.write_text("the whole report")
             seen.append(Path(record["report"]).is_file())

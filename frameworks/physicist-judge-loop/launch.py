@@ -19,7 +19,8 @@ The investigator, judge and corrector need --case, the reviewer --fix; the judge
 reviewer's fix must exist (checked also with --dry-run).  The corrector and the reviewer are not launched when the fix's
 review is already final (`## outcome` of pjl/fixes/<fix>/fix_review.md is approve or reject; the corrector's fix is the
 one of its case's round, <scene>-RNN -> <scene>-FNN): there is nothing left for them to do.  --force launches anyway.
-Prints the .txt path; exits with the agent's exit code (2 bad arguments or no agent chosen, 3 another role is running).
+Prints the .txt path; exits with the agent's exit code (2 bad arguments or no agent chosen, 3 another role is running,
+124 the role was stopped at its hard limit: README, "Workspace settings").
 """
 
 import argparse
@@ -210,7 +211,7 @@ def main() -> int:
     record = {"slot": a.role, "case": a.case, "fix": a.fix}
     if a.role == "scout":
         record["round"] = round_of(a.note)
-    rc: int = lib.run(agent, model, prompt, ws, pjl / "logs", a.role, record=record)
+    rc: int = lib.run(agent, model, prompt, ws, pjl / "logs", a.role, record=record, timeout=ch.hard_limit(a.role, pjl))
     return rc
 
 

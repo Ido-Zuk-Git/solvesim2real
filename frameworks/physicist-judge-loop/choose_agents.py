@@ -31,6 +31,7 @@ from typing import Any
 HERE = Path(__file__).resolve().parent  # pjl/ in a workspace
 WS = HERE.parent
 CONFIG = HERE / "agent_choice.json"
+HARD_LIMIT_FACTOR = 3  # hard_limit()
 
 
 class NotConfigured(Exception):  # noqa: N818  # launch.py and reader.py catch it by this name
@@ -236,6 +237,30 @@ def role_agent(
     if lib.needs_model(a) and not model:
         raise NotConfigured(f"agent '{agent}' needs a model for {role}: run choose_agents.py or pass --model")
     return a, model
+
+
+def hard_limit(role: str, pjl: Path) -> float | None:
+    """-> the seconds after which launch.py or reader.py stops a role that still runs, or None: hard_limit_minutes of
+    pjl/config.json (null: no limit), else HARD_LIMIT_FACTOR times the role's budget_minutes, which the role keeps itself and
+    may exceed; no limit for a role without either."""
+    try:
+        cfg = json.loads((pjl / "config.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        cfg = {}
+
+    def minutes(key: str) -> tuple[bool, float | None]:
+        """-> (whether key names the role, its positive number or None)"""
+        d = cfg.get(key) if isinstance(cfg, dict) else None
+        if not isinstance(d, dict) or role not in d:
+            return False, None
+        v = d[role]
+        return True, v if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0 else None
+
+    given, limit = minutes("hard_limit_minutes")
+    if not given:
+        budget = minutes("budget_minutes")[1]
+        limit = budget and budget * HARD_LIMIT_FACTOR
+    return limit and limit * 60
 
 
 def main(argv: list[str] | None = None) -> int:
