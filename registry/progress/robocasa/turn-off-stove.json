@@ -445,12 +445,12 @@
           },
           "upstream_pr": {
             "url": "https://github.com/robocasa/robocasa/pull/251",
-            "state": null,
-            "created_at": null,
+            "state": "open",
+            "created_at": "2026-12-28T09:52:05Z",
             "merged_at": null,
             "closed_at": null,
-            "author": null,
-            "last_checked": null
+            "author": "shahar-ship-it",
+            "last_checked": "2026-12-28T13:17:48Z"
           },
           "contributor": "shahar-ship-it",
           "links": [
