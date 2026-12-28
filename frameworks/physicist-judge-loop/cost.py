@@ -6,7 +6,8 @@ Times every environment without and with the fix in alternating pairs, and stops
   CMD   a command with these placeholders: {fix} (empty without the fix, `--diff F.diff` with it), {side} (`without` or
         `with`, for a script of your own that picks the export), {seed}, {out} (a folder for this run).  Its last JSON
         line on stdout, or {out}/run.json, gives wall_s and peak_rss_mb; without them the whole command is timed.
-        It runs without a shell: write `env CAP=6G pjl/capped.sh ...` for a variable.
+        When it also gives `steps` (how many simulation steps it timed) and the two sides differ, cost.py stops: an episode that
+        ends at another step with the fix is not a time saved.  It runs without a shell: write `env CAP=6G pjl/capped.sh ...` for a variable.
   --limit PCT      default: runtime_limit_pct of pjl/config.json (5)
   --seeds N        the first N seeds in turn (default: cost_seeds of pjl/config.json)
   --warmup N       untimed pairs per environment first, so that compiling kernels is not timed (default 1 when `device` of
@@ -118,7 +119,7 @@ def one(cmd, out):
         except ValueError:
             continue
         if "wall_s" in d:
-            return {k: d.get(k) for k in ("wall_s", "peak_rss_mb", "state_hash")}
+            return {k: d.get(k) for k in ("wall_s", "peak_rss_mb", "state_hash", "steps")}
     return rec
 
 
@@ -190,6 +191,10 @@ def main():
             w = got[s].get("wall_s")
             if not _pos_num(w):
                 raise RuntimeError(f"{env} pair {i} ({s}): wall_s must be a positive number (got {w!r})")
+        steps = [got[s].get("steps") for s in ("without", "with")]
+        if None not in steps and steps[0] != steps[1]:
+            raise RuntimeError(f"{env} pair {i}: {steps[0]} steps without the fix, {steps[1]} with it: the times do not compare the same "
+                               "work. Time a fixed number of steps")
         if (env, i) not in kept:
             a.out.mkdir(parents=True, exist_ok=True)
             with log.open("a") as f:

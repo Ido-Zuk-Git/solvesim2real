@@ -161,7 +161,8 @@ full simulated state at every step: equal runs give equal hashes when the scene 
 `matches_baseline` (null without a baseline entry; when the scene is not deterministic: every scene
 metric inside its baseline range), `scene_metrics` (`{name: scalar}`, including
 the success metric), `wall_s` (wall time of the simulation process) and `peak_rss_mb` (its peak
-resident memory), and `logs` (null with `--no-log`). Unless `--no-log`, `DIR/log/` holds the full
+resident memory), and `logs` (null with `--no-log`); optionally `steps`, the number of simulation steps in `wall_s` (`cost.py`
+then refuses to compare two runs of different length). Unless `--no-log`, `DIR/log/` holds the full
 state log, **self-describing**: a description file names every array, its shape, its units and its
 column or element names (joints, bodies, contacts, ...), so that a reader never hard-codes a
 dimension; plus whatever the video command needs to re-render the run (for example the model as

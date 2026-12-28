@@ -810,6 +810,21 @@ class Cost(unittest.TestCase):
         self.assertEqual(pairs(0.06, True), ("pass", 10, ["noisy"]))
         self.assertEqual(pairs(1.5, True)[0::2], ("fail", ["noisy"]))
 
+    def test_different_work_is_not_compared(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "f.diff").write_text("x")
+            (d / "run.py").write_text("import json, sys\nw = sys.argv[1] == 'with'\nprint(json.dumps({'wall_s': 1.0, 'state_hash': 'h', "
+                                      "'steps': 100 - (sys.argv[2] == 'short' and w)}))\n")
+
+            def go(kind):
+                return subprocess.run([sys.executable, str(FW / "cost.py"), "--out", kind, "--fix", "f.diff", "--env",
+                                       f"e={sys.executable} run.py {{side}} {kind}"], cwd=d, text=True, capture_output=True)
+            r = go("short")
+            self.assertEqual((r.returncode, "100 steps without the fix, 99 with it" in r.stderr), (2, True), r.stderr)
+            self.assertEqual(go("full").returncode, 0)
+            self.assertEqual(json.loads((d / "full/cost.json").read_text())["identical"], ["e"])
+
     def test_run_limit(self):
         v, x, _ = cost.decide(["a", "b"], lambda e, i: math.log(1.05) + (0.2 if i % 2 else -0.2), 5, max_runs=60)
         self.assertEqual((v, 2 * sum(map(len, x.values()))), ("undecided", 60))
