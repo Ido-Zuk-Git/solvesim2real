@@ -155,7 +155,9 @@ leave the evidence for each in `fix.md`:
 13. **Balance (F5).** State plainly what was traded between simplicity and generality, and why
     each knob, flag, gate or code path in the fix is needed (with its measurement), or that there
     is none.
-14. Write `pjl/fixes/<fix-id>/fix.md` following `formats.md` exactly, including the PR text.
+14. Write `pjl/fixes/<fix-id>/fix.md` following `formats.md` exactly, including the PR text. The PR text reports every flip
+    test, not only the clearest: the counts and both directions of the case's test (`case.md` `## flips`) and of the Judge's
+    on seeds the case did not use (`ruling.md` `## flips`), and says when the two differ.
 
 **Helper scripts.** Every helper script you write under `pjl/fixes/<fix-id>/` takes its output
 paths (and export or diff paths) as command-line arguments — just like `case.md` `## reproduce` —

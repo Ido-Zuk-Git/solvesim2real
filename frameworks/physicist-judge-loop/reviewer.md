@@ -83,7 +83,8 @@ fix, its branch or the Corrector's files.
 5. **F4 Correct.** The physics of the change and the code; the key measurement fixed; tests pass;
    side effects on the scene's other measured quantities and the other environments; no new
    unreal behaviour. Search the open upstream pull requests that change a file of the fix yourself: each is in
-   `## upstream_status` with the result of the merge, and one that conflicts is named in `## pr_text`.
+   `## upstream_status` with the result of the merge, and one that conflicts is named in `## pr_text`. The PR
+   text gives the counts and directions of the case's flip test and of the Judge's; leaving one out is F4 = no.
 6. **F5 Balance.** Is it the smallest change that meets F1–F4? Is every knob, flag, gate or code
    path backed by a measured need (the automatic condition of the parameter rule is not such a
    gate, but it must be as simple as the evidence allows)? Is it general enough without being more complex than needed?

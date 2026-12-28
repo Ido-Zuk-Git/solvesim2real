@@ -638,7 +638,7 @@ measurement and each earlier approved case's key measurement, with commands and 
 measured need, or "none".>
 
 ## pr_text
-<Title on the first line, then the body, in upstream's style.>
+<Title on the first line, then the body, in upstream's style. It gives the counts and directions of every flip test: the case's and the Judge's.>
 
 ## review_answers
 <Only after a return: one line per point of fix_review.md: <n> | <what you did> | <evidence: file, command or section>>
