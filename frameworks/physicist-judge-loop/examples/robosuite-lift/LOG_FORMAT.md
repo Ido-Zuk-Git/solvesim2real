@@ -36,9 +36,10 @@ read them from the `.json` (`names`) of its own log, and describe them in its `S
 ## Load a run
 ```python
 import json, zlib, numpy as np, mujoco
+
 base = "pjl/cases/<id>/runs/as_is/log/seed_0001"
 z, meta = np.load(base + ".npz"), json.load(open(base + ".json"))
-t, cube = z["time"], z["qpos"][:, 9:12]                       # cube position [m] over time
+t, cube = z["time"], z["qpos"][:, 9:12]  # cube position [m] over time
 open(base + ".mjb", "wb").write(zlib.decompress(open(base + ".mjb.gz", "rb").read()))
-model = mujoco.MjModel.from_binary_path(base + ".mjb")        # names: meta["names"]
+model = mujoco.MjModel.from_binary_path(base + ".mjb")  # names: meta["names"]
 ```

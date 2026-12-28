@@ -17,7 +17,7 @@ pinned commit (`sim/version.json`) is the upstream head at the last uplift (READ
 was found on upstream's own code, and your fix is written directly against it.
 
 What this launch does depends on `pjl/fixes/<fix-id>/fix_review.md`:
-- absent: a first fix, from step 1.
+- absent: a first fix, from step 1; or, when `hold.md` exists, a change that the human asked for: do only "On a hold" below.
 - `## outcome` is `return`: this launch is the return; do only "On a return" below.
 - `## outcome` is `approve` or `reject`: the review is already final; stop without changes.
 
@@ -84,6 +84,13 @@ leave the evidence for each in `fix.md`:
    upstream head is still the pinned commit, nothing more to check. If it has moved, check what
    changed since in the files of each part (`git log --oneline <pin>..FETCH_HEAD -- <files>`); if a
    part is already fixed upstream, say so in `fix.md`.
+   **Open pull requests.** When the branch is final (after step 5), list the open upstream pull requests that change a file
+   of the fix, and every fix of this workspace that is sent but not merged. For each: `git -C pjl/fixes/runs/upstream fetch
+   origin pull/<n>/head` and `git -C pjl/fixes/runs/upstream merge-tree --write-tree --name-only pjl/<fix-id> FETCH_HEAD`
+   (git 2.38 or newer; exit 1: they conflict, and the files are listed). When one that corrects the same part merges
+   cleanly, also run the new tests of both on the merged code: fixes that merge without a conflict can still break each
+   other's tests. Write each result in `## upstream_status`; when they conflict or a test fails, `## pr_text` names the
+   other pull request and says what the one merged second must change.
 3. **Level (F3).** Trace the cause down to where it lives. For each level, from the most
    fundamental: engine, simulator core, model defaults, special case: one design alternative,
    what it would change, whether it is feasible and acceptable, and why it is or is not chosen.
@@ -106,20 +113,33 @@ leave the evidence for each in `fix.md`:
    behaviour on that engine
    (say in `fix.md` that it is a stand-in until the engine fix is released), or is empty if none
    exists.
+   **A companion repository.** When the cause lives in a companion (`companions` in `sim/version.json`), the real fix goes there and
+   not into the simulator. Clone it as in step 2 into `pjl/fixes/runs/<companion>`, and write the fix on a local branch
+   `pjl/<fix-id>` from its pinned commit; steps 1, 2, 5 and 6 (standards, open pull requests, tests) apply to that repository.
+   `suite.py --repo pjl/fixes/runs/<companion>` takes the simulator from `PYTHONPATH=<the export of a run.json>`. Save the
+   branch's own change as `pjl/fixes/<fix-id>/send.diff`: it is what the human approves and what is sent. `fix.diff` then holds a stand-in, the smallest simulator-side
+   change with the same effect, so that `$RUN`, `flip.py` and `cost.py` can measure it (empty when there is none: then measure
+   with a second version file that names your branch, given as `$PJL_VERSION`). Show in `## stand_in` that the two are equivalent.
 5. **Write the fix** on a local branch `pjl/<fix-id>` in `pjl/fixes/runs/upstream`, from the
    pinned commit. Change only simulator or engine code (rule 4). Smallest change that meets F1–F4.
+   With no git identity on this machine, commit with a placeholder and say so in `## patch`; the orchestrator sets the real author, and
+   takes out tool credit lines if the user wants none, before anything is pushed.
    Add or update a test if upstream's style expects one. If it touches code an earlier approved fix
    changed, branch from that fix's branch instead and say so. If upstream has moved (step 2), rebase
    the branch onto the upstream head when it is done (resolve conflicts) and run step 6 there too.
 6. **Tests.** `python3 pjl/suite.py --repo pjl/fixes/runs/upstream --rev pjl/<fix-id> --against <pinned commit> --py $PY` (README,
    Tools) runs upstream's suite on both versions and lists every test whose outcome changed; it keeps each result, so
-   nothing runs twice. Then the style tools.
+   nothing runs twice. A suite that does not fit in memory (`killed`) runs in parts with `--split file`, or `--split test`. Then the
+   style tools.
 7. **Current version.** `$CLONE pjl/fixes/<fix-id>/runs/sim --base
    <casedir>/base.diff`, apply the fix's own change there with `git apply --index` (the diff of
    your commits before any rebase: `git -C pjl/fixes/runs/upstream diff <branch start> <last commit>`), then
    `git -C pjl/fixes/<fix-id>/runs/sim add -A`,
    `git -C pjl/fixes/<fix-id>/runs/sim diff --cached pjl-base > pjl/fixes/<fix-id>/fix.diff` and
    `git -C pjl/fixes/<fix-id>/runs/sim diff --cached pjl-pinned > pjl/fixes/<fix-id>/current.diff`.
+   When `git apply --index` says "does not match index", run `git update-index --refresh` in the clone and try again. A script
+   that does this step deletes the old `fix.diff` and `current.diff` first and stops at the first error (`set -e`), so that a
+   failed step never leaves the old ones in place.
 8. **Generality (F1).** Survey where the bug's situation occurs across the simulator: search the
    code (environments, robots or agents, objects, model files) and run a spread of the simulator's
    other environments with your own scripts on the export. Show that the fix covers each place
@@ -135,7 +155,9 @@ leave the evidence for each in `fix.md`:
 10. **Correctness (F4).** The case's key measurement with the fix; the physics of the change
     against `explanation.html` and the cited sources; side effects: the scene's other measured
     quantities (its `scene_metrics`, energy, solver warnings, and what else its log holds) and the environments of step
-    8; no new unreal behaviour.
+    8; no new unreal behaviour. When the fix adds a delay, a ramp or a rate limit to a command path, measure every transition of
+    that path against its real value, not only the one of the bug: both directions, from a loaded state, the first command
+    after a reset, other control rates. What the path already ramps or integrates adds up with it.
 11. **Interactions.** With `--base pjl/fixes/<fix-id>/current.diff`: this case's key measurement
     shows the correction, and every earlier approved case's key measurement still shows its own.
     If two fixes fight, change this fix until they do not, or write `BLOCKED.md`.
@@ -148,7 +170,17 @@ leave the evidence for each in `fix.md`:
 13. **Balance (F5).** State plainly what was traded between simplicity and generality, and why
     each knob, flag, gate or code path in the fix is needed (with its measurement), or that there
     is none.
-14. Write `pjl/fixes/<fix-id>/fix.md` following `formats.md` exactly, including the PR text.
+14. Write `pjl/fixes/<fix-id>/fix.md` following `formats.md` exactly, including the PR text. The PR text reports every flip
+    test, not only the clearest: the counts and both directions of the case's test (`case.md` `## flips`) and of the Judge's
+    on seeds the case did not use (`ruling.md` `## flips`), and says when the two differ.
+
+**Small corrections to the page.** `## explanation_check` of `ruling.md` may list lines that start with `minor:`. Make exactly
+those corrections in the case's `explanation.html`, look at the changed views with `render.py`, and list them in `## case` of
+`fix.md`. Change nothing else there: the human has seen that page.
+
+**Two traps.** A case's own measurement script may build parts with class defaults and so miss a fix placed elsewhere: measure
+on the environment's own parts. An environment whose objects come from a Python set or a hash needs a fixed `PYTHONHASHSEED`
+on both sides of a comparison.
 
 **Helper scripts.** Every helper script you write under `pjl/fixes/<fix-id>/` takes its output
 paths (and export or diff paths) as command-line arguments — just like `case.md` `## reproduce` —
@@ -168,6 +200,14 @@ after the Reviewer approves.
 as needed, and redo every measurement the change affects (`fix.diff`, `current.diff`, the
 branch). Then add `## review_answers` to `fix.md`, one line per point:
 `<n> | <what you did> | <evidence: file, command or section>`. Nothing else.
+
+## On a hold
+The Reviewer had approved the fix; the human held it and wrote in `hold.md` what to change (`## change`, their words). Make that
+change, and nothing else that it does not need. Redo every measurement it affects and update `fix.md`, `fix.diff`,
+`current.diff`, the branch and the video as for a first fix. When a measurement speaks against the change, do not make it:
+show the numbers, so that the human can decide again. Then rewrite `## hold_answers` in `fix.md`, one line per thing asked:
+`<what was asked, in your words> | <what you did, or why not> | <evidence>`. Do not quote the human: `fix.md` is published.
+The version before is in `held/NN/`. Then a fresh review follows, which may return the fix once.
 
 ## Never
 Push, open a PR, open an issue, comment, or post anything upstream (simulator or engine). You stop at
