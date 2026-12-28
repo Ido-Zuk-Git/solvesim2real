@@ -55,7 +55,10 @@ run and nothing else: the commands are printed, nothing is committed.
 from __future__ import annotations
 
 import argparse
+import collections
 import datetime
+import fnmatch
+import hashlib
 import json
 import math
 import os
@@ -402,68 +405,87 @@ CORE = {
 }
 
 
+class CitedFolder:
+    """The files of one case or fix folder, indexed once, to find which of them a text cites."""
+
+    TAIL = r"""(?=$|[\s`'")\],;:]|\.(?:\s|$))"""
+
+    def __init__(self, kind: str, name: str, inners: list[str], skip: set[str]) -> None:
+        self.kind, self.name = kind, name
+        bases = collections.Counter(i.rsplit("/", 1)[-1] for i in inners)
+        self.unique = {b for b, n in bases.items() if n == 1}
+        dirs = {i.rsplit("/", 1)[0] for i in inners if "/" in i}
+        self.dirs = dirs | {d.rsplit("/", k)[0] for d in dirs for k in range(1, d.count("/") + 1)}
+        self.holders = {i: [d for d in self.dirs if i.startswith(d + "/")] for i in inners}
+        # not yet cited by name, in a fixed order; a file kept through a folder stays here, since a later file may name it
+        self.pending = [i for i in sorted(inners) if f"{kind}/{name}/{i}" not in skip]
+        self.compiled: dict[tuple[str, str], re.Pattern[str]] = {}
+
+    def found(self, what: str, path: str, text: str) -> bool:
+        """Is path in text, as what: a "path", a "folder", a "top folder" (cited with its /) or a bare file "name"?"""
+        if path not in text:  # much faster than the expression
+            return False
+        rx = self.compiled.get((what, path))
+        if rx is None:
+            before, after = r"(?<![\w.-])" + ("" if what == "name" else r"(?:[\w$.-]+/)*"), r"(?![\w-])"
+            if what in ("folder", "top folder"):
+                after = ("/?" if what == "folder" else "/") + self.TAIL
+            rx = self.compiled[what, path] = re.compile(before + re.escape(path) + after, re.M)
+        return bool(rx.search(text))
+
+    def cited(self, rel: str, text: str, globs: list[str]) -> list[tuple[str, bool]]:
+        """-> (file, whether by name rather than through its folder or a glob) of every pending file that rel's text cites."""
+        here = rel.startswith(f"{self.kind}/{self.name}/")
+        pre = "" if here else self.name + "/"
+        folders = {d for d in self.dirs if self.found("folder" if "/" in d else "top folder", pre + d, text)}
+        patterns = [
+            re.sub(r"^.*?(?=evidence/|scripts/)", "", g.split(self.name + "/", 1)[-1])
+            for g in globs
+            if "/" in g and (here or self.name + "/" in g)
+        ]
+        out, left = [], []
+        for inner in self.pending:
+            full, base = f"{self.kind}/{self.name}/{inner}", inner.rsplit("/", 1)[-1]
+            by_name = full != rel and (  # a file that names itself is not cited by that
+                self.found("path", pre + inner, text) or (here and base in self.unique and self.found("name", base, text))
+            )
+            if by_name:
+                out.append((full, True))
+                continue
+            left.append(inner)
+            if not folders.isdisjoint(self.holders[inner]) or any(fnmatch.fnmatch(inner, p) for p in patterns):
+                out.append((full, False))
+        self.pending = left
+        return out
+
+
 def select_cited(sources: dict[str, Path], left_out: Callable[[str], bool]) -> list[str]:
     """The files of the case and fix folders to publish: the core files, then every file they cite, and what those cite,
     until nothing new is cited.  A citation is a file's path inside its case or fix folder (`evidence/x.json`, also with
     a prefix such as `$CASE/` or `pjl/fixes/<id>/`), its file name when no other file there has it, a folder that holds it
     (`evidence/hold_traces/`) or a glob that matches it (`evidence/probes/s*_*.json`).  A file reached only through a
     folder or a glob is dropped when it is a byte-identical copy of a kept file.  sources: {results path: file}."""
-    import fnmatch
-    import hashlib
-
+    omitted = {rel for rel in sources if left_out(rel)}
+    keep = {rel for rel in sources if rel not in omitted and rel.split("/", 2)[2] in CORE.get(rel.split("/", 1)[0], ())}
+    explicit, todo = set(keep), sorted(keep)
     by_dir: dict[tuple[str, str], list[str]] = {}
     for rel in sources:
         kind, name, inner = rel.split("/", 2)
         by_dir.setdefault((kind, name), []).append(inner)
-    keep = {rel for rel in sources if not left_out(rel) and rel.split("/", 2)[2] in CORE.get(rel.split("/", 1)[0], ())}
-    explicit, todo = set(keep), list(keep)
+    folders = [CitedFolder(kind, name, inners, keep | omitted) for (kind, name), inners in by_dir.items()]
     while todo:
         rel = todo.pop()
         if not rel.endswith(CITING):
             continue
         text = sources[rel].read_text(encoding="utf-8", errors="replace")
         globs = re.findall(r"[\w$./-]*\*[\w*./-]*", text)
-        for (kind, name), inners in by_dir.items():
-            here = rel.startswith(f"{kind}/{name}/")
-            names: dict[str, list[str]] = {}
-            for i in inners:
-                names.setdefault(i.rsplit("/", 1)[-1], []).append(i)
-            dirs = {i.rsplit("/", 1)[0] for i in inners if "/" in i}
-            dirs |= {d.rsplit("/", k)[0] for d in list(dirs) for k in range(1, d.count("/") + 1)}
-            pre = "" if here else re.escape(name) + "/"
-            for inner in inners:
-                full = f"{kind}/{name}/{inner}"
-                if full in keep or left_out(full):
-                    continue
-                base = inner.rsplit("/", 1)[-1]
-                how = None
-                if re.search(r"(?<![\w.-])(?:[\w$.-]+/)*" + pre + re.escape(inner) + r"(?![\w-])", text) or (
-                    here and len(names[base]) == 1 and re.search(r"(?<![\w.-])" + re.escape(base) + r"(?![\w-])", text)
-                ):
-                    how = "explicit"
-                elif any(
-                    re.search(
-                        r"(?<![\w.-])(?:[\w$.-]+/)*"
-                        + pre
-                        + re.escape(d)
-                        + ("/?" if "/" in d else "/")
-                        + r"""(?=$|[\s`'")\],;:]|\.(?:\s|$))""",
-                        text,
-                        re.M,
-                    )
-                    for d in dirs
-                    if inner.startswith(d + "/")
-                ) or any(
-                    fnmatch.fnmatch(inner, re.sub(r"^.*?(?=evidence/|scripts/)", "", g.split(name + "/", 1)[-1]))
-                    for g in globs
-                    if "/" in g and (here or name + "/" in g)
-                ):
-                    how = "folder"
-                if how:
+        for folder in folders:
+            for full, by_name in folder.cited(rel, text, globs):
+                if by_name:
+                    explicit.add(full)
+                if full not in keep:
                     keep.add(full)
                     todo.append(full)
-                    if how == "explicit":
-                        explicit.add(full)
     digest: dict[str, str] = {}
     for rel in sorted(explicit):
         digest.setdefault(hashlib.sha256(sources[rel].read_bytes()).hexdigest(), rel)
