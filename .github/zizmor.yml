@@ -1,0 +1,15 @@
+# Security check of the workflows (zizmor, run by validate.yml).  GitHub's own actions may be named by their version;
+# any other action must be pinned to a commit.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        "actions/*": ref-pin
+        "*": hash-pin
+  # auto-merge.yml starts when validate.yml finishes.  It runs main's own files only; the job that reads a pull request's
+  # files cannot write, and the one that can write never opens them.
+  dangerous-triggers:
+    ignore: [auto-merge.yml]
+  # These two push with the checkout's token: a tag, and the tracker's branch.
+  artipacked:
+    ignore: [tag-frameworks.yml, track-prs.yml]

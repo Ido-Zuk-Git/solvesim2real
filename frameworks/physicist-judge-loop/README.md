@@ -59,6 +59,7 @@ flowchart TD
   A --> G{{"<b>Human verifies the correction</b><br/>reads send_card.html → send_verdict.md"}}
   G -->|"SEND"| PR["upstream PR, opened by the human<br/>(or on their explicit instruction)"]
   G -->|"HOLD: reason"| H
+  G -->|"HOLD: change X<br/>(hold.py)"| C
   PR --> H
   R -->|reject| H
   H["orchestrator: one history.md entry;<br/>next round"] --> V
@@ -219,6 +220,11 @@ NN counts rounds from 01.
 1. `launch.py scout --note "Round NN."`; it writes `pjl/candidates.md`. If its Top line says
    `none`, the loop stops. If the Scout is launched again in the same round, keep the same
    `Round NN.` in the note: the progress record takes the round from it.
+   When you know of findings that `known_findings` in `SIMULATION.json` does not have yet (your own parallel runs, not merged),
+   add them to that list before the launch, one entry each in the same form (`id`, `benchmark`, `case`, `run`, `title`, `claim`,
+   `status`, `upstream_pr`) plus `"unmerged": true`. When one comes up after the Scout has finished, add it and launch the
+   Scout again in the same round, with a second sentence in the note: "known_findings has new entries: check the candidates
+   against them."
 2. Create `pjl/cases/<scene>-RNN/`, copy `pjl/current.diff` into it as `base.diff` (an empty file
    if there is no `pjl/current.diff`), then `launch.py investigator --case <scene>-RNN`.
 3. If the case is complete (not withdrawn, not blocked): `launch.py judge --case <scene>-RNN`. If
@@ -235,7 +241,11 @@ NN counts rounds from 01.
    card (`python3 pjl/card.py --fix pjl/fixes/<scene>-FNN`), show `send_card.html`, and write the
    human's reply verbatim to `pjl/fixes/<scene>-FNN/send_verdict.md`. On `SEND`, the upstream PR
    may be opened, by the human or on their explicit instruction (branch `pjl/<scene>-FNN`, the PR
-   text of `fix.md`). On `HOLD`, nothing is sent. On `reject`: `pjl/current.diff` stays as it is.
+   text of `fix.md`; first check that its commits carry the human's name, not a placeholder, and no tool credit lines they do not want). On `HOLD`, nothing is sent.
+   When the human's reason names something to change, run `python3 pjl/hold.py --fix <scene>-FNN` (ask them when it is unclear
+   whether they want a change): it opens the fix again and puts `pjl/current.diff` back. Then `launch.py corrector --case
+   <scene>-RNN`, `launch.py reviewer --fix <scene>-FNN`, and this step again with a new card. This does not use up the
+   fix's return, and no new round starts in between. On `reject`: `pjl/current.diff` stays as it is.
 7. Append the round's entry to `pjl/history.md` (`formats.md`), rename `pjl/candidates.md` to
    `pjl/candidates.round-NN.md`, and start round NN+1.
 8. When the loop stops: `python3 pjl/improve.py`. It asks the user what should change in the
@@ -277,10 +287,12 @@ by the Reviewer), for every role.
 5. If you cannot do something, write `BLOCKED.md` in your own directory (`pjl/scout/`, the case
    directory, or the fix directory; the Uplift: `UPLIFT.md` with outcome `blocked`) saying why;
    never invent content.
-6. Heavy jobs run one at a time, machine-wide. `$RUN` and `$VIDEO` take the single shared slot
-   and cap their own memory; just call them (they may wait for the slot). Run any heavy script,
-   build or install of your own through `pjl/capped.sh`, and never while another heavy job of yours
-   is running. Do not sit and wait for a long run: queue what needs no decision in one background script and do the writing
+6. Heavy jobs share the machine-wide slots: `$PJL_SLOTS` of them, by default 1, so one job at a time. `$RUN` and
+   `$VIDEO` take a slot and cap their own memory; just call them (they may wait for one). With more slots, runs that are
+   not timed may go in parallel, at most `$PJL_SLOTS` at once (`flip.py --jobs`); a deterministic scene gives the same
+   bits. A timing run (`cost.py`) always runs alone. Only the user raises `$PJL_SLOTS` ("Requirements", memory settings);
+   say so in your feedback when one slot held you up. Run any heavy script, build or install of your own through
+   `pjl/capped.sh`, and never while another heavy job of yours is running. Do not sit and wait for a long run: queue what needs no decision in one background script and do the writing
    meanwhile; only timing runs need the machine to themselves. Before your final message, stop every background process you started.
 7. Never edit `sim/<simulator>/`, the shared reference (only the Uplift fetches into it and checks
    out the new pinned commit). Make your own clone with `$CLONE` (see Tools).
@@ -354,7 +366,7 @@ simulator's and the engine's own documentation, issues and pull requests.
 ```
 # the scene commands: set them as SCENE.md, ## commands, says
 RUN=...  CLONE=...  VIDEO=...  UPSTREAM=...  PY=...
-CAPPED=pjl/capped.sh                 # CAP=6G $CAPPED <command>: memory cap (default 8G, at most $PJL_CAP_MAX)
+CAPPED=pjl/capped.sh                 # CAP=6G $CAPPED <command>: memory cap (default 8G, never above $PJL_CAP_MAX)
 ```
 Run from the working directory.
 
@@ -365,8 +377,9 @@ or invoke them via shell functions, arrays, or `${=RUN}`.
 
 **The pinned version.** `sim/version.json` (written by the Uplift; fields in `formats.md`) names the
 pinned commit, the upstream head at the last uplift. The scene commands read it and fail (exit 7)
-without it; there is no fallback to an older version. `$PJL_VERSION` names another such file (only
-the Uplift uses it). `$UPSTREAM` tells whether upstream has moved.
+without it; there is no fallback to an older version. `$PJL_VERSION` names another such file (the
+Uplift uses it, and a Corrector whose fix is in a companion repository). `companions` lists further repositories the scene uses,
+such as the benchmark's own; the cause of a bug, and its fix, can be there. `$UPSTREAM` tells whether upstream has moved.
 
 **The current version.** `pjl/current.diff` is one cumulative diff from the pinned commit to the
 current version (the pinned commit plus every approved fix). Only the orchestrator changes it, by
@@ -398,23 +411,30 @@ produces, and how the Uplift checks them, is in `formats.md`, "Scene commands". 
   rendered from its own log. Cameras: `SCENE.md`.
 - `$PY`: the environment's interpreter, for your own scripts.
 
-**Three shared measurements** (each `--help` gives the options and the rule; do not write your own version):
+**Shared measurements** (each `--help` gives the options and the rule; do not write your own version):
 ```
 python3 pjl/flip.py --out DIR --fix F.diff --harmless UP.diff --harmless DOWN.diff --seeds 0-9 [--base B]     # does correcting this change the result?
 python3 pjl/flip.py --out DIR --push NAME=P.diff --push ... --seeds 0-9 [--base B]                           # which changes decide the result at all?
 python3 pjl/cost.py --out DIR --fix F.diff --env "scene=$RUN ... {fix}" --env "NAME=CMD ... {fix}"            # is the run time within the limit?
 python3 pjl/suite.py --repo CLONE --rev REV --against REV0 --py PY [--sample N --new TEST]                    # which upstream tests change?
+python3 pjl/reproduce.py CASEDIR [--out DIR]                                                                 # does `## reproduce` make the evidence?
 ```
 `flip.py` compares the correction with a harmless change (the same parameters moved about 5 %): some scenes flip at any touch,
-and only flips beyond that count. All three stop as soon as the answer is clear and keep results (`pjl/cache/`), so that no role repeats
-another's runs. The seeds of a scene, and of each variant, are split in thirds: the first for the Scout and for settling the correction, the
-middle for the Investigator's flip test, the last for the Judge's.
+and only flips beyond that count. Variants with seeds of their own go into one call: `--scene LABEL=CMD@12-23`. `flip.py` and
+`cost.py` stop as soon as the answer is clear; both, and `suite.py`, keep results (`pjl/cache/`), so that no role repeats
+another's runs. A suite that does not fit in memory runs in parts: `suite.py --split file`, or `--split test`.
+The seeds of a scene, and of each variant, are split in thirds: the first for the Scout and for settling the correction, the
+middle for the Investigator's flip test, the last for the Judge's. `SCENE.md` gives the split, which the Uplift balanced
+before any flip test; nobody changes it later.
 
 **`python3 pjl/card.py CASEDIR`** builds `CASEDIR/card.html`: claim, lead clip, angle videos, the embedded
 `explanation.html`, parts, sources, the eight marks, the proposed correction (`demo.diff` in full and
 `## demo_correction`), reply buttons (reply formats and parsing rules: `pjl/formats.md`).
+
+**`python3 pjl/hold.py --fix <fix id>`** opens an approved fix again after a `HOLD` that asks for a change (Loop, step 6).
+
 **`python3 pjl/card.py --fix FIXDIR`** builds `FIXDIR/send_card.html`, the fix card for the second human
-verification: the video made with the fix, `fix.diff`, F1–F5, the cost, the level, the PR text, the
+verification: the video made with the fix, `fix.diff` (or `send.diff` and its stand-in), F1–F5, the cost, the level, the PR text, the
 case's explanation, and SEND / HOLD buttons.
 
 **`python3 pjl/render.py PAGE.html --out DIR [--width 1100] [--phone] [--dark] [--at S ...] [--select [CSS]]`** renders an HTML
@@ -444,7 +464,9 @@ the shell that starts `launch.py` (agents inherit them).
   available memory (`pjl/lib/common.py`, `memfree_mb`), Linux reads `/proc/meminfo`
   (`MemAvailable`) and macOS falls back to `vm_stat` (free, inactive and speculative pages). On
   macOS, set `PJL_CAP_MODE=none` (no systemd user session), and set `PJL_FFMPEG` if `ffmpeg` is not
-  on `PATH`.
+  on `PATH`. macOS can hold every job of an agent that a desktop app started at background priority (`ps -o pri= -p <pid>`
+  shows 4 instead of 31): runs then take 10 to 40 times longer. The tools warn, and `cost.py` stops. It ends by itself, or
+  start the agents from a terminal window.
 - **`python3`** (3.9 or newer, standard library only) for the core tools; `git`; `tar`.
 - **Memory caps** (`pjl/capped.sh`): by default a transient systemd user scope with a memory and swap
   limit. Where there is no systemd user session (including macOS), `PJL_CAP_MODE=none` runs jobs
@@ -457,7 +479,7 @@ the shell that starts `launch.py` (agents inherit them).
   this user's Playwright browser cache, else, on macOS, a standard app of that family
   (such as Google Chrome) in `/Applications` or `~/Applications`. On Linux, shared libraries or math
   fonts the system lacks may be unpacked without root into `pjl/.render-libs/root` (git-ignored;
-  for example with `apt-get download <package>` and `dpkg -x <deb> pjl/.render-libs/root` on Debian-family systems); without the math fonts, Greek
+  for example with `apt-get download <package>` and `dpkg -x <deb> pjl/.render-libs/root` on Debian-family systems; a bare Linux system usually lacks `libnss3` and `libnspr4`); without the math fonts, Greek
   letters in MathML may show as boxes.
 - **PDF text tool (optional):** a command-line PDF reader such as `pdftotext` (or `pdftoppm`) on
   `PATH`, so roles can read manufacturer datasheets and manuals published as PDF.
@@ -472,7 +494,7 @@ Memory settings (defaults):
 PJL_MIN_FREE_MB=4096   heavy tools refuse to start below this much available memory
 PJL_CAP_SIM=4G         cap of one simulation or video render (the scene commands)
 PJL_CAP_RENDER=2G      cap of render.py's headless browser
-PJL_CAP_MAX=12G        capped.sh refuses any larger CAP (default CAP for your own jobs: 8G)
+PJL_CAP_MAX=12G        capped.sh refuses any larger CAP (default CAP for your own jobs: 8G, or this when it is less)
 PJL_CAP_SWAP=2G        swap allowed on top of a cap
 PJL_CAP_MODE=systemd   or none: no cap
 PJL_SLOTS=1            heavy jobs at once, machine-wide (flock in $PJL_SLOT_DIR, default <system temp dir>/pjl-slots;
@@ -483,7 +505,7 @@ Fit them to the machine: never let `PJL_SLOTS × PJL_CAP_SIM` plus the agent its
 memory; with more memory, raise `PJL_CAP_MAX` and `PJL_SLOTS` together.
 
 ## Workspace settings
-`pjl/config.json` holds the defaults a workspace may change: the time budget of each role
+`pjl/config.json` holds the defaults a workspace may change: `known_answer_tests` (a trial, off: the Scout first runs small tests with a known answer), the time budget of each role
 (`budget_minutes`), the minutes after which a role that still runs is stopped, as it probably hangs (`hard_limit_minutes`:
 per role, also `reader`; null = never; default 3 times the budget, never without one; the exit code is then 124), the run-time limit of a fix (`runtime_limit_pct`, default 5), the number of
 seeds of a cost measurement (`cost_seeds`; a scene with fewer seeds repeats them) and of a flip test (`flip_seeds`), the number of runs
@@ -500,6 +522,7 @@ pjl/export.py              builds the progress record (findings) and results fol
 pjl/improve.py             end of a run: the improvement proposal, the text of an issue at SolveSim2Real
 pjl/improvement.md         improve.py: the proposal (read and edit it before sending)
 pjl/flip.py, cost.py, suite.py  the shared measurements (Tools); kept results in pjl/cache/
+pjl/reproduce.py           runs a case's reproduce block in a clean copy and compares what it writes
 pjl/config.json            workspace settings (budgets, limits, language); see "Workspace settings"
 pjl/reader.py, reader.md   the first-year reader test of an explanation (a small model reads the rendered page)
 pjl/examples/explanations/  worked example explanations besides the template (incline; spring with explicit Euler)
@@ -531,10 +554,12 @@ pjl/fixes/runs/engine      Corrector: upstream engine clone and build, only if a
 pjl/fixes/<scene>-FNN/     (NN = the round)
   fix.md                   Corrector (headings in formats.md)
   fix.diff                 Corrector: the fix on top of the case's base.diff (for $RUN --diff)
+  send.diff                Corrector, only when the fix is in a companion repository: the patch to send; fix.diff stands in for it
   current.diff             Corrector: the new current version (copied to pjl/current.diff on approve)
   fix_review.md            Reviewer: F1–F5, outcome
   send_card.html           pjl/card.py --fix (the fix card)
   send_verdict.md          orchestrator: the human's SEND / HOLD reply, verbatim
+  hold.md, held/NN/        pjl/hold.py: what the human wants changed, and the reviewed version it replaces
   evidence/                Corrector: videos and measurements with the real fix
   runs/                    Corrector: its clone and runs; runs/review/: the Reviewer's
 ```

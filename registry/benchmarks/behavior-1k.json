@@ -6134,5 +6134,10 @@
     "best_reported": "q_score 0.260 / task SR 12.4% (hidden test) - Robot Learning Collective, BEHAVIOR Challenge 2025; best task SR 14.4% (Comet, NVIDIA Research, public)",
     "source": "https://github.com/StanfordVL/BEHAVIOR-1K/tree/main/docs/challenge_submissions",
     "note": "Standard track of the 50-task 2025 challenge; all 23 submissions <= 0.26 q_score. 2026 challenge (100 tasks) results not yet in repo."
+  },
+  "activity": {
+    "status": "active",
+    "checked": "2026-12-27",
+    "note": "60 commits on main and 23 merged outside pull requests in 90 days, several of them corrections to the simulator."
   }
 }
