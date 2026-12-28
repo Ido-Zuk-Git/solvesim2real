@@ -106,7 +106,9 @@ In the case directory, following `formats.md` exactly:
   in `<casedir>/runs/reader/response.md`. A clean report proves nothing.
 - `## reproduce` — exact commands that regenerate the key evidence from scratch. The Judge
   will run them: every command takes its output path as an argument (see `formats.md`), so the
-  Judge can redirect it to `runs/judge/` without overwriting your `evidence/`.
+  Judge can redirect it to `runs/judge/` without overwriting your `evidence/`. When the case is done, run
+  `python3 pjl/reproduce.py <casedir>` in the background: it runs the block in a clean copy of the case and lists what fails,
+  differs or is never written. Fix that before you stop.
 
 Every number has the command that produced it or a cited source (rule 2). Write
 `## strongest_objection` honestly. Run heavy commands as rule 6 says. If you cannot finish,

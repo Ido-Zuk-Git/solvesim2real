@@ -49,7 +49,8 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
    files are not overwritten (`--base` and `--diff` still point at the case's `base.diff` and
    `demo.diff`; your clone, if you need one: `$CLONE <casedir>/runs/judge/sim
    --base <casedir>/base.diff`). Do not edit `sim/<simulator>/` or the case's files other than
-   your own. Note whether results match `case.md` and `evidence/`.
+   your own. Note whether results match `case.md` and `evidence/`. `python3 pjl/reproduce.py <casedir> --out
+   <casedir>/runs/judge/reproduce` does the redirection and the comparison; you still read what each command measures.
 2. Check each line of `## alternatives`: does the test really refute it? Then actively look
    for alternatives the Investigator missed, and run your own tests where needed. Record your own
    experiments and ablations (commands, numbers, files) in `<casedir>/runs/judge/notes.md`, and

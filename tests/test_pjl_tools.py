@@ -959,6 +959,76 @@ class Capped(unittest.TestCase):
         self.assertGreaterEqual(int(r.stdout), 500)
 
 
+class Reproduce(unittest.TestCase):
+    """reproduce.py runs a case's own commands in a clean copy of the case and compares what they write."""
+    BLOCK = """CASE=pjl/cases/s-R01
+$RUN --out $CASE/runs/as_is
+$PY $CASE/evidence/reduce.py $CASE/runs/as_is/run.json $CASE/evidence/numbers.json
+cp $CASE/runs/as_is/run.json $CASE/evidence/key.mp4
+"""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.ws = Path(tmp.name).resolve() / "ws"
+        self.case = self.ws / "pjl/cases/s-R01"
+        (self.case / "evidence").mkdir(parents=True), (self.case / "runs").mkdir()
+        shutil.copy(FW / "reproduce.py", self.ws / "pjl/reproduce.py")
+        (self.ws / "sim.sh").write_text('mkdir -p "$2"; echo \'{"x": 0.30000000000000004}\' > "$2/run.json"\n')
+        (self.ws / "SCENE.md").write_text(f'## log\nno\n## commands\n```bash\nRUN="bash sim.sh"\nPY={sys.executable}\n```\n')
+        (self.case / "evidence/reduce.py").write_text(
+            "import json, sys\njson.dump({'twice': 2 * json.load(open(sys.argv[1]))['x'], 'from': sys.argv[1]}, open(sys.argv[2], 'w'))\n")
+        (self.case / "evidence/numbers.json").write_text('{"twice": 0.6, "from": "pjl/cases/s-R01/runs/as_is/run.json"}')
+        (self.case / "evidence/key.mp4").write_text("a video")
+        self.write(self.BLOCK)
+
+    def write(self, commands, evidence="numbers.json"):
+        (self.case / "case.md").write_text(f"## evidence\n- {evidence} | json | shows it | Q1 | supports\n\n## reproduce\n```bash\n{commands}```\n")
+
+    def go(self, *args):
+        out = self.case / "runs/reproduce"
+        shutil.rmtree(out, ignore_errors=True)
+        r = subprocess.run([sys.executable, "pjl/reproduce.py", "pjl/cases/s-R01", *args], cwd=self.ws, text=True, capture_output=True)
+        f = out / "reproduce.json"
+        return r, json.loads(f.read_text()) if f.is_file() else None
+
+    def test_same_but_for_rounding(self):
+        r, got = self.go()
+        self.assertEqual((r.returncode, got["same"], got["look"], got["not_made"]), (0, ["evidence/numbers.json"], ["evidence/key.mp4"], []), r.stdout + r.stderr)
+        self.assertEqual((self.case / "evidence/key.mp4").read_text(), "a video")   # the case itself is not touched
+        r, got = self.go("--tol", "0")
+        self.assertEqual((r.returncode, got["differs"]), (1, ["evidence/numbers.json"]))
+
+    def test_what_an_earlier_run_left_does_not_help(self):
+        (self.case / "runs/as_is").mkdir()
+        (self.case / "runs/as_is/run.json").write_text('{"x": 0.3}')
+        self.write(self.BLOCK.replace("$RUN --out $CASE/runs/as_is\n", ""))
+        r, got = self.go()
+        self.assertEqual((r.returncode, got["exit"] != 0), (1, True))
+        self.assertIn("run.json", r.stdout)
+
+    def test_evidence_that_no_command_makes(self):
+        self.write(self.BLOCK.split("$PY")[0])
+        r, got = self.go()
+        self.assertEqual((r.returncode, got["exit"], got["not_made"]), (1, 0, ["numbers.json"]))
+
+    def test_script_named_like_a_standard_module(self):
+        (self.case / "evidence/reduce.py").rename(self.case / "evidence/statistics.py")
+        self.write(self.BLOCK.replace("reduce.py", "statistics.py"))
+        r, got = self.go()
+        self.assertEqual((r.returncode, got["shadows"]), (1, ["evidence/statistics.py"]))
+
+    def test_refuses(self):
+        for args, why in ((["--out", "pjl/cases/s-R01/evidence/x"], "under its runs/"), (["--out", "../x"], "inside the workspace")):
+            r, _ = self.go(*args)
+            self.assertEqual((r.returncode, why in r.stderr), (2, True), r.stderr)
+        self.write("echo nothing\n")
+        self.assertIn("never names pjl/cases/s-R01", self.go()[0].stderr)
+        (self.case / "case.md").write_text("## claim\nx\n")
+        self.assertIn("has no ```bash block", self.go()[0].stderr)
+        self.assertFalse((self.case / "runs/reproduce").exists())
+
+
 def suite_repo(t):
     """A workspace folder with an empty git repository to test -> (it, the repository, commit(mod.py, test_a.py), run(suite.py arguments))."""
     d, repo = Path(t), Path(t) / "repo"

@@ -414,9 +414,10 @@ python3 pjl/flip.py --out DIR --fix F.diff --harmless UP.diff --harmless DOWN.di
 python3 pjl/flip.py --out DIR --push NAME=P.diff --push ... --seeds 0-9 [--base B]                           # which changes decide the result at all?
 python3 pjl/cost.py --out DIR --fix F.diff --env "scene=$RUN ... {fix}" --env "NAME=CMD ... {fix}"            # is the run time within the limit?
 python3 pjl/suite.py --repo CLONE --rev REV --against REV0 --py PY [--sample N --new TEST]                    # which upstream tests change?
+python3 pjl/reproduce.py CASEDIR [--out DIR]                                                                 # does `## reproduce` make the evidence?
 ```
 `flip.py` compares the correction with a harmless change (the same parameters moved about 5 %): some scenes flip at any touch,
-and only flips beyond that count. All three stop as soon as the answer is clear and keep results (`pjl/cache/`), so that no role repeats
+and only flips beyond that count. Variants with seeds of their own go into one call: `--scene LABEL=CMD@12-23`. All three stop as soon as the answer is clear and keep results (`pjl/cache/`), so that no role repeats
 another's runs. The seeds of a scene, and of each variant, are split in thirds: the first for the Scout and for settling the correction, the
 middle for the Investigator's flip test, the last for the Judge's. `SCENE.md` gives the split, which the Uplift balanced before any flip test; nobody changes it later.
 
@@ -513,6 +514,7 @@ pjl/export.py              builds the progress record (findings) and results fol
 pjl/improve.py             end of a run: the improvement proposal, the text of an issue at SolveSim2Real
 pjl/improvement.md         improve.py: the proposal (read and edit it before sending)
 pjl/flip.py, cost.py, suite.py  the shared measurements (Tools); kept results in pjl/cache/
+pjl/reproduce.py           runs a case's reproduce block in a clean copy and compares what it writes
 pjl/config.json            workspace settings (budgets, limits, language); see "Workspace settings"
 pjl/reader.py, reader.md   the first-year reader test of an explanation (a small model reads the rendered page)
 pjl/examples/explanations/  worked example explanations besides the template (incline; spring with explicit Euler)

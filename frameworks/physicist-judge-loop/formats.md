@@ -324,7 +324,10 @@ $VIDEO $CASE/runs/as_is $CASE/runs/corrected --out $CASE/evidence/key.mp4 --cam 
 
 Every reproduce command takes its output path as an argument (`--out`, `--angles`, a script
 argument), under `$CASE/runs/` or `$CASE/evidence/`, never a fixed path inside a script: the
-Judge re-runs the commands with those paths redirected to `$CASE/runs/judge/`. Write `## reproduce`
+Judge re-runs the commands with those paths redirected to `$CASE/runs/judge/`. Every script the block names lies in
+`evidence/` (`runs/` is not published), runs under `$PY` when it imports anything but the standard library (`python3` does not
+have the simulator's packages), and has no name of a standard Python module (`copy.py`, `statistics.py`: another script's
+`import` would find it). `python3 pjl/reproduce.py $CASE` checks all this. Write `## reproduce`
 commands so they run cleanly in `bash` (on `zsh`, see `README.md`, "Shell note (zsh)").
 
 Evidence lines: one per file, five fields separated by `|` (no `|` inside a field); the file
