@@ -1,4 +1,5 @@
 """Remove credentials from what export.py and improve.py write for publication."""
+
 from __future__ import annotations
 
 import re
@@ -24,7 +25,7 @@ SECRET_RE = {k: re.compile("(?:" + v + r")(?![A-Za-z0-9_-])") for k, v in SECRET
 def starts_word(m: re.Match) -> bool:
     """The match does not continue a longer word.  (Tested here, not in the pattern: a pattern that starts with fixed text
     is found ten times faster.)"""
-    return not re.match(r"[A-Za-z0-9_-]", m.string[max(m.start() - 1, 0):m.start()])
+    return not re.match(r"[A-Za-z0-9_-]", m.string[max(m.start() - 1, 0) : m.start()])
 
 
 def redact(text: str) -> tuple[str, list[str]]:

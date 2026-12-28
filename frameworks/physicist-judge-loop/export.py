@@ -48,6 +48,7 @@ the files it was in are listed; check a video's frames and a picture yourself.
 Then run `python3 tools/validate.py` in PATH and open the pull request (CONTRIBUTING.md), from a branch that holds this
 run and nothing else: the commands are printed, nothing is committed.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -61,16 +62,17 @@ import shutil
 import sys
 from pathlib import Path
 
-FW = Path(__file__).resolve().parent   # this framework's files (framework.json)
-HERE = FW                              # the workspace's pjl/ (set by --workspace)
+FW = Path(__file__).resolve().parent  # this framework's files (framework.json)
+HERE = FW  # the workspace's pjl/ (set by --workspace)
 WS = HERE.parent
 RAW_WS = Path(os.path.abspath(__file__)).parent.parent
 sys.path.insert(0, str(FW / "lib"))
-from checkout import main_ref   # noqa: E402
-from leaks import redact   # noqa: E402
-from paths import path_aliases   # noqa: E402
+from checkout import main_ref  # noqa: E402
+from leaks import redact  # noqa: E402
+from paths import path_aliases  # noqa: E402
+
 MAX_FILE = 3_000_000
-SKIP_DIRS = {"runs", "held", "__pycache__", ".git"}   # held/: versions the human held (hold.py)
+SKIP_DIRS = {"runs", "held", "__pycache__", ".git"}  # held/: versions the human held (hold.py)
 SKIP_FILES = {"card.html", "send_card.html", "explanation_inlined.html", "improvement.md", "improvement_pr.md", "hold.md"}
 SKIP_SUFFIX = (".npz", ".npy", ".pkl", ".gz", ".bin", ".h5", ".hdf5")  # raw state logs and model dumps stay local
 PROGRAM_TO_AGENT = {"claude": "claude-code", "codex": "codex"}
@@ -128,8 +130,9 @@ def reasons_of(f: Path) -> list[str]:
     return out
 
 
-ATTRIBUTION = re.compile(r"^[^\n]*(?:🤖|Generated with \[?(?:Claude|Codex|Cursor|Gemini|Copilot|Aider)|Co-Authored-By:)[^\n]*\n?",
-                         re.M | re.I)
+ATTRIBUTION = re.compile(
+    r"^[^\n]*(?:🤖|Generated with \[?(?:Claude|Codex|Cursor|Gemini|Copilot|Aider)|Co-Authored-By:)[^\n]*\n?", re.M | re.I
+)
 
 
 def when(t):
@@ -177,8 +180,11 @@ def launch_agent(rec: dict, tested_ids: set) -> dict:
             model = cmd[cmd.index("--model") + 1]
         elif "-m" in cmd and cmd.index("-m") + 1 < len(cmd):
             model = cmd[cmd.index("-m") + 1]
-    return {"cli": agent or "unknown", "model": model,
-            "tested_template": rec.get("tested") if "tested" in rec else (agent in tested_ids)}
+    return {
+        "cli": agent or "unknown",
+        "model": model,
+        "tested_template": rec.get("tested") if "tested" in rec else (agent in tested_ids),
+    }
 
 
 def resolved_model(logs: Path, role, nn):
@@ -198,31 +204,58 @@ def read_launches(logs: Path, tested_ids: set) -> list[dict]:
     """Launch lines, plus transcripts without one (running, or launcher stopped), sorted by start."""
     out, seen = [], set()
     f = logs / "launches.jsonl"
-    for line in (f.read_text(encoding="utf-8").splitlines() if f.is_file() else []):
+    for line in f.read_text(encoding="utf-8").splitlines() if f.is_file() else []:
         try:
             r = json.loads(line)
         except ValueError:
             continue
         role = r.get("role") or r.get("phase")
         seen.add((role, r.get("nn")))
-        out.append({"role": role, "nn": r.get("nn"), "case": r.get("case"), "fix": r.get("fix"),
-                    "round": r.get("round"), "start": r.get("start"), "end": r.get("end"), "seconds": r.get("seconds"),
-                    "exit": r.get("exit"),
-                    "agent": launch_agent(r, tested_ids), "recorded": True})
+        out.append(
+            {
+                "role": role,
+                "nn": r.get("nn"),
+                "case": r.get("case"),
+                "fix": r.get("fix"),
+                "round": r.get("round"),
+                "start": r.get("start"),
+                "end": r.get("end"),
+                "seconds": r.get("seconds"),
+                "exit": r.get("exit"),
+                "agent": launch_agent(r, tested_ids),
+                "recorded": True,
+            }
+        )
         out[-1]["agent"]["model"] = resolved_model(logs, role, r.get("nn")) or out[-1]["agent"]["model"]
     for t in sorted(logs.glob("*-[0-9][0-9].jsonl")) if logs.is_dir() else []:
         role, nn = t.stem.rsplit("-", 1)
         if (role, int(nn)) in seen:
             continue
         err = t.with_suffix(".err")
-        out.append({"role": role, "nn": int(nn), "case": None, "fix": None, "round": None,
-                    "start": iso_mtime(err) if err.exists() else None, "end": None, "seconds": None, "exit": None,
-                    "agent": None, "recorded": False, "last_write": iso_mtime(t),
-                    "has_txt": t.with_suffix(".txt").exists()})
-    out.sort(key=lambda r: (when(r["start"]) is not None,
-                            when(r["start"]) or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)))
+        out.append(
+            {
+                "role": role,
+                "nn": int(nn),
+                "case": None,
+                "fix": None,
+                "round": None,
+                "start": iso_mtime(err) if err.exists() else None,
+                "end": None,
+                "seconds": None,
+                "exit": None,
+                "agent": None,
+                "recorded": False,
+                "last_write": iso_mtime(t),
+                "has_txt": t.with_suffix(".txt").exists(),
+            }
+        )
+    out.sort(
+        key=lambda r: (
+            when(r["start"]) is not None,
+            when(r["start"]) or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc),
+        )
+    )
     return out
-
 
 
 def _home_re() -> re.Pattern | None:
@@ -259,7 +292,7 @@ def scrub(text: str) -> str:
     return TMP_PATH.sub(lambda m: _last(m, "<tmp>/") if m.group(1) else "<tmp>", text)
 
 
-REMOVED: list[str] = []   # "<file>: <kind>" of each credential taken out of what is written, to tell the user
+REMOVED: list[str] = []  # "<file>: <kind>" of each credential taken out of what is written, to tell the user
 
 
 def publishable(text: str, where: str) -> str:
@@ -269,7 +302,7 @@ def publishable(text: str, where: str) -> str:
     return text
 
 
-PRIVATE_RECORDS = ("history.md", "lessons.md", "launches.jsonl", "UPLIFT.md", "SCENE.md")   # stay in the workspace
+PRIVATE_RECORDS = ("history.md", "lessons.md", "launches.jsonl", "UPLIFT.md", "SCENE.md")  # stay in the workspace
 ABOUT = """# About these files
 
 These are the workspace records of one Physicist–Judge Loop run, as `pjl/export.py` exported them:
@@ -287,14 +320,55 @@ after the run.
   `<name>` for a path on the run's machine: commands that use them need your own paths.
 - `verdict.md` and `send_verdict.md` hold only the human's decision and its date.
 """
-ENDED = ("sent", "rejected", "not_a_bug", "withdrawn", "stopped")   # a finding that needs nothing more from the run
-TEXT = (".md", ".json", ".jsonl", ".diff", ".patch", ".html", ".htm", ".txt", ".log", ".csv", ".tsv", ".py", ".svg", ".sh",
-        ".yaml", ".yml", ".toml", ".cfg", ".ini", ".xml", ".urdf")
-CITING = (".md", ".html", ".txt", ".py", ".sh")   # the files whose mentions of other files are followed
-CORE = {"cases": ("case.md", "ruling.md", "review.md", "verdict.md", "explanation.html", "demo.diff", "base.diff",
-                  "evidence/key.mp4", "WITHDRAWN.md", "BLOCKED.md"),
-        "fixes": ("fix.md", "fix.diff", "send.diff", "current.diff", "fix_review.md", "send_verdict.md", "evidence/key.mp4",
-                  "BLOCKED.md")}
+ENDED = ("sent", "rejected", "not_a_bug", "withdrawn", "stopped")  # a finding that needs nothing more from the run
+TEXT = (
+    ".md",
+    ".json",
+    ".jsonl",
+    ".diff",
+    ".patch",
+    ".html",
+    ".htm",
+    ".txt",
+    ".log",
+    ".csv",
+    ".tsv",
+    ".py",
+    ".svg",
+    ".sh",
+    ".yaml",
+    ".yml",
+    ".toml",
+    ".cfg",
+    ".ini",
+    ".xml",
+    ".urdf",
+)
+CITING = (".md", ".html", ".txt", ".py", ".sh")  # the files whose mentions of other files are followed
+CORE = {
+    "cases": (
+        "case.md",
+        "ruling.md",
+        "review.md",
+        "verdict.md",
+        "explanation.html",
+        "demo.diff",
+        "base.diff",
+        "evidence/key.mp4",
+        "WITHDRAWN.md",
+        "BLOCKED.md",
+    ),
+    "fixes": (
+        "fix.md",
+        "fix.diff",
+        "send.diff",
+        "current.diff",
+        "fix_review.md",
+        "send_verdict.md",
+        "evidence/key.mp4",
+        "BLOCKED.md",
+    ),
+}
 
 
 def select_cited(sources: dict, left_out) -> list[str]:
@@ -305,12 +379,12 @@ def select_cited(sources: dict, left_out) -> list[str]:
     folder or a glob is dropped when it is a byte-identical copy of a kept file.  sources: {results path: file}."""
     import fnmatch
     import hashlib
+
     by_dir = {}
     for rel in sources:
         kind, name, inner = rel.split("/", 2)
         by_dir.setdefault((kind, name), []).append(inner)
-    keep = {rel for rel in sources if not left_out(rel)
-            and rel.split("/", 2)[2] in CORE.get(rel.split("/", 1)[0], ())}
+    keep = {rel for rel in sources if not left_out(rel) and rel.split("/", 2)[2] in CORE.get(rel.split("/", 1)[0], ())}
     explicit, todo = set(keep), list(keep)
     while todo:
         rel = todo.pop()
@@ -332,14 +406,27 @@ def select_cited(sources: dict, left_out) -> list[str]:
                     continue
                 base = inner.rsplit("/", 1)[-1]
                 how = None
-                if re.search(r"(?<![\w.-])(?:[\w$.-]+/)*" + pre + re.escape(inner) + r"(?![\w-])", text) or \
-                        (here and len(names[base]) == 1 and re.search(r"(?<![\w.-])" + re.escape(base) + r"(?![\w-])", text)):
+                if re.search(r"(?<![\w.-])(?:[\w$.-]+/)*" + pre + re.escape(inner) + r"(?![\w-])", text) or (
+                    here and len(names[base]) == 1 and re.search(r"(?<![\w.-])" + re.escape(base) + r"(?![\w-])", text)
+                ):
                     how = "explicit"
-                elif any(re.search(r"(?<![\w.-])(?:[\w$.-]+/)*" + pre + re.escape(d) + ("/?" if "/" in d else "/")
-                                   + r"""(?=$|[\s`'")\],;:]|\.(?:\s|$))""", text, re.M)
-                         for d in dirs if inner.startswith(d + "/")) or \
-                        any(fnmatch.fnmatch(inner, re.sub(r"^.*?(?=evidence/|scripts/)", "", g.split(name + "/", 1)[-1]))
-                            for g in globs if "/" in g and (here or name + "/" in g)):
+                elif any(
+                    re.search(
+                        r"(?<![\w.-])(?:[\w$.-]+/)*"
+                        + pre
+                        + re.escape(d)
+                        + ("/?" if "/" in d else "/")
+                        + r"""(?=$|[\s`'")\],;:]|\.(?:\s|$))""",
+                        text,
+                        re.M,
+                    )
+                    for d in dirs
+                    if inner.startswith(d + "/")
+                ) or any(
+                    fnmatch.fnmatch(inner, re.sub(r"^.*?(?=evidence/|scripts/)", "", g.split(name + "/", 1)[-1]))
+                    for g in globs
+                    if "/" in g and (here or name + "/" in g)
+                ):
                     how = "folder"
                 if how:
                     keep.add(full)
@@ -353,7 +440,7 @@ def select_cited(sources: dict, left_out) -> list[str]:
     for rel in sorted(keep):
         h = hashlib.sha256(sources[rel].read_bytes()).hexdigest()
         if rel not in explicit and h in digest:
-            continue   # a copy of a kept file, reached only through its folder or a glob
+            continue  # a copy of a kept file, reached only through its folder or a glob
         digest.setdefault(h, rel)
         out.append(rel)
     return out
@@ -370,16 +457,18 @@ def chosen_level(fix_md: dict):
     return (line[:157] + "...") if line and len(line) > 160 else line
 
 
-COST_LINE = re.compile(r"\b(?:pass|fail|undecided): run time ([+-]?\d+(?:\.\d+)?) % \(\d+ % interval")   # what cost.py prints
+COST_LINE = re.compile(r"\b(?:pass|fail|undecided): run time ([+-]?\d+(?:\.\d+)?) % \(\d+ % interval")  # what cost.py prints
 
 
 def measured_cost(fd: Path):
     """The fix's run-time cost in %, from the line cost.py printed: evidence/cost.md (cost.py's own file), else `## cost`
     of fix.md.  None without such a line, or when a text holds several with different values: it is not guessed."""
     md = fd / "evidence" / "cost.md"
-    for text in (md.read_text(encoding="utf-8", errors="replace") if md.is_file() else "",
-                 sections(fd / "fix.md").get("cost", "")):
-        found = {float(x) + 0.0 for x in COST_LINE.findall(text)}   # + 0.0: "-0.0" is 0.0
+    for text in (
+        md.read_text(encoding="utf-8", errors="replace") if md.is_file() else "",
+        sections(fd / "fix.md").get("cost", ""),
+    ):
+        found = {float(x) + 0.0 for x in COST_LINE.findall(text)}  # + 0.0: "-0.0" is 0.0
         if found:
             return found.pop() if len(found) == 1 else None
     return None
@@ -408,7 +497,11 @@ def parse_verdict(f: Path):
     if vt == "STOP":
         return {"decision": "stop", "base": None, "reason": None, "date": date, "at": at}
     mv = re.match(r"(ACCEPT|REJECT)\s+\S+\s*(?:\|\s*BASE\s+(yes|no)(?::\s*(.*))?|:\s*(.*))?$", vt)
-    return {"decision": mv.group(1).lower(), "base": mv.group(2), "reason": mv.group(3) or mv.group(4), "date": date, "at": at} if mv else None
+    return (
+        {"decision": mv.group(1).lower(), "base": mv.group(2), "reason": mv.group(3) or mv.group(4), "date": date, "at": at}
+        if mv
+        else None
+    )
 
 
 def returned_before(review: dict) -> bool:
@@ -423,12 +516,17 @@ def parse_send(f: Path):
     lines = [l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
     dec = [l for l in lines if SEND_LINE.match(l)]
     m = re.match(r"(SEND|HOLD)\s+\S+\s*(?::\s*(.*))?$", dec[-1]) if dec else None
-    return {"decision": m.group(1).lower(), "reason": m.group(2), "date": decision_day(f, lines), "at": iso_mtime(f)} if m else None
+    return (
+        {"decision": m.group(1).lower(), "reason": m.group(2), "date": decision_day(f, lines), "at": iso_mtime(f)} if m else None
+    )
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("--repo", type=Path, required=True, help="your SolveSim2Real checkout")
     ap.add_argument("--benchmark", required=True)
     ap.add_argument("--case", required=True, help="the case id exactly as in registry/benchmarks/<benchmark>.json")
@@ -437,16 +535,31 @@ def main(argv=None) -> int:
     ap.add_argument("--verifier", help="optional: GitHub user name of the human who gave the verdicts, if they want to be named")
     ap.add_argument("--orchestrator", help="CLI:MODEL or human (default: pjl/agent_choice.json)")
     ap.add_argument("--pr", action="append", default=[], metavar="FIX_ID=URL", help="the upstream PR of a fix the human sent")
-    ap.add_argument("--cost", action="append", default=[], metavar="FIX_ID=PCT",
-                    help="the measured run-time cost of a fix in %% (default: the line cost.py printed)")
-    ap.add_argument("--omit", action="append", default=[], metavar="PATH",
-                    help="leave this cited file or folder (a path in the results folder, e.g. fixes/X-F01/evidence/old) out")
-    ap.add_argument("--replace", action="store_true",
-                    help="replace a run with the same id recorded under another contributor (only your own)")
-    ap.add_argument("--force", action="store_true",
-                    help="export although --benchmark/--case differ from the workspace's SIMULATION.json")
-    ap.add_argument("--ended", action="store_true",
-                    help="the run was stopped for good: record it as finished, so that its case is open to others")
+    ap.add_argument(
+        "--cost",
+        action="append",
+        default=[],
+        metavar="FIX_ID=PCT",
+        help="the measured run-time cost of a fix in %% (default: the line cost.py printed)",
+    )
+    ap.add_argument(
+        "--omit",
+        action="append",
+        default=[],
+        metavar="PATH",
+        help="leave this cited file or folder (a path in the results folder, e.g. fixes/X-F01/evidence/old) out",
+    )
+    ap.add_argument(
+        "--replace", action="store_true", help="replace a run with the same id recorded under another contributor (only your own)"
+    )
+    ap.add_argument(
+        "--force", action="store_true", help="export although --benchmark/--case differ from the workspace's SIMULATION.json"
+    )
+    ap.add_argument(
+        "--ended",
+        action="store_true",
+        help="the run was stopped for good: record it as finished, so that its case is open to others",
+    )
     ap.add_argument("--record-only", action="store_true", help="write only the progress record, copy no results")
     ap.add_argument("--record-out", type=Path, help="write the record to this file instead of the registry")
     ap.add_argument("--note", help="a note on the run")
@@ -463,13 +576,15 @@ def main(argv=None) -> int:
         WS_PATHS = path_aliases(WS, RAW_WS)
     HOME_PATH = _home_re()
     repo = a.repo.resolve()
-    sim_ptr = WS / "SIMULATION.json"   # what tools/init_workspace.py pointed this workspace at
+    sim_ptr = WS / "SIMULATION.json"  # what tools/init_workspace.py pointed this workspace at
     if sim_ptr.is_file() and not a.force:
         ptr = json.loads(sim_ptr.read_text(encoding="utf-8"))
         want = ((ptr.get("benchmark") or {}).get("id"), str((ptr.get("case") or {}).get("id")))
         if want != (a.benchmark, str(a.case)):
-            sys.exit(f"export.py: this workspace was made for benchmark {want[0]!r}, case {want[1]!r} (SIMULATION.json), "
-                     f"not {a.benchmark!r}, {a.case!r}; check the flags (or --force)")
+            sys.exit(
+                f"export.py: this workspace was made for benchmark {want[0]!r}, case {want[1]!r} (SIMULATION.json), "
+                f"not {a.benchmark!r}, {a.case!r}; check the flags (or --force)"
+            )
     man = json.loads((FW / "framework.json").read_text(encoding="utf-8"))
     tested_ids = set()
     kj = repo / "agents" / "agents.json"
@@ -493,10 +608,17 @@ def main(argv=None) -> int:
     if bf.is_file():
         reg_b = json.loads(bf.read_text(encoding="utf-8"))
     if v:
-        simulator = {"name": m.group(1) if m else (v.get("simulator") or v.get("package")), "version": m.group(2) if m else None,
-                     "repo": v["repo"], "branch": v.get("branch"), "commit": v["commit"],
-                     "commit_date": v.get("commit_date"), "engine": v.get("engine") or reg_b.get("engine"),
-                     "engine_version": v.get("engine_version"), "python": py.group(1) if py else None}
+        simulator = {
+            "name": m.group(1) if m else (v.get("simulator") or v.get("package")),
+            "version": m.group(2) if m else None,
+            "repo": v["repo"],
+            "branch": v.get("branch"),
+            "commit": v["commit"],
+            "commit_date": v.get("commit_date"),
+            "engine": v.get("engine") or reg_b.get("engine"),
+            "engine_version": v.get("engine_version"),
+            "python": py.group(1) if py else None,
+        }
 
     # ---- candidates (every round's file)
     candidates, tops = [], {}
@@ -514,41 +636,77 @@ def main(argv=None) -> int:
             rank = re.search(r"^- rank:\s*(\d+)", body, re.M)
             kind = re.search(r"^- kind:\s*(.+)$", body, re.M)
             parts = [re.sub(r"\s+", " ", x.split(" | ")[0]).strip()[:160] for x in re.findall(r"^  - (P\d+ .*)$", body, re.M)]
-            candidates.append({"id": mc.group(1), "round": rnd, "title": mc.group(2).strip(),
-                               "rank": int(rank.group(1)) if rank else None, "kind": kind.group(1).strip() if kind else None,
-                               "parts": parts, "top": bool(top and top.group(1) == mc.group(1))})
+            candidates.append(
+                {
+                    "id": mc.group(1),
+                    "round": rnd,
+                    "title": mc.group(2).strip(),
+                    "rank": int(rank.group(1)) if rank else None,
+                    "kind": kind.group(1).strip() if kind else None,
+                    "parts": parts,
+                    "top": bool(top and top.group(1) == mc.group(1)),
+                }
+            )
 
     # ---- cases (framework detail) and fixes
     d_cases, d_fixes, info = [], {}, {}
     for cd in sorted((HERE / "cases").glob("*-R[0-9][0-9]")):
         cid, rnd = cd.name, int(cd.name.rsplit("-R", 1)[1])
         c, r = sections(cd / "case.md"), sections(cd / "ruling.md")
-        answers = {mm.group(1).upper(): mm.group(2).lower() for mm in
-                   re.finditer(r"^\s*\|\s*(Q[1-8])\s*\|\s*(yes|no|unclear)\s*\|", r.get("answers", ""), re.M | re.I)}
+        answers = {
+            mm.group(1).upper(): mm.group(2).lower()
+            for mm in re.finditer(r"^\s*\|\s*(Q[1-8])\s*\|\s*(yes|no|unclear)\s*\|", r.get("answers", ""), re.M | re.I)
+        }
         ruling = first_line(r, "overall")
         ruling = ruling if ruling in ("bug", "not a bug") else None
         verdict = parse_verdict(cd / "verdict.md")
         cand = tops.get(rnd) if rnd in tops else tops.get(None)
-        title = first_line(c, "title") or next((k["title"] for k in candidates if k["id"] == cand and k["round"] in (rnd, None)), None)
-        claim = first_line(c, "claim") or ((cd / "WITHDRAWN.md").read_text().splitlines()[0]
-                                           if (cd / "WITHDRAWN.md").is_file() else None) or "(no claim written yet)"
-        info[cid] = {"dir": cd, "round": rnd, "ruling": ruling, "verdict": verdict, "review": (cd / "review.md").is_file(),
-                     "claim": claim, "title": title, "minor": answers.get("Q8") != "yes", "complete": bool(c.get("claim")),
-                     "withdrawn": (cd / "WITHDRAWN.md").is_file(), "blocked": (cd / "BLOCKED.md").is_file()}
-        d_cases.append({"id": cid, "round": rnd, "candidate": cand, "kind": first_line(c, "kind"),
-                        "bug_location": first_line(c, "bug_location"), "ruling": ruling,
-                        "judge_answers": " ".join(f"{q} {x}" for q, x in answers.items()) or None,
-                        "returned_once": info[cid]["review"],
-                        "human_verdict": (verdict["decision"] + (f", base {verdict['base']}" if verdict["base"] else ""))
-                        if verdict else None})
+        title = first_line(c, "title") or next(
+            (k["title"] for k in candidates if k["id"] == cand and k["round"] in (rnd, None)), None
+        )
+        claim = (
+            first_line(c, "claim")
+            or ((cd / "WITHDRAWN.md").read_text().splitlines()[0] if (cd / "WITHDRAWN.md").is_file() else None)
+            or "(no claim written yet)"
+        )
+        info[cid] = {
+            "dir": cd,
+            "round": rnd,
+            "ruling": ruling,
+            "verdict": verdict,
+            "review": (cd / "review.md").is_file(),
+            "claim": claim,
+            "title": title,
+            "minor": answers.get("Q8") != "yes",
+            "complete": bool(c.get("claim")),
+            "withdrawn": (cd / "WITHDRAWN.md").is_file(),
+            "blocked": (cd / "BLOCKED.md").is_file(),
+        }
+        d_cases.append(
+            {
+                "id": cid,
+                "round": rnd,
+                "candidate": cand,
+                "kind": first_line(c, "kind"),
+                "bug_location": first_line(c, "bug_location"),
+                "ruling": ruling,
+                "judge_answers": " ".join(f"{q} {x}" for q, x in answers.items()) or None,
+                "returned_once": info[cid]["review"],
+                "human_verdict": (verdict["decision"] + (f", base {verdict['base']}" if verdict["base"] else ""))
+                if verdict
+                else None,
+            }
+        )
     for fd in sorted((HERE / "fixes").glob("*-F[0-9][0-9]")):
         fid = fd.name
         cid = fid.rsplit("-F", 1)[0] + "-R" + fid.rsplit("-F", 1)[1]
         fr = sections(fd / "fix_review.md")
         outcome = first_line(fr, "outcome")
         outcome = outcome if outcome in ("approve", "return", "reject") else None
-        ans = {mm.group(1).upper(): mm.group(2).lower() for mm in
-               re.finditer(r"^\s*\|\s*(F[1-5])\s*\|\s*(yes|no)\s*\|", fr.get("answers", ""), re.M | re.I)}
+        ans = {
+            mm.group(1).upper(): mm.group(2).lower()
+            for mm in re.finditer(r"^\s*\|\s*(F[1-5])\s*\|\s*(yes|no)\s*\|", fr.get("answers", ""), re.M | re.I)
+        }
         corr = [l for l in launches if l["role"] == "corrector" and l["case"] in (cid, None)]
         running = bool(corr) and not corr[-1]["recorded"]
         if (fd / "BLOCKED.md").is_file():
@@ -565,26 +723,41 @@ def main(argv=None) -> int:
         held = sorted((fd / "held").glob("[0-9][0-9]"))
         if send and st != "approved":
             sys.exit(f"export.py: {fid} has send_verdict.md but is not approved by the Reviewer")
-        d_fixes[cid] = {"id": fid, "case": cid, "status": st,
-                        "level": chosen_level(sections(fd / "fix.md")) if st != "in_progress" else None,
-                        "reviewer": outcome, "reviewer_answers": " ".join(f"{q} {x}" for q, x in ans.items()) or None,
-                        "returned_once": returned_before(fr),
-                        "send_verdict": send["decision"] if send else None,
-                        "_held": [s for s in (parse_send(h / "send_verdict.md") for h in held) if s],
-                        "_held_reviews": [o for s in (sections(h / "fix_review.md") for h in held)
-                                          for o in (["return"] if returned_before(s) else []) + ["approve"]],
-                        "_send": send, "_dir": fd, "_cost": costs[fid] if fid in costs else measured_cost(fd)}
+        d_fixes[cid] = {
+            "id": fid,
+            "case": cid,
+            "status": st,
+            "level": chosen_level(sections(fd / "fix.md")) if st != "in_progress" else None,
+            "reviewer": outcome,
+            "reviewer_answers": " ".join(f"{q} {x}" for q, x in ans.items()) or None,
+            "returned_once": returned_before(fr),
+            "send_verdict": send["decision"] if send else None,
+            "_held": [s for s in (parse_send(h / "send_verdict.md") for h in held) if s],
+            "_held_reviews": [
+                o
+                for s in (sections(h / "fix_review.md") for h in held)
+                for o in (["return"] if returned_before(s) else []) + ["approve"]
+            ],
+            "_send": send,
+            "_dir": fd,
+            "_cost": costs[fid] if fid in costs else measured_cost(fd),
+        }
         if st == "approved" and d_fixes[cid]["_cost"] is None:
-            print(f"export.py: warning: no run-time cost found for {fid} (no single cost.py line in evidence/cost.md or "
-                  f"## cost of fix.md); give the measured one with --cost {fid}=PCT", file=sys.stderr)
+            print(
+                f"export.py: warning: no run-time cost found for {fid} (no single cost.py line in evidence/cost.md or "
+                f"## cost of fix.md); give the measured one with --cost {fid}=PCT",
+                file=sys.stderr,
+            )
     unknown = sorted(set(costs) - {f["id"] for f in d_fixes.values()})
     if unknown:
         sys.exit(f"export.py: --cost: no fix {', '.join(unknown)} in pjl/fixes/")
     for fid in prs:
         x = next((f for f in d_fixes.values() if f["id"] == fid), None)
         if not x or not x["_send"] or x["_send"]["decision"] != "send":
-            sys.exit(f"export.py: --pr {fid}: the human has not replied SEND {fid} (fixes/{fid}/send_verdict.md); "
-                     "no upstream PR may be recorded before that (framework contract)")
+            sys.exit(
+                f"export.py: --pr {fid}: the human has not replied SEND {fid} (fixes/{fid}/send_verdict.md); "
+                "no upstream PR may be recorded before that (framework contract)"
+            )
 
     # ---- phases, in launch order; the human decisions placed at their time
     def finding_of(l):
@@ -593,6 +766,7 @@ def main(argv=None) -> int:
         if l["fix"] and "-F" in l["fix"]:
             return l["fix"].rsplit("-F", 1)[0] + "-R" + l["fix"].rsplit("-F", 1)[1]
         return None
+
     phases, judge_seen, scout_round = [], {}, 0
     for i, l in enumerate(launches):
         role, note, outcome = l["role"], None, None
@@ -600,16 +774,22 @@ def main(argv=None) -> int:
         if not l["recorded"]:
             newest = all(not x["recorded"] for x in launches[i:])
             status = "running" if newest and not l.get("has_txt") and not a.ended else "failed"
-            note = ("in progress when exported" if status == "running" else
-                    "no launch line (its launcher was stopped): duration unknown")
+            note = (
+                "in progress when exported"
+                if status == "running"
+                else "no launch line (its launcher was stopped): duration unknown"
+            )
             prev = [x for x in launches[:i] if x["recorded"] and finding_of(x)]
             fnd = finding_of(prev[-1]) if prev else None
             ch = slots_choice.get(role) or {}
             last = [x for x in launches[:i] if x["recorded"]]
-            l["agent"] = {"cli": ch.get("cli") or (last[-1]["agent"]["cli"] if last else "unknown"),
-                          "model": resolved_model(HERE / "logs", role, l["nn"]) or ch.get("model")
-                          or (last[-1]["agent"]["model"] if last else None),
-                          "tested_template": last[-1]["agent"].get("tested_template") if last else None}
+            l["agent"] = {
+                "cli": ch.get("cli") or (last[-1]["agent"]["cli"] if last else "unknown"),
+                "model": resolved_model(HERE / "logs", role, l["nn"])
+                or ch.get("model")
+                or (last[-1]["agent"]["model"] if last else None),
+                "tested_template": last[-1]["agent"].get("tested_template") if last else None,
+            }
         else:
             status = "done" if l["exit"] == 0 else "failed"
         inf = info.get(fnd or "", {})
@@ -623,16 +803,19 @@ def main(argv=None) -> int:
         elif role == "judge":
             k = judge_seen.get(fnd, 0)
             judge_seen[fnd] = k + 1
-            seq = (["returned"] if inf.get("review") else []) + ([inf["ruling"]] if inf.get("ruling") else []) + \
-                  (["lesson"] if inf.get("verdict") and inf["verdict"]["decision"] != "stop" else [])
+            seq = (
+                (["returned"] if inf.get("review") else [])
+                + ([inf["ruling"]] if inf.get("ruling") else [])
+                + (["lesson"] if inf.get("verdict") and inf["verdict"]["decision"] != "stop" else [])
+            )
             outcome = seq[k] if k < len(seq) else None
         elif role == "corrector":
             outcome = "fix" if status == "done" else None
         elif role == "reviewer":
             fx_ = d_fixes.get(fnd) or {}
             k = sum(x["role"] == "reviewer" and finding_of(x) == fnd for x in launches[:i])
-            later = [x for x in launches[i + 1:] if x["role"] == "reviewer" and finding_of(x) == fnd]
-            held = fx_.get("_held_reviews") or []   # the reviews before a HOLD, one or two launches each
+            later = [x for x in launches[i + 1 :] if x["role"] == "reviewer" and finding_of(x) == fnd]
+            held = fx_.get("_held_reviews") or []  # the reviews before a HOLD, one or two launches each
             outcome = held[k] if k < len(held) else "return" if later and fx_.get("returned_once") else fx_.get("reviewer")
         if role == "scout":
             # the round launch.py recorded; a launch without one (an older log, or no launch line) counts as a new round
@@ -643,69 +826,155 @@ def main(argv=None) -> int:
         if status == "failed" and outcome and not l["recorded"]:
             status = "done"
             note += "; its result files were written before it was stopped"
-        dur = l["seconds"]   # None without a launch line: its start is not known, only when its files were last written
+        dur = l["seconds"]  # None without a launch line: its start is not known, only when its files were last written
         end = l["end"] or (l.get("last_write") if status != "running" else None)
-        phases.append({"phase": role, "round": rnd, "finding": fnd, "status": status, "started": l["start"], "ended": end,
-                       "duration_s": dur, "agent": l["agent"], "outcome": outcome,
-                       "launches": [{"nn": l["nn"], "agent": l["agent"], "start": l["start"], "end": end, "duration_s": dur,
-                                     "exit": l["exit"], "note": note}], "note": note})
+        phases.append(
+            {
+                "phase": role,
+                "round": rnd,
+                "finding": fnd,
+                "status": status,
+                "started": l["start"],
+                "ended": end,
+                "duration_s": dur,
+                "agent": l["agent"],
+                "outcome": outcome,
+                "launches": [
+                    {
+                        "nn": l["nn"],
+                        "agent": l["agent"],
+                        "start": l["start"],
+                        "end": end,
+                        "duration_s": dur,
+                        "exit": l["exit"],
+                        "note": note,
+                    }
+                ],
+                "note": note,
+            }
+        )
     human = {"cli": "human", "model": None, "tested_template": None}
 
-    def place(ph, at=None):   # at: the instant that orders it (a decision file's time); the record keeps the day
+    def place(ph, at=None):  # at: the instant that orders it (a decision file's time); the record keeps the day
         t = when(at or ph["started"])
         ph["_at"] = at or ph["started"]
-        at_of = lambda p: when(p.get("_at") or p.get("started"))   # None: a phase still waiting has no time
+        at_of = lambda p: when(p.get("_at") or p.get("started"))  # None: a phase still waiting has no time
         i = next((i for i, p in enumerate(phases) if t and at_of(p) and at_of(p) > t), len(phases))
         phases.insert(i, ph)
+
     for cid, inf in info.items():
         if inf["verdict"]:
-            place({"phase": "human_verdict", "round": inf["round"], "finding": cid, "status": "done",
-                   "started": inf["verdict"]["date"], "ended": inf["verdict"]["date"], "duration_s": None, "agent": human,
-                   "outcome": inf["verdict"]["decision"], "launches": [], "note": None}, inf["verdict"]["at"])
-        elif inf["ruling"] == "bug" and not inf["minor"]:   # a minor finding is not shown to the human
-            phases.append({"phase": "human_verdict", "round": inf["round"], "finding": cid, "status": "waiting",
-                           "agent": human, "outcome": None, "launches": []})
+            place(
+                {
+                    "phase": "human_verdict",
+                    "round": inf["round"],
+                    "finding": cid,
+                    "status": "done",
+                    "started": inf["verdict"]["date"],
+                    "ended": inf["verdict"]["date"],
+                    "duration_s": None,
+                    "agent": human,
+                    "outcome": inf["verdict"]["decision"],
+                    "launches": [],
+                    "note": None,
+                },
+                inf["verdict"]["at"],
+            )
+        elif inf["ruling"] == "bug" and not inf["minor"]:  # a minor finding is not shown to the human
+            phases.append(
+                {
+                    "phase": "human_verdict",
+                    "round": inf["round"],
+                    "finding": cid,
+                    "status": "waiting",
+                    "agent": human,
+                    "outcome": None,
+                    "launches": [],
+                }
+            )
         fx = d_fixes.get(cid)
         for s in (fx["_held"] + ([fx["_send"]] if fx["_send"] else [])) if fx else []:
-            place({"phase": "send_verdict", "round": inf["round"], "finding": cid, "status": "done",
-                   "started": s["date"], "ended": s["date"], "duration_s": None, "agent": human,
-                   "outcome": s["decision"], "launches": [], "note": None}, s["at"])
+            place(
+                {
+                    "phase": "send_verdict",
+                    "round": inf["round"],
+                    "finding": cid,
+                    "status": "done",
+                    "started": s["date"],
+                    "ended": s["date"],
+                    "duration_s": None,
+                    "agent": human,
+                    "outcome": s["decision"],
+                    "launches": [],
+                    "note": None,
+                },
+                s["at"],
+            )
         if fx and not fx["_send"] and fx["status"] == "approved":
-            phases.append({"phase": "send_verdict", "round": inf["round"], "finding": cid, "status": "waiting",
-                           "agent": human, "outcome": None, "launches": []})
+            phases.append(
+                {
+                    "phase": "send_verdict",
+                    "round": inf["round"],
+                    "finding": cid,
+                    "status": "waiting",
+                    "agent": human,
+                    "outcome": None,
+                    "launches": [],
+                }
+            )
 
     # ---- the agent signature: who filled each slot
     agents = {}
     for s in man["agent_signature"]:
         used = [p for p in phases if p["phase"] == s.get("phase") and p.get("agent")]
         if s["launched_by"] == "user":
-            o = a.orchestrator or (f"{slots_choice[s['id']]['cli']}:{slots_choice[s['id']].get('model') or ''}"
-                                   if s["id"] in slots_choice else None)
+            o = a.orchestrator or (
+                f"{slots_choice[s['id']]['cli']}:{slots_choice[s['id']].get('model') or ''}" if s["id"] in slots_choice else None
+            )
             if not o:
-                sys.exit(f"export.py: who was the {s['id']}? pass --orchestrator CLI:MODEL (or human), "
-                         "or record it with pjl/choose_agents.py")
+                sys.exit(
+                    f"export.py: who was the {s['id']}? pass --orchestrator CLI:MODEL (or human), "
+                    "or record it with pjl/choose_agents.py"
+                )
             cli, _, model = o.partition(":")
             model = re.sub(r"[^a-z0-9.-]+", "-", model.strip().lower()).replace(".", "-").strip("-") if " " in model else model
             agents[s["id"]] = {"status": "recorded", "cli": cli, "model": model or None, "tested_template": None, "note": None}
         elif used:
             ag = used[-1]["agent"]
             models = sorted({(p["agent"]["cli"], p["agent"]["model"] or "") for p in used})
-            agents[s["id"]] = {"status": "recorded", "cli": ag["cli"], "model": ag["model"],
-                               "tested_template": ag.get("tested_template"),
-                               "note": None if len(models) == 1 else "several: " + ", ".join(f"{c}/{m}" for c, m in models)}
+            agents[s["id"]] = {
+                "status": "recorded",
+                "cli": ag["cli"],
+                "model": ag["model"],
+                "tested_template": ag.get("tested_template"),
+                "note": None if len(models) == 1 else "several: " + ", ".join(f"{c}/{m}" for c, m in models),
+            }
         else:
             agents[s["id"]] = {"status": "not_run_yet", "cli": None, "model": None, "tested_template": None, "note": None}
     if (HERE / "improvement.md").is_file():
         t = iso_mtime(HERE / "improvement.md")
         o = agents.get("orchestrator") or {}
-        place({"phase": "improve", "round": None, "finding": None, "status": "done", "started": t, "ended": t,
-               "duration_s": None, "agent": {"cli": o.get("cli") or "human", "model": o.get("model"), "tested_template": None},
-               "outcome": "proposal", "launches": [], "note": None})
+        place(
+            {
+                "phase": "improve",
+                "round": None,
+                "finding": None,
+                "status": "done",
+                "started": t,
+                "ended": t,
+                "duration_s": None,
+                "agent": {"cli": o.get("cli") or "human", "model": o.get("model"), "tested_template": None},
+                "outcome": "proposal",
+                "launches": [],
+                "note": None,
+            }
+        )
 
     for ph in phases:
         ph.pop("_at", None)
-    starts = [p["started"] for p in phases if p.get("started") and len(p["started"]) > 10] or \
-        [p["started"] for p in phases if p.get("started")]   # a launch's time before a decision's bare day
+    starts = [p["started"] for p in phases if p.get("started") and len(p["started"]) > 10] or [
+        p["started"] for p in phases if p.get("started")
+    ]  # a launch's time before a decision's bare day
     day = (min(starts) if starts else datetime.date.today().isoformat())[:10]
     run_id = a.run_id or f"{day}-{a.contributor or 'anonymous'}-r1"
     for what, x in (("--benchmark", a.benchmark), ("--case (as a folder name)", slug(a.case)), ("--run-id", run_id)):
@@ -722,8 +991,10 @@ def main(argv=None) -> int:
     old = json.loads(rec_path.read_text()) if rec_path.is_file() else None
     same = next((r for r in (old or {}).get("runs", []) if r.get("id") == run_id), None)
     if same and same.get("contributor") != a.contributor and not a.replace:
-        sys.exit(f"export.py: run {run_id} of this case is @{same.get('contributor')}'s; choose another --run-id "
-                 f"(or --replace, only for your own run recorded under another name)")
+        sys.exit(
+            f"export.py: run {run_id} of this case is @{same.get('contributor')}'s; choose another --run-id "
+            f"(or --replace, only for your own run recorded under another name)"
+        )
 
     # ---- results folder
     if not a.record_only:
@@ -732,15 +1003,23 @@ def main(argv=None) -> int:
         dest.mkdir(parents=True)
         omitted = []
 
-        reasons = sorted({w for i in info.values() for w in reasons_of(i["dir"] / "verdict.md")} |
-                         {w for f in d_fixes.values() for v in f["_dir"].rglob("send_verdict.md") for w in reasons_of(v)}, key=len, reverse=True)
-        sources = {}   # path in the results folder -> workspace file, for every file of the case and fix folders
+        reasons = sorted(
+            {w for i in info.values() for w in reasons_of(i["dir"] / "verdict.md")}
+            | {w for f in d_fixes.values() for v in f["_dir"].rglob("send_verdict.md") for w in reasons_of(v)},
+            key=len,
+            reverse=True,
+        )
+        sources = {}  # path in the results folder -> workspace file, for every file of the case and fix folders
         for kind, dirs in (("cases", [i["dir"] for i in info.values()]), ("fixes", [f["_dir"] for f in d_fixes.values()])):
             for src in dirs:
                 for p in sorted(src.rglob("*")):
                     relp = p.relative_to(src)
-                    if p.is_file() and not (set(relp.parts[:-1]) & SKIP_DIRS) and p.name not in SKIP_FILES \
-                            and not p.name.endswith(SKIP_SUFFIX):
+                    if (
+                        p.is_file()
+                        and not (set(relp.parts[:-1]) & SKIP_DIRS)
+                        and p.name not in SKIP_FILES
+                        and not p.name.endswith(SKIP_SUFFIX)
+                    ):
                         sources[f"{kind}/{src.name}/{relp.as_posix()}"] = p
         omit = [o.strip("/") for o in a.omit]
         left_out = lambda rel: any(rel == o or rel.startswith(o + "/") for o in omit)
@@ -758,37 +1037,50 @@ def main(argv=None) -> int:
                 out.write_text(verdict_only(src, SEND_LINE), encoding="utf-8")
             elif src.suffix in TEXT:
                 t = scrub_ws(src.read_text(encoding="utf-8", errors="replace"))
-                t = ATTRIBUTION.sub("", t)   # "Generated with <agent tool>" lines: not part of the results
-                for why in reasons:   # a quoted verdict keeps its decision, not the human's words
+                t = ATTRIBUTION.sub("", t)  # "Generated with <agent tool>" lines: not part of the results
+                for why in reasons:  # a quoted verdict keeps its decision, not the human's words
                     t = re.sub(r"\s*:\s*" + re.escape(why), "", t).replace(why, "(the human's reason, not published)")
                 # a kept file's mention of a left-out path, or of a workspace record that is never copied, says so
                 for o in omit + list(PRIVATE_RECORDS) + [c.name for c in HERE.glob("candidates*.md")]:
                     o_rel = o.split("/", 2)[2] if o.count("/") >= 2 else o
-                    t = re.sub(r"(?<![\w.-])((?:[\w$.-]+/)*" + re.escape(o_rel) + r"/?)(?![\w.-]*[\w-])",
-                               r"\1 (not included)", t)
+                    t = re.sub(r"(?<![\w.-])((?:[\w$.-]+/)*" + re.escape(o_rel) + r"/?)(?![\w.-]*[\w-])", r"\1 (not included)", t)
                 t = publishable(t, rel)
-                if src.suffix in (".sh", ".py"):   # a default path that only existed on the run's machine: required now
+                if src.suffix in (".sh", ".py"):  # a default path that only existed on the run's machine: required now
                     t = re.sub(r"\$\{(\w+):-<tmp>/([^}]*)\}", r"${\1:?set \1 to your folder like \2}", t)
                 out.write_text(t, encoding="utf-8")
             else:
                 shutil.copy2(src, out)
         if keep:
-            notes = HERE / "export_notes.md"   # the orchestrator's notes for readers (known issues), if any
-            (dest / "README.md").write_text(ABOUT + ("\n## Notes on this run\n\n" + publishable(notes.read_text(encoding="utf-8"), "export_notes.md").strip()
-                                                     + "\n" if notes.is_file() else ""), encoding="utf-8")
+            notes = HERE / "export_notes.md"  # the orchestrator's notes for readers (known issues), if any
+            (dest / "README.md").write_text(
+                ABOUT
+                + (
+                    "\n## Notes on this run\n\n"
+                    + publishable(notes.read_text(encoding="utf-8"), "export_notes.md").strip()
+                    + "\n"
+                    if notes.is_file()
+                    else ""
+                ),
+                encoding="utf-8",
+            )
         if omitted:
-            (dest / "LINKS.md").write_text("# Files not in this folder\nEach was over the size limit; host it elsewhere "
-                                           "(a release asset, Zenodo, a dataset hub) and put its URL after the arrow.\n" +
-                                           "".join(f"- {o} -> <URL>\n" for o in omitted), encoding="utf-8")
-        if not any(p.is_file() for p in dest.rglob("*")):   # nothing to publish yet (only candidates): no folder
+            (dest / "LINKS.md").write_text(
+                "# Files not in this folder\nEach was over the size limit; host it elsewhere "
+                "(a release asset, Zenodo, a dataset hub) and put its URL after the arrow.\n"
+                + "".join(f"- {o} -> <URL>\n" for o in omitted),
+                encoding="utf-8",
+            )
+        if not any(p.is_file() for p in dest.rglob("*")):  # nothing to publish yet (only candidates): no folder
             shutil.rmtree(dest)
             rd = None
-            for up in (dest.parent, dest.parent.parent):   # and the case and benchmark folders it would have made
+            for up in (dest.parent, dest.parent.parent):  # and the case and benchmark folders it would have made
                 if up.is_dir() and not any(up.iterdir()):
                     up.rmdir()
-        print(f"results: {dest if rd else 'none (nothing to publish yet)'} "
-              f"({sum(p.stat().st_size for p in dest.rglob('*') if p.is_file()) / 1e6 if rd else 0:.1f} MB"
-              f"{'; omitted ' + str(len(omitted)) + ' files, listed in LINKS.md' if omitted else ''})")
+        print(
+            f"results: {dest if rd else 'none (nothing to publish yet)'} "
+            f"({sum(p.stat().st_size for p in dest.rglob('*') if p.is_file()) / 1e6 if rd else 0:.1f} MB"
+            f"{'; omitted ' + str(len(omitted)) + ' files, listed in LINKS.md' if omitted else ''})"
+        )
     have = (lambda rel: f"{rd}/{rel}" if (dest / rel).is_file() else None) if not a.record_only else (lambda rel: None)
 
     # ---- findings (the contract)
@@ -811,7 +1103,7 @@ def main(argv=None) -> int:
                 if fx["id"] in prs:
                     st = "sent"
         elif inf["ruling"] == "bug":
-            st = "stopped" if inf["minor"] else "awaiting_verification"   # minor: real, but correcting it flips no result
+            st = "stopped" if inf["minor"] else "awaiting_verification"  # minor: real, but correcting it flips no result
         elif inf["ruling"] == "not a bug":
             st = "not_a_bug"
         elif inf["complete"]:
@@ -820,57 +1112,121 @@ def main(argv=None) -> int:
             st = "investigating"
         hv = None
         if vd and vd["decision"] in ("accept", "reject"):
-            hv = {"by": a.verifier, "finding_real": vd["decision"] == "accept", "finding_date": vd["date"],
-                  "correction_ok": (send["decision"] == "send") if send else None,
-                  "correction_date": send["date"] if send else None,
-                  "note": None}   # the human's free-text reasons are not published
+            hv = {
+                "by": a.verifier,
+                "finding_real": vd["decision"] == "accept",
+                "finding_date": vd["date"],
+                "correction_ok": (send["decision"] == "send") if send else None,
+                "correction_date": send["date"] if send else None,
+                "note": None,
+            }  # the human's free-text reasons are not published
         fvid = have(f"fixes/{fx['id']}/evidence/key.mp4") if fx else None
         cvid = have(f"cases/{cid}/evidence/key.mp4")
-        videos = ({"side_by_side": fvid, "made_with": "correction", "note": "as is (left) | with the fix (right)"} if fvid else
-                  {"side_by_side": cvid, "made_with": "demo", "note": "as is (left) | with the demo correction (right); provisional"}
-                  if cvid else None)
+        videos = (
+            {"side_by_side": fvid, "made_with": "correction", "note": "as is (left) | with the fix (right)"}
+            if fvid
+            else {
+                "side_by_side": cvid,
+                "made_with": "demo",
+                "note": "as is (left) | with the demo correction (right); provisional",
+            }
+            if cvid
+            else None
+        )
         correction = None
         if fx:
-            correction = {"id": fx["id"], "status": fx["status"],
-                          # send.diff: the fix is in a companion repository, and fix.diff only stands in for it here
-                          "diff": have(f"fixes/{fx['id']}/send.diff") or have(f"fixes/{fx['id']}/fix.diff"),
-                          "branch": None,   # the local branch name means nothing outside the workspace
-                          "review": {"outcome": fx["reviewer"], "by": "Reviewer (agent)",
-                                     "summary": "; ".join(x for x in (fx["reviewer_answers"], "returned once before"
-                                                                       if fx["returned_once"] else None) if x) or None}
-                          if fx["reviewer"] else None, "cost_pct": fx["_cost"], "level": fx["level"]}
-        links = [{"label": lbl, "href": h} for lbl, h in (
-            ("case", have(f"cases/{cid}/case.md")), ("Judge's ruling", have(f"cases/{cid}/ruling.md")),
-            ("fix", have(f"fixes/{fx['id']}/fix.md") if fx else None),
-            ("review", have(f"fixes/{fx['id']}/fix_review.md") if fx else None)) if h]
-        findings.append({"id": cid, "title": inf["title"], "claim": inf["claim"], "status": st,
-                         "explanation": have(f"cases/{cid}/explanation.html"), "videos": videos, "human_verification": hv,
-                         "correction": correction,
-                         "upstream_pr": {"url": prs[fx["id"]], "state": None, "created_at": None, "merged_at": None,
-                                         "closed_at": None, "author": None, "last_checked": None}
-                         if fx and fx["id"] in prs else None,
-                         "contributor": a.contributor, "links": links})
+            correction = {
+                "id": fx["id"],
+                "status": fx["status"],
+                # send.diff: the fix is in a companion repository, and fix.diff only stands in for it here
+                "diff": have(f"fixes/{fx['id']}/send.diff") or have(f"fixes/{fx['id']}/fix.diff"),
+                "branch": None,  # the local branch name means nothing outside the workspace
+                "review": {
+                    "outcome": fx["reviewer"],
+                    "by": "Reviewer (agent)",
+                    "summary": "; ".join(
+                        x for x in (fx["reviewer_answers"], "returned once before" if fx["returned_once"] else None) if x
+                    )
+                    or None,
+                }
+                if fx["reviewer"]
+                else None,
+                "cost_pct": fx["_cost"],
+                "level": fx["level"],
+            }
+        links = [
+            {"label": lbl, "href": h}
+            for lbl, h in (
+                ("case", have(f"cases/{cid}/case.md")),
+                ("Judge's ruling", have(f"cases/{cid}/ruling.md")),
+                ("fix", have(f"fixes/{fx['id']}/fix.md") if fx else None),
+                ("review", have(f"fixes/{fx['id']}/fix_review.md") if fx else None),
+            )
+            if h
+        ]
+        findings.append(
+            {
+                "id": cid,
+                "title": inf["title"],
+                "claim": inf["claim"],
+                "status": st,
+                "explanation": have(f"cases/{cid}/explanation.html"),
+                "videos": videos,
+                "human_verification": hv,
+                "correction": correction,
+                "upstream_pr": {
+                    "url": prs[fx["id"]],
+                    "state": None,
+                    "created_at": None,
+                    "merged_at": None,
+                    "closed_at": None,
+                    "author": None,
+                    "last_checked": None,
+                }
+                if fx and fx["id"] in prs
+                else None,
+                "contributor": a.contributor,
+                "links": links,
+            }
+        )
 
     fwinfo = state.get("framework") or {}
     cf = HERE / "candidates.md"
-    run = {"id": run_id,
-           "framework": {"id": man["id"], "version": fwinfo.get("version") or man["version"], "commit": fwinfo.get("commit")},
-           "agents": agents, "contributor": a.contributor,
-           "status": "finished" if a.ended or (cf.is_file() and re.search(r"^Top:\s*none", cf.read_text(), re.M)) or (
-               findings and all(f["status"] in ENDED for f in findings) and not any(p["status"] == "running" for p in phases))
-           else "active",
-           "started": min(starts, key=lambda t: utc(t) if len(t) > 10 else t + "T00:00:00Z") if starts else None,
-           "updated": max([p.get("ended") or p.get("started") for p in phases
-                           if p.get("ended") or p.get("started")] or [None],
-                          key=lambda t: (when(t) is not None,
-                                         when(t) or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc))),
-           "simulator": simulator, "phases": phases, "findings": findings,
-           "candidates": [{"id": f"{k['id']}" + (f" (round {k['round']})" if len({x['round'] for x in candidates}) > 1 else ""),
-                           "title": k["title"]} for k in candidates] or None,
-           "framework_detail": {"candidates": candidates, "cases": d_cases,
-                                "fixes": [{k: v for k, v in f.items() if not k.startswith("_")} for f in d_fixes.values()]},
-           "results_dir": None if a.record_only else rd, "note": a.note}
-    for ph in phases:   # times in UTC, as the PR tracker writes them; no costs
+    run = {
+        "id": run_id,
+        "framework": {"id": man["id"], "version": fwinfo.get("version") or man["version"], "commit": fwinfo.get("commit")},
+        "agents": agents,
+        "contributor": a.contributor,
+        "status": "finished"
+        if a.ended
+        or (cf.is_file() and re.search(r"^Top:\s*none", cf.read_text(), re.M))
+        or (findings and all(f["status"] in ENDED for f in findings) and not any(p["status"] == "running" for p in phases))
+        else "active",
+        "started": min(starts, key=lambda t: utc(t) if len(t) > 10 else t + "T00:00:00Z") if starts else None,
+        "updated": max(
+            [p.get("ended") or p.get("started") for p in phases if p.get("ended") or p.get("started")] or [None],
+            key=lambda t: (when(t) is not None, when(t) or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)),
+        ),
+        "simulator": simulator,
+        "phases": phases,
+        "findings": findings,
+        "candidates": [
+            {
+                "id": f"{k['id']}" + (f" (round {k['round']})" if len({x["round"] for x in candidates}) > 1 else ""),
+                "title": k["title"],
+            }
+            for k in candidates
+        ]
+        or None,
+        "framework_detail": {
+            "candidates": candidates,
+            "cases": d_cases,
+            "fixes": [{k: v for k, v in f.items() if not k.startswith("_")} for f in d_fixes.values()],
+        },
+        "results_dir": None if a.record_only else rd,
+        "note": a.note,
+    }
+    for ph in phases:  # times in UTC, as the PR tracker writes them; no costs
         ph["started"], ph["ended"] = utc(ph.get("started")), utc(ph.get("ended"))
         for la in ph.get("launches") or []:
             la["start"], la["end"] = utc(la.get("start")), utc(la.get("end"))
@@ -878,14 +1234,22 @@ def main(argv=None) -> int:
     if simulator is None:
         run.pop("simulator")
 
-    rec = old if (old and old.get("schema_version") == 2 and old.get("benchmark") == a.benchmark
-                  and str(old.get("case")) == str(a.case)) else \
-        {"schema_version": 2, "benchmark": a.benchmark, "case": str(a.case), "scene": None, "notes": None, "runs": []}
+    rec = (
+        old
+        if (
+            old and old.get("schema_version") == 2 and old.get("benchmark") == a.benchmark and str(old.get("case")) == str(a.case)
+        )
+        else {"schema_version": 2, "benchmark": a.benchmark, "case": str(a.case), "scene": None, "notes": None, "runs": []}
+    )
     scenes = sorted(p.name for p in (WS / "cases").iterdir() if p.is_dir()) if (WS / "cases").is_dir() else []
     rec["scene"] = rec.get("scene") or (scenes[0] if len(scenes) == 1 else None)
-    tracked = {(f.get("upstream_pr") or {}).get("url"): f["upstream_pr"] for r in rec["runs"] for f in r.get("findings", [])
-               if (f.get("upstream_pr") or {}).get("url")}
-    for f in findings:   # what tools/track_prs.py already read about the same PR is kept
+    tracked = {
+        (f.get("upstream_pr") or {}).get("url"): f["upstream_pr"]
+        for r in rec["runs"]
+        for f in r.get("findings", [])
+        if (f.get("upstream_pr") or {}).get("url")
+    }
+    for f in findings:  # what tools/track_prs.py already read about the same PR is kept
         if f["upstream_pr"] and f["upstream_pr"]["url"] in tracked:
             f["upstream_pr"] = tracked[f["upstream_pr"]["url"]]
     rec["runs"] = [r for r in rec["runs"] if r["id"] != run_id] + [run]
@@ -897,13 +1261,18 @@ def main(argv=None) -> int:
     if start:
         files = " ".join(shlex.quote(x) for x in (rec_path.relative_to(repo).as_posix(), rd if not a.record_only else None) if x)
         at = f"git -C {shlex.quote(str(repo))}"
-        print("To send it, after tools/validate.py passes, put it on a branch of its own (a pull request holds one run and "
-              f"nothing else):\n  {at} switch --no-track -c run/{a.benchmark}-{run_id} {start}\n  {at} add {files}\n"
-              f'  {at} commit -m "{a.benchmark} / {slug(a.case)}: run {run_id}" -- {files}')
+        print(
+            "To send it, after tools/validate.py passes, put it on a branch of its own (a pull request holds one run and "
+            f"nothing else):\n  {at} switch --no-track -c run/{a.benchmark}-{run_id} {start}\n  {at} add {files}\n"
+            f'  {at} commit -m "{a.benchmark} / {slug(a.case)}: run {run_id}" -- {files}'
+        )
     if REMOVED:
-        print("export.py: credentials were found in the workspace and removed from the export:\n" +
-              "".join(f"  {x}\n" for x in dict.fromkeys(REMOVED)) +
-              "They are still in the workspace and its agent transcripts: revoke any that was shared or published.", file=sys.stderr)
+        print(
+            "export.py: credentials were found in the workspace and removed from the export:\n"
+            + "".join(f"  {x}\n" for x in dict.fromkeys(REMOVED))
+            + "They are still in the workspace and its agent transcripts: revoke any that was shared or published.",
+            file=sys.stderr,
+        )
     return 0
 
 

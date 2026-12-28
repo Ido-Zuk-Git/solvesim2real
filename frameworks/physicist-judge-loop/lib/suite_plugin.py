@@ -1,5 +1,6 @@
 """pytest plugin of suite.py: one JSON line per test event in $PJL_SUITE_EVENTS, written as it happens, so that a suite that
 hangs or is killed keeps the results it had."""
+
 import json
 import os
 
@@ -27,9 +28,12 @@ def pytest_runtest_logstart(nodeid):
 
 
 def pytest_runtest_logreport(report):
-    if report.when == "call" or report.outcome != "passed":   # a skip or an error comes from setup or teardown
-        _say(test=report.nodeid, outcome=report.outcome if report.when == "call" or report.skipped else "error",
-             seconds=round(report.duration, 2))
+    if report.when == "call" or report.outcome != "passed":  # a skip or an error comes from setup or teardown
+        _say(
+            test=report.nodeid,
+            outcome=report.outcome if report.when == "call" or report.skipped else "error",
+            seconds=round(report.duration, 2),
+        )
 
 
 def pytest_sessionfinish(exitstatus):

@@ -18,18 +18,25 @@ attributes, external src, <marker>/url(#..)/<use>, a stray </template>, missing 
 visible notes on the card, never silently.  All of the card's own CSS is class-based (and set on .pjl-card, not on :root or
 body), so the card still works inside a host page's own html/head/body.
 """
+
 import argparse, base64, html, json, re, sys
 from html.parser import HTMLParser
 from pathlib import Path
 
 MAXVID, MAXIMG, MAXTOTAL = 12_000_000, 2_000_000, 15_000_000  # card clips, <=2 MB images, whole-card media budget (card < 16 MB)
-MAXEXPLVID, MAXEXPLIMG = 3_000_000, 2_000_000                  # media inside the explanation
+MAXEXPLVID, MAXEXPLIMG = 3_000_000, 2_000_000  # media inside the explanation
 HARD_LIMIT = 16_000_000
 MISSING = '<span class="miss">missing</span>'
 SECTION_IDS = ("map", "roadmap", "see", "physics", "algorithm", "gap", "alternatives", "fix", "open", "sources")
 WORD_LIMIT, RUN_LIMIT = 1000, 3
-IMG_MIME = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".gif": "image/gif", ".webp": "image/webp",
-            ".svg": "image/svg+xml"}
+IMG_MIME = {
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".gif": "image/gif",
+    ".webp": "image/webp",
+    ".svg": "image/svg+xml",
+}
 VID_MIME = {".mp4": "video/mp4", ".webm": "video/webm"}
 
 
@@ -68,6 +75,7 @@ def b64(path, mime):
 class Budget:
     """Bytes (as base64) the card may still spend on embedded media.  With sticky=True (card-level clips), once one does
     not fit no later sticky one is embedded either."""
+
     def __init__(self, left):
         self.left, self.full = left, False
 
@@ -92,8 +100,10 @@ def video(case, rel, label, bud):
         why = "card size limit of about 15 MB reached"
     if why:
         return f'<figure class="c-fig">{cap}<p class="note">Not embedded ({why}): <a href="{rel_h}">{rel_h}</a></p></figure>'
-    return (f'<figure class="c-fig">{cap}<video class="c-video" controls loop muted playsinline preload="metadata" '
-            f'src="{b64(p, "video/mp4")}"></video></figure>')
+    return (
+        f'<figure class="c-fig">{cap}<video class="c-video" controls loop muted playsinline preload="metadata" '
+        f'src="{b64(p, "video/mp4")}"></video></figure>'
+    )
 
 
 # ----------------------------------------------------------------------------- the explanation: media
@@ -129,11 +139,13 @@ def inline_media(case, doc, bud):
                 notes.append(f"{val} (card size limit reached)")
                 return m.group(0)
             return f"{name}{eq}{q}{b64(p, mime)}{q}"
+
         return sub
 
     def tag_sub(m):
         tag = m.group(1).lower()
         return f"<{m.group(1)}{_ATTR.sub(attr_sub(tag), m.group(2))}>"
+
     return _TAG.sub(tag_sub, doc), notes
 
 
@@ -155,13 +167,19 @@ def split_doc(doc):
 def defang(markup):
     """The explanation's markup without anything that runs: <script>/<iframe>/<object>/<embed>/<form> elements, on*=
     event attributes and javascript: URLs are removed before the card embeds it (check_explanation still reports them)."""
-    markup = re.sub(r"<(script|iframe|object|embed|form)\b.*?</\1\s*>|<(?:script|iframe|object|embed|form|base)\b[^>]*/?>",
-                    "", markup, flags=re.I | re.S)
-    markup = re.sub(r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""",
-                    lambda m: m.group(1), markup, flags=re.I)
-    while re.search(r"""<[a-zA-Z][^>]*?\son[a-z]+\s*=""", markup, re.I):   # several handlers in one tag
-        markup = re.sub(r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""",
-                        lambda m: m.group(1), markup, flags=re.I)
+    markup = re.sub(
+        r"<(script|iframe|object|embed|form)\b.*?</\1\s*>|<(?:script|iframe|object|embed|form|base)\b[^>]*/?>",
+        "",
+        markup,
+        flags=re.I | re.S,
+    )
+    markup = re.sub(
+        r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", lambda m: m.group(1), markup, flags=re.I
+    )
+    while re.search(r"""<[a-zA-Z][^>]*?\son[a-z]+\s*=""", markup, re.I):  # several handlers in one tag
+        markup = re.sub(
+            r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", lambda m: m.group(1), markup, flags=re.I
+        )
     return re.sub(r"""(\s(?:href|src|xlink:href)\s*=\s*["']?)\s*javascript:[^"'\s>]*""", r"\1#", markup, flags=re.I)
 
 
@@ -170,12 +188,12 @@ def _scope_selector(sel, cls):
     root = re.compile(r"(?::root|:host(?:\([^)]*\))?|html|body)(?![\w-])", re.I)
     m = root.match(sel)
     if m:
-        rest = sel[m.end():]
+        rest = sel[m.end() :]
         while True:  # "html body x" -> ".pjl-expl x"
             m2 = re.match(r"\s*(?:>\s*)?(?:html|body)(?![\w-])", rest, re.I)
             if not m2:
                 break
-            rest = rest[m2.end():]
+            rest = rest[m2.end() :]
         return f".{cls}{rest}"
     return f".{cls} {sel}"
 
@@ -205,6 +223,7 @@ def scope_css(css, cls="pjl-expl", kf="pjl-"):
             for n in names:
                 val = re.sub(rf"(?<![\w-]){re.escape(n)}(?![\w-])", kf + n, val)
             return m.group(1) + val
+
         return re.sub(r"(animation(?:-name)?\s*:)([^;}]*)", sub, body) if names else body
 
     def walk(text):
@@ -218,7 +237,7 @@ def scope_css(css, cls="pjl-expl", kf="pjl-"):
             while k < len(text) and depth:
                 depth += (text[k] == "{") - (text[k] == "}")
                 k += 1
-            body = text[j + 1:k - 1]
+            body = text[j + 1 : k - 1]
             if head.startswith("@"):
                 m = re.match(r"(@(?:-\w+-)?keyframes\s+)([\w-]+)", head)
                 if m:
@@ -236,6 +255,7 @@ def scope_css(css, cls="pjl-expl", kf="pjl-"):
                 out.append(f"{','.join(sels)}{{{decls(body)}}}")
             i = k
         return "".join(out)
+
     return walk(css)
 
 
@@ -243,6 +263,7 @@ def scope_css(css, cls="pjl-expl", kf="pjl-"):
 class Prose(HTMLParser):
     """Counts words of running prose (<p>, <li> outside figure, table, details, .claim, #map, #sources) and the longest run of prose
     sentences between displays (figure, .eq, table, pre, svg, video, img, block math)."""
+
     VOID = {"img", "br", "hr", "meta", "link", "input", "source", "wbr", "col", "area", "base", "embed", "track"}
     ABBR = r"(?<!\beq)(?<!\beqs)(?<!\bFig)(?<!\bFigs)(?<!\bSec)(?<!\bcf)(?<!\bvs)(?<!\bapprox)(?<!\bal)(?<!\bNo)(?<!\bEq)"
     SENT = re.compile(ABBR + r"[.!?][\"')\]]*\s+(?=[A-ZÀ-ÝΑ-Ω])")
@@ -276,11 +297,15 @@ class Prose(HTMLParser):
             return
         if tag in ("p", "li") and self.stack and self.stack[-1][0] == tag:
             self.handle_endtag(tag)  # implicit close
-        is_disp = (tag in ("figure", "table", "pre", "svg", "video") or "eq" in (a.get("class") or "").split()
-                   or (tag == "math" and (a.get("display") or "").lower() == "block"))
+        is_disp = (
+            tag in ("figure", "table", "pre", "svg", "video")
+            or "eq" in (a.get("class") or "").split()
+            or (tag == "math" and (a.get("display") or "").lower() == "block")
+        )
         cls = (a.get("class") or "").split()
-        add_excl = (tag in ("figure", "table", "details") or (a.get("id") or "") in ("map", "sources")
-                    or "claim" in cls)   # expanders, claim lines and the notation table are not running prose
+        add_excl = (
+            tag in ("figure", "table", "details") or (a.get("id") or "") in ("map", "sources") or "claim" in cls
+        )  # expanders, claim lines and the notation table are not running prose
         is_skip = tag in ("math", "svg", "style", "script") and not (tag == "math" and is_disp)
         if is_disp:
             self.display()
@@ -369,9 +394,11 @@ def explanation(case, mode, bud):
         strip = re.compile(r"^<style[^>]*>|</style\s*>$", re.I)
         css = "".join("<style>" + scope_css(strip.sub("", s)) + "</style>" for s in styles)
         return f'<div class="expl pjl-expl">{css}{body}</div>', notes_html
-    fallback = ('<p class="note">The embedded explanation could not be shown by this viewer (it needs declarative shadow DOM). '
-                'Open explanation_inlined.html in the case directory, or build the card again with <code class="c-code">--embed '
-                'scoped</code>.</p>')
+    fallback = (
+        '<p class="note">The embedded explanation could not be shown by this viewer (it needs declarative shadow DOM). '
+        'Open explanation_inlined.html in the case directory, or build the card again with <code class="c-code">--embed '
+        "scoped</code>.</p>"
+    )
     return f'<div class="expl"><template shadowrootmode="open">{"".join(styles)}{body}</template>{fallback}</div>', notes_html
 
 
@@ -399,8 +426,10 @@ def evidence_html(case, items, bud):
         elif p.suffix.lower() in (".png", ".jpg", ".jpeg") and p.stat().st_size < 1_000_000 and bud.take(p.stat().st_size):
             mime = "image/png" if p.suffix.lower() == ".png" else "image/jpeg"
             thumb = f'<br><a href="{rel}"><img class="c-img" src="{b64(p, mime)}" alt="{html.escape(fn)}"></a>'
-        out.append(f'<li class="c-li"><a href="{rel}">{html.escape(fn)}</a> &middot; {esc(typ)} &middot; {esc(side)} '
-                   f'&middot; supports {esc(sup)} &mdash; {esc(what)}{thumb}</li>')
+        out.append(
+            f'<li class="c-li"><a href="{rel}">{html.escape(fn)}</a> &middot; {esc(typ)} &middot; {esc(side)} '
+            f"&middot; supports {esc(sup)} &mdash; {esc(what)}{thumb}</li>"
+        )
     return "".join(out) or f'<li class="c-li">{MISSING}</li>'
 
 
@@ -411,11 +440,16 @@ def alternatives(d):
             f = [x.strip() for x in line.strip().lstrip("-").split("|", 3)] + [""] * 4
             res = f[3].lower().strip(" .*_`")
             cls = "good" if res.split(" ")[0].strip(".,;:") == "refuted" else "bad"
-            rows.append(f'<tr><td>{esc(f[0])}</td><td>{esc(f[1])}</td><td>{esc(f[2])}</td><td class="{cls}"><b>{esc(f[3]) or "none"}</b></td></tr>')
+            rows.append(
+                f'<tr><td>{esc(f[0])}</td><td>{esc(f[1])}</td><td>{esc(f[2])}</td><td class="{cls}"><b>{esc(f[3]) or "none"}</b></td></tr>'
+            )
     if not rows:
         return MISSING
-    return ('<table class="c-table"><tr><th>Alternative</th><th>What we would see if true</th><th>Test, evidence</th><th>Result</th></tr>'
-            + "".join(rows) + "</table>")
+    return (
+        '<table class="c-table"><tr><th>Alternative</th><th>What we would see if true</th><th>Test, evidence</th><th>Result</th></tr>'
+        + "".join(rows)
+        + "</table>"
+    )
 
 
 def parts(d):
@@ -428,11 +462,15 @@ def parts(d):
         if line.strip().startswith("-"):
             f = [x.strip() for x in line.strip().lstrip("-").split("|", 3)] + [""] * 4
             cls = "good" if f[3].lower().startswith("kept") else "bad" if f[3].lower().startswith("dropped") else "unc"
-            rows.append(f'<tr><td>{esc(f[0])}</td><td>{esc(f[1])}</td><td>{esc(f[2])}</td><td class="{cls}"><b>{esc(f[3])}</b></td></tr>')
+            rows.append(
+                f'<tr><td>{esc(f[0])}</td><td>{esc(f[1])}</td><td>{esc(f[2])}</td><td class="{cls}"><b>{esc(f[3])}</b></td></tr>'
+            )
     if not rows:
         return f'<h2 class="c-h2">Parts</h2><p>{block(d, "parts")}</p>'
-    return ('<h2 class="c-h2">Parts</h2><table class="c-table"><tr><th>Part</th><th>What the code does wrong</th><th>Where</th>'
-            '<th>Status</th></tr>' + "".join(rows) + "</table>")
+    return (
+        '<h2 class="c-h2">Parts</h2><table class="c-table"><tr><th>Part</th><th>What the code does wrong</th><th>Where</th>'
+        "<th>Status</th></tr>" + "".join(rows) + "</table>"
+    )
 
 
 def sources(d):
@@ -441,8 +479,11 @@ def sources(d):
         if line.strip().startswith("-"):
             f = [x.strip() for x in line.strip().lstrip("-").split("|", 3)] + [""] * 4
             url = f[1]
-            link = (f'<a href="{html.escape(url, quote=True)}" rel="noopener noreferrer">{html.escape(url)}</a>'
-                    if re.fullmatch(r"https?://[^\s<>\"']+", url) else esc(url))
+            link = (
+                f'<a href="{html.escape(url, quote=True)}" rel="noopener noreferrer">{html.escape(url)}</a>'
+                if re.fullmatch(r"https?://[^\s<>\"']+", url)
+                else esc(url)
+            )
             lis.append(f'<li class="c-li"><b>{esc(f[0])}</b> {link} &mdash; read: {esc(f[2])} &mdash; value: {esc(f[3])}</li>')
     inner = "".join(lis) or f'<li class="c-li">{MISSING}</li>'
     return f'<h2 class="c-h2">Sources</h2><ul class="c-list">{inner}</ul>'
@@ -490,13 +531,16 @@ def diff_block(p, name):
     def close():
         if cur is not None:
             out.append("</pre>")
+
     for ln in shown:
         m = re.match(r"diff --git a/(.*?) b/(.*)$", ln)
         if m or cur is None:
             close()
             cur, hunk = (m.group(2) if m else ""), False
-            out.append((f'<h3 class="c-h3"><code class="c-code">{html.escape(cur)}</code></h3>' if m else "") +
-                       '<pre class="c-diff" tabindex="0">')
+            out.append(
+                (f'<h3 class="c-h3"><code class="c-code">{html.escape(cur)}</code></h3>' if m else "")
+                + '<pre class="c-diff" tabindex="0">'
+            )
             if m:
                 continue
         if not hunk and re.match(r"(index |--- |\+\+\+ |new file mode|deleted file mode|similarity |rename )", ln):
@@ -506,20 +550,34 @@ def diff_block(p, name):
         out.append(f'<span class="dl {cls}">{html.escape(ln) or " "}</span>')
     close()
     hidden = len(lines) - len(shown)
-    more = (f'<p class="note">{hidden} more diff lines are not shown (first {DIFF_MAX} of {len(lines)}); '
-            f'see {html.escape(name)}.</p>') if hidden > 0 else ""
+    more = (
+        (
+            f'<p class="note">{hidden} more diff lines are not shown (first {DIFF_MAX} of {len(lines)}); '
+            f"see {html.escape(name)}.</p>"
+        )
+        if hidden > 0
+        else ""
+    )
     return "".join(out) + more if out else f'<p class="miss">{html.escape(name)} is empty</p>'
 
 
 def demo_section(case, cd):
-    """"Proposed correction": the case's plain-words demo-correction field (first heading containing 'demo' or 'correction',
+    """ "Proposed correction": the case's plain-words demo-correction field (first heading containing 'demo' or 'correction',
     if any) and demo.diff as a coloured unified diff (first DIFF_MAX lines)."""
-    key = "demo_correction" if "demo_correction" in cd else next((k for k in cd if "demo" in k.lower() or "correction" in k.lower()), None)
+    key = (
+        "demo_correction"
+        if "demo_correction" in cd
+        else next((k for k in cd if "demo" in k.lower() or "correction" in k.lower()), None)
+    )
     desc = f'<p class="c-desc">{block(cd, key)}</p>' if key and cd[key].strip() else ""
     diff = diff_block(case / "demo.diff", "demo.diff in the case directory")
-    return ('<div class="prop"><h2 class="c-h2 c-hp">Proposed correction (used for the corrected video)</h2>' + desc + diff +
-            '<p class="ask"><b>You are asked two things: is this a real simulator bug, and is this correction an acceptable '
-            'base for the general fix?</b></p></div>')
+    return (
+        '<div class="prop"><h2 class="c-h2 c-hp">Proposed correction (used for the corrected video)</h2>'
+        + desc
+        + diff
+        + '<p class="ask"><b>You are asked two things: is this a real simulator bug, and is this correction an acceptable '
+        "base for the general fix?</b></p></div>"
+    )
 
 
 CSS = """.pjl-card{--bg:#fff;--fg:#1c1c1e;--mut:#6b6b70;--bd:#d5d5da;--card:#f5f5f7;--good:#17803d;--bad:#c62828;--unc:#9a6a00;--addbg:#dcf5e3;--delbg:#fde0e0;--hbg:#e6eaf5;
@@ -588,12 +646,19 @@ def main(case, embed="shadow"):
     ev = case / "evidence"
     angles = sorted((ev / "angles").glob("*.mp4")) if (ev / "angles").is_dir() else []
     old = [f for f in ("before.mp4", "after.mp4", "side_by_side.mp4") if (ev / f).is_file()]
-    lead = ["key.mp4"] if (ev / "key.mp4").is_file() or not old else (["side_by_side.mp4"] if old == ["side_by_side.mp4"] else
-                                                                       ["before.mp4", "after.mp4"])
+    lead = (
+        ["key.mp4"]
+        if (ev / "key.mp4").is_file() or not old
+        else (["side_by_side.mp4"] if old == ["side_by_side.mp4"] else ["before.mp4", "after.mp4"])
+    )
     shown = set(lead) | {"angles/" + p.name for p in angles}
     bud = Budget(MAXTOTAL - 400_000)  # the rest of the page (text, CSS) is well under this
-    names = {"key.mp4": "Key clip", "before.mp4": "Simulator as is", "after.mp4": "With demo correction",
-             "side_by_side.mp4": "Simulator as is (left) vs. with demo correction (right)"}
+    names = {
+        "key.mp4": "Key clip",
+        "before.mp4": "Simulator as is",
+        "after.mp4": "With demo correction",
+        "side_by_side.mp4": "Simulator as is (left) vs. with demo correction (right)",
+    }
     lead_html = "".join(video(case, "evidence/" + f, names[f], bud) for f in lead)  # clips first: they get the budget first
     expl, expl_notes = explanation(case, embed, bud)
     gal = "".join(video(case, f"evidence/angles/{p.name}", p.stem, bud) for p in angles)
@@ -603,21 +668,29 @@ def main(case, embed="shadow"):
     chips, qlist = marks(rd)
     ov = one(rd, "overall")
     ovcls = "good" if ov.strip().lower() == "bug" else "bad" if "not" in ov.lower() else "na"
-    extra = "".join(f'<div class="box"><b>{t}.</b> {block(rd, k)}</div>' for k, t in
-                    (("explanation_check", "Explanation check"), ("alternatives_tried", "Alternatives tried")) if k in rd)
+    extra = "".join(
+        f'<div class="box"><b>{t}.</b> {block(rd, k)}</div>'
+        for k, t in (("explanation_check", "Explanation check"), ("alternatives_tried", "Alternatives tried"))
+        if k in rd
+    )
     review = ""
     if (case / "review.md").is_file():
         txt = (case / "review.md").read_text(encoding="utf-8", errors="replace")
-        review = (f'<details class="c-details"><summary>Judge\'s review of the explanation (it was sent back once)</summary>'
-                  f'<div class="box rv">{html.escape(txt)}</div></details>')
+        review = (
+            f'<details class="c-details"><summary>Judge\'s review of the explanation (it was sent back once)</summary>'
+            f'<div class="box rv">{html.escape(txt)}</div></details>'
+        )
     ide = html.escape(cid)
-    flips = "".join(f'<p class="c-desc"><b>{who}:</b> {block(d, "flips")}</p>' for who, d in
-                    (("Correcting it (the Judge's own test)", rd), ("In the case", cd)) if d.get("flips", "").strip())
+    flips = "".join(
+        f'<p class="c-desc"><b>{who}:</b> {block(d, "flips")}</p>'
+        for who, d in (("Correcting it (the Judge's own test)", rd), ("In the case", cd))
+        if d.get("flips", "").strip()
+    )
     body = f"""<div class="c-wrap">
 <div class="meta">{ide} &middot; {one(cd, "simulator")} &middot; scene {one(cd, "scene")}<span class="chip">{one(cd, "kind")}</span></div>
 <h1 class="c-h1">{one(cd, "claim")}</h1>
 {flips}
-<div class="vids{' one' if len(lead) == 1 else ''}">{lead_html}</div>
+<div class="vids{" one" if len(lead) == 1 else ""}">{lead_html}</div>
 <p class="meta">As is = current version (pinned + accepted fixes)</p>
 {demo_section(case, cd)}
 {gal_html}
@@ -636,8 +709,10 @@ def main(case, embed="shadow"):
 <button class="c-btn c-acc">Accept, base yes</button><button class="c-btn c-accn">Accept, base no</button><button class="c-btn c-rej">Reject</button><button class="c-btn c-stp">Stop</button><div class="c-out" role="status"></div></div>
 </div>"""
     js = JS.replace("__ID__", json.dumps(cid).replace("</", "<\\/"))
-    doc = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-           f'<title>{ide}</title></head><body><div class="pjl-card"><style>{CSS}</style>{body}<script>{js}</script></div></body></html>')
+    doc = (
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{ide}</title></head><body><div class="pjl-card"><style>{CSS}</style>{body}<script>{js}</script></div></body></html>'
+    )
     (case / "card.html").write_text(doc, encoding="utf-8")
     size = len(doc.encode())
     print(case / "card.html", f"{size / 1e6:.1f} MB", f"(embed: {embed})")
@@ -664,7 +739,9 @@ def fmarks(fr):
     for q in ("F1", "F2", "F3", "F4", "F5"):
         ans, why = rows.get(q, ("", ""))
         cls = "na" if not ans else "good" if ans == "yes" else "bad"
-        chips.append(f'<span class="mark {cls}" title="{html.escape(why, quote=True)}">{q} {"✓" if ans == "yes" else "✗" if ans else "–"}</span>')
+        chips.append(
+            f'<span class="mark {cls}" title="{html.escape(why, quote=True)}">{q} {"✓" if ans == "yes" else "✗" if ans else "–"}</span>'
+        )
         lis.append(f'<li class="c-li {cls}"><b>{q} {names[q]}: {ans or "missing"}</b> {esc(why)}</li>')
     return "".join(chips), "".join(lis)
 
@@ -685,12 +762,20 @@ def fix_card(fixdir, embed="shadow"):
     remarks = f'<div class="box"><b>Remarks.</b> {block(fr, "remarks")}</div>' if fr.get("remarks", "").strip() else ""
     ide = html.escape(fid)
     patch = f'<h2 class="c-h2">The fix ({ide}/fix.diff)</h2>{diff_block(fd / "fix.diff", "fix.diff in the fix directory")}'
-    if (fd / "send.diff").is_file():   # the fix is in a companion repository: the human is asked to send that patch
-        patch = (f'<h2 class="c-h2">The fix that is sent ({ide}/send.diff)</h2>{diff_block(fd / "send.diff", "send.diff")}'
-                 f'<h2 class="c-h2">Its stand-in in the measurements (fix.diff, not sent)</h2><p>{block(fx, "stand_in")}</p>'
-                 f'<details class="c-details"><summary>fix.diff</summary>{diff_block(fd / "fix.diff", "fix.diff in the fix directory")}</details>')
-    warn = "" if outcome == "approve" else (f'<div class="box bad"><b>The Reviewer has not approved this fix (outcome: '
-                                             f'{html.escape(outcome)}). It must not be sent.</b></div>')
+    if (fd / "send.diff").is_file():  # the fix is in a companion repository: the human is asked to send that patch
+        patch = (
+            f'<h2 class="c-h2">The fix that is sent ({ide}/send.diff)</h2>{diff_block(fd / "send.diff", "send.diff")}'
+            f'<h2 class="c-h2">Its stand-in in the measurements (fix.diff, not sent)</h2><p>{block(fx, "stand_in")}</p>'
+            f'<details class="c-details"><summary>fix.diff</summary>{diff_block(fd / "fix.diff", "fix.diff in the fix directory")}</details>'
+        )
+    warn = (
+        ""
+        if outcome == "approve"
+        else (
+            f'<div class="box bad"><b>The Reviewer has not approved this fix (outcome: '
+            f"{html.escape(outcome)}). It must not be sent.</b></div>"
+        )
+    )
     body = f"""<div class="c-wrap">
 <div class="meta">{ide} &middot; case {html.escape(cid)} &middot; {one(cd, "simulator")}</div>
 <h1 class="c-h1">{one(cd, "claim")}</h1>{warn}
@@ -708,8 +793,10 @@ def fix_card(fixdir, embed="shadow"):
 <button class="c-btn c-acc">Send upstream</button><button class="c-btn c-rej">Hold</button><div class="c-out" role="status"></div></div>
 </div>"""
     js = SEND_JS.replace("__ID__", json.dumps(fid).replace("</", "<\\/"))
-    doc = (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-           f'<title>{ide}</title></head><body><div class="pjl-card"><style>{CSS}</style>{body}<script>{js}</script></div></body></html>')
+    doc = (
+        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{ide}</title></head><body><div class="pjl-card"><style>{CSS}</style>{body}<script>{js}</script></div></body></html>'
+    )
     (fd / "send_card.html").write_text(doc, encoding="utf-8")
     size = len(doc.encode())
     print(fd / "send_card.html", f"{size / 1e6:.1f} MB", f"(embed: {embed})")
@@ -718,12 +805,19 @@ def fix_card(fixdir, embed="shadow"):
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter,
-                                 epilog=__doc__.split("\n\n", 1)[1])
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__.split("\n\n", 1)[1],
+    )
     ap.add_argument("case", nargs="?", help="case directory")
     ap.add_argument("--fix", metavar="FIXDIR", help="build the fix card (send_card.html) for the SEND/HOLD verification instead")
-    ap.add_argument("--embed", choices=("shadow", "scoped"), default="shadow",
-                    help="how the explanation is embedded (default shadow: declarative shadow DOM)")
+    ap.add_argument(
+        "--embed",
+        choices=("shadow", "scoped"),
+        default="shadow",
+        help="how the explanation is embedded (default shadow: declarative shadow DOM)",
+    )
     args = ap.parse_args()
     if args.fix:
         fix_card(args.fix, args.embed)

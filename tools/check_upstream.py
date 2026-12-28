@@ -14,6 +14,7 @@ Needs the network, git and the base branch fetched; reads public pull requests o
 rate limit).  A PR that cannot be read fails the check.  --override (the "maintainer-override" label, as in
 tools/check_ownership.py) turns the problems into warnings.  Exit 1 when a problem remains.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -47,7 +48,7 @@ def changed_lines(diff: str) -> dict[str, collections.Counter]:
     beyond the stated length is counted too (a tool applying the diff might not ignore it)."""
     files: dict[str, collections.Counter] = {}
     cur, old, minus, plus = None, "", 0, 0
-    for line in diff.split("\n"):   # not splitlines(): a form feed inside a line does not end it
+    for line in diff.split("\n"):  # not splitlines(): a form feed inside a line does not end it
         if minus > 0 or plus > 0:
             sign = line[:1]
             minus -= sign in ("-", " ", "")
@@ -56,8 +57,8 @@ def changed_lines(diff: str) -> dict[str, collections.Counter]:
                 files[cur][sign + " ".join(line[1:].split())] += 1
         elif line.startswith("diff --git "):
             m = re.match(r'diff --git "?(?:a/)?(.+?)"? "?(?:b/)?(.+?)"?$', line)
-            half = line[len("diff --git "):]
-            same = re.fullmatch(r"a/(.+) b/\1", half)   # a path may hold spaces
+            half = line[len("diff --git ") :]
+            same = re.fullmatch(r"a/(.+) b/\1", half)  # a path may hold spaces
             cur = same.group(1) if same else m.group(2) if m else half
             files.setdefault(cur, collections.Counter())
         elif line.startswith("--- "):
@@ -70,7 +71,7 @@ def changed_lines(diff: str) -> dict[str, collections.Counter]:
             minus, plus = (int(x) if x is not None else 1 for x in m.groups())
         elif cur is not None and line.startswith(("Binary files ", "GIT binary patch")):
             files[cur]["(binary)"] = 1
-        elif cur is not None and line[:1] in ("+", "-") and line.strip() != "--":   # "-- " ends a mailed patch
+        elif cur is not None and line[:1] in ("+", "-") and line.strip() != "--":  # "-- " ends a mailed patch
             files[cur][line[0] + " ".join(line[1:].split())] += 1
     return files
 
@@ -85,8 +86,10 @@ def compare(submitted: str, upstream: str) -> tuple[list[str], list[str]]:
         elif f not in a:
             why = "is changed only in the upstream PR"
         elif a[f] != b[f]:
-            why = (f"differs: {sum((a[f] - b[f]).values())} changed line(s) only in the submitted correction, "
-                   f"{sum((b[f] - a[f]).values())} only in the upstream PR")
+            why = (
+                f"differs: {sum((a[f] - b[f]).values())} changed line(s) only in the submitted correction, "
+                f"{sum((b[f] - a[f]).values())} only in the upstream PR"
+            )
         else:
             continue
         (tests if TEST_FILE.search(f) else out).append(f"{f} {why}")
@@ -101,8 +104,14 @@ def read_upstream(url: str, token: str | None = None, opener=urllib.request.urlo
     owner, repo, n = track_prs.URL_RE.match(url).groups()
 
     def diff():
-        req = urllib.request.Request(f"{track_prs.API}/repos/{owner}/{repo}/pulls/{n}", headers={
-            "Accept": "application/vnd.github.diff", "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "solvesim2real-check"})
+        req = urllib.request.Request(
+            f"{track_prs.API}/repos/{owner}/{repo}/pulls/{n}",
+            headers={
+                "Accept": "application/vnd.github.diff",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "solvesim2real-check",
+            },
+        )
         if token:
             req.add_header("Authorization", f"Bearer {token}")
         with opener(req, timeout=30) as r:
@@ -110,6 +119,7 @@ def read_upstream(url: str, token: str | None = None, opener=urllib.request.urlo
         if len(data) > MAX_DIFF:
             raise ValueError("its diff is too large to compare")
         return data.decode("utf-8", errors="replace")
+
     for left in (2, 1, 0):
         try:
             return track_prs.fetch_pr(url, token, opener), diff()
@@ -132,11 +142,19 @@ def to_check(base: dict, head: dict, changed: list[str]) -> list[tuple[str, dict
 
             def facts(f):
                 f = f or {}
-                return ((f.get("upstream_pr") or {}).get("url"), (f.get("correction") or {}).get("diff"), f.get("contributor"),
-                        (f.get("human_verification") or {}).get("correction_date"))
+                return (
+                    (f.get("upstream_pr") or {}).get("url"),
+                    (f.get("correction") or {}).get("diff"),
+                    f.get("contributor"),
+                    (f.get("human_verification") or {}).get("correction_date"),
+                )
+
             for f in run.get("findings") or []:
-                if isinstance(f, dict) and (f.get("upstream_pr") or {}).get("url") and (
-                        facts(f) != facts(before.get(f.get("id"))) or (f.get("correction") or {}).get("diff") in changed):
+                if (
+                    isinstance(f, dict)
+                    and (f.get("upstream_pr") or {}).get("url")
+                    and (facts(f) != facts(before.get(f.get("id"))) or (f.get("correction") or {}).get("diff") in changed)
+                ):
                     out.append((f"run {key[2]} of {key[0]}/{key[1]}, finding {f.get('id')}", run, f))
     return out
 
@@ -153,8 +171,14 @@ def check(where: str, run: dict, f: dict, root: Path, read) -> tuple[list[str], 
     try:
         pr, upstream = read(url)
     except urllib.error.HTTPError as e:
-        return [f"{where}: {url} " + ("does not exist or is not public" if e.code in (404, 410) else
-                                      f"could not be read (HTTP {e.code}): run the check again")], []
+        return [
+            f"{where}: {url} "
+            + (
+                "does not exist or is not public"
+                if e.code in (404, 410)
+                else f"could not be read (HTTP {e.code}): run the check again"
+            )
+        ], []
     except (urllib.error.URLError, ValueError, TimeoutError, OSError) as e:
         return [f"{where}: {url} could not be read ({e}): run the check again"], []
     out, who = [], f.get("contributor") or run.get("contributor")
@@ -169,8 +193,11 @@ def check(where: str, run: dict, f: dict, root: Path, read) -> tuple[list[str], 
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("--base", required=True, help="the base branch's commit or ref")
     ap.add_argument("--override", action="store_true", help="a maintainer allowed it: report, do not fail")
     ap.add_argument("--root", type=Path, default=O.ROOT)
@@ -185,7 +212,9 @@ def main(argv=None) -> int:
             print(f"warning: {w}")
     for x in found:
         print(f"{'warning' if a.override else 'error'}: {x}")
-    print(f"upstream: {len(todo)} correction(s) compared, {len(found)} problem(s){' (overridden)' if found and a.override else ''}")
+    print(
+        f"upstream: {len(todo)} correction(s) compared, {len(found)} problem(s){' (overridden)' if found and a.override else ''}"
+    )
     return 1 if found and not a.override else 0
 
 

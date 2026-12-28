@@ -1,4 +1,5 @@
 """Issue #95: render.py creates a missing $PJL_LOCK_DIR parent before opening its lock file."""
+
 import importlib.util
 import io
 import os
@@ -34,8 +35,10 @@ class RenderLockDir(unittest.TestCase):
         render = load_with_lock_dir(lock_dir)
         self.assertEqual(render.LOCK, lock_dir / "pjl-render.lock")
         fake_common = SimpleNamespace(memfree_mb=lambda: 999999)
-        with mock.patch.object(render, "_common", return_value=fake_common), \
-                mock.patch.object(render.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as run:
+        with (
+            mock.patch.object(render, "_common", return_value=fake_common),
+            mock.patch.object(render.subprocess, "run", return_value=SimpleNamespace(returncode=0)) as run,
+        ):
             rc = render.parent(["page.html", "--out", "out"])
         self.assertEqual(rc, 0)
         self.assertTrue(lock_dir.is_dir())
@@ -50,8 +53,10 @@ class RenderLockDir(unittest.TestCase):
         lock_dir.mkdir()
         render = load_with_lock_dir(lock_dir)
         fake_common = SimpleNamespace(memfree_mb=lambda: 999999)
-        with mock.patch.object(render, "_common", return_value=fake_common), \
-                mock.patch.object(render.subprocess, "run", return_value=SimpleNamespace(returncode=3)):
+        with (
+            mock.patch.object(render, "_common", return_value=fake_common),
+            mock.patch.object(render.subprocess, "run", return_value=SimpleNamespace(returncode=3)),
+        ):
             rc = render.parent(["page.html", "--out", "out"])
         self.assertEqual(rc, 3)
         self.assertTrue(render.LOCK.is_file())
@@ -62,9 +67,11 @@ class RenderLockDir(unittest.TestCase):
         render = load_with_lock_dir(blocker / "sub")
         fake_common = SimpleNamespace(memfree_mb=lambda: 999999)
         err = io.StringIO()
-        with mock.patch.object(render, "_common", return_value=fake_common), \
-                mock.patch.object(render.subprocess, "run") as run, \
-                redirect_stderr(err):
+        with (
+            mock.patch.object(render, "_common", return_value=fake_common),
+            mock.patch.object(render.subprocess, "run") as run,
+            redirect_stderr(err),
+        ):
             rc = render.parent(["page.html", "--out", "out"])
         self.assertEqual(rc, 1)
         self.assertIn("cannot create or open lock file", err.getvalue())

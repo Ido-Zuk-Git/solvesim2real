@@ -1,4 +1,5 @@
 """tools/claims.py: which claims expire and which are over the limit, with GitHub replaced."""
+
 import contextlib
 import datetime
 import io
@@ -36,6 +37,7 @@ class Claims(unittest.TestCase):
                 if head == ["pulls"]:
                     return test.prs
                 return {"comments": test.comments, "events": test.events, "files": test.files}[head[2]].get(int(head[1]), [])
+
         self.gh = Fake("o/r", None)
 
     def claim(self, n, days, user=ANN, title="Claim: robosuite / tool-hang"):
@@ -52,23 +54,35 @@ class Claims(unittest.TestCase):
         self.issues.append({"number": 4, "title": "Claim: a / b", "user": ANN, "created_at": ago(30), "pull_request": {}})
         self.assertEqual(self.closed(), [1])
         self.assertIn(("PATCH", "issues/1", {"state": "closed", "state_reason": "not_planned"}), self.calls)
-        self.assertEqual([p for m, p, _ in self.calls if m == "POST"], ["issues/1/comments", "actions/workflows/pages.yml/dispatches"])
+        self.assertEqual(
+            [p for m, p, _ in self.calls if m == "POST"], ["issues/1/comments", "actions/workflows/pages.yml/dispatches"]
+        )
 
     def test_a_comment_or_a_reopening_starts_the_week_again(self):
         for n in (1, 2, 3, 4):
             self.claim(n, 20)
-        self.comments = {1: [{"user": BEN, "created_at": ago(3)}], 2: [{"user": BOT, "created_at": ago(3)}],
-                         3: [{"user": ANN, "created_at": ago(9)}]}
+        self.comments = {
+            1: [{"user": BEN, "created_at": ago(3)}],
+            2: [{"user": BOT, "created_at": ago(3)}],
+            3: [{"user": ANN, "created_at": ago(9)}],
+        }
         self.events = {4: [{"event": "reopened", "created_at": ago(1)}], 3: [{"event": "labeled", "created_at": ago(1)}]}
         self.assertEqual(self.closed(), [2, 3])
 
     def test_an_open_pull_request_keeps_its_claim(self):
         for n, user in ((1, ANN), (2, ANN), (3, ANN), (4, BEN), (12, ANN)):
             self.claim(n, 20, user, "Claim: robosuite / tool-hang" if n in (1, 4) else f"Claim: robosuite / case-{n}")
-        self.prs = [{"number": 50, "user": ANN, "title": "run", "body": None}, {"number": 51, "user": ANN, "title": "x", "body": "Closes #12"}]
-        self.files = {50: [{"filename": "registry/progress/robosuite/tool-hang.json"},
-                           {"filename": "contributions/robosuite/case-3/2026-12-20-ann-r1/README.md"}]}
-        self.assertEqual(self.closed(), [2, 4])   # 4: the pull request is Ann's, not Ben's
+        self.prs = [
+            {"number": 50, "user": ANN, "title": "run", "body": None},
+            {"number": 51, "user": ANN, "title": "x", "body": "Closes #12"},
+        ]
+        self.files = {
+            50: [
+                {"filename": "registry/progress/robosuite/tool-hang.json"},
+                {"filename": "contributions/robosuite/case-3/2026-12-20-ann-r1/README.md"},
+            ]
+        }
+        self.assertEqual(self.closed(), [2, 4])  # 4: the pull request is Ann's, not Ben's
 
     def test_five_open_claims_at_most(self):
         for n in range(1, 8):
@@ -76,7 +90,7 @@ class Claims(unittest.TestCase):
         self.claim(8, 1, BEN)
         self.assertEqual(self.closed(dry_run=True), [6, 7])
         self.assertEqual(self.calls, [])
-        self.issues[0]["created_at"] = ago(9)   # it expires, so the sixth has room
+        self.issues[0]["created_at"] = ago(9)  # it expires, so the sixth has room
         self.assertEqual(self.closed(), [1, 7])
         self.assertIn("5 open claims", self.calls[2][2]["body"])
 
@@ -88,7 +102,7 @@ class Claims(unittest.TestCase):
     def test_workflow(self):
         wf = (ROOT / ".github/workflows/claims.yml").read_text(encoding="utf-8")
         self.assertIn("\npermissions: {}\n", wf)
-        self.assertNotIn("github.event.issue", wf.split("steps:")[1])   # issue text never reaches a command
+        self.assertNotIn("github.event.issue", wf.split("steps:")[1])  # issue text never reaches a command
         self.assertIn(f"**{C.EXPIRE_DAYS} days**", (ROOT / "CONTRIBUTING.md").read_text(encoding="utf-8"))
 
 

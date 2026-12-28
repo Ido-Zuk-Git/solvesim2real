@@ -1,4 +1,5 @@
 """Issue #88: reader.py with an explicit reader agent and a null model uses that agent's small_model_hint."""
+
 import importlib.util
 import json
 import shutil
@@ -29,19 +30,23 @@ class ReaderNullModel(unittest.TestCase):
         self.case = self.ws / "case"
         self.case.mkdir()
         (self.case / "explanation.html").write_text("<html><body>hi</body></html>")
-        (self.ws / "pjl" / "agent_choice.json").write_text(json.dumps({
-            "framework": "physicist-judge-loop",
-            "slots": {
-                "orchestrator": {"cli": "human", "model": None},
-                "uplift": {"cli": "claude-code", "model": "opus"},
-                "scout": {"cli": "claude-code", "model": "opus"},
-                "investigator": {"cli": "claude-code", "model": "opus"},
-                "judge": {"cli": "claude-code", "model": "opus"},
-                "corrector": {"cli": "claude-code", "model": "opus"},
-                "reviewer": {"cli": "claude-code", "model": "opus"},
-            },
-            "custom": {},
-        }))
+        (self.ws / "pjl" / "agent_choice.json").write_text(
+            json.dumps(
+                {
+                    "framework": "physicist-judge-loop",
+                    "slots": {
+                        "orchestrator": {"cli": "human", "model": None},
+                        "uplift": {"cli": "claude-code", "model": "opus"},
+                        "scout": {"cli": "claude-code", "model": "opus"},
+                        "investigator": {"cli": "claude-code", "model": "opus"},
+                        "judge": {"cli": "claude-code", "model": "opus"},
+                        "corrector": {"cli": "claude-code", "model": "opus"},
+                        "reviewer": {"cli": "claude-code", "model": "opus"},
+                    },
+                    "custom": {},
+                }
+            )
+        )
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -59,8 +64,12 @@ class ReaderNullModel(unittest.TestCase):
         conf = json.loads(conf_path.read_text())
         conf["reader"] = {"agent": "claude-code", "model": None}
         conf_path.write_text(json.dumps(conf))
-        r = subprocess.run([sys.executable, str(self.ws / "pjl" / "reader.py"), str(self.case), "--dry-run"],
-                           cwd=self.ws, capture_output=True, text=True)
+        r = subprocess.run(
+            [sys.executable, str(self.ws / "pjl" / "reader.py"), str(self.case), "--dry-run"],
+            cwd=self.ws,
+            capture_output=True,
+            text=True,
+        )
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("agent: claude-code", r.stdout)
         self.assertIn("model: haiku", r.stdout)

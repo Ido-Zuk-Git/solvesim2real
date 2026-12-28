@@ -13,6 +13,7 @@ repository, which this tool does not read.
 Benchmarks are grouped by their label, the first to suggest first (registry/README.md, Priority).  A label orders the
 suggestions and closes nothing: a case of any benchmark listed may be taken.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -31,8 +32,11 @@ def state(record: dict | None) -> str:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("benchmark", nargs="?", help="registry benchmark id")
     ap.add_argument("--suite", help="only the cases of this suite")
     ap.add_argument("--case", help="only this case id")
@@ -54,8 +58,11 @@ def main(argv=None) -> int:
         return 0
     if a.benchmark not in reg.benchmarks:
         ap.error(f"no benchmark {a.benchmark!r}; known: {', '.join(sorted(reg.benchmarks))}")
-    cases = [c for c in reg.cases(a.benchmark) if (a.suite is None or str(c.get("suite")) == a.suite)
-             and (a.case is None or str(c.get("id")) == a.case)]
+    cases = [
+        c
+        for c in reg.cases(a.benchmark)
+        if (a.suite is None or str(c.get("suite")) == a.suite) and (a.case is None or str(c.get("id")) == a.case)
+    ]
     if not cases:
         ap.error("no such case; give the id as registry/benchmarks/ has it")
     for cid in dict.fromkeys(str(c.get("id")) for c in cases):

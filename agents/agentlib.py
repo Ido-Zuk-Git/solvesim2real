@@ -23,6 +23,7 @@ output, tested: false until a framework has run its roles with it), or a custom 
 
     python3 agents/agentlib.py list      known agents, installed or not, tested or not
 """
+
 from __future__ import annotations
 
 import datetime
@@ -50,8 +51,15 @@ def get(agent_id: str) -> dict | None:
 def custom(agent_id: str, template: str, output: str = "text") -> dict:
     if "{prompt}" not in template:
         raise ValueError("a template must contain {prompt}")
-    return {"id": agent_id, "name": agent_id, "program": shlex.split(template)[0], "template": template,
-            "output": output, "tested": False, "model_hint": ""}
+    return {
+        "id": agent_id,
+        "name": agent_id,
+        "program": shlex.split(template)[0],
+        "template": template,
+        "output": output,
+        "tested": False,
+        "model_hint": "",
+    }
 
 
 def installed(a: dict) -> bool:
@@ -69,7 +77,7 @@ def next_run_number(logs: Path, phase: str) -> int:
     for ext in ("jsonl", "md"):
         for p in Path(logs).glob(f"{phase}-[0-9][0-9]*.{ext}"):
             stem = p.stem
-            tail = stem[len(phase) + 1:] if stem.startswith(phase + "-") else ""
+            tail = stem[len(phase) + 1 :] if stem.startswith(phase + "-") else ""
             if tail.isdigit():
                 nums.append(int(tail))
     return 1 + max(nums or [0])
@@ -83,6 +91,7 @@ def build_argv(a: dict, model: str | None, prompt: str, ws: Path, final: Path) -
         for k, v in subs.items():
             tok = tok.replace(k, "<prompt>" if (hide and k == "{prompt}") else v)
         return tok
+
     toks = shlex.split(a["template"])
     return [fill(t) for t in toks], [fill(t, hide=True) for t in toks]
 
@@ -116,9 +125,16 @@ def final_message_lines(lines, output: str, final_file: Path | None):
             if isinstance(o, dict) and o.get("type") == "result":
                 found = True
                 u = o.get("usage") or {}
-                info = {"cost_usd": o.get("total_cost_usd"), "turns": o.get("num_turns"), "is_error": o.get("is_error"),
-                        "tokens": {k: u.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens",
-                                                         "cache_creation_input_tokens") if k in u}}
+                info = {
+                    "cost_usd": o.get("total_cost_usd"),
+                    "turns": o.get("num_turns"),
+                    "is_error": o.get("is_error"),
+                    "tokens": {
+                        k: u.get(k)
+                        for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+                        if k in u
+                    },
+                }
                 text = str(o.get("result") or "")
         if found:
             return text, info
@@ -156,9 +172,10 @@ def final_message_lines(lines, output: str, final_file: Path | None):
             elif t == "result":
                 s = o.get("stats") if isinstance(o.get("stats"), dict) else {}
                 is_err = o.get("status") != "success"
-                info = {"is_error": is_err,
-                        "tokens": {k: s[k] for k in ("input_tokens", "output_tokens", "cached", "total_tokens")
-                                   if k in s}}
+                info = {
+                    "is_error": is_err,
+                    "tokens": {k: s[k] for k in ("input_tokens", "output_tokens", "cached", "total_tokens") if k in s},
+                }
                 if "tool_calls" in s:
                     info["tool_calls"] = s["tool_calls"]
                 if isinstance(s.get("models"), dict) and s["models"]:
@@ -209,10 +226,21 @@ def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: st
         text = tail_text(jsonl) if jsonl.exists() else ""
     Path(f"{base}.txt").write_text(text.strip() + "\n", encoding="utf-8")
     final.unlink(missing_ok=True)
-    rec = {"phase": phase, "nn": nn, **(record or {}), "agent": a["id"], "program": Path(argv[0]).name,
-           "model": model or None, "tested": bool(a.get("tested")), "start": start,
-           "end": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-           "seconds": round(time.monotonic() - t0, 1), "exit": rc, "cmd": shown, **info}
+    rec = {
+        "phase": phase,
+        "nn": nn,
+        **(record or {}),
+        "agent": a["id"],
+        "program": Path(argv[0]).name,
+        "model": model or None,
+        "tested": bool(a.get("tested")),
+        "start": start,
+        "end": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "seconds": round(time.monotonic() - t0, 1),
+        "exit": rc,
+        "cmd": shown,
+        **info,
+    }
     with open(logs / "launches.jsonl", "a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     print(f"{base}.txt")
@@ -223,5 +251,7 @@ if __name__ == "__main__":
     if sys.argv[1:] != ["list"]:
         sys.exit(__doc__)
     for d in known_agents():
-        print(f"{d['id']:<12} {d['name']:<20} {'installed' if installed(d) else 'not found':<10} "
-              f"{'tested' if d.get('tested') else 'UNTESTED'}  {d['template']}")
+        print(
+            f"{d['id']:<12} {d['name']:<20} {'installed' if installed(d) else 'not found':<10} "
+            f"{'tested' if d.get('tested') else 'UNTESTED'}  {d['template']}"
+        )

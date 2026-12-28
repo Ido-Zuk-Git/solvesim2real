@@ -44,6 +44,7 @@ the base or the diff does not apply; 5 git/tar failure; 6 less than $PJL_MIN_FRE
 sim/version.json (run the uplift); 137 or -9 killed by the memory cap; 1 other error (also: the interpreter's engine
 is not engine_version).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -58,6 +59,7 @@ import time
 from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
+
 
 def find_pjl(here: Path) -> Path:
     """The workspace's framework folder (capped.sh, lib/common.py): the nearest ancestor that is it or holds it as pjl/.
@@ -95,8 +97,10 @@ def version() -> dict:
     f = Path(os.environ.get("PJL_VERSION") or WS / "sim" / "version.json")
     f = f if f.is_absolute() else Path.cwd() / f
     if not f.is_file():
-        raise VersionError(f"{f} not found: this workspace has no pinned simulator version. Run the uplift first "
-                           f"(python3 pjl/launch.py uplift; see pjl/uplift.md). No older version is used instead.")
+        raise VersionError(
+            f"{f} not found: this workspace has no pinned simulator version. Run the uplift first "
+            f"(python3 pjl/launch.py uplift; see pjl/uplift.md). No older version is used instead."
+        )
     try:
         v = json.loads(f.read_text())
     except ValueError as e:
@@ -127,6 +131,7 @@ def load(name: str, path: Path):
 def acquire_slot(tool: str):
     """One of the machine-wide slots for a heavy job: the framework's helper (lib/common.py, acquire_slot)."""
     import importlib.util
+
     spec = importlib.util.spec_from_file_location("pjl_loop_common_slot", PJL / "lib" / "common.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -161,8 +166,11 @@ def apply_diff(lc, root: Path, diff: Path, what: str, commit: str, with_base: bo
     for args in (["--check"], []):  # check first, then apply; fail loudly with git's message
         r = lc.run_plain(["git", "apply", "--whitespace=nowarn", *args, str(diff)], cwd=root, env=env, check=False)
         if r.returncode != 0:
-            raise lc.LoopError(f"{what} {diff} does not apply to the simulator at {commit[:12]}"
-                               f"{' (with the base applied)' if with_base else ''}:\n{r.stderr.strip()}", 4)
+            raise lc.LoopError(
+                f"{what} {diff} does not apply to the simulator at {commit[:12]}"
+                f"{' (with the base applied)' if with_base else ''}:\n{r.stderr.strip()}",
+                4,
+            )
 
 
 def pinned(lc, v) -> str:
@@ -191,17 +199,22 @@ def get_export(v, base: Path | None, diff: Path | None) -> Path:
     tmp = dest.parent / f".tmp-{dest.name}-{os.getpid()}"
     shutil.rmtree(tmp, ignore_errors=True)
     try:
-        if base or diff:  # hard links to the plain export: a full copy per diff fills the disk (git apply replaces files, never edits them)
+        if (
+            base or diff
+        ):  # hard links to the plain export: a full copy per diff fills the disk (git apply replaces files, never edits them)
             plain = get_export(v, None, None)
-            sealed = not (plain / MARKER).stat().st_mode & 0o222   # then a writable file is not the commit's: something was built there
+            sealed = (
+                not (plain / MARKER).stat().st_mode & 0o222
+            )  # then a writable file is not the commit's: something was built there
 
             def link(src, dst):
                 if not sealed or not os.stat(src).st_mode & 0o222:
                     os.link(src, dst)
+
             shutil.copytree(plain, tmp, symlinks=True, copy_function=link, ignore=shutil.ignore_patterns(MARKER, "__pycache__"))
         else:
             lc.export_repo(v["clone"], commit, tmp)
-            for p in tmp.rglob("*"):   # read-only: a write into one export would change them all
+            for p in tmp.rglob("*"):  # read-only: a write into one export would change them all
                 if p.is_file() and not p.is_symlink():
                     p.chmod(p.stat().st_mode & ~0o222)
         for what, d in (("base", base), ("diff", diff)):
@@ -235,14 +248,35 @@ def clone(a, v) -> int:
             r = lc.run_plain(["git", "-C", str(d), "apply", "--whitespace=nowarn", "--index", str(a.base)], check=False)
             if r.returncode != 0:
                 raise lc.LoopError(f"base {a.base} does not apply to the simulator at {pin[:12]}:\n{r.stderr.strip()}", 4)
-        lc.git("-C", str(d), "-c", "user.name=pjl", "-c", "user.email=pjl@localhost", "commit", "-q", "--allow-empty",
-               "-m", "pjl base", cwd=d)
+        lc.git(
+            "-C",
+            str(d),
+            "-c",
+            "user.name=pjl",
+            "-c",
+            "user.email=pjl@localhost",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "pjl base",
+            cwd=d,
+        )
         lc.git("-C", str(d), "tag", "pjl-base", cwd=d)
     except Exception:
         shutil.rmtree(d, ignore_errors=True)  # never leave a half-made clone behind
         raise
-    print(json.dumps({"clone": str(d), "pinned": pin, "base": str(a.base) if a.base else None,
-                      "base_sha256": lc.sha256_file(a.base) if a.base else None}, sort_keys=True))
+    print(
+        json.dumps(
+            {
+                "clone": str(d),
+                "pinned": pin,
+                "base": str(a.base) if a.base else None,
+                "base_sha256": lc.sha256_file(a.base) if a.base else None,
+            },
+            sort_keys=True,
+        )
+    )
     return 0
 
 
@@ -253,8 +287,12 @@ def upstream(v) -> int:
     head = out.split()[0] if out else None
     if not head:
         raise lc.LoopError(f"git ls-remote {v['repo']} refs/heads/{v['branch']}: no such branch", 5)
-    print(json.dumps({"repo": v["repo"], "branch": v["branch"], "pinned": v["commit"], "upstream": head,
-                      "moved": head != v["commit"]}, sort_keys=True))
+    print(
+        json.dumps(
+            {"repo": v["repo"], "branch": v["branch"], "pinned": v["commit"], "upstream": head, "moved": head != v["commit"]},
+            sort_keys=True,
+        )
+    )
     return 0
 
 
@@ -263,13 +301,30 @@ def parent(a, v) -> int:
     export = get_export(v, a.base, a.diff)
     a.out.mkdir(parents=True, exist_ok=True)
     root_var = "SIM_ROOT_" + "".join(c if c.isalnum() else "_" for c in v["package"]).upper()
-    env = dict(os.environ, PJL_CHILD="1", PJL_VERSION=str(v["file"]), PJL_SIM_ROOT=str(export), MUJOCO_GL="disabled",
-               PYTHONHASHSEED="0",
-               PYTHONPATH=os.pathsep.join([str(export)] + ([os.environ["PYTHONPATH"]] if os.environ.get("PYTHONPATH") else [])))
+    env = dict(
+        os.environ,
+        PJL_CHILD="1",
+        PJL_VERSION=str(v["file"]),
+        PJL_SIM_ROOT=str(export),
+        MUJOCO_GL="disabled",
+        PYTHONHASHSEED="0",
+        PYTHONPATH=os.pathsep.join([str(export)] + ([os.environ["PYTHONPATH"]] if os.environ.get("PYTHONPATH") else [])),
+    )
     env[root_var] = str(export)
-    cmd = [str(v["python"]), "-W", "ignore", str(Path(__file__).resolve()), "--seed", str(a.seed), "--out", str(a.out),
-           "--case-dir", str(a.case_dir),
-           "--base", str(a.base) if a.base else "none"]
+    cmd = [
+        str(v["python"]),
+        "-W",
+        "ignore",
+        str(Path(__file__).resolve()),
+        "--seed",
+        str(a.seed),
+        "--out",
+        str(a.out),
+        "--case-dir",
+        str(a.case_dir),
+        "--base",
+        str(a.base) if a.base else "none",
+    ]
     cmd += ["--diff", str(a.diff)] if a.diff else []
     cmd += ["--hold", str(a.hold)] if a.hold is not None else []
     cmd += ["--no-log"] if a.no_log else []
@@ -282,7 +337,9 @@ def parent(a, v) -> int:
     # capped.sh and systemd-run --scope exec into the interpreter (one pid), so the only waited children of this process are
     # that simulation process and the few small git/tar processes of get_export; ru_maxrss of RUSAGE_CHILDREN is the largest of
     # them (a maximum, not a sum), i.e. the simulation's peak resident set (kB on Linux, bytes on macOS).
-    peak_mb = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), 1)
+    peak_mb = round(
+        resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), 1
+    )
     sys.stderr.write(r.stderr)
     out = r.stdout
     if r.returncode == 0:  # add wall_s / peak_rss_mb to run.json and to the JSON line the child printed
@@ -319,13 +376,17 @@ def child(a, v) -> int:
         sys.exit(3)
     engine = importlib.import_module(v["engine"])
     if engine.__version__ != v["engine_version"]:
-        print(f"run.py: {v['engine']} {engine.__version__} in {sys.executable}, but {v['file']} pins {v['engine_version']}",
-              file=sys.stderr)
+        print(
+            f"run.py: {v['engine']} {engine.__version__} in {sys.executable}, but {v['file']} pins {v['engine_version']}",
+            file=sys.stderr,
+        )
         sys.exit(1)
     rl = load("pjl_rlr_log", HERE / "lib" / "rlr_log.py")
     case_mod = rl.load_case_module(a.case_dir / "run.py")  # puts case_dir first on sys.path (its `common`)
-    shim = SimpleNamespace(__file__=case_mod.__file__,  # run_and_log calls run_episode(seed, on_step=, model_hook=)
-                           run_episode=partial(case_mod.run_episode, **({"hold_seconds": a.hold} if a.hold is not None else {})))
+    shim = SimpleNamespace(
+        __file__=case_mod.__file__,  # run_and_log calls run_episode(seed, on_step=, model_hook=)
+        run_episode=partial(case_mod.run_episode, **({"hold_seconds": a.hold} if a.hold is not None else {})),
+    )
     t0 = time.monotonic()
     logs = None
     if a.no_log:
@@ -340,19 +401,28 @@ def child(a, v) -> int:
         print(f"run.py: WARNING scene reported sim_file {res.get('sim_file')} != {sim_file}", file=sys.stderr)
     ref = json.loads(v["baseline"].read_text()).get(str(a.seed)) if v["baseline"].is_file() else None
     out = {
-        "seed": a.seed, "commit": v["commit"], "version_file": str(v["file"]),
+        "seed": a.seed,
+        "commit": v["commit"],
+        "version_file": str(v["file"]),
         "base": str(a.base) if a.base else None,
         "base_sha256": hashlib.sha256(a.base.read_bytes()).hexdigest() if a.base else None,
         "diff": str(a.diff) if a.diff else None,
         "diff_sha256": hashlib.sha256(a.diff.read_bytes()).hexdigest() if a.diff else None,
-        "export": str(export), "sim_package": v["package"], "sim_file": sim_file,
-        "engine": v["engine"], "engine_version": engine.__version__,
-        "state_hash": res["state_hash"], "baseline_state_hash": ref,
+        "export": str(export),
+        "sim_package": v["package"],
+        "sim_file": sim_file,
+        "engine": v["engine"],
+        "engine_version": engine.__version__,
+        "state_hash": res["state_hash"],
+        "baseline_state_hash": ref,
         "matches_baseline": None if ref is None else res["state_hash"] == ref,
         "model_hash_matches_recording": (res.get("fidelity") or {}).get("model_hash_matches_recording"),
-        "hold_seconds": res.get("hold_seconds"), "cube_height_mm": res.get("cube_height_mm"),
+        "hold_seconds": res.get("hold_seconds"),
+        "cube_height_mm": res.get("cube_height_mm"),
         "scene_metrics": {k: x for k, x in res.items() if _scalar(x) and k not in ("state_hash", "sim_file")},
-        "wall_seconds": wall, "logs": logs, "run_json": str(a.out / "run.json"),
+        "wall_seconds": wall,
+        "logs": logs,
+        "run_json": str(a.out / "run.json"),
     }
     (a.out / "run.json").write_text(json.dumps(out, indent=1, sort_keys=True))
     print(json.dumps(out, sort_keys=True))
@@ -360,19 +430,36 @@ def child(a, v) -> int:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter,
-                                 epilog=__doc__.split("\n\n", 1)[1])
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=__doc__.split("\n\n", 1)[1],
+    )
     ap.add_argument("--seed", type=int, help="seed (required unless --clone); the scene's SCENE.md says which exist")
     ap.add_argument("--out", type=Path, help="output dir (run.json, log/) (required unless --clone)")
-    ap.add_argument("--base", help="the version to run: a diff against the pinned commit, or 'none' for the pinned commit "
-                                   "(default pjl/current.diff; a missing, empty or blank file means none)")
-    ap.add_argument("--clone", type=Path, metavar="DIR", help="make your own clone of the simulator at the base in DIR "
-                    "(tags pjl-pinned, pjl-base) and exit; no run")
-    ap.add_argument("--diff", type=Path, help="git diff made against the base, applied on top of it (paths relative to the simulator repo root)")
+    ap.add_argument(
+        "--base",
+        help="the version to run: a diff against the pinned commit, or 'none' for the pinned commit "
+        "(default pjl/current.diff; a missing, empty or blank file means none)",
+    )
+    ap.add_argument(
+        "--clone",
+        type=Path,
+        metavar="DIR",
+        help="make your own clone of the simulator at the base in DIR (tags pjl-pinned, pjl-base) and exit; no run",
+    )
+    ap.add_argument(
+        "--diff",
+        type=Path,
+        help="git diff made against the base, applied on top of it (paths relative to the simulator repo root)",
+    )
     ap.add_argument("--hold", type=float, help="hold seconds after the replay (default: the scene's own)")
     ap.add_argument("--no-log", action="store_true", help="skip the full state log; just run and time")
-    ap.add_argument("--case-dir", type=Path, help="dir with the scene's run.py (default: the only directory under cases/ "
-                                                    "next to pjl/ that holds a run.py)")
+    ap.add_argument(
+        "--case-dir",
+        type=Path,
+        help="dir with the scene's run.py (default: the only directory under cases/ next to pjl/ that holds a run.py)",
+    )
     ap.add_argument("--python", action="store_true", help="print the version's interpreter and exit")
     ap.add_argument("--upstream", action="store_true", help="compare the pinned commit with the upstream head and exit")
     a = ap.parse_args(argv)

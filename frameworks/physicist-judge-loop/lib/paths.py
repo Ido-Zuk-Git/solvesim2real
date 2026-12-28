@@ -1,4 +1,5 @@
 """Path-alias helpers for scrubbing workspace and home paths (resolved and symlinked) in export.py and improve.py."""
+
 from __future__ import annotations
 
 import os
@@ -24,15 +25,15 @@ def path_aliases(path: Path, *extra: Path | str | None) -> list[str]:
             cands += [p_raw / b.relative_to(p_real) for b in list(cands) if b.is_relative_to(p_real)]
             cands += [a for a in (p_raw, *p_raw.parents) if _resolve(a) == real]
             if _resolve(Path.cwd()) == p_real:
-                cands += [Path(os.path.normpath(os.path.join(pwd, str(x))))
-                          for x in extra if x and not os.path.isabs(x)]
+                cands += [Path(os.path.normpath(os.path.join(pwd, str(x)))) for x in extra if x and not os.path.isabs(x)]
     roots = [Path.home(), Path(tempfile.gettempdir())] + [Path(os.environ[k]) for k in ("HOME", "TMPDIR") if os.environ.get(k)]
     prefixes = [(r, a) for raw in roots if (r := _resolve(a := Path(os.path.abspath(raw)))) and a != r]
     out = {str(real).rstrip("/")} - {""}
     for c in cands:
         s = str(c)
-        vs = [c] + ([Path(s[len("/private"):])] if s.startswith("/private/")
-                    else [Path("/private" + s)] if s.startswith("/") else [])
+        vs = [c] + (
+            [Path(s[len("/private") :])] if s.startswith("/private/") else [Path("/private" + s)] if s.startswith("/") else []
+        )
         for r, a in prefixes:
             for v in list(vs):
                 if v.is_relative_to(r):

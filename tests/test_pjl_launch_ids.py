@@ -1,4 +1,5 @@
 """Regression tests for launch.py --case/--fix validation (issue #103, stdlib unittest only)."""
+
 import json
 import os
 import shlex
@@ -23,10 +24,15 @@ class LaunchIds(unittest.TestCase):
         script = self.ws / "agent.py"
         script.write_text("print('ok')\n")
         template = f"{shlex.quote(sys.executable)} {shlex.quote(str(script))} {{prompt}}"
-        (self.ws / "pjl/agent_choice.json").write_text(json.dumps({
-            "framework": "physicist-judge-loop",
-            "slots": {r: {"cli": "myagent", "model": None} for r in ROLES},
-            "custom": {"myagent": {"template": template, "output": "text"}}}))
+        (self.ws / "pjl/agent_choice.json").write_text(
+            json.dumps(
+                {
+                    "framework": "physicist-judge-loop",
+                    "slots": {r: {"cli": "myagent", "model": None} for r in ROLES},
+                    "custom": {"myagent": {"template": template, "output": "text"}},
+                }
+            )
+        )
         for d in ("cases/x-R01", "fixes/x-F01", "fixes/y-F01", "fixes/x-F02"):
             (self.ws / "pjl" / d).mkdir(parents=True)
 
@@ -35,8 +41,9 @@ class LaunchIds(unittest.TestCase):
 
     def run_launch(self, *args):
         env = {k: v for k, v in os.environ.items() if not k.startswith("PJL_")}
-        return subprocess.run([sys.executable, "pjl/launch.py", *args], cwd=self.ws, env=env,
-                              capture_output=True, text=True, timeout=20)
+        return subprocess.run(
+            [sys.executable, "pjl/launch.py", *args], cwd=self.ws, env=env, capture_output=True, text=True, timeout=20
+        )
 
     def test_judge_nonexistent_fix_dry_run_exits_2(self):
         r = self.run_launch("judge", "--case", "x-R01", "--fix", "does-not-exist-F99", "--dry-run")

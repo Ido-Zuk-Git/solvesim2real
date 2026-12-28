@@ -10,6 +10,7 @@ tools/init_workspace.py hands them to agents that can run commands.  They should
 outside plain English are printed as \\u codes, so that nothing in a text can hide.  The record holds a hash of the texts:
 when one changes, the run counts as unread again.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -22,8 +23,11 @@ import ss2r_registry as R  # noqa: E402
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("run", nargs="*", help="<benchmark>/<case slug>/<run id>")
     ap.add_argument("--read", action="store_true", help="record these runs as read")
     ap.add_argument("--root", type=Path, default=R.ROOT, help="repository root (default: this checkout)")

@@ -34,6 +34,7 @@ harmless change left every run bit-identical, e.g. 5 % on a limit that never bin
 quantity through another parameter; with several scenes, those without a control are not counted), `incomplete` (a run failed: `errors`).
 Exit 0 with a verdict, 1 when incomplete, 2 on bad arguments, or when another flip.py is writing to DIR.
 """
+
 import argparse
 import fcntl
 import hashlib
@@ -50,7 +51,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from inputs import digest   # noqa: E402
+from inputs import digest  # noqa: E402
 
 MIN_PAIRS, MIN_FLIPS, ALPHA, ALPHA_EARLY = 10, 3, 0.05, 0.005
 STORE = Path(__file__).resolve().parent / "cache" / "runs"
@@ -172,6 +173,7 @@ def summarise(results, harmless, inert=()):
     """results: {(scene, seed): {side: True/False/None}} -> the counts and the verdict (None = a run failed).
     inert: the (side, scene) whose every run has the state hash of the run as is.  A scene where the correction or every
     harmless change is inert proves nothing about it, so only the other scenes are compared."""
+
     def count(side, scenes):
         up = down = n = 0
         for (scene, _), r in results.items():
@@ -181,6 +183,7 @@ def summarise(results, harmless, inert=()):
             up += r[side] and not r["as_is"]
             down += r["as_is"] and not r[side]
         return {"pairs": n, "flips": up + down, "success_to_failure": down, "failure_to_success": up}
+
     scenes = list(dict.fromkeys(k[0] for k in results))
     live = {s: [h for h in harmless if (h, s) not in inert] for s in scenes}
     tested = [s for s in scenes if ("fix", s) not in inert]
@@ -199,20 +202,35 @@ def summarise(results, harmless, inert=()):
         verdict = "incomplete"
     elif not tested:
         verdict = "no effect"
-    line = (f"{fix['flips']} of {fix['pairs']} results change ({fix['success_to_failure']} success to failure, "
-            f"{fix['failure_to_success']} failure to success); a harmless change flips {g} of {m}: {verdict}")
+    line = (
+        f"{fix['flips']} of {fix['pairs']} results change ({fix['success_to_failure']} success to failure, "
+        f"{fix['failure_to_success']} failure to success); a harmless change flips {g} of {m}: {verdict}"
+    )
     where = "" if len(scenes) == 1 else " in {}"
-    line += "".join(f" ({h} changes nothing at all{where.format(s)}: not a control)" for s in tested or scenes for h in harmless if h not in live[s])
+    line += "".join(
+        f" ({h} changes nothing at all{where.format(s)}: not a control)"
+        for s in tested or scenes
+        for h in harmless
+        if h not in live[s]
+    )
     if controlled and len(controlled) < len(scenes):
-        line += "".join(f" (not counted: {s}, " + (f"no control, {count('fix', [s])['flips']} flips" if s in bare else "the correction does nothing there")
-                        + ")" for s in scenes if s not in controlled)
+        line += "".join(
+            f" (not counted: {s}, "
+            + (f"no control, {count('fix', [s])['flips']} flips" if s in bare else "the correction does nothing there")
+            + ")"
+            for s in scenes
+            if s not in controlled
+        )
     return {"verdict": verdict, "p": p, "line": line, "fix": fix, "harmless": harm}
 
 
 def inert_sides(hashes):
     """The (side, scene) pairs whose non-empty, complete state hashes match `as_is`."""
-    return [(s, c) for s, c in hashes if s != "as_is" and hashes[s, c] and None not in hashes[s, c]
-            and hashes[s, c] == hashes.get(("as_is", c))]
+    return [
+        (s, c)
+        for s, c in hashes
+        if s != "as_is" and hashes[s, c] and None not in hashes[s, c] and hashes[s, c] == hashes.get(("as_is", c))
+    ]
 
 
 def report_pushes(a, sides, results, inert, errors, scenes, kept):
@@ -223,25 +241,58 @@ def report_pushes(a, sides, results, inert, errors, scenes, kept):
         got = [(r["as_is"], r[name]) for r in ran.values()]
         changed = {c: sorted(seed for (s, seed), r in ran.items() if s == c and r["as_is"] != r[name]) for c in scenes}
         dead = [c for c in scenes if (name, c) in inert]
-        rows.append({"push": name, "diff": str(sides[name]), "pairs": len(got), "success_to_failure": sum(x and not y for x, y in got),
-                     "failure_to_success": sum(y and not x for x, y in got),
-                     "changed_seeds": {c: v for c, v in changed.items() if v}, "changes_nothing_in": dead})
+        rows.append(
+            {
+                "push": name,
+                "diff": str(sides[name]),
+                "pairs": len(got),
+                "success_to_failure": sum(x and not y for x, y in got),
+                "failure_to_success": sum(y and not x for x, y in got),
+                "changed_seeds": {c: v for c, v in changed.items() if v},
+                "changes_nothing_in": dead,
+            }
+        )
     good = sum(bool(r["as_is"]) for r in results.values())
-    lines = [f"as is: {good} of {len(results)} succeed", "", "| push | pairs | success to failure | failure to success | changed seeds | |", "|---|---|---|---|---|---|"]
-    seeds = lambda r: "; ".join((f"{c}: " if len(scenes) > 1 else "") + ", ".join(map(str, v)) for c, v in r["changed_seeds"].items()) or "none"
-    lines += [f"| {r['push']} | {r['pairs']} | {r['success_to_failure']} | {r['failure_to_success']} | {seeds(r)} | "
-              + (f"changes nothing at all in {', '.join(r['changes_nothing_in'])}: not tested there" if r["changes_nothing_in"] else "") + " |"
-              for r in rows] + [f"- error: {e}" for e in errors] + ["", kept]
-    (a.out / "pushes.json").write_text(json.dumps({"as_is_successes": good, "pairs": len(results), "pushes": rows, "errors": errors,
-                                                   "scenes": scenes, "base": a.base}, indent=1))
+    lines = [
+        f"as is: {good} of {len(results)} succeed",
+        "",
+        "| push | pairs | success to failure | failure to success | changed seeds | |",
+        "|---|---|---|---|---|---|",
+    ]
+    seeds = lambda r: (
+        "; ".join((f"{c}: " if len(scenes) > 1 else "") + ", ".join(map(str, v)) for c, v in r["changed_seeds"].items()) or "none"
+    )
+    lines += (
+        [
+            f"| {r['push']} | {r['pairs']} | {r['success_to_failure']} | {r['failure_to_success']} | {seeds(r)} | "
+            + (
+                f"changes nothing at all in {', '.join(r['changes_nothing_in'])}: not tested there"
+                if r["changes_nothing_in"]
+                else ""
+            )
+            + " |"
+            for r in rows
+        ]
+        + [f"- error: {e}" for e in errors]
+        + ["", kept]
+    )
+    (a.out / "pushes.json").write_text(
+        json.dumps(
+            {"as_is_successes": good, "pairs": len(results), "pushes": rows, "errors": errors, "scenes": scenes, "base": a.base},
+            indent=1,
+        )
+    )
     (a.out / "pushes.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
     return 1 if errors else 0
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--fix", type=Path)
     ap.add_argument("--harmless", type=Path, action="append", default=[])
@@ -300,11 +351,16 @@ def main():
         return 2
     seeds_of, scenes = {label: s for label, _, s in scenes}, [(label, cmd) for label, cmd, _ in scenes]
     if not pushes and sum(map(len, seeds_of.values())) < MIN_PAIRS:
-        print(f"flip.py: warning: fewer than {MIN_PAIRS} pairs: `does not flip` is not possible, only `flips` or `unclear`", file=sys.stderr)
-    sides = {"as_is": None, **({n: Path(p) for n, p in pushes} or
-                               {"fix": a.fix, **{f"harmless{i}": h for i, h in enumerate(a.harmless, 1)}})}
+        print(
+            f"flip.py: warning: fewer than {MIN_PAIRS} pairs: `does not flip` is not possible, only `flips` or `unclear`",
+            file=sys.stderr,
+        )
+    sides = {
+        "as_is": None,
+        **({n: Path(p) for n, p in pushes} or {"fix": a.fix, **{f"harmless{i}": h for i, h in enumerate(a.harmless, 1)}}),
+    }
     (a.out / "inputs").mkdir(parents=True, exist_ok=True)
-    lock = open(a.out / ".lock", "a")   # held until this process ends
+    lock = open(a.out / ".lock", "a")  # held until this process ends
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
@@ -316,12 +372,14 @@ def main():
         if not (copy.exists() and copy.samefile(p)):
             shutil.copyfile(p, copy)
         return copy
+
     given, sides = sides, {s: p and frozen(p, s) for s, p in sides.items()}
     base_arg = str(frozen(a.base, "_base")) if a.base and Path(a.base).is_file() else a.base
     base = Path(base_arg or "pjl/current.diff")
 
     def inputs_of(run):
         return [digest(ws, [run]), hashlib.sha256(base.read_bytes() if base.is_file() else (a.base or "").encode()).hexdigest()]
+
     inputs = {label: inputs_of(run) for label, run in scenes}
 
     def jobs_of(pairs):
@@ -329,20 +387,44 @@ def main():
             for side, diff in sides.items():
                 for rep in range(a.repeats):
                     run, d = shlex.split(dict(scenes)[label]), a.out / label / side / f"seed{seed}_{rep}"
-                    yield {"key": (label, seed), "side": side, "dir": d, "diff": diff, "run": run, "seed": seed, "rep": rep,
-                           "inputs": inputs[label], "now": lambda r=dict(scenes)[label]: inputs_of(r), "metric": metric, "fresh": a.fresh,
-                           "cmd": [*run, "--seed", str(seed), "--out", str(d), "--no-log", *(["--base", base_arg] if a.base else []),
-                                   *(["--diff", str(diff)] if diff else [])]}
+                    yield {
+                        "key": (label, seed),
+                        "side": side,
+                        "dir": d,
+                        "diff": diff,
+                        "run": run,
+                        "seed": seed,
+                        "rep": rep,
+                        "inputs": inputs[label],
+                        "now": lambda r=dict(scenes)[label]: inputs_of(r),
+                        "metric": metric,
+                        "fresh": a.fresh,
+                        "cmd": [
+                            *run,
+                            "--seed",
+                            str(seed),
+                            "--out",
+                            str(d),
+                            "--no-log",
+                            *(["--base", base_arg] if a.base else []),
+                            *(["--diff", str(diff)] if diff else []),
+                        ],
+                    }
+
     votes, errors, hashes, made, reused = {}, [], {}, 0, 0
 
     def tally():
         res = {k: {s: None if None in v else sum(v) * 2 > len(v) for s, v in r.items()} for k, r in votes.items()}
         return res, inert_sides(hashes)
+
     rounds, done, early = rounds_of(seeds_of), 0, False
-    for job in jobs_of(k for r in rounds for k in r):   # a run of an earlier test in this folder must not look like one of this test
+    for job in jobs_of(
+        k for r in rounds for k in r
+    ):  # a run of an earlier test in this folder must not look like one of this test
         (job["dir"] / "run.json").unlink(missing_ok=True)
     harmless = [s for s in sides if s.startswith("harmless")] if not pushes else []
     with ThreadPoolExecutor(a.jobs) as ex:
+
         def do(jobs):
             nonlocal made, reused
             for job, (rec, err) in zip(jobs, ex.map(run_one, jobs)):
@@ -353,10 +435,11 @@ def main():
                 hashes.setdefault((job["side"], job["key"][0]), []).append((rec or {}).get("state_hash"))
                 votes.setdefault(job["key"], {}).setdefault(job["side"], []).append(ok)
                 made, reused = made + 1, reused + job.get("reused", False)
+
         while done < len(rounds) and not early:
-            step = rounds[done:] if a.all or pushes else rounds[done:done + MIN_PAIRS]
+            step = rounds[done:] if a.all or pushes else rounds[done : done + MIN_PAIRS]
             jobs = list(jobs_of(k for r in step for k in r))
-            if not (a.all or pushes or done):   # when the correction changes nothing at all, the harmless runs are not needed
+            if not (a.all or pushes or done):  # when the correction changes nothing at all, the harmless runs are not needed
                 do([j for j in jobs if j["side"] not in harmless])
                 results, inert = tally()
                 if all(("fix", s) in inert for s in seeds_of):
@@ -370,24 +453,54 @@ def main():
                 now = summarise(results, harmless, inert)
                 early = now["verdict"] == "flips" and now["p"] < ALPHA_EARLY
     a.out.mkdir(parents=True, exist_ok=True)
-    kept = f"{reused} of {made} runs were taken from earlier tests" + (": not an independent repeat (--fresh makes them again)" if reused else "")
+    kept = f"{reused} of {made} runs were taken from earlier tests" + (
+        ": not an independent repeat (--fresh makes them again)" if reused else ""
+    )
     if pushes:
         return report_pushes(a, given, results, inert, errors, dict(scenes), kept)
     out = summarise(results, harmless, inert)
     if out["verdict"] == "no effect":
-        out["line"] = (f"the correction left all {out['fix']['pairs']} runs bit-identical: it edits something these scenes do not use: no effect"
-                       + (" (no harmless run was made)" if early else ""))
-    out.update(stopped_early=early, seeds=sorted({k[1] for k in results}),
-               scene_seeds={s: sorted(k[1] for k in results if k[0] == s) for s in seeds_of}, scenes=dict(scenes),
-               runs=made, reused=reused, success=a.success, repeats=a.repeats, base=a.base, errors=errors,
-               diffs={s: {"file": str(given[s]), "sha256": sha(d)} for s, d in sides.items() if d},
-               results=[{"scene": k[0], "seed": k[1], **r} for k, r in results.items()])
+        out["line"] = (
+            f"the correction left all {out['fix']['pairs']} runs bit-identical: it edits something these scenes do not use: no effect"
+            + (" (no harmless run was made)" if early else "")
+        )
+    out.update(
+        stopped_early=early,
+        seeds=sorted({k[1] for k in results}),
+        scene_seeds={s: sorted(k[1] for k in results if k[0] == s) for s in seeds_of},
+        scenes=dict(scenes),
+        runs=made,
+        reused=reused,
+        success=a.success,
+        repeats=a.repeats,
+        base=a.base,
+        errors=errors,
+        diffs={s: {"file": str(given[s]), "sha256": sha(d)} for s, d in sides.items() if d},
+        results=[{"scene": k[0], "seed": k[1], **r} for k, r in results.items()],
+    )
     (a.out / "flips.json").write_text(json.dumps(out, indent=1))
     word = {True: "success", False: "failure", None: "error"}
-    rows = [f"| {k[0]} | {k[1]} | " + " | ".join("not run" if s not in r else word[r[s]] + ("" if r[s] == r["as_is"] else " (flip)") for s in sides) +
-            " |" for k, r in results.items()]
-    (a.out / "flips.md").write_text("\n".join([out["line"], "", "| scene | seed | " + " | ".join(sides) + " |",
-                                               "|---" * (len(sides) + 2) + "|", *rows, *(f"- error: {e}" for e in errors), "", kept]) + "\n")
+    rows = [
+        f"| {k[0]} | {k[1]} | "
+        + " | ".join("not run" if s not in r else word[r[s]] + ("" if r[s] == r["as_is"] else " (flip)") for s in sides)
+        + " |"
+        for k, r in results.items()
+    ]
+    (a.out / "flips.md").write_text(
+        "\n".join(
+            [
+                out["line"],
+                "",
+                "| scene | seed | " + " | ".join(sides) + " |",
+                "|---" * (len(sides) + 2) + "|",
+                *rows,
+                *(f"- error: {e}" for e in errors),
+                "",
+                kept,
+            ]
+        )
+        + "\n"
+    )
     print(out["line"], kept, sep="\n")
     return 1 if out["verdict"] == "incomplete" else 0
 

@@ -15,6 +15,7 @@ for Claude Code), also when the agent is chosen explicitly.  Logs (agent stdout,
 own lock, so the reader can run while the Investigator's own launch holds pjl/logs/.lock.
 Prints the report's path; exit codes: the agent's, 2 bad arguments or no agent, 4 the render failed.
 """
+
 import argparse
 import importlib.util
 import json
@@ -59,8 +60,9 @@ def next_reader_number(logs, lib=None):
 
 
 def render(page, out, extra):
-    r = subprocess.run([sys.executable, str(HERE / "render.py"), str(page), "--out", str(out), *extra],
-                       capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, str(HERE / "render.py"), str(page), "--out", str(out), *extra], capture_output=True, text=True
+    )
     if r.returncode:
         sys.stderr.write(r.stdout + r.stderr)
         return None
@@ -68,8 +70,11 @@ def render(page, out, extra):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("casedir", help="the case directory (pjl/cases/<scene>-RNN), or any directory to write runs/reader/ in")
     ap.add_argument("--page", help="the page to read (default CASEDIR/explanation.html)")
     ap.add_argument("--agent", help="agent id for the reader (default: see above)")
@@ -93,13 +98,16 @@ def main():
     nn = next_reader_number(logs, lib)
     shots = logs / f"{nn:02d}"
     report = logs / f"reader-{nn:02d}.md"
-    draft = logs / f"reader-{nn:02d}.draft"   # renamed when the reader has ended: a report that is there is whole
-    prompt = " ".join((
-        f"Read {HERE / 'reader.md'} and follow it exactly.",
-        f"Pass 1 screenshots (expanders closed), in order: {shots / 'closed'}/page_NN.png.",
-        f"Pass 2 screenshots (expanders open), in order: {shots / 'open'}/page_NN.png.",
-        f"Write your report to {draft}.",
-        "Open no other file and run no command other than reading those images and writing the report."))
+    draft = logs / f"reader-{nn:02d}.draft"  # renamed when the reader has ended: a report that is there is whole
+    prompt = " ".join(
+        (
+            f"Read {HERE / 'reader.md'} and follow it exactly.",
+            f"Pass 1 screenshots (expanders closed), in order: {shots / 'closed'}/page_NN.png.",
+            f"Pass 2 screenshots (expanders open), in order: {shots / 'open'}/page_NN.png.",
+            f"Write your report to {draft}.",
+            "Open no other file and run no command other than reading those images and writing the report.",
+        )
+    )
     if a.dry_run:
         print(f"agent: {agent['id']}", f"model: {model or '-'}", f"report: {report}", "prompt:", prompt, sep="\n")
         return 0

@@ -17,6 +17,7 @@ home-directory paths are replaced by <workspace> and ~, credentials by <removed:
 and pull requests are set as code, so that the issue notifies nobody.  --recheck does the same to the edited text, and
 exits 1 when it had to change something: read it again, then send.  It cannot see case data or people's names.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -31,11 +32,11 @@ HERE = Path(__file__).resolve().parent
 WS = HERE.parent
 RAW_WS = Path(os.path.abspath(__file__)).parent.parent
 FW_ID = "physicist-judge-loop"
-GITHUB = "Ido-Zuk-Git/solvesim2real"   # where the issue goes
-MAX_CHARS = 65536   # of an issue on GitHub
+GITHUB = "Ido-Zuk-Git/solvesim2real"  # where the issue goes
+MAX_CHARS = 65536  # of an issue on GitHub
 sys.path.insert(0, str(HERE / "lib"))
-from leaks import redact   # noqa: E402
-from paths import path_aliases   # noqa: E402
+from leaks import redact  # noqa: E402
+from paths import path_aliases  # noqa: E402
 
 
 def scrub(t: str) -> str:
@@ -47,30 +48,34 @@ def scrub(t: str) -> str:
 
 
 _CODE = re.compile(r"(?<![\\`])(`+)(?!`).+?(?<!`)\1(?!`)")
-_PING = re.compile(r"(?P<gh>https?://(?:www\.)?github\.com/[^\s)>\]]+/(?:pull|issues|commit|discussions)/[^\s)>\]]*[\w/])"
-                   r"|(?P<url>https?://[^\s)>\]]+)"
-                   r"|(?P<name>(?<![\w./-])@[A-Za-z0-9][A-Za-z0-9-]*(?:/[\w.-]+)?|(?<![\w&])(?:[\w.-]+/[\w.-]+)?#\d+\b)")
-_TAG = re.compile(r"(?<!\\)<(?=[A-Za-z/])")   # GitHub drops <workspace> as an unknown HTML tag
+_PING = re.compile(
+    r"(?P<gh>https?://(?:www\.)?github\.com/[^\s)>\]]+/(?:pull|issues|commit|discussions)/[^\s)>\]]*[\w/])"
+    r"|(?P<url>https?://[^\s)>\]]+)"
+    r"|(?P<name>(?<![\w./-])@[A-Za-z0-9][A-Za-z0-9-]*(?:/[\w.-]+)?|(?<![\w&])(?:[\w.-]+/[\w.-]+)?#\d+\b)"
+)
+_TAG = re.compile(r"(?<!\\)<(?=[A-Za-z/])")  # GitHub drops <workspace> as an unknown HTML tag
 
 
 def as_issue(text: str) -> str:
     """Markdown that reads on GitHub as it does here and notifies nobody: outside code, < and a lone ` are escaped, and
     names and links to issues or pull requests are set as code.  Doing it twice changes nothing."""
+
     def prose(t: str) -> str:
-        t = re.sub(r"(?<!\\)`", r"\\`", t)   # a backtick without its pair would pair with one added here
+        t = re.sub(r"(?<!\\)`", r"\\`", t)  # a backtick without its pair would pair with one added here
         t = _PING.sub(lambda m: m[0] if m["url"] else f"`{m[0]}`", t)
         out, at = [], 0
         for m in _CODE.finditer(t):
-            out += [_TAG.sub(r"\\<", t[at:m.start()]), m[0]]
+            out += [_TAG.sub(r"\\<", t[at : m.start()]), m[0]]
             at = m.end()
         return "".join(out) + _TAG.sub(r"\\<", t[at:])
 
     def line_(t: str) -> str:
         out, at = [], 0
         for m in _CODE.finditer(t):
-            out += [prose(t[at:m.start()]), m[0]]
+            out += [prose(t[at : m.start()]), m[0]]
             at = m.end()
         return "".join(out) + prose(t[at:])
+
     out, fence = [], False
     for t in text.split("\n"):
         mark = t.lstrip().startswith(("```", "~~~"))
@@ -96,10 +101,11 @@ def lessons() -> list[str]:
 def feedback() -> list[str]:
     out = []
     for t in sorted((HERE / "logs").glob("*-[0-9][0-9].txt")):
-        for m in re.finditer(r"^\s*\**framework_feedback\**\s*:\s*(.+)$", t.read_text(encoding="utf-8", errors="replace"),
-                             re.M | re.I):
+        for m in re.finditer(
+            r"^\s*\**framework_feedback\**\s*:\s*(.+)$", t.read_text(encoding="utf-8", errors="replace"), re.M | re.I
+        ):
             v = m.group(1).strip()
-            if len(v) > 1 and v[0] == v[-1] and v[0] in "`'\"" and v.count(v[0]) == 2:   # the whole answer is quoted
+            if len(v) > 1 and v[0] == v[-1] and v[0] in "`'\"" and v.count(v[0]) == 2:  # the whole answer is quoted
                 v = v[1:-1].strip()
             if v.lower().strip("`'\"*. ") not in ("", "none", "nothing", "n/a"):
                 out.append(f"{v} ({t.stem.rsplit('-', 1)[0]})")
@@ -108,9 +114,17 @@ def feedback() -> list[str]:
 
 def blocked() -> list[str]:
     out = []
-    for b in sorted(list(HERE.glob("scout/BLOCKED.md")) + list(HERE.glob("cases/*/BLOCKED.md")) + list(HERE.glob("fixes/*/BLOCKED.md"))):
-        first = next((l.strip() for l in b.read_text(encoding="utf-8", errors="replace").splitlines()
-                      if l.strip() and not l.startswith("#")), "")
+    for b in sorted(
+        list(HERE.glob("scout/BLOCKED.md")) + list(HERE.glob("cases/*/BLOCKED.md")) + list(HERE.glob("fixes/*/BLOCKED.md"))
+    ):
+        first = next(
+            (
+                l.strip()
+                for l in b.read_text(encoding="utf-8", errors="replace").splitlines()
+                if l.strip() and not l.startswith("#")
+            ),
+            "",
+        )
         if first:
             out.append(f"{first} ({b.parent.relative_to(HERE).as_posix()})")
     return out
@@ -134,8 +148,11 @@ def ask_user(no_ask: bool) -> list[str]:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("--run-id", default=datetime.date.today().isoformat() + "-r1")
     ap.add_argument("--suggestion", action="append", default=[], help="a suggestion of yours (repeatable)")
     ap.add_argument("--no-ask", action="store_true", help="do not ask for suggestions")
@@ -150,21 +167,31 @@ def main(argv=None) -> int:
     mine = a.suggestion + ask_user(a.no_ask)
     version = re.search(r'"version":\s*"([^"]+)"', (HERE / "framework.json").read_text()).group(1)
     sect = lambda title, items, empty: f"## {title}\n" + ("".join(f"- {i}\n" for i in items) if items else f"{empty}\n")
-    body = (f"# Improvement proposal: {FW_ID} {version}, run {a.run_id}\n\n"
-            "Collected by pjl/improve.py at the end of a run. General rules and defects only; no simulation data.\n\n"
-            + sect("Lessons (pjl/lessons.md, generalised)", les, "none") + "\n"
-            + sect("Framework feedback from the roles", fb, "none") + "\n"
-            + sect("Blocked steps", bl, "none") + "\n"
-            + sect("Suggestions from the user", mine, "none") + "\n"
-            + "## Proposed changes\n<!-- For each item above worth acting on: the change to a role file or tool, or 'discuss'. -->\n")
+    body = (
+        f"# Improvement proposal: {FW_ID} {version}, run {a.run_id}\n\n"
+        "Collected by pjl/improve.py at the end of a run. General rules and defects only; no simulation data.\n\n"
+        + sect("Lessons (pjl/lessons.md, generalised)", les, "none")
+        + "\n"
+        + sect("Framework feedback from the roles", fb, "none")
+        + "\n"
+        + sect("Blocked steps", bl, "none")
+        + "\n"
+        + sect("Suggestions from the user", mine, "none")
+        + "\n"
+        + "## Proposed changes\n<!-- For each item above worth acting on: the change to a role file or tool, or 'discuss'. -->\n"
+    )
     a.out.write_text(as_issue(scrub(body)), encoding="utf-8")
     n = len(les) + len(fb) + len(bl) + len(mine)
     print(f"proposal: {a.out} ({n} items: {len(les)} lessons, {len(fb)} feedback, {len(bl)} blocked, {len(mine)} yours)")
     title = f"Improvement: {FW_ID} {version}, run {a.run_id}"
     out = shlex.quote(os.path.relpath(a.out))
-    print("Nothing was sent. Read it, fill in 'Proposed changes', and take out anything about the case or a person: an issue is "
-          "public at once. If you want to send it, from your account:")
-    print(f"  python3 pjl/improve.py --recheck --out {out} && gh issue create --repo {GITHUB} --title {shlex.quote(title)} --body-file {out}")
+    print(
+        "Nothing was sent. Read it, fill in 'Proposed changes', and take out anything about the case or a person: an issue is "
+        "public at once. If you want to send it, from your account:"
+    )
+    print(
+        f"  python3 pjl/improve.py --recheck --out {out} && gh issue create --repo {GITHUB} --title {shlex.quote(title)} --body-file {out}"
+    )
     print(f"  or, without gh, paste it into https://github.com/{GITHUB}/issues/new?template=improvement-proposal.md")
     return 0
 
@@ -182,7 +209,10 @@ def recheck(path: Path) -> int:
         return 0
     path.write_text(new, encoding="utf-8")
     lines = [i for i, (x, y) in enumerate(zip(old.split("\n"), new.split("\n")), 1) if x != y]
-    print(f"improve.py: {path}: cleaned line(s) {', '.join(map(str, lines[:20])) or '?'}; read it again, then send it", file=sys.stderr)
+    print(
+        f"improve.py: {path}: cleaned line(s) {', '.join(map(str, lines[:20])) or '?'}; read it again, then send it",
+        file=sys.stderr,
+    )
     return 1
 
 

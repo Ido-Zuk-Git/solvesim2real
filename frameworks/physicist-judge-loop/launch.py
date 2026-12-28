@@ -21,6 +21,7 @@ review is already final (`## outcome` of pjl/fixes/<fix>/fix_review.md is approv
 one of its case's round, <scene>-RNN -> <scene>-FNN): there is nothing left for them to do.  --force launches anyway.
 Prints the .txt path; exits with the agent's exit code (2 bad arguments or no agent chosen, 3 another role is running).
 """
+
 import argparse
 import importlib.util
 import json
@@ -29,8 +30,8 @@ import sys
 from pathlib import Path
 
 ROLES = ("uplift", "scout", "investigator", "judge", "corrector", "reviewer")
-NEEDS = {"investigator": "case", "judge": "case", "corrector": "case", "reviewer": "fix"}   # the id each role works on
-MUST_EXIST = {"judge", "corrector", "reviewer"}   # the Investigator makes its case folder; the others need it
+NEEDS = {"investigator": "case", "judge": "case", "corrector": "case", "reviewer": "fix"}  # the id each role works on
+MUST_EXIST = {"judge", "corrector", "reviewer"}  # the Investigator makes its case folder; the others need it
 
 
 CASE_ID = re.compile(r"(.+)-R([0-9]{2})")
@@ -47,10 +48,9 @@ def check_ids(role, case, fix, pjl):
         if not x:
             continue
         if kind == "case" and role == "investigator":
-            continue   # Investigator's case folder may be created by the orchestrator just before launch
+            continue  # Investigator's case folder may be created by the orchestrator just before launch
         if not (pjl / ("cases" if kind == "case" else "fixes") / x).is_dir():
-            have = sorted(d.name for d in (pjl / ("cases" if kind == "case" else "fixes")).glob("*-[RF][0-9][0-9]")
-                          if d.is_dir())
+            have = sorted(d.name for d in (pjl / ("cases" if kind == "case" else "fixes")).glob("*-[RF][0-9][0-9]") if d.is_dir())
             return f"no {kind} '{x}' in pjl/{'cases' if kind == 'case' else 'fixes'}/ (there: {', '.join(have) or 'none yet'})"
     if case and not CASE_ID.fullmatch(case):
         return f"--case '{case}' must be <scene>-R<NN>"
@@ -59,8 +59,7 @@ def check_ids(role, case, fix, pjl):
     if case and fix:
         mc, mf = CASE_ID.fullmatch(case), FIX_ID.fullmatch(fix)
         if mc.group(1) != mf.group(1) or mc.group(2) != mf.group(2):
-            return (f"--case '{case}' and --fix '{fix}' must be the same round: "
-                    f"<scene>-R<NN> and <scene>-F<NN>")
+            return f"--case '{case}' and --fix '{fix}' must be the same round: <scene>-R<NN> and <scene>-F<NN>"
     return None
 
 
@@ -72,7 +71,7 @@ def review_outcome(pjl, fix):
     lines = f.read_text(encoding="utf-8").splitlines()
     for i, line in enumerate(lines):
         if line.strip() == "## outcome":
-            return next((x.strip() for x in lines[i + 1:] if x.strip()), None)
+            return next((x.strip() for x in lines[i + 1 :] if x.strip()), None)
     return None
 
 
@@ -84,8 +83,10 @@ def check_final(role, case, fix, pjl):
         return None
     out = review_outcome(pjl, fix)
     if out in ("approve", "reject"):
-        return (f"the review of {fix} is final (## outcome: {out} in pjl/fixes/{fix}/fix_review.md): "
-                f"no {role} is needed; --force launches anyway")
+        return (
+            f"the review of {fix} is final (## outcome: {out} in pjl/fixes/{fix}/fix_review.md): "
+            f"no {role} is needed; --force launches anyway"
+        )
     return None
 
 
@@ -106,16 +107,26 @@ def stage(role, case, fix, pjl):
 
 
 def prompt_for(role, ws, case=None, fix=None, note=None, stage=None):
-    return " ".join(x for x in (
-        f"You are the {role.capitalize()} for the Physicist–Judge Loop.", f"Workspace: {ws}.",
-        f"Read pjl/{role}.md and follow it exactly.", case and f"Case: {case}.", fix and f"Fix: {fix}.", stage, note,
-        "Write only inside the workspace; follow the README's rules on what may be read or executed outside it.",
-        "Before your final message, stop every background job you started (watchers, servers, long runs): this process "
-        "does not exit while one of them is still running. Stop them by their own task or process id, never by name (no "
-        "`pkill -f`, no `killall`): other people's and other agents' processes run on this machine too.",
-        "When done, stop; your final message is one short paragraph saying what you wrote and where, then one last line "
-        "'framework_feedback: <what in the pjl/ instructions or tools slowed you down or was wrong, in general terms; "
-        "none if nothing>'.") if x)
+    return " ".join(
+        x
+        for x in (
+            f"You are the {role.capitalize()} for the Physicist–Judge Loop.",
+            f"Workspace: {ws}.",
+            f"Read pjl/{role}.md and follow it exactly.",
+            case and f"Case: {case}.",
+            fix and f"Fix: {fix}.",
+            stage,
+            note,
+            "Write only inside the workspace; follow the README's rules on what may be read or executed outside it.",
+            "Before your final message, stop every background job you started (watchers, servers, long runs): this process "
+            "does not exit while one of them is still running. Stop them by their own task or process id, never by name (no "
+            "`pkill -f`, no `killall`): other people's and other agents' processes run on this machine too.",
+            "When done, stop; your final message is one short paragraph saying what you wrote and where, then one last line "
+            "'framework_feedback: <what in the pjl/ instructions or tools slowed you down or was wrong, in general terms; "
+            "none if nothing>'.",
+        )
+        if x
+    )
 
 
 def round_of(note):
@@ -132,8 +143,11 @@ def choose_agents():
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("role", choices=ROLES)
     ap.add_argument("--case", help="case id, e.g. <scene>-RNN")
     ap.add_argument("--fix", help="fix id, e.g. <scene>-FNN")
@@ -146,8 +160,10 @@ def main():
     ws = Path.cwd().resolve()
     pjl = ws / "pjl"
     if not (pjl / f"{a.role}.md").is_file():
-        print(f"launch.py: {pjl / (a.role + '.md')} not found (run from the workspace root, the folder that contains pjl/)",
-              file=sys.stderr)
+        print(
+            f"launch.py: {pjl / (a.role + '.md')} not found (run from the workspace root, the folder that contains pjl/)",
+            file=sys.stderr,
+        )
         return 2
     bad = check_ids(a.role, a.case, a.fix, pjl) or (None if a.force else check_final(a.role, a.case, a.fix, pjl))
     if bad:
@@ -165,18 +181,22 @@ def main():
     prog = agent.get("program") or ((agent.get("template") or "").split() or ["?"])[0]
     if a.dry_run:
         argv, _ = lib.build_argv(agent, model, prompt, ws, pjl / "logs" / f"{a.role}-NN.final")
-        print(f"slot: {a.role}", f"agent: {agent['id']} ({agent['name']}; "
-              f"{'tested' if agent.get('tested') else 'UNTESTED template'})", f"model: {model or '-'}",
-              f"installed: {'yes' if ok else 'no'}", "argv: " + json.dumps(argv, ensure_ascii=False),
-              "prompt:", prompt, sep="\n")
+        print(
+            f"slot: {a.role}",
+            f"agent: {agent['id']} ({agent['name']}; {'tested' if agent.get('tested') else 'UNTESTED template'})",
+            f"model: {model or '-'}",
+            f"installed: {'yes' if ok else 'no'}",
+            "argv: " + json.dumps(argv, ensure_ascii=False),
+            "prompt:",
+            prompt,
+            sep="\n",
+        )
         if not ok and lib.get(agent["id"]) is None:
-            print(f"launch.py: agent '{agent['id']}' program '{prog}' not found on PATH (installed: no)",
-                  file=sys.stderr)
+            print(f"launch.py: agent '{agent['id']}' program '{prog}' not found on PATH (installed: no)", file=sys.stderr)
             return 2
         return 0
     if not ok:
-        print(f"launch.py: agent '{agent['id']}' program '{prog}' not found on PATH (installed: no)",
-              file=sys.stderr)
+        print(f"launch.py: agent '{agent['id']}' program '{prog}' not found on PATH (installed: no)", file=sys.stderr)
         return 2
     record = {"slot": a.role, "case": a.case, "fix": a.fix}
     if a.role == "scout":

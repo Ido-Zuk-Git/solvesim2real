@@ -22,6 +22,7 @@ of its own, the only one that can write; it merges the exact commit that was che
 After a merge it closes the author's own "Claim: <benchmark> / <case>" issues for that case, if older than the pull request.
 Used by .github/workflows/auto-merge.yml.  Needs git 2.38+, the network and $GITHUB_TOKEN.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -44,7 +45,7 @@ ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.github.com"
 MARK = "<!-- solvesim2real auto-merge -->"
 SHA = re.compile(r"[0-9a-f]{40}")
-CLAIM_TITLE = re.compile(r"^\s*Claim:\s*(?P<b>[^/]+?)\s*/\s*(?P<c>.+?)\s*$", re.I)   # as in site/build.py
+CLAIM_TITLE = re.compile(r"^\s*Claim:\s*(?P<b>[^/]+?)\s*/\s*(?P<c>.+?)\s*$", re.I)  # as in site/build.py
 HOLD, OVERRIDE = "hold", "maintainer-override"
 MAINTAINERS = ("OWNER", "MEMBER", "COLLABORATOR")
 
@@ -54,9 +55,16 @@ class GitHub:
         self.repo, self.token, self.opener = repo, token, opener
 
     def __call__(self, method: str, path: str, body: dict | None = None):
-        req = urllib.request.Request(f"{API}/repos/{self.repo}/{path}", method=method, data=json.dumps(body).encode() if body else None,
-                                     headers={"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
-                                              "User-Agent": "solvesim2real-auto-merge"})
+        req = urllib.request.Request(
+            f"{API}/repos/{self.repo}/{path}",
+            method=method,
+            data=json.dumps(body).encode() if body else None,
+            headers={
+                "Accept": "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "User-Agent": "solvesim2real-auto-merge",
+            },
+        )
         if self.token:
             req.add_header("Authorization", f"Bearer {self.token}")
         with self.opener(req, timeout=30) as r:
@@ -80,7 +88,9 @@ def read_list(path: Path) -> tuple[set[int], int]:
     people, per_day = doc["contributors"], doc["per_day"]
     for p in people:
         if type(p.get("id")) is not int or p["id"] <= 0 or not isinstance(p.get("login"), str) or not p["login"]:
-            raise ValueError(f"{path.name}: a contributor needs a login and a numeric id (gh api users/LOGIN --jq .id), not {p!r}")
+            raise ValueError(
+                f"{path.name}: a contributor needs a login and a numeric id (gh api users/LOGIN --jq .id), not {p!r}"
+            )
     if type(per_day) is not int or per_day < 0:
         raise ValueError(f"{path.name}: per_day must be a whole number")
     return {p["id"] for p in people}, per_day
@@ -89,8 +99,12 @@ def read_list(path: Path) -> tuple[set[int], int]:
 def required_checks(root: Path) -> set[tuple[str, int]]:
     """The checks that must pass before a merge, as (name, id of the app that reports it)."""
     doc = json.loads((root / ".github/rulesets/main.json").read_text(encoding="utf-8"))
-    return {(c["context"], c["integration_id"]) for r in doc["rules"] if r["type"] == "required_status_checks"
-            for c in r["parameters"]["required_status_checks"]}
+    return {
+        (c["context"], c["integration_id"])
+        for r in doc["rules"]
+        if r["type"] == "required_status_checks"
+        for c in r["parameters"]["required_status_checks"]
+    }
 
 
 def held(pr: dict, picked: set[int]) -> str | None:
@@ -118,7 +132,7 @@ def passed_checks(runs: list[dict]) -> set[tuple]:
 
 def review_asks_changes(reviews: list[dict]) -> bool:
     last = {}
-    for r in reviews:   # oldest first; a comment does not replace an earlier verdict
+    for r in reviews:  # oldest first; a comment does not replace an earlier verdict
         if r.get("author_association") in MAINTAINERS and r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
             last[(r.get("user") or {}).get("id")] = r["state"]
     return "CHANGES_REQUESTED" in last.values()
@@ -137,17 +151,27 @@ def run_problems(base: dict, head: dict, changed: list[str], author: str, in_bas
             runs.update(O.runs_of(t))
     touched = sorted((k for k in set(old) | set(new) if old.get(k) != new.get(k)), key=str)
     if len(touched) != 1 or touched[0] in old:
-        return ["only a pull request that adds one new run is merged automatically; this one changes a merged run or its files"], None
+        return [
+            "only a pull request that adds one new run is merged automatically; this one changes a merged run or its files"
+        ], None
     key = touched[0]
     b, s, rid = key
     out = []
     if in_base(f"contributions/{b}/{s}/{rid}"):
         out.append(f"the results folder of run {rid} is already on main")
     for (b2, s2, r2), run in old.items():
-        if (b2, s2) == (b, s) and run.get("status") not in ("finished", "abandoned") and not O.same_user(run.get("contributor"), author):
+        if (
+            (b2, s2) == (b, s)
+            and run.get("status") not in ("finished", "abandoned")
+            and not O.same_user(run.get("contributor"), author)
+        ):
             out.append(f"another contributor's run ({r2}) is active on this case")
-    used = {pr_key(f["upstream_pr"]["url"]) for run in old.values() for f in run.get("findings") or []
-            if (f.get("upstream_pr") or {}).get("url")}
+    used = {
+        pr_key(f["upstream_pr"]["url"])
+        for run in old.values()
+        for f in run.get("findings") or []
+        if (f.get("upstream_pr") or {}).get("url")
+    }
     for f in new[key].get("findings") or []:
         url = (f.get("upstream_pr") or {}).get("url")
         if url and pr_key(url) in used:
@@ -191,15 +215,28 @@ def content_problems(pr: dict, main: str) -> tuple[str, list[str], tuple | None]
         try:
             env = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "GITHUB_TOKEN", "LANG", "LD_LIBRARY_PATH")}
             out = []
-            for tool in (["tools/check_ownership.py", "--base", main, "--author", author], ["tools/validate.py"],
-                         ["tools/check_upstream.py", "--base", main], ["site/build.py", "--no-cname", "--out", f"{tmp}/site"]):
-                r = subprocess.run([sys.executable, str(ROOT / tool[0]), *tool[1:], "--root", str(root)], cwd=ROOT, env=env,
-                                   stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=600)
+            for tool in (
+                ["tools/check_ownership.py", "--base", main, "--author", author],
+                ["tools/validate.py"],
+                ["tools/check_upstream.py", "--base", main],
+                ["site/build.py", "--no-cname", "--out", f"{tmp}/site"],
+            ):
+                r = subprocess.run(
+                    [sys.executable, str(ROOT / tool[0]), *tool[1:], "--root", str(root)],
+                    cwd=ROOT,
+                    env=env,
+                    stdin=subprocess.DEVNULL,
+                    capture_output=True,
+                    text=True,
+                    timeout=600,
+                )
                 if r.returncode:
                     lines = [x for x in r.stdout.splitlines() if x.startswith("error: ")]
-                    out += [f"{tool[0]}: {x.removeprefix('error: ')}" for x in lines] or [f"{tool[0]} failed (exit {r.returncode})"]
+                    out += [f"{tool[0]}: {x.removeprefix('error: ')}" for x in lines] or [
+                        f"{tool[0]} failed (exit {r.returncode})"
+                    ]
                     print(r.stderr[-2000:], file=sys.stderr)
-                    break   # the later tools read what the earlier ones vouch for
+                    break  # the later tools read what the earlier ones vouch for
             if out:
                 return "human", out, None
             base, head, changed = O.read_change(root, main)
@@ -212,8 +249,10 @@ def content_problems(pr: dict, main: str) -> tuple[str, list[str], tuple | None]
 def comment(problems: list[str]) -> str:
     text = "\n".join(f"- {' '.join(str(p).split())[:400]}" for p in problems[:10]).replace("`", "'")
     more = f"\n- and {len(problems) - 10} more" if len(problems) > 10 else ""
-    return (f"{MARK}\nThis pull request was not merged automatically; a maintainer will look at it.\n\n```text\n{text}{more}\n```\n\n"
-            "It is read again after every push. The rules are in CONTRIBUTING.md, \"Automatic merging\".")
+    return (
+        f"{MARK}\nThis pull request was not merged automatically; a maintainer will look at it.\n\n```text\n{text}{more}\n```\n\n"
+        'It is read again after every push. The rules are in CONTRIBUTING.md, "Automatic merging".'
+    )
 
 
 def check(gh, main: str, only: int | None = None, config: Path | None = None, now=None) -> dict:
@@ -250,7 +289,7 @@ def check(gh, main: str, only: int | None = None, config: Path | None = None, no
             plan["comments"].append({"number": n, "body": comment(problems)})
         elif state == "ok":
             plan["merge"] = {"number": n, "sha": sha, "title": f"{key[0]} / {key[1]}: run {key[2]} (#{n})", "case": list(key[:2])}
-            break   # main moves now: the next one is checked against the new main
+            break  # main moves now: the next one is checked against the new main
     return plan
 
 
@@ -281,8 +320,13 @@ def close_claims(gh, pr: dict, benchmark: str, case: str) -> list[int]:
     author, done = pr["user"], []
     for it in gh.pages(f"issues?state=open&creator={author['login']}"):
         m = CLAIM_TITLE.match(it["title"])
-        if (not m or "pull_request" in it or it["user"]["id"] != author["id"] or it["number"] >= pr["number"]
-                or (m["b"], O.slug(m["c"])) != (benchmark, case)):
+        if (
+            not m
+            or "pull_request" in it
+            or it["user"]["id"] != author["id"]
+            or it["number"] >= pr["number"]
+            or (m["b"], O.slug(m["c"])) != (benchmark, case)
+        ):
             continue
         n = it["number"]
         gh("PATCH", f"issues/{n}", {"state": "closed", "state_reason": "completed"})
@@ -310,19 +354,30 @@ def act(gh, plan: dict, config: Path | None = None) -> str:
         why = "a review asks for changes"
     if why or pr["head"]["sha"] != sha or pr["base"]["ref"] != "main":
         return f"#{n}: changed since the check ({why or 'new commit or base'}); left for the next check"
-    gh("PUT", f"pulls/{n}/merge", {"merge_method": "squash", "sha": sha, "commit_title": str(m["title"])[:200],
-                                   "commit_message": "Merged automatically (tools/auto_merge.py)."})
+    gh(
+        "PUT",
+        f"pulls/{n}/merge",
+        {
+            "merge_method": "squash",
+            "sha": sha,
+            "commit_title": str(m["title"])[:200],
+            "commit_message": "Merged automatically (tools/auto_merge.py).",
+        },
+    )
     start(gh, "pages.yml")
-    start(gh, "validate.yml")     # main as it is now, for the record and the badge
-    start(gh, "auto-merge.yml")   # the next pull request, against the new main
+    start(gh, "validate.yml")  # main as it is now, for the record and the badge
+    start(gh, "auto-merge.yml")  # the next pull request, against the new main
     say(gh, n, f"{MARK}\nAll checks pass now; merged automatically.", only_edit=True)
-    claims = close_claims(gh, pr, *m["case"])   # last: the merge stands and the site is built even if this fails
+    claims = close_claims(gh, pr, *m["case"])  # last: the merge stands and the site is built even if this fails
     return f"#{n}: merged at {sha}" + "".join(f"; closed claim #{c}" for c in claims)
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("what", choices=("check", "act"))
     ap.add_argument("--repo", required=True, help="OWNER/NAME on GitHub")
     ap.add_argument("--main", default="origin/main", help="check: the main branch's commit (default: origin/main)")

@@ -10,13 +10,14 @@ to the case's base.diff when it holds this fix.  With the review gone the Correc
 reviews the changed fix like a new one, and the human sees a new card.  The words stay in the workspace: they are never
 published.
 """
+
 import argparse
 import re
 import shutil
 import sys
 from pathlib import Path
 
-KEEP = ("fix.md", "fix.diff", "send.diff", "current.diff", "send_card.html")   # copied; the review and the reply are moved
+KEEP = ("fix.md", "fix.diff", "send.diff", "current.diff", "send_card.html")  # copied; the review and the reply are moved
 
 
 def hold(pjl, fix):
@@ -27,8 +28,13 @@ def hold(pjl, fix):
     reply, review = fd / "send_verdict.md", fd / "fix_review.md"
     if not reply.is_file() or not review.is_file():
         raise ValueError(f"{fix} needs both fix_review.md and send_verdict.md: only an approved fix can be held")
-    said = [m for m in (re.match(r"(SEND|HOLD)\s+\S+\s*(?::\s*(.*))?$", l.strip())
-                        for l in reply.read_text(encoding="utf-8").splitlines()) if m]
+    said = [
+        m
+        for m in (
+            re.match(r"(SEND|HOLD)\s+\S+\s*(?::\s*(.*))?$", l.strip()) for l in reply.read_text(encoding="utf-8").splitlines()
+        )
+        if m
+    ]
     if not said or said[-1].group(1) != "HOLD":
         raise ValueError(f"the last reply in {fix}/send_verdict.md is not a HOLD")
     if not (said[-1].group(2) or "").strip():
@@ -48,16 +54,21 @@ def hold(pjl, fix):
     if applied:
         shutil.copyfile(base, current)
     elif current.is_file() and mine.is_file():
-        print("hold.py: warning: pjl/current.diff is not this fix's current.diff (another round has started?), left as it is",
-              file=sys.stderr)
+        print(
+            "hold.py: warning: pjl/current.diff is not this fix's current.diff (another round has started?), left as it is",
+            file=sys.stderr,
+        )
     shutil.move(review, old / review.name)
     shutil.move(reply, old / reply.name)
     return n
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("--fix", required=True, help="fix id, e.g. <scene>-FNN")
     a = ap.parse_args()
     if not Path("pjl/fixes").is_dir():
@@ -67,8 +78,10 @@ def main():
     except ValueError as e:
         sys.exit(f"hold.py: {e}")
     case = re.sub(r"-F(\d\d)$", r"-R\1", a.fix)
-    print(f"hold {n} of {a.fix}: read pjl/fixes/{a.fix}/hold.md, then\n  python3 pjl/launch.py corrector --case {case}\n"
-          f"  python3 pjl/launch.py reviewer --fix {a.fix}")
+    print(
+        f"hold {n} of {a.fix}: read pjl/fixes/{a.fix}/hold.md, then\n  python3 pjl/launch.py corrector --case {case}\n"
+        f"  python3 pjl/launch.py reviewer --fix {a.fix}"
+    )
 
 
 if __name__ == "__main__":

@@ -25,6 +25,7 @@ side, front (both centred on the cube, 0.36 m away), close (between the finger p
 and cube), top (looking straight down, elevation -90, tracking the cube from 0.12 m, just under the palm; shows
 rotation about the vertical axis).
 """
+
 import argparse
 import os
 import re
@@ -37,6 +38,8 @@ from pathlib import Path
 # must be set before mujoco is imported: egl (headless GPU) on Linux, osmesa where EGL is missing; cgl on macOS
 os.environ.setdefault("MUJOCO_GL", "cgl" if sys.platform == "darwin" else "egl")
 HERE = Path(__file__).resolve().parent  # this example's folder: lib/ (rlr_log, rlr_sheets), run.py (the version)
+
+
 def find_pjl(here: Path) -> Path:
     """The workspace's framework folder (capped.sh, lib/common.py): the nearest ancestor that is it or holds it as pjl/.
     Works both in place (pjl/examples/robosuite-lift/) and copied into the workspace (sim/tools/)."""
@@ -95,14 +98,36 @@ def load_log(RL, arg):
 
 def start_ffmpeg(out, w, h, fps):
     Path(out).parent.mkdir(parents=True, exist_ok=True)
-    cmd = [FFMPEG, "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{w}x{h}", "-r", f"{fps:g}",
-           "-i", "-", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(out)]
+    cmd = [
+        FFMPEG,
+        "-y",
+        "-loglevel",
+        "error",
+        "-f",
+        "rawvideo",
+        "-pix_fmt",
+        "rgb24",
+        "-s",
+        f"{w}x{h}",
+        "-r",
+        f"{fps:g}",
+        "-i",
+        "-",
+        "-c:v",
+        "libx264",
+        "-pix_fmt",
+        "yuv420p",
+        "-movflags",
+        "+faststart",
+        str(out),
+    ]
     return subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
 
 def _common():
     """The framework's lib/common.py."""
     import importlib.util
+
     spec = importlib.util.spec_from_file_location("pjl_loop_common_mem", PJL / "lib" / "common.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -112,6 +137,7 @@ def _common():
 def acquire_slot(tool: str):
     """One of the machine-wide slots for a heavy job: the framework's helper (lib/common.py, acquire_slot)."""
     import importlib.util
+
     spec = importlib.util.spec_from_file_location("pjl_loop_common_slot", PJL / "lib" / "common.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -122,6 +148,7 @@ def parent(argv):
     """Version, memory check, slot, then re-run this script with the version's interpreter as a child under
     pjl/capped.sh ($PJL_CAP_SIM, default 4G); return its exit code."""
     import importlib.util
+
     spec = importlib.util.spec_from_file_location("pjl_run", HERE / "run.py")
     run = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(run)
@@ -216,8 +243,11 @@ def main(argv=None):
     tw = round(h * 4 / 3 / 2) * 2
     W = tw * len(logs)
     rends = [RS.FrameRenderer(lg, tw, h, contact_points=False, contact_force=False) for lg in logs]  # reused per camera
-    print(f"{n} frames, sim t {t0:.3f}..{t1:.3f} s, {W}x{h} @ {a.fps:g} fps, slow x{a.slow:g} -> {n / a.fps:.1f} s video, "
-          f"{len(todo)} camera(s)", file=sys.stderr)
+    print(
+        f"{n} frames, sim t {t0:.3f}..{t1:.3f} s, {W}x{h} @ {a.fps:g} fps, slow x{a.slow:g} -> {n / a.fps:.1f} s video, "
+        f"{len(todo)} camera(s)",
+        file=sys.stderr,
+    )
     try:
         for c, out in todo:
             print(f"camera {c} -> {out}", file=sys.stderr)

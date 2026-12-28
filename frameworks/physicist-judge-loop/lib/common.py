@@ -7,6 +7,7 @@ Memory settings (environment variables, read at call time; see pjl/README.md, "R
   PJL_CAP_RENDER    memory cap of render.py's headless browser (default 2G)
   PJL_CAP_MAX, PJL_CAP_MODE: see capped.sh
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -54,11 +55,13 @@ def cgroup_free_mb(root="/sys/fs/cgroup", me="/proc/self/cgroup") -> int | None:
     """What the memory limits on this process still allow, in MB (a container's, a service's, a capped session's): the
     smallest over its control group and all groups above it, with the file cache the kernel can drop counted as free.
     None without a limit.  Versions 1 and 2 of the kernel's interface."""
+
     def number(f):
         try:
             return int(f.read_text())
-        except (OSError, ValueError):   # no such file, or `max`: no limit
+        except (OSError, ValueError):  # no such file, or `max`: no limit
             return None
+
     try:
         lines = [x.split(":", 2) for x in Path(me).read_text().splitlines()]
     except OSError:
@@ -71,7 +74,7 @@ def cgroup_free_mb(root="/sys/fs/cgroup", me="/proc/self/cgroup") -> int | None:
             top, names = Path(root) / "memory", ("memory.limit_in_bytes", "memory.usage_in_bytes", "total_inactive_file")
         else:
             continue
-        d = top / path.strip("/")   # in a container this path can be the host's: then only the top exists
+        d = top / path.strip("/")  # in a container this path can be the host's: then only the top exists
         for g in (d, *(p for p in d.parents if p == top or top in p.parents)):
             limit, used = number(g / names[0]), number(g / names[1])
             if limit is None or used is None:
@@ -98,8 +101,9 @@ def memfree_mb() -> int:
         pass
     out = subprocess.run(["vm_stat"], text=True, capture_output=True, check=True).stdout
     page = int(out.split("page size of", 1)[1].split()[0])
-    pages = {k.strip(): int(v.strip().rstrip(".")) for k, v in
-             (line.split(":", 1) for line in out.splitlines()[1:] if ":" in line)}
+    pages = {
+        k.strip(): int(v.strip().rstrip(".")) for k, v in (line.split(":", 1) for line in out.splitlines()[1:] if ":" in line)
+    }
     free = sum(pages.get(k, 0) for k in ("Pages free", "Pages inactive", "Pages speculative"))
     return free * page // (1024 * 1024)
 
@@ -118,13 +122,15 @@ def held_back() -> bool:
         return False
     try:
         r = subprocess.run(["/bin/ps", "-o", "pri=", "-p", str(os.getpid())], text=True, capture_output=True)
-        return int(r.stdout) <= 4   # 31 is normal
+        return int(r.stdout) <= 4  # 31 is normal
     except (OSError, ValueError):
         return False
 
 
-HELD_BACK = ("macOS runs this job at background priority: 10 to 40 times slower than normal (README, \"Requirements\"); start the "
-             "agents from a terminal window, or wait until it ends")
+HELD_BACK = (
+    'macOS runs this job at background priority: 10 to 40 times slower than normal (README, "Requirements"); start the '
+    "agents from a terminal window, or wait until it ends"
+)
 
 
 def acquire_slot(tool: str):
@@ -132,6 +138,7 @@ def acquire_slot(tool: str):
     $PJL_SLOT_DIR/slot_<i>.lock (default <system temp directory>/pjl-slots), polling every 2 s.  Returns the open file:
     keep it until the heavy part is done (the OS drops the lock when the process dies).  For the scene commands."""
     import fcntl
+
     d = Path(os.environ.get("PJL_SLOT_DIR") or Path(tempfile.gettempdir()) / "pjl-slots")
     d.mkdir(mode=0o777, exist_ok=True)
     n, t0, said = max(1, int(os.environ.get("PJL_SLOTS") or 1)), time.monotonic(), False
@@ -166,7 +173,7 @@ def run_capped(cmd: list[str], *, cwd=None, env=None, timeout=None, cap: str | N
     full = [str(CAPPED)] + [str(c) for c in cmd]
     e = dict(os.environ if env is None else env)
     e["CAP"] = cap or cap_sim()
-    for k in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):   # the default cap mode of capped.sh needs the user session bus
+    for k in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):  # the default cap mode of capped.sh needs the user session bus
         if k in os.environ:
             e.setdefault(k, os.environ[k])
     return subprocess.run(full, cwd=cwd, env=e, text=True, capture_output=True, timeout=timeout)

@@ -26,6 +26,7 @@ version or a file named in CMD changed.  Writes DIR/cost.json (every value) and 
 one line.  Exit 0 pass, 1 fail, 3 undecided (more runs, or a quieter machine; also when macOS holds the job at background
 priority), 2 bad arguments or a run that failed.
 """
+
 import argparse
 import hashlib
 import json
@@ -40,8 +41,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from common import HELD_BACK, held_back   # noqa: E402
-from inputs import digest   # noqa: E402
+from common import HELD_BACK, held_back  # noqa: E402
+from inputs import digest  # noqa: E402
 
 MIN_PAIRS, MIN_ROUNDS, CONF, ENV_MAX = 10, 3, 0.98, 40
 
@@ -72,8 +73,10 @@ def decide(envs, pair, limit_pct, max_runs=400, same=lambda env: False):
 
     def runs():
         return 2 * sum(map(len, x.values()))
+
     def slow():
         return [e for e in envs if len(x[e]) >= MIN_PAIRS and side_of(x[e], limit) == "fail"]
+
     while verdict is None and runs() + 2 * len(envs) <= max_runs:
         for e in envs:
             x[e].append(pair(e, len(x[e])))
@@ -82,7 +85,7 @@ def decide(envs, pair, limit_pct, max_runs=400, same=lambda env: False):
             if slow():
                 return "fail", x, slow()
     if verdict == "pass":
-        for e in [e for e in envs if st.median(x[e]) > limit / 2]:   # looks slow: it needs its own answer
+        for e in [e for e in envs if st.median(x[e]) > limit / 2]:  # looks slow: it needs its own answer
             while True:
                 res = side_of(x[e], limit) if len(x[e]) >= MIN_PAIRS else None
                 if res or len(x[e]) >= (MIN_PAIRS if same(e) else ENV_MAX) or runs() + 2 > max_runs:
@@ -105,9 +108,12 @@ def one(cmd, out):
         r = subprocess.run(cmd, text=True, capture_output=True)
     except OSError as e:
         raise RuntimeError(f"cannot start '{cmd[0]}': {e} (the command runs without a shell)") from None
-    rec = {"wall_s": time.monotonic() - t0,
-           "peak_rss_mb": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / (1 << 20 if sys.platform == "darwin" else 1 << 10),
-           "measured_by": "cost.py (whole command; memory is the largest run so far)"}
+    rec = {
+        "wall_s": time.monotonic() - t0,
+        "peak_rss_mb": resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss
+        / (1 << 20 if sys.platform == "darwin" else 1 << 10),
+        "measured_by": "cost.py (whole command; memory is the largest run so far)",
+    }
     if r.returncode:
         raise RuntimeError(f"exit {r.returncode}: {' '.join(cmd)}\n{(r.stderr or r.stdout).strip()[-500:]}")
     texts = [ln for ln in reversed(r.stdout.splitlines()) if ln.lstrip().startswith("{")]
@@ -135,13 +141,17 @@ def _pos_num(v):
 
 
 def _valid_pair(got):
-    return (isinstance(got, dict)
-            and all(isinstance(got.get(s), dict) and _pos_num(got[s].get("wall_s")) for s in ("without", "with")))
+    return isinstance(got, dict) and all(
+        isinstance(got.get(s), dict) and _pos_num(got[s].get("wall_s")) for s in ("without", "with")
+    )
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("--out", required=True, type=Path)
     ap.add_argument("--fix", required=True, type=Path)
     ap.add_argument("--env", required=True, action="append", metavar="LABEL=CMD")
@@ -155,8 +165,7 @@ def main():
         print("cost.py: each --env needs its own LABEL=CMD, and --fix must be a file", file=sys.stderr)
         return 2
     min_runs = max(2, 2 * len(envs))
-    if (not isinstance(a.seeds, int) or isinstance(a.seeds, bool) or a.seeds < 1
-            or not _pos_num(a.limit) or a.max_runs < min_runs):
+    if not isinstance(a.seeds, int) or isinstance(a.seeds, bool) or a.seeds < 1 or not _pos_num(a.limit) or a.max_runs < min_runs:
         print(f"cost.py: need --seeds >= 1, --limit > 0, and --max-runs >= {min_runs}", file=sys.stderr)
         return 2
     if a.warmup is None:
@@ -169,18 +178,26 @@ def main():
 
     def run(env, i, side):
         out = a.out / "runs" / env / f"{side}{i}"
-        fill = {"{fix}": f"--diff {shlex.quote(str(a.fix))}" if side == "with" else "", "{side}": side,
-                "{seed}": str(max(i, 0) % a.seeds), "{out}": shlex.quote(str(out))}
+        fill = {
+            "{fix}": f"--diff {shlex.quote(str(a.fix))}" if side == "with" else "",
+            "{side}": side,
+            "{seed}": str(max(i, 0) % a.seeds),
+            "{out}": shlex.quote(str(out)),
+        }
         cmd = envs[env]
         for k, x in fill.items():
             cmd = cmd.replace(k, x)
         return one(shlex.split(cmd), out)
-    log, key = a.out / "pairs.jsonl", hashlib.sha256(json.dumps([envs, a.seeds, digest(Path.cwd(), envs.values())]).encode() + a.fix.read_bytes()).hexdigest()
+
+    log, key = (
+        a.out / "pairs.jsonl",
+        hashlib.sha256(json.dumps([envs, a.seeds, digest(Path.cwd(), envs.values())]).encode() + a.fix.read_bytes()).hexdigest(),
+    )
     kept = {}
     for ln in log.read_text().splitlines() if log.is_file() else []:
         try:
             d = json.loads(ln)
-        except ValueError:   # half a line, left by a killed run
+        except ValueError:  # half a line, left by a killed run
             continue
         if isinstance(d, dict) and d.get("key") == key and "env" in d and "pair" in d and _valid_pair(d.get("got")):
             kept[d["env"], d["pair"]] = d["got"]
@@ -193,20 +210,24 @@ def main():
                 raise RuntimeError(f"{env} pair {i} ({s}): wall_s must be a positive number (got {w!r})")
         steps = [got[s].get("steps") for s in ("without", "with")]
         if None not in steps and steps[0] != steps[1]:
-            raise RuntimeError(f"{env} pair {i}: {steps[0]} steps without the fix, {steps[1]} with it: the times do not compare the same "
-                               "work. Time a fixed number of steps")
+            raise RuntimeError(
+                f"{env} pair {i}: {steps[0]} steps without the fix, {steps[1]} with it: the times do not compare the same "
+                "work. Time a fixed number of steps"
+            )
         if (env, i) not in kept:
             a.out.mkdir(parents=True, exist_ok=True)
             with log.open("a") as f:
                 f.write("\n" + json.dumps({"key": key, "env": env, "pair": i, "got": got}))
         rows.extend({"env": env, "pair": i, "side": s, **r} for s, r in got.items())
         return math.log(got["with"]["wall_s"] / got["without"]["wall_s"])
+
     def same(env):
         hashes = {}
         for r in rows:
             if r["env"] == env:
                 hashes.setdefault(r["pair"], []).append(r.get("state_hash"))
         return bool(hashes) and all(v[0] is not None and v[0] == v[1] for v in hashes.values())
+
     try:
         for env in envs:
             for w in range(a.warmup if (env, 0) not in kept else 0):
@@ -222,22 +243,41 @@ def main():
     def med(env, side, key):
         v = [r[key] for r in rows if r["env"] == env and r["side"] == side and r.get(key) is not None]
         return st.median(v) if v else float("nan")
+
     identical = [e for e in envs if same(e)]
-    unsettled = [e for e in still if verdict == "pass" and e in identical]   # noise: the fix is not what makes it look slow
+    unsettled = [e for e in still if verdict == "pass" and e in identical]  # noise: the fix is not what makes it look slow
     still = [e for e in still if e not in unsettled]
     allx = pooled(x)
     lo, hi = interval(allx) if len(allx) > 1 else (float("nan"),) * 2
-    line = (f"{verdict}: run time {pct(st.median(allx)):+.1f} % (98 % interval {pct(lo):+.1f} to {pct(hi):+.1f} %, limit "
-            f"{a.limit:g} %) over {len(envs)} environments, {len(rows)} runs" +
-            (f"; {'slow' if verdict == 'fail' else 'open'}: {', '.join(still)}" if still else "") +
-            (f"; bit-identical results, noisy times: {', '.join(unsettled)}" if unsettled else ""))
+    line = (
+        f"{verdict}: run time {pct(st.median(allx)):+.1f} % (98 % interval {pct(lo):+.1f} to {pct(hi):+.1f} %, limit "
+        f"{a.limit:g} %) over {len(envs)} environments, {len(rows)} runs"
+        + (f"; {'slow' if verdict == 'fail' else 'open'}: {', '.join(still)}" if still else "")
+        + (f"; bit-identical results, noisy times: {', '.join(unsettled)}" if unsettled else "")
+    )
     table = ["| environment | pairs | without s | with s | difference | without MB | with MB |", "|---|---|---|---|---|---|---|"]
-    table += [f"| {e} | {len(v)} | {med(e, 'without', 'wall_s'):.2f} | {med(e, 'with', 'wall_s'):.2f} | {pct(st.median(v)):+.1f} % | "
-              f"{med(e, 'without', 'peak_rss_mb'):.0f} | {med(e, 'with', 'peak_rss_mb'):.0f} |" for e, v in x.items()]
+    table += [
+        f"| {e} | {len(v)} | {med(e, 'without', 'wall_s'):.2f} | {med(e, 'with', 'wall_s'):.2f} | {pct(st.median(v)):+.1f} % | "
+        f"{med(e, 'without', 'peak_rss_mb'):.0f} | {med(e, 'with', 'peak_rss_mb'):.0f} |"
+        for e, v in x.items()
+    ]
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "cost.json").write_text(json.dumps({"verdict": verdict, "line": line, "limit_pct": a.limit, "open": still, "identical": identical,
-                                                 "fix": {"file": str(a.fix), "sha256": hashlib.sha256(a.fix.read_bytes()).hexdigest()},
-                                                 "warmup": a.warmup, "envs": envs, "runs": rows}, indent=1))
+    (a.out / "cost.json").write_text(
+        json.dumps(
+            {
+                "verdict": verdict,
+                "line": line,
+                "limit_pct": a.limit,
+                "open": still,
+                "identical": identical,
+                "fix": {"file": str(a.fix), "sha256": hashlib.sha256(a.fix.read_bytes()).hexdigest()},
+                "warmup": a.warmup,
+                "envs": envs,
+                "runs": rows,
+            },
+            indent=1,
+        )
+    )
     (a.out / "cost.md").write_text("\n".join([line, "", *table]) + "\n")
     print(line)
     return {"pass": 0, "fail": 1}.get(verdict, 3)

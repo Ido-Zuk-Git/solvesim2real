@@ -9,6 +9,7 @@ Prints the missing tags; with --push it makes them and pushes them to origin.  A
 Changes that do not raise the version come after its tag: a run made with them is told apart by the commit it records.
 Used by .github/workflows/tag-frameworks.yml.  Needs the whole history and its tags.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -26,22 +27,28 @@ def missing(git, every=False) -> list[tuple[str, str]]:
     """-> [(tag, commit)], oldest first in each framework"""
     have, out = set(git("tag", "--list").split()), []
     for path in git("ls-files", "frameworks/*/framework.json").splitlines():
-        first: dict[str, str] = {}   # version -> the commit that brought it
+        first: dict[str, str] = {}  # version -> the commit that brought it
         for commit in git("log", "--first-parent", "--reverse", "--format=%H", "--diff-filter=AM", "--", path).split():
             try:
                 version = str(json.loads(git("show", f"{commit}:{path}"))["version"])
             except (ValueError, KeyError):
-                continue   # an unreadable manifest names no version
+                continue  # an unreadable manifest names no version
             first.setdefault(version, commit)
         now = str(json.loads(git("show", f"HEAD:{path}"))["version"])
-        out += [(f"{Path(path).parent.name}-v{v}", c) for v, c in first.items()
-                if (every or v == now) and VERSION.fullmatch(v) and f"{Path(path).parent.name}-v{v}" not in have]
+        out += [
+            (f"{Path(path).parent.name}-v{v}", c)
+            for v, c in first.items()
+            if (every or v == now) and VERSION.fullmatch(v) and f"{Path(path).parent.name}-v{v}" not in have
+        ]
     return out
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("--all", action="store_true", help="earlier versions too")
     ap.add_argument("--push", action="store_true", help="make the tags and push them to origin")
     ap.add_argument("--root", type=Path, default=ROOT, help="repository root (default: this checkout)")
@@ -49,6 +56,7 @@ def main(argv=None) -> int:
 
     def git(*args):
         return subprocess.run(["git", *args], cwd=a.root, check=True, stdout=subprocess.PIPE, text=True).stdout
+
     for tag, commit in missing(git, a.all):
         if a.push:
             git("push", "origin", f"{commit}:refs/tags/{tag}")

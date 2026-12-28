@@ -1,4 +1,5 @@
 """Regression tests for suite.py cache key: changes to suite.py or lib/suite_plugin.py invalidate it."""
+
 import importlib.util
 import shutil
 import tempfile
