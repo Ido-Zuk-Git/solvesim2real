@@ -338,7 +338,8 @@ commands so they run cleanly in `bash` (on `zsh`, see `README.md`, "Shell note (
 Evidence lines: one per file, five fields separated by `|` (no `|` inside a field); the file
 name is relative to `evidence/`. A listed file that does not exist is flagged "missing" on the
 card. `key.mp4` and `angles/*.mp4` are shown on the card from their fixed paths; the angle
-videos need not be listed. Question tags in the fourth field refer to the Judge's eight questions
+videos need not be listed, and `export.py` does not publish them (unless `explanation.html` shows
+one). Question tags in the fourth field refer to the Judge's eight questions
 (`judge.md`, step 5): `Q1` unreal problem evidence; `Q2` correction closer to reality; `Q3` causal
 link (demo changes only the bug); `Q4` bug predicts problem read alone (bonus); `Q5` plausible
 sim2real gap and convincing argument; `Q6` documented/intended or scene setting; `Q7` plausible

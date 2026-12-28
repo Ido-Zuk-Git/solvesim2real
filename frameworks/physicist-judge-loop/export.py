@@ -35,10 +35,11 @@ framework_detail.  Writes, in the SolveSim2Real checkout PATH (a branch of your 
       out when it is a byte-identical copy of a file already kept.  The verdict files keep only their verdict lines and
       the date (the human's other words stay private).  Never copied: runs/, transcripts and the launch log, history.md,
       lessons.md, candidates, generated pages, raw state logs, files over 3 MB (listed in LINKS.md, where you add a URL
-      for each one you host elsewhere) and anything under an --omit path; a kept file's mention of an omitted path is
-      marked "(not included)".  Lines crediting an agent tool ("Generated with ...", "Co-Authored-By: ...") are
-      dropped, and the human's free-text reasons are left out wherever a file quotes a verdict.  When nothing is to be
-      published yet (only candidates), no folder is written and results_dir is null.
+      for each one you host elsewhere), the camera-angle videos (evidence/angles/*.mp4, which the card shows and case.md's
+      command makes again; one that explanation.html shows or links to is kept) and anything under an --omit path; a kept
+      file's mention of an omitted path is marked "(not included)". Lines crediting an agent tool ("Generated with ...",
+      "Co-Authored-By: ...") are dropped, and the human's free-text reasons are left out wherever a file quotes a
+      verdict. When nothing is to be published yet (only candidates), no folder is written and results_dir is null.
 The agent of each phase comes from the launch log (the model as the agent CLI resolved it, from the first line of the
 role's transcript, when that line names it); the orchestrator from pjl/agent_choice.json or --orchestrator.  A launch
 without a launch line (its launcher was stopped) is recorded without a duration.  The run is "finished" when every
@@ -350,6 +351,8 @@ after the run.
 - Not published: raw runs (`runs/`, saved states such as `.npz` files), agent transcripts and the
   launch log, the workspace's history and lessons, the simulator clone (`sim/`), and files no
   published document cites. A mention of such a file may read "(not included)".
+- Also not published: the videos from every camera (`evidence/angles/`), unless the explanation shows one.
+  The command in `case.md` that writes them makes them again.
 - `<workspace>` stands for the run's workspace folder, `<tmp>/...` for a temporary folder and
   `<name>` for a path on the run's machine: commands that use them need your own paths.
 - `verdict.md` and `send_verdict.md` hold only the human's decision and its date.
@@ -403,6 +406,43 @@ CORE = {
         "BLOCKED.md",
     ),
 }
+
+
+ANGLE_VIDEO = re.compile(r"(cases|fixes)/[^/]+/evidence/angles/.+\.mp4")
+# a mention of the folder or of a video in it (in case.md also as angles/x.mp4)
+ANGLE_MENTION = re.compile(
+    r"(?<![\w.-])(?:[\w$.-]+/)*(?:evidence/angles(?P<file>/[\w*-]+\.mp4)?/?|angles(?P<listed>/[\w*-]+\.mp4))"
+    r"(?![\w.-]*[\w-])"
+)
+
+
+def angle_videos(sources: dict[str, Path]) -> set[str]:
+    """The camera-angle videos to leave out, of sources ({results path: file}): they are for the human's card, and more than
+    half of a run's size.  Not those that the folder's explanation.html shows or links to."""
+    out = set()
+    for rel in filter(ANGLE_VIDEO.fullmatch, sources):
+        kind, name, inner = rel.split("/", 2)
+        page = sources.get(f"{kind}/{name}/explanation.html")
+        text = page.read_text(encoding="utf-8", errors="replace") if page else ""
+        if not re.search(r"""\b(?:src|href|poster)\s*=\s*["']?(?:\./)?""" + re.escape(inner) + r"(?![\w.-])", text, re.I):
+            out.add(rel)
+    return out
+
+
+def mark_angle_videos(text: str, kept: set[str]) -> str:
+    """Say "(not included)" where a text cites the camera-angle videos.  Not after --angles: there the path is where the
+    command writes them.  kept: the names of those that are included."""
+
+    def mark(m: re.Match[str]) -> str:
+        written = re.search(r"""--angles(?:[\s=]|\\\n)+["']?$""", text[: m.start()])
+        after = text[m.end() :]
+        if after.startswith((" (not included)", "/", "*", "{", "<", "$")):  # said already, or another file of the folder
+            return m[0]
+        name = (m["file"] or m["listed"] or "").strip("/")
+        included = name in kept if name and "*" not in name else bool(kept)
+        return m[0] if written or included else m[0] + " (not included)"
+
+    return ANGLE_MENTION.sub(mark, text)
 
 
 class CitedFolder:
@@ -1090,8 +1130,9 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901
         omit = [o.strip("/") for o in a.omit]
 
         def left_out(rel: str) -> bool:
-            return any(rel == o or rel.startswith(o + "/") for o in omit)
+            return rel in angles or any(rel == o or rel.startswith(o + "/") for o in omit)
 
+        angles = angle_videos(sources)
         keep = select_cited(sources, left_out)
         for rel in keep:
             src = sources[rel]
@@ -1112,6 +1153,8 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901
                 for o in omit + list(PRIVATE_RECORDS) + [c.name for c in HERE.glob("candidates*.md")]:
                     o_rel = o.split("/", 2)[2] if o.count("/") >= 2 else o
                     t = re.sub(r"(?<![\w.-])((?:[\w$.-]+/)*" + re.escape(o_rel) + r"/?)(?![\w.-]*[\w-])", r"\1 (not included)", t)
+                if angles and src.suffix in (".md", ".html"):
+                    t = mark_angle_videos(t, {Path(x).name for x in keep if ANGLE_VIDEO.fullmatch(x)})
                 t = publishable(t, rel)
                 if src.suffix in (".sh", ".py"):  # a default path that only existed on the run's machine: required now
                     t = re.sub(r"\$\{(\w+):-<tmp>/([^}]*)\}", r"${\1:?set \1 to your folder like \2}", t)
