@@ -529,7 +529,7 @@ def main(argv=None) -> int:
         ruling = ruling if ruling in ("bug", "not a bug") else None
         verdict = parse_verdict(cd / "verdict.md")
         cand = tops.get(rnd) if rnd in tops else tops.get(None)
-        title = next((k["title"] for k in candidates if k["id"] == cand and k["round"] in (rnd, None)), None)
+        title = first_line(c, "title") or next((k["title"] for k in candidates if k["id"] == cand and k["round"] in (rnd, None)), None)
         claim = first_line(c, "claim") or ((cd / "WITHDRAWN.md").read_text().splitlines()[0]
                                            if (cd / "WITHDRAWN.md").is_file() else None) or "(no claim written yet)"
         info[cid] = {"dir": cd, "round": rnd, "ruling": ruling, "verdict": verdict, "review": (cd / "review.md").is_file(),

@@ -17,7 +17,7 @@ Numbers written "default N" below are defaults from `pjl/config.json`.
 | `## Scene commands` | Uplift | Contract for `$RUN`, `$CLONE`, `$VIDEO`, `$UPSTREAM`, `$PY` |
 | `## sim/version.json` | Uplift | Pinned commit, engine, device, determinism, paths |
 | `## candidates.md` | Scout | `Top:` line, `## Cnn` entries, `## Parked` |
-| `## case.md` | Investigator | `id`, `simulator`, `scene`, `kind`, `claim`, `bug_location`, `bug`, `parts`, `demo_correction`, `evidence`, `why_problem`, `why_reality`, `sources`, `strongest_objection`, `flips`, `alternatives`, `reproduce` |
+| `## case.md` | Investigator | `id`, `simulator`, `scene`, `kind`, `claim`, `title` (optional), `bug_location`, `bug`, `parts`, `demo_correction`, `evidence`, `why_problem`, `why_reality`, `sources`, `strongest_objection`, `flips`, `alternatives`, `reproduce` |
 | `## explanation.html` | Investigator | Sections `map`, `roadmap`, `see`, `physics`, `algorithm`, `gap`, `alternatives`, `fix`, `open`, `sources`; Figure 1, 3-level steps, 4 checks |
 | `## verdict.md` | Orchestrator | `ACCEPT <id> \| BASE yes/no`, `REJECT <id>`, or `STOP` |
 | `## review.md` | Judge (return) | Section-by-section defects in `explanation.html` |
@@ -263,6 +263,10 @@ Short fields: numbers and pointers to evidence or sources, no essay text. A fiel
 
 ## claim
 <ONE line, plain words, for the human>
+
+## title
+<Optional: a short title for the finding, when the candidate's no longer fits (a number or a cause that the case corrected). The
+published record takes it instead of the candidate's.>
 
 ## bug_location
 <path/to/file.py:LINE> (several separated by "; ")

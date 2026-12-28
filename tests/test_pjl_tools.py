@@ -215,6 +215,15 @@ class ExportPhases(unittest.TestCase):
         self.assertEqual(self.phases(run, "status"), [("investigator", "done"), ("judge", "done")])
         self.assertEqual((run["findings"][0]["status"], run["status"]), ("stopped", "finished"))
 
+    def test_the_case_can_correct_the_candidates_title(self):
+        self.launches(("scout", None, {"round": 1}), ("investigator", "s-R01", {}))
+        (self.pjl / "candidates.round-01.md").write_text("Round 01\n\nTop: C1\n\n## C1 three times too stiff\n- rank: 1\n")
+        self.case("s-R01")
+        self.assertEqual(self.export()["findings"][0]["title"], "three times too stiff")
+        with (self.pjl / "cases/s-R01/case.md").open("a") as f:
+            f.write("## title\ntwice too stiff\n")
+        self.assertEqual(self.export()["findings"][0]["title"], "twice too stiff")
+
     def test_improvement_after_a_waiting_verdict(self):
         self.launches(("investigator", "s-R01", {}), ("judge", "s-R01", {}))
         self.case("s-R01")

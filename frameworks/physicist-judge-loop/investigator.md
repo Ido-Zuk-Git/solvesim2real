@@ -42,6 +42,8 @@ disappear with it, the finding is still a case if the defect itself remains on l
 compare the simulated load with the sourced range of the real hardware, and repeat the flip test at both ends of that range
 before you say what the real system would do. Answer every limit that the Scout recorded about the same contact or actuator.
 
+When the case ends up with another number or cause than the candidate's title names, give the case its own `## title`.
+
 Then your central goal is to **refute every other explanation** of the observation. List the
 alternatives first, at least: "intended or documented behavior", "an artifact of this
 scene's controller rather than the simulator", "the real system would do the same",
