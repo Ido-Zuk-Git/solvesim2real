@@ -1,0 +1,49 @@
+## collision geoms with sliding friction above 2: folder (models) | values | body or joint | count
+- fixtures/microwaves (50) | 100 0.5 0.01 | Knob | 18
+- fixtures/ovens (25) | 100 0.5 0.01 | knob_temp | 47
+- fixtures/ovens (25) | 100 0.5 0.01 | knob_time | 47
+- fixtures/stoves (26) | 100 0.5 0.01 | knob | 254
+- fixtures/stoves (26) | 100 0.5 0.01 | knob_temp | 52
+- fixtures/stoves (26) | 100 0.5 0.01 | knob_time | 52
+- fixtures/stovetops (24) | 100 0.5 0.01 | knob | 228
+- fixtures/toaster_ovens (50) | 100 0.5 0.01 | knob_temp | 102
+- fixtures/toaster_ovens (50) | 100 0.5 0.01 | knob_time | 102
+- fixtures/toaster_ovens (50) | 100 0.5 0.01 | knob_function | 49
+- fixtures/toaster_ovens (50) | 100 0.5 0.01 | knob_doneness | 8
+- fixtures/toasters (50) | 100 0.5 0.01 | knob_doneness | 40
+- fixtures/toasters (50) | 100 0.5 0.01 | sideL_knob_doneness | 37
+- fixtures/toasters (50) | 100 0.5 0.01 | sideR_knob_doneness | 37
+## joints with armature above 0.01, and every knob joint: folder (models) | values | body or joint | count
+- fixtures/blenders (50) | armature 0.001, damping 0.05, frictionloss 0.1 | knob_speed_joint | 15
+- fixtures/blenders (50) | armature 0.001, damping 0.05, frictionloss None | knob_speed_joint | 10
+- fixtures/dishwashers (25) | armature 1, damping 1, frictionloss 10 | door_joint | 25
+- fixtures/microwaves (50) | armature 0.5, damping 0.05, frictionloss 0.75 | Knob_joint | 9
+- fixtures/ovens (25) | armature 1, damping 1, frictionloss 1 | door_joint | 24
+- fixtures/ovens (25) | armature 1, damping 0.05, frictionloss 0.75 | knob_temp_joint | 24
+- fixtures/ovens (25) | armature 1, damping 0.05, frictionloss 0.75 | knob_time_joint | 24
+- fixtures/ovens (25) | armature 0.001, damping 0.05, frictionloss None | knob_temp_joint | 1
+- fixtures/ovens (25) | armature 0.001, damping 0.05, frictionloss None | knob_time_joint | 1
+- fixtures/sinks (50) | armature 2, damping 0.5, frictionloss 1 | handle_temp_joint | 50
+- fixtures/sinks (50) | armature 2, damping 0.5, frictionloss 1 | handle_joint | 50
+- fixtures/stand_mixers (25) | armature 0.001, damping 0.05, frictionloss None | knob_speed_joint | 25
+- fixtures/stoves (26) | armature 1, damping 0.05, frictionloss 0.75 | knob_joint | 122
+- fixtures/stoves (26) | armature 1, damping 0.05, frictionloss 0.75 | knob_temp_joint | 25
+- fixtures/stoves (26) | armature 1, damping 0.05, frictionloss 0.75 | knob_time_joint | 25
+- fixtures/stovetops (24) | armature 0.01, damping 0.2, frictionloss 1 | knob_joint | 114
+- fixtures/toaster_ovens (50) | armature 1, damping 0.05, frictionloss 0.75 | knob_temp_joint | 50
+- fixtures/toaster_ovens (50) | armature 1, damping 0.05, frictionloss 0.75 | knob_time_joint | 50
+- fixtures/toaster_ovens (50) | armature 1, damping 0.05, frictionloss 0.75 | knob_function_joint | 24
+- fixtures/toaster_ovens (50) | armature 1, damping 0.05, frictionloss 0.75 | knob_doneness_joint | 4
+- fixtures/toasters (50) | armature 1, damping 0.05, frictionloss 0.75 | knob_doneness_joint | 20
+- fixtures/toasters (50) | armature 1, damping 0.05, frictionloss 0.75 | sideL_knob_doneness_joint | 18
+- fixtures/toasters (50) | armature 1, damping 0.05, frictionloss 0.75 | sideR_knob_doneness_joint | 18
+- fixtures/toasters (50) | armature 0.1, damping 1, frictionloss 1 | lever_joint | 17
+- fixtures/toasters (50) | armature 0.1, damping 1, frictionloss 1 | sideL_lever_joint | 14
+- fixtures/toasters (50) | armature 0.1, damping 1, frictionloss 1 | sideR_lever_joint | 14
+- fixtures/toasters (50) | armature 0.001, damping 0.05, frictionloss 0.1 | knob_doneness_joint | 4
+- fixtures/toasters (50) | armature 0.001, damping 0.05, frictionloss None | sideL_knob_doneness_joint | 4
+- fixtures/toasters (50) | armature 0.001, damping 0.05, frictionloss None | sideR_knob_doneness_joint | 4
+- fixtures/toasters (50) | armature 0.001, damping 0.05, frictionloss None | knob_doneness_joint | 2
+- fixtures/toasters (50) | armature 0.001, damping 0.05, frictionloss 0.1 | sideL_knob_doneness_joint | 2
+- fixtures/toasters (50) | armature 0.001, damping 0.05, frictionloss 0.1 | sideR_knob_doneness_joint | 2
+models read: 2611

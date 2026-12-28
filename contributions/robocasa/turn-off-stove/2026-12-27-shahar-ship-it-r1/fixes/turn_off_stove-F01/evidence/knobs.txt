@@ -1,0 +1,36 @@
+== as_is
+stoves          25 models | turn_deg min/median/max 29.75/40.27/49.44 | pull_N min/median/max 569.7/1788/2463 | hold_deg_s min/median/max 0.023/0.023/0.023
+stovetops       24 models | turn_deg min/median/max -9/33.37/55.53 | pull_N min/median/max 200.2/1407/2920 | hold_deg_s min/median/max 2.956/2.961/2.961
+ovens           25 models | turn_deg min/median/max 0/32.74/59.28 | pull_N min/median/max 0/1305/2560 | hold_deg_s min/median/max 0/0.023/0.023
+toaster_ovens   50 models | turn_deg min/median/max 19.4/32.33/47.16 | pull_N min/median/max 498.8/1311/2384 | hold_deg_s min/median/max 0.023/0.023/0.023
+toasters        49 models | turn_deg min/median/max 0.72/45.09/60.89 | pull_N min/median/max 0/1527/2772 | hold_deg_s min/median/max 0/0.023/2.872
+microwaves       9 models | turn_deg min/median/max 31.14/34.69/44.42 | pull_N min/median/max 775.2/1422/2044 | hold_deg_s min/median/max 0.045/0.045/0.045
+blenders        25 models | turn_deg min/median/max 37.52/59.09/61.02 | pull_N min/median/max 42.2/111.2/148.9 | hold_deg_s min/median/max 0/2.872/2.872
+stand_mixers    25 models | turn_deg min/median/max 0/59.28/59.35 | pull_N min/median/max 0/62.1/83.1 | hold_deg_s min/median/max 0/0/0.002
+== demo
+stoves          25 models | turn_deg min/median/max 41.97/51.57/56.16 | pull_N min/median/max 13.6/18.7/25.8 | hold_deg_s min/median/max 36.74/40.37/40.96
+stovetops       24 models | turn_deg min/median/max 8.7/42.45/58.6 | pull_N min/median/max 5.2/15.8/133.8 | hold_deg_s min/median/max 41.46/42.37/42.51
+ovens           25 models | turn_deg min/median/max 0/32.74/59.28 | pull_N min/median/max 0/1305/2560 | hold_deg_s min/median/max 0/0.023/0.023
+toaster_ovens   50 models | turn_deg min/median/max 19.4/32.33/47.16 | pull_N min/median/max 498.8/1311/2384 | hold_deg_s min/median/max 0.023/0.023/0.023
+toasters        49 models | turn_deg min/median/max 0.72/45.09/60.89 | pull_N min/median/max 0/1527/2772 | hold_deg_s min/median/max 0/0.023/2.872
+microwaves       9 models | turn_deg min/median/max 31.14/34.69/44.42 | pull_N min/median/max 775.2/1422/2044 | hold_deg_s min/median/max 0.045/0.045/0.045
+blenders        25 models | turn_deg min/median/max 37.52/59.09/61.02 | pull_N min/median/max 42.2/111.2/148.9 | hold_deg_s min/median/max 0/2.872/2.872
+stand_mixers    25 models | turn_deg min/median/max 0/59.28/59.35 | pull_N min/median/max 0/62.1/83.1 | hold_deg_s min/median/max 0/0/0.002
+== fix
+stoves          25 models | turn_deg min/median/max 28.25/38.02/49.18 | pull_N min/median/max 16.3/61.7/81.8 | hold_deg_s min/median/max 0.02/0.021/0.021
+stovetops       24 models | turn_deg min/median/max -14.17/29.37/55.16 | pull_N min/median/max 5.3/54/322.8 | hold_deg_s min/median/max 0.028/0.029/0.029
+ovens           25 models | turn_deg min/median/max 0/32.1/59.28 | pull_N min/median/max 0/52.6/81.7 | hold_deg_s min/median/max 0/0.021/0.021
+toaster_ovens   50 models | turn_deg min/median/max 2.48/31.79/46.64 | pull_N min/median/max 12.7/52.3/75.1 | hold_deg_s min/median/max 0.021/0.021/0.021
+toasters        49 models | turn_deg min/median/max 0.03/39.16/60.86 | pull_N min/median/max 0/95/150.2 | hold_deg_s min/median/max 0/0.021/0.021
+microwaves       9 models | turn_deg min/median/max 29.85/33.21/41.51 | pull_N min/median/max 28.9/53.9/67.2 | hold_deg_s min/median/max 0.021/0.021/0.021
+blenders        25 models | turn_deg min/median/max 37.16/59.09/61.02 | pull_N min/median/max 42.2/107.5/148.9 | hold_deg_s min/median/max 0/0.003/0.003
+stand_mixers    25 models | turn_deg min/median/max 0/59.28/59.35 | pull_N min/median/max 0/62.1/83.1 | hold_deg_s min/median/max 0/0/0.002
+== nosolimp
+stoves          25 models | turn_deg min/median/max 38.92/47.64/53.66 | pull_N min/median/max 18.3/61.8/80.7 | hold_deg_s min/median/max 20.3/21.36/21.52
+stovetops       24 models | turn_deg min/median/max 1.18/41.28/57.86 | pull_N min/median/max 6/54.4/322.9 | hold_deg_s min/median/max 24.6/24.92/24.96
+ovens           25 models | turn_deg min/median/max 0/41.86/59.28 | pull_N min/median/max 0/52.6/82.4 | hold_deg_s min/median/max 0/21.52/21.54
+toaster_ovens   50 models | turn_deg min/median/max 33.99/41.44/53.34 | pull_N min/median/max 14.6/52.4/75.1 | hold_deg_s min/median/max 20.98/21.51/21.54
+toasters        49 models | turn_deg min/median/max 0.72/45.72/60.89 | pull_N min/median/max 0/95.7/149.6 | hold_deg_s min/median/max 0/21.51/21.54
+microwaves       9 models | turn_deg min/median/max 39.19/42.34/50.18 | pull_N min/median/max 28.9/53.9/67 | hold_deg_s min/median/max 20.63/21.48/21.53
+blenders        25 models | turn_deg min/median/max 37.52/59.09/61.02 | pull_N min/median/max 42.2/111.2/148.9 | hold_deg_s min/median/max 0/2.872/2.872
+stand_mixers    25 models | turn_deg min/median/max 0/59.28/59.35 | pull_N min/median/max 0/62.1/83.1 | hold_deg_s min/median/max 0/0/0.002

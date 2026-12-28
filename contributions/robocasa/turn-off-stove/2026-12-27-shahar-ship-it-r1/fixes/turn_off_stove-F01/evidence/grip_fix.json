@@ -1,0 +1,59 @@
+{
+ "run": "pjl/fixes/turn_off_stove-F01/runs/fixed",
+ "knob": "stove_main_group_knob_rear_right",
+ "axis": [
+  0.0,
+  -1.0,
+  0.0
+ ],
+ "start_deg": 66.68373386926284,
+ "end_deg": 70.44788781698854,
+ "t_end": 14.450000000001495,
+ "mu_logged": [
+  1.0,
+  2.0
+ ],
+ "patches": 402,
+ "ratio_median": 0.999846629586602,
+ "ratio_p90": 1.9999999999999998,
+ "ratio_max": 2.000000000000001,
+ "while_turning": {
+  "patches": 0,
+  "outside_0.8": null,
+  "outside_1.2": null,
+  "outside_1.71": null,
+  "outside_leddy_static": null
+ },
+ "share_of_positive_torque_from_patches_outside": {
+  "0.8": 1.0,
+  "1.2": 0.14,
+  "1.71": 0.14
+ },
+ "joint": {
+  "armature": 0.001,
+  "frictionloss": 0.75,
+  "damping": 0.05,
+  "body_inertia_kgm2": [
+   1.6722906426326992e-05,
+   1.1359337730665829e-05,
+   9.770619260053353e-06
+  ],
+  "body_mass_kg": 0.04809914908043091
+ },
+ "fastest_deg_s": -0.018049280559216167,
+ "contact_solref_used": [
+  [
+   0.015,
+   0.75
+  ],
+  [
+   0.02,
+   1.0
+  ]
+ ],
+ "contact_dim": [
+  3,
+  4
+ ],
+ "turned_while_untouched_deg": -1.180583233893404
+}
