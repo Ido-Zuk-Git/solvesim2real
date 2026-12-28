@@ -1,4 +1,5 @@
 """Issue #90: render.py removes stale generated tiles (page_*.png, el_*.png) before capturing, keeping other files."""
+
 import base64
 import importlib.util
 import io
@@ -82,11 +83,13 @@ class RenderStaleTiles(unittest.TestCase):
         (self.out / "keep.txt").write_text("keep")
         (self.out / "unrelated.png").write_text("keep-png")
         buf = io.StringIO()
-        with mock.patch.dict(os.environ, {"PJL_RENDER_CHILD": "1"}), \
-                mock.patch.object(self.render, "Chrome", FakeChrome), \
-                mock.patch.object(self.render, "find_chrome", return_value="/fake/chrome"), \
-                mock.patch.object(self.render.time, "sleep", return_value=None), \
-                redirect_stdout(buf):
+        with (
+            mock.patch.dict(os.environ, {"PJL_RENDER_CHILD": "1"}),
+            mock.patch.object(self.render, "Chrome", FakeChrome),
+            mock.patch.object(self.render, "find_chrome", return_value="/fake/chrome"),
+            mock.patch.object(self.render.time, "sleep", return_value=None),
+            redirect_stdout(buf),
+        ):
             self.render.main([str(self.page), "--out", str(self.out)])
         summary = json.loads(buf.getvalue())
         self.assertEqual(summary["files"], ["page_01.png"])

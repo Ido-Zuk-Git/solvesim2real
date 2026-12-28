@@ -40,7 +40,7 @@ flowchart LR
 | [`registry/`](registry/README.md) | `benchmarks/`: the launch set, with all their cases ([how they were chosen](registry/SOURCES.md)). `progress/`: one record per simulation that has work on it. `removed.json`: benchmarks removed as saturated. `vouched.json`: runs whose finding texts a maintainer has read. `schema/`: the JSON Schemas. |
 | [`contributions/`](contributions/README.md) | The results of each run (cases, evidence, fixes), size-limited; heavy files are linked. |
 | [`agents/`](agents/README.md) | Shared command templates for coding-agent CLIs (Claude Code, Codex, ...), marked tested or untested. |
-| [`tools/`](tools) | `open_cases.py` (which cases are open), `init_workspace.py`, `validate.py`, `check_ownership.py` and `check_upstream.py` (the CI checks), `track_prs.py` (follows upstream PRs until merged), `auto_merge.py` (merges the runs of the contributors a maintainer picked). |
+| [`tools/`](tools) | `open_cases.py` (the benchmarks by priority, and which cases are open), `init_workspace.py`, `validate.py`, `check_ownership.py`, `check_upstream.py` and `check_tests.py` (the CI checks), `check.sh` (all checks on code in one command), `track_prs.py` (follows upstream PRs until merged), `auto_merge.py` (merges the runs of the contributors a maintainer picked), `vouch.py` (records which runs' texts a maintainer has read), `tag_frameworks.py` (tags each framework version). |
 | [`site/`](site) | The static website generator (`python3 site/build.py`). |
 
 ## Quickstart
