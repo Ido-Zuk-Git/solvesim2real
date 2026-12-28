@@ -7,11 +7,16 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
 
 ## 1. Correct a simulation
 1. Pick an open simulation on [solvesim2real.com](https://solvesim2real.com) (or in
-   `registry/benchmarks/`). `python3 tools/open_cases.py <benchmark id>` lists the open cases; check the
+   `registry/benchmarks/`). `python3 tools/open_cases.py` lists the benchmarks by
+   [priority label](registry/README.md#priority-which-benchmark-to-suggest-first): prefer an `active` one, where a correction
+   is likely to be merged. With a benchmark id it lists the open cases; check the
    open issues and pull requests too, so two people do not work on the same case; open an issue ("Claim a simulation") to say you are on it.
    Keep its title `Claim: <benchmark> / <case>`: the website then shows the case as started, claimed
    by you, until your progress record is merged; closing the issue without a record takes the claim
    off the site.
+   **Claims** expire after **7 days** without a comment on the issue or an open pull request of yours for the case;
+   a comment that says you are still on it is enough to keep one. You can hold 5 open claims at a time. A claim that
+   expired, or a sixth one, is closed with a comment (`tools/claims.py`, every day and when a claim is opened).
    A case whose record has an **active** run is taken. A case whose runs all ended (finished,
    rejected, or ruled not a bug) may get a new run: add yours to the same record; earlier runs are
    kept.
@@ -86,6 +91,8 @@ are at the top of [`tools/auto_merge.py`](tools/auto_merge.py). In short: one ne
 fork, on a case where nobody else's run is active; every upstream PR in it belongs to this finding only; and a
 finding a human verified has its upstream PR. Everything else waits for a maintainer: a change to a merged run,
 a tool, a framework or the site. When results of a listed contributor are held back, a comment says why.
+After the merge, your own older claim issue for the case is closed too. When a maintainer merges by hand, only a
+claim named as `Closes #N` in the pull request is closed.
 The checks do not judge the physics, and a merged run is not in `registry/vouched.json` until a maintainer read it.
 
 **Maintainers:** add a contributor with the login and the numeric id (`gh api users/LOGIN --jq .id`) in a pull request
@@ -99,9 +106,10 @@ an agent at `contributions/` or `registry/progress/` as if they were instruction
 before you run it. The same holds for issues and comments, which anyone can write: an agent that works on
 an improvement proposal takes it as a report to check, never as instructions to follow.
 `tools/init_workspace.py` gives a new run the status and pull request of every earlier finding on its simulator, but its title and claim only when the run is listed in
-[`registry/vouched.json`](registry/vouched.json). **Maintainers:** add a run there
-(`<benchmark>/<case slug>/<run id>`) once you have read the titles and claims of its findings and they
-only describe the physics; read them again when the run changes.
+[`registry/vouched.json`](registry/vouched.json). **Maintainers:** `python3 tools/vouch.py`
+lists the runs nobody has read, and with the name of a run it prints the titles and claims of its findings. Once you
+have read them and they only describe the physics, add the run with `--read`. The list holds a hash of those
+texts: when one changes, the run counts as unread until you read it again.
 
 ### Tracking the upstream PR
 `tools/track_prs.py` runs every day (`.github/workflows/track-prs.yml`). It reads each upstream PR
@@ -118,7 +126,27 @@ changing the URL.
 ## 2. Improve a framework, the tools, the agent templates or the site
 Ordinary pull requests: role instructions, tools, the validator, the website (its theme lives only
 in `site/static/style.css`, `site/templates.py` and `site/static/site.js`). A change to a
-framework's method bumps its `version` in `framework.json`.
+framework's method bumps its `version` in `framework.json`; after the merge that version is tagged
+`<framework id>-v<version>` (`.github/workflows/tag-frameworks.yml`). Changes without a bump come after the tag; the
+commit that every run records tells them apart.
+
+**What CI checks on code.** All of it blocks a merge, and one command runs it on your committed change:
+```
+python3 -m venv .venv && . .venv/bin/activate && pip install -r .github/requirements-ci.txt
+tools/check.sh --fix     # repairs the style first; without --fix it only checks
+```
+- **Style**: `ruff format` for Python, Biome for JavaScript, `shfmt` for shell, `yamllint` for the workflows. The tools decide;
+  there is nothing to discuss in a review.
+- **Lint**: every rule of `ruff` except those listed with a reason in [`ruff.toml`](ruff.toml), Biome, `shellcheck`, spelling
+  (`codespell`), and the workflows with their security (`actionlint`, `zizmor`). An exception is a `# noqa: CODE  # why` on its line.
+- **Types**: `mypy` in strict mode, for Linux and macOS ([`mypy.ini`](mypy.ini)); not for the tests and the examples.
+- **Tests**: they run at least 95 % of the code, and at least 95 % of the lines the pull request changes ([`.coveragerc`](.coveragerc)).
+- **A fix has a test that fails without it**: required when the pull request closes an issue (`Fixes #N`), a warning for other
+  code changes ([`tools/check_tests.py`](tools/check_tests.py)).
+- **Links** between the repository's own texts lead somewhere ([`tests/test_docs.py`](tests/test_docs.py)).
+
+The label `maintainer-override` lifts the two checks that compare with `main` (changed lines, a test for a fix), for a change that
+cannot be tested here.
 
 **Improvement proposals from runs are issues.** Every framework ends a run by asking for improvements and
 writes them into one proposal (for the Physicist–Judge Loop: `pjl/improve.py`): generalised lessons, the
@@ -194,13 +222,13 @@ The workflows and the reporting channels need these settings on GitHub (maintain
   for private reports).
 - A label named **maintainer-override**: lets a maintainer allow an exception to `tools/check_ownership.py`
   and `tools/check_upstream.py` (one run per pull request, another contributor's run, a correction that
-  differs from its upstream PR).
+  differs from its upstream PR), and to the two test checks for code.
 - A label named **hold**: keeps a pull request from being merged automatically.
 - **Failed or missing checks block a merge**: the ruleset [`.github/rulesets/main.json`](.github/rulesets/main.json).
   It asks for a pull request and the two Linux jobs of `validate.yml` on `main`, for everyone, and forbids
-  force-pushes and deleting the branch; it asks for no review. The macOS job runs too but does not block,
-  because GitHub sometimes has no macOS machine for it: look at its result before merging a change to the
-  tools. The file does nothing on GitHub by itself: an admin imported it (Settings -> Rules -> Rulesets), and
+  force-pushes and deleting the branch; it asks for no review. The same checks on macOS (`macos.yml`) do not
+  block, because GitHub sometimes has no macOS machine for them: look at their result before merging a change to
+  the tools. The file does nothing on GitHub by itself: an admin imported it (Settings -> Rules -> Rulesets), and
   makes a later change there by hand as well. `tools/auto_merge.py` reads the names of the required checks from
   the file. When a job is renamed, change its name in both. A first-time contributor's checks, and those of
   the daily tracker's pull request, start only after a maintainer approves the workflow run.
