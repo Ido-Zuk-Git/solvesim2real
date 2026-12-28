@@ -17,6 +17,11 @@ def pytest_collectreport(report):
         _say(test=report.nodeid or "(collection)", outcome="error", seconds=0)
 
 
+def pytest_collection_finish(session):
+    if session.config.option.collectonly:
+        _say(collected=[x.nodeid for x in session.items])
+
+
 def pytest_runtest_logstart(nodeid):
     _say(start=nodeid)
 

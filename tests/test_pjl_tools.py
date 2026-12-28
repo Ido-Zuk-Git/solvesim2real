@@ -5,6 +5,7 @@ start a role on a fix whose review is final, the phases export.py records, and t
     python3 -m unittest discover -s tests -v
 """
 import contextlib
+import fcntl
 import hashlib
 import importlib.util
 import io
@@ -17,6 +18,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import types
 import unittest
@@ -34,11 +36,13 @@ def load(name, path):
 
 
 launch = load("pjl_launch_under_test", FW / "launch.py")
+hold = load("pjl_hold_under_test", FW / "hold.py")
 export = load("pjl_export_under_test", FW / "export.py")
 common = load("pjl_common_under_test", FW / "lib" / "common.py")
 render = load("pjl_render_under_test", FW / "render.py")
 flip = load("pjl_flip_under_test", FW / "flip.py")
 cost = load("pjl_cost_under_test", FW / "cost.py")
+improve = load("pjl_improve_under_test", FW / "improve.py")
 suite = load("pjl_suite_under_test", FW / "suite.py")
 example_run = load("pjl_example_run_under_test", FW / "examples" / "robosuite-lift" / "run.py")
 example_video = load("pjl_example_video_under_test", FW / "examples" / "robosuite-lift" / "video.py")
@@ -84,6 +88,82 @@ class LaunchFinalReview(unittest.TestCase):
     def test_other_roles_untouched(self):
         self.review("approve")
         self.assertIsNone(launch.check_final("judge", "lift-R01", None, self.pjl))
+
+
+class LaunchStage(unittest.TestCase):
+    """The prompt says whether a launch is a return: the rule for it sits in the middle of the role files."""
+
+    def test_stages(self):
+        with tempfile.TemporaryDirectory() as t:
+            pjl = Path(t)
+            cd, fd = pjl / "cases/s-R01", pjl / "fixes/s-F01"
+            cd.mkdir(parents=True), fd.mkdir(parents=True)
+            say = lambda role: launch.stage(role, "s-R01" if role != "reviewer" else None, "s-F01" if role == "reviewer" else None, pjl)
+            roles = ("scout", "investigator", "judge", "corrector", "reviewer")
+            self.assertEqual([say(r) for r in roles], [None] * 5)
+            (cd / "review.md").write_text("- map | x | y\n")
+            self.assertEqual([say(r) for r in roles[:3]], [None, "This launch is the return.", "This launch continues after the return."])
+            (cd / "ruling.md").write_text("## overall\nbug\n")
+            self.assertEqual([say(r) for r in roles], [None] * 5)
+            (cd / "verdict.md").write_text("ACCEPT s-R01 | BASE yes\n")
+            self.assertIn("lesson", say("judge"))
+            (fd / "fix_review.md").write_text("## outcome\nreturn\n")
+            self.assertEqual([say(r) for r in roles[3:]], ["This launch is the return.", "This launch is the final ruling after the return."])
+            self.assertIn("Case: s-R01. This launch is the return. Hello.",
+                          launch.prompt_for("corrector", t, "s-R01", None, "Hello.", say("corrector")))
+
+
+class Hold(unittest.TestCase):
+    """hold.py: an approved fix that the human wants changed goes back to the Corrector with its return unspent."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.pjl = Path(tmp.name) / "pjl"
+        self.fd = self.pjl / "fixes/s-F01"
+        self.fd.mkdir(parents=True), (self.pjl / "cases/s-R01").mkdir(parents=True)
+        (self.pjl / "cases/s-R01/base.diff").write_text("base")
+        self.approved("HOLD s-F01: use a smaller step\n")
+
+    def approved(self, reply):
+        for f in (self.fd / "current.diff", self.pjl / "current.diff"):
+            f.write_text("base+fix")
+        (self.fd / "fix.diff").write_text("fix")
+        (self.fd / "fix_review.md").write_text("## outcome\napprove\nreturned before: yes\n")
+        (self.fd / "send_verdict.md").write_text(reply)
+
+    def test_opens_the_fix_again(self):
+        self.assertIn("is final", launch.check_final("corrector", "s-R01", None, self.pjl))
+        for n in (1, 2):
+            self.assertEqual(hold.hold(self.pjl, "s-F01"), n)
+            self.assertIn("## change\nuse a smaller step\n", (self.fd / "hold.md").read_text())
+            self.assertEqual((self.pjl / "current.diff").read_text(), "base")
+            self.assertEqual({p.name for p in (self.fd / f"held/0{n}").iterdir()},
+                             {"fix.diff", "current.diff", "fix_review.md", "send_verdict.md"})
+            self.assertFalse((self.fd / "fix_review.md").exists() or (self.fd / "send_verdict.md").exists())
+            self.assertIsNone(launch.check_final("corrector", "s-R01", None, self.pjl))
+            for role, ids in (("corrector", ("s-R01", None)), ("reviewer", (None, "s-F01"))):
+                self.assertIn("hold.md", launch.stage(role, *ids, self.pjl))
+            self.approved("HOLD s-F01: use a smaller step\n")   # the changed fix is approved, and held once more
+
+    def test_another_current_version_is_left_alone(self):
+        (self.pjl / "current.diff").write_text("a later round")
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            hold.hold(self.pjl, "s-F01")
+        self.assertIn("left as it is", err.getvalue())
+        self.assertEqual((self.pjl / "current.diff").read_text(), "a later round")
+
+    def test_refuses(self):
+        for reply, why in (("SEND s-F01\n", "not a HOLD"), ("HOLD s-F01: x\nSEND s-F01\n", "not a HOLD"),
+                           ("HOLD s-F01\n", "does not say what to change"), (None, "only an approved fix")):
+            self.approved(reply or "")
+            if reply is None:
+                (self.fd / "send_verdict.md").unlink()
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, why):
+                hold.hold(self.pjl, "s-F01")
+            self.assertTrue((self.fd / "fix_review.md").is_file())
+        with self.assertRaisesRegex(ValueError, "no fix"):
+            hold.hold(self.pjl, "s-F09")
 
 
 class ExportPhases(unittest.TestCase):
@@ -136,6 +216,15 @@ class ExportPhases(unittest.TestCase):
         run = self.export()
         self.assertEqual(self.phases(run, "status"), [("investigator", "done"), ("judge", "done")])
         self.assertEqual((run["findings"][0]["status"], run["status"]), ("stopped", "finished"))
+
+    def test_the_case_can_correct_the_candidates_title(self):
+        self.launches(("scout", None, {"round": 1}), ("investigator", "s-R01", {}))
+        (self.pjl / "candidates.round-01.md").write_text("Round 01\n\nTop: C1\n\n## C1 three times too stiff\n- rank: 1\n")
+        self.case("s-R01")
+        self.assertEqual(self.export()["findings"][0]["title"], "three times too stiff")
+        with (self.pjl / "cases/s-R01/case.md").open("a") as f:
+            f.write("## title\ntwice too stiff\n")
+        self.assertEqual(self.export()["findings"][0]["title"], "twice too stiff")
 
     def test_improvement_after_a_waiting_verdict(self):
         self.launches(("investigator", "s-R01", {}), ("judge", "s-R01", {}))
@@ -198,12 +287,71 @@ class LaunchRound(unittest.TestCase):
                          {"slot": "judge", "case": "s-R02", "fix": None})
 
 
+class HeldBack(unittest.TestCase):
+    """macOS can keep an agent's jobs at background priority; times taken then mean nothing."""
+
+    def at(self, platform, stdout):
+        with mock.patch.object(common.sys, "platform", platform), mock.patch.object(
+                common.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=stdout, stderr="")):
+            return common.held_back()
+
+    def test_priority(self):
+        self.assertEqual([self.at("darwin", x) for x in (" 4\n", "31\n", "")], [True, False, False])
+        self.assertFalse(self.at("linux", "4\n"))
+
+    def test_cost_stops_and_the_slot_warns(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ, PJL_SLOT_DIR=t), contextlib.redirect_stderr(io.StringIO()) as err:
+            fix = Path(t) / "f.diff"
+            fix.write_text("")
+            with mock.patch.object(cost, "held_back", return_value=True), \
+                    mock.patch.object(sys, "argv", ["cost.py", "--out", f"{t}/o", "--fix", str(fix), "--env", "e=false"]):
+                self.assertEqual(cost.main(), 3)
+            with mock.patch.object(common, "held_back", return_value=True):
+                common.acquire_slot("x.py").close()
+        self.assertEqual(err.getvalue().count("background priority"), 2)
+        self.assertFalse((Path(t) / "o").exists())
+
+
+class Feedback(unittest.TestCase):
+    def test_a_code_span_at_the_start_keeps_its_backtick(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(improve, "HERE", Path(t)):
+            (Path(t) / "logs").mkdir()
+            for i, said in enumerate(("`flip.py` is slow", "use `a` or `b`", '"all of it is quoted"', "`none`", "None.", "**none**"), 1):
+                (Path(t) / f"logs/judge-{i:02d}.txt").write_text(f"done\nframework_feedback: {said}\n")
+            self.assertEqual(improve.feedback(), ["`flip.py` is slow (judge)", "use `a` or `b` (judge)", "all of it is quoted (judge)"])
+
+
 class MemfreeWithoutProc(unittest.TestCase):
     def test_vm_stat_fallback(self):
         done = subprocess.CompletedProcess(["vm_stat"], 0, stdout=VM_STAT, stderr="")
         with mock.patch("builtins.open", side_effect=FileNotFoundError), \
                 mock.patch.object(common.subprocess, "run", return_value=done):
             self.assertEqual(common.memfree_mb(), (10000 + 50000 + 4000) * 16384 // (1024 * 1024))
+
+    def test_a_containers_limit_counts(self):
+        """/proc/meminfo shows the whole machine inside a container; the limit is in the control group's files."""
+        gb = 1 << 30
+        with tempfile.TemporaryDirectory() as t:
+            root, me = Path(t) / "cg", Path(t) / "me"
+
+            def group(path, limit, used, cache, names=("memory.max", "memory.current", "inactive_file")):
+                d = root / path
+                d.mkdir(parents=True, exist_ok=True)
+                (d / names[0]).write_text(f"{limit}\n"), (d / names[1]).write_text(f"{used}\n")
+                (d / "memory.stat").write_text(f"anon 1\n{names[2]} {cache}\n")
+            self.assertIsNone(common.cgroup_free_mb(root, me))          # not Linux
+            me.write_text("0::/a/b\n")
+            self.assertIsNone(common.cgroup_free_mb(root, me))          # no files there
+            group("a/b", "max", gb, 0)
+            self.assertIsNone(common.cgroup_free_mb(root, me))          # no limit
+            group("a", 4 * gb, 3 * gb, gb // 2)
+            self.assertEqual(common.cgroup_free_mb(root, me), 1536)     # the limit of a group above, its cache counted as free
+            group("", 2 * gb, 3 * gb, 0)
+            self.assertEqual(common.cgroup_free_mb(root, me), 0)
+            v1 = ("memory.limit_in_bytes", "memory.usage_in_bytes", "total_inactive_file")
+            me.write_text("5:cpu,cpuacct:/x\n4:memory:/docker/123\n")   # the host's path: only the top is there
+            group("memory", 3 * gb, gb, 0, v1)
+            self.assertEqual(common.cgroup_free_mb(root, me), 2048)
 
     @unittest.skipUnless(sys.platform.startswith("linux"), "Linux /proc/meminfo")
     def test_linux(self):
@@ -403,13 +551,20 @@ class Flip(unittest.TestCase):
             self.assertEqual((r.returncode, out["verdict"]), (0, "flips"), r.stderr)
             self.assertEqual((out["fix"]["success_to_failure"], out["fix"]["failure_to_success"]), (5, 5))
             self.assertEqual(sum(h["flips"] for h in out["harmless"].values()), 1)
+            self.assertEqual((out["runs"], out["reused"]), (40, 0))
+            r, out = self.run_it(Path(t), "flip")
+            self.assertEqual((out["runs"], out["reused"], out["verdict"]), (40, 40, "flips"))
+            self.assertIn("40 of 40 runs were taken from earlier tests: not an independent repeat", r.stdout)
             r, out = self.run_it(Path(t), "none")   # the same folder: the changed diff is run again, not reused
             self.assertEqual(out["verdict"], "no effect")   # every run bit-identical: the diff was never tested
-            self.assertIn("harmless2 changes nothing at all", out["line"])
+            self.assertEqual((out["runs"], out["stopped_early"]), (20, True))   # and no harmless run was needed to see it
+            self.assertIn("all 10 runs bit-identical", out["line"])
+            self.assertIn("| not run | not run |", (Path(t) / "o/flips.md").read_text())
             self.assertEqual(flip.summarise({("s", i): {"as_is": True, "fix": False, "harmless1": True} for i in range(10)},
                                             ["harmless1"], [("harmless1", "s")])["verdict"], "no control")
             r, out = self.run_it(Path(t), "nudge")   # 1 flip in 10, as many as the only live control (the same change)
             self.assertEqual(out["verdict"], "does not flip")
+            self.assertIn("harmless2 changes nothing at all", out["line"])
             r, out = self.run_it(Path(t), "crash")
             self.assertEqual((r.returncode, out["verdict"], len(out["errors"])), (1, "incomplete", 10))
 
@@ -474,6 +629,33 @@ class Flip(unittest.TestCase):
             out = json.loads((Path(t) / "o/flips.json").read_text())
             self.assertEqual((out["stopped_early"], out["seeds"], len(out["results"])), (True, list(range(10)), 20), r.stderr)
 
+    def test_seeds_per_scene(self):
+        self.assertEqual(flip.parse_scene("a=python3 x.py --mail me@host@0-2,5", None), ("a", "python3 x.py --mail me@host", [0, 1, 2, 5]))
+        self.assertEqual(flip.parse_scene("a=run @home", [7]), ("a", "run @home", [7]))
+        for bad, seeds in (("a=run", None), ("a=", [1]), ("run", [1]), ("a=run@5-2", None)):
+            with self.subTest(scene=bad), self.assertRaises(ValueError):
+                flip.parse_scene(bad, seeds)
+        self.assertEqual(flip.rounds_of({"a": [0, 1], "b": [7]}), [[("a", 0), ("b", 7)], [("a", 1)]])
+        with tempfile.TemporaryDirectory() as t:
+            r = self.cli(Path(t), "--fix", "flip.diff", "--harmless", "nudge.diff", "--seeds", "20-23", "--scene", f"b={sys.executable} ./run.py@0-6")
+            out = json.loads((Path(t) / "o/flips.json").read_text())
+            self.assertEqual((out["verdict"], out["fix"]["pairs"]), ("flips", 11), r.stderr)       # one verdict over both
+            self.assertEqual(out["scene_seeds"], {"s": [20, 21, 22, 23], "b": list(range(7))})
+            self.assertNotIn("warning", r.stderr)
+            self.assertIn("fewer than 10 pairs", self.cli(Path(t), "--fix", "flip.diff", "--harmless", "nudge.diff", "--seeds", "0-6").stderr)
+
+    def test_two_tests_in_one_folder(self):
+        with tempfile.TemporaryDirectory() as t:
+            args = ("--push", "a=flip.diff", "--seeds", "0-1")
+            self.assertEqual(self.cli(Path(t), *args).returncode, 0)
+            before = (Path(t) / "o/pushes.json").read_bytes()
+            with open(Path(t) / "o/.lock", "a") as f:
+                fcntl.flock(f, fcntl.LOCK_EX)
+                r = self.cli(Path(t), "--push", "b=nudge.diff", "--seeds", "0-1")
+            self.assertEqual((r.returncode, (Path(t) / "o/pushes.json").read_bytes()), (2, before))
+            self.assertIn("another flip.py is writing to o", r.stderr)
+            self.assertEqual(self.cli(Path(t), *args).returncode, 0)
+
     def test_edits_during_the_test(self):
         """The diff that ran is the one on record; a run whose scene code changed under it is an error and is not kept."""
         with tempfile.TemporaryDirectory() as t:
@@ -515,6 +697,10 @@ class Flip(unittest.TestCase):
             rows = json.loads((Path(t) / "o/pushes.json").read_text())["pushes"]
             self.assertEqual((r.returncode, [x["success_to_failure"] + x["failure_to_success"] for x in rows]), (0, [10, 0]), r.stderr)
             self.assertEqual([x["changes_nothing_in"] for x in rows], [[], ["s"]])
+            r = self.cli(Path(t), "--push", "big=flip.diff", "--push", "small=nudge.diff", "--seeds", "0-2", "--scene", f"b={sys.executable} ./run.py@0,4")
+            rows = json.loads((Path(t) / "o/pushes.json").read_text())["pushes"]
+            self.assertEqual([x["changed_seeds"] for x in rows], [{"s": [0, 1, 2], "b": [0, 4]}, {"s": [0], "b": [0]}])
+            self.assertIn("| s: 0, 1, 2; b: 0, 4 |", r.stdout)
             self.assertEqual(self.cli(Path(t), "--push", "big=flip.diff", "--fix", "flip.diff", "--harmless", "nudge.diff", "--seeds", "0").returncode, 2)
 
     def test_same_label_twice(self):
@@ -610,6 +796,34 @@ class Cost(unittest.TestCase):
         for s in range(5):
             v, _, named = self.verdict(0.0, one=0.2, seed=s)
             self.assertEqual((v, named), ("fail", ["e0"]))
+
+    def test_no_extra_pairs_where_the_results_are_the_same(self):
+        """An environment that only looks slow gets up to 40 pairs, but 10 when the fix provably does nothing there; one that
+        is clearly slow fails either way."""
+        def pairs(slow, same):
+            noise = random.Random(1)
+            v, x, named = cost.decide(["quiet", "quiet2", "noisy"], lambda e, i: noise.gauss(slow, 0.3) if e == "noisy" else 0.0, 5,
+                                      same=lambda e: same and e == "noisy")
+            return v, len(x["noisy"]), named
+        self.assertEqual(pairs(0.06, False)[:1] + pairs(0.06, False)[2:], ("pass", ["noisy"]))
+        self.assertGreater(pairs(0.06, False)[1], 10)
+        self.assertEqual(pairs(0.06, True), ("pass", 10, ["noisy"]))
+        self.assertEqual(pairs(1.5, True)[0::2], ("fail", ["noisy"]))
+
+    def test_different_work_is_not_compared(self):
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t)
+            (d / "f.diff").write_text("x")
+            (d / "run.py").write_text("import json, sys\nw = sys.argv[1] == 'with'\nprint(json.dumps({'wall_s': 1.0, 'state_hash': 'h', "
+                                      "'steps': 100 - (sys.argv[2] == 'short' and w)}))\n")
+
+            def go(kind):
+                return subprocess.run([sys.executable, str(FW / "cost.py"), "--out", kind, "--fix", "f.diff", "--env",
+                                       f"e={sys.executable} run.py {{side}} {kind}"], cwd=d, text=True, capture_output=True)
+            r = go("short")
+            self.assertEqual((r.returncode, "100 steps without the fix, 99 with it" in r.stderr), (2, True), r.stderr)
+            self.assertEqual(go("full").returncode, 0)
+            self.assertEqual(json.loads((d / "full/cost.json").read_text())["identical"], ["e"])
 
     def test_run_limit(self):
         v, x, _ = cost.decide(["a", "b"], lambda e, i: math.log(1.05) + (0.2 if i % 2 else -0.2), 5, max_runs=60)
@@ -717,6 +931,180 @@ class Capped(unittest.TestCase):
             self.assertIn("systemd-run", r.stderr)
             self.assertIn("PJL_CAP_MODE=none", r.stderr)
 
+    def test_default_cap_and_swap(self):
+        """A plain call works on a machine whose PJL_CAP_MAX is below the default cap; no swap needs no unit."""
+        with tempfile.TemporaryDirectory() as t:
+            fake = Path(t) / "systemd-run"
+            fake.write_text('#!/bin/sh\necho "$@"\n')
+            fake.chmod(0o755)
+
+            def capped(**env):
+                keep = {k: v for k, v in os.environ.items() if not k.startswith("PJL_CAP_") and k != "CAP"}
+                r = subprocess.run([str(FW / "capped.sh"), "true"], env={**keep, "PATH": f"{t}:{keep['PATH']}", **env},
+                                   text=True, capture_output=True)
+                return r.returncode, r.stdout
+            for env, want in (({}, "MemoryMax=8G -p MemorySwapMax=2G"), ({"PJL_CAP_MAX": "3G"}, "MemoryMax=3G "),
+                              ({"PJL_CAP_MAX": "3000M"}, "MemoryMax=3000M "), ({"PJL_CAP_MAX": "12G", "PJL_CAP_SWAP": "0"}, "MemorySwapMax=0")):
+                with self.subTest(env=env):
+                    code, out = capped(**env)
+                    self.assertEqual(code, 0)
+                    self.assertIn(want, out)
+            self.assertEqual(capped(CAP="4G", PJL_CAP_MAX="3G")[0], 2)   # asked for by name: still refused
+            self.assertEqual(capped(PJL_CAP_SWAP="lots")[0], 2)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux oom_score_adj")
+    def test_the_kernel_ends_the_job_first(self):
+        r = subprocess.run([str(FW / "capped.sh"), "cat", "/proc/self/oom_score_adj"], text=True, capture_output=True,
+                           env={**os.environ, "PJL_CAP_MODE": "none"})
+        self.assertGreaterEqual(int(r.stdout), 500)
+
+
+class Reproduce(unittest.TestCase):
+    """reproduce.py runs a case's own commands in a clean copy of the case and compares what they write."""
+    BLOCK = """CASE=pjl/cases/s-R01
+$RUN --out $CASE/runs/as_is
+$PY $CASE/evidence/reduce.py $CASE/runs/as_is/run.json $CASE/evidence/numbers.json
+cp $CASE/runs/as_is/run.json $CASE/evidence/key.mp4
+"""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.ws = Path(tmp.name).resolve() / "ws"
+        self.case = self.ws / "pjl/cases/s-R01"
+        (self.case / "evidence").mkdir(parents=True), (self.case / "runs").mkdir()
+        shutil.copy(FW / "reproduce.py", self.ws / "pjl/reproduce.py")
+        (self.ws / "sim.sh").write_text('mkdir -p "$2"; echo \'{"x": 0.30000000000000004}\' > "$2/run.json"\n')
+        (self.ws / "SCENE.md").write_text(f'## log\nno\n## commands\n```bash\nRUN="bash sim.sh"\nPY={sys.executable}\n```\n')
+        (self.case / "evidence/reduce.py").write_text(
+            "import json, sys\njson.dump({'twice': 2 * json.load(open(sys.argv[1]))['x'], 'from': sys.argv[1]}, open(sys.argv[2], 'w'))\n")
+        (self.case / "evidence/numbers.json").write_text('{"twice": 0.6, "from": "pjl/cases/s-R01/runs/as_is/run.json"}')
+        (self.case / "evidence/key.mp4").write_text("a video")
+        self.write(self.BLOCK)
+
+    def write(self, commands, evidence="numbers.json"):
+        (self.case / "case.md").write_text(f"## evidence\n- {evidence} | json | shows it | Q1 | supports\n\n## reproduce\n```bash\n{commands}```\n")
+
+    def go(self, *args):
+        out = self.case / "runs/reproduce"
+        shutil.rmtree(out, ignore_errors=True)
+        r = subprocess.run([sys.executable, "pjl/reproduce.py", "pjl/cases/s-R01", *args], cwd=self.ws, text=True, capture_output=True)
+        f = out / "reproduce.json"
+        return r, json.loads(f.read_text()) if f.is_file() else None
+
+    def test_same_but_for_rounding(self):
+        r, got = self.go()
+        self.assertEqual((r.returncode, got["same"], got["look"], got["not_made"]), (0, ["evidence/numbers.json"], ["evidence/key.mp4"], []), r.stdout + r.stderr)
+        self.assertEqual((self.case / "evidence/key.mp4").read_text(), "a video")   # the case itself is not touched
+        r, got = self.go("--tol", "0")
+        self.assertEqual((r.returncode, got["differs"]), (1, ["evidence/numbers.json"]))
+
+    def test_what_an_earlier_run_left_does_not_help(self):
+        (self.case / "runs/as_is").mkdir()
+        (self.case / "runs/as_is/run.json").write_text('{"x": 0.3}')
+        self.write(self.BLOCK.replace("$RUN --out $CASE/runs/as_is\n", ""))
+        r, got = self.go()
+        self.assertEqual((r.returncode, got["exit"] != 0), (1, True))
+        self.assertIn("run.json", r.stdout)
+
+    def test_evidence_that_no_command_makes(self):
+        self.write(self.BLOCK.split("$PY")[0])
+        r, got = self.go()
+        self.assertEqual((r.returncode, got["exit"], got["not_made"]), (1, 0, ["numbers.json"]))
+
+    def test_script_named_like_a_standard_module(self):
+        (self.case / "evidence/reduce.py").rename(self.case / "evidence/statistics.py")
+        self.write(self.BLOCK.replace("reduce.py", "statistics.py"))
+        r, got = self.go()
+        self.assertEqual((r.returncode, got["shadows"]), (1, ["evidence/statistics.py"]))
+
+    def test_refuses(self):
+        for args, why in ((["--out", "pjl/cases/s-R01/evidence/x"], "under its runs/"), (["--out", "../x"], "inside the workspace")):
+            r, _ = self.go(*args)
+            self.assertEqual((r.returncode, why in r.stderr), (2, True), r.stderr)
+        self.write("echo nothing\n")
+        self.assertIn("never names pjl/cases/s-R01", self.go()[0].stderr)
+        (self.case / "case.md").write_text("## claim\nx\n")
+        self.assertIn("has no ```bash block", self.go()[0].stderr)
+        self.assertFalse((self.case / "runs/reproduce").exists())
+
+
+def suite_repo(t):
+    """A workspace folder with an empty git repository to test -> (it, the repository, commit(mod.py, test_a.py), run(suite.py arguments))."""
+    d, repo = Path(t), Path(t) / "repo"
+    shutil.copytree(FW, d / "pjl", ignore=shutil.ignore_patterns("examples", "cache"))
+    (repo / "src").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+
+    def commit(mod, test):
+        (repo / "src/mod.py").write_text(mod)
+        (repo / "test_a.py").write_text(test)
+        subprocess.run("git add -A && git -c user.name=a -c user.email=a@b commit -qm x", shell=True, cwd=repo, check=True)
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, text=True, capture_output=True).stdout.strip()
+
+    def run(*args):
+        r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--py", sys.executable, *args], cwd=d,
+                           text=True, capture_output=True, env={**os.environ, "PJL_CAP_MODE": "none", "PJL_SLOT_DIR": f"{t}/slots"})
+        return r.returncode, json.loads(r.stdout) if r.stdout.startswith("{") else r.stderr
+    return d, repo, commit, run
+
+
+@unittest.skipUnless(importlib.util.find_spec("pytest"), "needs pytest")
+class SuiteMemory(unittest.TestCase):
+    """What suite.py says when the kernel kills pytest."""
+
+    def test_killed_is_not_hung(self):
+        with tempfile.TemporaryDirectory() as t:
+            d, repo, commit, run = suite_repo(t)
+            oom = "import os, signal\ndef test_0(): pass\ndef test_1(): %s\ndef test_2(): pass\n"   # as the kernel does it
+            kill = "os.kill(os.getpid(), signal.SIGKILL)"
+            code, out = run("--rev", commit("", oom % kill))
+            self.assertEqual((code, out["complete"], out["hung"], out["killed"]), (3, False, [], ["test_a.py::test_1"]))
+            code, err = run("--rev", commit(kill.replace("os.", "import os, signal; os.", 1), "import mod\n"))
+            self.assertEqual((code, "memory ran out" in err), (4, True), err)
+            for split, complete, seen in (("file", False, 2), ("test", True, 3)):   # its own process: only what shares it is lost
+                code, out = run("--rev", "HEAD~1", "--split", split)
+                self.assertEqual((code, out["complete"], out["killed"], sum(out["counts"].values())),
+                                 (0 if complete else 3, complete, ["test_a.py::test_1"], seen))
+                self.assertFalse(run("--rev", "HEAD~1", "--split", split)[1]["kept"])    # more memory may change it
+            flag = d / "tight"                                                      # memory is short only when the sample runs
+            c = commit("", oom % f"os.path.exists({str(flag)!r}) and {kill}")
+            self.assertEqual(run("--rev", c)[0], 0)
+            flag.write_text("")
+            code, out = run("--rev", c, "--new", "test_a.py")
+            self.assertEqual((code, out["sample"]["stopped"], out["sample"]["tests"], out["sample"]["disagree"]), (3, "killed", 1, []))
+
+
+@unittest.skipUnless(importlib.util.find_spec("pytest"), "needs pytest")
+class SuiteSplit(unittest.TestCase):
+    def test_same_result_in_parts(self):
+        with tempfile.TemporaryDirectory() as t:
+            d, repo, commit, run = suite_repo(t)
+            (repo / "test_b.py").write_text("import missing_module\n")
+            c = commit("", "import mod\ndef test_1(): assert mod.x == 1\ndef test_2(): pass\n")
+            whole, parts = (run("--rev", c, *x)[1] for x in ((), ("--split", "file", "--jobs", "2")))
+            self.assertEqual((parts["counts"], parts["complete"]), (whole["counts"], True))
+            self.assertEqual(parts["counts"], {"failed": 1, "passed": 1, "error": 1})   # test_b.py cannot be imported
+            code, out = run("--rev", c, "--split", "test", "--sample", "5")
+            self.assertEqual((code, out["sample"]["disagree"], len(out["sample"]["logs"])), (0, [], 2))
+
+
+@unittest.skipUnless(importlib.util.find_spec("pytest"), "needs pytest")
+class SuiteOneSided(unittest.TestCase):
+    def test_a_test_that_one_version_does_not_have(self):
+        with tempfile.TemporaryDirectory() as t:
+            d, repo, commit, run = suite_repo(t)
+            tests = "import mod\ndef test_1(): assert mod.x == 1\ndef test_2(): pass\n"
+            a = commit("x = 1\n", tests)
+            c = commit("x = 1\n", tests + "def test_new(): pass\n")                  # a test that only the new version has
+            for named in (["test_a.py::test_2", "test_a.py::test_new"], ["test_a.py::test_new"]):
+                code, out = run("--rev", c, "--against", a, "--tests", *named)
+                self.assertEqual((code, out["changed"], out["only_after"], out["only_before"]),
+                                 (0, ["test_a.py::test_new: absent -> passed"], ["test_a.py::test_new"], []))
+            code, out = run("--rev", a, "--against", c, "--tests", "test_a.py::test_new", "test_a.py::test_2")
+            self.assertEqual((code, out["only_before"]), (1, ["test_a.py::test_new"]))   # the fix took a test away
+            self.assertEqual(run("--rev", c, "--against", a, "--tests", "test_a.py::test_typo", "test_a.py")[0], 2)
+
 
 class Suite(unittest.TestCase):
     def test_events(self):
@@ -733,21 +1121,7 @@ class Suite(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("pytest"), "needs pytest")
     def test_end_to_end(self):
         with tempfile.TemporaryDirectory() as t:
-            d, repo = Path(t), Path(t) / "repo"
-            shutil.copytree(FW, d / "pjl", ignore=shutil.ignore_patterns("examples", "cache"))
-            (repo / "src").mkdir(parents=True)
-
-            def commit(mod, test):
-                (repo / "src/mod.py").write_text(mod)
-                (repo / "test_a.py").write_text(test)
-                subprocess.run("git add -A && git -c user.name=a -c user.email=a@b commit -qm x", shell=True, cwd=repo, check=True)
-                return subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, text=True, capture_output=True).stdout.strip()
-
-            def run(*args):
-                r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--py", sys.executable, *args], cwd=d,
-                                   text=True, capture_output=True, env={**os.environ, "PJL_CAP_MODE": "none"})
-                return r.returncode, json.loads(r.stdout) if r.stdout.startswith("{") else r.stderr
-            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            d, repo, commit, run = suite_repo(t)
             tests = "import mod\ndef test_1(): assert mod.x == 1\ndef test_2(): pass\n"
             a, b = commit("x = 1\n", tests), commit("x = 2\n", tests)
             code, out = run("--rev", b, "--against", a)                             # src/ is found without an install
@@ -757,6 +1131,13 @@ class Suite(unittest.TestCase):
             self.assertEqual(run("--rev", b, "--new", "test_a.py::test_typo")[0], 2)
             self.assertEqual(run("--rev", "nope")[0], 2)
             self.assertFalse(run("--rev", b, "--fresh")[1]["kept"])
+            with open(d / "slots/slot_0.lock", "a") as f:            # another heavy job runs: the suite waits, a kept result does not
+                fcntl.flock(f, fcntl.LOCK_EX)
+                self.assertTrue(run("--rev", b)[1]["kept"])
+                threading.Timer(1, lambda: fcntl.flock(f, fcntl.LOCK_UN)).start()
+                r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--py", sys.executable, "--rev", b, "--fresh"],
+                                   cwd=d, text=True, capture_output=True, env={**os.environ, "PJL_CAP_MODE": "none", "PJL_SLOT_DIR": f"{t}/slots"})
+                self.assertIn("suite.py: got slot 0 after waiting", r.stderr)
             die = "import os\ndef test_1(): os._exit(9)\ndef test_2(): assert %s\n"   # nothing after test_1 is seen
             a, b = commit("", die % 1), commit("", die % 0)
             code, out = run("--rev", b, "--against", a)
@@ -879,7 +1260,7 @@ class Suite(unittest.TestCase):
             subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
             (repo / "test_a.py").write_text("def test_ok(): pass\n")
             subprocess.run("git add -A && git -c user.name=a -c user.email=a@b commit -qm x", shell=True, cwd=repo, check=True)
-            env = {**os.environ, "PJL_CAP_MODE": "none"}
+            env = {**os.environ, "PJL_CAP_MODE": "none", "PJL_SLOT_DIR": f"{t}/slots"}
 
             r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--rev", "HEAD",
                                 "--py", str(d / "no-such-python")], cwd=d, text=True, capture_output=True, env=env)

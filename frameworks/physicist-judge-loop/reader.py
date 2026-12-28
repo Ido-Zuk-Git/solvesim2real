@@ -5,7 +5,7 @@ Run from the workspace root (the directory that contains pjl/ and agents/).  Ren
 --page) twice with pjl/render.py, as a reader first sees it (every <details> closed) and with every expander open,
 into CASEDIR/runs/reader/NN/closed/ and .../open/; then starts a separate, small coding agent with pjl/reader.md, which
 reads only those screenshots and writes CASEDIR/runs/reader/reader-NN.md: the argument retold in its own words and every
-place where it got lost.  The report is a one-sided test (formats.md, "explanation.html"): what it could not follow is
+place where it got lost (while it works the file is called reader-NN.draft).  The report is a one-sided test (formats.md, "explanation.html"): what it could not follow is
 a signal to act on; a report with no problems proves nothing.  One run takes a few minutes (render twice, then the
 agent); the render lock is held only while rendering.
 
@@ -93,11 +93,12 @@ def main():
     nn = next_reader_number(logs, lib)
     shots = logs / f"{nn:02d}"
     report = logs / f"reader-{nn:02d}.md"
+    draft = logs / f"reader-{nn:02d}.draft"   # renamed when the reader has ended: a report that is there is whole
     prompt = " ".join((
         f"Read {HERE / 'reader.md'} and follow it exactly.",
         f"Pass 1 screenshots (expanders closed), in order: {shots / 'closed'}/page_NN.png.",
         f"Pass 2 screenshots (expanders open), in order: {shots / 'open'}/page_NN.png.",
-        f"Write your report to {report}.",
+        f"Write your report to {draft}.",
         "Open no other file and run no command other than reading those images and writing the report."))
     if a.dry_run:
         print(f"agent: {agent['id']}", f"model: {model or '-'}", f"report: {report}", "prompt:", prompt, sep="\n")
@@ -108,6 +109,8 @@ def main():
         print("reader.py: rendering the page failed (see above)", file=sys.stderr)
         return 4
     rc = lib.run(agent, model, prompt, ws, logs, "reader", record={"page": str(page), "report": str(report)})
+    if draft.is_file():
+        draft.replace(report)
     print(report if report.is_file() else f"reader.py: the reader wrote no report (exit {rc}); see {logs}")
     return rc if report.is_file() else (rc or 1)
 

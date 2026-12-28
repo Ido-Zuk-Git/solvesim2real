@@ -50,13 +50,49 @@ def sha256_file(p: Path) -> str:
     return sha256_bytes(Path(p).read_bytes())
 
 
+def cgroup_free_mb(root="/sys/fs/cgroup", me="/proc/self/cgroup") -> int | None:
+    """What the memory limits on this process still allow, in MB (a container's, a service's, a capped session's): the
+    smallest over its control group and all groups above it, with the file cache the kernel can drop counted as free.
+    None without a limit.  Versions 1 and 2 of the kernel's interface."""
+    def number(f):
+        try:
+            return int(f.read_text())
+        except (OSError, ValueError):   # no such file, or `max`: no limit
+            return None
+    try:
+        lines = [x.split(":", 2) for x in Path(me).read_text().splitlines()]
+    except OSError:
+        return None
+    free = []
+    for _, kinds, path in (x for x in lines if len(x) == 3):
+        if kinds == "":
+            top, names = Path(root), ("memory.max", "memory.current", "inactive_file")
+        elif "memory" in kinds.split(","):
+            top, names = Path(root) / "memory", ("memory.limit_in_bytes", "memory.usage_in_bytes", "total_inactive_file")
+        else:
+            continue
+        d = top / path.strip("/")   # in a container this path can be the host's: then only the top exists
+        for g in (d, *(p for p in d.parents if p == top or top in p.parents)):
+            limit, used = number(g / names[0]), number(g / names[1])
+            if limit is None or used is None:
+                continue
+            try:
+                stat = dict(x.split() for x in (g / "memory.stat").read_text().splitlines())
+            except (OSError, ValueError):
+                stat = {}
+            free.append(max(0, limit - used + int(stat.get(names[2], 0))) // (1024 * 1024))
+    return min(free, default=None)
+
+
 def memfree_mb() -> int:
-    """Available memory in MB: MemAvailable of /proc/meminfo on Linux; on macOS (no /proc) the free, inactive and
-    speculative pages of `vm_stat`, the memory the system can hand out without swapping."""
+    """Available memory in MB: on Linux MemAvailable of /proc/meminfo, or less when a control group limits this process
+    (cgroup_free_mb); on macOS (no /proc) the free, inactive and speculative pages of `vm_stat`, the memory the system can
+    hand out without swapping."""
     try:
         for line in open("/proc/meminfo"):
             if line.startswith("MemAvailable:"):
-                return int(line.split()[1]) // 1024
+                free, limit = int(line.split()[1]) // 1024, cgroup_free_mb()
+                return free if limit is None else min(free, limit)
         return 0
     except FileNotFoundError:
         pass
@@ -75,6 +111,22 @@ def require_memory(min_mb: int | None = None) -> None:
         raise LoopError(f"only {free} MB available (< {min_mb} MB, $PJL_MIN_FREE_MB): refusing to start a heavy job", 6)
 
 
+def held_back() -> bool:
+    """macOS only: is this process kept at background priority, where a run takes 10 to 40 times longer?  It can befall
+    every job of an agent that a desktop app started."""
+    if sys.platform != "darwin":
+        return False
+    try:
+        r = subprocess.run(["/bin/ps", "-o", "pri=", "-p", str(os.getpid())], text=True, capture_output=True)
+        return int(r.stdout) <= 4   # 31 is normal
+    except (OSError, ValueError):
+        return False
+
+
+HELD_BACK = ("macOS runs this job at background priority: 10 to 40 times slower than normal (README, \"Requirements\"); start the "
+             "agents from a terminal window, or wait until it ends")
+
+
 def acquire_slot(tool: str):
     """Take one of $PJL_SLOTS (default 1) machine-wide slots for a heavy job: exclusive non-blocking flock on
     $PJL_SLOT_DIR/slot_<i>.lock (default <system temp directory>/pjl-slots), polling every 2 s.  Returns the open file:
@@ -83,6 +135,8 @@ def acquire_slot(tool: str):
     d = Path(os.environ.get("PJL_SLOT_DIR") or Path(tempfile.gettempdir()) / "pjl-slots")
     d.mkdir(mode=0o777, exist_ok=True)
     n, t0, said = max(1, int(os.environ.get("PJL_SLOTS") or 1)), time.monotonic(), False
+    if held_back():
+        print(f"{tool}: warning: {HELD_BACK}", file=sys.stderr, flush=True)
     while True:
         for i in range(n):
             f = open(d / f"slot_{i}.lock", "a")
