@@ -3,7 +3,8 @@
 
 Checks REV (a commit or branch) out into its own folder, runs `PY -m pytest` there under the memory cap, and keeps the result
 in pjl/cache/suites/ under the content of REV, the command and the environment.  The same call again, by any role, returns the
-kept result at once, so the suite before a fix runs once per version.
+kept result at once, so the suite before a fix runs once per version.  While pytest runs it holds one of the machine-wide
+slots ($PJL_SLOTS, README rule 6), so never start it from a command that holds one.
 
   --against REV0        also run (or reuse) REV0 and list every test whose outcome differs: this is the before/after check
   --sample N [--new T]  rerun N kept tests drawn at random (and every test id T given) and compare them with the kept
@@ -38,6 +39,9 @@ from collections import Counter
 from pathlib import Path
 
 PJL = Path(__file__).resolve().parent
+sys.path.insert(0, str(PJL / "lib"))
+from common import acquire_slot   # noqa: E402
+
 CACHE = PJL / "cache"
 
 
@@ -167,7 +171,7 @@ def suite(a, rev):
                        for x in ([d / t] if (d / t).is_file() else list((d / t).rglob("test_*.py")) + list((d / t).rglob("*_test.py"))))
         groups = [g for g in (files[i::a.jobs] for i in range(a.jobs)) if g] or [a.tests]
     from concurrent.futures import ThreadPoolExecutor
-    with ThreadPoolExecutor(len(groups)) as ex:
+    with acquire_slot("suite.py"), ThreadPoolExecutor(len(groups)) as ex:
         parts = list(ex.map(lambda ig: run_pytest(d, a.py, args, ig[1], f.with_name(f"{key}.{ig[0]}.log"), a.idle_min * 60),
                             enumerate(groups)))
     tests = {t: o for p in parts for t, o in p[0].items()}
@@ -221,7 +225,8 @@ def main():
         pool = sorted(t for t, o in rec["tests"].items() if o != "hung" and t not in new and "::" in t)
         pick = random.Random().sample(pool, min(a.sample, len(pool))) + new
         log = CACHE / "suites" / f"sample-{os.getpid()}.log"
-        got = run_pytest(d, a.py, shlex.split(a.args), pick, log, a.idle_min * 60)[0]
+        with acquire_slot("suite.py"):
+            got = run_pytest(d, a.py, shlex.split(a.args), pick, log, a.idle_min * 60)[0]
         out["sample"] = {"tests": len(pick), "log": str(log), "disagree": [
             f"{t}: kept {rec['tests'].get(t, 'absent')}, now {got.get(t, 'absent')}" for t in pick if rec["tests"].get(t) != got.get(t)]}
         bad = bad or bool(out["sample"]["disagree"])

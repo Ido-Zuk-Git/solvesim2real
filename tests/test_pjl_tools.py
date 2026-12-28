@@ -5,6 +5,7 @@ start a role on a fix whose review is final, the phases export.py records, and t
     python3 -m unittest discover -s tests -v
 """
 import contextlib
+import fcntl
 import hashlib
 import importlib.util
 import io
@@ -17,6 +18,7 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import types
 import unittest
@@ -918,7 +920,7 @@ class Suite(unittest.TestCase):
 
             def run(*args):
                 r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--py", sys.executable, *args], cwd=d,
-                                   text=True, capture_output=True, env={**os.environ, "PJL_CAP_MODE": "none"})
+                                   text=True, capture_output=True, env={**os.environ, "PJL_CAP_MODE": "none", "PJL_SLOT_DIR": f"{t}/slots"})
                 return r.returncode, json.loads(r.stdout) if r.stdout.startswith("{") else r.stderr
             subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
             tests = "import mod\ndef test_1(): assert mod.x == 1\ndef test_2(): pass\n"
@@ -930,6 +932,13 @@ class Suite(unittest.TestCase):
             self.assertEqual(run("--rev", b, "--new", "test_a.py::test_typo")[0], 2)
             self.assertEqual(run("--rev", "nope")[0], 2)
             self.assertFalse(run("--rev", b, "--fresh")[1]["kept"])
+            with open(d / "slots/slot_0.lock", "a") as f:            # another heavy job runs: the suite waits, a kept result does not
+                fcntl.flock(f, fcntl.LOCK_EX)
+                self.assertTrue(run("--rev", b)[1]["kept"])
+                threading.Timer(1, lambda: fcntl.flock(f, fcntl.LOCK_UN)).start()
+                r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--py", sys.executable, "--rev", b, "--fresh"],
+                                   cwd=d, text=True, capture_output=True, env={**os.environ, "PJL_CAP_MODE": "none", "PJL_SLOT_DIR": f"{t}/slots"})
+                self.assertIn("suite.py: got slot 0 after waiting", r.stderr)
             die = "import os\ndef test_1(): os._exit(9)\ndef test_2(): assert %s\n"   # nothing after test_1 is seen
             a, b = commit("", die % 1), commit("", die % 0)
             code, out = run("--rev", b, "--against", a)
@@ -1052,7 +1061,7 @@ class Suite(unittest.TestCase):
             subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
             (repo / "test_a.py").write_text("def test_ok(): pass\n")
             subprocess.run("git add -A && git -c user.name=a -c user.email=a@b commit -qm x", shell=True, cwd=repo, check=True)
-            env = {**os.environ, "PJL_CAP_MODE": "none"}
+            env = {**os.environ, "PJL_CAP_MODE": "none", "PJL_SLOT_DIR": f"{t}/slots"}
 
             r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--rev", "HEAD",
                                 "--py", str(d / "no-such-python")], cwd=d, text=True, capture_output=True, env=env)
