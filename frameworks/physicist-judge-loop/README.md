@@ -219,6 +219,11 @@ NN counts rounds from 01.
 1. `launch.py scout --note "Round NN."`; it writes `pjl/candidates.md`. If its Top line says
    `none`, the loop stops. If the Scout is launched again in the same round, keep the same
    `Round NN.` in the note: the progress record takes the round from it.
+   When you know of findings that `known_findings` in `SIMULATION.json` does not have yet (your own parallel runs, not merged),
+   add them to that list before the launch, one entry each in the same form (`id`, `benchmark`, `case`, `run`, `title`, `claim`,
+   `status`, `upstream_pr`) plus `"unmerged": true`. When one comes up after the Scout has finished, add it and launch the
+   Scout again in the same round, with a second sentence in the note: "known_findings has new entries: check the candidates
+   against them."
 2. Create `pjl/cases/<scene>-RNN/`, copy `pjl/current.diff` into it as `base.diff` (an empty file
    if there is no `pjl/current.diff`), then `launch.py investigator --case <scene>-RNN`.
 3. If the case is complete (not withdrawn, not blocked): `launch.py judge --case <scene>-RNN`. If
