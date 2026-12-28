@@ -1,0 +1,36 @@
+# Closes claims ("Claim: <benchmark> / <case>" issues) that expired, and those beyond the limit per contributor; the rules
+# are in tools/claims.py.  Runs every day, when a claim is opened, reopened or renamed, and by hand.
+# It runs the tools as they are on main and reads issue text only as data, never in a command.
+# To stop it: Actions -> claims -> Disable workflow.
+name: claims
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  issues:
+    types: [opened, reopened, edited]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: claims
+  cancel-in-progress: false
+jobs:
+  claims:
+    if: github.event_name != 'issues' || startsWith(github.event.issue.title, 'Claim')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+      issues: write     # comment on and close a claim
+      actions: write    # start pages.yml: the site shows the open claims
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: python3 tools/claims.py --repo "$REPO"

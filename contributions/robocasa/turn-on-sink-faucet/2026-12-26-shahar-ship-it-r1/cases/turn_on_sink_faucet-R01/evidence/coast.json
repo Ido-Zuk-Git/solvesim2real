@@ -1,0 +1,223 @@
+{
+ "as_is": {
+  "J": 2.0000299160226422,
+  "F": 1.0,
+  "D": 0.5,
+  "releases": [
+   {
+    "t_release": 14.600000000001545,
+    "angle_release": 0.3095432339432269,
+    "speed_release": 0.19170495358429257,
+    "free_time_s": 0.01800000000000601,
+    "angle_gained": 0.00335270608729088,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.36613578857820595,
+     "angle_rad": 0.034559707280222514
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.0003459611794006748,
+     "angle_rad": 3.298741302316957e-05
+    }
+   },
+   {
+    "t_release": 14.620000000001552,
+    "angle_release": 0.31326428895783737,
+    "speed_release": 0.18417446365979295,
+    "free_time_s": 0.01000000000000334,
+    "angle_gained": 0.0018091747747065456,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.352368297691653,
+     "angle_rad": 0.03197227879071567
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.00033257459140963007,
+     "angle_rad": 3.047155179994229e-05
+    }
+   },
+   {
+    "t_release": 14.632000000001556,
+    "angle_release": 0.31543536941095474,
+    "speed_release": 0.18095283920542501,
+    "free_time_s": 0.016000000000005343,
+    "angle_gained": 0.0028172327720383805,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.3464639141447268,
+     "angle_rad": 0.03089435531071609
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.00032684268603867627,
+     "angle_rad": 2.9425115027617934e-05
+    }
+   },
+   {
+    "t_release": 14.650000000001562,
+    "angle_release": 0.31860817471603575,
+    "speed_release": 0.17778626652131704,
+    "free_time_s": 0.022000000000007347,
+    "angle_gained": 0.0037685550905550147,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.34065192029967006,
+     "angle_rad": 0.02985186280187747
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.00032120581645360814,
+     "angle_rad": 2.841403301283879e-05
+    }
+   },
+   {
+    "t_release": 14.67400000000157,
+    "angle_release": 0.3227200936271611,
+    "speed_release": 0.1716819102851635,
+    "free_time_s": 0.024000000000008015,
+    "angle_gained": 0.0039521736034853205,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.3294239700214554,
+     "angle_rad": 0.027889973177573895
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.00031033119042029814,
+     "angle_rad": 2.6513870615009842e-05
+    }
+   },
+   {
+    "t_release": 14.700000000001578,
+    "angle_release": 0.3270010148420227,
+    "speed_release": 0.16437380568815765,
+    "free_time_s": 0.02000000000000668,
+    "angle_gained": 0.003169241103210041,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.3159403410083584,
+     "angle_rad": 0.025624375556899393
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.00029729798729242774,
+     "angle_rad": 2.4323938815167642e-05
+    }
+   },
+   {
+    "t_release": 14.722000000001586,
+    "angle_release": 0.3304901694571129,
+    "speed_release": 0.15995675594009,
+    "free_time_s": 0.022000000000007347,
+    "angle_gained": 0.0033774815825851068,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.30776868568906873,
+     "angle_rad": 0.024299222922087516
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.0002894131696844986,
+     "angle_rad": 2.3045297233998838e-05
+    }
+   },
+   {
+    "t_release": 14.746000000001594,
+    "angle_release": 0.3341765442111114,
+    "speed_release": 0.1544465857067116,
+    "free_time_s": 0.02000000000000668,
+    "angle_gained": 0.0029712423562880397,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.297551271665936,
+     "angle_rad": 0.022693040350084535
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.0002795691074216732,
+     "angle_rad": 2.149779824378875e-05
+    }
+   },
+   {
+    "t_release": 14.768000000001601,
+    "angle_release": 0.3374498962021406,
+    "speed_release": 0.15105481737056667,
+    "free_time_s": 0.022000000000007347,
+    "angle_gained": 0.0031822260449905215,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.2912489724364461,
+     "angle_rad": 0.021730362528047883
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.0002735052419325204,
+     "angle_rad": 2.0571539481111093e-05
+    }
+   },
+   {
+    "t_release": 14.79200000000161,
+    "angle_release": 0.3409258728346923,
+    "speed_release": 0.14687529378057615,
+    "free_time_s": 0.02000000000000668,
+    "angle_gained": 0.002820232788468491,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.28346925091143177,
+     "angle_rad": 0.020571461148669735
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.000266028412767868,
+     "angle_rad": 1.945775497912991e-05
+    }
+   },
+   {
+    "t_release": 14.814000000001617,
+    "angle_release": 0.3440352900702604,
+    "speed_release": 0.14459222354981985,
+    "free_time_s": 0.024000000000008015,
+    "angle_gained": 0.003304132295173068,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.2792131691172772,
+     "angle_rad": 0.019951207213192188
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.0002619420377615126,
+     "angle_rad": 1.886223247894306e-05
+    }
+   },
+   {
+    "t_release": 14.840000000001625,
+    "angle_release": 0.34762157118940584,
+    "speed_release": 0.14107441198619347,
+    "free_time_s": 0.026000000000008683,
+    "angle_gained": 0.003474525623148983,
+    "stopped": false,
+    "predicted": {
+     "t_stop_s": 0.27264641482240304,
+     "angle_rad": 0.019013259070574294
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.00025564267617123515,
+     "angle_rad": 1.796247482071728e-05
+    }
+   },
+   {
+    "t_release": 14.868000000001635,
+    "angle_release": 0.35137159816233743,
+    "speed_release": 0.1377506748912977,
+    "free_time_s": 0.2740000000000915,
+    "angle_gained": 0.01811912723574849,
+    "stopped": true,
+    "predicted": {
+     "t_stop_s": 0.2664320220160986,
+     "angle_rad": 0.018146897437611623
+    },
+    "predicted_with_real_values": {
+     "t_stop_s": 0.0002496875283980344,
+     "angle_rad": 1.71322534160685e-05
+    }
+   }
+  ]
+ },
+ "corrected": {
+  "J": 0.0005299160226423851,
+  "F": 0.3,
+  "D": 0.05,
+  "releases": []
+ }
+}

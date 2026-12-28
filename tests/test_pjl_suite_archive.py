@@ -1,6 +1,8 @@
 """Regression tests for suite.py checkout: export tree content without a per-tree .git."""
+
+import contextlib
 import importlib.util
-import os
+import io
 import shutil
 import subprocess
 import tempfile
@@ -40,7 +42,7 @@ class SuiteArchiveCheckout(unittest.TestCase):
         script = bin_dir / "run.sh"
         script.write_text("#!/bin/sh\necho one\n")
         script.chmod(0o755)
-        os.symlink("plain.txt", self.repo / "link")
+        (self.repo / "link").symlink_to("plain.txt")
         self.git("add", "-A")
         self.git("commit", "-qm", "one")
         self.c1 = self.rev("HEAD")
@@ -70,7 +72,7 @@ class SuiteArchiveCheckout(unittest.TestCase):
             self.assertTrue((folder / "bin/run.sh").stat().st_mode & 0o111)
             self.assertEqual((folder / "bin/run.sh").read_text(), "#!/bin/sh\necho one\n")
             self.assertTrue((folder / "link").is_symlink())
-            self.assertEqual(os.readlink(folder / "link"), "plain.txt")
+            self.assertEqual(str((folder / "link").readlink()), "plain.txt")
             self.assertFalse((folder / ".git").exists())
             self.assertEqual([p for p in folder.rglob("*") if p.name == ".git"], [])
 
@@ -108,7 +110,7 @@ class SuiteArchiveCheckout(unittest.TestCase):
         self.git("add", "new.txt")
         before = self.git("status", "--porcelain")
         with mock.patch.object(suite, "CACHE", self.root / "cache"):
-            _, folder = suite.checkout(self.repo / "bin", self.c2)   # --repo may be a folder inside the clone
+            _, folder = suite.checkout(self.repo / "bin", self.c2)  # --repo may be a folder inside the clone
         self.assertEqual((folder / "plain.txt").read_text(), "two\n")
         self.assertEqual((folder / "new.txt").read_text(), "new\n")
         self.assertTrue((folder / "bin/run.sh").is_file())
@@ -136,19 +138,37 @@ class SuiteArchiveCheckout(unittest.TestCase):
                 raise OSError("target appeared")
             return real_rename(self_path, target)
 
-        with mock.patch.object(suite, "CACHE", cache), \
-                mock.patch.object(Path, "rename", racing_rename):
+        with mock.patch.object(suite, "CACHE", cache), mock.patch.object(Path, "rename", racing_rename):
             tree, folder = suite.checkout(self.repo, self.c1)
         self.assertEqual((folder / "plain.txt").read_text(), "one\n")
         self.assertEqual(folder, cache / "trees" / tree[:16])
         self.assertEqual(list((cache / "trees").glob("new-*")), [])
 
+    def test_unusable_commit_or_cache_is_an_error_without_leftovers(self):
+        dest = self.root / "dest"
+        dest.mkdir()
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), self.assertRaises(SystemExit) as cm:
+            suite.export_tree(self.repo, "0" * 40, dest)
+        self.assertEqual(cm.exception.code, 2)
+        self.assertIn("git read-tree", err.getvalue())
+        cache = self.root / "cache"
+        with (
+            mock.patch.object(suite, "CACHE", cache),
+            mock.patch.object(Path, "rename", side_effect=OSError("disk full")),
+            self.assertRaisesRegex(OSError, "disk full"),  # nobody else made the folder: do not go on without it
+        ):
+            suite.checkout(self.repo, self.c1)
+        self.assertEqual(list((cache / "trees").iterdir()), [])
+
     def test_failure_cleans_up_tmp(self):
         cache = self.root / "cache"
-        with mock.patch.object(suite, "CACHE", cache), \
-                mock.patch.object(suite, "export_tree", side_effect=RuntimeError("boom")):
-            with self.assertRaises(RuntimeError):
-                suite.checkout(self.repo, self.c1)
+        with (
+            mock.patch.object(suite, "CACHE", cache),
+            mock.patch.object(suite, "export_tree", side_effect=RuntimeError("boom")),
+            self.assertRaises(RuntimeError),
+        ):
+            suite.checkout(self.repo, self.c1)
         self.assertEqual(list((cache / "trees").glob("new-*")), [])
         if (cache / "trees").is_dir():
             self.assertEqual([p for p in (cache / "trees").iterdir() if p.name.startswith("new-")], [])
