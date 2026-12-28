@@ -107,6 +107,58 @@ class ExportCommand(unittest.TestCase):
         waiting = [(p["phase"], p["finding"]) for p in run["phases"] if p["status"] == "waiting"]
         self.assertEqual(waiting, [("human_verdict", "s-R03"), ("human_verdict", "s-R08"), ("send_verdict", "s-R14")])
 
+    def test_angle_videos_stay_in_the_workspace(self):
+        command = 'V a b --angles $CASE/evidence/angles --labels "x"\nV a b --angles \\\n  "$CASE/evidence/angles" --t0 1\n'
+        self.case(1, case=f"## claim\nIt is wrong.\nSee evidence/angles/.\n- angles/top.mp4 | clip\n{command}")
+        self.case(2, case="## claim\nIt too.\nAll of evidence/: evidence/angles/top.mp4 and evidence/angles/side.mp4.\n")
+        self.write(
+            {
+                f"cases/s-R{n:02d}/evidence/{f}": f"{n} {f}"
+                for n in (1, 2)
+                for f in ("key.mp4", "angles/top.mp4", "angles/notes.md")
+            }
+        )
+        self.write(
+            {
+                "cases/s-R01/explanation.html": "<li>[E4] evidence/angles/: every camera; angles at joint 1</li>",
+                "cases/s-R02/evidence/angles/side.mp4": "another film",
+                "cases/s-R02/explanation.html": '<video src="evidence/angles/side.mp4"></video>',
+            }
+        )
+        self.exported()
+        out = self.repo / "contributions/b/c/r1"
+        films = sorted(p.relative_to(out).as_posix() for p in out.rglob("*.mp4"))
+        self.assertEqual(
+            films, ["cases/s-R01/evidence/key.mp4", "cases/s-R02/evidence/angles/side.mp4", "cases/s-R02/evidence/key.mp4"]
+        )
+        self.assertTrue((out / "cases/s-R01/evidence/angles/notes.md").is_file())
+        text = self.published("cases/s-R02/case.md")
+        self.assertIn("evidence/angles/top.mp4 (not included) and evidence/angles/side.mp4.\n", text)
+        self.assertIn('src="evidence/angles/side.mp4"', self.published("cases/s-R02/explanation.html"))
+        text = self.published("cases/s-R01/case.md")
+        self.assertIn(command, text)  # it writes there: nothing is missing
+        self.assertIn("angles/top.mp4 (not included) | clip", text)
+        self.assertTrue((self.pjl / "cases/s-R01/evidence/angles/top.mp4").is_file())
+
+    def test_mentions_of_angle_videos(self):
+        for before, after in (
+            ("evidence/angles/.", "evidence/angles/ (not included)."),
+            ("`pjl/cases/s-R01/evidence/angles`", "`pjl/cases/s-R01/evidence/angles (not included)`"),
+            ("evidence/angles/*.mp4", "evidence/angles/*.mp4 (not included)"),
+        ):
+            self.assertEqual(export.mark_angle_videos(before, set()), after)
+            self.assertEqual(export.mark_angle_videos(after, set()), after)  # said once
+            self.assertEqual(export.mark_angle_videos(before, {"top.mp4"}), before)
+        for text in (
+            "right angles/2",
+            "evidence/angles.json",
+            "evidence/angles_of_attack/",
+            "evidence/angles/plot.png",
+            "evidence/angles/{a,b}.mp4",
+            "--angles=evidence/angles",
+        ):
+            self.assertEqual(export.mark_angle_videos(text, set()), text)
+
     def test_what_the_human_wrote_stays_private(self):
         token = "ghp_" + "a1B2" * 9
         quote = f"The human said `HOLD s-F01: the wording is bad`; the wording is bad.\nRun in {self.ws}/sim with {token}.\n"

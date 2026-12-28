@@ -17,7 +17,7 @@ What goes in:
   `verdict.md`; per fix `fix.md`, `fix.diff`, `current.diff`, then `fix_review.md`, then
   `send_verdict.md` and `evidence/key.mp4`);
 - small evidence: plots, measurements, short videos and the scripts that made them, as far as the
-  documents above cite them.
+  documents above cite them; not the videos from every camera (`evidence/angles/`), which stay in the workspace.
 
 Only what a reader needs to check the finding and the correction goes in. The Physicist–Judge
 Loop's exporter copies the files above and the files they cite, and nothing else: the workspace's
