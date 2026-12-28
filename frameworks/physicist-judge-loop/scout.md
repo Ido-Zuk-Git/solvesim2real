@@ -40,6 +40,8 @@ longer fit the corrected simulator count too (README). A wrong number that flips
 - A suspected bug inside the engine's compiled code that you cannot probe through the simulator's
   code, model files or model options goes under `## Parked`, one line each (README, rule 8). When
   `engine_in_export` is true the engine's code is in the clone: probe it like the simulator's.
+- A parameter patched after the model is compiled leaves the values derived from it stale (a mass changed without its inertia, a
+  joint without the solver's constants). Change it in the source, or recompute them the way the engine documents.
 - When the scene is not deterministic (`sim/version.json`, rule 10), a quick check that compares
   two settings repeats each side.
 
