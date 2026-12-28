@@ -12,17 +12,21 @@ a run; the files its framework requires; no raw runs, transcripts, binary logs o
 file and 20 MB per folder; no machine-specific paths).  Prints errors and warnings; exit 1 on any error (with
 --strict also on warnings).
 """
+
 import argparse
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ss2r_registry as R  # noqa: E402
+import ss2r_registry as R
 
 
-def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("--root", type=Path, default=R.ROOT, help="repository root (default: this checkout)")
     ap.add_argument("--strict", action="store_true", help="fail on warnings too")
     a = ap.parse_args(argv)
@@ -33,8 +37,10 @@ def main(argv=None) -> int:
     for e in errors:
         print(f"error: {e}")
     n_cases = sum(len(reg.cases(b)) for b in reg.benchmarks)
-    print(f"{len(reg.benchmarks)} benchmarks ({n_cases} cases), {len(reg.frameworks)} frameworks, "
-          f"{len(reg.progress)} progress records: {len(errors)} errors, {len(warnings)} warnings")
+    print(
+        f"{len(reg.benchmarks)} benchmarks ({n_cases} cases), {len(reg.frameworks)} frameworks, "
+        f"{len(reg.progress)} progress records: {len(errors)} errors, {len(warnings)} warnings"
+    )
     return 1 if errors or (a.strict and warnings) else 0
 
 

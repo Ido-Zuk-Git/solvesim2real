@@ -29,9 +29,11 @@ Shared libraries or math fonts a Linux system lacks may be unpacked, without roo
 (re-executes under pjl/capped.sh, cap $PJL_CAP_RENDER, default 2G), refuses to start if MemAvailable <
 $PJL_MIN_FREE_MB (default 4096), and runs one at a time (flock on pjl-render.lock in $PJL_LOCK_DIR, default the system temp directory).  Exit codes: 0 ok; 2 bad
 arguments; 6 not enough memory available; 1 other error (including no browser).
-"""
+"""  # noqa: E501  # --help prints it
+
 import argparse
 import base64
+import contextlib
 import fcntl
 import json
 import os
@@ -40,7 +42,10 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 LOCK = Path(os.environ.get("PJL_LOCK_DIR") or tempfile.gettempdir()) / "pjl-render.lock"
@@ -55,7 +60,7 @@ MAC_APP_BUNDLES = (
 )
 
 
-def parse_args(argv=None):
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("page", help="HTML file")
     ap.add_argument("--out", required=True, help="output directory (created)")
@@ -63,10 +68,16 @@ def parse_args(argv=None):
     ap.add_argument("--phone", action="store_true", help="width 400 px")
     ap.add_argument("--dark", action="store_true", help="emulate prefers-color-scheme: dark")
     ap.add_argument("--at", type=float, nargs="+", metavar="S", help="freeze animations at these seconds after load")
-    ap.add_argument("--open-details", action="store_true",
-                    help="open every <details> expander (also inside shadow roots) before capturing")
-    ap.add_argument("--select", nargs="?", const=DEFAULT_SELECT, metavar="CSS",
-                    help=f"also one PNG per matching element (default selector: {DEFAULT_SELECT!r})")
+    ap.add_argument(
+        "--open-details", action="store_true", help="open every <details> expander (also inside shadow roots) before capturing"
+    )
+    ap.add_argument(
+        "--select",
+        nargs="?",
+        const=DEFAULT_SELECT,
+        metavar="CSS",
+        help=f"also one PNG per matching element (default selector: {DEFAULT_SELECT!r})",
+    )
     a = ap.parse_args(argv)
     if not Path(a.page).is_file():
         ap.error(f"{a.page}: no such file")
@@ -77,44 +88,50 @@ def parse_args(argv=None):
     return a
 
 
-def _natural_key(s):
+def _natural_key(s: str) -> list[int | str]:
     return [int(p) if p.isdigit() else p for p in re.split(r"(\d+)", s)]
 
 
-def _is_exec(p):
+def _is_exec(p: Path) -> bool:
     return p.is_file() and os.access(p, os.X_OK)
 
 
-def _newest_glob(root, patterns):
+def _newest_glob(root: Path, patterns: Sequence[str]) -> str | None:
     hits = [str(p) for pat in patterns for p in root.glob(pat) if _is_exec(p)]
-    return sorted(hits, key=_natural_key)[-1] if hits else None
+    return max(hits, key=_natural_key) if hits else None
 
 
-def missing_libs():
+def missing_libs() -> str:
     """-> the libraries the browser misses, when `ldd` names them (Linux), else how to look."""
-    if not sys.platform.startswith("linux"):
+    if not str(sys.platform).startswith("linux"):  # str(): mypy checks both systems
         return " (does `otool -L` of the binary report missing libraries?)"
     look = " (does `ldd` of the binary report missing libraries?)"
     env = {**os.environ, "LD_LIBRARY_PATH": f"{_render_libs()[0]}:{os.environ.get('LD_LIBRARY_PATH', '')}".rstrip(":")}
     try:
-        out = subprocess.run(["ldd", find_chrome()], text=True, capture_output=True, env=env).stdout
-    except (OSError, SystemExit):   # no ldd, or no browser
+        out = subprocess.run(["ldd", find_chrome()], text=True, capture_output=True, env=env, check=False).stdout
+    except (OSError, SystemExit):  # no ldd, or no browser
         return look
     names = [ln.split()[0] for ln in out.splitlines() if "not found" in ln]
-    return f": `ldd` misses {', '.join(names)}; unpack their packages into pjl/.render-libs/root (README, Tools)" if names else look
+    return (
+        f": `ldd` misses {', '.join(names)}; unpack their packages into pjl/.render-libs/root (README, Tools)" if names else look
+    )
 
 
-def find_chrome():
+def find_chrome() -> str:
     if os.environ.get("PJL_CHROME"):
         return os.environ["PJL_CHROME"]
     home = Path.home()
-    if sys.platform == "darwin":
+    if str(sys.platform) == "darwin":
         cache = home / "Library/Caches/ms-playwright"
         for group in (
-            ("chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium",
-             "chromium-*/chrome-mac*/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing"),
-            ("chromium_headless_shell-*/chrome-headless-shell-mac*/chrome-headless-shell",
-             "chromium_headless_shell-*/chrome-mac*/headless_shell"),
+            (
+                "chromium-*/chrome-mac*/Chromium.app/Contents/MacOS/Chromium",
+                "chromium-*/chrome-mac*/Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing",
+            ),
+            (
+                "chromium_headless_shell-*/chrome-headless-shell-mac*/chrome-headless-shell",
+                "chromium_headless_shell-*/chrome-mac*/headless_shell",
+            ),
         ):
             found = _newest_glob(cache, group)
             if found:
@@ -126,51 +143,59 @@ def find_chrome():
                     return str(p)
         raise SystemExit(
             "render.py: no Chromium browser found in ~/Library/Caches/ms-playwright, /Applications, "
-            "or ~/Applications (set PJL_CHROME)")
+            "or ~/Applications (set PJL_CHROME)"
+        )
     cache = home / ".cache/ms-playwright"
-    for group in (
+    for patterns in (
         ("chromium-*/chrome-linux*/chrome",),
-        ("chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell",
-         "chromium_headless_shell-*/chrome-linux*/headless_shell"),
+        (
+            "chromium_headless_shell-*/chrome-headless-shell-linux*/chrome-headless-shell",
+            "chromium_headless_shell-*/chrome-linux*/headless_shell",
+        ),
     ):
-        found = _newest_glob(cache, group)
+        found = _newest_glob(cache, patterns)
         if found:
             return found
     raise SystemExit("render.py: no Chromium browser found under ~/.cache/ms-playwright (set PJL_CHROME)")
 
 
-def _render_libs():
+def _render_libs() -> tuple[Path | None, Path | None]:
     """Unpacked Debian-multiarch libraries and fonts under .render-libs/root (Linux only)."""
-    if not sys.platform.startswith("linux"):
+    if not str(sys.platform).startswith("linux"):
         return None, None
     usr = HERE / ".render-libs" / "root" / "usr"
     return usr / "lib" / f"{os.uname().machine}-linux-gnu", usr / "share" / "fonts"
 
 
-def _chrome_env(profile, base_env=None):
+def _chrome_env(profile: Path | str, base_env: Mapping[str, str] | None = None) -> dict[str, str]:
     """Build Chromium's environment, wiring unpacked .render-libs fonts/libraries only when present."""
     env = dict(os.environ if base_env is None else base_env)
     libs, fonts = _render_libs()
     if fonts and fonts.is_dir():
         conf = Path(profile) / "fonts.conf"
-        conf.write_text('<?xml version="1.0"?><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
-                        f'<dir>{fonts}</dir><cachedir>{profile}/fc</cachedir></fontconfig>')
+        conf.write_text(
+            '<?xml version="1.0"?><fontconfig><include ignore_missing="yes">/etc/fonts/fonts.conf</include>'
+            f"<dir>{fonts}</dir><cachedir>{profile}/fc</cachedir></fontconfig>"
+        )
         env["FONTCONFIG_FILE"] = str(conf)
     if libs and libs.is_dir():
         env["LD_LIBRARY_PATH"] = f"{libs}:{env.get('LD_LIBRARY_PATH', '')}".rstrip(":")
     return env
 
 
-def _common():
+def _common() -> ModuleType:
     """The framework's lib/common.py (memfree_mb works on Linux and macOS)."""
     import importlib.util
+
     spec = importlib.util.spec_from_file_location("pjl_render_common", HERE / "lib" / "common.py")
+    if spec is None or spec.loader is None:
+        raise ImportError("lib/common.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
-def parent(argv):
+def parent(argv: list[str]) -> int:
     """Memory check, one-at-a-time lock, then re-run as a child under capped.sh ($PJL_CAP_RENDER, default 2G)."""
     need = int(os.environ.get("PJL_MIN_FREE_MB") or 4096)
     cap = os.environ.get("PJL_CAP_RENDER") or "2G"
@@ -180,21 +205,19 @@ def parent(argv):
         return 6
     try:
         LOCK.parent.mkdir(parents=True, exist_ok=True)
-        lock = open(LOCK, "a")
+        lock = LOCK.open("a")
     except OSError as e:
         print(f"render.py: cannot create or open lock file {LOCK}: {e}", file=sys.stderr)
         return 1
-    try:
-        os.chmod(LOCK, 0o666)
-    except OSError:
-        pass
+    with contextlib.suppress(OSError):
+        LOCK.chmod(0o666)
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         print("render.py: another render is running, waiting", file=sys.stderr, flush=True)
         fcntl.flock(lock, fcntl.LOCK_EX)
     env = dict(os.environ, PJL_RENDER_CHILD="1", CAP=cap)
-    r = subprocess.run([str(HERE / "capped.sh"), sys.executable, str(Path(__file__).resolve()), *argv], env=env)
+    r = subprocess.run([str(HERE / "capped.sh"), sys.executable, str(Path(__file__).resolve()), *argv], env=env, check=False)
     if r.returncode in (137, -9):
         print(f"render.py: killed by the {cap} memory cap", file=sys.stderr)
     lock.close()
@@ -204,26 +227,46 @@ def parent(argv):
 class Chrome:
     """Minimal DevTools-protocol client over --remote-debugging-pipe (NUL-terminated JSON on fds 3 and 4)."""
 
-    def __init__(self, exe, profile):
-        c_in, self.w = os.pipe()    # we write commands to self.w; chrome reads fd 3
-        self.r, c_out = os.pipe()   # chrome writes fd 4; we read self.r
+    def __init__(self, exe: str, profile: str) -> None:
+        c_in, self.w = os.pipe()  # we write commands to self.w; chrome reads fd 3
+        self.r, c_out = os.pipe()  # chrome writes fd 4; we read self.r
         env = _chrome_env(profile)
 
-        def child():
+        def child() -> None:
             os.dup2(c_in, 3)
             os.dup2(c_out, 4)
 
         self.p = subprocess.Popen(
-            [exe, "--headless", "--no-sandbox", "--disable-gpu", "--disable-dev-shm-usage", "--hide-scrollbars",
-             "--remote-debugging-pipe", f"--user-data-dir={profile}", "--host-resolver-rules=MAP * ~NOTFOUND",
-             "--force-device-scale-factor=1", "--no-first-run", "--disable-extensions", "about:blank"],
-            env=env, pass_fds=(3, 4), preexec_fn=child, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            [
+                exe,
+                "--headless",
+                "--no-sandbox",
+                "--disable-gpu",
+                "--disable-dev-shm-usage",
+                "--hide-scrollbars",
+                "--remote-debugging-pipe",
+                f"--user-data-dir={profile}",
+                "--host-resolver-rules=MAP * ~NOTFOUND",
+                "--force-device-scale-factor=1",
+                "--no-first-run",
+                "--disable-extensions",
+                "about:blank",
+            ],
+            env=env,
+            pass_fds=(3, 4),
+            preexec_fn=child,  # noqa: PLW1509  # render.py starts no threads
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
         os.close(c_in)
         os.close(c_out)
-        self.buf, self.n, self.events, self.session = b"", 0, [], None
+        self.buf, self.n = b"", 0
+        self.events: list[dict[str, Any]] = []
+        self.session: str | None = None
 
-    def _read(self, timeout):
+    def _read(self, timeout: float) -> dict[str, Any]:
         import select
+
         end = time.monotonic() + timeout
         while b"\0" not in self.buf:
             left = end - time.monotonic()
@@ -233,12 +276,15 @@ class Chrome:
             if not d:
                 raise RuntimeError(f"Chromium exited{missing_libs()}")
             self.buf += d
-        msg, self.buf = self.buf.split(b"\0", 1)
-        return json.loads(msg)
+        raw, self.buf = self.buf.split(b"\0", 1)
+        msg: dict[str, Any] = json.loads(raw)
+        return msg
 
-    def call(self, method, params=None, timeout=60, session=True):
+    def call(
+        self, method: str, params: dict[str, Any] | None = None, timeout: float = 60, session: bool = True
+    ) -> dict[str, Any]:
         self.n += 1
-        m = {"id": self.n, "method": method, "params": params or {}}
+        m: dict[str, Any] = {"id": self.n, "method": method, "params": params or {}}
         if session and self.session:
             m["sessionId"] = self.session
         os.write(self.w, json.dumps(m).encode() + b"\0")
@@ -247,11 +293,12 @@ class Chrome:
             if r.get("id") == self.n:
                 if "error" in r:
                     raise RuntimeError(f"{method}: {r['error']}")
-                return r.get("result", {})
+                result: dict[str, Any] = r.get("result", {})
+                return result
             if "method" in r:
                 self.events.append(r)
 
-    def wait_event(self, name, timeout=60):
+    def wait_event(self, name: str, timeout: float = 60) -> dict[str, Any]:
         end = time.monotonic() + timeout
         while True:
             for i, e in enumerate(self.events):
@@ -262,20 +309,18 @@ class Chrome:
             if time.monotonic() > end:
                 raise TimeoutError(name)
 
-    def js(self, expr):
+    def js(self, expr: str) -> Any:  # noqa: ANN401  # the JSON value of any page script
         r = self.call("Runtime.evaluate", {"expression": expr, "returnByValue": True, "awaitPromise": True})
         if "exceptionDetails" in r:
             raise RuntimeError("page script failed: " + json.dumps(r["exceptionDetails"])[:400])
         return r["result"].get("value")
 
-    def close(self):
-        try:
+    def close(self) -> None:
+        with contextlib.suppress(Exception):
             self.call("Browser.close", session=False, timeout=5)
-        except Exception:
-            pass
         try:
             self.p.wait(timeout=5)
-        except Exception:
+        except Exception:  # noqa: BLE001  # whatever went wrong, no browser stays behind
             self.p.kill()
 
 
@@ -286,22 +331,31 @@ const roots = (() => { const out = [document]; const walk = r => { for (const e 
 """
 
 
-def freeze_js(t):
-    return "(()=>{" + JS_ROOTS + f"""
+def freeze_js(t: float) -> str:
+    return (
+        "(()=>{"
+        + JS_ROOTS
+        + f"""
 const t = {t};
 for (const r of roots) for (const s of r.querySelectorAll('svg')) {{ try {{ s.pauseAnimations(); s.setCurrentTime(t); }} catch (e) {{}} }}
 let n = 0; const seen = new Set();
 for (const r of roots) for (const an of (r.getAnimations ? r.getAnimations({{subtree: true}}) : [])) {{
   if (seen.has(an)) continue; seen.add(an); an.pause(); an.currentTime = t * 1000; n++; }}
-return n; }})()"""
+return n; }})()"""  # noqa: E501
+    )
 
 
-OPEN_DETAILS_JS = ("(() => { let n = 0; const walk = r => { r.querySelectorAll('details').forEach(d => { d.open = true; n++; });"
-                   " r.querySelectorAll('*').forEach(e => { if (e.shadowRoot) walk(e.shadowRoot); }); }; walk(document); return n; })()")
+OPEN_DETAILS_JS = (
+    "(() => { let n = 0; const walk = r => { r.querySelectorAll('details').forEach(d => { d.open = true; n++; });"
+    " r.querySelectorAll('*').forEach(e => { if (e.shadowRoot) walk(e.shadowRoot); }); }; walk(document); return n; })()"
+)
 
 
-def select_js(css):
-    return "(()=>{" + JS_ROOTS + f"""
+def select_js(css: str) -> str:
+    return (
+        "(()=>{"
+        + JS_ROOTS
+        + f"""
 const out = []; const seen = new Set();
 for (const r of roots) for (const e of r.querySelectorAll({json.dumps(css)})) {{
   if (seen.has(e)) continue; seen.add(e);
@@ -309,15 +363,18 @@ for (const r of roots) for (const e of r.querySelectorAll({json.dumps(css)})) {{
   let id = '', x = e; while (x && !id) {{ id = x.id || ''; x = x.parentElement || (x.getRootNode() && x.getRootNode().host); }}
   out.push({{tag: e.tagName.toLowerCase(), id, x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height}}); }}
 return out; }})()"""
+    )
 
 
-def shot(ch, path, x, y, w, h):
-    r = ch.call("Page.captureScreenshot", {"format": "png", "captureBeyondViewport": True,
-                                           "clip": {"x": x, "y": y, "width": w, "height": h, "scale": 1}})
+def shot(ch: Chrome, path: Path, x: float, y: float, w: float, h: float) -> None:
+    r = ch.call(
+        "Page.captureScreenshot",
+        {"format": "png", "captureBeyondViewport": True, "clip": {"x": x, "y": y, "width": w, "height": h, "scale": 1}},
+    )
     Path(path).write_bytes(base64.b64decode(r["data"]))
 
 
-def main(argv=None):
+def main(argv: list[str] | None = None) -> None:
     argv = list(sys.argv[1:] if argv is None else argv)
     a = parse_args(argv)
     if os.environ.get("PJL_RENDER_CHILD") != "1":
@@ -325,8 +382,16 @@ def main(argv=None):
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
     url = Path(a.page).resolve().as_uri()
-    summary = {"page": str(a.page), "out": str(out), "width": a.width, "dark": a.dark, "phone": a.phone, "files": [], "console_errors": [],
-               "failed_requests": []}
+    summary: dict[str, Any] = {
+        "page": str(a.page),
+        "out": str(out),
+        "width": a.width,
+        "dark": a.dark,
+        "phone": a.phone,
+        "files": [],
+        "console_errors": [],
+        "failed_requests": [],
+    }
     with tempfile.TemporaryDirectory(prefix="pjl-render-") as profile:
         ch = Chrome(find_chrome(), profile)
         try:
@@ -334,8 +399,13 @@ def main(argv=None):
             ch.session = ch.call("Target.attachToTarget", {"targetId": tid, "flatten": True}, session=False)["sessionId"]
             for m in ("Page.enable", "Runtime.enable", "Log.enable", "Network.enable"):
                 ch.call(m)
-            ch.call("Emulation.setDeviceMetricsOverride", {"width": a.width, "height": 900, "deviceScaleFactor": 1, "mobile": False})
-            ch.call("Emulation.setEmulatedMedia", {"features": [{"name": "prefers-color-scheme", "value": "dark" if a.dark else "light"}]})
+            ch.call(
+                "Emulation.setDeviceMetricsOverride", {"width": a.width, "height": 900, "deviceScaleFactor": 1, "mobile": False}
+            )
+            ch.call(
+                "Emulation.setEmulatedMedia",
+                {"features": [{"name": "prefers-color-scheme", "value": "dark" if a.dark else "light"}]},
+            )
             ch.events.clear()
             ch.call("Page.navigate", {"url": url})
             ch.wait_event("Page.loadEventFired")
@@ -343,12 +413,14 @@ def main(argv=None):
             if a.open_details:
                 ch.js(OPEN_DETAILS_JS)
             time.sleep(0.3)
-            dims = ch.js("({w: document.documentElement.scrollWidth, h: Math.max(document.documentElement.scrollHeight,"
-                         " document.body ? document.body.scrollHeight : 0)})")
+            dims = ch.js(
+                "({w: document.documentElement.scrollWidth, h: Math.max(document.documentElement.scrollHeight,"
+                " document.body ? document.body.scrollHeight : 0)})"
+            )
             summary["page_height"] = dims["h"]
             summary["scroll_width"] = dims["w"]
             summary["horizontal_overflow"] = dims["w"] > a.width
-            times = a.at if a.at else [None]
+            times = a.at or [None]
             for t in times:
                 tag = "" if t is None else f"t{t:g}"
                 if t is not None:
@@ -376,7 +448,8 @@ def main(argv=None):
                     summary["console_errors"].append(" ".join(str(x.get("value", x.get("description", ""))) for x in p["args"]))
                 elif m == "Log.entryAdded" and p["entry"].get("level") == "error":
                     summary["failed_requests" if "net::" in p["entry"].get("text", "") else "console_errors"].append(
-                        p["entry"].get("text", "") + " " + p["entry"].get("url", ""))
+                        p["entry"].get("text", "") + " " + p["entry"].get("url", "")
+                    )
         finally:
             ch.close()
     print(json.dumps(summary))

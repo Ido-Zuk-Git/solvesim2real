@@ -130,6 +130,24 @@ framework's method bumps its `version` in `framework.json`; after the merge that
 `<framework id>-v<version>` (`.github/workflows/tag-frameworks.yml`). Changes without a bump come after the tag; the
 commit that every run records tells them apart.
 
+**What CI checks on code.** All of it blocks a merge, and one command runs it on your committed change:
+```
+python3 -m venv .venv && . .venv/bin/activate && pip install -r .github/requirements-ci.txt
+tools/check.sh --fix     # repairs the style first; without --fix it only checks
+```
+- **Style**: `ruff format` for Python, Biome for JavaScript, `shfmt` for shell, `yamllint` for the workflows. The tools decide;
+  there is nothing to discuss in a review.
+- **Lint**: every rule of `ruff` except those listed with a reason in [`ruff.toml`](ruff.toml), Biome, `shellcheck`, spelling
+  (`codespell`), and the workflows with their security (`actionlint`, `zizmor`). An exception is a `# noqa: CODE  # why` on its line.
+- **Types**: `mypy` in strict mode, for Linux and macOS ([`mypy.ini`](mypy.ini)); not for the tests and the examples.
+- **Tests**: they run at least 95 % of the code, and at least 95 % of the lines the pull request changes ([`.coveragerc`](.coveragerc)).
+- **A fix has a test that fails without it**: required when the pull request closes an issue (`Fixes #N`), a warning for other
+  code changes ([`tools/check_tests.py`](tools/check_tests.py)).
+- **Links** between the repository's own texts lead somewhere ([`tests/test_docs.py`](tests/test_docs.py)).
+
+The label `maintainer-override` lifts the two checks that compare with `main` (changed lines, a test for a fix), for a change that
+cannot be tested here.
+
 **Improvement proposals from runs are issues.** Every framework ends a run by asking for improvements and
 writes them into one proposal (for the Physicist–Judge Loop: `pjl/improve.py`): generalised lessons, the
 agents' framework feedback, blocked steps, your suggestions, and the changes you propose. Read it, then
@@ -204,7 +222,7 @@ The workflows and the reporting channels need these settings on GitHub (maintain
   for private reports).
 - A label named **maintainer-override**: lets a maintainer allow an exception to `tools/check_ownership.py`
   and `tools/check_upstream.py` (one run per pull request, another contributor's run, a correction that
-  differs from its upstream PR).
+  differs from its upstream PR), and to the two test checks for code.
 - A label named **hold**: keeps a pull request from being merged automatically.
 - **Failed or missing checks block a merge**: the ruleset [`.github/rulesets/main.json`](.github/rulesets/main.json).
   It asks for a pull request and the two Linux jobs of `validate.yml` on `main`, for everyone, and forbids

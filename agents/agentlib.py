@@ -23,6 +23,7 @@ output, tested: false until a framework has run its roles with it), or a custom 
 
     python3 agents/agentlib.py list      known agents, installed or not, tested or not
 """
+
 from __future__ import annotations
 
 import datetime
@@ -33,33 +34,43 @@ import shutil
 import subprocess
 import sys
 import time
+from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 KNOWN = HERE / "agents.json"
 
 
-def known_agents() -> list[dict]:
-    return json.loads(KNOWN.read_text(encoding="utf-8"))["agents"]
+def known_agents() -> list[dict[str, Any]]:
+    agents: list[dict[str, Any]] = json.loads(KNOWN.read_text(encoding="utf-8"))["agents"]
+    return agents
 
 
-def get(agent_id: str) -> dict | None:
+def get(agent_id: str) -> dict[str, Any] | None:
     return next((dict(a) for a in known_agents() if a["id"] == agent_id), None)
 
 
-def custom(agent_id: str, template: str, output: str = "text") -> dict:
+def custom(agent_id: str, template: str, output: str = "text") -> dict[str, Any]:
     if "{prompt}" not in template:
         raise ValueError("a template must contain {prompt}")
-    return {"id": agent_id, "name": agent_id, "program": shlex.split(template)[0], "template": template,
-            "output": output, "tested": False, "model_hint": ""}
+    return {
+        "id": agent_id,
+        "name": agent_id,
+        "program": shlex.split(template)[0],
+        "template": template,
+        "output": output,
+        "tested": False,
+        "model_hint": "",
+    }
 
 
-def installed(a: dict) -> bool:
+def installed(a: dict[str, Any]) -> bool:
     prog = a.get("program") or (shlex.split(a["template"])[0] if a.get("template") else "")
     return bool(prog) and shutil.which(prog) is not None
 
 
-def needs_model(a: dict) -> bool:
+def needs_model(a: dict[str, Any]) -> bool:
     return "{model}" in a.get("template", "")
 
 
@@ -69,25 +80,26 @@ def next_run_number(logs: Path, phase: str) -> int:
     for ext in ("jsonl", "md"):
         for p in Path(logs).glob(f"{phase}-[0-9][0-9]*.{ext}"):
             stem = p.stem
-            tail = stem[len(phase) + 1:] if stem.startswith(phase + "-") else ""
+            tail = stem[len(phase) + 1 :] if stem.startswith(phase + "-") else ""
             if tail.isdigit():
                 nums.append(int(tail))
     return 1 + max(nums or [0])
 
 
-def build_argv(a: dict, model: str | None, prompt: str, ws: Path, final: Path) -> tuple[list[str], list[str]]:
+def build_argv(a: dict[str, Any], model: str | None, prompt: str, ws: Path, final: Path) -> tuple[list[str], list[str]]:
     """-> (argv, the argv for logs with <prompt> in place of the prompt)."""
     subs = {"{prompt}": prompt, "{model}": model or "", "{workspace}": str(ws), "{final}": str(final)}
 
-    def fill(tok, hide=False):
+    def fill(tok: str, hide: bool = False) -> str:
         for k, v in subs.items():
             tok = tok.replace(k, "<prompt>" if (hide and k == "{prompt}") else v)
         return tok
+
     toks = shlex.split(a["template"])
     return [fill(t) for t in toks], [fill(t, hide=True) for t in toks]
 
 
-def final_message(raw: str, output: str, final_file: Path | None):
+def final_message(raw: str, output: str, final_file: Path | None) -> tuple[str | None, dict[str, Any]]:
     """-> (final text or None, info) for the agent's output kind."""
     return final_message_lines(raw.splitlines(), output, final_file)
 
@@ -95,7 +107,7 @@ def final_message(raw: str, output: str, final_file: Path | None):
 def tail_text(path: Path, limit: int = 4000) -> str:
     """The last `limit` bytes of a file, decoded, without reading the whole file."""
     try:
-        with open(path, "rb") as f:
+        with path.open("rb") as f:
             f.seek(0, 2)
             size = f.tell()
             f.seek(max(0, size - limit))
@@ -104,10 +116,13 @@ def tail_text(path: Path, limit: int = 4000) -> str:
         return ""
 
 
-def final_message_lines(lines, output: str, final_file: Path | None):
+def final_message_lines(  # noqa: C901
+    lines: Iterable[str], output: str, final_file: Path | None
+) -> tuple[str | None, dict[str, Any]]:
     """-> (final text or None, info) for the agent's output kind, reading an iterable of lines (streaming)."""
+    info: dict[str, Any] = {}
     if output == "claude-stream-json":
-        found, text, info = False, "", {}
+        found, text = False, ""
         for line in lines:
             try:
                 o = json.loads(line)
@@ -116,16 +131,25 @@ def final_message_lines(lines, output: str, final_file: Path | None):
             if isinstance(o, dict) and o.get("type") == "result":
                 found = True
                 u = o.get("usage") or {}
-                info = {"cost_usd": o.get("total_cost_usd"), "turns": o.get("num_turns"), "is_error": o.get("is_error"),
-                        "tokens": {k: u.get(k) for k in ("input_tokens", "output_tokens", "cache_read_input_tokens",
-                                                         "cache_creation_input_tokens") if k in u}}
+                info = {
+                    "cost_usd": o.get("total_cost_usd"),
+                    "turns": o.get("num_turns"),
+                    "is_error": o.get("is_error"),
+                    "tokens": {
+                        k: u.get(k)
+                        for k in ("input_tokens", "output_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
+                        if k in u
+                    },
+                }
                 text = str(o.get("result") or "")
         if found:
             return text, info
     if output == "gemini-stream-json":
-        chunks, last_text, last_err, info = [], None, None, {}
+        chunks: list[str] = []
+        last_text: str | None = None
+        last_err: str | None = None
 
-        def flush():
+        def flush() -> None:
             nonlocal last_text
             if chunks:
                 joined = "".join(chunks)
@@ -154,16 +178,18 @@ def final_message_lines(lines, output: str, final_file: Path | None):
                 if isinstance(m, str) and m:
                     last_err = m
             elif t == "result":
-                s = o.get("stats") if isinstance(o.get("stats"), dict) else {}
+                stats, error = o.get("stats"), o.get("error")
+                s = stats if isinstance(stats, dict) else {}
                 is_err = o.get("status") != "success"
-                info = {"is_error": is_err,
-                        "tokens": {k: s[k] for k in ("input_tokens", "output_tokens", "cached", "total_tokens")
-                                   if k in s}}
+                info = {
+                    "is_error": is_err,
+                    "tokens": {k: s[k] for k in ("input_tokens", "output_tokens", "cached", "total_tokens") if k in s},
+                }
                 if "tool_calls" in s:
                     info["tool_calls"] = s["tool_calls"]
                 if isinstance(s.get("models"), dict) and s["models"]:
                     info["models"] = list(s["models"])
-                err = o.get("error") if isinstance(o.get("error"), dict) else {}
+                err = error if isinstance(error, dict) else {}
                 err_msg = err.get("message") if isinstance(err.get("message"), str) and err.get("message") else None
                 if err_msg or (is_err and last_err):
                     info["error"] = err_msg or last_err
@@ -177,11 +203,13 @@ def final_message_lines(lines, output: str, final_file: Path | None):
     return None, {}
 
 
-def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: str, record: dict | None = None) -> int:
+def run(
+    a: dict[str, Any], model: str | None, prompt: str, ws: Path, logs: Path, phase: str, record: dict[str, Any] | None = None
+) -> int:
     """Start one agent; returns its exit code (3: another launch holds the lock of this log directory)."""
     ws, logs = Path(ws).resolve(), Path(logs)
     logs.mkdir(parents=True, exist_ok=True)
-    lock = open(logs / ".lock", "a")
+    lock = (logs / ".lock").open("a")  # stays open: the lock is held until this launch ends
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
@@ -193,15 +221,15 @@ def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: st
     argv, shown = build_argv(a, model, prompt, ws, final)
     t0, start = time.monotonic(), datetime.datetime.now().astimezone().isoformat(timespec="seconds")
     try:
-        with open(f"{base}.jsonl", "wb") as out, open(f"{base}.err", "wb") as err:
-            rc = subprocess.run(argv, cwd=ws, stdin=subprocess.DEVNULL, stdout=out, stderr=err).returncode
+        with Path(f"{base}.jsonl").open("wb") as out, Path(f"{base}.err").open("wb") as err:
+            rc = subprocess.run(argv, cwd=ws, stdin=subprocess.DEVNULL, stdout=out, stderr=err, check=False).returncode
     except OSError as e:
         print(f"agentlib: cannot start {argv[0]}: {e}", file=sys.stderr)
         rc = 127
     jsonl = Path(f"{base}.jsonl")
     output = a.get("output", "text")
     if output in ("claude-stream-json", "gemini-stream-json") and jsonl.exists():
-        with open(jsonl, "r", encoding="utf-8", errors="replace") as lines:
+        with jsonl.open(encoding="utf-8", errors="replace") as lines:
             text, info = final_message_lines(lines, output, final)
     else:
         text, info = final_message("", output, final)
@@ -209,11 +237,22 @@ def run(a: dict, model: str | None, prompt: str, ws: Path, logs: Path, phase: st
         text = tail_text(jsonl) if jsonl.exists() else ""
     Path(f"{base}.txt").write_text(text.strip() + "\n", encoding="utf-8")
     final.unlink(missing_ok=True)
-    rec = {"phase": phase, "nn": nn, **(record or {}), "agent": a["id"], "program": Path(argv[0]).name,
-           "model": model or None, "tested": bool(a.get("tested")), "start": start,
-           "end": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
-           "seconds": round(time.monotonic() - t0, 1), "exit": rc, "cmd": shown, **info}
-    with open(logs / "launches.jsonl", "a", encoding="utf-8") as f:
+    rec = {
+        "phase": phase,
+        "nn": nn,
+        **(record or {}),
+        "agent": a["id"],
+        "program": Path(argv[0]).name,
+        "model": model or None,
+        "tested": bool(a.get("tested")),
+        "start": start,
+        "end": datetime.datetime.now().astimezone().isoformat(timespec="seconds"),
+        "seconds": round(time.monotonic() - t0, 1),
+        "exit": rc,
+        "cmd": shown,
+        **info,
+    }
+    with (logs / "launches.jsonl").open("a", encoding="utf-8") as f:
         f.write(json.dumps(rec, ensure_ascii=False) + "\n")
     print(f"{base}.txt")
     return rc
@@ -223,5 +262,7 @@ if __name__ == "__main__":
     if sys.argv[1:] != ["list"]:
         sys.exit(__doc__)
     for d in known_agents():
-        print(f"{d['id']:<12} {d['name']:<20} {'installed' if installed(d) else 'not found':<10} "
-              f"{'tested' if d.get('tested') else 'UNTESTED'}  {d['template']}")
+        print(
+            f"{d['id']:<12} {d['name']:<20} {'installed' if installed(d) else 'not found':<10} "
+            f"{'tested' if d.get('tested') else 'UNTESTED'}  {d['template']}"
+        )

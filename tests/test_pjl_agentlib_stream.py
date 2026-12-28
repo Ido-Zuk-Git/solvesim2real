@@ -1,4 +1,5 @@
 """Regression tests for agentlib streaming transcript parsing (issue #98, stdlib unittest only)."""
+
 import importlib.util
 import io
 import json
@@ -18,17 +19,35 @@ spec.loader.exec_module(agentlib)
 
 class FinalMessage(unittest.TestCase):
     def test_claude_parser_equivalence(self):
-        raw = "\n".join([
-            json.dumps({"type": "system", "subtype": "init"}),
-            "not json",
-            json.dumps({"type": "result", "result": "first", "total_cost_usd": 1.0,
-                        "usage": {"input_tokens": 1}}),
-            json.dumps({"type": "result", "result": "done", "total_cost_usd": 1.5, "num_turns": 4,
-                        "is_error": False, "usage": {"input_tokens": 10, "output_tokens": 3,
-                                                     "cache_read_input_tokens": 2}}),
-        ]) + "\n"
-        expected = ("done", {"cost_usd": 1.5, "turns": 4, "is_error": False,
-                             "tokens": {"input_tokens": 10, "output_tokens": 3, "cache_read_input_tokens": 2}})
+        raw = (
+            "\n".join(
+                [
+                    json.dumps({"type": "system", "subtype": "init"}),
+                    "not json",
+                    json.dumps({"type": "result", "result": "first", "total_cost_usd": 1.0, "usage": {"input_tokens": 1}}),
+                    json.dumps(
+                        {
+                            "type": "result",
+                            "result": "done",
+                            "total_cost_usd": 1.5,
+                            "num_turns": 4,
+                            "is_error": False,
+                            "usage": {"input_tokens": 10, "output_tokens": 3, "cache_read_input_tokens": 2},
+                        }
+                    ),
+                ]
+            )
+            + "\n"
+        )
+        expected = (
+            "done",
+            {
+                "cost_usd": 1.5,
+                "turns": 4,
+                "is_error": False,
+                "tokens": {"input_tokens": 10, "output_tokens": 3, "cache_read_input_tokens": 2},
+            },
+        )
         self.assertEqual(agentlib.final_message(raw, "claude-stream-json", None), expected)
         self.assertEqual(agentlib.final_message_lines(raw.splitlines(), "claude-stream-json", None), expected)
         self.assertEqual(agentlib.final_message_lines(raw.splitlines(keepends=True), "claude-stream-json", None), expected)
@@ -44,15 +63,29 @@ class FinalMessage(unittest.TestCase):
             {"type": "error", "severity": "warning", "message": "ignored"},
             {"type": "message", "role": "assistant", "content": "Done. ", "delta": True},
             {"type": "message", "role": "assistant", "content": "framework_feedback: none", "delta": True},
-            {"type": "result", "status": "success",
-             "stats": {"input_tokens": 12, "output_tokens": 5, "cached": 4, "total_tokens": 17,
-                       "tool_calls": 1, "models": {"gemini-x": {"total_tokens": 17}}}},
+            {
+                "type": "result",
+                "status": "success",
+                "stats": {
+                    "input_tokens": 12,
+                    "output_tokens": 5,
+                    "cached": 4,
+                    "total_tokens": 17,
+                    "tool_calls": 1,
+                    "models": {"gemini-x": {"total_tokens": 17}},
+                },
+            },
         ]
         raw = "\n".join(json.dumps(x) for x in events) + "\n"
-        expected = ("Done. framework_feedback: none",
-                    {"is_error": False, "tokens": {"input_tokens": 12, "output_tokens": 5, "cached": 4,
-                                                   "total_tokens": 17},
-                     "tool_calls": 1, "models": ["gemini-x"]})
+        expected = (
+            "Done. framework_feedback: none",
+            {
+                "is_error": False,
+                "tokens": {"input_tokens": 12, "output_tokens": 5, "cached": 4, "total_tokens": 17},
+                "tool_calls": 1,
+                "models": ["gemini-x"],
+            },
+        )
         self.assertEqual(agentlib.final_message(raw, "gemini-stream-json", None), expected)
         self.assertEqual(agentlib.final_message_lines(raw.splitlines(), "gemini-stream-json", None), expected)
         self.assertEqual(agentlib.final_message_lines(io.StringIO(raw), "gemini-stream-json", None), expected)
@@ -60,7 +93,7 @@ class FinalMessage(unittest.TestCase):
     def test_large_stream_is_parsed_without_holding_raw(self):
         def lines():
             yield '{"type":"system","subtype":"init"}\n'
-            for i in range(200_000):
+            for _ in range(200_000):
                 yield '{"type":"assistant","message":{"content":"' + ("x" * 50) + '"}}\n'
             yield '{"type":"result","result":"streamed answer","total_cost_usd":0.25,"usage":{"output_tokens":2}}\n'
 

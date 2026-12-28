@@ -1,4 +1,5 @@
 """Issue #89: reader.py numbers reports from both existing reader-NN.md reports and reader-NN.jsonl transcripts."""
+
 import contextlib
 import importlib.util
 import io
@@ -34,27 +35,35 @@ class ReaderNumbering(unittest.TestCase):
         self.logs = (self.case / "runs" / "reader").resolve()
         self.logs.mkdir(parents=True)
         (self.case / "explanation.html").write_text("<html><body>hi</body></html>")
-        (self.ws / "pjl" / "agent_choice.json").write_text(json.dumps({
-            "framework": "physicist-judge-loop",
-            "slots": {
-                "orchestrator": {"cli": "human", "model": None},
-                "uplift": {"cli": "claude-code", "model": "opus"},
-                "scout": {"cli": "claude-code", "model": "opus"},
-                "investigator": {"cli": "claude-code", "model": "opus"},
-                "judge": {"cli": "claude-code", "model": "opus"},
-                "corrector": {"cli": "claude-code", "model": "opus"},
-                "reviewer": {"cli": "claude-code", "model": "opus"},
-            },
-            "custom": {},
-        }))
+        (self.ws / "pjl" / "agent_choice.json").write_text(
+            json.dumps(
+                {
+                    "framework": "physicist-judge-loop",
+                    "slots": {
+                        "orchestrator": {"cli": "human", "model": None},
+                        "uplift": {"cli": "claude-code", "model": "opus"},
+                        "scout": {"cli": "claude-code", "model": "opus"},
+                        "investigator": {"cli": "claude-code", "model": "opus"},
+                        "judge": {"cli": "claude-code", "model": "opus"},
+                        "corrector": {"cli": "claude-code", "model": "opus"},
+                        "reviewer": {"cli": "claude-code", "model": "opus"},
+                    },
+                    "custom": {},
+                }
+            )
+        )
 
     def tearDown(self):
         self.tmp.cleanup()
 
     def test_transcript_without_report_advances_number_in_dry_run(self):
         (self.logs / "reader-01.jsonl").write_text("{}\n")
-        r = subprocess.run([sys.executable, str(self.ws / "pjl" / "reader.py"), str(self.case), "--dry-run"],
-                           cwd=self.ws, capture_output=True, text=True)
+        r = subprocess.run(
+            [sys.executable, str(self.ws / "pjl" / "reader.py"), str(self.case), "--dry-run"],
+            cwd=self.ws,
+            capture_output=True,
+            text=True,
+        )
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn(f"report: {self.logs / 'reader-02.md'}", r.stdout)
 
@@ -68,10 +77,15 @@ class ReaderNumbering(unittest.TestCase):
             draft.write_text("the whole report")
             seen.append(Path(record["report"]).is_file())
             return 0
+
         lib.run.side_effect, lib.next_run_number.return_value = agent, 1
-        with mock.patch.object(reader, "choose_agents") as ch, mock.patch.object(reader, "render", return_value=["page_01.png"]), \
-                mock.patch.object(reader, "reader_agent", return_value=({"id": "x"}, "m")), \
-                mock.patch.object(sys, "argv", ["reader.py", str(self.case)]), contextlib.redirect_stdout(io.StringIO()) as out:
+        with (
+            mock.patch.object(reader, "choose_agents") as ch,
+            mock.patch.object(reader, "render", return_value=["page_01.png"]),
+            mock.patch.object(reader, "reader_agent", return_value=({"id": "x"}, "m")),
+            mock.patch.object(sys, "argv", ["reader.py", str(self.case)]),
+            contextlib.redirect_stdout(io.StringIO()) as out,
+        ):
             ch.return_value.shared.return_value = lib
             self.assertEqual(reader.main(), 0)
         self.assertEqual((seen, (self.logs / "reader-01.md").read_text()), ([False], "the whole report"))
@@ -96,8 +110,12 @@ class ReaderNumbering(unittest.TestCase):
     def test_report_and_transcript_same_number_still_increments(self):
         (self.logs / "reader-01.md").write_text("x")
         (self.logs / "reader-01.jsonl").write_text("{}")
-        r = subprocess.run([sys.executable, str(self.ws / "pjl" / "reader.py"), str(self.case), "--dry-run"],
-                           cwd=self.ws, capture_output=True, text=True)
+        r = subprocess.run(
+            [sys.executable, str(self.ws / "pjl" / "reader.py"), str(self.case), "--dry-run"],
+            cwd=self.ws,
+            capture_output=True,
+            text=True,
+        )
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn(f"report: {self.logs / 'reader-02.md'}", r.stdout)
 
