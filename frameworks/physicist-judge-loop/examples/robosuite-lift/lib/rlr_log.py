@@ -1,13 +1,14 @@
 """Run a scene's `run_episode` and log the full MuJoCo state at every physics step; load logs.
 
-The log format is described in LOG_FORMAT.md (this example's folder).  Plain numpy + mujoco only (MuJoCo-specific: a scene on another
-engine needs its own logger with the same Log interface; see this example's README.md).
+The log format is described in LOG_FORMAT.md (this example's folder).  Plain numpy + mujoco only (MuJoCo-specific: a scene on
+another engine needs its own logger with the same Log interface; see this example's README.md).
 Timing convention (important, also documented in LOG_FORMAT.md):
   row j of a "state" array describes the state AFTER physics step j (row 0 = restored initial state);
   row j of a "step" array describes the forward dynamics evaluated AT the state of row j, with the
   control that is applied during the step j -> j+1 (contacts, forces, ctrl, qacc, solver, warnings).
   The last row has no following step: its step arrays are NaN / empty and step_valid[-1] = False.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -17,22 +18,44 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
-
 import mujoco
+import numpy as np
 
 HERE = Path(__file__).resolve().parent
 # key bodies of the cube_lifting example scene (robosuite Lift, Panda); other scenes fall back to every body with a
 # collision geom and mass (Logger.model_hook)
-DEFAULT_KEY_BODIES = ["cube_main", "gripper0_right_leftfinger", "gripper0_right_rightfinger",
-                      "gripper0_right_finger_joint1_tip", "gripper0_right_finger_joint2_tip",
-                      "gripper0_right_right_gripper"]
-WARNING_NAMES = [n[len("mjWARN_"):] for n in mujoco.mjtWarning.__members__ if n != "mjNWARNING"]
-CNSTR_NAMES = {int(v): n[len("mjCNSTR_"):] for n, v in mujoco.mjtConstraint.__members__.items()}
-STATE_ARRAYS = ("time", "k", "phase", "control_step", "action", "controller_goal_qpos", "qpos", "qvel", "act",
-                "kinetic_energy", "potential_energy", "potential_energy_moving", "mech_energy",
-                "body_xpos", "body_xquat", "body_xipos", "body_vel_lin", "body_vel_ang",
-                "geom_xpos", "geom_xmat")
+DEFAULT_KEY_BODIES = [
+    "cube_main",
+    "gripper0_right_leftfinger",
+    "gripper0_right_rightfinger",
+    "gripper0_right_finger_joint1_tip",
+    "gripper0_right_finger_joint2_tip",
+    "gripper0_right_right_gripper",
+]
+WARNING_NAMES = [n[len("mjWARN_") :] for n in mujoco.mjtWarning.__members__ if n != "mjNWARNING"]
+CNSTR_NAMES = {int(v): n[len("mjCNSTR_") :] for n, v in mujoco.mjtConstraint.__members__.items()}
+STATE_ARRAYS = (
+    "time",
+    "k",
+    "phase",
+    "control_step",
+    "action",
+    "controller_goal_qpos",
+    "qpos",
+    "qvel",
+    "act",
+    "kinetic_energy",
+    "potential_energy",
+    "potential_energy_moving",
+    "mech_energy",
+    "body_xpos",
+    "body_xquat",
+    "body_xipos",
+    "body_vel_lin",
+    "body_vel_ang",
+    "geom_xpos",
+    "geom_xmat",
+)
 
 
 def load_case_module(path):
@@ -62,9 +85,7 @@ def geom_char_size(m) -> np.ndarray:
     """Characteristic size of each geom: 2 * smallest half-extent of its local bounding box
     (box: smallest side, sphere: diameter, capsule/cylinder: min(diameter, length)); inf for plane/hfield."""
     out = 2.0 * np.min(m.geom_aabb[:, 3:6], axis=1)
-    out = np.where(np.isin(m.geom_type, [mujoco.mjtGeom.mjGEOM_PLANE, mujoco.mjtGeom.mjGEOM_HFIELD]),
-                   np.inf, out)
-    return out
+    return np.where(np.isin(m.geom_type, [mujoco.mjtGeom.mjGEOM_PLANE, mujoco.mjtGeom.mjGEOM_HFIELD]), np.inf, out)
 
 
 def driven_bodies(m) -> np.ndarray:
@@ -75,8 +96,11 @@ def driven_bodies(m) -> np.ndarray:
             actuated.add(int(m.actuator_trnid[a, 0]))
     has = np.zeros(m.nbody, bool)
     for b in range(1, m.nbody):
-        own = any(j in actuated for j in range(m.body_jntadr[b], m.body_jntadr[b] + m.body_jntnum[b])
-                  ) if m.body_jntnum[b] else False
+        own = (
+            any(j in actuated for j in range(m.body_jntadr[b], m.body_jntadr[b] + m.body_jntnum[b]))
+            if m.body_jntnum[b]
+            else False
+        )
         has[b] = own or has[m.body_parentid[b]]
     return has
 
@@ -115,7 +139,7 @@ def controller_info(env) -> dict:
 class Logger:
     """Collects the per-physics-step log; use as model_hook / on_step of run_episode."""
 
-    def __init__(self, key_bodies=None, energy_flag=False, model_path=None):
+    def __init__(self, key_bodies=None, energy_flag=False, model_path=None) -> None:
         self.key_bodies = key_bodies
         self.energy_flag = energy_flag
         self.model_path = model_path
@@ -127,7 +151,7 @@ class Logger:
         self.env = None
 
     # ---------------------------------------------------------------- setup
-    def model_hook(self, env):
+    def model_hook(self, env) -> None:
         m = env.sim.model._model
         self.env = env
         if self.model_path is not None:
@@ -144,8 +168,14 @@ class Logger:
             want = [names[b] for b in range(1, m.nbody) if b in has_col and m.body_mass[b] > 0][:16]
         self.kb = np.array([names.index(n) for n in want], int)
         self.kb_names = list(want)
-        self.kg = np.array([g for g in range(m.ngeom) if int(m.geom_bodyid[g]) in set(self.kb.tolist())
-                            and (m.geom_contype[g] or m.geom_conaffinity[g])], int)
+        self.kg = np.array(
+            [
+                g
+                for g in range(m.ngeom)
+                if int(m.geom_bodyid[g]) in set(self.kb.tolist()) and (m.geom_contype[g] or m.geom_conaffinity[g])
+            ],
+            int,
+        )
         self.static = m.body_weldid == 0
         g = np.asarray(m.opt.gravity, float)
         self.grav = g if not (m.opt.disableflags & int(mujoco.mjtDisableBit.mjDSBL_GRAVITY)) else np.zeros(3)
@@ -162,19 +192,22 @@ class Logger:
         self.m_nu = m.nu
 
     # ---------------------------------------------------------------- per step
-    def _add(self, name, val):
+    def _add(self, name, val) -> None:
         self.rows.setdefault(name, []).append(val)
 
     def _goal(self):
         try:
             parts = self.env.robots[0].part_controllers
-            g = [np.asarray(c.goal_qpos, float).ravel() for c in parts.values() if hasattr(c, "goal_qpos")
-                 and c.goal_qpos is not None]
+            g = [
+                np.asarray(c.goal_qpos, float).ravel()
+                for c in parts.values()
+                if hasattr(c, "goal_qpos") and c.goal_qpos is not None
+            ]
             return np.concatenate(g) if g else np.zeros(0)
         except Exception:
             return np.zeros(0)
 
-    def on_step(self, env, k, phase):
+    def on_step(self, env, k, phase) -> None:
         m, d, sh = self.m, env.sim.data._data, self.sh
         # ---- step arrays for the PREVIOUS row (stale mjData still holds the forward pass of state k-1)
         if k >= 1:
@@ -218,7 +251,7 @@ class Logger:
         self._add("geom_xpos", sh.geom_xpos[self.kg].copy())
         self._add("geom_xmat", sh.geom_xmat[self.kg].copy())
 
-    def _step_arrays(self, m, d):
+    def _step_arrays(self, m, d) -> None:
         a = self._add
         a("ctrl", d.ctrl.copy())
         a("qacc", d.qacc.copy())
@@ -295,7 +328,7 @@ class Logger:
         out = {}
         for name in STATE_ARRAYS:
             vals = r[name]
-            if name == "action" or name == "controller_goal_qpos":  # may change length only at k=0
+            if name in {"action", "controller_goal_qpos"}:  # may change length only at k=0
                 w = max(len(v) for v in vals)
                 vals = [np.full(w, np.nan) if len(v) != w else v for v in vals]
             out[name] = np.array(vals)
@@ -303,13 +336,23 @@ class Logger:
         out["phase"] = out["phase"].astype(np.int8)
         out["control_step"] = out["control_step"].astype(np.int32)
         scalar_step = {"solver_niter": np.int32, "solver_improvement": float, "solver_gradient": float}
-        fixed_step = ["ctrl", "qacc", "qfrc_actuator", "qfrc_passive", "qfrc_constraint", "qfrc_bias",
-                      "actuator_force", "actuator_velocity", "actuator_length", "warning_count"]
+        fixed_step = [
+            "ctrl",
+            "qacc",
+            "qfrc_actuator",
+            "qfrc_passive",
+            "qfrc_constraint",
+            "qfrc_bias",
+            "actuator_force",
+            "actuator_velocity",
+            "actuator_length",
+            "warning_count",
+        ]
         if self.energy_flag:
             fixed_step.append("energy_flag")
         for name in fixed_step:
             v = np.array(r[name])
-            pad = np.full((1,) + v.shape[1:], 0 if v.dtype.kind in "iu" else np.nan, dtype=v.dtype)
+            pad = np.full((1, *v.shape[1:]), 0 if v.dtype.kind in "iu" else np.nan, dtype=v.dtype)
             if name == "warning_count":
                 pad = v[-1:].copy()  # cumulative counter: repeat
             out[name] = np.concatenate([v, pad])
@@ -319,15 +362,31 @@ class Logger:
             out[name] = np.concatenate([v, pad])
         # CSR arrays
         for grp, cnt_name, names in (
-                ("contact", "contact_n", ["contact_geom1", "contact_geom2", "contact_dist", "contact_pos",
-                                          "contact_frame", "contact_friction", "contact_dim",
-                                          "contact_efc_address", "contact_exclude", "contact_solref",
-                                          "contact_solimp", "contact_force", "contact_relvel"]),
-                ("efc", "efc_n", ["efc_type", "efc_id", "efc_pos", "efc_vel", "efc_force", "efc_state"])):
+            (
+                "contact",
+                "contact_n",
+                [
+                    "contact_geom1",
+                    "contact_geom2",
+                    "contact_dist",
+                    "contact_pos",
+                    "contact_frame",
+                    "contact_friction",
+                    "contact_dim",
+                    "contact_efc_address",
+                    "contact_exclude",
+                    "contact_solref",
+                    "contact_solimp",
+                    "contact_force",
+                    "contact_relvel",
+                ],
+            ),
+            ("efc", "efc_n", ["efc_type", "efc_id", "efc_pos", "efc_vel", "efc_force", "efc_state"]),
+        ):
             counts = np.array(r[cnt_name] + [0], np.int64)
             out[f"{grp}_offset"] = np.concatenate([[0], np.cumsum(counts)])
             for name in names:
-                out[name] = np.concatenate(r[name]) if counts.sum() else np.zeros((0,) + np.asarray(r[name][0]).shape[1:])
+                out[name] = np.concatenate(r[name]) if counts.sum() else np.zeros((0, *np.asarray(r[name][0]).shape[1:]))
         out["nefc"] = np.array(r["efc_n"] + [0], np.int32)
         out["ncon"] = counts_from_offset(out["contact_offset"]).astype(np.int32)
         step_valid = np.ones(T, bool)
@@ -346,16 +405,22 @@ class Logger:
 
     def names(self):
         m = self.m
-        nm = lambda t, n: [mujoco.mj_id2name(m, t, i) or f"{t.name}{i}" for i in range(n)]
-        O = mujoco.mjtObj
+
+        def nm(t, n):
+            return [mujoco.mj_id2name(m, t, i) or f"{t.name}{i}" for i in range(n)]
+
+        O = mujoco.mjtObj  # noqa: E741
         dof_name = []
         for dof in range(m.nv):
             j = int(m.dof_jntid[dof])
             dof_name.append(f"{mujoco.mj_id2name(m, O.mjOBJ_JOINT, j)}:{dof - int(m.jnt_dofadr[j])}")
         return {
-            "body": nm(O.mjOBJ_BODY, m.nbody), "geom": nm(O.mjOBJ_GEOM, m.ngeom),
-            "joint": nm(O.mjOBJ_JOINT, m.njnt), "actuator": nm(O.mjOBJ_ACTUATOR, m.nu),
-            "camera": nm(O.mjOBJ_CAMERA, m.ncam), "dof": dof_name,
+            "body": nm(O.mjOBJ_BODY, m.nbody),
+            "geom": nm(O.mjOBJ_GEOM, m.ngeom),
+            "joint": nm(O.mjOBJ_JOINT, m.njnt),
+            "actuator": nm(O.mjOBJ_ACTUATOR, m.nu),
+            "camera": nm(O.mjOBJ_CAMERA, m.ncam),
+            "dof": dof_name,
             "key_bodies": self.kb_names,
             "key_geoms": [mujoco.mj_id2name(m, O.mjOBJ_GEOM, int(g)) for g in self.kg],
         }
@@ -380,32 +445,41 @@ def run_and_log(case_mod, seed, out_dir, key_bodies=None, energy_flag=False, sav
     arrays = lg.finalize()
     m = lg.m
     meta = {
-        "seed": int(seed), "case": str(case_path or getattr(case_mod, "__file__", "?")),
-        "n_rows": int(len(arrays["time"])), "timestep": float(m.opt.timestep),
-        "state_hash": res.get("state_hash"), "segment_hash": res.get("segment_hash"),
-        "log_digest": digest_arrays(arrays), "energy_flag": bool(energy_flag),
+        "seed": int(seed),
+        "case": str(case_path or getattr(case_mod, "__file__", "?")),
+        "n_rows": len(arrays["time"]),
+        "timestep": float(m.opt.timestep),
+        "state_hash": res.get("state_hash"),
+        "segment_hash": res.get("segment_hash"),
+        "log_digest": digest_arrays(arrays),
+        "energy_flag": bool(energy_flag),
         "wall_seconds_run_and_log": wall,
-        "mujoco": mujoco.__version__, "numpy": np.__version__,
+        "mujoco": mujoco.__version__,
+        "numpy": np.__version__,
         "names": lg.names(),
         "geom_char_size": [None if not np.isfinite(x) else float(x) for x in geom_char_size(m)],
         "body_driven": driven_bodies(m).astype(bool).tolist(),
-        "body_static": lg.static.tolist(), "geom_body": [int(b) for b in m.geom_bodyid],
-        "warning_names": WARNING_NAMES, "cnstr_names": {str(k): v for k, v in CNSTR_NAMES.items()},
-        "opt_iterations": int(m.opt.iterations), "gravity": [float(x) for x in lg.grav],
+        "body_static": lg.static.tolist(),
+        "geom_body": [int(b) for b in m.geom_bodyid],
+        "warning_names": WARNING_NAMES,
+        "cnstr_names": {str(k): v for k, v in CNSTR_NAMES.items()},
+        "opt_iterations": int(m.opt.iterations),
+        "gravity": [float(x) for x in lg.grav],
         "controller": lg.controller,
-        "run_result": {k: v for k, v in res.items() if k not in ("_arrays",) and _jsonable(v)},
+        "run_result": {k: v for k, v in res.items() if k != "_arrays" and _jsonable(v)},
     }
     if save:
         npz.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(npz, **arrays)
         js.write_text(json.dumps(meta, indent=1, sort_keys=True))
         import zlib
+
         Path(str(mjb) + ".gz").write_bytes(zlib.compress(mjb.read_bytes(), 6))
         mjb.unlink()
     return arrays, meta
 
 
-def _jsonable(v):
+def _jsonable(v) -> bool | None:
     try:
         json.dumps(v)
         return True
@@ -417,6 +491,7 @@ def load_model(log):
     """MjModel of a logged run (saved as seed_XXXX.mjb.gz, or .mjb)."""
     import tempfile
     import zlib
+
     p = log.mjb_path
     if p.exists():
         return mujoco.MjModel.from_binary_path(str(p))
@@ -430,7 +505,7 @@ def load_model(log):
 class Log:
     """Loaded log of one seed: attribute access to every npz array plus `.meta`, `.model()`, helpers."""
 
-    def __init__(self, out_dir, seed=None):
+    def __init__(self, out_dir, seed=None) -> None:
         base = Path(out_dir)
         if (base / "log").is_dir():
             base = base / "log"
@@ -502,7 +577,8 @@ class Log:
             s, rest = s.split("[", 1)
             idx = [t.strip() for t in rest.rstrip("]").split(",") if t.strip()]
         derived = {
-            "energy": lambda: self.a["mech_energy"], "mech_energy": lambda: self.a["mech_energy"],
+            "energy": lambda: self.a["mech_energy"],
+            "mech_energy": lambda: self.a["mech_energy"],
             "kinetic_energy": lambda: self.a["kinetic_energy"],
             "max_penetration_mm": lambda: self.max_pen * 1e3,
             "penetration": lambda: self.max_pen * 1e3,
@@ -516,8 +592,10 @@ class Log:
         elif s in self.a and self.a[s].shape[:1] == (self.T,):
             arr = np.asarray(self.a[s], float)
         else:
-            raise SystemExit(f"unknown quantity '{spec}'; derived: {sorted(derived)}; arrays: "
-                             f"{sorted(k for k, v in self.a.items() if v.shape[:1] == (self.T,))}")
+            raise SystemExit(
+                f"unknown quantity '{spec}'; derived: {sorted(derived)}; arrays: "
+                f"{sorted(k for k, v in self.a.items() if v.shape[:1] == (self.T,))}"
+            )
         names = self.names
         lookup = {}
         if s.startswith("body_"):
@@ -529,7 +607,7 @@ class Log:
         elif s.startswith("geom_"):
             lookup = {n: i for i, n in enumerate(names["key_geoms"])}
         for t in idx:
-            i = int(t) if t.lstrip("-").isdigit() else lookup[t] if t in lookup else None
+            i = int(t) if t.lstrip("-").isdigit() else lookup.get(t)
             if i is None:
                 raise SystemExit(f"index '{t}' of '{spec}' not understood; known names: {sorted(lookup)}")
             arr = arr[:, i] if arr.ndim == 2 else arr[:, i, ...]

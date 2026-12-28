@@ -1,0 +1,24 @@
+# Tags a new version of a framework (<framework id>-v<version>) on the commit that brought it to main; the rules are in
+# tools/tag_frameworks.py.  Earlier versions are tagged by hand: python3 tools/tag_frameworks.py --all --push
+name: tag frameworks
+on:
+  push:
+    branches: [main]
+    paths: [frameworks/*/framework.json]
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: tag-frameworks
+  cancel-in-progress: false
+jobs:
+  tag:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # push the tag
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the history and the tags
+      - run: python3 tools/tag_frameworks.py --push

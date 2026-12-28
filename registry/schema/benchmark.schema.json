@@ -2,12 +2,13 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://solvesim2real.com/schema/benchmark.schema.json",
   "title": "Seed benchmark: one open robot-simulation evaluation and its cases",
-  "description": "One file per benchmark, registry/benchmarks/<id>.json. Deliberately permissive: only id, name and cases[].id are required, extra fields are kept and ignored. Each case is one simulation that needs to be verified.",
+  "description": "One file per benchmark, registry/benchmarks/<id>.json. Deliberately permissive: only id, name, activity and cases[].id are required, extra fields are kept and ignored. Each case is one simulation that needs to be verified.",
   "type": "object",
   "required": [
     "id",
     "name",
-    "cases"
+    "cases",
+    "activity"
   ],
   "properties": {
     "id": {
@@ -241,6 +242,37 @@
             "string",
             "null"
           ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "activity": {
+      "type": "object",
+      "description": "Whether a correction sent upstream is likely to be merged; it sets the order in which benchmarks are suggested (registry/README.md, Priority). Judged by a maintainer from the last 90 days of the benchmark's repository and its simulator's.",
+      "required": [
+        "status",
+        "checked"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "active",
+            "internal_activity",
+            "dormant"
+          ],
+          "description": "active: commits, and corrections from outside merged; internal_activity: commits, but no merged outside correction found; dormant: neither"
+        },
+        "checked": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "the day it was judged"
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "what the label rests on"
         }
       },
       "additionalProperties": false

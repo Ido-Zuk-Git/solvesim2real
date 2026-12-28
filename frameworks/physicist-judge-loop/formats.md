@@ -17,12 +17,12 @@ Numbers written "default N" below are defaults from `pjl/config.json`.
 | `## Scene commands` | Uplift | Contract for `$RUN`, `$CLONE`, `$VIDEO`, `$UPSTREAM`, `$PY` |
 | `## sim/version.json` | Uplift | Pinned commit, engine, device, determinism, paths |
 | `## candidates.md` | Scout | `Top:` line, `## Cnn` entries, `## Parked` |
-| `## case.md` | Investigator | `id`, `simulator`, `scene`, `kind`, `claim`, `bug_location`, `bug`, `parts`, `demo_correction`, `evidence`, `why_problem`, `why_reality`, `sources`, `strongest_objection`, `flips`, `alternatives`, `reproduce` |
+| `## case.md` | Investigator | `id`, `simulator`, `scene`, `kind`, `claim`, `title` (optional), `bug_location`, `bug`, `parts`, `demo_correction`, `evidence`, `why_problem`, `why_reality`, `sources`, `strongest_objection`, `flips`, `alternatives`, `reproduce` |
 | `## explanation.html` | Investigator | Sections `map`, `roadmap`, `see`, `physics`, `algorithm`, `gap`, `alternatives`, `fix`, `open`, `sources`; Figure 1, 3-level steps, 4 checks |
 | `## verdict.md` | Orchestrator | `ACCEPT <id> \| BASE yes/no`, `REJECT <id>`, or `STOP` |
 | `## review.md` | Judge (return) | Section-by-section defects in `explanation.html` |
 | `## ruling.md` | Judge | `reran`, `explanation_check`, `sources_check`, `alternatives_tried`, `answers` (Q1–Q8), `flips`, `overall`, `deciding_reason`, `open_doubts` |
-| `## fix.md` | Corrector | `case`, `level`, `patch`, `upstream_status`, `tests`, `generality`, `cost`, `correctness`, `interactions`, `video`, `balance`, `pr_text`, `review_answers` |
+| `## fix.md` | Corrector | `case`, `level`, `patch`, `stand_in`, `upstream_status`, `tests`, `generality`, `cost`, `correctness`, `interactions`, `video`, `balance`, `pr_text`, `review_answers`, `hold_answers` |
 | `## fix_review.md` | Reviewer | `answers` (F1–F5), `outcome`, `points`, `checks_run` |
 | `## send_verdict.md` | Orchestrator | `SEND <fix-id>` or `HOLD <fix-id>: <reason>` |
 | `## history.md entry` | Orchestrator | Per-round summary (`case`, `parts`, `outcome`, `reason`, `fix`, `send`) |
@@ -161,7 +161,8 @@ full simulated state at every step: equal runs give equal hashes when the scene 
 `matches_baseline` (null without a baseline entry; when the scene is not deterministic: every scene
 metric inside its baseline range), `scene_metrics` (`{name: scalar}`, including
 the success metric), `wall_s` (wall time of the simulation process) and `peak_rss_mb` (its peak
-resident memory), and `logs` (null with `--no-log`). Unless `--no-log`, `DIR/log/` holds the full
+resident memory), and `logs` (null with `--no-log`); optionally `steps`, the number of simulation steps in `wall_s` (`cost.py`
+then refuses to compare two runs of different length). Unless `--no-log`, `DIR/log/` holds the full
 state log, **self-describing**: a description file names every array, its shape, its units and its
 column or element names (joints, bodies, contacts, ...), so that a reader never hard-codes a
 dimension; plus whatever the video command needs to re-render the run (for example the model as
@@ -206,6 +207,11 @@ it, and `--base none` brings it back inside.
  "python": "<the environment's interpreter, relative to the workspace or absolute>",
  "clone": "sim/<simulator>", "baseline": "sim/baseline-<c12>.json"}
 ```
+When the scene also uses code or models of another repository (a benchmark that keeps its tasks, controllers or assets in
+its own), that one is a **companion**, pinned like the simulator:
+`"companions": [{"name": "<name>", "repo": "<upstream url>", "branch": "<default branch>", "commit": "<full sha>", "clone": "sim/<name>"}]`.
+`$RUN` loads it at that commit and checks so. `--diff` patches the simulator only, so a cause in a companion is corrected in
+the measurements by a stand-in (`fix.md`, `## stand_in`).
 Further fields the commands need (an import name, a launcher) may be added; the commands document
 them in their own help.
 
@@ -238,7 +244,7 @@ Top: C<nn> — <one line: why this one first>
 
 ## Parked
 - <suspected bug inside the engine's compiled code that cannot be probed through the simulator, one line, with where it was seen (only when `engine_in_export` is false)>
-- <known: a finding of another run (`known_findings` in `SIMULATION.json`) already sent upstream, whose diff you read and found to correct the same cause, that acts in this scene: its id, its pull request, and what it does here>
+- <known: a finding of another run (`known_findings` in `SIMULATION.json`), or an open pull request of the simulator, already sent upstream, whose diff you read and found to correct the same cause, that acts in this scene: its id, its pull request, and what it does here>
 ````
 
 ## case.md
@@ -263,6 +269,10 @@ Short fields: numbers and pointers to evidence or sources, no essay text. A fiel
 
 ## claim
 <ONE line, plain words, for the human>
+
+## title
+<Optional: a short title for the finding, when the candidate's no longer fits (a number or a cause that the case corrected). The
+published record takes it instead of the candidate's.>
 
 ## bug_location
 <path/to/file.py:LINE> (several separated by "; ")
@@ -297,6 +307,7 @@ Only the bug: <why nothing else changes>. Only a demo: <what a real fix would st
 
 ## flips
 <the line `flip.py` printed; the command is in `## reproduce`>
+<only when an open upstream pull request changes the result: with <URL> applied: <the line `flip.py` printed>>
 
 ## alternatives
 - intended or documented behavior | <what we would see if true> | <test, number, evidence file or [S#]> | refuted
@@ -318,7 +329,10 @@ $VIDEO $CASE/runs/as_is $CASE/runs/corrected --out $CASE/evidence/key.mp4 --cam 
 
 Every reproduce command takes its output path as an argument (`--out`, `--angles`, a script
 argument), under `$CASE/runs/` or `$CASE/evidence/`, never a fixed path inside a script: the
-Judge re-runs the commands with those paths redirected to `$CASE/runs/judge/`. Write `## reproduce`
+Judge re-runs the commands with those paths redirected to `$CASE/runs/judge/`. Every script the block names lies in
+`evidence/` (`runs/` is not published), runs under `$PY` when it imports anything but the standard library (`python3` does not
+have the simulator's packages), and has no name of a standard Python module (`copy.py`, `statistics.py`: another script's
+`import` would find it). `python3 pjl/reproduce.py $CASE` checks all this. Write `## reproduce`
 commands so they run cleanly in `bash` (on `zsh`, see `README.md`, "Shell note (zsh)").
 
 Evidence lines: one per file, five fields separated by `|` (no `|` inside a field); the file
@@ -534,7 +548,7 @@ uses the day the file was last written. Only the verdict line and that date are 
 
 ```markdown
 # Review <scene>-RNN
-- <section id> | <what fails: diagram, equation, number, source, text limit or standard> | <what is right or required>
+- <section id, or `case.md ## <field>`: a gap in the case or its alternatives counts too> | <what fails: diagram, equation, number, source, text limit or standard> | <what is right or required>
 ```
 
 ## ruling.md
@@ -554,6 +568,7 @@ starts with `correct` or `errors found` on its first line.
 <correct | errors found>
 returned to the Investigator: <no | yes>
 - <each remaining error: section id, what is wrong, what is right>
+- minor: <section id> | <a small display defect that misleads nobody> | <what is right> (the Corrector puts it right)
 
 ## sources_check
 - S1 | <confirmed | not confirmed: what the source actually says | not opened: why>
@@ -575,6 +590,7 @@ returned to the Investigator: <no | yes>
 
 ## flips
 <the line `flip.py` printed in the Judge's own test, on seeds or variants the case did not use>
+<only when an open upstream pull request changes the result: with <URL> applied: <the line `flip.py` printed>>
 
 ## overall
 <bug | not a bug>
@@ -605,9 +621,17 @@ Branch `pjl/<scene>-FNN` in `pjl/fixes/runs/upstream` (and/or the engine clone `
 <the patch>
 ```
 <If the fix is in the engine: what fix.diff holds instead (the simulator-side stand-in, or "empty").>
+<If the fix is in a companion repository (sim/version.json): the branch is in `pjl/fixes/runs/<companion>`, based on that
+repository's commit; the patch above is `send.diff`, what the pull request changes.>
+
+## stand_in
+<Only when `send.diff` exists: how fix.diff gives the scene the same behaviour as send.diff, and the evidence that the two are
+equivalent: the compiled models compared value by value, equal state hashes over the seeds of the case, and every path on
+which the two could differ (a model that is saved and restored, a reset, another robot or asset), with commands.>
 
 ## upstream_status
 <Upstream head at fix time (commit <sha>): the pinned commit, or what changed since in the files of each part and whether the part is still there. Related issues/PRs with links, or "none found" and what you searched.>
+- open PR <URL> | <the files both change> | <merges cleanly | conflicts in ...> | <the new tests of both on the merged code: pass | which fail | not needed: why>
 
 ## tests
 <The `suite.py` command and its line: counts before and after, every changed test; any new test.>
@@ -637,10 +661,13 @@ measurement and each earlier approved case's key measurement, with commands and 
 measured need, or "none".>
 
 ## pr_text
-<Title on the first line, then the body, in upstream's style.>
+<Title on the first line, then the body, in upstream's style. It gives the counts and directions of every flip test: the case's and the Judge's.>
 
 ## review_answers
 <Only after a return: one line per point of fix_review.md: <n> | <what you did> | <evidence: file, command or section>>
+
+## hold_answers
+<Only after a HOLD that asked for a change (hold.md): one line per thing asked: <in your words> | <what you did, or why not> | <evidence>>
 ````
 
 ## fix_review.md (Reviewer)
@@ -670,6 +697,9 @@ returned before: <no | yes>
 1. <what must change or be shown> | <open | answered | not answered>
 2. <...> | <...>
 
+## remarks
+<For the human, none of them blocking: what you would tell them before they reply SEND, or "none".>
+
 ## checks_run
 ```bash
 <every command you ran, in order, each followed by a comment with its result in one line>
@@ -680,7 +710,7 @@ returned before: <no | yes>
 
 After the Reviewer approves, the orchestrator builds the fix card (`python3 pjl/card.py --fix
 pjl/fixes/<fix-id>` -> `send_card.html`: the before/after video made with the fix, the case's
-explanation, `fix.diff`, the Reviewer's F1-F5, `## cost`, `## level` and `## pr_text` of `fix.md`)
+explanation, `fix.diff` (or `send.diff` with its stand-in), the Reviewer's F1-F5, `## cost`, `## level` and `## pr_text` of `fix.md`)
 and shows it to the human. The reply is one line, written verbatim to
 `pjl/fixes/<fix-id>/send_verdict.md`:
 
@@ -690,7 +720,9 @@ HOLD <fix-id>: <reason>
 ```
 `SEND`: the human verified the finding and this correction and allows the upstream PR. It is then
 opened by the human, or by the orchestrator only on the human's explicit instruction, from the
-human's account. `HOLD`: not sent; the reason is kept. A later decision is appended as a new line
+human's account. `HOLD`: not sent; the reason is kept. When the reason names something to change, `python3 pjl/hold.py --fix
+<fix-id>` moves the review and this file to `held/NN/` and writes the reason to `hold.md` (`## change`); the changed fix is
+reviewed again and gets its own reply, so this file starts anew. A later decision is appended as a new line
 (the last line counts). Without a `SEND` line, no upstream PR may be opened and none may be
 recorded (SolveSim2Real's validator refuses it). This is the human verification of the correction
 in the SolveSim2Real framework contract; `verdict.md` (ACCEPT) is the verification of the finding.
@@ -720,7 +752,7 @@ Nothing is sent without the user's go-ahead; `--recheck` cleans the edited text 
 - outcome: <accepted | rejected by the human | not a bug (Judge) | minor: real, flips no result (Judge or Investigator) | withdrawn (Investigator) | blocked (<role>)>
 - reason: <verbatim: the human's reason ("none given" if none), the Judge's deciding_reason, or the first line of WITHDRAWN.md / BLOCKED.md; "-" if accepted>
 - fix: <scene>-FNN approved | <scene>-FNN rejected by the Reviewer: <the first `no` row's reason> | <scene>-FNN blocked (<role>) | none
-- send: SEND | HOLD: <reason, verbatim> | not asked (no approved fix)
+- send: SEND | HOLD: <reason, verbatim> | HOLD: <reason, verbatim>, changed, then SEND | not asked (no approved fix)
 ```
 
 ## lessons.md line
