@@ -1,0 +1,10 @@
+seed 0 demo 0: free coast 1.20 s, door 1.02 -> 1.48 rad, from t = 7.50 s
+seed 1 demo 6: free coast 0.60 s, door 0.45 -> 0.74 rad, from t = 5.40 s
+seed 2 demo 7: free coast 0.45 s, door 0.62 -> 0.87 rad, from t = 3.90 s
+seed 3 demo 9: free coast 0.65 s, door 0.55 -> 0.76 rad, from t = 7.30 s
+seed 4 demo 11: free coast 0.40 s, door 0.46 -> 0.57 rad, from t = 3.85 s
+seed 5 demo 13: free coast 1.00 s, door 1.10 -> 1.54 rad, from t = 13.05 s
+seed 9 demo 19: free coast 0.35 s, door 0.65 -> 0.83 rad, from t = 5.05 s
+seed 10 demo 20: free coast 1.30 s, door 0.65 -> 1.02 rad, from t = 4.80 s
+seed 12 demo 22: free coast 1.65 s, door 0.86 -> 1.15 rad, from t = 7.25 s
+seed 15 demo 28: free coast 0.95 s, door 0.95 -> 1.24 rad, from t = 6.10 s

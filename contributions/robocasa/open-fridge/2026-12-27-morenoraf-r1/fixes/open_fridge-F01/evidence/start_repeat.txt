@@ -1,0 +1,8 @@
+      4 4956f87242a6b2c1 START FreezeIceTray 2 free joints [6.52, -1.595, 0.946]
+      2 4956f87242a6b2c1 START FreezeIceTray 2 free joints [6.52, -2.997, 0.946]
+      3 4956f87242a6b2c1 START PickPlaceCounterToSink 3 free joints [2.036, -0.567, 0.988, 2.007, -0.15, 0.938]
+      3 4956f87242a6b2c1 START PickPlaceCounterToSink 3 free joints [3.158, -0.567, 0.988, 3.129, -0.15, 0.938]
+      4 nodiff START FreezeIceTray 2 free joints [6.52, -1.595, 0.946]
+      2 nodiff START FreezeIceTray 2 free joints [6.52, -2.997, 0.946]
+      4 nodiff START PickPlaceCounterToSink 3 free joints [2.036, -0.567, 0.988, 2.007, -0.15, 0.938]
+      2 nodiff START PickPlaceCounterToSink 3 free joints [3.158, -0.567, 0.988, 3.129, -0.15, 0.938]

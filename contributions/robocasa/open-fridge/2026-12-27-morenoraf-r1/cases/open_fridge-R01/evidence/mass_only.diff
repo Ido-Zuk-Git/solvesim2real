@@ -1,0 +1,60 @@
+diff --git a/robocasa/models/fixtures/fridge.py b/robocasa/models/fixtures/fridge.py
+index ba86b8be..3ea662eb 100644
+--- a/robocasa/models/fixtures/fridge.py
++++ b/robocasa/models/fixtures/fridge.py
+@@ -4,6 +4,10 @@ import robosuite.utils.transform_utils as T
+ from robocasa.utils.object_utils import obj_inside_of, get_fixture_to_point_rel_offset
+ from robosuite.utils.mjcf_utils import string_to_array as s2a
+ 
++# Mass of a door per area of its face [kg/m2]: a 1.276 x 0.695 m door of 13.45 kg carrying the 18.53 kg food load
++# of the maker's door test (Kapadia et al., IJRTE 8(2), 2019).
++DOOR_MASS_PER_AREA = 36.06
++
+ 
+ class Fridge(Fixture):
+     """
+@@ -16,6 +20,7 @@ class Fridge(Fixture):
+         super().__init__(
+             xml=xml, name=name, duplicate_collision_geoms=False, *args, **kwargs
+         )
++        self._set_door_mass()
+         self._fridge_door_joint_names = []
+         self._freezer_door_joint_names = []
+         self._drawer_joint_names = []
+@@ -36,6 +41,36 @@ class Fridge(Fixture):
+             reg_name for reg_name in self._regions.keys() if "freezer" in reg_name
+         ]
+ 
++    def _hinged_doors(self):
++        """(body, joint) of every door that turns about a vertical hinge"""
++        for body in self.worldbody.iter("body"):
++            for joint in body.findall("joint"):
++                if joint.get("type") == "hinge" and abs(s2a(joint.get("axis"))[2]) > 0.9:
++                    yield body, joint
++
++    def _set_door_mass(self):
++        """Give each door the mass of a real one of its size, instead of that of solid blocks of water's density."""
++        for body, _ in self._hinged_doors():
++            solids, volume, low, high = [], 0.0, np.full(3, np.inf), np.full(3, -np.inf)
++            for geom in body.iter("geom"):
++                if geom.get("class") != "collision" and geom.get("group") != "0":
++                    continue
++                size = s2a(geom.get("size"))
++                if geom.get("type") == "box":
++                    half, vol = size, 8 * np.prod(size)
++                elif geom.get("type") == "cylinder":
++                    half, vol = size[[0, 0, 1]], 2 * np.pi * size[0] ** 2 * size[1]
++                else:
++                    raise ValueError(f"unexpected door solid {geom.get('type')}")
++                rot = T.quat2mat(T.convert_quat(s2a(geom.get("quat", "1 0 0 0")), to="xyzw"))
++                extent, pos = np.abs(rot) @ half, s2a(geom.get("pos", "0 0 0"))
++                low, high = np.minimum(low, pos - extent), np.maximum(high, pos + extent)
++                volume += vol
++                solids.append(geom)
++            face = (high[0] - low[0]) * (high[2] - low[2])
++            for geom in solids:
++                geom.set("density", str(DOOR_MASS_PER_AREA * face / volume))
++
+     def get_reset_regions(
+         self,
+         env,

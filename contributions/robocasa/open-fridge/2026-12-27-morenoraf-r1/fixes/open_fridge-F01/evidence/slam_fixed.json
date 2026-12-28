@@ -1,0 +1,666 @@
+[
+{
+"fridge": "Refrigerator031",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0106,
+"end_0.3": -0.0005,
+"min_0.3": -0.0082
+},
+{
+"fridge": "Refrigerator031",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0083,
+"end_0.3": 0.114,
+"min_0.3": 0.114
+},
+{
+"fridge": "Refrigerator032",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.0079,
+"end_0.3": 0.0798,
+"min_0.3": 0.0798
+},
+{
+"fridge": "Refrigerator033",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0076,
+"end_0.3": 0.1376,
+"min_0.3": 0.1376
+},
+{
+"fridge": "Refrigerator033",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0071,
+"end_0.3": 0.1396,
+"min_0.3": 0.1396
+},
+{
+"fridge": "Refrigerator034",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0078,
+"end_0.3": 0.0877,
+"min_0.3": 0.0877
+},
+{
+"fridge": "Refrigerator035",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0074,
+"end_0.3": 0.1396,
+"min_0.3": 0.1396
+},
+{
+"fridge": "Refrigerator035",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0083,
+"end_0.3": 0.1245,
+"min_0.3": 0.1245
+},
+{
+"fridge": "Refrigerator036",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.0052,
+"end_0.3": -0.0003,
+"min_0.3": -0.0031
+},
+{
+"fridge": "Refrigerator037",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0061,
+"end_0.3": 0.1344,
+"min_0.3": 0.1344
+},
+{
+"fridge": "Refrigerator037",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0067,
+"end_0.3": 0.1264,
+"min_0.3": 0.1264
+},
+{
+"fridge": "Refrigerator038",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0071,
+"end_0.3": 0.0939,
+"min_0.3": 0.0939
+},
+{
+"fridge": "Refrigerator039",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0085,
+"end_0.3": 0.1387,
+"min_0.3": 0.1387
+},
+{
+"fridge": "Refrigerator039",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0072,
+"end_0.3": 0.1385,
+"min_0.3": 0.1385
+},
+{
+"fridge": "Refrigerator040",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0091,
+"end_0.3": -0.0005,
+"min_0.3": -0.008
+},
+{
+"fridge": "Refrigerator040",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0091,
+"end_0.3": 0.1023,
+"min_0.3": 0.1023
+},
+{
+"fridge": "Refrigerator041",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0073,
+"end_0.3": 0.1294,
+"min_0.3": 0.1294
+},
+{
+"fridge": "Refrigerator041",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0086,
+"end_0.3": 0.1114,
+"min_0.3": 0.1114
+},
+{
+"fridge": "Refrigerator042",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.0084,
+"end_0.3": -0.0003,
+"min_0.3": -0.0049
+},
+{
+"fridge": "Refrigerator043",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0103,
+"end_0.3": 0.1314,
+"min_0.3": 0.1314
+},
+{
+"fridge": "Refrigerator043",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0006,
+"min_1.0": -0.0095,
+"end_0.3": 0.1359,
+"min_0.3": 0.1359
+},
+{
+"fridge": "Refrigerator044",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0006,
+"min_1.0": -0.0107,
+"end_0.3": -0.0006,
+"min_0.3": -0.009
+},
+{
+"fridge": "Refrigerator044",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0095,
+"end_0.3": 0.1096,
+"min_0.3": 0.1096
+},
+{
+"fridge": "Refrigerator045",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.0073,
+"end_0.3": -0.0003,
+"min_0.3": -0.0048
+},
+{
+"fridge": "Refrigerator046",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0088,
+"end_0.3": 0.1371,
+"min_0.3": 0.1371
+},
+{
+"fridge": "Refrigerator046",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0078,
+"end_0.3": 0.1375,
+"min_0.3": 0.1375
+},
+{
+"fridge": "Refrigerator047",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0093,
+"end_0.3": 0.13,
+"min_0.3": 0.13
+},
+{
+"fridge": "Refrigerator047",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.01,
+"end_0.3": 0.1208,
+"min_0.3": 0.1208
+},
+{
+"fridge": "Refrigerator048",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0082,
+"end_0.3": 0.0772,
+"min_0.3": 0.0772
+},
+{
+"fridge": "Refrigerator049",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.005,
+"end_0.3": -0.0003,
+"min_0.3": -0.0042
+},
+{
+"fridge": "Refrigerator050",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0102,
+"end_0.3": 0.1288,
+"min_0.3": 0.1288
+},
+{
+"fridge": "Refrigerator050",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0092,
+"end_0.3": 0.1105,
+"min_0.3": 0.1105
+},
+{
+"fridge": "Refrigerator051",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.0082,
+"end_0.3": -0.0003,
+"min_0.3": -0.0048
+},
+{
+"fridge": "Refrigerator052",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0096,
+"end_0.3": 0.1294,
+"min_0.3": 0.1294
+},
+{
+"fridge": "Refrigerator052",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0089,
+"end_0.3": 0.111,
+"min_0.3": 0.111
+},
+{
+"fridge": "Refrigerator053",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.0085,
+"end_0.3": -0.0003,
+"min_0.3": -0.0051
+},
+{
+"fridge": "Refrigerator054",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.0074,
+"end_0.3": -0.0003,
+"min_0.3": -0.0048
+},
+{
+"fridge": "Refrigerator055",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.0079,
+"end_0.3": 0.0713,
+"min_0.3": 0.0713
+},
+{
+"fridge": "Refrigerator056",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0076,
+"end_0.3": 0.0858,
+"min_0.3": 0.0858
+},
+{
+"fridge": "Refrigerator057",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.0084,
+"end_0.3": 0.0687,
+"min_0.3": 0.0687
+},
+{
+"fridge": "Refrigerator058",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.0076,
+"end_0.3": -0.0003,
+"min_0.3": -0.0041
+},
+{
+"fridge": "Refrigerator059",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0089,
+"end_0.3": -0.0004,
+"min_0.3": -0.0075
+},
+{
+"fridge": "Refrigerator059",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0084,
+"end_0.3": 0.1141,
+"min_0.3": 0.1141
+},
+{
+"fridge": "Refrigerator060",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0003,
+"min_1.0": -0.0077,
+"end_0.3": -0.0003,
+"min_0.3": -0.0046
+},
+{
+"fridge": "Refrigerator061",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0006,
+"min_1.0": -0.0068,
+"end_0.3": 0.1364,
+"min_0.3": 0.1364
+},
+{
+"fridge": "Refrigerator061",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0006,
+"min_1.0": -0.0078,
+"end_0.3": 0.1364,
+"min_0.3": 0.1364
+},
+{
+"fridge": "Refrigerator062",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0096,
+"end_0.3": 0.1306,
+"min_0.3": 0.1306
+},
+{
+"fridge": "Refrigerator062",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0088,
+"end_0.3": 0.1194,
+"min_0.3": 0.1194
+},
+{
+"fridge": "Refrigerator063",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0087,
+"end_0.3": 0.1164,
+"min_0.3": 0.1164
+},
+{
+"fridge": "Refrigerator063",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0098,
+"end_0.3": 0.1253,
+"min_0.3": 0.1253
+},
+{
+"fridge": "Refrigerator064",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0067,
+"end_0.3": 0.1423,
+"min_0.3": 0.1423
+},
+{
+"fridge": "Refrigerator064",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.007,
+"end_0.3": 0.1419,
+"min_0.3": 0.1419
+},
+{
+"fridge": "Refrigerator065",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0006,
+"min_1.0": -0.0084,
+"end_0.3": 0.1356,
+"min_0.3": 0.1356
+},
+{
+"fridge": "Refrigerator065",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0085,
+"end_0.3": 0.1346,
+"min_0.3": 0.1346
+},
+{
+"fridge": "Refrigerator066",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0078,
+"end_0.3": 0.1367,
+"min_0.3": 0.1367
+},
+{
+"fridge": "Refrigerator066",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0078,
+"end_0.3": 0.1367,
+"min_0.3": 0.1367
+},
+{
+"fridge": "Refrigerator067",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0084,
+"end_0.3": 0.0794,
+"min_0.3": 0.0794
+},
+{
+"fridge": "Refrigerator068",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0089,
+"end_0.3": 0.1354,
+"min_0.3": 0.1354
+},
+{
+"fridge": "Refrigerator068",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0075,
+"end_0.3": 0.1353,
+"min_0.3": 0.1353
+},
+{
+"fridge": "Refrigerator072",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0105,
+"end_0.3": 0.1288,
+"min_0.3": 0.1288
+},
+{
+"fridge": "Refrigerator072",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0093,
+"end_0.3": 0.1117,
+"min_0.3": 0.1117
+},
+{
+"fridge": "Refrigerator076",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0089,
+"end_0.3": 0.1054,
+"min_0.3": 0.1054
+},
+{
+"fridge": "Refrigerator076",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0102,
+"end_0.3": 0.131,
+"min_0.3": 0.131
+},
+{
+"fridge": "Refrigerator077",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0096,
+"end_0.3": 0.1355,
+"min_0.3": 0.1355
+},
+{
+"fridge": "Refrigerator077",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0056,
+"end_0.3": 0.1351,
+"min_0.3": 0.1351
+},
+{
+"fridge": "Refrigerator078",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0074,
+"end_0.3": 0.1377,
+"min_0.3": 0.1377
+},
+{
+"fridge": "Refrigerator078",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0004,
+"min_1.0": -0.0079,
+"end_0.3": 0.1375,
+"min_0.3": 0.1375
+},
+{
+"fridge": "Refrigerator079",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0076,
+"end_0.3": 0.1367,
+"min_0.3": 0.1367
+},
+{
+"fridge": "Refrigerator079",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0085,
+"end_0.3": 0.1374,
+"min_0.3": 0.1374
+},
+{
+"fridge": "Refrigerator080",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0006,
+"min_1.0": -0.0101,
+"end_0.3": 0.1297,
+"min_0.3": 0.1297
+},
+{
+"fridge": "Refrigerator080",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.01,
+"end_0.3": 0.118,
+"min_0.3": 0.118
+},
+{
+"fridge": "Refrigerator082",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0066,
+"end_0.3": 0.1399,
+"min_0.3": 0.1399
+},
+{
+"fridge": "Refrigerator082",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.007,
+"end_0.3": 0.1411,
+"min_0.3": 0.1411
+},
+{
+"fridge": "Refrigerator083",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0092,
+"end_0.3": 0.1383,
+"min_0.3": 0.1383
+},
+{
+"fridge": "Refrigerator083",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0079,
+"end_0.3": 0.1389,
+"min_0.3": 0.1389
+},
+{
+"fridge": "Refrigerator084",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0088,
+"end_0.3": 0.1355,
+"min_0.3": 0.1355
+},
+{
+"fridge": "Refrigerator084",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0074,
+"end_0.3": 0.1365,
+"min_0.3": 0.1365
+},
+{
+"fridge": "Refrigerator085",
+"joint": "fridge_freezer_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0099,
+"end_0.3": 0.1353,
+"min_0.3": 0.1353
+},
+{
+"fridge": "Refrigerator085",
+"joint": "fridge_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0093,
+"end_0.3": 0.1288,
+"min_0.3": 0.1288
+},
+{
+"fridge": "Refrigerator086",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0086,
+"end_0.3": 0.1377,
+"min_0.3": 0.1377
+},
+{
+"fridge": "Refrigerator086",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.009,
+"end_0.3": 0.1374,
+"min_0.3": 0.1374
+},
+{
+"fridge": "Refrigerator087",
+"joint": "fridge_left_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0083,
+"end_0.3": 0.1315,
+"min_0.3": 0.1315
+},
+{
+"fridge": "Refrigerator087",
+"joint": "fridge_right_door_joint",
+"end_1.0": -0.0005,
+"min_1.0": -0.0079,
+"end_0.3": 0.1319,
+"min_0.3": 0.1319
+}
+]

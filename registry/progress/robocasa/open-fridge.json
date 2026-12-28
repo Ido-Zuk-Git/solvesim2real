@@ -1,0 +1,573 @@
+{
+  "schema_version": 2,
+  "benchmark": "robocasa",
+  "case": "open-fridge",
+  "scene": "open_fridge",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-27-morenoraf-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.5.0",
+        "commit": "664080d92eead3223c80c98c5820112052c11020"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "morenoraf",
+      "status": "finished",
+      "started": "2026-12-27T10:45:33Z",
+      "updated": "2026-12-28T12:20:19Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.3.1",
+        "python": "3.11.18"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-27T10:45:33Z",
+          "ended": "2026-12-27T11:55:33Z",
+          "duration_s": 4200.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-27T10:45:33Z",
+              "end": "2026-12-27T11:55:33Z",
+              "duration_s": 4200.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-27T11:55:52Z",
+          "ended": "2026-12-27T12:59:07Z",
+          "duration_s": 3794.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-27T11:55:52Z",
+              "end": "2026-12-27T12:59:07Z",
+              "duration_s": 3794.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "open_fridge-R01",
+          "status": "done",
+          "started": "2026-12-27T12:59:21Z",
+          "ended": "2026-12-27T14:04:48Z",
+          "duration_s": 3927.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-27T12:59:21Z",
+              "end": "2026-12-27T14:04:48Z",
+              "duration_s": 3927.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "open_fridge-R01",
+          "status": "done",
+          "started": "2026-12-27T14:05:06Z",
+          "ended": "2026-12-27T14:36:56Z",
+          "duration_s": 1910.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-27T14:05:06Z",
+              "end": "2026-12-27T14:36:56Z",
+              "duration_s": 1910.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "open_fridge-R01",
+          "status": "done",
+          "started": "2026-12-27T14:37:12Z",
+          "ended": "2026-12-27T14:46:05Z",
+          "duration_s": 533.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-27T14:37:12Z",
+              "end": "2026-12-27T14:46:05Z",
+              "duration_s": 533.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "open_fridge-R01",
+          "status": "done",
+          "started": "2026-12-27T14:46:05Z",
+          "ended": "2026-12-27T14:47:36Z",
+          "duration_s": 91.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-27T14:46:05Z",
+              "end": "2026-12-27T14:47:36Z",
+              "duration_s": 91.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "open_fridge-R01",
+          "status": "done",
+          "started": "2026-12-28T06:07:46Z",
+          "ended": "2026-12-28T06:08:08Z",
+          "duration_s": 21.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-28T06:07:46Z",
+              "end": "2026-12-28T06:08:08Z",
+              "duration_s": 21.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "open_fridge-R01",
+          "status": "done",
+          "started": "2026-12-28",
+          "ended": "2026-12-28",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "open_fridge-R01",
+          "status": "done",
+          "started": "2026-12-28T06:08:08Z",
+          "ended": "2026-12-28T07:37:15Z",
+          "duration_s": 5347.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-28T06:08:08Z",
+              "end": "2026-12-28T07:37:15Z",
+              "duration_s": 5347.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "open_fridge-R01",
+          "status": "done",
+          "started": "2026-12-28T07:37:15Z",
+          "ended": "2026-12-28T09:06:48Z",
+          "duration_s": 5070.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "return",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-28T07:37:15Z",
+              "end": "2026-12-28T09:06:48Z",
+              "duration_s": 5070.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "open_fridge-R01",
+          "status": "done",
+          "started": "2026-12-28T09:06:48Z",
+          "ended": "2026-12-28T11:32:09Z",
+          "duration_s": 8721.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-28T09:06:48Z",
+              "end": "2026-12-28T11:32:09Z",
+              "duration_s": 8721.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "open_fridge-R01",
+          "status": "done",
+          "started": "2026-12-28T11:32:10Z",
+          "ended": "2026-12-28T12:20:19Z",
+          "duration_s": 2889.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "reject",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-28T11:32:10Z",
+              "end": "2026-12-28T12:20:19Z",
+              "duration_s": 2889.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "open_fridge-R01",
+          "title": "The fridge door: nothing holds it shut, and it is a solid block of up to 98 kg",
+          "claim": "The simulated refrigerator door has no seal and is as heavy as solid blocks of water (up to 104 kg), so a 2 N pull opens it and it coasts on after release; a real door needs about 25 N and weighs about 25 kg with food, and some robot attempts that succeed here would then fail.",
+          "status": "correction_rejected",
+          "explanation": "contributions/robocasa/open-fridge/2026-12-27-morenoraf-r1/cases/open_fridge-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robocasa/open-fridge/2026-12-27-morenoraf-r1/fixes/open_fridge-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": null,
+            "finding_real": true,
+            "finding_date": "2026-12-28",
+            "correction_ok": null,
+            "correction_date": null,
+            "note": null
+          },
+          "correction": {
+            "id": "open_fridge-F01",
+            "status": "rejected",
+            "diff": "contributions/robocasa/open-fridge/2026-12-27-morenoraf-r1/fixes/open_fridge-F01/fix.diff",
+            "branch": null,
+            "review": {
+              "outcome": "reject",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 no F3 yes F4 yes F5 yes; returned once before"
+            },
+            "cost_pct": 2.3,
+            "level": "Cause: RoboCasa's refrigerator models state no door mass and no closing force. The engine then does what it documents."
+          },
+          "upstream_pr": null,
+          "contributor": "morenoraf",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robocasa/open-fridge/2026-12-27-morenoraf-r1/cases/open_fridge-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robocasa/open-fridge/2026-12-27-morenoraf-r1/cases/open_fridge-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robocasa/open-fridge/2026-12-27-morenoraf-r1/fixes/open_fridge-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robocasa/open-fridge/2026-12-27-morenoraf-r1/fixes/open_fridge-F01/fix_review.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "The fridge door: nothing holds it shut, and it is a solid block of up to 98 kg"
+        },
+        {
+          "id": "C02",
+          "title": "Fingers grip the handle with too much friction"
+        },
+        {
+          "id": "C03",
+          "title": "The hand's grip is capped at 20 N per finger and weaker on thin handles"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "The fridge door: nothing holds it shut, and it is a solid block of up to 98 kg",
+            "rank": 1,
+            "kind": "absent physics + wrong parameter",
+            "parts": [
+              "P1 no door seal: no force holds a closed door shut",
+              "P2 solid doors: collision solids without a density get MuJoCo's default 1000 kg/m3"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "Fingers grip the handle with too much friction",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "The hand's grip is capped at 20 N per finger and weaker on thin handles",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "open_fridge-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "absent physics + wrong parameter",
+            "bug_location": "robocasa/models/fixtures/fridge.py:16; robocasa/models/assets/fixtures/fridges/Refrigerator055/model.xml:70",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base yes"
+          }
+        ],
+        "fixes": [
+          {
+            "id": "open_fridge-F01",
+            "case": "open_fridge-R01",
+            "status": "rejected",
+            "level": "Cause: RoboCasa's refrigerator models state no door mass and no closing force. The engine then does what it documents.",
+            "reviewer": "reject",
+            "reviewer_answers": "F1 yes F2 no F3 yes F4 yes F5 yes",
+            "returned_once": true,
+            "send_verdict": null
+          }
+        ]
+      },
+      "results_dir": "contributions/robocasa/open-fridge/2026-12-27-morenoraf-r1",
+      "note": "Stopped by the contributor after one round. The finding was accepted; the correction was rejected on run time only (F2), because episodes of the scene last longer with it. Time per simulated second is not measurably higher. The run used framework 0.5.0, whose cost.py compares whole episodes."
+    }
+  ]
+}
