@@ -28,7 +28,10 @@ corrections and look at every result one spoils; one that does something no real
 gives back more energy than it took) is wrong. Freeze it, then run the flip test once, on the middle third
 (`python3 pjl/flip.py --out <casedir>/runs/flips --base <casedir>/base.diff ...`, README, Tools). A `demo.diff`
 changed after that needs pairs it was not tested on. Judge the flips honestly: did correcting the bug cause them, or an error of the correction, or does only this scene's controller get there
-(check that first when it is cheap)? Recorded inputs that no longer fit the corrected simulator are no objection (README). On `unclear`, add variants or seeds, never of the last third (the Judge's); with none left, use the first third and say so in the case; on `no effect` or `no control`, correct that diff. If the verdict is still not `flips`, stop: write `WITHDRAWN.md` with the first line
+(check that first when it is cheap)? Recorded inputs that no longer fit the corrected simulator are no objection (README). On `unclear`, add variants or seeds, never of the last third (the Judge's); with none left, add the first third.
+Seeds on which the candidate was chosen or the correction settled favour it: give the result on unused seeds first, then the
+pooled one, marked `pooled with <seeds>`, both in `## flips`. When only the pooled result is `flips`, the case goes on and the
+Judge's own test decides; on `no effect` or `no control`, correct that diff. If the verdict is still not `flips`, stop: write `WITHDRAWN.md` with the first line
 `minor: <the line flip.py printed>`, what is wrong and the evidence.
 
 **A finding that depends on an open upstream fix.** When an open pull request acts on the same part, run the flip test also with
