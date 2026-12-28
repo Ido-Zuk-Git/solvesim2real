@@ -1,4 +1,5 @@
 """Regression checks for export.py select_cited(): which files are cited, which copies are dropped, in any order."""
+
 import importlib.util
 import json
 import os
@@ -50,10 +51,7 @@ class SelectCited(unittest.TestCase):
             "cases/c-R01/evidence/probes/other.json": "probe other",
             "cases/c-R01/evidence/notcited.txt": "never cited",
             "cases/c-R01/evidence/omit/secret.txt": "secret",
-            "fixes/c-F01/fix.md": (
-                "Transitive: evidence/transitive.txt\n"
-                "Glob: evidence/g*/g*.txt\n"
-            ),
+            "fixes/c-F01/fix.md": ("Transitive: evidence/transitive.txt\nGlob: evidence/g*/g*.txt\n"),
             "fixes/c-F01/evidence/transitive.txt": "transitive",
             "fixes/c-F01/evidence/fix_extra.txt": "extra",
             "fixes/c-F01/evidence/g1/g1a.txt": "glob one",
@@ -70,22 +68,26 @@ class SelectCited(unittest.TestCase):
     def test_selection_on_representative_set(self):
         with tempfile.TemporaryDirectory() as t:
             sources = self.make_sources(Path(t))
-            left_out = lambda rel: "/omit/" in rel
-            got = export.select_cited(sources, left_out)
-        self.assertEqual(got, sorted([
-            "cases/c-R01/case.md",
-            "cases/c-R01/unique.txt",
-            "cases/c-R01/evidence/data.json",
-            "cases/c-R01/evidence/traces/t1.json",
-            "cases/c-R01/evidence/traces/deep/t2.json",
-            "cases/c-R01/evidence/dups/a.json",
-            "cases/c-R01/evidence/line/line.txt",
-            "cases/c-R01/evidence/probes/s1_a.json",
-            "fixes/c-F01/fix.md",
-            "fixes/c-F01/evidence/transitive.txt",
-            "fixes/c-F01/evidence/g1/g1a.txt",
-            "fixes/c-F01/evidence/fix_extra.txt",
-        ]))
+            got = export.select_cited(sources, lambda rel: "/omit/" in rel)
+        self.assertEqual(
+            got,
+            sorted(
+                [
+                    "cases/c-R01/case.md",
+                    "cases/c-R01/unique.txt",
+                    "cases/c-R01/evidence/data.json",
+                    "cases/c-R01/evidence/traces/t1.json",
+                    "cases/c-R01/evidence/traces/deep/t2.json",
+                    "cases/c-R01/evidence/dups/a.json",
+                    "cases/c-R01/evidence/line/line.txt",
+                    "cases/c-R01/evidence/probes/s1_a.json",
+                    "fixes/c-F01/fix.md",
+                    "fixes/c-F01/evidence/transitive.txt",
+                    "fixes/c-F01/evidence/g1/g1a.txt",
+                    "fixes/c-F01/evidence/fix_extra.txt",
+                ]
+            ),
+        )
         self.assertNotIn("cases/c-R01/evidence/copies/copy.json", got)
         self.assertNotIn("cases/c-R01/evidence/dups/z.json", got)
         self.assertNotIn("cases/c-R01/evidence/omit/secret.txt", got)
@@ -108,8 +110,7 @@ class SelectCited(unittest.TestCase):
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.write_text(text, encoding="utf-8")
                 sources[rel] = p
-            left_out = lambda rel: rel.startswith("cases/c-R01/private/")
-            got = export.select_cited(sources, left_out)
+            got = export.select_cited(sources, lambda rel: rel.startswith("cases/c-R01/private/"))
         self.assertEqual(got, ["cases/c-R01/case.md"])
 
     # note1.md reaches x.json through its folder, note2.md by name; fix.md names an identical file
@@ -133,7 +134,7 @@ class SelectCited(unittest.TestCase):
 
     def test_file_named_after_its_folder_is_kept(self):
         expected = sorted(set(self.NAMED_LATER) - {"cases/c-R01/evidence/t/self.py"})
-        for swap in (False, True):   # whichever note is read first
+        for swap in (False, True):  # whichever note is read first
             files = dict(self.NAMED_LATER)
             if swap:
                 a, b = "cases/c-R01/evidence/note1.md", "cases/c-R01/evidence/note2.md"
@@ -142,16 +143,25 @@ class SelectCited(unittest.TestCase):
                 self.assertEqual(export.select_cited(self.write(Path(t), files), lambda rel: False), expected)
 
     def test_selection_does_not_depend_on_the_hash_seed(self):
-        code = ("import importlib.util, json, sys\nfrom pathlib import Path\n"
-                "spec = importlib.util.spec_from_file_location('e', sys.argv[1])\n"
-                "m = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\n"
-                "root = Path(sys.argv[2])\n"
-                "print(json.dumps(m.select_cited({r: root / r for r in json.loads(sys.argv[3])}, lambda rel: False)))\n")
+        code = (
+            "import importlib.util, json, sys\nfrom pathlib import Path\n"
+            "spec = importlib.util.spec_from_file_location('e', sys.argv[1])\n"
+            "m = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(m)\n"
+            "root = Path(sys.argv[2])\n"
+            "print(json.dumps(m.select_cited({r: root / r for r in json.loads(sys.argv[3])}, lambda rel: False)))\n"
+        )
         with tempfile.TemporaryDirectory() as t:
             self.write(Path(t), self.NAMED_LATER)
-            got = {subprocess.run([sys.executable, "-c", code, str(FW / "export.py"), t, json.dumps(list(self.NAMED_LATER))],
-                                  env={**os.environ, "PYTHONHASHSEED": str(seed)}, check=True, text=True,
-                                  capture_output=True).stdout for seed in range(8)}
+            got = {
+                subprocess.run(
+                    [sys.executable, "-c", code, str(FW / "export.py"), t, json.dumps(list(self.NAMED_LATER))],
+                    env={**os.environ, "PYTHONHASHSEED": str(seed)},
+                    check=True,
+                    text=True,
+                    capture_output=True,
+                ).stdout
+                for seed in range(8)
+            }
         self.assertEqual(len(got), 1)
         self.assertIn("cases/c-R01/evidence/t/x.json", json.loads(got.pop()))
 

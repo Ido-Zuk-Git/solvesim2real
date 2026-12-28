@@ -1232,5 +1232,10 @@
     "best_reported": "pi0.5 macro-average 53.35% across LIBERO-PRO perturbations (cited 2026); position/task perturbations collapse to ~0-0.38 (pi0.5 0.38 on libero-goal position)",
     "source": "https://arxiv.org/pdf/2609.25558",
     "note": "Paper reports >0.9 models collapsing toward 0 under position/task perturbations (https://arxiv.org/html/2510.03827v2); a 2026 policy (HABILIS Brain 0) reaches only 18.05% position / 21.45% task."
+  },
+  "activity": {
+    "status": "dormant",
+    "checked": "2026-12-27",
+    "note": "No commit on main since 2026-03-23 and no outside pull request merged since 2025-12-01. Its simulator, robosuite, is dormant too."
   }
 }

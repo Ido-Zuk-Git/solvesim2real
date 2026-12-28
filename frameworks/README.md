@@ -7,7 +7,7 @@ which coding agents to use.
 
 | Framework | Id | Version | In short |
 |---|---|---|---|
-| [Physicist–Judge Loop](physicist-judge-loop/README.md) | `physicist-judge-loop` | 0.5.1 | Fixed agent roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer), one case at a time, hand-offs only through files, a human verification of every finding and of every correction. |
+| [Physicist–Judge Loop](physicist-judge-loop/README.md) | `physicist-judge-loop` | 0.6.0 | Fixed agent roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer), one case at a time, hand-offs only through files, a human verification of every finding and of every correction. |
 
 New frameworks are welcome (see [CONTRIBUTING.md](../CONTRIBUTING.md), path 3). Frameworks may
 differ in everything except the contract below. The website is built around it: it shows every
@@ -36,8 +36,8 @@ appear in a framework's core files outside its `examples/` folder and blocks mar
 `<!-- example -->` … `<!-- /example -->`; every kept exception is listed there with its reason.
 
 ### 1. An explanation file
-One self-contained explanation of what was found, published on the website as is (it is shown
-on the finding's page, in a sandboxed frame).
+One self-contained explanation of what was found, shown on the website as is, inside the
+finding's page (in a sandboxed frame; it has no page of its own there).
 - **One HTML file**, at most **3 MB**, inside the run's results folder.
 - **No scripts:** no `<script>`, no `on…=` event handlers, no `javascript:` URLs, no `<iframe>`,
   `<object>`, `<embed>` or `<base>`.

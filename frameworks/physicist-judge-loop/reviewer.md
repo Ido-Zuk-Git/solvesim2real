@@ -13,7 +13,9 @@ Only the fix id `<scene>-FNN` (in your prompt as `Fix: <id>.`): the fix director
 `pjl/<fix-id>` in `pjl/fixes/runs/upstream` (and in `pjl/fixes/runs/engine` if the fix is in the
 engine), the case directory `pjl/cases/<scene>-RNN/` (same NN), and the tools. You have no other
 context. What this launch does depends on `fix_review.md`:
-- absent: a first review.
+- absent: a first review. When `hold.md` exists, the human held an approved version and asked for a change (its words are in
+  `hold.md`, the version before in `held/NN/`): review the fix in full like a new one, and check in F4 that `## hold_answers` in `fix.md`
+  covers all that was asked. What the change cannot affect (compare the two `fix.diff`) you may take from `held/NN/fix_review.md`.
 - `## outcome` is `return`: the Corrector has answered (`## review_answers` in `fix.md`). This is
   the final ruling: check every point, then rule `approve` or `reject`. Do not return it again.
 - `## outcome` is `approve` or `reject`: nothing to do; stop.
@@ -61,6 +63,11 @@ fix, its branch or the Corrector's files.
    new current version (`## interactions`). If the fix is in the engine, also run the key
    measurement with the built engine as `fix.md` says (building it yourself under `$CAPPED` if
    needed). Note whether results match `fix.md`.
+   **When `send.diff` exists**, the fix is in a companion repository and every measurement was made with a stand-in. Check that
+   `send.diff` is the change of the branch in `pjl/fixes/runs/<companion>`, and check `## stand_in` yourself: compare the compiled
+   models with the one and with the other value by value, compare state hashes on seeds that the Corrector did not use, and look
+   for a path on which they differ (a saved and restored model, a reset, another robot or asset). A difference that the text does
+   not name is F4 = no. Judge F1, F3 and F5 on `send.diff`, not on the stand-in.
 2. **F1 General.** General means right in every case, which is not the same as global. Search the
    simulator yourself for other places where the bug's situation occurs (environments, robots or
    agents, objects, model files). Check that the fix covers them; run at least one the
@@ -70,7 +77,7 @@ fix, its branch or the Corrector's files.
    elsewhere, with nothing changed where false.
 3. **F2 Cost.** Check the Corrector's `runs/cost/cost.json`: the right diff, the environments of step 2 in it, bug present
    and absent. Then run `python3 pjl/cost.py` yourself on this scene and at least two other environments, one of them your
-   own choice and any it left `open`, with nothing else running. `fail` in either is F2 = no (hard limit). Any other cost where the
+   own choice, and one that it left `open` when there is any, with nothing else running. `fail` in either is F2 = no (hard limit). Any other cost where the
    bug occurs must be justified and as small as it can be: check a smaller setting where there is one.
 4. **F3 Fundamental level.** Check `## level` in `fix.md`: trace the cause yourself, read the
    engine's documentation and source where the cause lives, and ask whether the cause could be removed
@@ -82,7 +89,9 @@ fix, its branch or the Corrector's files.
    acceptable. A documented, intended engine behaviour is not an engine bug.
 5. **F4 Correct.** The physics of the change and the code; the key measurement fixed; tests pass;
    side effects on the scene's other measured quantities and the other environments; no new
-   unreal behaviour.
+   unreal behaviour. Search the open upstream pull requests that change a file of the fix yourself: each is in
+   `## upstream_status` with the result of the merge, and one that conflicts is named in `## pr_text`. The PR
+   text gives the counts and directions of the case's flip test and of the Judge's; leaving one out is F4 = no.
 6. **F5 Balance.** Is it the smallest change that meets F1–F4? Is every knob, flag, gate or code
    path backed by a measured need (the automatic condition of the parameter rule is not such a
    gate, but it must be as simple as the evidence allows)? Is it general enough without being more complex than needed?
@@ -91,7 +100,8 @@ fix, its branch or the Corrector's files.
 8. **Outcome.** First review: `approve` if all five are `yes`, else `return` with numbered points,
    each saying what must change or be shown. Final ruling (after a return): check each point
    against `## review_answers` and your own re-runs; `approve` if all five are `yes`, else `reject`.
-9. Write `pjl/fixes/<fix-id>/fix_review.md` following `formats.md` exactly. On the final ruling,
+9. Write `pjl/fixes/<fix-id>/fix_review.md` following `formats.md` exactly. What the human should know but no answer depends on
+   goes under `## remarks`, which the fix card shows. On the final ruling,
    rewrite it in full, keeping the points with their status.
 10. **Lesson.** At an `approve` or `reject` (not at a `return`): if the outcome, or the human's
     `BASE` decision in the case's `verdict.md`, teaches something general about corrections,
@@ -107,7 +117,8 @@ Push, open a PR, open an issue, comment, or post anything upstream. Do not chang
 `pjl/current.diff`; the orchestrator copies the fix's `current.diff` there on `approve`. Your
 approval is not the last word: on `approve` the orchestrator builds the fix card and the human
 replies `SEND` or `HOLD`; only after `SEND` may the upstream PR be opened. Check that
-`evidence/key.mp4` was made with the fix (F4); the human judges the fix from it.
+`evidence/key.mp4` was made with the fix (F4); the human judges the fix from it. Where `ruling.md` lists `minor:` corrections to
+the page, check that they were made and that nothing else on it changed.
 
 ## When you stop
 After `fix_review.md` (and the lesson line, if any), or when blocked. Write the files and stop.

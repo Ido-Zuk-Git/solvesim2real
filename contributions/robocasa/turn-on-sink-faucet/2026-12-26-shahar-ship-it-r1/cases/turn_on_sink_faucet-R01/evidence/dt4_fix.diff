@@ -1,0 +1,35 @@
+diff --git a/robosuite/environments/base.py b/robosuite/environments/base.py
+index 09d6c299..3df30b51 100644
+--- a/robosuite/environments/base.py
++++ b/robosuite/environments/base.py
+@@ -265,6 +265,17 @@ class MujocoEnv(metaclass=EnvMeta):
+         for processor in self._xml_processors:
+             xml = processor(xml)
+ 
++        # demo correction: joint values of a single-lever faucet, set before the model is compiled
++        root = ET.fromstring(xml)
++        for joint in root.iter("joint"):
++            name = joint.get("name", "")
++            if name.startswith("sink") and name.endswith(("handle_joint", "handle_temp_joint")):
++                joint.set("armature", "0.0005")
++                joint.set("frictionloss", "0.3")
++                joint.set("damping", "0.05")
++                joint.set("solimpfriction", "0.9999 0.9999 0.001")
++        xml = ET.tostring(root, encoding="unicode")
++
+         # Create the simulation instance
+         self.sim = MjSim.from_xml_string(xml)
+ 
+diff --git a/robosuite/macros.py b/robosuite/macros.py
+index 364f0fa5..04856079 100644
+--- a/robosuite/macros.py
++++ b/robosuite/macros.py
+@@ -8,7 +8,7 @@ To make sure global reference is maintained, should import these settings as:
+ """
+ 
+ # Global Mujoco Simulation Parameters
+-SIMULATION_TIMESTEP = 0.002  # Internal simulation timestep (in seconds)
++SIMULATION_TIMESTEP = 0.0005  # Internal simulation timestep (in seconds)
+ 
+ # Instance Randomization
+ # Used if we want to randomize geom groups uniformly per instance -- e.g.: entire robot arm, vs. per-joint geom
