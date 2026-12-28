@@ -98,8 +98,10 @@ def feedback() -> list[str]:
     for t in sorted((HERE / "logs").glob("*-[0-9][0-9].txt")):
         for m in re.finditer(r"^\s*\**framework_feedback\**\s*:\s*(.+)$", t.read_text(encoding="utf-8", errors="replace"),
                              re.M | re.I):
-            v = m.group(1).strip().strip("`'\"")
-            if v and v.lower().rstrip(".") not in ("none", "nothing", "n/a"):
+            v = m.group(1).strip()
+            if len(v) > 1 and v[0] == v[-1] and v[0] in "`'\"" and v.count(v[0]) == 2:   # the whole answer is quoted
+                v = v[1:-1].strip()
+            if v.lower().strip("`'\"*. ") not in ("", "none", "nothing", "n/a"):
                 out.append(f"{v} ({t.stem.rsplit('-', 1)[0]})")
     return out
 

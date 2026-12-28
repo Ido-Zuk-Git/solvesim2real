@@ -40,6 +40,7 @@ common = load("pjl_common_under_test", FW / "lib" / "common.py")
 render = load("pjl_render_under_test", FW / "render.py")
 flip = load("pjl_flip_under_test", FW / "flip.py")
 cost = load("pjl_cost_under_test", FW / "cost.py")
+improve = load("pjl_improve_under_test", FW / "improve.py")
 suite = load("pjl_suite_under_test", FW / "suite.py")
 example_run = load("pjl_example_run_under_test", FW / "examples" / "robosuite-lift" / "run.py")
 example_video = load("pjl_example_video_under_test", FW / "examples" / "robosuite-lift" / "video.py")
@@ -273,6 +274,15 @@ class LaunchRound(unittest.TestCase):
     def test_other_roles_have_their_case(self):
         self.assertEqual(self.record("judge", "--case", "s-R02", "--note", "Round 01 is over."),
                          {"slot": "judge", "case": "s-R02", "fix": None})
+
+
+class Feedback(unittest.TestCase):
+    def test_a_code_span_at_the_start_keeps_its_backtick(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(improve, "HERE", Path(t)):
+            (Path(t) / "logs").mkdir()
+            for i, said in enumerate(("`flip.py` is slow", "use `a` or `b`", '"all of it is quoted"', "`none`", "None.", "**none**"), 1):
+                (Path(t) / f"logs/judge-{i:02d}.txt").write_text(f"done\nframework_feedback: {said}\n")
+            self.assertEqual(improve.feedback(), ["`flip.py` is slow (judge)", "use `a` or `b` (judge)", "all of it is quoted (judge)"])
 
 
 class MemfreeWithoutProc(unittest.TestCase):
