@@ -161,6 +161,10 @@ leave the evidence for each in `fix.md`:
     test, not only the clearest: the counts and both directions of the case's test (`case.md` `## flips`) and of the Judge's
     on seeds the case did not use (`ruling.md` `## flips`), and says when the two differ.
 
+**Two traps.** A case's own measurement script may build parts with class defaults and so miss a fix placed elsewhere: measure
+on the environment's own parts. An environment whose objects come from a Python set or a hash needs a fixed `PYTHONHASHSEED`
+on both sides of a comparison.
+
 **Helper scripts.** Every helper script you write under `pjl/fixes/<fix-id>/` takes its output
 paths (and export or diff paths) as command-line arguments — just like `case.md` `## reproduce` —
 never fixed paths inside your own folders, so the Reviewer can re-run it into `runs/review/`
