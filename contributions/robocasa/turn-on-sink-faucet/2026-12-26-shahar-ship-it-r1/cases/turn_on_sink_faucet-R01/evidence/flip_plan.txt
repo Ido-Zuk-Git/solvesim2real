@@ -1,0 +1,1 @@
+Sat Dec 26 23:34:34 IST 2026: fixed before running: all 28 first-third pairs pooled with the 28 middle-third pairs, frozen demo.diff, same two harmless diffs, --all; last extension.

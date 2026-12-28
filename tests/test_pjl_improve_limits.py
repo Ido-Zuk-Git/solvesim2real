@@ -1,4 +1,5 @@
 """Regression tests for improve.py: enforce MAX_CHARS on first write and optional contributor run id."""
+
 import datetime
 import importlib.util
 import json
@@ -30,7 +31,7 @@ class ImproveLimits(unittest.TestCase):
         self.assertEqual(r.returncode, 1)
         self.assertIn("65536", r.stderr)
         self.assertIn(str(out), r.stderr)
-        self.assertIn("x" * 70000, out.read_text())   # the user's own text is not lost
+        self.assertIn("x" * 70000, out.read_text())  # the user's own text is not lost
         self.assertNotIn("gh issue create", r.stdout + r.stderr)
 
         r = self.run_improve("--recheck", "--out", str(out))
@@ -44,22 +45,23 @@ class ImproveLimits(unittest.TestCase):
         out = self.dir / "with-contributor.md"
         r = self.run_improve("--no-ask", "--contributor", "octocat", "--suggestion", "hi", "--out", str(out))
         self.assertEqual(r.returncode, 0, r.stderr)
-        today = datetime.date.today().isoformat()
+        today = datetime.date.today().isoformat()  # noqa: DTZ011  # the user's day, as improve.py takes it
         expect = f"{today}-octocat-r1"
         self.assertIn(f"run {expect}", out.read_text().splitlines()[0])
         version = re.search(r'"version":\s*"([^"]+)"', (FW / "framework.json").read_text()).group(1)
         self.assertIn(f"--title 'Improvement: physicist-judge-loop {version}, run {expect}'", r.stdout)
 
     def test_run_id_default_and_explicit(self):
-        today = datetime.date.today().isoformat()
+        today = datetime.date.today().isoformat()  # noqa: DTZ011  # the user's day, as improve.py takes it
         out = self.dir / "default.md"
         r = self.run_improve("--no-ask", "--suggestion", "hi", "--out", str(out))
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn(f"run {today}-anonymous-r1", out.read_text().splitlines()[0])
 
         out2 = self.dir / "explicit.md"
-        r = self.run_improve("--no-ask", "--contributor", "octocat", "--run-id", "custom-1", "--suggestion", "hi",
-                             "--out", str(out2))
+        r = self.run_improve(
+            "--no-ask", "--contributor", "octocat", "--run-id", "custom-1", "--suggestion", "hi", "--out", str(out2)
+        )
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("run custom-1", out2.read_text().splitlines()[0])
 
@@ -70,8 +72,12 @@ class ImproveLimits(unittest.TestCase):
         pjl = self.dir / "pjl"
         (pjl / "logs").mkdir(parents=True)
         (pjl / "logs" / "launches.jsonl").write_text(
-            json.dumps({"phase": "scout", "nn": 1, "start": "2026-12-01T10:00:00+00:00"}) + "\n" +
-            json.dumps({"phase": "scout", "nn": 2, "start": "2026-12-02T09:00:00+00:00"}) + "\n")
+            "cut off {\n[]\n"  # lines that are no launch are passed over
+            + json.dumps({"phase": "scout", "nn": 1, "start": "2026-12-01T10:00:00+00:00"})
+            + "\n"
+            + json.dumps({"phase": "scout", "nn": 2, "start": "2026-12-02T09:00:00+00:00"})
+            + "\n"
+        )
         with mock.patch.object(mod, "HERE", pjl):
             self.assertEqual(mod.default_run_id("octocat"), "2026-12-01-octocat-r1")
             self.assertEqual(mod.default_run_id(), "2026-12-01-anonymous-r1")

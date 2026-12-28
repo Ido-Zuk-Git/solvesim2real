@@ -56,11 +56,13 @@ jobs:
           TITLE: "PR tracker: some upstream pull requests could not be read"
         run: |
           echo "::warning::$TITLE"
-          if [ -n "$(gh issue list --state open --limit 200 --json title --jq '.[] | select(.title == env.TITLE) | .title')" ]; then
+          same='.[] | select(.title == env.TITLE) | .title'
+          if [ -n "$(gh issue list --state open --limit 200 --json title --jq "$same")" ]; then
             exit 0   # already reported
           fi
           {
-            echo "The daily PR tracker could not read these; it updated the others. Close this issue once the record is corrected."
+            echo "The daily PR tracker could not read these; it updated the others."
+            echo "Close this issue once the record is corrected."
             echo
             echo '```'
             tail -50 /tmp/track.txt
@@ -73,7 +75,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           {
-            echo "The daily PR tracker found a problem (for example an upstream PR opened before the human verified the correction)."
+            echo "The daily PR tracker found a problem"
+            echo "(for example an upstream PR opened before the human verified the correction)."
             echo
             echo '```'
             grep -v '^warning' /tmp/validate.txt | head -50

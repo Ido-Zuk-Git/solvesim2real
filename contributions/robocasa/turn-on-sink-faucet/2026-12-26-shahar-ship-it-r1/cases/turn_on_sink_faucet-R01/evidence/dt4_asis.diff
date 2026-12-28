@@ -1,0 +1,13 @@
+diff --git a/robosuite/macros.py b/robosuite/macros.py
+index 364f0fa5..04856079 100644
+--- a/robosuite/macros.py
++++ b/robosuite/macros.py
+@@ -8,7 +8,7 @@ To make sure global reference is maintained, should import these settings as:
+ """
+ 
+ # Global Mujoco Simulation Parameters
+-SIMULATION_TIMESTEP = 0.002  # Internal simulation timestep (in seconds)
++SIMULATION_TIMESTEP = 0.0005  # Internal simulation timestep (in seconds)
+ 
+ # Instance Randomization
+ # Used if we want to randomize geom groups uniformly per instance -- e.g.: entire robot arm, vs. per-joint geom

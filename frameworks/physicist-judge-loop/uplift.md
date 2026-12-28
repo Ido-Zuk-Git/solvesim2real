@@ -21,6 +21,9 @@ engine, and the case). How the benchmark launches the case you work out from its
 matches this simulator (copy its tools into `sim/tools/`); check everything it assumes against the upstream head.
 
 ## Your job
+When the benchmark keeps code or models that the scene uses in a repository of its own, clone that one too (`sim/<name>/`, read-only),
+pin its head, and list it under `companions` in `sim/version.json` (`formats.md`): a bug can live there.
+
 Make the scene run on the newest upstream version of the simulator (README rule 9): the head of the
 simulator's upstream default branch now, with the newest released engine version that this commit's
 own dependency declaration allows, and record the scene commands. On an uplift the scene must still
@@ -35,8 +38,9 @@ needed; never accept a licence on the user's behalf.
 
 Names below: `OLD`, `NEW` = first 12 hex of the previous and the new pinned commit (`OLD` is
 `none` at setup); `W=sim/uplift/<NEW>`. Every install, build, simulation and test runs capped (the
-scene commands cap themselves; anything else as `CAP=<size> pjl/capped.sh <command>`), one at a
-time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
+scene commands cap themselves; anything else as `CAP=<size> pjl/capped.sh <command>`), never with less than
+`$PJL_MIN_FREE_MB` available. Builds, installs and timed runs go one at a time; runs that are not timed may use every slot
+(rule 6).
 
 ## Steps
 1. **Start.** Uplift: rename `sim/version.json` to `sim/version.old.json` (the loop is paused from
@@ -58,7 +62,9 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    any package cache under `sim/`), with the simulator's declared runtime dependencies at NEW (name
    the file they come from) but not the simulator itself (the run command imports it from an export
    of the pinned commit, so that a diff can be applied), plus what your commands need. The engine
-   is the newest release the declaration allows, as the engine's own release channel lists it. Import or start every
+   is the newest release the declaration allows, as the engine's own release channel lists it. When the benchmark pins an older
+   simulator or engine than the simulator's head allows, the pin decides what the case can run on: use the newest version inside it,
+   and say in `UPLIFT.md` what upstream's head has instead, because the fix is written against that head. Import or start every
    top-level requirement once; replace a missing system library only by an equivalent build of the same version, and say so. Save the exact versions (`$W/freeze.txt` or the equivalent).
    Find out where the engine's code lives: a released compiled package in the environment
    (`engine_in_export: false`), or source in the simulator's repository that the run loads or
@@ -78,7 +84,9 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    the case defines. Recorded commands only where no such controller is feasible: a replay cannot adapt.
    `SCENE.md` says which (`Control:`). The controller uses what a real
    one could know (poses, joint angles), never model parameters. Where the benchmark publishes demonstrations, it does the task
-   their way (path, timing; ideally one demonstration per seed), as a model trained on them would. It is tuned only until most seeds succeed: some may fail. Give the scene at least three times `flip_seeds` seeds (`pjl/config.json`), more when few of them fail (a correction can only
+   their way (path, timing; ideally one demonstration per seed), as a model trained on them would. It is tuned only until most seeds succeed: some may fail. Split the seeds in thirds (README, Tools) and write the split in `SCENE.md`: when
+   episodes differ in kind (a side, a placement, a starting pose), balance the thirds by that kind, read from the episode's start,
+   before any flip test; never by a result. Give the scene at least three times `flip_seeds` seeds (`pjl/config.json`), more when few of them fail (a correction can only
    rescue a failure), and, where it is cheap, one or two **variants** of the same task
    (another of the benchmark's object sets, placements or robots) as an option of `$RUN`. Write it in `cases/<scene>/` (a short lower-case name). Controller and inputs are fixed once written (rule 4). Choose and
    write down the seeds, the **success test** (a scene metric and its threshold, decided from the
@@ -89,12 +97,17 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    differences the scene exercises (masses, contact and material parameters, solver options,
    actuator settings, geometry), from the two logged runs. `diff -ru $W/scene-old cases/<scene> >
    $W/scene.diff`.
-   **Scene check** (setup, once step 8 passes): does physics decide this result? Make three probe diffs of the simulator, each one
+   Before you tune further, run two or three seeds twice, each in a process of its own: non-determinism found now costs minutes,
+   after step 8 it costs all of it.
+   **Scene check** (setup, once those seeds repeat and before the long checks of step 8, because it can force a new scene; repeat
+   it only if the scene changes afterwards): does physics decide this result? Make three probe diffs of the simulator, each one
    large change that real hardware or materials allow: friction at the contact that decides the task, the force that acts there,
    and the weight or drive of what moves (`no effect`: the scene loads another file). Run `python3 pjl/flip.py` (README, Tools) with each as `--fix` and the same probe at 5 % up and
    down as `--harmless`. The scene is useful when at least one gives `flips`. If none does, no bug can matter here: when your prompt
    lists other cases, build the next; otherwise the outcome is `blocked`. Put the results
-   in `SCENE.md` (`Scene check:`), without naming a suspected bug.
+   in `SCENE.md` (`Scene check:`), without naming a suspected bug. Until `SCENE.md` exists, give `flip.py` the run command with
+   `--scene LABEL=CMD`. On `unclear`, add seeds. A probe stays inside what real hardware or materials allow; after three that flip
+   nothing you may try two more, and `Scene check:` lists every probe tried.
 6. **The scene commands** in `sim/tools/`: `RUN`, `CLONE`, `VIDEO`, `UPSTREAM` and `PY`, each
    producing exactly what `formats.md` ("Scene commands") says: run a seed on the pinned commit plus
    an optional base and diff, applied to an export, never to the reference clone, giving a result
@@ -126,7 +139,9 @@ time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
    Then write `sim/baseline-<NEW>.json`: `{"<seed>": "<state_hash>", ...}`, or, when
    `deterministic` is false, `{"<seed>": {"repeats": n, "metrics": {"<name>": [min, median,
    max]}}, ...}`. Non-determinism that the scene causes, or that cannot be told apart from it,
-   blocks.
+   blocks. A scene variant has its own keys: `"<variant>:<seed>"`.
+   `SCENE.md` names the class or file from which the benchmark really builds the robot and the main objects, when it is not
+   the simulator's own: an edit to the other one has no effect.
 9. **New behaviour** (uplift only). Every seed on the new version, and the logged seeds, as in step
    3. Every seed that succeeded on the old version must succeed on the new one; if not, find out
    why (where the trajectories part, and which upstream change causes it). Write `$W/compare.py`

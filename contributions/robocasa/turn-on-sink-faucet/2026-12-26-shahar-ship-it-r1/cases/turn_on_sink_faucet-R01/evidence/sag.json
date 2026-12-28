@@ -1,0 +1,142 @@
+{
+ "as_is seed 0 (Uplift log)": {
+  "t_touch": 11.73800000000059,
+  "angle_start": 1.4923394542557657e-06,
+  "angle_at_touch": 3.561875115713786e-05,
+  "tilt_at_touch": 2.3431404767850337e-22,
+  "gravity_torque_Nm": 0.005755393481681567,
+  "invweight0": 0.49998857251737766,
+  "solref_friction": [
+   0.02,
+   1.0
+  ],
+  "solimp_friction": [
+   0.9,
+   0.95,
+   0.001,
+   0.5,
+   2.0
+  ],
+  "angle_max": 0.4089691037903805
+ },
+ "soft_friction.diff seed 0": {
+  "t_touch": 11.750000000000593,
+  "angle_start": 0.004989557553634254,
+  "angle_at_touch": 0.12473126792615884,
+  "tilt_at_touch": 1.3065947135258636e-16,
+  "gravity_torque_Nm": 0.006037120538685999,
+  "invweight0": 1832.4718494274923,
+  "solref_friction": [
+   0.02,
+   1.0
+  ],
+  "solimp_friction": [
+   0.9,
+   0.95,
+   0.001,
+   0.5,
+   2.0
+  ],
+  "angle_max": 0.4201901752045991
+ },
+ "soft_friction.diff seed 17": {
+  "t_touch": 8.429999999999485,
+  "angle_start": 0.0015616048654686777,
+  "angle_at_touch": 0.02764369309322681,
+  "tilt_at_touch": 0.0001348116211422353,
+  "gravity_torque_Nm": 0.0017999524621428488,
+  "invweight0": 1905.0706806341393,
+  "solref_friction": [
+   0.02,
+   1.0
+  ],
+  "solimp_friction": [
+   0.9,
+   0.95,
+   0.001,
+   0.5,
+   2.0
+  ],
+  "angle_max": 0.4525285897152561
+ },
+ "demo.diff seed 0": {
+  "t_touch": 11.73800000000059,
+  "angle_start": 5.169070243263841e-06,
+  "angle_at_touch": 0.00012368521439950114,
+  "tilt_at_touch": 3.007520606273668e-19,
+  "gravity_torque_Nm": 0.005755605250764073,
+  "invweight0": 1832.4718494274923,
+  "solref_friction": [
+   0.02,
+   1.0
+  ],
+  "solimp_friction": [
+   0.9999,
+   0.9999,
+   0.001,
+   0.5,
+   2.0
+  ],
+  "angle_max": 0.33785075884022947
+ },
+ "demo.diff seed 17": {
+  "t_touch": 8.377999999999467,
+  "angle_start": 1.6234324744176862e-06,
+  "angle_at_touch": 2.772001220344255e-05,
+  "tilt_at_touch": 1.3521860282729007e-07,
+  "gravity_torque_Nm": 0.0017389933560385089,
+  "invweight0": 1905.0706806341393,
+  "solref_friction": [
+   0.02,
+   1.0
+  ],
+  "solimp_friction": [
+   0.9999,
+   0.9999,
+   0.001,
+   0.5,
+   2.0
+  ],
+  "angle_max": 0.477029407973289
+ },
+ "as_is seed 12": {
+  "t_touch": 12.134000000000722,
+  "angle_start": 1.2626561024341529e-06,
+  "angle_at_touch": 3.1154021328977545e-05,
+  "tilt_at_touch": 2.438567475583467e-09,
+  "gravity_torque_Nm": 0.00486952591649455,
+  "invweight0": 0.4999925211062089,
+  "solref_friction": [
+   0.02,
+   1.0
+  ],
+  "solimp_friction": [
+   0.9,
+   0.95,
+   0.001,
+   0.5,
+   2.0
+  ],
+  "angle_max": 0.3695028055929787
+ },
+ "demo.diff seed 12": {
+  "t_touch": 12.134000000000722,
+  "angle_start": 4.50331580358249e-06,
+  "angle_at_touch": 0.0001114033822555403,
+  "tilt_at_touch": 8.8142327080665e-09,
+  "gravity_torque_Nm": 0.004869641210584044,
+  "invweight0": 1887.0914628077057,
+  "solref_friction": [
+   0.02,
+   1.0
+  ],
+  "solimp_friction": [
+   0.9999,
+   0.9999,
+   0.001,
+   0.5,
+   2.0
+  ],
+  "angle_max": 0.41897674682939173
+ }
+}
