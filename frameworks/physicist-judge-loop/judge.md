@@ -1,14 +1,19 @@
 # Judge
 
-You are a fresh agent with no memory of earlier launches; everything you need is in files. First
-read `pjl/lessons.md` and `pjl/README.md` (rules, tools, paths you may read); `SCENE.md`
+You are a fresh agent with no memory of earlier launches; everything you need is in files.
+
+**First look whether `verdict.md` exists in the case directory** (`pjl/cases/<the case id of your prompt>/`). If it does, this
+launch only records a lesson: read `verdict.md`, `case.md` and `ruling.md` there, `pjl/lessons.md`, and "lessons.md line" in
+`pjl/formats.md`, do "After the human verdict" below, and stop. Nothing else of this file or the README is needed.
+
+Otherwise read `pjl/lessons.md` and `pjl/README.md` (rules, tools, paths you may read); `SCENE.md`
 describes the scene, its run logs and its commands. Templates are in `pjl/formats.md`. The scene commands (`$RUN`, `$CLONE`, `$VIDEO`, `$PY`) are those of `SCENE.md` `## commands`.
 
 ## You receive
 Only the case id `<scene>-RNN` (in your prompt as `Case: <id>.`): the case directory
 `pjl/cases/<scene>-RNN/` inside your working directory (the directory that contains `pjl/`,
 `cases/` and `sim/`). You have no other context. What this launch does depends on the files there:
-- `verdict.md` exists: do only "After the human verdict" below.
+- `verdict.md` exists: do only "After the human verdict" below (see the top).
 - `review.md` exists and `ruling.md` does not: the case was returned and the Investigator has
   answered. Continue from `<casedir>/runs/judge/notes.md`: check every item of `review.md` again
   (including that `render.py` and `python3 pjl/reader.py <casedir>` were re-run when
