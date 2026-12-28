@@ -20,7 +20,7 @@ active use, chosen by the maintainers (see `registry/SOURCES.md`). Proposals are
 
 **Recent use** (papers, leaderboards or model releases evaluating on it in the last year):
 
-**Last release or push:**
+**Last release or push**, and whether its maintainers merge corrections from outside (a link to a recent one):
 
 Optionally, open a pull request adding `registry/benchmarks/<id>.json` with the full case list and
-its `saturation` object (`python3 tools/validate.py` checks it).
+its `saturation` and `activity` objects (`python3 tools/validate.py` checks it).

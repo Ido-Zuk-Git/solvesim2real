@@ -1,0 +1,38 @@
+# Style and lint of the Python code.  CI runs `ruff format --check .` and `ruff check .` (.github/workflows/validate.yml);
+# `ruff format . && ruff check --fix .` repairs most of it.  Every rule of ruff is on, except the ones listed here with a reason.
+target-version = "py310"
+line-length = 130
+extend-exclude = ["contributions"]   # evidence scripts, kept as the runs wrote them
+
+[lint]
+select = ["ALL"]
+ignore = [
+  "COM812", "ISC001",                # the formatter does this
+  "D",                               # docstrings follow the repository's own form: what it does, then "-> result"
+  "CPY",                             # one LICENSE for all, no header per file
+  "T201",                            # command-line tools print
+  "S603", "S607",                    # every subprocess call: the tools exist to run git, pytest and agents
+  "EM", "TRY003", "TRY300", "TRY301",  # where the text of an error is written
+  "FBT",                             # True/False as arguments
+  "PLC0415",                         # imports inside functions: optional or slow modules are loaded when they are used
+  "PLR2004",                         # numbers in comparisons
+  "PLR09",                           # sizes of functions: C901 is the one limit
+  "PTH100",                          # os.path.abspath: Path.resolve() would follow symlinks, which is another result
+  "PERF",                            # speed of small loops
+  "FURB167",                         # re.M or re.MULTILINE
+  "EXE001",                          # tools are started with python3
+  "INP001",                          # the folders are programs, not packages
+  "TC",                              # imports that only types need
+  "N812", "ICN001",                  # `import check_ownership as O`
+]
+
+allowed-confusables = ["–", "×", "’"]
+
+[lint.mccabe]
+max-complexity = 15                  # functions above it in Dec 2026 carry a `noqa: C901`; it goes when they are simplified
+
+[lint.per-file-ignores]
+# unittest style; no types; private functions, odd inputs and short names on purpose; many commands that are meant to fail
+"tests/*" = ["ANN", "ARG", "C901", "N8", "PLW1510", "PT", "RUF012", "S", "SLF001"]
+# example output of a run: it needs its simulator, so it is not type-checked; T, R, F are the usual names in the physics
+"frameworks/*/examples/*" = ["ANN", "BLE001", "C901", "N8", "SLF001"]
