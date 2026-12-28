@@ -20,8 +20,9 @@ shows how easily this scene flips for no good reason.
   --repeats N           runs per seed and side, the majority decides (default 1; `repeats` of pjl/config.json when
                         sim/version.json says the simulator is not deterministic)
   --jobs N              runs at once (default $PJL_SLOTS, else 1)
-  --fresh               make every run again.  Otherwise a run that any role has already finished (same command, seed, diff,
-                        base, scene code and simulator version) is taken from pjl/cache/runs/
+  --fresh               make every run again: for a check of someone else's test.  Otherwise a run that any role has already finished (same command, seed, diff,
+                        base, scene code and simulator version) is taken from pjl/cache/runs/; the result says
+                        how many were
 
 Run it from the workspace root.  The diffs are copied to DIR/inputs/ first and the copies are run, so they may be edited meanwhile;
 when the scene's code or the base changes during the test, the runs it touches are errors.
@@ -144,6 +145,7 @@ def run_one(job):
     (d / "run.json").unlink(missing_ok=True)
     if old is not None:
         (d / "run.json").write_text(json.dumps(old))
+        job["reused"] = True
         return old, None
     try:
         r = subprocess.run(job["cmd"], text=True, capture_output=True)
@@ -211,7 +213,7 @@ def inert_sides(hashes):
             and hashes[s, c] == hashes.get(("as_is", c))]
 
 
-def report_pushes(a, sides, results, inert, errors, scenes):
+def report_pushes(a, sides, results, inert, errors, scenes, kept):
     """One row per change: how many results it flips, and which way.  No verdict: a harmless control comes later, with --fix."""
     rows = []
     for name in [s for s in sides if s != "as_is"]:
@@ -223,7 +225,7 @@ def report_pushes(a, sides, results, inert, errors, scenes):
     lines = [f"as is: {good} of {len(results)} succeed", "", "| push | pairs | success to failure | failure to success | |", "|---|---|---|---|---|"]
     lines += [f"| {r['push']} | {r['pairs']} | {r['success_to_failure']} | {r['failure_to_success']} | "
               + (f"changes nothing at all in {', '.join(r['changes_nothing_in'])}: not tested there" if r["changes_nothing_in"] else "") + " |"
-              for r in rows] + [f"- error: {e}" for e in errors]
+              for r in rows] + [f"- error: {e}" for e in errors] + ["", kept]
     (a.out / "pushes.json").write_text(json.dumps({"as_is_successes": good, "pairs": len(results), "pushes": rows, "errors": errors,
                                                    "scenes": scenes, "base": a.base}, indent=1))
     (a.out / "pushes.md").write_text("\n".join(lines) + "\n")
@@ -319,7 +321,7 @@ def main():
                            "inputs": inputs[label], "now": lambda r=dict(scenes)[label]: inputs_of(r), "metric": metric, "fresh": a.fresh,
                            "cmd": [*run, "--seed", str(seed), "--out", str(d), "--no-log", *(["--base", base_arg] if a.base else []),
                                    *(["--diff", str(diff)] if diff else [])]}
-    votes, errors, hashes = {}, [], {}
+    votes, errors, hashes, made, reused = {}, [], {}, 0, 0
 
     def tally():
         res = {k: {s: None if None in v else sum(v) * 2 > len(v) for s, v in r.items()} for k, r in votes.items()}
@@ -338,17 +340,19 @@ def main():
                 ok = None if x is None else (float(x) >= limit if op == ">=" else float(x) <= limit)
                 hashes.setdefault((job["side"], job["key"][0]), []).append((rec or {}).get("state_hash"))
                 votes.setdefault(job["key"], {}).setdefault(job["side"], []).append(ok)
+                made, reused = made + 1, reused + job.get("reused", False)
             done += len(step)
             results, inert = tally()
             if done < len(rounds) and not pushes:
                 now = summarise(results, [s for s in sides if s.startswith("harmless")], inert)
                 early = now["verdict"] == "flips" and now["p"] < ALPHA_EARLY
     a.out.mkdir(parents=True, exist_ok=True)
+    kept = f"{reused} of {made} runs were taken from earlier tests" + (": not an independent repeat (--fresh makes them again)" if reused else "")
     if pushes:
-        return report_pushes(a, given, results, inert, errors, dict(scenes))
+        return report_pushes(a, given, results, inert, errors, dict(scenes), kept)
     out = summarise(results, [s for s in sides if s.startswith("harmless")], inert)
     out.update(stopped_early=early, seeds=sorted({k[1] for k in results}),
-               scene_seeds={s: sorted(k[1] for k in results if k[0] == s) for s in seeds_of}, scenes=dict(scenes), success=a.success, repeats=a.repeats, base=a.base, errors=errors,
+               scene_seeds={s: sorted(k[1] for k in results if k[0] == s) for s in seeds_of}, scenes=dict(scenes), runs=made, reused=reused, success=a.success, repeats=a.repeats, base=a.base, errors=errors,
                diffs={s: {"file": str(given[s]), "sha256": sha(d)} for s, d in sides.items() if d},
                results=[{"scene": k[0], "seed": k[1], **r} for k, r in results.items()])
     (a.out / "flips.json").write_text(json.dumps(out, indent=1))
@@ -356,8 +360,8 @@ def main():
     rows = [f"| {k[0]} | {k[1]} | " + " | ".join(word[r[s]] + ("" if s == "as_is" or r[s] == r["as_is"] else " (flip)") for s in sides) +
             " |" for k, r in results.items()]
     (a.out / "flips.md").write_text("\n".join([out["line"], "", "| scene | seed | " + " | ".join(sides) + " |",
-                                               "|---" * (len(sides) + 2) + "|", *rows, *(f"- error: {e}" for e in errors)]) + "\n")
-    print(out["line"])
+                                               "|---" * (len(sides) + 2) + "|", *rows, *(f"- error: {e}" for e in errors), "", kept]) + "\n")
+    print(out["line"], kept, sep="\n")
     return 1 if out["verdict"] == "incomplete" else 0
 
 

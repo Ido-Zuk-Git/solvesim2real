@@ -551,6 +551,10 @@ class Flip(unittest.TestCase):
             self.assertEqual((r.returncode, out["verdict"]), (0, "flips"), r.stderr)
             self.assertEqual((out["fix"]["success_to_failure"], out["fix"]["failure_to_success"]), (5, 5))
             self.assertEqual(sum(h["flips"] for h in out["harmless"].values()), 1)
+            self.assertEqual((out["runs"], out["reused"]), (40, 0))
+            r, out = self.run_it(Path(t), "flip")
+            self.assertEqual((out["runs"], out["reused"], out["verdict"]), (40, 40, "flips"))
+            self.assertIn("40 of 40 runs were taken from earlier tests: not an independent repeat", r.stdout)
             r, out = self.run_it(Path(t), "none")   # the same folder: the changed diff is run again, not reused
             self.assertEqual(out["verdict"], "no effect")   # every run bit-identical: the diff was never tested
             self.assertIn("harmless2 changes nothing at all", out["line"])
