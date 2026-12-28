@@ -238,7 +238,7 @@ Top: C<nn> — <one line: why this one first>
 
 ## Parked
 - <suspected bug inside the engine's compiled code that cannot be probed through the simulator, one line, with where it was seen (only when `engine_in_export` is false)>
-- <known: a finding of another run (`known_findings` in `SIMULATION.json`) already sent upstream, whose diff you read and found to correct the same cause, that acts in this scene: its id, its pull request, and what it does here>
+- <known: a finding of another run (`known_findings` in `SIMULATION.json`), or an open pull request of the simulator, already sent upstream, whose diff you read and found to correct the same cause, that acts in this scene: its id, its pull request, and what it does here>
 ````
 
 ## case.md
