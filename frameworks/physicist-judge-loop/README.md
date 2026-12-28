@@ -409,7 +409,7 @@ produces, and how the Uplift checks them, is in `formats.md`, "Scene commands". 
   rendered from its own log. Cameras: `SCENE.md`.
 - `$PY`: the environment's interpreter, for your own scripts.
 
-**Three shared measurements** (each `--help` gives the options and the rule; do not write your own version):
+**Shared measurements** (each `--help` gives the options and the rule; do not write your own version):
 ```
 python3 pjl/flip.py --out DIR --fix F.diff --harmless UP.diff --harmless DOWN.diff --seeds 0-9 [--base B]     # does correcting this change the result?
 python3 pjl/flip.py --out DIR --push NAME=P.diff --push ... --seeds 0-9 [--base B]                           # which changes decide the result at all?
@@ -418,13 +418,17 @@ python3 pjl/suite.py --repo CLONE --rev REV --against REV0 --py PY [--sample N -
 python3 pjl/reproduce.py CASEDIR [--out DIR]                                                                 # does `## reproduce` make the evidence?
 ```
 `flip.py` compares the correction with a harmless change (the same parameters moved about 5 %): some scenes flip at any touch,
-and only flips beyond that count. Variants with seeds of their own go into one call: `--scene LABEL=CMD@12-23`. All three stop as soon as the answer is clear and keep results (`pjl/cache/`), so that no role repeats
-another's runs. The seeds of a scene, and of each variant, are split in thirds: the first for the Scout and for settling the correction, the
-middle for the Investigator's flip test, the last for the Judge's. `SCENE.md` gives the split, which the Uplift balanced before any flip test; nobody changes it later.
+and only flips beyond that count. Variants with seeds of their own go into one call: `--scene LABEL=CMD@12-23`. `flip.py` and
+`cost.py` stop as soon as the answer is clear; both, and `suite.py`, keep results (`pjl/cache/`), so that no role repeats
+another's runs. A suite that does not fit in memory runs in parts: `suite.py --split file`, or `--split test`.
+The seeds of a scene, and of each variant, are split in thirds: the first for the Scout and for settling the correction, the
+middle for the Investigator's flip test, the last for the Judge's. `SCENE.md` gives the split, which the Uplift balanced
+before any flip test; nobody changes it later.
 
 **`python3 pjl/card.py CASEDIR`** builds `CASEDIR/card.html`: claim, lead clip, angle videos, the embedded
 `explanation.html`, parts, sources, the eight marks, the proposed correction (`demo.diff` in full and
 `## demo_correction`), reply buttons (reply formats and parsing rules: `pjl/formats.md`).
+
 **`python3 pjl/hold.py --fix <fix id>`** opens an approved fix again after a `HOLD` that asks for a change (Loop, step 6).
 
 **`python3 pjl/card.py --fix FIXDIR`** builds `FIXDIR/send_card.html`, the fix card for the second human
