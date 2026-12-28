@@ -483,7 +483,7 @@ Fit them to the machine: never let `PJL_SLOTS × PJL_CAP_SIM` plus the agent its
 memory; with more memory, raise `PJL_CAP_MAX` and `PJL_SLOTS` together.
 
 ## Workspace settings
-`pjl/config.json` holds the defaults a workspace may change: the time budget of each role
+`pjl/config.json` holds the defaults a workspace may change: `known_answer_tests` (a trial, off: the Scout first runs small tests with a known answer), the time budget of each role
 (`budget_minutes`), the run-time limit of a fix (`runtime_limit_pct`, default 5), the number of
 seeds of a cost measurement (`cost_seeds`; a scene with fewer seeds repeats them) and of a flip test (`flip_seeds`), the number of runs
 per side of a comparison in a non-deterministic scene (`repeats`, rule 10), and of the Uplift's logged comparison

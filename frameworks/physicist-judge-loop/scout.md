@@ -28,6 +28,11 @@ longer fit the corrected simulator count too (README). A wrong number that flips
    or law on the web: datasheets and description files, material properties, papers, real-versus-simulated comparisons,
    the simulator's documentation and issue tracker (cite URL and what was read). It is a candidate when the
    simulator is wrong and the real value flips results.
+- **Tests with a known answer** (a trial: only when `known_answer_tests` in `pjl/config.json` is true). Before step 3, run three to
+  five short tests on the scene's own parts, each with a formula or a published value: tilt a part until it slides, drop it,
+  push it, spin it. A mismatch beyond the numerical error is a lead with a number attached; it still needs the source and the
+  flip test. List each under `## Pushes` as `known answer: <test> | <simulated> | <expected, with its formula or source>`. Spend at
+  most a fifth of the budget, and say in your feedback whether they led to a candidate that reading the code would not have.
 - Put everything you run in `pjl/scout/runs/rNN/`; your clone is
   `$CLONE pjl/scout/runs/rNN/sim`.
 - A scene setting (the scene's own objects, poses, gains, task) is not a simulator bug, and
