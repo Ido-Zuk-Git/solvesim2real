@@ -235,7 +235,7 @@ NN counts rounds from 01.
    card (`python3 pjl/card.py --fix pjl/fixes/<scene>-FNN`), show `send_card.html`, and write the
    human's reply verbatim to `pjl/fixes/<scene>-FNN/send_verdict.md`. On `SEND`, the upstream PR
    may be opened, by the human or on their explicit instruction (branch `pjl/<scene>-FNN`, the PR
-   text of `fix.md`). On `HOLD`, nothing is sent. On `reject`: `pjl/current.diff` stays as it is.
+   text of `fix.md`; first check that its commits carry the human's name, not a placeholder, and no tool credit lines they do not want). On `HOLD`, nothing is sent. On `reject`: `pjl/current.diff` stays as it is.
 7. Append the round's entry to `pjl/history.md` (`formats.md`), rename `pjl/candidates.md` to
    `pjl/candidates.round-NN.md`, and start round NN+1.
 8. When the loop stops: `python3 pjl/improve.py`. It asks the user what should change in the

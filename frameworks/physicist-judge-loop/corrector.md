@@ -115,6 +115,8 @@ leave the evidence for each in `fix.md`:
    exists.
 5. **Write the fix** on a local branch `pjl/<fix-id>` in `pjl/fixes/runs/upstream`, from the
    pinned commit. Change only simulator or engine code (rule 4). Smallest change that meets F1–F4.
+   With no git identity on this machine, commit with a placeholder and say so in `## patch`; the orchestrator sets the real author, and
+   takes out tool credit lines if the user wants none, before anything is pushed.
    Add or update a test if upstream's style expects one. If it touches code an earlier approved fix
    changed, branch from that fix's branch instead and say so. If upstream has moved (step 2), rebase
    the branch onto the upstream head when it is done (resolve conflicts) and run step 6 there too.
