@@ -1,12 +1,16 @@
 """Issue #89: reader.py numbers reports from both existing reader-NN.md reports and reader-NN.jsonl transcripts."""
+import contextlib
 import importlib.util
+import io
 import json
+import re
 import shutil
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 FW = ROOT / "frameworks" / "physicist-judge-loop"
@@ -53,6 +57,26 @@ class ReaderNumbering(unittest.TestCase):
                            cwd=self.ws, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn(f"report: {self.logs / 'reader-02.md'}", r.stdout)
+
+    def test_a_report_that_is_there_is_whole(self):
+        """The agent writes a draft; the report's own name appears only once the agent has ended."""
+        reader = load("reader_draft_under_test", self.ws / "pjl" / "reader.py")
+        lib, seen = mock.Mock(), []
+
+        def agent(a, model, prompt, ws, logs, name, record=None):
+            draft = Path(re.search(r"Write your report to (\S+)\.\s", prompt).group(1))
+            draft.write_text("the whole report")
+            seen.append(Path(record["report"]).is_file())
+            return 0
+        lib.run.side_effect, lib.next_run_number.return_value = agent, 1
+        with mock.patch.object(reader, "choose_agents") as ch, mock.patch.object(reader, "render", return_value=["page_01.png"]), \
+                mock.patch.object(reader, "reader_agent", return_value=({"id": "x"}, "m")), \
+                mock.patch.object(sys, "argv", ["reader.py", str(self.case)]), contextlib.redirect_stdout(io.StringIO()) as out:
+            ch.return_value.shared.return_value = lib
+            self.assertEqual(reader.main(), 0)
+        self.assertEqual((seen, (self.logs / "reader-01.md").read_text()), ([False], "the whole report"))
+        self.assertEqual(out.getvalue().strip(), str(self.logs / "reader-01.md"))
+        self.assertEqual(list(self.logs.glob("*.draft")), [])
 
     def test_helper_max_over_both_globs(self):
         reader = load("reader_number_under_test", self.ws / "pjl" / "reader.py")
