@@ -622,6 +622,21 @@ class Flip(unittest.TestCase):
             out = json.loads((Path(t) / "o/flips.json").read_text())
             self.assertEqual((out["stopped_early"], out["seeds"], len(out["results"])), (True, list(range(10)), 20), r.stderr)
 
+    def test_seeds_per_scene(self):
+        self.assertEqual(flip.parse_scene("a=python3 x.py --mail me@host@0-2,5", None), ("a", "python3 x.py --mail me@host", [0, 1, 2, 5]))
+        self.assertEqual(flip.parse_scene("a=run @home", [7]), ("a", "run @home", [7]))
+        for bad, seeds in (("a=run", None), ("a=", [1]), ("run", [1]), ("a=run@5-2", None)):
+            with self.subTest(scene=bad), self.assertRaises(ValueError):
+                flip.parse_scene(bad, seeds)
+        self.assertEqual(flip.rounds_of({"a": [0, 1], "b": [7]}), [[("a", 0), ("b", 7)], [("a", 1)]])
+        with tempfile.TemporaryDirectory() as t:
+            r = self.cli(Path(t), "--fix", "flip.diff", "--harmless", "nudge.diff", "--seeds", "20-23", "--scene", f"b={sys.executable} ./run.py@0-6")
+            out = json.loads((Path(t) / "o/flips.json").read_text())
+            self.assertEqual((out["verdict"], out["fix"]["pairs"]), ("flips", 11), r.stderr)       # one verdict over both
+            self.assertEqual(out["scene_seeds"], {"s": [20, 21, 22, 23], "b": list(range(7))})
+            self.assertNotIn("warning", r.stderr)
+            self.assertIn("fewer than 10 pairs", self.cli(Path(t), "--fix", "flip.diff", "--harmless", "nudge.diff", "--seeds", "0-6").stderr)
+
     def test_edits_during_the_test(self):
         """The diff that ran is the one on record; a run whose scene code changed under it is an error and is not kept."""
         with tempfile.TemporaryDirectory() as t:

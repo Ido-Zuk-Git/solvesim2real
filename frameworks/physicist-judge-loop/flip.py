@@ -14,7 +14,8 @@ shows how easily this scene flips for no good reason.
   --push NAME=P.diff    no verdict, only a count per change: the scene as is and with each change (to compare corrections, or to search)
   --base B              passed to the run command (default: its own default, the current version)
   --scene LABEL=CMD     a scene to run, repeatable: CMD is a run command that takes --seed, --out, --diff and --no-log
-                        (default: scene=$RUN of SCENE.md; add its variants here)
+                        (default: scene=$RUN of SCENE.md; add its variants here).  LABEL=CMD@0-6,9 gives it seeds of its own instead
+                        of --seeds: one pooled verdict over variants whose unused seeds differ
   --success EXPR        METRIC>=X or METRIC<=X on scene_metrics (default success>=1)
   --repeats N           runs per seed and side, the majority decides (default 1; `repeats` of pjl/config.json when
                         sim/version.json says the simulator is not deterministic)
@@ -66,6 +67,24 @@ def parse_seeds(text):
     if not out:
         raise ValueError("--seeds must not be empty")
     return sorted(set(out))
+
+
+def parse_scene(text, seeds):
+    """LABEL=CMD or LABEL=CMD@SEEDS -> (label, command, seeds)."""
+    label, _, cmd = text.partition("=")
+    m = re.fullmatch(r"(.*\S)\s*@([\d,\s-]+)", cmd)
+    if m:
+        cmd, seeds = m.group(1), parse_seeds(m.group(2))
+    if not label or not cmd:
+        raise ValueError(f"no run command in --scene '{text}': give LABEL=CMD")
+    if seeds is None:
+        raise ValueError(f"no seeds for scene {label}: give --seeds, or --scene {label}=CMD@0-9")
+    return label, cmd, seeds
+
+
+def rounds_of(seeds):
+    """{scene: [seeds]} -> [[(scene, seed), ...]]: round i holds the i-th seed of every scene that has one."""
+    return [[(s, v[i]) for s, v in seeds.items() if i < len(v)] for i in range(max(map(len, seeds.values())))]
 
 
 def parse_success(text):
@@ -219,7 +238,7 @@ def main():
     ap.add_argument("--fix", type=Path)
     ap.add_argument("--harmless", type=Path, action="append", default=[])
     ap.add_argument("--push", action="append", default=[], metavar="NAME=P.diff")
-    ap.add_argument("--seeds", required=True)
+    ap.add_argument("--seeds")
     ap.add_argument("--base")
     ap.add_argument("--scene", action="append", default=[], metavar="LABEL=CMD")
     ap.add_argument("--success", default="success>=1")
@@ -231,8 +250,10 @@ def main():
     ws = Path.cwd()
     pushes = [p.partition("=")[::2] for p in a.push]
     try:
-        seeds, (metric, op, limit) = parse_seeds(a.seeds), parse_success(a.success)
-        scenes = [s.split("=", 1) for s in a.scene] or [["scene", scene_md_run(ws)]]
+        seeds, (metric, op, limit) = None if a.seeds is None else parse_seeds(a.seeds), parse_success(a.success)
+        if not a.scene and not scene_md_run(ws):
+            raise ValueError("no run command: give --scene LABEL=CMD")
+        scenes = [parse_scene(s, seeds) for s in a.scene or [f"scene={scene_md_run(ws)}"]]
         if bool(pushes) == bool(a.fix and a.harmless) or (pushes and (a.fix or a.harmless)):
             raise ValueError("give either --fix with --harmless, or --push")
         if len({n for n, _ in pushes} - {"", "as_is"}) < len(pushes):
@@ -262,13 +283,16 @@ def main():
             raise ValueError(f"--repeats must be >= 1 (got {a.repeats})")
         if len({s[0] for s in scenes}) < len(scenes):
             raise ValueError("two scenes have the same label")
-        if missing or not all(len(s) == 2 and s[1] for s in scenes):
-            raise ValueError(f"no such diff: {', '.join(missing)}" if missing else "no run command: give --scene LABEL=CMD")
+        if missing:
+            raise ValueError(f"no such diff: {', '.join(missing)}")
         if not (ws / "pjl/flip.py").is_file() or not (ws / "pjl/flip.py").samefile(__file__):
             raise ValueError("run it from the workspace root, as python3 pjl/flip.py")
     except ValueError as e:
         print(f"flip.py: {e}", file=sys.stderr)
         return 2
+    seeds_of, scenes = {label: s for label, _, s in scenes}, [(label, cmd) for label, cmd, _ in scenes]
+    if not pushes and sum(map(len, seeds_of.values())) < MIN_PAIRS:
+        print(f"flip.py: warning: fewer than {MIN_PAIRS} pairs: `does not flip` is not possible, only `flips` or `unclear`", file=sys.stderr)
     sides = {"as_is": None, **({n: Path(p) for n, p in pushes} or
                                {"fix": a.fix, **{f"harmless{i}": h for i, h in enumerate(a.harmless, 1)}})}
     (a.out / "inputs").mkdir(parents=True, exist_ok=True)
@@ -300,13 +324,13 @@ def main():
     def tally():
         res = {k: {s: None if None in v else sum(v) * 2 > len(v) for s, v in r.items()} for k, r in votes.items()}
         return res, inert_sides(hashes)
-    pairs, done, early = [(label, seed) for seed in seeds for label, _ in scenes], 0, False
-    for job in jobs_of(pairs):   # a run of an earlier test in this folder must not look like one of this test
+    rounds, done, early = rounds_of(seeds_of), 0, False
+    for job in jobs_of(k for r in rounds for k in r):   # a run of an earlier test in this folder must not look like one of this test
         (job["dir"] / "run.json").unlink(missing_ok=True)
     with ThreadPoolExecutor(a.jobs) as ex:
-        while done < len(pairs) and not early:
-            step = pairs[done:] if a.all or pushes else pairs[done:done + MIN_PAIRS * len(scenes)]
-            jobs = list(jobs_of(step))
+        while done < len(rounds) and not early:
+            step = rounds[done:] if a.all or pushes else rounds[done:done + MIN_PAIRS]
+            jobs = list(jobs_of(k for r in step for k in r))
             for job, (rec, err) in zip(jobs, ex.map(run_one, jobs)):
                 x = None if rec is None else rec.get("scene_metrics", {}).get(metric)
                 if x is None:
@@ -316,14 +340,15 @@ def main():
                 votes.setdefault(job["key"], {}).setdefault(job["side"], []).append(ok)
             done += len(step)
             results, inert = tally()
-            if done < len(pairs) and not pushes:
+            if done < len(rounds) and not pushes:
                 now = summarise(results, [s for s in sides if s.startswith("harmless")], inert)
                 early = now["verdict"] == "flips" and now["p"] < ALPHA_EARLY
     a.out.mkdir(parents=True, exist_ok=True)
     if pushes:
         return report_pushes(a, given, results, inert, errors, dict(scenes))
     out = summarise(results, [s for s in sides if s.startswith("harmless")], inert)
-    out.update(stopped_early=early, seeds=sorted({k[1] for k in results}), scenes=dict(scenes), success=a.success, repeats=a.repeats, base=a.base, errors=errors,
+    out.update(stopped_early=early, seeds=sorted({k[1] for k in results}),
+               scene_seeds={s: sorted(k[1] for k in results if k[0] == s) for s in seeds_of}, scenes=dict(scenes), success=a.success, repeats=a.repeats, base=a.base, errors=errors,
                diffs={s: {"file": str(given[s]), "sha256": sha(d)} for s, d in sides.items() if d},
                results=[{"scene": k[0], "seed": k[1], **r} for k, r in results.items()])
     (a.out / "flips.json").write_text(json.dumps(out, indent=1))
