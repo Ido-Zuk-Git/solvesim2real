@@ -25,7 +25,10 @@ request 876) was made in it; not because it is an unsaturated benchmark. Its fil
 **Proposals to add a benchmark are welcome**: open an issue with the "Propose a benchmark"
 template, or a pull request adding its file (in the shape of
 [`schema/benchmark.schema.json`](schema/benchmark.schema.json), with the full case list and its
-`saturation` object).
+`saturation` and `activity` objects).
+
+**Which to work on first** is a separate question: see
+[Priority](README.md#priority-which-benchmark-to-suggest-first).
 
 ## The launch set
 

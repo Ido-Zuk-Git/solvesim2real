@@ -1,0 +1,20 @@
+diff --git a/robosuite/environments/base.py b/robosuite/environments/base.py
+index 09d6c299..73364a57 100644
+--- a/robosuite/environments/base.py
++++ b/robosuite/environments/base.py
+@@ -265,6 +265,15 @@ class MujocoEnv(metaclass=EnvMeta):
+         for processor in self._xml_processors:
+             xml = processor(xml)
+ 
++        # demo correction: joint values of a single-lever faucet, set before the model is compiled
++        root = ET.fromstring(xml)
++        for joint in root.iter("joint"):
++            name = joint.get("name", "")
++            if name.startswith("sink") and name.endswith(("handle_joint", "handle_temp_joint")):
++                joint.set("armature", "0.0005")
++                joint.set("solimpfriction", "0.9999 0.9999 0.001")
++        xml = ET.tostring(root, encoding="unicode")
++
+         # Create the simulation instance
+         self.sim = MjSim.from_xml_string(xml)
+ 

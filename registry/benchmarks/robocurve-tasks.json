@@ -4584,5 +4584,10 @@
     "best_reported": "mean 0.053 rubric score over 537 tasks with a Dream-1 score (532 scored 0.0) - Dream-1, task.json 'scores', Nov 2026",
     "source": "https://github.com/robocurve/benchmark-tasks/tree/main/tasks",
     "note": "Computed from task.json 'scores' fields; submissions may be selected to be hard for Dream-1, and no other model is scored."
+  },
+  "activity": {
+    "status": "internal_activity",
+    "checked": "2026-12-27",
+    "note": "Hundreds of outside pull requests merged in 90 days, but they add tasks; no merged correction to an existing task was found. No commit since 2026-11-30."
   }
 }

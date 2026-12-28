@@ -1,4 +1,5 @@
 """Regression tests for common.acquire_slot permissions under a restrictive umask."""
+
 import importlib.util
 import os
 import stat
@@ -26,20 +27,22 @@ class SlotPermissions(unittest.TestCase):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
-        self.default = self.root / "pjl-slots"   # with the system temp directory replaced by root
+        self.default = self.root / "pjl-slots"  # with the system temp directory replaced by root
 
     def acquire(self, slot_dir=None, umask=0o077):
         """Take and release a slot in slot_dir ($PJL_SLOT_DIR), or in the default folder."""
         old = os.umask(umask)
         try:
-            with mock.patch.dict(os.environ, {"PJL_SLOT_DIR": str(slot_dir or ""), "PJL_SLOTS": "1"}), \
-                    mock.patch.object(common.tempfile, "gettempdir", return_value=str(self.root)):
+            with (
+                mock.patch.dict(os.environ, {"PJL_SLOT_DIR": str(slot_dir or ""), "PJL_SLOTS": "1"}),
+                mock.patch.object(common.tempfile, "gettempdir", return_value=str(self.root)),
+            ):
                 common.acquire_slot("test").close()
         finally:
             os.umask(old)
 
     def mode(self, path):
-        return stat.S_IMODE(os.stat(path).st_mode)
+        return stat.S_IMODE(path.stat().st_mode)
 
     def test_new_folder_and_lock_are_shared(self):
         for slot_dir in (None, self.root / "chosen"):
@@ -83,6 +86,39 @@ class SlotPermissions(unittest.TestCase):
             lock.unlink()
         self.assertEqual(self.mode(target), 0o600)
         self.assertFalse((self.root / "absent").exists())
+
+    def test_fifo_with_a_reader_is_refused(self):
+        self.default.mkdir()
+        lock = self.default / "slot_0.lock"
+        os.mkfifo(lock)
+        reader = os.open(lock, os.O_RDONLY | os.O_NONBLOCK)  # with a reader, opening it for writing succeeds
+        self.addCleanup(os.close, reader)
+        with self.assertRaisesRegex(common.LoopError, "not a regular file"):
+            self.acquire()
+
+    def test_lock_made_by_another_process_meanwhile_is_opened(self):
+        self.default.mkdir()
+        lock = self.default / "slot_0.lock"
+        real, calls = os.open, []
+
+        def racing(path, flags, *mode):
+            calls.append(flags)
+            if len(calls) == 1:  # it is not there yet; the other process makes it right after
+                try:
+                    return real(path, flags, *mode)
+                finally:
+                    lock.write_text("")
+            return real(path, flags, *mode)
+
+        with mock.patch.object(common.os, "open", racing):
+            self.acquire()
+        self.assertEqual(len(calls), 3)  # not there, there already, opened
+
+    def test_other_errors_are_raised(self):
+        self.default.mkdir()
+        (self.default / "slot_0.lock").mkdir()
+        with self.assertRaises(IsADirectoryError):
+            self.acquire()
 
     def test_mode_of_a_hard_linked_file_is_kept(self):
         target = self.root / "secret"

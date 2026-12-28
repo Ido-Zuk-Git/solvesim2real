@@ -1,0 +1,25 @@
+{
+ "simulator": "robosuite",
+ "repo": "https://github.com/ARISE-Initiative/robosuite",
+ "branch": "master",
+ "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+ "commit_date": "2026-07-11T16:45:44-07:00",
+ "engine": "mujoco",
+ "engine_version": "3.3.1",
+ "engine_in_export": false,
+ "device": "cpu",
+ "deterministic": true,
+ "python": "sim/env-5ce6643f3092/bin/python",
+ "clone": "sim/robosuite",
+ "baseline": "sim/baseline-5ce6643f3092.json",
+ "package": "robosuite",
+ "benchmark": {
+  "name": "robocasa",
+  "repo": "https://github.com/robocasa/robocasa",
+  "branch": "main",
+  "commit": "8471065f52d088a0070d310c0d6ed599d099089e",
+  "commit_date": "2026-12-03T14:44:04-05:00",
+  "clone": "pjl/fixes/runs/robocasa"
+ },
+ "_comment": "sim/version.json with RoboCasa imported from the fix branch pjl/turn_on_sink_faucet-F01; use as PJL_VERSION"
+}
