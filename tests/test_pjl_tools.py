@@ -797,6 +797,19 @@ class Cost(unittest.TestCase):
             v, _, named = self.verdict(0.0, one=0.2, seed=s)
             self.assertEqual((v, named), ("fail", ["e0"]))
 
+    def test_no_extra_pairs_where_the_results_are_the_same(self):
+        """An environment that only looks slow gets up to 40 pairs, but 10 when the fix provably does nothing there; one that
+        is clearly slow fails either way."""
+        def pairs(slow, same):
+            noise = random.Random(1)
+            v, x, named = cost.decide(["quiet", "quiet2", "noisy"], lambda e, i: noise.gauss(slow, 0.3) if e == "noisy" else 0.0, 5,
+                                      same=lambda e: same and e == "noisy")
+            return v, len(x["noisy"]), named
+        self.assertEqual(pairs(0.06, False)[:1] + pairs(0.06, False)[2:], ("pass", ["noisy"]))
+        self.assertGreater(pairs(0.06, False)[1], 10)
+        self.assertEqual(pairs(0.06, True), ("pass", 10, ["noisy"]))
+        self.assertEqual(pairs(1.5, True)[0::2], ("fail", ["noisy"]))
+
     def test_run_limit(self):
         v, x, _ = cost.decide(["a", "b"], lambda e, i: math.log(1.05) + (0.2 if i % 2 else -0.2), 5, max_runs=60)
         self.assertEqual((v, 2 * sum(map(len, x.values()))), ("undecided", 60))

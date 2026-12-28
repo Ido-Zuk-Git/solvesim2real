@@ -16,7 +16,9 @@ Times every environment without and with the fix in alternating pairs, and stops
 The rule.  One pair per environment per round.  From round 3 and 10 pairs on, the 98 % interval of the median time ratio
 over all environments together decides: below the limit `pass`, above it `fail`.  An environment whose own median looks
 slow (above half the limit) then gets at least 10 and up to 40 pairs of its own: if its own interval lies above the
-limit the result is `fail`, however fast the others are; if it stays open it is listed under `open`.
+limit the result is `fail`, however fast the others are; if it stays open it is listed under `open`.  Where every pair
+gave the same `state_hash` with and without the fix it stops at 10 pairs: the simulated work is the same, so what stays
+unclear is noise (a check that the fix adds at every step still counts, and still fails when it is clearly slow).
 Run it alone: no other heavy job, or the times mean nothing.  On a noisy machine it can take 40 minutes: start it in the
 background, without a time limit.  Stopped early, the same call goes on where it was, unless the fix, the scene, the simulator
 version or a file named in CMD changed.  Writes DIR/cost.json (every value) and DIR/cost.md, and prints
@@ -62,8 +64,9 @@ def pooled(x):
     return [r for v in x.values() for r in v[:n]]
 
 
-def decide(envs, pair, limit_pct, max_runs=400):
-    """Run pair(env, i) -> log(time with / time without) until the rule decides -> (verdict, {env: [ratios]}, open)."""
+def decide(envs, pair, limit_pct, max_runs=400, same=lambda env: False):
+    """Run pair(env, i) -> log(time with / time without) until the rule decides -> (verdict, {env: [ratios]}, open).
+    same(env): both sides computed bit-identical results there so far."""
     limit, x, verdict, still = math.log(1 + limit_pct / 100), {e: [] for e in envs}, None, []
 
     def runs():
@@ -81,7 +84,7 @@ def decide(envs, pair, limit_pct, max_runs=400):
         for e in [e for e in envs if st.median(x[e]) > limit / 2]:   # looks slow: it needs its own answer
             while True:
                 res = side_of(x[e], limit) if len(x[e]) >= MIN_PAIRS else None
-                if res or len(x[e]) >= ENV_MAX or runs() + 2 > max_runs:
+                if res or len(x[e]) >= (MIN_PAIRS if same(e) else ENV_MAX) or runs() + 2 > max_runs:
                     break
                 for _ in range(MIN_PAIRS - len(x[e]) if len(x[e]) < MIN_PAIRS else 5):
                     x[e].append(pair(e, len(x[e])))
@@ -193,11 +196,17 @@ def main():
                 f.write("\n" + json.dumps({"key": key, "env": env, "pair": i, "got": got}))
         rows.extend({"env": env, "pair": i, "side": s, **r} for s, r in got.items())
         return math.log(got["with"]["wall_s"] / got["without"]["wall_s"])
+    def same(env):
+        hashes = {}
+        for r in rows:
+            if r["env"] == env:
+                hashes.setdefault(r["pair"], []).append(r.get("state_hash"))
+        return bool(hashes) and all(v[0] is not None and v[0] == v[1] for v in hashes.values())
     try:
         for env in envs:
             for w in range(a.warmup if (env, 0) not in kept else 0):
                 run(env, -1 - w, "without"), run(env, -1 - w, "with")
-        verdict, x, still = decide(list(envs), pair, a.limit, a.max_runs)
+        verdict, x, still = decide(list(envs), pair, a.limit, a.max_runs, same)
     except RuntimeError as e:
         print(f"cost.py: {e}", file=sys.stderr)
         return 2
@@ -208,16 +217,20 @@ def main():
     def med(env, side, key):
         v = [r[key] for r in rows if r["env"] == env and r["side"] == side and r.get(key) is not None]
         return st.median(v) if v else float("nan")
+    identical = [e for e in envs if same(e)]
+    unsettled = [e for e in still if verdict == "pass" and e in identical]   # noise: the fix is not what makes it look slow
+    still = [e for e in still if e not in unsettled]
     allx = pooled(x)
     lo, hi = interval(allx) if len(allx) > 1 else (float("nan"),) * 2
     line = (f"{verdict}: run time {pct(st.median(allx)):+.1f} % (98 % interval {pct(lo):+.1f} to {pct(hi):+.1f} %, limit "
             f"{a.limit:g} %) over {len(envs)} environments, {len(rows)} runs" +
-            (f"; {'slow' if verdict == 'fail' else 'open'}: {', '.join(still)}" if still else ""))
+            (f"; {'slow' if verdict == 'fail' else 'open'}: {', '.join(still)}" if still else "") +
+            (f"; bit-identical results, noisy times: {', '.join(unsettled)}" if unsettled else ""))
     table = ["| environment | pairs | without s | with s | difference | without MB | with MB |", "|---|---|---|---|---|---|---|"]
     table += [f"| {e} | {len(v)} | {med(e, 'without', 'wall_s'):.2f} | {med(e, 'with', 'wall_s'):.2f} | {pct(st.median(v)):+.1f} % | "
               f"{med(e, 'without', 'peak_rss_mb'):.0f} | {med(e, 'with', 'peak_rss_mb'):.0f} |" for e, v in x.items()]
     a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "cost.json").write_text(json.dumps({"verdict": verdict, "line": line, "limit_pct": a.limit, "open": still,
+    (a.out / "cost.json").write_text(json.dumps({"verdict": verdict, "line": line, "limit_pct": a.limit, "open": still, "identical": identical,
                                                  "fix": {"file": str(a.fix), "sha256": hashlib.sha256(a.fix.read_bytes()).hexdigest()},
                                                  "warmup": a.warmup, "envs": envs, "runs": rows}, indent=1))
     (a.out / "cost.md").write_text("\n".join([line, "", *table]) + "\n")

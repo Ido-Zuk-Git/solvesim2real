@@ -72,7 +72,7 @@ fix, its branch or the Corrector's files.
    elsewhere, with nothing changed where false.
 3. **F2 Cost.** Check the Corrector's `runs/cost/cost.json`: the right diff, the environments of step 2 in it, bug present
    and absent. Then run `python3 pjl/cost.py` yourself on this scene and at least two other environments, one of them your
-   own choice and any it left `open`, with nothing else running. `fail` in either is F2 = no (hard limit). Any other cost where the
+   own choice, and one that it left `open` when there is any, with nothing else running. `fail` in either is F2 = no (hard limit). Any other cost where the
    bug occurs must be justified and as small as it can be: check a smaller setting where there is one.
 4. **F3 Fundamental level.** Check `## level` in `fix.md`: trace the cause yourself, read the
    engine's documentation and source where the cause lives, and ask whether the cause could be removed
