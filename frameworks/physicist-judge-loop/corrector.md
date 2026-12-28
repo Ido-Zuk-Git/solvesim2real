@@ -127,6 +127,9 @@ leave the evidence for each in `fix.md`:
    `git -C pjl/fixes/<fix-id>/runs/sim add -A`,
    `git -C pjl/fixes/<fix-id>/runs/sim diff --cached pjl-base > pjl/fixes/<fix-id>/fix.diff` and
    `git -C pjl/fixes/<fix-id>/runs/sim diff --cached pjl-pinned > pjl/fixes/<fix-id>/current.diff`.
+   When `git apply --index` says "does not match index", run `git update-index --refresh` in the clone and try again. A script
+   that does this step deletes the old `fix.diff` and `current.diff` first and stops at the first error (`set -e`), so that a
+   failed step never leaves the old ones in place.
 8. **Generality (F1).** Survey where the bug's situation occurs across the simulator: search the
    code (environments, robots or agents, objects, model files) and run a spread of the simulator's
    other environments with your own scripts on the export. Show that the fix covers each place
