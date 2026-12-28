@@ -35,8 +35,9 @@ needed; never accept a licence on the user's behalf.
 
 Names below: `OLD`, `NEW` = first 12 hex of the previous and the new pinned commit (`OLD` is
 `none` at setup); `W=sim/uplift/<NEW>`. Every install, build, simulation and test runs capped (the
-scene commands cap themselves; anything else as `CAP=<size> pjl/capped.sh <command>`), one at a
-time, never with less than `$PJL_MIN_FREE_MB` available (rule 6).
+scene commands cap themselves; anything else as `CAP=<size> pjl/capped.sh <command>`), never with less than
+`$PJL_MIN_FREE_MB` available. Builds, installs and timed runs go one at a time; runs that are not timed may use every slot
+(rule 6).
 
 ## Steps
 1. **Start.** Uplift: rename `sim/version.json` to `sim/version.old.json` (the loop is paused from

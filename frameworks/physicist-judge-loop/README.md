@@ -275,10 +275,12 @@ by the Reviewer), for every role.
 5. If you cannot do something, write `BLOCKED.md` in your own directory (`pjl/scout/`, the case
    directory, or the fix directory; the Uplift: `UPLIFT.md` with outcome `blocked`) saying why;
    never invent content.
-6. Heavy jobs run one at a time, machine-wide. `$RUN` and `$VIDEO` take the single shared slot
-   and cap their own memory; just call them (they may wait for the slot). Run any heavy script,
-   build or install of your own through `pjl/capped.sh`, and never while another heavy job of yours
-   is running. Do not sit and wait for a long run: queue what needs no decision in one background script and do the writing
+6. Heavy jobs share the machine-wide slots: `$PJL_SLOTS` of them, by default 1, so one job at a time. `$RUN` and
+   `$VIDEO` take a slot and cap their own memory; just call them (they may wait for one). With more slots, runs that are
+   not timed may go in parallel, at most `$PJL_SLOTS` at once (`flip.py --jobs`); a deterministic scene gives the same
+   bits. A timing run (`cost.py`) always runs alone. Only the user raises `$PJL_SLOTS` ("Requirements", memory settings);
+   say so in your feedback when one slot held you up. Run any heavy script, build or install of your own through
+   `pjl/capped.sh`, and never while another heavy job of yours is running. Do not sit and wait for a long run: queue what needs no decision in one background script and do the writing
    meanwhile; only timing runs need the machine to themselves. Before your final message, stop every background process you started.
 7. Never edit `sim/<simulator>/`, the shared reference (only the Uplift fetches into it and checks
    out the new pinned commit). Make your own clone with `$CLONE` (see Tools).
