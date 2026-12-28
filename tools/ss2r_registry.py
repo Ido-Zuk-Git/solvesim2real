@@ -560,6 +560,20 @@ def lint_core(fw_dir: Path) -> list[tuple[str, int, str, str, str]]:
     return hits
 
 
+# The labels a benchmark can have (activity.status), first to suggest first (registry/README.md, Priority).
+PRIORITY = {
+    "active": "upstream has recent commits and merges corrections from outside",
+    "internal_activity": "upstream has recent commits, but no merged outside correction was found",
+    "dormant": "no recent commits or merges upstream: a correction may wait for months",
+}
+
+
+def by_priority(reg: Registry) -> dict[str, list[str]]:
+    """-> {label: its benchmark ids}, in the order to suggest them; labels without a benchmark are left out."""
+    groups = {k: sorted(b for b, x in reg.benchmarks.items() if x["activity"]["status"] == k) for k in PRIORITY}
+    return {k: ids for k, ids in groups.items() if ids}
+
+
 def validate(reg: Registry) -> tuple[list[str], list[str]]:
     """-> (errors, warnings) for benchmarks, framework manifests, progress records and results folders."""
     errors, warnings = list(reg.load_errors), []

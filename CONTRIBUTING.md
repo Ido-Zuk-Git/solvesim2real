@@ -7,7 +7,9 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
 
 ## 1. Correct a simulation
 1. Pick an open simulation on [solvesim2real.com](https://solvesim2real.com) (or in
-   `registry/benchmarks/`). `python3 tools/open_cases.py <benchmark id>` lists the open cases; check the
+   `registry/benchmarks/`). `python3 tools/open_cases.py` lists the benchmarks by
+   [priority label](registry/README.md#priority-which-benchmark-to-suggest-first): prefer an `active` one, where a correction
+   is likely to be merged. With a benchmark id it lists the open cases; check the
    open issues and pull requests too, so two people do not work on the same case; open an issue ("Claim a simulation") to say you are on it.
    Keep its title `Claim: <benchmark> / <case>`: the website then shows the case as started, claimed
    by you, until your progress record is merged; closing the issue without a record takes the claim

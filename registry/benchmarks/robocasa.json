@@ -2225,5 +2225,10 @@
     "best_reported": "57.4% overall on Target50, Xiaomi-Robotics-1, 2026 (official RoboCasa365 leaderboard as quoted)",
     "source": "https://arxiv.org/pdf/2611.01112",
     "note": "Leaderboard snapshot in the Auriga report; pi0.5 16.9%, pi0 14.8%. Also https://www.roboticscenter.ai/rc-index/2026/evaluation (57.4%, prior best 46.6%)."
+  },
+  "activity": {
+    "status": "active",
+    "checked": "2026-12-27",
+    "note": "14 commits on main in 90 days, and an outside correction merged on 2026-11-28. This holds for corrections to RoboCasa's own code and assets; one in its simulator, robosuite, goes to a dormant repository."
   }
 }
