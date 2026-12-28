@@ -36,7 +36,9 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
    the bug is about by a believable 5 % or so, not something the result cannot feel. Watch one flipped seed: the result must
    change through what the bug is about, not through an error the correction adds. Recorded inputs that no longer fit the corrected model are no objection (README). If the
    answer is no, the finding is minor at most: skip steps 1 to 4, answer the other questions from the case as it stands, say
-   so in `## open_doubts`, and write `ruling.md`.
+   so in `## open_doubts`, and write `ruling.md`. Q8 is decided on the current version. When the case names an open upstream
+   pull request that changes the result, repeat the test with it applied and add the second line of `## flips`: the human
+   sees it on the card before the verdict.
 1. Re-run the `## reproduce` commands from the working directory (rule 6), with every output
    path redirected from `<casedir>/runs/<name>` and `<casedir>/evidence/...` to
    `<casedir>/runs/judge/<name>` and `<casedir>/runs/judge/evidence/...` so the Investigator's

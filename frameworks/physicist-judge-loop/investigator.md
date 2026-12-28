@@ -31,6 +31,10 @@ changed after that needs pairs it was not tested on. Judge the flips honestly: d
 (check that first when it is cheap)? Recorded inputs that no longer fit the corrected simulator are no objection (README). On `unclear`, add variants or seeds, never of the last third (the Judge's); with none left, use the first third and say so in the case; on `no effect` or `no control`, correct that diff. If the verdict is still not `flips`, stop: write `WITHDRAWN.md` with the first line
 `minor: <the line flip.py printed>`, what is wrong and the evidence.
 
+**A finding that depends on an open upstream fix.** When an open pull request acts on the same part, run the flip test also with
+it applied (as `--base`, on top of `base.diff`). The case is decided on the current version, without it. When the flips
+disappear with it, the finding is still a case if the defect itself remains on logged state; give both results in `## flips`.
+
 **A claim that depends on a load** (a grip force, weight or speed): state the error as a ratio that does not depend on it,
 compare the simulated load with the sourced range of the real hardware, and repeat the flip test at both ends of that range
 before you say what the real system would do. Answer every limit that the Scout recorded about the same contact or actuator.

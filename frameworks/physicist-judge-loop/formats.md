@@ -297,6 +297,7 @@ Only the bug: <why nothing else changes>. Only a demo: <what a real fix would st
 
 ## flips
 <the line `flip.py` printed; the command is in `## reproduce`>
+<only when an open upstream pull request changes the result: with <URL> applied: <the line `flip.py` printed>>
 
 ## alternatives
 - intended or documented behavior | <what we would see if true> | <test, number, evidence file or [S#]> | refuted
@@ -575,6 +576,7 @@ returned to the Investigator: <no | yes>
 
 ## flips
 <the line `flip.py` printed in the Judge's own test, on seeds or variants the case did not use>
+<only when an open upstream pull request changes the result: with <URL> applied: <the line `flip.py` printed>>
 
 ## overall
 <bug | not a bug>

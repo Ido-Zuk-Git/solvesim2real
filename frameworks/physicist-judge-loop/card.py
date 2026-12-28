@@ -611,7 +611,7 @@ def main(case, embed="shadow"):
         review = (f'<details class="c-details"><summary>Judge\'s review of the explanation (it was sent back once)</summary>'
                   f'<div class="box rv">{html.escape(txt)}</div></details>')
     ide = html.escape(cid)
-    flips = "".join(f'<p class="c-desc"><b>{who}:</b> {one(d, "flips")}</p>' for who, d in
+    flips = "".join(f'<p class="c-desc"><b>{who}:</b> {block(d, "flips")}</p>' for who, d in
                     (("Correcting it (the Judge's own test)", rd), ("In the case", cd)) if d.get("flips", "").strip())
     body = f"""<div class="c-wrap">
 <div class="meta">{ide} &middot; {one(cd, "simulator")} &middot; scene {one(cd, "scene")}<span class="chip">{one(cd, "kind")}</span></div>
