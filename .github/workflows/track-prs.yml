@@ -3,9 +3,9 @@
 # rate limit, to open the PR here and to open an issue when a check fails.
 #
 # Repository settings it needs: Settings -> Actions -> General -> Workflow permissions: "Allow GitHub Actions to create
-# and approve pull requests". A pull request opened with GITHUB_TOKEN does not trigger other workflows, so
-# validate.yml does not run on it by itself: this job runs the same check (tools/validate.py) before opening it, and a
-# maintainer can close and reopen the PR to run validate.yml.
+# and approve pull requests". The run of validate.yml on a pull request opened with GITHUB_TOKEN waits
+# for a maintainer to approve it, and .github/rulesets/main.json requires it before a merge; this job runs
+# tools/validate.py itself before opening the pull request.
 #
 # The check that no upstream PR was opened before the human verified the correction can only run once this job has
 # filled the PR's created_at; when it (or any other check) fails, this job opens an issue and fails.
@@ -28,9 +28,11 @@ jobs:
         with:
           python-version: "3.12"
       - name: Update PR states in registry/progress
+        id: track
+        continue-on-error: true   # it fails when a PR could not be read (deleted, say); the others are still updated
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: python3 tools/track_prs.py
+        run: python3 tools/track_prs.py 2>&1 | tee /tmp/track.txt; exit "${PIPESTATUS[0]}"
       - name: Check the result
         id: check
         continue-on-error: true
@@ -47,13 +49,34 @@ jobs:
             listed in `registry/progress/` and updated their state, merge date and author.
           add-paths: registry/progress
           delete-branch: true
+      - name: Report pull requests that could not be read
+        if: steps.track.outcome == 'failure'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TITLE: "PR tracker: some upstream pull requests could not be read"
+        run: |
+          echo "::warning::$TITLE"
+          same='.[] | select(.title == env.TITLE) | .title'
+          if [ -n "$(gh issue list --state open --limit 200 --json title --jq "$same")" ]; then
+            exit 0   # already reported
+          fi
+          {
+            echo "The daily PR tracker could not read these; it updated the others."
+            echo "Close this issue once the record is corrected."
+            echo
+            echo '```'
+            tail -50 /tmp/track.txt
+            echo '```'
+          } > /tmp/track-issue.md
+          gh issue create --title "$TITLE" --body-file /tmp/track-issue.md
       - name: Report a failed check
         if: steps.check.outcome == 'failure'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           {
-            echo "The daily PR tracker found a problem (for example an upstream PR opened before the human verified the correction)."
+            echo "The daily PR tracker found a problem"
+            echo "(for example an upstream PR opened before the human verified the correction)."
             echo
             echo '```'
             grep -v '^warning' /tmp/validate.txt | head -50

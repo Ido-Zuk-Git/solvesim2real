@@ -1,0 +1,13 @@
+side,tilt_deg,slide_in_1s_mm,contact_mu
+without,20,0.0,1.0
+without,26,0.1,1.0
+without,27,0.1,1.0
+without,35,0.1,1.0
+without,44,0.1,1.0
+without,46,123.7,1.0
+with,20,0.0,0.5
+with,26,0.1,0.5
+with,27,42.7,0.5
+with,35,1299.6,0.5
+with,44,2389.6,0.5
+with,46,2577.7,0.5

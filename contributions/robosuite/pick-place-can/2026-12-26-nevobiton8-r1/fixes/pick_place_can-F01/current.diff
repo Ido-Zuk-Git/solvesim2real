@@ -1,0 +1,229 @@
+diff --git a/docs/modeling/robot_model.rst b/docs/modeling/robot_model.rst
+index 71673dad..3090df7b 100644
+--- a/docs/modeling/robot_model.rst
++++ b/docs/modeling/robot_model.rst
+@@ -48,6 +48,7 @@ The ``GripperModel`` class serves as a direct intermediary class that reads in i
+ 
+   .. automethod:: format_action
+   .. autoproperty:: speed
++  .. autoproperty:: delay
+   .. autoproperty:: dof
+   .. autoproperty:: init_qpos
+   .. autoproperty:: _important_sites
+diff --git a/robosuite/controllers/parts/gripper/simple_grip.py b/robosuite/controllers/parts/gripper/simple_grip.py
+index 359b5ebc..c2d554a3 100644
+--- a/robosuite/controllers/parts/gripper/simple_grip.py
++++ b/robosuite/controllers/parts/gripper/simple_grip.py
+@@ -1,5 +1,7 @@
+ """This is a controller that controls the fingers / grippers to do naive gripping. No matter how many fingers the gripper has, they all move in the same direction."""
+ 
++from collections import deque
++
+ import numpy as np
+ 
+ from robosuite.controllers.parts.gripper.gripper_controller import GripperController
+@@ -53,6 +55,8 @@ class SimpleGripController(GripperController):
+         interpolator (Interpolator): Interpolator object to be used for interpolating from the current joint position to
+             the goal joint position during each timestep between inputted actions
+ 
++        delay (float): Time (in seconds) between a command and its effect on the actuators
++
+         **kwargs: Does nothing; placeholder to "sink" any additional arguments so that instantiating this controller
+             via an argument dict that has additional extraneous arguments won't raise an error
+ 
+@@ -73,6 +77,7 @@ class SimpleGripController(GripperController):
+         qpos_limits=None,
+         interpolator=None,
+         use_action_scaling=True,
++        delay=0.0,
+         **kwargs,  # does nothing; used so no error raised when dict is passed with extra terms used previously
+     ):
+         super().__init__(
+@@ -104,6 +109,10 @@ class SimpleGripController(GripperController):
+         # action scaling
+         self.use_action_scaling = use_action_scaling
+ 
++        # commands that have not reached the actuators yet, one per simulation step
++        self.delay_steps = int(round(delay / self.model_timestep))
++        self.pending_commands = None
++
+         # initialize
+         self.goal_qvel = None
+ 
+@@ -181,6 +190,12 @@ class SimpleGripController(GripperController):
+             weight = 0.5 * (ctrl_range[:, 1] - ctrl_range[:, 0])
+             self.vels = bias + weight * desired_qvel
+ 
++        # Apply the command from @delay ago. The first command after a reset has no predecessor, so it acts at once
++        if self.pending_commands is None:
++            self.pending_commands = deque([self.vels] * self.delay_steps)
++        self.pending_commands.append(self.vels)
++        self.vels = self.pending_commands.popleft()
++
+         # Always run superclass call for any cleanups at the end
+         super().run_controller()
+         return self.vels
+@@ -190,6 +205,7 @@ class SimpleGripController(GripperController):
+         Resets joint position goal to be current position
+         """
+         self.goal_qvel = self.joint_vel
++        self.pending_commands = None
+ 
+         # Reset interpolator if required
+         if self.interpolator is not None:
+diff --git a/robosuite/models/assets/grippers/panda_gripper.xml b/robosuite/models/assets/grippers/panda_gripper.xml
+index fb946348..47a1649d 100644
+--- a/robosuite/models/assets/grippers/panda_gripper.xml
++++ b/robosuite/models/assets/grippers/panda_gripper.xml
+@@ -7,8 +7,8 @@
+         <mesh name="finger_vis2" file="meshes/panda_gripper/finger_longer.stl" />
+     </asset>
+     <actuator>
+-        <position ctrllimited="true" ctrlrange="0.0 0.04" joint="finger_joint1" kp="1000" name="gripper_finger_joint1" forcelimited="true" forcerange="-20 20"/>
+-        <position ctrllimited="true" ctrlrange="-0.04 0.0" joint="finger_joint2" kp="1000" name="gripper_finger_joint2" forcelimited="true" forcerange="-20 20"/>
++        <position ctrllimited="true" ctrlrange="0.0 0.04" joint="finger_joint1" kp="10000" name="gripper_finger_joint1" forcelimited="true" forcerange="-20 20"/>
++        <position ctrllimited="true" ctrlrange="-0.04 0.0" joint="finger_joint2" kp="10000" name="gripper_finger_joint2" forcelimited="true" forcerange="-20 20"/>
+     </actuator>
+     <worldbody>
+         <body name="right_gripper" pos="0 0 0" quat="0.707107 0 0 -0.707107">
+@@ -27,7 +27,7 @@
+             </body>
+             <body name="leftfinger" pos="0 0 0.0524" quat="0.707107 0 0 0.707107">
+                 <inertial pos="0 0 0.05" mass="0.1" diaginertia="0.01 0.01 0.005" />
+-                <joint name="finger_joint1" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="0.0 0.04" damping="100" armature="1.0" frictionloss="1.0"/>
++                <joint name="finger_joint1" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="0.0 0.04" damping="410" armature="1.0" frictionloss="1.0"/>
+                 <geom type="mesh" contype="0" conaffinity="0" group="1" mesh="finger_vis" name="finger1_visual" rgba="0.499 0.499 0.499 1" />
+                 <geom type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger" name="finger1_collision"/>
+                 <body name="finger_joint1_tip" pos="0 0.0085 0.056">
+@@ -37,7 +37,7 @@
+             </body>
+             <body name="rightfinger" pos="0 0 0.0524" quat="0.707107 0 0 0.707107">
+                 <inertial pos="0 0 0.05" mass="0.1" diaginertia="0.01 0.01 0.005" />
+-                <joint name="finger_joint2" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="-0.04 0.0" damping="100" armature="1.0" frictionloss="1.0"/>
++                <joint name="finger_joint2" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="-0.04 0.0" damping="410" armature="1.0" frictionloss="1.0"/>
+                 <geom quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="1" mesh="finger_vis" name="finger2_visual" rgba="0.499 0.499 0.499 1" />
+                 <geom quat="0 0 0 1" type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger" name="finger2_collision"/>
+                 <body name="finger_joint2_tip" pos="0 -0.0085 0.056">
+diff --git a/robosuite/models/grippers/gripper_model.py b/robosuite/models/grippers/gripper_model.py
+index 5ebe18b3..b015c0d5 100644
+--- a/robosuite/models/grippers/gripper_model.py
++++ b/robosuite/models/grippers/gripper_model.py
+@@ -61,6 +61,16 @@ class GripperModel(MujocoXMLModel):
+         """
+         return 0.0
+ 
++    @property
++    def delay(self):
++        """
++        How long a command takes to reach the gripper's actuators
++
++        Returns:
++            float: Delay (in seconds)
++        """
++        return 0.0
++
+     @property
+     def dof(self):
+         """
+diff --git a/robosuite/models/grippers/panda_gripper.py b/robosuite/models/grippers/panda_gripper.py
+index 738d49f9..9f08491a 100644
+--- a/robosuite/models/grippers/panda_gripper.py
++++ b/robosuite/models/grippers/panda_gripper.py
+@@ -25,6 +25,11 @@ class PandaGripperBase(GripperModel):
+     def init_qpos(self):
+         return np.array([0.020833, -0.020833])
+ 
++    @property
++    def delay(self):
++        # Fixed part of the time between a command and the first finger motion in logs of real Franka Hands
++        return 0.2
++
+     @property
+     def _important_geoms(self):
+         return {
+@@ -59,7 +64,7 @@ class PandaGripper(PandaGripperBase):
+ 
+     @property
+     def speed(self):
+-        return 0.2
++        return 0.5
+ 
+     @property
+     def dof(self):
+diff --git a/robosuite/robots/robot.py b/robosuite/robots/robot.py
+index a30c99bf..ef30969c 100644
+--- a/robosuite/robots/robot.py
++++ b/robosuite/robots/robot.py
+@@ -967,6 +967,7 @@ class Robot(object):
+                 self.part_controller_config[gripper_name]["naming_prefix"] = self.robot_model.naming_prefix
+                 self.part_controller_config[gripper_name]["ndim"] = self.gripper[arm].dof
+                 self.part_controller_config[gripper_name]["policy_freq"] = self.control_freq
++                self.part_controller_config[gripper_name]["delay"] = self.gripper[arm].delay
+                 self.part_controller_config[gripper_name]["joint_indexes"] = {
+                     "joints": self._ref_joints_indexes_dict[gripper_name],
+                     "actuators": self._ref_joint_gripper_actuator_indexes[arm],
+diff --git a/tests/test_grippers/test_panda_gripper.py b/tests/test_grippers/test_panda_gripper.py
+index 7b785a71..219ca396 100644
+--- a/tests/test_grippers/test_panda_gripper.py
++++ b/tests/test_grippers/test_panda_gripper.py
+@@ -2,6 +2,9 @@
+ Tests panda gripper on grabbing task
+ """
+ 
++import numpy as np
++
++import robosuite
+ from robosuite.models.grippers import GripperTester, PandaGripper
+ 
+ 
+@@ -24,6 +27,50 @@ def panda_gripper_tester(render, total_iters=1, test_y=True):
+     tester.close()
+ 
+ 
++def test_panda_gripper_timing():
++    """
++    The fingers start 0.2 s after a command, at any control frequency, and move at the speed of the real Franka Hand (at
++    most 50 mm/s each). A reset drops the commands still under way.
++    """
++    for control_freq in (10, 20, 50):
++        env = robosuite.make(
++            "Lift",
++            robots="Panda",
++            has_renderer=False,
++            has_offscreen_renderer=False,
++            use_camera_obs=False,
++            control_freq=control_freq,
++        )
++        env.reset()
++        robot = env.robots[0]
++        fingers = []
++
++        def run(command, seconds):
++            action = np.zeros(env.action_dim)
++            action[-1] = command
++            fingers.clear()
++            for _ in range(int(round(seconds * control_freq))):
++                env.step(action)
++                fingers.append(env.sim.data.qpos[robot._ref_gripper_joint_pos_indexes["right"]].copy())
++            return np.array(fingers)
++
++        opened = run(-1, 1.0)[-1]
++        assert opened[0] > 0.039
++        closing = run(1, 0.6)
++        steps = int(round(0.2 * control_freq))
++        assert np.allclose(closing[:steps], opened, atol=2e-4)
++        assert closing[steps, 0] < opened[0] - 5e-4
++        speed = (closing[steps, 0] - closing[-1, 0]) * control_freq / (len(closing) - 1 - steps)
++        assert 0.044 < speed < 0.05
++
++        # the close command given last must not act after the reset
++        run(-1, 1.0)
++        run(1, 0.1)
++        env.reset()
++        assert np.all(np.diff(run(-1, 0.3)[:, 0]) > -1e-4)
++        env.close()
++
++
+ if __name__ == "__main__":
+     panda_gripper_tester(True, 20, True)
+     panda_gripper_tester(True, 20, True)

@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>open_drawer-R01 explanation</title>
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0; --param: #7b3fb0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8; --param: #d0a8ff;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why, .pjl .eq .dir, .pjl .eq .num { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.3rem; }
+.pjl .eq .why::before { content: "Why: "; font-weight: 600; }
+.pjl .eq .dir::before { content: "Logic: "; font-weight: 600; }
+.pjl .eq .num::before { content: "Numbers: "; font-weight: 600; }
+/* derivation steps: Level 0 (claim + .eq), Level 1 (details.steps), Level 2 (details.bg) */
+.pjl .step { margin: 1.6rem 0; }
+.pjl .step > .claim { font-weight: 600; margin: 0 0 .2rem; }
+.pjl details { margin: .4rem 0 .6rem; border-left: 3px solid var(--rule); padding: .1rem 0 .1rem .8rem; }
+.pjl details > summary { cursor: pointer; color: var(--accent); font-size: .95rem; }
+.pjl details.bg { border-left-color: var(--param); }
+.pjl details.bg > summary { color: var(--param); }
+.pjl details[open] { background: var(--box); border-radius: 0 4px 4px 0; padding: .3rem .8rem .5rem; }
+.pjl details ol.lines { padding-left: 1.4rem; }
+.pjl details ol.lines li { margin: .35rem 0; }
+.pjl details ol.lines .r { color: var(--muted); font-size: .88rem; }
+/* the roadmap: numbered steps drawn as boxes with arrows */
+.pjl figure.roadmap ol { list-style: none; margin: 0; padding: 0; counter-reset: rm; }
+.pjl figure.roadmap li { counter-increment: rm; border: 1.5px solid var(--fg); border-radius: 6px; padding: .45rem .7rem;
+  margin: 0 0 1.6rem; position: relative; background: var(--bg); }
+.pjl figure.roadmap li::before { content: counter(rm) ". "; font-weight: 600; }
+.pjl figure.roadmap li:not(:last-child)::after { content: "\2193"; position: absolute; left: 50%; bottom: -1.55rem;
+  color: var(--muted); font-size: 1.2rem; }
+.pjl figure.roadmap li a { font-size: .88rem; margin-left: .3rem; }
+.pjl .lede { margin: .3rem 0 1rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; overflow-wrap: anywhere; }
+.pjl .meas { color: var(--motion); }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .p { fill: var(--param); font-style: italic; } .pjl svg .pl { stroke: var(--param); stroke-width: 2; fill: none; }
+.pjl svg .meas { fill: var(--motion); font-style: normal; }  /* the measured marker ◉ */
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+/* added for the worked example: label colours, data curves, upright labels of at least 15 units */
+.pjl svg text.lab { font-style: normal; font-size: 15px; fill: var(--muted); }
+.pjl svg text.ft { fill: var(--force); } .pjl svg text.vt { fill: var(--motion); } .pjl svg text.rt { fill: var(--ref); }
+.pjl svg .pad { fill: var(--rule); stroke: var(--fg); stroke-width: 1.5; }
+.pjl svg .vs { stroke: var(--motion); stroke-width: 2.5; fill: none; }
+.pjl svg .rs { stroke: var(--ref); stroke-width: 2.5; fill: none; }
+.pjl svg .rsd { stroke: var(--ref); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .pld { stroke: var(--param); stroke-width: 2.5; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .vd { fill: var(--motion); stroke: none; }
+.pjl svg .dim.head { fill: var(--muted); } .pjl svg .pl.head { fill: var(--param); } .pjl svg .ref.head { fill: var(--ref); }
+.pjl figure svg.inset { max-width: 560px; margin-bottom: .6rem; }
+.pjl figure svg.plot { max-width: 560px; }
+.pjl td.sym { white-space: nowrap; }
+.pjl ul.src li { overflow-wrap: anywhere; } /* long URLs must wrap on a phone */
+</style>
+</head>
+<body>
+<main class="pjl">
+<h1>One fingertip drags a closed kitchen drawer open, because the simulated drawer has nothing that holds it shut</h1>
+<p class="lede">In the simulator, a robot opens a drawer 364 mm with one finger on the handle, pulling with only 0.5 N on average over the first 36 mm. Real drawers are held shut by a spring or a catch and take about 14.6 N to start: with that force added to the simulator, the finger reaches 13.7 N, slips off, and the drawer stays closed.</p>
+<p class="lede"><small>open_drawer-R01 · RoboCasa 1.0.1 (commit 8471065f) with robosuite 1.5.2 (commit 5ce6643f) · MuJoCo 3.3.1 · seed 14 · correction: demonstration only</small></p>
+<section id="map"><h2>1. The scene</h2>
+<figure id="fig1">
+<svg viewBox="0 0 480 260" class="inset" role="img" aria-label="Figure 1a: side view of the drawer" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" class="lab">(a) side view, drawer closed, to scale</text>
+<polygon points="27.8,72.1 324.2,72.1 324.2,56.5 27.8,56.5" class="ground"/>
+<polygon points="27.8,187.5 324.2,187.5 324.2,171.9 27.8,171.9" class="ground"/>
+<polygon points="27.8,171.9 43.4,171.9 43.4,72.1 27.8,72.1" class="ground"/>
+<polygon points="43.4,171.4 324.2,171.4 324.2,155.8 43.4,155.8" class="body"/>
+<polygon points="43.4,155.8 59.0,155.8 59.0,88.2 43.4,88.2" class="body"/>
+<polygon points="324.8,186.5 343.0,186.5 343.0,57.5 324.8,57.5" class="body"/>
+<polygon points="342.9,125.6 352.2,125.6 352.2,118.4 342.9,118.4" class="pad"/>
+<text x="190.0" y="40.0" text-anchor="middle" class="lab">cabinet</text>
+<text x="190.0" y="148.0" text-anchor="middle" class="lab">drawer box</text>
+<text x="319.0" y="40.0" text-anchor="end" class="lab">front</text>
+<text x="355.4" y="146.0" class="lab">handle</text>
+<line x1="320.0" y1="112.6" x2="271.0" y2="112.6" class="ref"/><path d="M262.0,112.6 L271.0,108.6 L271.0,116.7 Z" class="ref head"/>
+<text x="256.0" y="117.6" text-anchor="end" class="rt">S = 14.6 N</text>
+<line x1="320.0" y1="131.4" x2="297.0" y2="131.4" class="f"/><path d="M288.0,131.4 L297.0,127.3 L297.0,135.4 Z" class="f head"/>
+<text x="282.0" y="136.4" text-anchor="end" class="ft">b v</text>
+<text x="60.8" y="107.4" class="p">m = 0.919 kg</text>
+<text x="60.8" y="129.3" class="p">b = 10 N s/m</text>
+<line x1="352.2" y1="122.0" x2="405.2" y2="122.0" class="f"/><path d="M414.2,122.0 L405.2,126.0 L405.2,118.0 Z" class="f head"/>
+<text x="418.2" y="127.0" class="ft">F <tspan class="meas">◉</tspan></text>
+<line x1="343.0" y1="186.5" x2="343.0" y2="238.0" class="guide"/>
+<line x1="361.7" y1="196.0" x2="361.7" y2="238.0" class="guide"/>
+<line x1="343.0" y1="216.0" x2="394.0" y2="216.0" class="v"/><path d="M403.0,216.0 L394.0,220.1 L394.0,211.9 Z" class="v head"/>
+<text x="409.0" y="221.0" class="vt">x, v <tspan class="meas">◉</tspan></text>
+<line x1="343.0" y1="234.0" x2="361.7" y2="234.0" class="dim"/>
+<text x="369.7" y="243.0" class="p">s = 36 mm</text>
+<line x1="30.0" y1="246.0" x2="65.0" y2="246.0" class="ax"/><path d="M74.0,246.0 L65.0,250.1 L65.0,241.9 Z" class="ax head"/>
+<text x="80.0" y="251.0" class="">p</text>
+<line x1="30.0" y1="246.0" x2="30.0" y2="217.0" class="ax"/><path d="M30.0,208.0 L34.0,217.0 L25.9,217.0 Z" class="ax head"/>
+<text x="38.0" y="214.0" class="">z</text>
+</svg>
+<svg viewBox="0 0 480 385" class="inset" role="img" aria-label="Figure 1b: the finger on the handle" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" class="lab">(b) zoom on the handle, corrected run, t = 8.90 s</text>
+<polygon points="281.2,37.2 158.8,111.6 170.0,166.8 178.4,172.4 193.6,171.2 386.0,119.2 368.0,26.8 354.0,16.8" class="body"/>
+<polygon points="198.0,171.2 259.6,157.6 253.6,126.8 242.8,118.8 180.8,132.4 186.8,163.2" class="pad"/>
+<polygon points="201.2,262.8 190.0,267.2 200.0,323.2 207.6,328.8 353.2,344.4 427.6,332.4 410.0,240.0 395.6,230.0" class="body"/>
+<polygon points="222.8,299.6 284.8,286.0 278.8,255.2 268.0,247.2 206.0,260.4 212.0,291.6" class="pad"/>
+<polygon points="95.6,258.4 163.6,258.4 163.6,205.6 95.6,205.6" class="ground"/>
+<polygon points="176.4,269.2 200.0,269.2 200.0,194.8 176.4,194.8" class="ground"/>
+<text x="330.0" y="80.0" text-anchor="middle" class="lab">finger 1</text>
+<text x="350.0" y="297.0" text-anchor="middle" class="lab">finger 2</text>
+<text x="88.0" y="237.0" text-anchor="end" class="lab">handle</text>
+<line x1="200.0" y1="268.8" x2="179.7" y2="162.9" class="f"/><path d="M178.0,154.0 L183.7,162.1 L175.7,163.6 Z" class="f head"/>
+<text x="150.0" y="158.0" text-anchor="end" class="ft">N = 22.8 N <tspan class="meas">◉</tspan></text>
+<line x1="200.0" y1="268.8" x2="281.4" y2="242.6" class="f"/><path d="M290.0,239.8 L282.6,246.4 L280.2,238.7 Z" class="f head"/>
+<text x="296.0" y="235.8" class="ft">T = 22.8 N <tspan class="meas">◉</tspan></text>
+<circle cx="200.0" cy="268.8" r="4" class="vd"/>
+<text x="190.0" y="292.8" text-anchor="end" class="p">μ = 1</text>
+<line x1="200.0" y1="274.8" x2="200.0" y2="372.0" class="guide"/>
+<line x1="290.0" y1="239.8" x2="290.0" y2="372.0" class="guide"/>
+<line x1="178.0" y1="154.0" x2="178.0" y2="372.0" class="guide"/>
+<line x1="200.0" y1="368.0" x2="281.0" y2="368.0" class="f"/><path d="M290.0,368.0 L281.0,372.1 L281.0,363.9 Z" class="f head"/>
+<text x="296.0" y="373.0" class="ft">T<tspan dy="5" font-size="15">p</tspan><tspan dy="-5">&#8203;</tspan> = 17.3 N</text>
+<line x1="200.0" y1="356.0" x2="184.0" y2="356.0" class="f"/><path d="M178.0,356.0 L184.0,353.3 L184.0,358.7 Z" class="f head"/>
+<text x="172.0" y="361.0" text-anchor="end" class="ft">N<tspan dy="5" font-size="15">p</tspan><tspan dy="-5">&#8203;</tspan> = −4.2 N</text>
+<line x1="14.0" y1="326.0" x2="41.0" y2="326.0" class="ax"/><path d="M50.0,326.0 L41.0,330.1 L41.0,321.9 Z" class="ax head"/>
+<text x="56.0" y="331.0" class="">p</text>
+<line x1="14.0" y1="326.0" x2="14.0" y2="297.0" class="ax"/><path d="M14.0,288.0 L18.1,297.0 L9.9,297.0 Z" class="ax head"/>
+<text x="22.0" y="294.0" class="">z</text>
+</svg>
+<figcaption>Figure 1. The scene map, seed 14. <b>(a)</b> Side view of the closed drawer, 0.52 drawing units (px) per mm; the arrows are not to scale. The hand pulls the handle with <var>F</var> along the opening direction <var>p</var>; the closing pull <var>S</var> (blue: it exists in real drawers and in the corrected run, not in the simulator as is) acts while the opening <var>x</var> is below <var>s</var>; the damper force <var>b v</var> opposes motion. <b>(b)</b> The handle bar in cross-section and the two fingers, 4 units per mm, 5.2 units per N, in the corrected run just before the grip is lost. Finger 1 touches nothing. Both force arrows act on the handle at the green point, where finger 2 touches it: finger 2 presses the bar upward with the normal force <var>N</var> and drags it with the friction force <var>T</var>. The drawing shows their parts in the <var>p</var>–<var>z</var> plane; <var>T</var> also has 13.7 N and <var>N</var> 3.6 N along the width of the drawer, out of the page. Below: the parts along <var>p</var>. Red: forces; green: motion, and the contact point; purple: parameters; blue: reference; ◉: measured in the simulation logs [E1, E2].</figcaption>
+</figure>
+<details class="bg"><summary>Background: the simulation, the benchmark and the words used here</summary>
+<p>RoboCasa is a set of simulated kitchens in which robot programs are trained and tested (a benchmark). It is built on robosuite, a library of simulated robots, and on MuJoCo, the program that computes the motion from the forces, one step of 2 ms after another. A task here is “open the drawer”; the benchmark calls it solved when the drawer is open by 313.5 mm, and the run ends half a second later. A <i>seed</i> is the number that selects one kitchen, drawer and starting position; the same seed always gives the same run. The <i>controller</i> is the program that moves the robot’s hand; here it follows the path a person once steered in the same kitchen. <i>As is</i> means the simulator unchanged, <i>corrected</i> the simulator with the closing pull added.</p>
+</details>
+
+<div class="scroll"><table>
+<thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene</th><th>Where in Figure 1</th><th>Source</th></tr></thead>
+<tbody>
+<tr><td class="sym"><var>p</var>, <var>z</var></td><td>axes: opening direction of the drawer; up</td><td>–</td><td>–</td><td>(a), (b)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>t</var></td><td>time in the run</td><td>s</td><td>8.90 for Figure 1(b)</td><td>title of (b); plot axes</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>x</var>, <var>v</var></td><td>opening of the drawer, and its speed d<var>x</var>/d<var>t</var></td><td>mm, m/s</td><td>0 to 364 as is; 0 corrected <span class="meas">◉</span></td><td>(a)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>m</var></td><td>moving mass: drawer box, front and handle</td><td>kg</td><td>0.919</td><td>(a)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>b</var></td><td>damping of the slide</td><td>N s/m</td><td>10</td><td>(a)</td><td>Listing 1, [E1]</td></tr>
+<tr><td class="sym"><var>F</var></td><td>force of the hand on the drawer along <var>p</var></td><td>N</td><td>0.5 mean over the first 36 mm as is; at most 13.7 corrected <span class="meas">◉</span></td><td>(a)</td><td>[E1, E3]</td></tr>
+<tr><td class="sym"><var>S</var></td><td>closing pull: force that holds the drawer shut</td><td>N</td><td>14.6 (real, median); 0 (simulator)</td><td>(a)</td><td>[S1]</td></tr>
+<tr><td class="sym"><var>s</var></td><td>opening over which <var>S</var> acts</td><td>mm</td><td>36</td><td>(a)</td><td>[S6]</td></tr>
+<tr><td class="sym"><var>N</var>, <var>T</var></td><td>normal and friction force of finger 2 on the handle (magnitudes)</td><td>N</td><td>22.8, 22.8 <span class="meas">◉</span></td><td>(b)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>N</var><sub>p</sub>, <var>T</var><sub>p</sub></td><td>their components along <var>p</var></td><td>N</td><td>−4.2, 17.3 <span class="meas">◉</span></td><td>(b)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>μ</var></td><td>friction coefficient of finger and handle</td><td>1</td><td>1</td><td>(b)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>W</var><sub>sim</sub>, <var>W</var><sub>real</sub></td><td>work to open the first 36 mm: simulated; against <var>S</var></td><td>J</td><td>0.020, 0.526</td><td>eq. (7)</td><td>eq. (7), [E3]</td></tr>
+</tbody></table></div>
+</section>
+<section id="roadmap"><h2>2. The argument in five steps</h2>
+<figure class="roadmap"><ol>
+<li>In the simulator one finger, resting under the handle, drags the closed drawer open by 364 mm. <a href="#see">§3</a></li>
+<li>A real closed drawer opens only if the pull exceeds its closing pull <var>S</var>, about 14.6 N; in this run the finger gives at most 13.7 N. <a href="#physics">§4</a></li>
+<li>The simulated slide has only a damper, whose force is zero at rest, so any pull opens it. <a href="#algorithm">§5</a></li>
+<li>Opening the first 36 mm therefore takes 0.020 J in the simulator and 0.526 J against <var>S</var>. <a href="#gap">§6</a></li>
+<li>Adding <var>S</var>, and nothing else, makes the finger slip off; in 11 of 48 test runs the robot then fails where it had succeeded (Table 1). <a href="#fix">§8</a></li>
+</ol>
+<figcaption>Figure 2. The argument. Each box names the section that proves it.</figcaption></figure>
+</section>
+<section id="see"><h2>3. What is observed</h2>
+<figure>
+<video src="evidence/key.mp4" poster="evidence/key_poster.png" controls muted loop playsinline preload="metadata"></video>
+<figcaption>Video 1. Left: as is; right: corrected (closing pull added); same seed and same control program, camera close to the handle. Run time 8.3–10.8 s, played 2× slower (5 s); the picture shown before playing is run time 10.5 s (4.4 s into the video). Watch the lower finger under the handle: until 8.9 s (1.2 s into the video) both sides look alike; then the left drawer follows the finger, and on the right the finger slides off and the hand leaves without the drawer. The opening is measured in Figure 3 [E1].</figcaption>
+</figure>
+<figure>
+<svg viewBox="0 0 480 325" class="plot" role="img" aria-label="drawer opening against time" xmlns="http://www.w3.org/2000/svg">
+<line x1="60.0" y1="270.0" x2="460.0" y2="270.0" class="ax"/>
+<line x1="60.0" y1="270.0" x2="60.0" y2="40.0" class="ax"/>
+<line x1="60.0" y1="270.0" x2="60.0" y2="275.0" class="ax"/>
+<text x="60.0" y="291.0" text-anchor="middle" class="lab">7</text>
+<line x1="140.0" y1="270.0" x2="140.0" y2="275.0" class="ax"/>
+<text x="140.0" y="291.0" text-anchor="middle" class="lab">8</text>
+<line x1="220.0" y1="270.0" x2="220.0" y2="275.0" class="ax"/>
+<text x="220.0" y="291.0" text-anchor="middle" class="lab">9</text>
+<line x1="300.0" y1="270.0" x2="300.0" y2="275.0" class="ax"/>
+<text x="300.0" y="291.0" text-anchor="middle" class="lab">10</text>
+<line x1="380.0" y1="270.0" x2="380.0" y2="275.0" class="ax"/>
+<text x="380.0" y="291.0" text-anchor="middle" class="lab">11</text>
+<line x1="460.0" y1="270.0" x2="460.0" y2="275.0" class="ax"/>
+<text x="460.0" y="291.0" text-anchor="middle" class="lab">12</text>
+<line x1="55.0" y1="270.0" x2="60.0" y2="270.0" class="ax"/>
+<text x="51.0" y="275.0" text-anchor="end" class="lab">0</text>
+<line x1="55.0" y1="212.5" x2="60.0" y2="212.5" class="ax"/>
+<text x="51.0" y="217.5" text-anchor="end" class="lab">100</text>
+<line x1="55.0" y1="155.0" x2="60.0" y2="155.0" class="ax"/>
+<text x="51.0" y="160.0" text-anchor="end" class="lab">200</text>
+<line x1="55.0" y1="97.5" x2="60.0" y2="97.5" class="ax"/>
+<text x="51.0" y="102.5" text-anchor="end" class="lab">300</text>
+<line x1="55.0" y1="40.0" x2="60.0" y2="40.0" class="ax"/>
+<text x="51.0" y="45.0" text-anchor="end" class="lab">400</text>
+<text x="460.0" y="313.0" text-anchor="end" class="">t (s)</text>
+<text x="8.0" y="20.0" class="">x (mm)</text>
+<polyline points="60.0,269.9 64.8,269.9 69.6,269.9 74.4,269.9 79.2,269.9 84.0,269.9 88.8,270.0 93.6,270.0 98.4,270.0 103.2,270.0 108.0,270.0 112.8,270.0 117.6,270.0 122.4,270.0 127.2,270.0 132.0,270.0 136.8,270.0 141.6,270.0 146.4,270.0 151.2,270.0 156.0,270.0 160.8,270.0 165.6,270.0 170.4,270.0 175.2,270.0 180.0,270.0 184.8,270.0 189.6,270.0 194.4,270.0 199.2,269.8 204.0,269.1 208.8,267.9 213.6,266.7 218.4,265.6 223.2,264.4 228.0,263.4 232.8,262.4 237.6,261.5 242.4,260.4 247.2,259.1 252.0,257.8 256.8,256.1 261.6,254.0 266.4,251.3 271.2,248.2 276.0,244.8 280.8,241.2 285.6,237.2 290.4,232.8 295.2,228.3 300.0,223.4 304.8,218.0 309.6,212.4 314.4,206.6 319.2,200.5 324.0,194.4 328.8,188.1 333.6,181.5 338.4,174.3 343.2,166.7 348.0,158.5 352.8,150.0 357.6,141.2 362.4,132.2 367.2,123.0 372.0,113.8 376.8,104.4 381.6,95.0 386.4,85.7 391.2,76.3 396.0,67.1 400.8,60.8 405.6,61.4 410.4,61.7 415.2,61.9 420.0,62.0 424.8,62.0" class="vs"/>
+<polyline points="60.0,270.0 64.8,270.0 69.6,270.0 74.4,270.0 79.2,270.0 84.0,270.0 88.8,270.0 93.6,270.0 98.4,270.0 103.2,270.0 108.0,270.0 112.8,270.0 117.6,270.0 122.4,270.0 127.2,270.0 132.0,270.0 136.8,270.0 141.6,270.0 146.4,270.0 151.2,270.0 156.0,270.0 160.8,270.0 165.6,270.0 170.4,270.0 175.2,270.0 180.0,270.0 184.8,270.0 189.6,270.0 194.4,270.0 199.2,270.0 204.0,270.0 208.8,270.0 213.6,270.0 218.4,270.0 223.2,270.0 228.0,270.0 232.8,270.0 237.6,270.0 242.4,270.0 247.2,270.0 252.0,270.0 256.8,270.0 261.6,270.0 266.4,270.0 271.2,270.0 276.0,270.0 280.8,270.0 285.6,270.0 290.4,270.0 295.2,270.0 300.0,270.0 304.8,270.0 309.6,270.0 314.4,270.0 319.2,270.0 324.0,270.0 328.8,270.0 333.6,270.0 338.4,270.0 343.2,270.0 348.0,270.0 352.8,270.0 357.6,270.0 362.4,270.0 367.2,270.0 372.0,270.0 376.8,270.0 381.6,270.0 386.4,270.0 391.2,270.0 396.0,270.0 400.8,270.0 405.6,270.0 410.4,270.0 415.2,270.0 420.0,270.0 424.8,270.0 429.6,270.0 434.4,270.0 439.2,270.0 444.0,270.0 448.8,270.0 453.6,270.0 458.4,270.0" class="rs"/>
+<line x1="60.0" y1="89.7" x2="460.0" y2="89.7" class="guide"/>
+<text x="66.0" y="82.7" class="lab">task solved: 313.5 mm</text>
+<text x="352.0" y="155.0" text-anchor="end" class="vt">as is <tspan class="meas">◉</tspan></text>
+<text x="456.0" y="260.0" text-anchor="end" class="rt">corrected <tspan class="meas">◉</tspan></text>
+</svg>
+<figcaption>Figure 3. Opening of the drawer against time, from the state logs, seed 14 [E1]. As is (green) the drawer reaches 364 mm; the benchmark counts the task as solved at 313.5 mm, and the run ends shortly after. Corrected (blue) it stays closed.</figcaption>
+</figure>
+<p>In the run as is, the drawer moves from 8.7 s on. In 125 of the 126 samples taken while it opens, only finger 2 touches it [E3]. A third of the benchmark’s human demonstrations pull this way too: in 33 of 102, one finger is fully closed and the other more than 15 mm away while the drawer is pulled [E4].</p>
+</section>
+<section id="physics"><h2>4. What the real system does</h2>
+<figure>
+<svg viewBox="0 0 480 312" class="plot" role="img" aria-label="measured opening forces of real drawers" xmlns="http://www.w3.org/2000/svg">
+<line x1="150.0" y1="262.0" x2="460.0" y2="262.0" class="ax"/>
+<line x1="150.0" y1="262.0" x2="150.0" y2="34.0" class="ax"/>
+<line x1="150.0" y1="262.0" x2="150.0" y2="267.0" class="ax"/>
+<text x="150.0" y="283.0" text-anchor="middle" class="lab">0</text>
+<line x1="227.5" y1="262.0" x2="227.5" y2="267.0" class="ax"/>
+<text x="227.5" y="283.0" text-anchor="middle" class="lab">10</text>
+<line x1="305.0" y1="262.0" x2="305.0" y2="267.0" class="ax"/>
+<text x="305.0" y="283.0" text-anchor="middle" class="lab">20</text>
+<line x1="382.5" y1="262.0" x2="382.5" y2="267.0" class="ax"/>
+<text x="382.5" y="283.0" text-anchor="middle" class="lab">30</text>
+<line x1="460.0" y1="262.0" x2="460.0" y2="267.0" class="ax"/>
+<text x="460.0" y="283.0" text-anchor="middle" class="lab">40</text>
+<text x="460.0" y="305.0" text-anchor="end" class="">force to start opening (N)</text>
+<text x="8.0" y="20.0" class=""></text>
+<text x="142.0" y="57.0" text-anchor="end" class="lab">14 drawers [S2]</text>
+<rect x="165.5" y="44" width="139.5" height="16" style="fill:var(--ref);opacity:.55"/>
+<text x="142.0" y="88.0" text-anchor="end" class="lab">58 openings [S1]</text>
+<rect x="195.7" y="75" width="162.8" height="16" style="fill:var(--ref);opacity:.55"/>
+<line x1="263.1" y1="71.0" x2="263.1" y2="95.0" class="rs"/>
+<text x="142.0" y="119.0" text-anchor="end" class="lab">kitchen, 2 [S1]</text>
+<rect x="305.0" y="106" width="24.8" height="16" style="fill:var(--ref);opacity:.55"/>
+<text x="142.0" y="150.0" text-anchor="end" class="lab">soft-close [S4]</text>
+<rect x="305.0" y="137" width="77.5" height="16" style="fill:var(--ref);opacity:.55"/>
+<line x1="343.8" y1="133.0" x2="343.8" y2="157.0" class="rs"/>
+<text x="142.0" y="181.0" text-anchor="end" class="lab">soft-close [S5]</text>
+<rect x="332.1" y="168" width="75.9" height="16" style="fill:var(--ref);opacity:.55"/>
+<text x="142.0" y="212.0" text-anchor="end" class="lab">detent [S3]</text>
+<rect x="413.5" y="199" width="38.8" height="16" style="fill:var(--ref);opacity:.55"/>
+<text x="142.0" y="243.0" text-anchor="end" class="vt">simulator</text>
+<circle cx="150.0" cy="238" r="5" class="vd"/>
+<text x="162.0" y="243.0" class="vt">0 N</text>
+<line x1="263.1" y1="34.0" x2="263.1" y2="262.0" class="guide"/>
+<text x="269.1" y="243.0" class="rt">S = 14.6 N</text>
+</svg>
+<figcaption>Figure 4. Force needed to start opening real drawers, and the simulated one. Bars: range; blue line in a bar: median or nominal value. The rows are: 14 drawers in homes and an office, slow pulls (range read by eye from a histogram) [S2]; 58 recorded openings, 10th to 90th percentile [S1]; two kitchen drawers of the same data [S1]; two soft-closing runners, maker’s values [S4, S5]; a pair of runners with a catch [S3]. The page uses <var>S</var> = 14.6 N, the median of the largest sample.</figcaption>
+</figure>
+<p>Drawer runners hold a closed drawer shut with a catch (a detent) or a spring that also pulls it closed over the last centimetres. Once past it, a drawer runs lightly: 0.5–2.0 N in one measurement [S3], 2.3 and 4.8 N for the two kitchen drawers [S1].</p>
+<div class="step" id="s1">
+<p class="claim">Step 1. Three forces act on a real drawer along its slide: the hand, the running resistance and the closing pull.</p>
+<div class="eq"><math display="block"><mi>m</mi><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>F</mi><mo>−</mo><mi>b</mi><mi>v</mi><mo>−</mo><mi>S</mi><mspace width="0.8em"/><mtext>while</mtext><mspace width="0.4em"/><mi>x</mi><mo>&lt;</mo><mi>s</mi></math><span class="n">(1)</span>
+<span class="why">Newton’s second law along <var>p</var>, with the forces of Figure 1(a); the closing pull is a measured property of real runners [S1–S6].</span>
+<span class="dir">Holds while the drawer is open by less than <var>s</var>; beyond <var>s</var> the last term is absent.</span>
+<span class="num">Here: <var>m</var> = 0.919 kg, <var>b</var> = 10 N s/m, <var>S</var> = 14.6 N, <var>s</var> = 0.036 m. Units: kg m/s² = N; (N s/m)(m/s) = N.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Forces on the drawer along <var>p</var>: the hand pulls with +<var>F</var>. <span class="r">— Figure 1(a)</span></li>
+<li>The runners resist motion: −<var>b v</var>. At 0.14 m/s, the mean speed in the check of step 5, this is 1.4 N; real drawers, once running, were measured at 0.5–4.8 N. <span class="r">— [S1, S3]</span></li>
+<li>The spring or catch pulls the drawer shut: −<var>S</var>. <span class="r">— Figure 1(a)</span></li>
+<li>Gravity and the runners’ support act along <var>z</var> and have no part along <var>p</var>. <span class="r">— the slide is horizontal</span></li>
+<li>Sum of forces = <var>m</var> d<var>v</var>/d<var>t</var>. <span class="r">— Newton’s second law</span></li>
+</ol></details>
+<details class="bg"><summary>Background: how a drawer runner holds the drawer shut</summary>
+<p>A drawer hangs on two runners: rails with balls or rollers between them, so that it rolls with little resistance. So that it does not drift open, the runner has a catch at the closed end (a detent: a bump the rail must be pulled over) or a self-closing unit: a spring that is hooked in when the drawer is nearly closed and pulls it home. Soft-closing runners add a damper that brakes this last movement; one maker gives 36 mm for the distance over which the unit acts [S6], another 45 mm [S4]. To open the drawer, the hand must first overcome the catch or stretch the spring.</p>
+</details>
+</div>
+<div class="step" id="s2">
+<p class="claim">Step 2. A closed drawer starts to open only if the hand pulls harder than the closing pull.</p>
+<div class="eq"><math display="block"><mi>F</mi><mo>&gt;</mo><mi>S</mi></math><span class="n">(2)</span>
+<span class="why">Equation (1) at rest: <var>v</var> = 0 and the drawer must accelerate outward.</span>
+<span class="dir">Assumed: the drawer is closed and at rest. Required for opening: (2). If <var>F</var> ≤ <var>S</var>, it stays shut against its stop.</span>
+<span class="num">Here: <var>F</var> must exceed 14.6 N. Units: N &gt; N.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>At rest <var>v</var> = 0, so <var>b v</var> = 0. <span class="r">— substitute in (1)</span></li>
+<li>(1) becomes <var>m</var> d<var>v</var>/d<var>t</var> = <var>F</var> − <var>S</var>. <span class="r">— simplify</span></li>
+<li>Opening means d<var>v</var>/d<var>t</var> &gt; 0; <var>m</var> &gt; 0, so <var>F</var> − <var>S</var> &gt; 0. <span class="r">— sign</span></li>
+<li>If <var>F</var> &lt; <var>S</var>, the drawer is pressed against the cabinet, which pushes back with <var>S</var> − <var>F</var>; this push exists only at <var>x</var> = 0, so it is not in (1). <span class="r">— the drawer cannot go further in</span></li>
+</ol></details>
+</div>
+<div class="step" id="s3">
+<p class="claim">Step 3. A finger pressing the handle from below pulls it only by friction, and friction has a limit.</p>
+<div class="eq"><math display="block"><mi>F</mi><mo>=</mo><msub><mi>N</mi><mi>p</mi></msub><mo>+</mo><msub><mi>T</mi><mi>p</mi></msub><mo>,</mo><mspace width="0.8em"/><mi>T</mi><mo>≤</mo><mi>μ</mi><mi>N</mi></math><span class="n">(3)</span>
+<span class="why">Finger 2 is all that touches the drawer, so the hand’s force on it is the sum of the normal and the friction force of that one contact (Figure 1(b)), taken along <var>p</var> (positive: outward; <var>N</var><sub>p</sub> is negative because the tilted finger pushes slightly inward); the limit is Coulomb’s law of friction.</span>
+<span class="dir">Assumed: finger 2 is the only contact, as logged. Follows: once <var>T</var> = <var>μN</var>, the finger slides, and pressing equally hard in the same direction it cannot pull harder.</span>
+<span class="num">Here, at 8.90 s: <var>F</var> = −4.2 N + 17.3 N = 13.1 N; <var>T</var> = 22.8 N = 1 × 22.8 N: the friction is at its limit [E2]. A moment later <var>F</var> peaks at 13.7 N (step 4).</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Along <var>p</var>: <var>N</var><sub>p</sub> = −4.23 N (the finger surface is slightly tilted, so it pushes the handle a little inward). <span class="r">— logged contact [E2]</span></li>
+<li><var>T</var><sub>p</sub> = 17.30 N; sum 13.07 N. <span class="r">— add</span></li>
+<li>From the same contact, <var>T</var> also has 13.70 N along the width and 5.57 N along <var>z</var>: √(17.30² + 13.70² + 5.57²) = 22.76 N = <var>T</var>. <span class="r">— Pythagoras; friction on the handle points the way the finger slides over it: outward, sideways and a little upward; only the outward part pulls</span></li>
+<li><var>T</var>/(<var>μN</var>) = 22.76/22.76 = 1.00. <span class="r">— the limit is reached</span></li>
+<li><var>N</var> has the parts −4.23, −3.65 and 22.07 N along <var>p</var>, the width and <var>z</var>: together 22.76 N. <span class="r">— logged contact [E2]</span></li>
+<li>If the finger slid straight outward, all of <var>T</var> would lie in the plane of Figure 1(b) and the pull would be about 18 N. <span class="r">— friction is perpendicular to <var>N</var>; see section 9</span></li>
+</ol></details>
+<details class="bg"><summary>Background: friction and its limit</summary>
+<p>Two surfaces pressed together with a normal force <var>N</var> resist sliding with a friction force of up to <var>μN</var>, where <var>μ</var> depends on the pair of materials. Below that limit the surfaces stick; at the limit they slide, and the friction then stays at <var>μN</var>, directed against the sliding. The simulator uses the same law, with <var>μ</var> = 1 here.</p>
+</details>
+</div>
+<div class="step" id="s4">
+<p class="claim">Step 4. In this run the finger does not open a drawer that needs the median force: its largest pull is below the closing pull.</p>
+<div class="eq"><math display="block"><mi>F</mi><mo>≤</mo><mn>13.7 N</mn><mo>&lt;</mo><mn>14.6 N</mn><mo>=</mo><mi>S</mi></math><span class="n">(4)</span>
+<span class="why">The largest pull logged in the corrected run after the grip formed (Figure 6), compared with (2).</span>
+<span class="dir">Equation (2) fails, so the drawer stays shut and the hand, which moves on, slides off. This is the largest pull of this run, not of every one-finger grip; another grip may well satisfy (2).</span>
+<span class="num">Here: 13.7 N &lt; 14.6 N; after 9.05 s the finger no longer touches the handle, and the opening is still 0 (to within 0.03 mm) [E1, E3].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Largest <var>F</var> in any physics step while the finger pulls: 13.68 N at 8.91 s; at 8.90 s, the instant of Figure 1(b), it is 13.07 N. <span class="r">— [E3]</span></li>
+<li>14.6 − 13.68 = 0.92 N is missing. <span class="r">— subtract</span></li>
+<li>From 8.91 s to 9.05 s the pull falls and the contact ends. <span class="r">— Figure 6</span></li>
+</ol></details>
+</div>
+</section>
+<section id="algorithm"><h2>5. What the simulator computes</h2>
+<figure><pre>&lt;joint axis="0 1 0" type="slide" name="slidejoint"
+       limited="true" range="-1.0 0" damping="10"/&gt;</pre>
+<figcaption>Listing 1. All that the simulator says about the resistance of a drawer: robocasa/models/assets/fixtures/cabinets/drawer.xml, line 24 at the pinned commit (one line there). The attribute damping is <var>b</var>. There is no friction, spring or catch, and no code of RoboCasa applies a force to the slide [E5].</figcaption></figure>
+<p>MuJoCo, the physics engine, turns the damping attribute into “a force linear in velocity” [S7]. The range attribute (in metres) only stops the drawer at its two ends, closed and fully out; the −1.0 in the file is replaced when the kitchen is built by the drawer’s depth, 600 mm here.</p>
+<div class="step" id="s5">
+<p class="claim">Step 5. The simulated drawer obeys the same law without the closing pull.</p>
+<div class="eq"><math display="block"><mi>m</mi><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>F</mi><mo>−</mo><mi>b</mi><mi>v</mi></math><span class="n">(5)</span>
+<span class="why">Equation (1) with the terms that Listing 1 contains; there is no term for <var>S</var>.</span>
+<span class="dir">Holds for every opening between the two stops, as long as the drawer’s contents do not push on it.</span>
+<span class="num">Check on the run as is, averages over 9.5–10.5 s: <var>F</var> = 1.67 N; <var>b v</var> + <var>m</var> d<var>v</var>/d<var>t</var> = 1.44 + 0.14 = 1.58 N [E3]; the rest, 0.09 N, (5 %) was not traced.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Mean <var>v</var> over the window times 10 N s/m gives the damper’s share. <span class="r">— [E3]</span></li>
+<li>Change of speed over the window times 0.919 kg, divided by 1 s, gives the share of the acceleration. <span class="r">— [E3]</span></li>
+<li>The remainder is 5 % of <var>F</var>. The kitchen of this seed has a loose whisk lying in the drawer, which is dragged along; whether it accounts for the remainder was not checked. <span class="r">— candidate for the remainder</span></li>
+</ol></details>
+</div>
+<div class="step" id="s6">
+<p class="claim">Step 6. At rest nothing resists, so any pull, however small, opens the simulated drawer.</p>
+<div class="eq"><math display="block"><mi>v</mi><mo>=</mo><mn>0</mn><mspace width="0.8em"/><mo>⇒</mo><mspace width="0.8em"/><mi>m</mi><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>F</mi><mo>&gt;</mo><mn>0</mn></math><span class="n">(6)</span>
+<span class="why">Equation (5) with <var>v</var> = 0, for any <var>F</var> &gt; 0.</span>
+<span class="dir">Compare (2): the condition <var>F</var> &gt; <var>S</var> has become <var>F</var> &gt; 0.</span>
+<span class="num">Here, run as is: over the first 36 mm the hand pulls with 0.51 N on average and 1.39 N at most [E3].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>The damper’s force is <var>b</var> × 0 = 0. <span class="r">— substitute</span></li>
+<li>The drawer accelerates at <var>F</var>/<var>m</var>; 0.5 N would give 0.54 m/s² at first. <span class="r">— divide by <var>m</var></span></li>
+</ol></details>
+</div>
+</section>
+<section id="gap"><h2>6. Where they part ways</h2>
+<figure>
+<svg viewBox="0 0 480 325" class="plot" role="img" aria-label="force against opening" xmlns="http://www.w3.org/2000/svg">
+<line x1="60.0" y1="270.0" x2="460.0" y2="270.0" class="ax"/>
+<line x1="60.0" y1="270.0" x2="60.0" y2="40.0" class="ax"/>
+<line x1="60.0" y1="270.0" x2="60.0" y2="275.0" class="ax"/>
+<text x="60.0" y="291.0" text-anchor="middle" class="lab">0</text>
+<line x1="140.0" y1="270.0" x2="140.0" y2="275.0" class="ax"/>
+<text x="140.0" y="291.0" text-anchor="middle" class="lab">20</text>
+<line x1="220.0" y1="270.0" x2="220.0" y2="275.0" class="ax"/>
+<text x="220.0" y="291.0" text-anchor="middle" class="lab">40</text>
+<line x1="300.0" y1="270.0" x2="300.0" y2="275.0" class="ax"/>
+<text x="300.0" y="291.0" text-anchor="middle" class="lab">60</text>
+<line x1="380.0" y1="270.0" x2="380.0" y2="275.0" class="ax"/>
+<text x="380.0" y="291.0" text-anchor="middle" class="lab">80</text>
+<line x1="460.0" y1="270.0" x2="460.0" y2="275.0" class="ax"/>
+<text x="460.0" y="291.0" text-anchor="middle" class="lab">100</text>
+<line x1="55.0" y1="270.0" x2="60.0" y2="270.0" class="ax"/>
+<text x="51.0" y="275.0" text-anchor="end" class="lab">0</text>
+<line x1="55.0" y1="212.5" x2="60.0" y2="212.5" class="ax"/>
+<text x="51.0" y="217.5" text-anchor="end" class="lab">5</text>
+<line x1="55.0" y1="155.0" x2="60.0" y2="155.0" class="ax"/>
+<text x="51.0" y="160.0" text-anchor="end" class="lab">10</text>
+<line x1="55.0" y1="97.5" x2="60.0" y2="97.5" class="ax"/>
+<text x="51.0" y="102.5" text-anchor="end" class="lab">15</text>
+<line x1="55.0" y1="40.0" x2="60.0" y2="40.0" class="ax"/>
+<text x="51.0" y="45.0" text-anchor="end" class="lab">20</text>
+<text x="460.0" y="313.0" text-anchor="end" class="">x (mm)</text>
+<text x="8.0" y="20.0" class="">force (N)</text>
+<line x1="60.0" y1="102.1" x2="204.0" y2="102.1" class="rs"/>
+<line x1="204.0" y1="102.1" x2="204.0" y2="270.0" class="rs"/>
+<text x="212.0" y="107.1" class="rt">real: closing pull S, over s</text>
+<polyline points="62.7,263.9 64.4,265.2 66.5,262.6 68.9,263.7 71.7,265.2 74.6,270.0 77.3,265.5 80.2,264.2 82.9,264.0 85.4,264.7 87.9,264.7 90.6,265.9 93.4,265.0 96.1,266.4 98.8,267.5 101.4,266.6 103.9,267.3 106.3,266.4 108.6,267.0 110.8,267.7 113.0,266.8 115.1,267.6 117.2,264.6 119.4,265.3 121.8,266.4 124.2,264.4 126.9,265.6 129.7,264.1 132.6,265.0 135.6,266.1 138.5,262.3 141.8,264.4 145.2,261.4 148.8,262.8 152.6,264.5 156.7,258.8 161.3,261.3 166.2,255.5 171.6,258.2 177.5,261.0 183.7,256.7 190.3,259.7 197.1,254.1 204.1,257.0 211.6,260.1 219.1,255.0 227.0,258.4 235.0,252.5 243.3,255.9 251.8,259.2 260.4,252.3 269.5,256.2 278.7,249.5 288.3,253.3 298.2,257.2 308.2,251.4 318.5,255.6 328.8,248.8 339.4,252.9 350.2,256.8 360.9,247.0 372.5,252.0 384.2,244.6 396.4,249.3 409.0,254.0 421.6,246.7 434.6,251.8 447.6,244.3" class="vs"/>
+<text x="452.0" y="233.2" text-anchor="end" class="vt">simulated: pull F of the hand <tspan class="meas">◉</tspan></text>
+</svg>
+<figcaption>Figure 5. Force against opening. Blue: the closing pull of the real drawer, 14.6 N over 36 mm (<var>S</var> from [S1], <var>s</var> from [S6]). Green: the pull of the hand on the simulated drawer as is, seed 14 [E1]. The areas under the two curves up to 36 mm are the two sides of equation (7).</figcaption>
+</figure>
+<div class="step" id="s7">
+<p class="claim">Step 7. The hand does about 26 times less work than a real drawer would ask for.</p>
+<div class="eq"><math display="block"><mtable><mtr><mtd><msub><mi>W</mi><mi>sim</mi></msub><mo>=</mo><msubsup><mo>∫</mo><mn>0</mn><mi>s</mi></msubsup><mi>F</mi><mi>d</mi><mi>x</mi></mtd></mtr><mtr><mtd><msub><mi>W</mi><mi>real</mi></msub><mo>=</mo><mi>S</mi><mi>s</mi></mtd></mtr></mtable></math><span class="n">(7)</span>
+<span class="why">Work = force × distance: the areas under the curves of Figure 5.</span>
+<span class="dir">Definition of the two works; <var>W</var><sub>real</sub> leaves out the running resistance, so the true ratio is larger.</span>
+<span class="num">Here: <var>W</var><sub>sim</sub> = 0.020 J; <var>W</var><sub>real</sub> = 14.6 N × 0.036 m = 0.526 J; ratio about 26 [E3]. Units: N m = J.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li><var>W</var><sub>sim</sub>: sum of <var>F</var> × (step of <var>x</var>) over the logged samples from 0.5 to 36 mm; the first 0.5 mm, where the drawer is only starting, would add less than 0.001 J. <span class="r">— trapezoid rule [E3]</span></li>
+<li><var>W</var><sub>real</sub>: <var>S</var> is constant over <var>s</var>, so the area is a rectangle. <span class="r">— geometry of Figure 5</span></li>
+<li>0.526/0.020 = 26.3. <span class="r">— divide</span></li>
+</ol></details>
+</div>
+<figure>
+<svg viewBox="0 0 480 325" class="plot" role="img" aria-label="pull of the hand in the corrected run" xmlns="http://www.w3.org/2000/svg">
+<line x1="60.0" y1="270.0" x2="460.0" y2="270.0" class="ax"/>
+<line x1="60.0" y1="270.0" x2="60.0" y2="40.0" class="ax"/>
+<line x1="60.0" y1="270.0" x2="60.0" y2="275.0" class="ax"/>
+<text x="60.0" y="291.0" text-anchor="middle" class="lab">8.6</text>
+<line x1="193.3" y1="270.0" x2="193.3" y2="275.0" class="ax"/>
+<text x="193.3" y="291.0" text-anchor="middle" class="lab">8.8</text>
+<line x1="326.7" y1="270.0" x2="326.7" y2="275.0" class="ax"/>
+<text x="326.7" y="291.0" text-anchor="middle" class="lab">9</text>
+<line x1="460.0" y1="270.0" x2="460.0" y2="275.0" class="ax"/>
+<text x="460.0" y="291.0" text-anchor="middle" class="lab">9.2</text>
+<line x1="55.0" y1="270.0" x2="60.0" y2="270.0" class="ax"/>
+<text x="51.0" y="275.0" text-anchor="end" class="lab">0</text>
+<line x1="55.0" y1="212.5" x2="60.0" y2="212.5" class="ax"/>
+<text x="51.0" y="217.5" text-anchor="end" class="lab">5</text>
+<line x1="55.0" y1="155.0" x2="60.0" y2="155.0" class="ax"/>
+<text x="51.0" y="160.0" text-anchor="end" class="lab">10</text>
+<line x1="55.0" y1="97.5" x2="60.0" y2="97.5" class="ax"/>
+<text x="51.0" y="102.5" text-anchor="end" class="lab">15</text>
+<line x1="55.0" y1="40.0" x2="60.0" y2="40.0" class="ax"/>
+<text x="51.0" y="45.0" text-anchor="end" class="lab">20</text>
+<text x="460.0" y="313.0" text-anchor="end" class="">t (s)</text>
+<text x="8.0" y="20.0" class="">F (N)</text>
+<line x1="60.0" y1="102.1" x2="460.0" y2="102.1" class="rs"/>
+<text x="456.0" y="94.1" text-anchor="end" class="rt">S = 14.6 N: needed to open</text>
+<polyline points="100.0,270.0 101.3,269.6 102.7,263.9 104.0,258.7 105.3,254.1 106.7,249.9 108.0,246.1 109.3,242.8 110.7,239.8 112.0,237.2 113.3,235.0 114.7,233.2 116.0,231.7 117.3,230.3 118.7,229.1 120.0,228.0 121.3,227.2 122.7,226.4 124.0,225.8 125.3,225.3 126.7,191.9 128.0,188.1 129.3,184.5 130.7,181.0 132.0,177.9 133.3,175.0 134.7,172.4 136.0,170.1 137.3,168.0 138.7,166.2 140.0,164.6 141.3,163.4 142.7,162.3 144.0,161.5 145.3,160.7 146.7,160.1 148.0,159.6 149.3,157.4 150.7,157.7 152.0,158.1 153.3,158.3 154.7,158.5 156.0,158.7 157.3,158.9 158.7,159.0 160.0,149.9 161.3,148.6 162.7,147.5 164.0,146.5 165.3,145.7 166.7,144.9 168.0,144.3 169.3,143.7 170.7,143.3 172.0,142.8 173.3,142.5 174.7,142.2 176.0,142.0 177.3,141.8 178.7,141.6 180.0,141.5 181.3,141.4 182.7,141.3 184.0,141.3 185.3,141.3 186.7,141.3 188.0,141.3 189.3,141.4 190.7,141.4 192.0,141.5 193.3,133.5 194.7,131.9 196.0,130.6 197.3,129.4 198.7,128.3 200.0,127.4 201.3,126.5 202.7,125.8 204.0,125.2 205.3,197.9 206.7,196.7 208.0,195.5 209.3,137.0 210.7,135.4 212.0,133.9 213.3,132.6 214.7,270.0 216.0,124.1 217.3,123.1 218.7,122.3 220.0,121.7 221.3,121.2 222.7,120.8 224.0,120.6 225.3,120.6 226.7,116.9 228.0,190.5 229.3,189.7 230.7,125.8 232.0,124.5 233.3,123.4 234.7,122.4 236.0,121.5 237.3,120.8 238.7,120.1 240.0,119.6 241.3,119.2 242.7,189.5 244.0,188.8 245.3,128.1 246.7,270.0 248.0,119.5 249.3,118.5 250.7,117.7 252.0,117.1 253.3,116.6 254.7,116.3 256.0,183.5 257.3,182.7 258.7,125.2 260.0,119.7 261.3,118.1 262.7,116.7 264.0,115.5 265.3,114.4 266.7,113.5 268.0,112.7 269.3,189.2 270.7,188.6 272.0,188.1 273.3,125.6 274.7,137.5 276.0,270.0 277.3,128.3 278.7,127.0 280.0,125.8 281.3,124.9 282.7,124.1 284.0,194.8 285.3,194.0 286.7,193.2 288.0,135.9 289.3,134.4 290.7,133.2 292.0,132.0 293.3,124.8 294.7,122.6 296.0,120.7 297.3,118.9 298.7,206.9 300.0,206.6 301.3,206.3 302.7,205.9 304.0,134.9 305.3,270.0 306.7,123.3 308.0,120.8 309.3,118.6 310.7,205.5 312.0,204.7 313.3,270.0 314.7,270.0 316.0,270.0 317.3,270.0 318.7,270.0 320.0,270.0 321.3,270.0 322.7,138.9 324.0,137.4 325.3,270.0 326.7,270.0 328.0,270.0 329.3,270.0 330.7,270.0 332.0,270.0 333.3,270.0 334.7,270.0 336.0,270.0 337.3,270.0 338.7,270.0 340.0,270.0 341.3,270.0 342.7,270.0 344.0,270.0 345.3,270.0 346.7,270.0 348.0,270.0 349.3,270.0 350.7,270.0 352.0,270.0 353.3,270.0 354.7,270.0 356.0,270.0 357.3,270.0 358.7,270.0 360.0,270.0 361.3,270.0 362.7,270.0 364.0,270.0 365.3,270.0 366.7,270.0 368.0,270.0 369.3,270.0 370.7,270.0 372.0,270.0 373.3,270.0 374.7,270.0 376.0,270.0 377.3,270.0 378.7,270.0 380.0,270.0 381.3,270.0 382.7,270.0 384.0,270.0 385.3,270.0 386.7,270.0 388.0,270.0 389.3,270.0 390.7,270.0 392.0,270.0 393.3,270.0 394.7,270.0 396.0,270.0 397.3,270.0 398.7,270.0 400.0,270.0 401.3,270.0 402.7,270.0 404.0,270.0 405.3,270.0 406.7,270.0 408.0,270.0 409.3,270.0 410.7,270.0 412.0,270.0 413.3,270.0 414.7,270.0 416.0,270.0 417.3,270.0 418.7,270.0 420.0,270.0 421.3,270.0 422.7,270.0 424.0,270.0 425.3,270.0 426.7,270.0 428.0,270.0 429.3,270.0 430.7,270.0 432.0,270.0 433.3,270.0 434.7,270.0 436.0,270.0 437.3,270.0 438.7,270.0 440.0,270.0 441.3,270.0 442.7,270.0 444.0,270.0 445.3,270.0 446.7,270.0 448.0,270.0 449.3,270.0 450.7,270.0 452.0,270.0 453.3,270.0 454.7,270.0 456.0,270.0 457.3,270.0 458.7,270.0 460.0,270.0" class="vs"/>
+<circle cx="268.0" cy="112.7" r="4" class="vd"/>
+<text x="333.3" y="136.6" class="vt">13.7 N at 8.91 s <tspan class="meas">◉</tspan></text>
+<text x="366.7" y="260.0" class="vt">contact lost</text>
+</svg>
+<figcaption>Figure 6. Pull of the hand in the corrected run just before the grip is lost, at every physics step of 2 ms (finer than the 0.02 s of the other plots) [E3]. It never reaches <var>S</var>. Dips to 5–7 N: the finger presses less hard for a few steps; dips to zero before 8.98 s: it leaves the handle for one step; between 8.98 and 9.05 s, while it slips off, it pushes the handle toward the cabinet several times, with up to 19 N (<var>F</var> negative, drawn as zero); after 9.05 s it no longer touches the handle.</figcaption>
+</figure>
+<p>Whether a closing pull exists decides this run because the hand grips the handle badly. A one-finger grip is good enough for a drawer without a closing pull, so nothing in the simulator teaches a robot to grip better.</p>
+</section>
+<section id="alternatives"><h2>7. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table>
+<thead><tr><th>Alternative</th><th>If it were true, we would see</th><th>Test and result</th><th>Verdict</th></tr></thead>
+<tbody>
+<tr><td>Intended or documented behaviour</td><td>a note that drawers are made easy on purpose</td><td>None in the fixture code or the fixture documentation, and no issue or pull request on it was found [S8, E5].</td><td>refuted</td></tr>
+<tr><td>An artefact of this scene’s controller</td><td>one-finger pulls only in this scene, and no effect without its controller</td><td>33 of the benchmark’s own 102 human demonstrations pull with one finger [E4]. The recorded commands of ten of them, played back blindly, without this scene’s controller: 10 of 10 kitchens succeed as is, 7 with the closing pull [E6]. So both the easy opening and the lost results appear without this scene’s controller.</td><td>refuted</td></tr>
+<tr><td>The real system would do the same</td><td>real drawers that start at about 0.5 N</td><td>Real drawers need 2–39 N to start (Figure 4) [S1–S5].</td><td>refuted</td></tr>
+<tr><td>Only an exaggerated <var>S</var> changes results</td><td>no change of results with values below the median</td><td>Of 10 kitchens, lost with 5 N: 1; 8 N: 3; 14.6 N: 4; 25 N: 5 [E7].</td><td>refuted; a smaller <var>S</var> loses fewer</td></tr>
+<tr><td>The shape of the closing pull decides</td><td>no change with another shape</td><td>A catch that fades to zero within 15 mm: 4 of 10 lost, as with the constant pull over 36 mm [E7].</td><td>refuted</td></tr>
+<tr><td>Any small change upsets this scene</td><td>flips also with a harmless change</td><td>Damping 5 % up or down: 0 of 96 results change [E8].</td><td>refuted</td></tr>
+<tr><td>The drawer opens so easily because of the simulated hand’s model, not the drawer’s</td><td>a normal opening force once the hand is like the real one: both fingers driven together, 70 N in all, so 35 N each [S9]</td><td>That stronger hand, same seed: still 0.54 N on average over the first 36 mm (0.51 N with the hand as is). With the closing pull added it pulls 15.1 N, just what the drawer then asks for, and opens it [E9].</td><td>refuted; but the hand decides how often a result changes (section 9)</td></tr>
+</tbody></table></div>
+</section>
+<section id="fix"><h2>8. The correction and why it works</h2>
+<figure><pre>CLOSING_FORCE = 14.6
+CLOSING_TRAVEL = 0.036
+
+def apply_closing_force(self, sim):
+    joint = f"{self.name}_slidejoint"
+    opening = -sim.data.get_joint_qpos(joint)
+    dof = sim.model.get_joint_qvel_addr(joint)
+    sim.data.qfrc_applied[dof] = (
+        self.CLOSING_FORCE
+        if opening &lt; self.CLOSING_TRAVEL else 0.0
+    )</pre>
+<figcaption>Listing 2. The demonstration correction, added to the class Drawer in robocasa/models/fixtures/cabinets.py and called for every drawer at each physics step (lines rewrapped, comments left out) [E5]. The slide joint is the simulator’s name for the drawer’s runner; qfrc_applied is an extra force on it, in N; positions are in m. A positive force on this joint points inward.</figcaption></figure>
+<p>The correction adds the one missing term and leaves the damping, the masses, the hand and the friction as they are. The added force acts like a long, already stretched spring, whose force hardly changes over 36 mm: opening costs the hand <var>S s</var>, and closing gives back the same <var>S s</var>, never more, so no energy is created.</p>
+<div class="step" id="s8">
+<p class="claim">Step 8. With the closing pull, the simulated drawer obeys the real law, and the weak grip fails as it should.</p>
+<div class="eq"><math display="block"><mi>m</mi><mfrac><mrow><mi>d</mi><mi>v</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>F</mi><mo>−</mo><mi>b</mi><mi>v</mi><mo>−</mo><mi>S</mi><mspace width="0.8em"/><mtext>while</mtext><mspace width="0.4em"/><mi>x</mi><mo>&lt;</mo><mi>s</mi></math><span class="n">(8)</span>
+<span class="why">Equation (5) plus the term of Listing 2: this is equation (1).</span>
+<span class="dir">Predicts: a pull below 14.6 N leaves the drawer closed, by (2); a pull above it opens the drawer as before.</span>
+<span class="num">Here: largest pull 13.7 N, opening 0 mm instead of 364 mm [E1, E3]. A hand that grips with both fingers and 35 N each opens the corrected drawer, pulling with 15.1 N [E9].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>As is, (5): opens for any <var>F</var> &gt; 0. <span class="r">— step 6</span></li>
+<li>Corrected: opens only for <var>F</var> &gt; <var>S</var>. <span class="r">— step 2</span></li>
+<li>The hand moves the same way in both runs until the drawer moves. Its largest pull, 13.68 N, lies between 0 and 14.6 N, so one drawer opens and the other does not. <span class="r">— compare</span></li>
+</ol></details>
+</div>
+<figure><div class="scroll"><table>
+<thead><tr><th>Test</th><th>Runs whose result changes</th><th>With a harmless change (damping ±5 %)</th></tr></thead>
+<tbody>
+<tr><td>Middle third of the seeds (the planned test)</td><td>2 of 24</td><td>0 of 48</td></tr>
+<tr><td>First two thirds of the seeds, two robot placements</td><td>11 of 48, all from success to failure</td><td>0 of 96</td></tr>
+<tr><td>Of these, runs never looked at while choosing the correction</td><td>7 of 38</td><td>0 of 76</td></tr>
+</tbody></table></div>
+<figcaption>Table 1. How often the closing pull changes the result of an episode [E8]. Each count compares runs with and without the closing pull, same seed and robot placement; the last column has twice as many comparisons because damping is changed both up and down. The planned test, 2 of 24, was too small to decide, so the first third was added, as the procedure allows. Ten runs of that third had been used to compare closing pulls; the last row leaves them out.</figcaption></figure>
+</section>
+<section id="open"><h2>9. What remains open</h2>
+<div class="scroll"><table>
+<thead><tr><th>Open point</th><th>Bearing on the result</th></tr></thead>
+<tbody>
+<tr><td>Real drawers differ: from about 2 N to 39 N. In the histogram of [S2], 10 of the 14 drawers start below about 9 N (read by eye; not visible in Figure 4).</td><td>a real fix should let the closing pull vary from drawer to drawer</td></tr>
+<tr><td>The 14.6 N is a median over 58 openings of the largest force in each; part of that force went into accelerating the drawer, so the median overstates <var>S</var> somewhat.</td><td>a slow pull may need less; at 8 N the results still change (section 7)</td></tr>
+<tr><td>In seed 14 the finger misses <var>S</var> by only 0.9 N.</td><td>this drawer would open at a slightly lower <var>S</var>; the counts of section 7, not this seed, carry the argument</td></tr>
+<tr><td>The finger slides partly sideways. Pressing equally hard but sliding straight outward, it could pull about 18 N (step 3).</td><td>one finger can open some real drawers; the claim is that the simulator asks for no such care</td></tr>
+<tr><td>How often the result changes depends on the seeds: 9 of 24 in the first third, 2 of 24 in the middle third.</td><td>the effect is real, its rate is uncertain</td></tr>
+<tr><td>Of 24 kitchens, 6 that succeed as is fail with the closing pull alone; 3 fail with coupled fingers of 35 N each and no closing pull; 4 fail with both [E9].</td><td>most of the changed results need the simulator’s weak hand as well, which is a separate suspicion</td></tr>
+<tr><td>The friction of the real fingertips on a metal handle was not found; the simulator uses 1.</td><td>a lower value makes the one-finger pull weaker still</td></tr>
+<tr><td>The robot’s program does not try again after losing the handle.</td><td>a robot that retries could recover; the first attempt still fails</td></tr>
+</tbody></table></div>
+</section>
+<section id="sources"><h2>Sources</h2>
+<p><b>References</b> (numbers as in the case)</p>
+<ul class="src">
+<li>[S1] VidForce, Table 16 (drawer opening, n = 58: median peak 14.6 N, P10 5.9, P90 26.9), Table 46 (kitchen drawers 20.0 and 23.2 N), Figure 12 (running resistance of the two kitchen drawers 2.3 and 4.8 N), https://arxiv.org/pdf/2611.32967</li>
+<li>[S2] Jain et al. 2010, A Survey of Trajectories and Forces that Open Doors and Drawers, Fig. 7 right (14 drawers, range read by eye) and p. 5 (“The maximum force required to start opening any drawer in our dataset was around 20N”), https://repository.gatech.edu/server/api/core/bitstreams/e7b1b3b4-7005-4829-a211-25e05058bb17/content</li>
+<li>[S3] US 7946667 B2, description: break-out force 34 to 39 N for a drawer on a pair of 16 inch Accuride slides with detents, then 0.5 to 2.0 N over its 28 cm of travel; spring scale, https://patents.google.com/patent/US7946667B2/en</li>
+<li>[S4] Accuride DZ5321EC data sheet, DZ635xx feature list on the page: opening pull force 25 N ± 5 N, soft close on the last 45 mm, https://nonprod.docs.rs-online.com/9d13/0900766b813df9e6.pdf</li>
+<li>[S5] Custom Service Hardware 1145 soft-closing slide (application: kitchen cabinets), pull force per drawer 2.4-3.4 kg for 12-22 inch, https://zoro.com/static/cms/enhanced_pdf/Custom%20Service%20Hardware%20LLC_39.1145xxSpecxx3c8b1a.pdf</li>
+<li>[S6] Sugatsune ESR4670 catalogue page 556: soft-closes at 36 mm from the closed position for slide length 400 mm or above, https://tw.c.misumi-ec.com/book/SUG1_TIW_01/pdf/0556.pdf</li>
+<li>[S7] MuJoCo 3.3.1 XML reference, joint attributes damping (“simply a force linear in velocity”) and frictionloss (default 0), https://mujoco.readthedocs.io/en/3.3.1/XMLreference.html</li>
+<li>[S8] RoboCasa and robosuite issues and pull requests, keyword searches drawer, damping, friction (the long robosuite lists read in part), and https://robocasa.ai/docs/build/html/assets/fixtures.html: nothing on drawer forces, https://github.com/robocasa/robocasa/issues</li>
+<li>[S9] Franka Hand product manual R50010 v1.2, technical data: continuous grasping force 30-70 N, travel speed 50 mm/s per finger, https://franka.de/hubfs/Product%20Manual%20Franka%20Hand_R50010_1.2_EN.pdf</li>
+</ul>
+<p><b>Evidence</b> (paths in the case directory)</p>
+<ul class="src">
+<li>[E1] runs/as_is and runs/corrected, seed 14: state logs; evidence/forces_as_is.json, forces_corrected.json (opening, speed, finger forces every 0.02 s, by measure.py); evidence/key.mp4.</li>
+<li>[E2] evidence/geometry_corrected.json (outlines, contact point and forces at 8.90 s, by geometry.py).</li>
+<li>[E3] evidence/numbers.json (by summary.py): averages, work, largest pull, force balance, counts.</li>
+<li>[E4] evidence/one_finger.json (by one_finger.py): finger openings in the 102 recorded demonstrations.</li>
+<li>[E5] The simulator’s source at the pinned commit (drawer.xml line 24; class Drawer in cabinets.py) and demo.diff.</li>
+<li>[E6] evidence/replay_as_is.json, replay_corrected.json (by replay.py), seeds 0–9.</li>
+<li>[E7] evidence/variants.md, low.md: closing pulls of other sizes and shapes, seeds 0–9.</li>
+<li>[E8] evidence/flips.md (seeds 0–23) and flips_middle.md (seeds 12–23).</li>
+<li>[E9] evidence/hand.md: coupled fingers with 35 N each (hand.diff, hand_and_demo.diff), seeds 0–23; first36.json: its pull in seed 14.</li>
+</ul>
+</section>
+</main>
+</body>
+</html>

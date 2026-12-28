@@ -1,0 +1,88 @@
+== none
+seed 0: hammer to hand height 0.0 -> -4.1 mm; opening 69.9, max 77.2, end 75.8 mm
+seed 1: hammer to hand height -0.1 -> 1.8 mm; opening 79.5, max 81.4, end 79.0 mm
+seed 2: hammer to hand height -0.0 -> -1.8 mm; opening 73.2, max 74.7, end 70.8 mm
+seed 3: hammer to hand height -0.0 -> -3.8 mm; opening 68.3, max 77.8, end 75.3 mm
+seed 4: hammer to hand height -0.2 -> -4.8 mm; opening 62.4, max 70.0, end 68.1 mm
+seed 5: hammer to hand height -0.2 -> 0.6 mm; opening 74.3, max 77.0, end 75.8 mm
+seed 6: hammer to hand height 0.1 -> -3.3 mm; opening 76.7, max 80.7, end 77.9 mm
+seed 7: hammer to hand height -0.3 -> -4.8 mm; opening 67.0, max 67.9, end 62.3 mm
+seed 8: hammer to hand height -0.3 -> -4.6 mm; opening 67.9, max 68.6, end 64.9 mm
+seed 9: hammer to hand height -0.1 -> 1.4 mm; opening 79.3, max 82.0, end 80.0 mm
+seed 10: hammer to hand height -0.0 -> -6.4 mm; opening 59.8, max 67.0, end 61.5 mm
+seed 11: hammer to hand height -0.2 -> -5.0 mm; opening 62.8, max 69.5, end 67.2 mm
+seed 12: hammer to hand height -0.1 -> -4.3 mm; opening 55.5, max 64.3, end 60.3 mm
+seed 13: hammer to hand height -0.1 -> -3.8 mm; opening 64.1, max 68.2, end 65.8 mm
+seed 14: hammer to hand height -0.1 -> -8.9 mm; opening 72.3, max 73.3, end 59.9 mm
+seed 15: hammer to hand height -0.1 -> 0.4 mm; opening 79.8, max 82.4, end 79.8 mm
+seed 16: hammer to hand height 0.0 -> -3.4 mm; opening 73.5, max 80.2, end 77.8 mm
+seed 17: hammer to hand height -0.1 -> -871.6 mm; opening 78.2, max 81.7, end 2.2 mm
+seed 18: hammer to hand height -0.0 -> -0.6 mm; opening 79.3, max 81.6, end 80.8 mm
+seed 19: hammer to hand height -0.1 -> -0.4 mm; opening 77.7, max 78.8, end 73.8 mm
+dropped: 1 of 20, seeds [17]
+== py_only
+seed 0: hammer to hand height 0.0 -> -4.1 mm; opening 69.9, max 77.2, end 75.8 mm
+seed 1: hammer to hand height -0.1 -> 1.8 mm; opening 79.5, max 81.4, end 79.0 mm
+seed 2: hammer to hand height -0.0 -> -1.8 mm; opening 73.2, max 74.7, end 70.8 mm
+seed 3: hammer to hand height -0.0 -> -3.8 mm; opening 68.3, max 77.8, end 75.3 mm
+seed 4: hammer to hand height -0.2 -> -4.8 mm; opening 62.4, max 70.0, end 68.1 mm
+seed 5: hammer to hand height -0.2 -> 0.6 mm; opening 74.3, max 77.0, end 75.8 mm
+seed 6: hammer to hand height 0.1 -> -3.3 mm; opening 76.7, max 80.7, end 77.9 mm
+seed 7: hammer to hand height -0.3 -> -4.8 mm; opening 67.0, max 67.9, end 62.3 mm
+seed 8: hammer to hand height -0.3 -> -4.6 mm; opening 67.9, max 68.6, end 64.9 mm
+seed 9: hammer to hand height -0.1 -> 1.4 mm; opening 79.3, max 82.0, end 80.0 mm
+seed 10: hammer to hand height -0.0 -> -6.4 mm; opening 59.8, max 67.0, end 61.5 mm
+seed 11: hammer to hand height -0.2 -> -5.0 mm; opening 62.8, max 69.5, end 67.2 mm
+seed 12: hammer to hand height -0.1 -> -4.3 mm; opening 55.5, max 64.3, end 60.3 mm
+seed 13: hammer to hand height -0.1 -> -3.8 mm; opening 64.1, max 68.2, end 65.8 mm
+seed 14: hammer to hand height -0.1 -> -8.9 mm; opening 72.3, max 73.3, end 59.9 mm
+seed 15: hammer to hand height -0.1 -> 0.4 mm; opening 79.8, max 82.4, end 79.8 mm
+seed 16: hammer to hand height 0.0 -> -3.4 mm; opening 73.5, max 80.2, end 77.8 mm
+seed 17: hammer to hand height -0.1 -> -871.6 mm; opening 78.2, max 81.7, end 2.2 mm
+seed 18: hammer to hand height -0.0 -> -0.6 mm; opening 79.3, max 81.6, end 80.8 mm
+seed 19: hammer to hand height -0.1 -> -0.4 mm; opening 77.7, max 78.8, end 73.8 mm
+dropped: 1 of 20, seeds [17]
+== xml_only
+seed 0: hammer to hand height 0.0 -> -4.2 mm; opening 69.5, max 76.9, end 75.6 mm
+seed 1: hammer to hand height -0.1 -> 1.7 mm; opening 78.3, max 81.1, end 79.0 mm
+seed 2: hammer to hand height -0.1 -> -2.1 mm; opening 71.6, max 73.4, end 70.1 mm
+seed 3: hammer to hand height -0.0 -> -3.9 mm; opening 68.1, max 77.3, end 75.2 mm
+seed 4: hammer to hand height -0.1 -> -5.1 mm; opening 60.7, max 69.3, end 67.5 mm
+seed 5: hammer to hand height -0.2 -> -0.1 mm; opening 73.2, max 76.1, end 75.1 mm
+seed 6: hammer to hand height 0.1 -> -3.4 mm; opening 76.0, max 80.3, end 77.5 mm
+seed 7: hammer to hand height -0.2 -> -4.8 mm; opening 63.6, max 67.2, end 62.1 mm
+seed 8: hammer to hand height -0.5 -> -5.8 mm; opening 63.9, max 65.4, end 62.3 mm
+seed 9: hammer to hand height -0.1 -> 1.3 mm; opening 78.8, max 81.8, end 80.0 mm
+seed 10: hammer to hand height 0.0 -> -6.3 mm; opening 59.4, max 66.6, end 61.9 mm
+seed 11: hammer to hand height -0.2 -> -5.4 mm; opening 60.7, max 68.4, end 66.3 mm
+seed 12: hammer to hand height -0.1 -> -3.5 mm; opening 54.3, max 63.9, end 60.2 mm
+seed 13: hammer to hand height -0.1 -> -3.8 mm; opening 63.8, max 68.0, end 65.9 mm
+seed 14: hammer to hand height -0.2 -> -12.1 mm; opening 70.8, max 72.0, end 54.4 mm
+seed 15: hammer to hand height -0.1 -> 0.3 mm; opening 77.8, max 81.5, end 79.4 mm
+seed 16: hammer to hand height 0.0 -> -3.5 mm; opening 72.9, max 79.6, end 77.6 mm
+seed 17: hammer to hand height -0.1 -> -911.5 mm; opening 75.5, max 81.0, end 26.2 mm
+seed 18: hammer to hand height -0.1 -> -0.5 mm; opening 77.6, max 81.1, end 80.6 mm
+seed 19: hammer to hand height -0.1 -> -0.3 mm; opening 76.7, max 78.0, end 74.1 mm
+dropped: 1 of 20, seeds [17]
+== fix
+seed 0: hammer to hand height 0.0 -> -4.2 mm; opening 69.5, max 76.9, end 75.6 mm
+seed 1: hammer to hand height -0.1 -> 1.7 mm; opening 78.3, max 81.1, end 79.0 mm
+seed 2: hammer to hand height -0.1 -> -2.1 mm; opening 71.6, max 73.4, end 70.1 mm
+seed 3: hammer to hand height -0.0 -> -3.9 mm; opening 68.1, max 77.3, end 75.2 mm
+seed 4: hammer to hand height -0.1 -> -5.1 mm; opening 60.7, max 69.3, end 67.5 mm
+seed 5: hammer to hand height -0.2 -> -0.1 mm; opening 73.2, max 76.1, end 75.1 mm
+seed 6: hammer to hand height 0.1 -> -3.4 mm; opening 76.0, max 80.3, end 77.5 mm
+seed 7: hammer to hand height -0.2 -> -4.8 mm; opening 63.6, max 67.2, end 62.1 mm
+seed 8: hammer to hand height -0.5 -> -5.8 mm; opening 63.9, max 65.4, end 62.3 mm
+seed 9: hammer to hand height -0.1 -> 1.3 mm; opening 78.8, max 81.8, end 80.0 mm
+seed 10: hammer to hand height 0.0 -> -6.3 mm; opening 59.4, max 66.6, end 61.9 mm
+seed 11: hammer to hand height -0.2 -> -5.4 mm; opening 60.7, max 68.4, end 66.3 mm
+seed 12: hammer to hand height -0.1 -> -3.5 mm; opening 54.3, max 63.9, end 60.2 mm
+seed 13: hammer to hand height -0.1 -> -3.8 mm; opening 63.8, max 68.0, end 65.9 mm
+seed 14: hammer to hand height -0.2 -> -12.1 mm; opening 70.8, max 72.0, end 54.4 mm
+seed 15: hammer to hand height -0.1 -> 0.3 mm; opening 77.8, max 81.5, end 79.4 mm
+seed 16: hammer to hand height 0.0 -> -3.5 mm; opening 72.9, max 79.6, end 77.6 mm
+seed 17: hammer to hand height -0.1 -> -911.5 mm; opening 75.5, max 81.0, end 26.2 mm
+seed 18: hammer to hand height -0.1 -> -0.5 mm; opening 77.6, max 81.1, end 80.6 mm
+seed 19: hammer to hand height -0.1 -> -0.3 mm; opening 76.7, max 78.0, end 74.1 mm
+dropped: 1 of 20, seeds [17]

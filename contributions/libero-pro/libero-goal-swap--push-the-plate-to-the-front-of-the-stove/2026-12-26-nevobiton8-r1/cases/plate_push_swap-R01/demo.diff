@@ -1,0 +1,15 @@
+diff --git a/robosuite/models/assets/grippers/panda_gripper.xml b/robosuite/models/assets/grippers/panda_gripper.xml
+index fb94634..cdf262f 100644
+--- a/robosuite/models/assets/grippers/panda_gripper.xml
++++ b/robosuite/models/assets/grippers/panda_gripper.xml
+@@ -47,6 +47,10 @@
+             </body>
+         </body>
+     </worldbody>
++    <equality>
++        <!-- one motor moves both fingers of the Franka Hand: they always travel by the same amount -->
++        <joint joint1="finger_joint1" joint2="finger_joint2" polycoef="0 -1 0 0 0" solref="0.005 1" solimp="0.95 0.99 0.001"/>
++    </equality>
+     <sensor>
+         <force name="force_ee" site="ft_frame"/>
+         <torque name="torque_ee" site="ft_frame"/>

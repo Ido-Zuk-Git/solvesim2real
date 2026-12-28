@@ -1,0 +1,30 @@
+austin_buds_dataset still < .008 rad/step
+correlation by shift {-4: 0.081, -3: 0.106, -2: 0.132, -1: 0.157, 0: 0.177, 1: 0.166, 2: 0.139, 3: 0.115, 4: 0.082, 5: 0.056, 6: 0.024}
+camera lags the arm encoders by 0.14 steps
+close n 2 camera onset (lag removed), s: pct 25/50/75 [0.756 0.793 0.831] | width log start, s [0.177 0.187 0.197] | median difference log - camera, s -0.606 | min camera 0.718
+open n 14 camera onset (lag removed), s: pct 25/50/75 [0.268 0.293 0.318] | width log start, s [0.197 0.223 0.243] | median difference log - camera, s -0.069 | min camera 0.168
+austin_sailor_dataset still < .008 rad/step
+correlation by shift {-4: 0.056, -3: 0.072, -2: 0.093, -1: 0.117, 0: 0.141, 1: 0.15, 2: 0.144, 3: 0.134, 4: 0.118, 5: 0.106, 6: 0.097}
+camera lags the arm encoders by 1.11 steps
+close n 128 camera onset (lag removed), s: pct 25/50/75 [0.219 0.269 0.319] | width log start, s [0.185 0.234 0.275] | median difference log - camera, s -0.027 | min camera 0.119
+open n 55 camera onset (lag removed), s: pct 25/50/75 [0.469 0.569 0.719] | width log start, s [0.242 0.311 0.449] | median difference log - camera, s -0.257 | min camera 0.269
+austin_buds_dataset still < .015 rad/step
+correlation by shift {-4: 0.081, -3: 0.106, -2: 0.132, -1: 0.157, 0: 0.177, 1: 0.166, 2: 0.139, 3: 0.115, 4: 0.082, 5: 0.056, 6: 0.024}
+camera lags the arm encoders by 0.14 steps
+close n 4 camera onset (lag removed), s: pct 25/50/75 [0.568 0.793 0.881] | width log start, s [0.197 0.253 0.371] | median difference log - camera, s -0.585 | min camera 0.118
+open n 36 camera onset (lag removed), s: pct 25/50/75 [0.268 0.318 0.331] | width log start, s [0.195 0.235 0.266] | median difference log - camera, s -0.069 | min camera 0.068
+austin_sailor_dataset still < .015 rad/step
+correlation by shift {-4: 0.056, -3: 0.072, -2: 0.093, -1: 0.117, 0: 0.141, 1: 0.15, 2: 0.144, 3: 0.134, 4: 0.118, 5: 0.106, 6: 0.097}
+camera lags the arm encoders by 1.11 steps
+close n 162 camera onset (lag removed), s: pct 25/50/75 [0.219 0.269 0.319] | width log start, s [0.189 0.241 0.275] | median difference log - camera, s -0.025 | min camera 0.119
+open n 60 camera onset (lag removed), s: pct 25/50/75 [0.469 0.569 0.719] | width log start, s [0.245 0.309 0.453] | median difference log - camera, s -0.26 | min camera 0.269
+austin_buds_dataset still < .03 rad/step
+correlation by shift {-4: 0.081, -3: 0.106, -2: 0.132, -1: 0.157, 0: 0.177, 1: 0.166, 2: 0.139, 3: 0.115, 4: 0.082, 5: 0.056, 6: 0.024}
+camera lags the arm encoders by 0.14 steps
+close n 5 camera onset (lag removed), s: pct 25/50/75 [0.518 0.718 0.868] | width log start, s [0.166 0.208 0.299] | median difference log - camera, s -0.552 | min camera 0.118
+open n 59 camera onset (lag removed), s: pct 25/50/75 [0.268 0.318 0.368] | width log start, s [0.184 0.23  0.256] | median difference log - camera, s -0.08 | min camera 0.068
+austin_sailor_dataset still < .03 rad/step
+correlation by shift {-4: 0.056, -3: 0.072, -2: 0.093, -1: 0.117, 0: 0.141, 1: 0.15, 2: 0.144, 3: 0.134, 4: 0.118, 5: 0.106, 6: 0.097}
+camera lags the arm encoders by 1.11 steps
+close n 167 camera onset (lag removed), s: pct 25/50/75 [0.219 0.269 0.319] | width log start, s [0.19  0.241 0.275] | median difference log - camera, s -0.027 | min camera 0.119
+open n 60 camera onset (lag removed), s: pct 25/50/75 [0.469 0.569 0.719] | width log start, s [0.245 0.309 0.453] | median difference log - camera, s -0.26 | min camera 0.269

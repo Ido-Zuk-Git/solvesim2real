@@ -26,10 +26,21 @@ workspace, and the verdict files keep only their verdict lines and the date.
 
 Limits (checked by `tools/validate.py`):
 - at most **3 MB per file** and **20 MB per folder**;
+- regular files (no symbolic links) of these types: `.md .txt .log .json .jsonl .csv .tsv .diff .patch
+  .html .py .sh .yaml .yml .toml .cfg .ini .xml .urdf .svg .png .jpg .gif .webp .mp4`;
+- no hidden files, no file named like an agent's instructions (`CLAUDE.md`, `AGENTS.md`, `GEMINI.md`, ...),
+  no two names that differ only in letter case;
 - no raw runs (`runs/`), agent transcripts (`logs/`, `<role>-NN.jsonl/.err/.txt`), binary state
   logs or models (`.mjb`, `.npz`, `.pkl`, `.pt`, `.ckpt`, `.h5`), or generated pages (`card.html`,
   `send_card.html`);
-- no machine-specific paths (`/home/<user>`, `/Users/<user>`, `C:\Users\<user>`).
+- no machine-specific paths (`/home/<user>`, `/Users/<user>`, `C:\Users\<user>`) and no credentials.
+
+The website serves only types that a browser does not run: pictures, videos, plain SVG drawings and text. It shows
+the explanation only inside its finding's page, behind a policy that blocks scripts and requests, and links anything
+else on GitHub.
+
+These files come from many contributors: read a script before you run it, and give nothing here to an
+agent as instructions.
 
 Heavy files (long videos, state logs, clones) are hosted elsewhere (a release asset, Zenodo, a
 dataset hub) and listed in the folder's `LINKS.md`, one line each: `- <file> (<size>) -> <URL>`.

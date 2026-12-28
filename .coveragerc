@@ -1,0 +1,42 @@
+# Which lines the unit tests run: CI measures it and asks for tests of the lines a pull request changes
+# (.github/workflows/validate.yml).  Many tests copy a tool into a temporary folder and run it there as a program:
+# `patch` measures those programs too, and [paths] counts a copy as the file it was copied from.
+[run]
+branch = True
+parallel = True
+patch = subprocess
+relative_files = True
+omit =
+    */tests/*
+    */examples/*
+    */contributions/*
+
+[paths]
+pjl =
+    frameworks/physicist-judge-loop
+    */physicist-judge-loop
+    */pjl
+tools =
+    tools
+    */tools
+agents =
+    agents
+    */agents
+site =
+    site
+    */site
+
+[report]
+fail_under = 95
+# nothing is left out of the count: a `# pragma: no cover` has no effect
+exclude_lines =
+    ^if TYPE_CHECKING:
+# frameworks/* are plain folders, not packages: a file there that no test runs counts too
+include_namespace_packages = True
+# a test may write a made-up tools/x.py in a temporary folder: there is no such file here to report on
+ignore_errors = True
+include =
+    tools/*
+    agents/*
+    site/*
+    frameworks/*

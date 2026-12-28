@@ -1,0 +1,28 @@
+git apply --index on the pinned commit, in both orders: exit 0 for all; same tree e1bd3cf41210e164568ad985d0ab21e72065beb6 (runs/pass2/both.diff = evidence/diffs/both.diff).
+
+Key measurement, rows as_is / fixed / both: sim_delay.txt, hold.txt, side.txt. Results: flips.md.
+
+plate_push_swap-F01's test_coupled_fingers[PandaGripper], push on one finger 25 N (its value), 50 and 60 N:
+== none
+push 25 N: E Mismatched elements: 1 / 1 (100%);E x: array(-0.00044);1 failed, 3 deselected in 0.41s;
+push 50 N: E Mismatched elements: 1 / 1 (100%);E x: array(-0.00044);1 failed, 3 deselected in 0.40s;
+push 60 N: E Mismatched elements: 1 / 1 (100%);E x: array(-0.00044);1 failed, 3 deselected in 0.40s;
+== plate_only
+push 25 N: 1 passed, 3 deselected in 0.39s;
+push 50 N: 1 passed, 3 deselected in 0.38s;
+push 60 N: 1 passed, 3 deselected in 0.39s;
+== this_only
+push 25 N: E Mismatched elements: 1 / 1 (100%);E x: array(-0.000105);1 failed, 3 deselected in 0.41s;
+push 50 N: E Mismatched elements: 1 / 1 (100%);E x: array(-0.000105);1 failed, 3 deselected in 0.49s;
+push 60 N: E Mismatched elements: 1 / 1 (100%);E x: array(-0.000105);1 failed, 3 deselected in 0.40s;
+== both
+push 25 N: E assert 0.0011599436603242433 > 0.01;1 failed, 3 deselected in 0.41s;
+push 50 N: 1 passed, 3 deselected in 0.39s;
+push 60 N: 1 passed, 3 deselected in 0.39s;
+
+How: in a clone of the simulator at the pinned commit,
+  git apply --index <fix.diff> && git apply --index <plate_push_swap-F01.diff>      (and in the other order; git write-tree)
+  sed -i 's/("PandaGripper", 25)/("PandaGripper", 60)/' tests/test_grippers/test_coupled_fingers.py
+  PYTHONPATH=$PWD MUJOCO_GL=egl <PY> -m pytest -q tests/test_grippers/test_coupled_fingers.py tests/test_grippers/test_panda_gripper.py      (from the clone's root)
+If git says "does not match index" right after a checkout, run `git update-index --refresh` first (timestamps, not a conflict).
+6 passed in 1.49s

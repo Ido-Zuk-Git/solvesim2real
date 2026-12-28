@@ -1,0 +1,12 @@
+{
+  "runs": {
+    "libero-pro/libero-object-swap--pick-up-the-ketchup-and-place-it-in-the-basket/2026-12-16-r1": "bf41956128c53e4d6a155e797d2246d99f530ea5b9e8f418ddc7daba7515cb21",
+    "robosuite/door/2026-12-16-nlevhari-r1": "ee702f8ec802197cd97fb8a911011da9642f5070aeb33995b3c4928befd76864",
+    "robosuite/lift/2026-12-14-r1": "827f8c32bd2b5d8508ddebdbb62105fe49f498fcd49eefce9f0ba5072919765d",
+    "robosuite/nut-assembly-square/2026-12-25-shaal-r1": "1a50d195ed3633c2e08612ccaecc2a08cf6925bad26f756d8869f377322a9286",
+    "robosuite/nut-assembly/2026-12-19-mrsandman17-r1": "befb71c19734214ef87343ba32d864761d1dd6f6cc398eb784f9c0cb32cf73e8",
+    "robosuite/pick-place/2026-12-16-tomirendo-r1": "72845b8496b716e6116f8f41e5555601f23a0025d0bbaa9c1031a96c9f6b644b",
+    "robosuite/two-arm-lift/2026-12-25-amnon-tal-r1": "0a414f640e34444a808644a5b8c10a3e41e114f9f9b2e1453036ca4715950f4e",
+    "robosuite/wipe/2026-12-24-shahar-ship-it-r1": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+  }
+}

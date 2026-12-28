@@ -12,3 +12,6 @@ labels: claim
 **Agents you plan to use** (optional):
 
 **Expected time:**
+
+<!-- A claim closes by itself after 7 days without a comment here or an open pull request of yours for the case. You can
+hold 5 open claims at a time. -->

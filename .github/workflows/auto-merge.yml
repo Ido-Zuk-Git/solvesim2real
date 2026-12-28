@@ -1,0 +1,70 @@
+# Merges the pull requests that only add a run, for the contributors listed in .github/auto-merge.json; the rules are in
+# tools/auto_merge.py.  Runs when validate.yml finishes on a pull request, every hour for what was missed, and by hand.
+#
+# These events always run this file and the tools as they are on main, whatever the pull request holds.  The job that
+# reads a pull request's files cannot write anything; the job that can merge never opens them.
+# To stop it: Actions -> auto-merge -> Disable workflow, or empty the list.  To keep one pull request: the label "hold".
+name: auto-merge
+on:
+  workflow_run:
+    workflows: [validate]
+    types: [completed]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: auto-merge
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: read
+    outputs:
+      plan: ${{ steps.check.outputs.plan }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - id: check
+        env:
+          GIT_LFS_SKIP_SMUDGE: "1"   # a pull request's files are read as they are, nothing is fetched for them
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          python3 tools/auto_merge.py check --repo "$REPO" --out "$RUNNER_TEMP/plan.json"
+          echo "plan=$(cat "$RUNNER_TEMP/plan.json")" >> "$GITHUB_OUTPUT"
+  merge:
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write        # merge
+      pull-requests: write   # merge and comment
+      issues: write          # close the claim of a merged run
+      actions: write         # start pages.yml, validate.yml, and this workflow for the next pull request
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PLAN: ${{ needs.check.outputs.plan }}
+        run: |
+          printf '%s' "$PLAN" > "$RUNNER_TEMP/plan.json"
+          python3 tools/auto_merge.py act --repo "$REPO" --plan "$RUNNER_TEMP/plan.json"

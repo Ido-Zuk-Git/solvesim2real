@@ -1,0 +1,19 @@
+collected 321 before {'skipped': 61, 'passed': 250, 'hung': 2} after {'skipped': 61, 'passed': 250, 'hung': 2} changed [] hung ['tests/test_environments/test_all_environments.py::test_all_environments', 'tests/test_environments/test_env_determinism.py::test_environment_determinism']
+
+Group with the new test, repeated without it:
+{"rev": "pjl/pick_place_can-F01", "counts": {"passed": 7}, "hung": [], "complete": true, "kept": false, "seconds": 2, "file": "/work/ws/pjl/cache/suites/a50e4c4aaf219408.json", "against": {"rev": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c", "counts": {"passed": 7}, "hung": [], "complete": true, "kept": true, "seconds": 2}, "error_on_both": [], "changed": []}
+
+New test (its file) on the export as is and with the fix:
+== export_none: /work/ws/sim/.exports/robosuite-5ce6643f3092-pinned-nodiff/robosuite/__init__.py
+E           assert False
+E            +  where False = <function allclose at 0xffff89afcb70>(array([[ 0.03778414, -0.03777984],\n       [ 0.03472478, -0.03472048]]), array([ 0.03911012, -0.03910582]), atol=0.0002)
+E            +    where <function allclose at 0xffff89afcb70> = np.allclose
+FAILED ../ct/test_new.py::test_panda_gripper_timing - assert False
+1 failed, 1 passed in 0.77s
+== export_fix: /work/ws/sim/.exports/robosuite-5ce6643f3092-pinned-a6e50cb189eb44f7/robosuite/__init__.py
+2 passed in 1.33s
+
+Per environment and robot (env_tests.py). Before (pinned commit, first version's run):
+84 runs, 83 passed {'test_all_environments[TwoArmTransport-Sawyer]': 'exit -9: [robosuite INFO] Loading controller configuration from: /work/ws/pjl/cache/trees/464860b08dda57ed/robosuite/controllers/config/robots/default_sawyer.json (composite_controller_factory.py:121)'}
+After (this version):
+84 runs, 83 passed {'test_all_environments[TwoArmTransport-Sawyer]': 'exit -9: [robosuite INFO] Loading controller configuration from: /work/ws/pjl/cache/trees/10758ba88c984d28/robosuite/controllers/config/robots/default_sawyer.json (composite_controller_factory.py:121)'}

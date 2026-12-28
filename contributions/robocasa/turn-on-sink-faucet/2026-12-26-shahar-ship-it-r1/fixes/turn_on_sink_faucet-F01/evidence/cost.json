@@ -1,0 +1,456 @@
+{
+ "verdict": "pass",
+ "line": "pass: run time -2.0 % (98 % interval -5.7 to +0.3 %, limit 5 %) over 9 environments, 54 runs",
+ "limit_pct": 5,
+ "open": [],
+ "fix": {
+  "file": "pjl/fixes/turn_on_sink_faucet-F01/fix.diff",
+  "sha256": "6511948056e8ec3ace993f2dc610c47e0190aed93bfbbaf64bcb055945f96767"
+ },
+ "warmup": 0,
+ "envs": {
+  "scene": "python3 sim/tools/run.py --no-log --base pjl/cases/turn_on_sink_faucet-R01/base.diff --seed {seed} --out {out} {fix}",
+  "scene_branch": "python3 pjl/fixes/turn_on_sink_faucet-F01/side.py {side} sim/tools/run.py --no-log --base none --seed {seed} --out {out}",
+  "TurnOffSinkFaucet": "python3 pjl/fixes/turn_on_sink_faucet-F01/side.py {side} sim/tools/pyrun.py --base none pjl/fixes/turn_on_sink_faucet-F01/envs.py --seed {seed} --out {out} --env TurnOffSinkFaucet",
+  "AdjustWaterTemperature": "python3 pjl/fixes/turn_on_sink_faucet-F01/side.py {side} sim/tools/pyrun.py --base none pjl/fixes/turn_on_sink_faucet-F01/envs.py --seed {seed} --out {out} --env AdjustWaterTemperature",
+  "RinseSinkBasin": "python3 pjl/fixes/turn_on_sink_faucet-F01/side.py {side} sim/tools/pyrun.py --base none pjl/fixes/turn_on_sink_faucet-F01/envs.py --seed {seed} --out {out} --env RinseSinkBasin",
+  "OpenDrawer": "python3 pjl/fixes/turn_on_sink_faucet-F01/side.py {side} sim/tools/pyrun.py --base none pjl/fixes/turn_on_sink_faucet-F01/envs.py --seed {seed} --out {out} --env OpenDrawer",
+  "TurnOnStove": "python3 pjl/fixes/turn_on_sink_faucet-F01/side.py {side} sim/tools/pyrun.py --base none pjl/fixes/turn_on_sink_faucet-F01/envs.py --seed {seed} --out {out} --env TurnOnStove",
+  "Lift": "python3 sim/tools/pyrun.py --base none {fix} pjl/fixes/turn_on_sink_faucet-F01/envs.py --seed {seed} --out {out} --env Lift",
+  "Door": "python3 sim/tools/pyrun.py --base none {fix} pjl/fixes/turn_on_sink_faucet-F01/envs.py --seed {seed} --out {out} --env Door"
+ },
+ "runs": [
+  {
+   "env": "scene",
+   "pair": 0,
+   "side": "without",
+   "wall_s": 7.26,
+   "peak_rss_mb": 1969.9,
+   "state_hash": "aac8a1ac034197b585fd4ac3637f635ce3badfa32c88787abfc0bb98b5c804d6"
+  },
+  {
+   "env": "scene",
+   "pair": 0,
+   "side": "with",
+   "wall_s": 7.49,
+   "peak_rss_mb": 2046.6,
+   "state_hash": "5191c63e0ef9dd10ec6633e2e354d81b2e65057588a6ecd9acd705d57e08b942"
+  },
+  {
+   "env": "scene_branch",
+   "pair": 0,
+   "side": "without",
+   "wall_s": 7.03,
+   "peak_rss_mb": 2053.9,
+   "state_hash": "aac8a1ac034197b585fd4ac3637f635ce3badfa32c88787abfc0bb98b5c804d6"
+  },
+  {
+   "env": "scene_branch",
+   "pair": 0,
+   "side": "with",
+   "wall_s": 8.38,
+   "peak_rss_mb": 1663.4,
+   "state_hash": "5191c63e0ef9dd10ec6633e2e354d81b2e65057588a6ecd9acd705d57e08b942"
+  },
+  {
+   "env": "TurnOffSinkFaucet",
+   "pair": 0,
+   "side": "without",
+   "wall_s": 6.339676457922906,
+   "peak_rss_mb": 2079.4375,
+   "state_hash": "2a83b874db421c03f354bb1fa90980648dd66c4745d006000f787225d3aca337"
+  },
+  {
+   "env": "TurnOffSinkFaucet",
+   "pair": 0,
+   "side": "with",
+   "wall_s": 6.474952792050317,
+   "peak_rss_mb": 1982.203125,
+   "state_hash": "0f023ba9b19e4559e7d0e8386b1217a1d47bdb6a33389e3f37a1e2008fab8fa9"
+  },
+  {
+   "env": "AdjustWaterTemperature",
+   "pair": 0,
+   "side": "without",
+   "wall_s": 4.415538457920775,
+   "peak_rss_mb": 1624.046875,
+   "state_hash": "b23f7b5c743860d2029f369cb5e83b47f021075e760510c3f301017b8cbafa80"
+  },
+  {
+   "env": "AdjustWaterTemperature",
+   "pair": 0,
+   "side": "with",
+   "wall_s": 4.446536042029038,
+   "peak_rss_mb": 1894.875,
+   "state_hash": "1162f13f3194d385b1096c34033816b258aeae0ed52b701b7700bd7c8384f1d4"
+  },
+  {
+   "env": "RinseSinkBasin",
+   "pair": 0,
+   "side": "without",
+   "wall_s": 4.093315790873021,
+   "peak_rss_mb": 1891.546875,
+   "state_hash": "be6402032b367f731792aea289b3d888e2f7749d167166a88d4eba21ece2c893"
+  },
+  {
+   "env": "RinseSinkBasin",
+   "pair": 0,
+   "side": "with",
+   "wall_s": 4.161823042202741,
+   "peak_rss_mb": 1895.6875,
+   "state_hash": "dde266c1061bbf61fa1674f45932f391fc28be0f7a981d34e4161d81ee393265"
+  },
+  {
+   "env": "OpenDrawer",
+   "pair": 0,
+   "side": "without",
+   "wall_s": 7.208485791925341,
+   "peak_rss_mb": 2012.171875,
+   "state_hash": "5f6d21498ebce2ecede987317255cafb65f468a08aa822beb9a2ad1c7ff7a039"
+  },
+  {
+   "env": "OpenDrawer",
+   "pair": 0,
+   "side": "with",
+   "wall_s": 7.2318037080112845,
+   "peak_rss_mb": 2343.25,
+   "state_hash": "4206c1be1528d44a5a2ab14ff487a6b886961914d003ac42d64d908e69ba800c"
+  },
+  {
+   "env": "TurnOnStove",
+   "pair": 0,
+   "side": "without",
+   "wall_s": 4.715097458101809,
+   "peak_rss_mb": 1913.9375,
+   "state_hash": "51b69623d59e67664ddf4a7ab62e2f3ad282e6b8e2cde0e6e6a857c94ed43368"
+  },
+  {
+   "env": "TurnOnStove",
+   "pair": 0,
+   "side": "with",
+   "wall_s": 4.363682416966185,
+   "peak_rss_mb": 1899.0,
+   "state_hash": "716b1d03412434ebbd0d66c927e677756ff0530398ff02f8b90a9429100bae45"
+  },
+  {
+   "env": "Lift",
+   "pair": 0,
+   "side": "without",
+   "wall_s": 1.6795858750119805,
+   "peak_rss_mb": 856.75,
+   "state_hash": "269e56e5b759973f21288683accc16e5f73ae3cfac2da5baa621d6e2d9c8c7d5"
+  },
+  {
+   "env": "Lift",
+   "pair": 0,
+   "side": "with",
+   "wall_s": 1.7314372919499874,
+   "peak_rss_mb": 1089.046875,
+   "state_hash": "269e56e5b759973f21288683accc16e5f73ae3cfac2da5baa621d6e2d9c8c7d5"
+  },
+  {
+   "env": "Door",
+   "pair": 0,
+   "side": "without",
+   "wall_s": 1.6605628749821335,
+   "peak_rss_mb": 862.484375,
+   "state_hash": "fb8b4cc277223e90f22162b6c7526647cb91c5ad3fcd37b1314e5a9b84e8f371"
+  },
+  {
+   "env": "Door",
+   "pair": 0,
+   "side": "with",
+   "wall_s": 1.6472207908518612,
+   "peak_rss_mb": 833.234375,
+   "state_hash": "fb8b4cc277223e90f22162b6c7526647cb91c5ad3fcd37b1314e5a9b84e8f371"
+  },
+  {
+   "env": "scene",
+   "pair": 1,
+   "side": "with",
+   "wall_s": 7.83,
+   "peak_rss_mb": 1966.8,
+   "state_hash": "068bfc09b044ca09a1e64474943ac26a009599a45018d9d47f47c77cbba11524"
+  },
+  {
+   "env": "scene",
+   "pair": 1,
+   "side": "without",
+   "wall_s": 8.12,
+   "peak_rss_mb": 2248.4,
+   "state_hash": "fe4b82f0c3d934556b6433e698b4b5ab864e2833860d3112b8b0e918720338e5"
+  },
+  {
+   "env": "scene_branch",
+   "pair": 1,
+   "side": "with",
+   "wall_s": 7.51,
+   "peak_rss_mb": 2249.0,
+   "state_hash": "068bfc09b044ca09a1e64474943ac26a009599a45018d9d47f47c77cbba11524"
+  },
+  {
+   "env": "scene_branch",
+   "pair": 1,
+   "side": "without",
+   "wall_s": 7.8,
+   "peak_rss_mb": 2239.0,
+   "state_hash": "fe4b82f0c3d934556b6433e698b4b5ab864e2833860d3112b8b0e918720338e5"
+  },
+  {
+   "env": "TurnOffSinkFaucet",
+   "pair": 1,
+   "side": "with",
+   "wall_s": 6.085973332868889,
+   "peak_rss_mb": 2261.359375,
+   "state_hash": "3208b5aff07178d8bfd207557445aa78b761d4bdbaf613ab818432bd41830547"
+  },
+  {
+   "env": "TurnOffSinkFaucet",
+   "pair": 1,
+   "side": "without",
+   "wall_s": 6.430669042048976,
+   "peak_rss_mb": 2179.125,
+   "state_hash": "6ac437851df13c6026087f5dd8cdc4fc2a68abd7d6f8e91f19b0eeb83cd7715d"
+  },
+  {
+   "env": "AdjustWaterTemperature",
+   "pair": 1,
+   "side": "with",
+   "wall_s": 5.446927249897271,
+   "peak_rss_mb": 2103.25,
+   "state_hash": "44ce1de7fdf08b9debea5301103f5d6ed1408354ce5279872fca2361782a0e7c"
+  },
+  {
+   "env": "AdjustWaterTemperature",
+   "pair": 1,
+   "side": "without",
+   "wall_s": 5.5564782079309225,
+   "peak_rss_mb": 1553.765625,
+   "state_hash": "0cd63429788111c5f443535581550d297827e15440223735b6ecd8e0e71169f8"
+  },
+  {
+   "env": "RinseSinkBasin",
+   "pair": 1,
+   "side": "with",
+   "wall_s": 5.51855649985373,
+   "peak_rss_mb": 2164.3125,
+   "state_hash": "7b3aa69d63257cf6bfec38885bbe7b8f76a993e6430405d6b579fb0556882d06"
+  },
+  {
+   "env": "RinseSinkBasin",
+   "pair": 1,
+   "side": "without",
+   "wall_s": 5.850999874994159,
+   "peak_rss_mb": 1991.40625,
+   "state_hash": "75ddfb8c2738f1aea8e7906a2232a0e1efd9f37381150d7d3ca7f7b13077764f"
+  },
+  {
+   "env": "OpenDrawer",
+   "pair": 1,
+   "side": "with",
+   "wall_s": 6.020822457969189,
+   "peak_rss_mb": 2253.1875,
+   "state_hash": "6475f711860c07d717978702b772c5e9c80eb3dcbcce45f0bf5e7514f896f865"
+  },
+  {
+   "env": "OpenDrawer",
+   "pair": 1,
+   "side": "without",
+   "wall_s": 5.787121082888916,
+   "peak_rss_mb": 2225.09375,
+   "state_hash": "913ef4285f8309983b30f117f21e3ce4dff6782fbe0c6097f86b80349f4fa9e6"
+  },
+  {
+   "env": "TurnOnStove",
+   "pair": 1,
+   "side": "with",
+   "wall_s": 5.874207040993497,
+   "peak_rss_mb": 2137.78125,
+   "state_hash": "fb8c430a52eed3b10977d85c860e69c0f190d3999b72c15607606a01b4118e68"
+  },
+  {
+   "env": "TurnOnStove",
+   "pair": 1,
+   "side": "without",
+   "wall_s": 5.216567582916468,
+   "peak_rss_mb": 2136.078125,
+   "state_hash": "c99e676a8591910d1b4d30041312217512b8764ffa1628c0641979a840cf0f7b"
+  },
+  {
+   "env": "Lift",
+   "pair": 1,
+   "side": "with",
+   "wall_s": 1.6727269999682903,
+   "peak_rss_mb": 937.671875,
+   "state_hash": "85f2c2d5c8585fc02a249017d8e0a00b2e7bef2be20f82be471c814ed269be6b"
+  },
+  {
+   "env": "Lift",
+   "pair": 1,
+   "side": "without",
+   "wall_s": 1.8326958750840276,
+   "peak_rss_mb": 996.96875,
+   "state_hash": "85f2c2d5c8585fc02a249017d8e0a00b2e7bef2be20f82be471c814ed269be6b"
+  },
+  {
+   "env": "Door",
+   "pair": 1,
+   "side": "with",
+   "wall_s": 1.6633213751483709,
+   "peak_rss_mb": 863.390625,
+   "state_hash": "7dcc5b29a77dfe4e6e7b5ea971c270bc32cb834ce1e1d83880bbb07b99b5908a"
+  },
+  {
+   "env": "Door",
+   "pair": 1,
+   "side": "without",
+   "wall_s": 1.6581217090133578,
+   "peak_rss_mb": 922.765625,
+   "state_hash": "7dcc5b29a77dfe4e6e7b5ea971c270bc32cb834ce1e1d83880bbb07b99b5908a"
+  },
+  {
+   "env": "scene",
+   "pair": 2,
+   "side": "without",
+   "wall_s": 6.92,
+   "peak_rss_mb": 2102.5,
+   "state_hash": "74ae3e37597540e305c6b2c03572c91347aba3a5f40463215a66e36e8373ca63"
+  },
+  {
+   "env": "scene",
+   "pair": 2,
+   "side": "with",
+   "wall_s": 5.84,
+   "peak_rss_mb": 2078.3,
+   "state_hash": "66a09b7c1a5c4887e2823812c9e6ed52ec764abc25bd54efd6fdcda1dfd8a66c"
+  },
+  {
+   "env": "scene_branch",
+   "pair": 2,
+   "side": "without",
+   "wall_s": 6.3,
+   "peak_rss_mb": 2086.1,
+   "state_hash": "74ae3e37597540e305c6b2c03572c91347aba3a5f40463215a66e36e8373ca63"
+  },
+  {
+   "env": "scene_branch",
+   "pair": 2,
+   "side": "with",
+   "wall_s": 5.76,
+   "peak_rss_mb": 2082.0,
+   "state_hash": "66a09b7c1a5c4887e2823812c9e6ed52ec764abc25bd54efd6fdcda1dfd8a66c"
+  },
+  {
+   "env": "TurnOffSinkFaucet",
+   "pair": 2,
+   "side": "without",
+   "wall_s": 5.137386874994263,
+   "peak_rss_mb": 2106.9375,
+   "state_hash": "b3da6a7b34e5f7e21a2276c555bfe3802d58644a7bed053e1775ced59a4eee4c"
+  },
+  {
+   "env": "TurnOffSinkFaucet",
+   "pair": 2,
+   "side": "with",
+   "wall_s": 4.844130875077099,
+   "peak_rss_mb": 2105.59375,
+   "state_hash": "8d7f72b1d225b3df0e6d7eadee61b2ac1b23852b485963c36633abe2eb1e6d8e"
+  },
+  {
+   "env": "AdjustWaterTemperature",
+   "pair": 2,
+   "side": "without",
+   "wall_s": 5.274575083050877,
+   "peak_rss_mb": 2048.234375,
+   "state_hash": "83cbb30a7d577db35e02a8418cce977fe8005413b4ae1f7d92c8de40f22968b2"
+  },
+  {
+   "env": "AdjustWaterTemperature",
+   "pair": 2,
+   "side": "with",
+   "wall_s": 4.912183417007327,
+   "peak_rss_mb": 2076.171875,
+   "state_hash": "dbd6ed325cc9f7e4bdbaab7c4a128670de3f3b4978015189890062427a755281"
+  },
+  {
+   "env": "RinseSinkBasin",
+   "pair": 2,
+   "side": "without",
+   "wall_s": 5.28428545803763,
+   "peak_rss_mb": 1988.0,
+   "state_hash": "e728503eeac2ba792939532ea5e0563d7d79e1d148df16b7c7994f538b5fc8ca"
+  },
+  {
+   "env": "RinseSinkBasin",
+   "pair": 2,
+   "side": "with",
+   "wall_s": 5.056416125036776,
+   "peak_rss_mb": 2062.046875,
+   "state_hash": "60f27329af14d9e969f45310e0a23afd30a2dbead78055126e9486df79d04a60"
+  },
+  {
+   "env": "OpenDrawer",
+   "pair": 2,
+   "side": "without",
+   "wall_s": 5.450677917106077,
+   "peak_rss_mb": 1756.515625,
+   "state_hash": "052a3f1d544a86d97a6b53d241d9ad18719d9f947ebd804e9921b32ab5eead3a"
+  },
+  {
+   "env": "OpenDrawer",
+   "pair": 2,
+   "side": "with",
+   "wall_s": 5.376261916011572,
+   "peak_rss_mb": 1935.75,
+   "state_hash": "ee45a34c40bb42ac1d296967304b6525ea2f0f74d371e58335b5003a2c478e11"
+  },
+  {
+   "env": "TurnOnStove",
+   "pair": 2,
+   "side": "without",
+   "wall_s": 6.233715249923989,
+   "peak_rss_mb": 1800.40625,
+   "state_hash": "818a4339d8707fb70fab2a55d5706441b68225352f4a4383caa5a6e4e3619809"
+  },
+  {
+   "env": "TurnOnStove",
+   "pair": 2,
+   "side": "with",
+   "wall_s": 5.643170665949583,
+   "peak_rss_mb": 1447.171875,
+   "state_hash": "0d8afe04643ae9683021794012c2c5ced53838021e8c4d6dca79bcf114315da7"
+  },
+  {
+   "env": "Lift",
+   "pair": 2,
+   "side": "without",
+   "wall_s": 1.8472932081203908,
+   "peak_rss_mb": 959.046875,
+   "state_hash": "9c7d2768bfdcaf04bba331316f99a05cad325fd8a26beacdf99fad4263f218d3"
+  },
+  {
+   "env": "Lift",
+   "pair": 2,
+   "side": "with",
+   "wall_s": 1.7299635829403996,
+   "peak_rss_mb": 940.453125,
+   "state_hash": "9c7d2768bfdcaf04bba331316f99a05cad325fd8a26beacdf99fad4263f218d3"
+  },
+  {
+   "env": "Door",
+   "pair": 2,
+   "side": "without",
+   "wall_s": 1.7031767501030117,
+   "peak_rss_mb": 856.890625,
+   "state_hash": "ed38e0836bc98331687f30ec17e1b65f392af864f05c49a63ec9bbf2bac5b701"
+  },
+  {
+   "env": "Door",
+   "pair": 2,
+   "side": "with",
+   "wall_s": 1.6992338330019265,
+   "peak_rss_mb": 860.359375,
+   "state_hash": "ed38e0836bc98331687f30ec17e1b65f392af864f05c49a63ec9bbf2bac5b701"
+  }
+ ]
+}

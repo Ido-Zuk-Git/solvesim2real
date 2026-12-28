@@ -1,0 +1,4 @@
+as_is close at 3.80 s: width 80.1 -> 50.0 mm, travel 136 mm/s, start of motion 0.063 s, 95% of travel after 0.272 s
+as_is open at 6.35 s: width 49.5 -> 78.4 mm, travel 108 mm/s, start of motion 0.342 s, 95% of travel after 0.700 s
+corrected close at 3.80 s: width 80.0 -> 1.0 mm, travel 87 mm/s, start of motion 0.202 s, 95% of travel after 1.066 s
+corrected open at 6.35 s: width 1.1 -> 79.9 mm, travel 87 mm/s, start of motion 0.005 s, 95% of travel after 0.864 s

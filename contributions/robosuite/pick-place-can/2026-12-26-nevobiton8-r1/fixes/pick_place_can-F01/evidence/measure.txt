@@ -1,0 +1,20 @@
+as_is {'seed': 28, 't_close': 3.8, 't_release': 6.35, 'success': 1, 'start_of_motion_s': np.float64(0.063), 'travel_mm_s': np.float64(136.2), 'both_pads_5N_after_s': np.float64(0.264), 'hand_up_5mm_after_s': np.float64(0.232), 'hand_low_mm': np.float64(969.1), 'hand_rise_when_both_pads_mm': np.float64(7.9), 'can_lift_max_mm': np.float64(269.0), 'can_z_rest': np.float64(859.6), 'peak_pad_force_N': [19.6, 19.6], 'bin_margin_mm': 95.0, 'max_grip_offset_mm': 1.41}
+   {'dt': 0, 'w': 80.1, 'hand': 0.5, 'can': 0.0, 'N': [5.7, 0.0]}
+   {'dt': 0.1, 'w': 74.7, 'hand': 0.2, 'can': 0.7, 'N': [1.7, 0.0]}
+   {'dt': 0.2, 'w': 62.4, 'hand': 2.7, 'can': 1.8, 'N': [0.7, 0.0]}
+   {'dt': 0.3, 'w': 51.7, 'hand': 11.1, 'can': 7.1, 'N': [9.9, 9.8]}
+   {'dt': 0.4, 'w': 51.2, 'hand': 23.7, 'can': 19.5, 'N': [17.3, 17.3]}
+   {'dt': 0.5, 'w': 51.0, 'hand': 39.8, 'can': 35.3, 'N': [18.6, 18.6]}
+   {'dt': 0.6, 'w': 50.9, 'hand': 58.8, 'can': 53.9, 'N': [18.7, 18.7]}
+   {'dt': 0.8, 'w': 50.6, 'hand': 85.6, 'can': 80.1, 'N': [18.9, 18.9]}
+   {'dt': 1.0, 'w': 50.3, 'hand': 99.4, 'can': 94.1, 'N': [19.0, 19.0]}
+corrected {'seed': 28, 't_close': 3.8, 't_release': 6.35, 'success': 0, 'start_of_motion_s': np.float64(0.202), 'travel_mm_s': np.float64(92.2), 'both_pads_5N_after_s': None, 'hand_up_5mm_after_s': np.float64(0.24), 'hand_low_mm': np.float64(968.7), 'hand_rise_when_both_pads_mm': None, 'can_lift_max_mm': np.float64(6.2), 'can_z_rest': np.float64(859.9), 'peak_pad_force_N': [3.9, 0.0], 'bin_margin_mm': -581.7, 'max_grip_offset_mm': 0.51}
+   {'dt': 0, 'w': 80.1, 'hand': 1.1, 'can': 0.0, 'N': [3.9, 0.0]}
+   {'dt': 0.1, 'w': 80.0, 'hand': 0.0, 'can': 0.4, 'N': [0.0, 0.0]}
+   {'dt': 0.2, 'w': 80.0, 'hand': 2.0, 'can': 0.4, 'N': [0.0, 0.0]}
+   {'dt': 0.3, 'w': 71.0, 'hand': 10.6, 'can': 2.3, 'N': [0.7, 0.0]}
+   {'dt': 0.4, 'w': 61.8, 'hand': 23.7, 'can': 5.7, 'N': [0.1, 0.0]}
+   {'dt': 0.5, 'w': 52.5, 'hand': 40.0, 'can': 5.8, 'N': [0.0, 0.0]}
+   {'dt': 0.6, 'w': 43.3, 'hand': 59.2, 'can': 3.7, 'N': [0.0, 0.0]}
+   {'dt': 0.8, 'w': 24.9, 'hand': 86.2, 'can': -15.8, 'N': [0.0, 0.0]}
+   {'dt': 1.0, 'w': 6.5, 'hand': 100.1, 'can': -15.1, 'N': [0.0, 0.0]}

@@ -1,0 +1,8 @@
+fix, distinct tests: 322 {'passed': 260, 'skipped': 61, 'failed': 1}
+incomplete parts: []
+not passed or skipped: {'tests/test_controllers/test_composite_controllers.py::test_basic_controller_predefined_robots[None-GR1FixedLowerBody]': 'failed'}
+changed:
+  tests/test_grippers/test_coupled_fingers.py::test_coupled_fingers[PandaGripper-25]: absent -> passed
+  tests/test_grippers/test_coupled_fingers.py::test_coupled_fingers[RethinkGripper-25]: absent -> passed
+  tests/test_grippers/test_coupled_fingers.py::test_coupled_fingers[Robotiq140Gripper-3]: absent -> passed
+  tests/test_grippers/test_coupled_fingers.py::test_coupled_fingers[Robotiq85Gripper-3]: absent -> passed

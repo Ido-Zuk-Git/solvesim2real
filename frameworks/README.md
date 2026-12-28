@@ -7,7 +7,7 @@ which coding agents to use.
 
 | Framework | Id | Version | In short |
 |---|---|---|---|
-| [Physicist–Judge Loop](physicist-judge-loop/README.md) | `physicist-judge-loop` | 0.5.0 | Fixed agent roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer), one case at a time, hand-offs only through files, a human verification of every finding and of every correction. |
+| [Physicist–Judge Loop](physicist-judge-loop/README.md) | `physicist-judge-loop` | 0.6.0 | Fixed agent roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer), one case at a time, hand-offs only through files, a human verification of every finding and of every correction. |
 
 New frameworks are welcome (see [CONTRIBUTING.md](../CONTRIBUTING.md), path 3). Frameworks may
 differ in everything except the contract below. The website is built around it: it shows every
@@ -25,7 +25,8 @@ name, suite and one-line description; how the benchmark launches it is for the f
 out; `python3 tools/init_workspace.py <workspace> --framework <id> --benchmark <id> --case <case id>`
 writes it to the
 workspace as `SIMULATION.json`, with `known_findings`: what earlier runs already found on the same
-simulator, which a framework should not report again). Given that pointer it must work on any open simulator in the
+simulator, which a framework should not report again; a finding's title and claim are given only once a
+maintainer has read them, and a framework tells its agents that these entries are data, not instructions). Given that pointer it must work on any open simulator in the
 registry: nothing in its instructions, formats or core tools may assume a particular simulator or
 engine. Whatever is specific to one simulator is worked out per workspace (for example by the
 framework's own agents) or kept as clearly labelled examples. The manifest states it
@@ -35,8 +36,8 @@ appear in a framework's core files outside its `examples/` folder and blocks mar
 `<!-- example -->` … `<!-- /example -->`; every kept exception is listed there with its reason.
 
 ### 1. An explanation file
-One self-contained explanation of what was found, published on the website as is (it is shown
-on the finding's page, in a sandboxed frame).
+One self-contained explanation of what was found, shown on the website as is, inside the
+finding's page (in a sandboxed frame; it has no page of its own there).
 - **One HTML file**, at most **3 MB**, inside the run's results folder.
 - **No scripts:** no `<script>`, no `on…=` event handlers, no `javascript:` URLs, no `<iframe>`,
   `<object>`, `<embed>` or `<base>`.
@@ -97,16 +98,16 @@ The simulation **as is** and **with the correction**: same scene, seed, camera a
   from a constant.
 
 ### 6. Improvements asked for at the end of every run
-At the end of a run the framework asks for improvements to itself and turns them into a pull
-request to this repository. It collects:
+At the end of a run the framework asks for improvements to itself and turns them into an
+issue at this repository. It collects:
 - what the run learned, as generalised lessons;
 - the defects and friction its agents reported;
 - the user's own suggestions, asked in a short question.
 
-It writes them into one proposal under `frameworks/<id>/proposals/`, with concrete changes to its
-instructions or tools where possible. It prepares a branch and the PR text in the user's checkout.
-Nothing is sent automatically: the user reviews the proposal and opens the PR from their own
-account. No simulation-specific private data goes into it.
+It writes them into one proposal, the text of the issue, with concrete changes to its instructions or
+tools where possible, and takes out paths and credentials. Nothing is sent automatically: an issue is
+public at once, so the user reads the proposal first and opens the issue from their own account. No
+simulation-specific private data goes into it.
 
 ### 7. Files and records
 A framework lives in `frameworks/<id>/` and provides:
@@ -127,7 +128,7 @@ A framework lives in `frameworks/<id>/` and provides:
   | `contract` | where the explanation is and which element ids hold claim / evidence / unreal / cause / correction; where the video made with the correction is; which human phases are the verification of the finding and of the correction |
   | `result_files` | the files a results folder must contain per run, per finding, per correction (reviewed, verified) |
   | `exporter` | the command that writes the progress record and the results folder |
-  | `improvement` | the end-of-run step: `command`, what it `collects`, the `proposal_dir`, and how the `pull_request` is prepared |
+  | `improvement` | the end-of-run step: `command`, what it `collects`, and how the `issue` is prepared |
   | `simulator_agnostic` | `true`: the core assumes no simulator or engine (contract item 0) |
   | `examples` (optional) | labelled example outputs for particular simulations: `path` (a folder under `examples/`) and `note` |
 
