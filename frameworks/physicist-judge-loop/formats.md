@@ -710,7 +710,8 @@ returned before: <no | yes>
 
 After the Reviewer approves, the orchestrator builds the fix card (`python3 pjl/card.py --fix
 pjl/fixes/<fix-id>` -> `send_card.html`: the before/after video made with the fix, the case's
-explanation, `fix.diff` (or `send.diff` with its stand-in), the Reviewer's F1-F5, `## cost`, `## level` and `## pr_text` of `fix.md`)
+explanation, `fix.diff` (or `send.diff` with its stand-in), the Reviewer's F1-F5, the measured line of `evidence/cost.md`,
+`## cost`, `## level` and `## pr_text` of `fix.md`)
 and shows it to the human. The reply is one line, written verbatim to
 `pjl/fixes/<fix-id>/send_verdict.md`:
 
