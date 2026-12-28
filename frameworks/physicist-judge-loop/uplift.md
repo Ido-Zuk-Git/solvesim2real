@@ -131,7 +131,9 @@ scene commands cap themselves; anything else as `CAP=<size> pjl/capped.sh <comma
    Then write `sim/baseline-<NEW>.json`: `{"<seed>": "<state_hash>", ...}`, or, when
    `deterministic` is false, `{"<seed>": {"repeats": n, "metrics": {"<name>": [min, median,
    max]}}, ...}`. Non-determinism that the scene causes, or that cannot be told apart from it,
-   blocks.
+   blocks. A scene variant has its own keys: `"<variant>:<seed>"`.
+   `SCENE.md` names the class or file from which the benchmark really builds the robot and the main objects, when it is not
+   the simulator's own: an edit to the other one has no effect.
 9. **New behaviour** (uplift only). Every seed on the new version, and the logged seeds, as in step
    3. Every seed that succeeded on the old version must succeed on the new one; if not, find out
    why (where the trajectories part, and which upstream change causes it). Write `$W/compare.py`
