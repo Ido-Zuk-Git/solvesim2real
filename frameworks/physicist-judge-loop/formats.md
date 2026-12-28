@@ -674,6 +674,9 @@ returned before: <no | yes>
 1. <what must change or be shown> | <open | answered | not answered>
 2. <...> | <...>
 
+## remarks
+<For the human, none of them blocking: what you would tell them before they reply SEND, or "none".>
+
 ## checks_run
 ```bash
 <every command you ran, in order, each followed by a comment with its result in one line>

@@ -682,6 +682,7 @@ def fix_card(fixdir, embed="shadow"):
     vid = video(fd, "evidence/key.mp4", "As is (left) | with the fix (right)", bud)
     expl, expl_notes = explanation(case, embed, bud) if case.is_dir() else ('<p class="miss">case directory missing</p>', "")
     chips, flist = fmarks(fr)
+    remarks = f'<div class="box"><b>Remarks.</b> {block(fr, "remarks")}</div>' if fr.get("remarks", "").strip() else ""
     ide = html.escape(fid)
     warn = "" if outcome == "approve" else (f'<div class="box bad"><b>The Reviewer has not approved this fix (outcome: '
                                              f'{html.escape(outcome)}). It must not be sent.</b></div>')
@@ -692,7 +693,7 @@ def fix_card(fixdir, embed="shadow"):
 <p class="meta">Made with the fix (not the demo correction): same scene, seed, camera and time window as the case.</p>
 <h2 class="c-h2">The fix ({html.escape(fid)}/fix.diff)</h2>{diff_block(fd / "fix.diff", "fix.diff in the fix directory")}
 <h2 class="c-h2">Level</h2><p>{block(fx, "level")}</p>
-<h2 class="c-h2">Reviewer</h2><div class="marks">{chips}</div><ul class="q">{flist}</ul>
+<h2 class="c-h2">Reviewer</h2><div class="marks">{chips}</div><ul class="q">{flist}</ul>{remarks}
 <h2 class="c-h2">Cost (limit: at most 5 % run time above the uncorrected simulator)</h2><div class="box rv">{html.escape(fx.get("cost", "missing"))}</div>
 <h2 class="c-h2">Generality</h2><p>{block(fx, "generality")}</p>
 <h2 class="c-h2">Pull request text</h2><div class="box rv">{html.escape(fx.get("pr_text", "missing"))}</div>

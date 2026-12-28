@@ -93,7 +93,8 @@ fix, its branch or the Corrector's files.
 8. **Outcome.** First review: `approve` if all five are `yes`, else `return` with numbered points,
    each saying what must change or be shown. Final ruling (after a return): check each point
    against `## review_answers` and your own re-runs; `approve` if all five are `yes`, else `reject`.
-9. Write `pjl/fixes/<fix-id>/fix_review.md` following `formats.md` exactly. On the final ruling,
+9. Write `pjl/fixes/<fix-id>/fix_review.md` following `formats.md` exactly. What the human should know but no answer depends on
+   goes under `## remarks`, which the fix card shows. On the final ruling,
    rewrite it in full, keeping the points with their status.
 10. **Lesson.** At an `approve` or `reject` (not at a `return`): if the outcome, or the human's
     `BASE` decision in the case's `verdict.md`, teaches something general about corrections,
