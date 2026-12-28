@@ -1,0 +1,492 @@
+{
+  "schema_version": 2,
+  "benchmark": "robosuite",
+  "case": "nut-assembly-single",
+  "scene": "nut_assembly",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-27-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.5.0",
+        "commit": "664080d92eead3223c80c98c5820112052c11020"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "opencode",
+          "model": "deepseek-v4.1-flash-free",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "opencode",
+          "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+          "tested_template": false,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "opencode",
+          "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+          "tested_template": false,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "opencode",
+          "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+          "tested_template": false,
+          "note": null
+        },
+        "judge": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "corrector": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "reviewer": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        }
+      },
+      "contributor": "agent2039",
+      "status": "finished",
+      "started": "2026-12-26T15:22:46Z",
+      "updated": "2026-12-27T09:12:48Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11",
+        "engine": "mujoco",
+        "engine_version": "3.9.0",
+        "python": "3.12.16"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T15:22:46Z",
+          "ended": "2026-12-26T16:18:07Z",
+          "duration_s": 3321.6,
+          "agent": {
+            "cli": "opencode",
+            "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+            "tested_template": false
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "opencode",
+                "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+                "tested_template": false
+              },
+              "start": "2026-12-26T15:22:46Z",
+              "end": "2026-12-26T16:18:07Z",
+              "duration_s": 3321.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "failed",
+          "started": "2026-12-26T16:18:16Z",
+          "ended": "2026-12-26T16:27:12Z",
+          "duration_s": 535.8,
+          "agent": {
+            "cli": "opencode",
+            "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+            "tested_template": false
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "opencode",
+                "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+                "tested_template": false
+              },
+              "start": "2026-12-26T16:18:16Z",
+              "end": "2026-12-26T16:27:12Z",
+              "duration_s": 535.8,
+              "exit": 1,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 2,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T16:28:54Z",
+          "ended": "2026-12-26T17:00:37Z",
+          "duration_s": 1902.7,
+          "agent": {
+            "cli": "opencode",
+            "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+            "tested_template": false
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "opencode",
+                "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+                "tested_template": false
+              },
+              "start": "2026-12-26T16:28:54Z",
+              "end": "2026-12-26T17:00:37Z",
+              "duration_s": 1902.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "nut_assembly-R01",
+          "status": "done",
+          "started": "2026-12-26T17:00:45Z",
+          "ended": "2026-12-26T17:22:53Z",
+          "duration_s": 1327.7,
+          "agent": {
+            "cli": "opencode",
+            "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+            "tested_template": false
+          },
+          "outcome": "withdrawn",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "opencode",
+                "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+                "tested_template": false
+              },
+              "start": "2026-12-26T17:00:45Z",
+              "end": "2026-12-26T17:22:53Z",
+              "duration_s": 1327.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 3,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T17:23:18Z",
+          "ended": "2026-12-26T17:32:34Z",
+          "duration_s": 556.4,
+          "agent": {
+            "cli": "opencode",
+            "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+            "tested_template": false
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "opencode",
+                "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+                "tested_template": false
+              },
+              "start": "2026-12-26T17:23:18Z",
+              "end": "2026-12-26T17:32:34Z",
+              "duration_s": 556.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 2,
+          "finding": "nut_assembly-R02",
+          "status": "done",
+          "started": "2026-12-26T17:32:41Z",
+          "ended": "2026-12-26T18:04:15Z",
+          "duration_s": 1893.7,
+          "agent": {
+            "cli": "opencode",
+            "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+            "tested_template": false
+          },
+          "outcome": "withdrawn",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "opencode",
+                "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+                "tested_template": false
+              },
+              "start": "2026-12-26T17:32:41Z",
+              "end": "2026-12-26T18:04:15Z",
+              "duration_s": 1893.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 4,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-26T18:04:28Z",
+          "ended": "2026-12-26T18:29:11Z",
+          "duration_s": 1482.3,
+          "agent": {
+            "cli": "opencode",
+            "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+            "tested_template": false
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "opencode",
+                "model": "openrouter/deepseek/deepseek-v4.1-flash-1214",
+                "tested_template": false
+              },
+              "start": "2026-12-26T18:04:28Z",
+              "end": "2026-12-26T18:29:11Z",
+              "duration_s": 1482.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "improve",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-27T09:12:48Z",
+          "ended": "2026-12-27T09:12:48Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "opencode",
+            "model": "deepseek-v4.1-flash-free",
+            "tested_template": null
+          },
+          "outcome": "proposal",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "nut_assembly-R01",
+          "title": "Nuts weigh 15–19 g: density 100 kg/m³ instead of brass/steel",
+          "claim": "an artifact of this scene's controller, not the simulator: changing only the scene controller's fixed target offset (-4 mm -> -2 mm for SquareNut, or -4 mm -> -8 mm for RoundNut) makes every corrected middle-third seed succeed while the as-is runs still succeed, so the required alternative \"an artifact of this scene's controller rather than the simulator\" is not refuted.",
+          "status": "withdrawn",
+          "explanation": null,
+          "videos": null,
+          "human_verification": null,
+          "correction": null,
+          "upstream_pr": null,
+          "contributor": "agent2039",
+          "links": []
+        },
+        {
+          "id": "nut_assembly-R02",
+          "title": "Panda finger joints use placeholder damping/armature/frictionloss (100× overdamped)",
+          "claim": "an artifact of this scene's controller rather than a demonstrated simulator bug: the scripted lowering is marginal (nuts ride the peg rim even in as-is runs), the flips depend on the controller's fixed target offset and lowering speed, and the Menagerie finger values belong to a different actuator model (kp=100 tendon servo with velocity damping) than robosuite's kp=1000 position servo, where they make the fingers oscillate.",
+          "status": "withdrawn",
+          "explanation": null,
+          "videos": null,
+          "human_verification": null,
+          "correction": null,
+          "upstream_pr": null,
+          "contributor": "agent2039",
+          "links": []
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01 (round 1)",
+          "title": "Nuts weigh 15–19 g: density 100 kg/m³ instead of brass/steel"
+        },
+        {
+          "id": "C02 (round 1)",
+          "title": "Panda finger joints have 100× the real viscous damping (and 10× armature, invented friction loss)"
+        },
+        {
+          "id": "C03 (round 1)",
+          "title": "Finger pad contact law is under-damped (solref 0.01 0.5) instead of critically damped"
+        },
+        {
+          "id": "C01 (round 2)",
+          "title": "Panda finger joints use placeholder damping/armature/frictionloss (100× overdamped)"
+        },
+        {
+          "id": "C02 (round 2)",
+          "title": "Finger pad contact law is under-damped (solref 0.01 0.5) instead of critically damped"
+        },
+        {
+          "id": "C01 (round 3)",
+          "title": "Finger pad contact law is under-damped (solref 0.01 0.5) instead of critically damped"
+        },
+        {
+          "id": "C02 (round 3)",
+          "title": "NutAssembly relative-pose observations use the previous control step's object pose (zero after reset)"
+        },
+        {
+          "id": "C03 (round 3)",
+          "title": "Panda gripper actuator stiffness kp=1000 is a placeholder and results are threshold-sensitive to it"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Nuts weigh 15–19 g: density 100 kg/m³ instead of brass/steel",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "Panda finger joints have 100× the real viscous damping (and 10× armature, invented friction loss)",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 finger joint damping 100 N·s/m instead of ≈1 (decisive: 100→1 alone flips 6/10; 100→10 also flips 6/10; ±5 % harmless 0/20)",
+              "P2 finger joint armature 1.0 kg instead of ≈0.1 (1.0→0.03 alone flips 0/10; Menagerie finger inherits 0.1)",
+              "P3 finger joint frictionloss 1.0 N vs none in Menagerie (1.0→0.1 alone flips 0/10)"
+            ],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "Finger pad contact law is under-damped (solref 0.01 0.5) instead of critically damped",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 2,
+            "title": "Panda finger joints use placeholder damping/armature/frictionloss (100× overdamped)",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 finger joint damping 100 N·s/m instead of ≈1 (decisive: 100→1 alone flips 6/10; merged Menagerie fix flips 5/10)",
+              "P2 finger joint armature 1.0 kg instead of ≈0.1 (not decisive alone)",
+              "P3 finger joint frictionloss 1.0 N vs none (not decisive alone)"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 2,
+            "title": "Finger pad contact law is under-damped (solref 0.01 0.5) instead of critically damped",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 3,
+            "title": "Finger pad contact law is under-damped (solref 0.01 0.5) instead of critically damped",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C02",
+            "round": 3,
+            "title": "NutAssembly relative-pose observations use the previous control step's object pose (zero after reset)",
+            "rank": 2,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 3,
+            "title": "Panda gripper actuator stiffness kp=1000 is a placeholder and results are threshold-sensitive to it",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "nut_assembly-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": null,
+            "bug_location": null,
+            "ruling": null,
+            "judge_answers": null,
+            "returned_once": false,
+            "human_verdict": null
+          },
+          {
+            "id": "nut_assembly-R02",
+            "round": 2,
+            "candidate": "C01",
+            "kind": null,
+            "bug_location": null,
+            "ruling": null,
+            "judge_answers": null,
+            "returned_once": false,
+            "human_verdict": null
+          }
+        ],
+        "fixes": []
+      },
+      "results_dir": "contributions/robosuite/nut-assembly-single/2026-12-27-r1",
+      "note": "Two cases withdrawn after controller-artifact analysis; round 03 Scout found no candidate that flips results (Top: none)."
+    }
+  ]
+}
