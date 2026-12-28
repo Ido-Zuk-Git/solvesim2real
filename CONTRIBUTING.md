@@ -14,6 +14,9 @@ To propose a benchmark for the registry, open an issue with the "Propose a bench
    Keep its title `Claim: <benchmark> / <case>`: the website then shows the case as started, claimed
    by you, until your progress record is merged; closing the issue without a record takes the claim
    off the site.
+   **Claims** expire after **7 days** without a comment on the issue or an open pull request of yours for the case;
+   a comment that says you are still on it is enough to keep one. You can hold 5 open claims at a time. A claim that
+   expired, or a sixth one, is closed with a comment (`tools/claims.py`, every day and when a claim is opened).
    A case whose record has an **active** run is taken. A case whose runs all ended (finished,
    rejected, or ruled not a bug) may get a new run: add yours to the same record; earlier runs are
    kept.
