@@ -11,6 +11,7 @@
   "runtime_limit_pct": 5,
   "cost_seeds": 10,
   "flip_seeds": 10,
+  "known_answer_tests": false,
   "repeats": 5,
   "uplift_logged_seeds": 3,
   "video_max_mb": 3,

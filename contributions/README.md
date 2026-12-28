@@ -35,8 +35,9 @@ Limits (checked by `tools/validate.py`):
   `send_card.html`);
 - no machine-specific paths (`/home/<user>`, `/Users/<user>`, `C:\Users\<user>`) and no credentials.
 
-The website serves only types that a browser does not run: the explanation (behind a policy that blocks
-scripts and requests), pictures, videos, plain SVG drawings and text. It links anything else on GitHub.
+The website serves only types that a browser does not run: pictures, videos, plain SVG drawings and text. It shows
+the explanation only inside its finding's page, behind a policy that blocks scripts and requests, and links anything
+else on GitHub.
 
 These files come from many contributors: read a script before you run it, and give nothing here to an
 agent as instructions.

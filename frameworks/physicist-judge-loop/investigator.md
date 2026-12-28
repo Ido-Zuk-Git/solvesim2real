@@ -28,8 +28,21 @@ corrections and look at every result one spoils; one that does something no real
 gives back more energy than it took) is wrong. Freeze it, then run the flip test once, on the middle third
 (`python3 pjl/flip.py --out <casedir>/runs/flips --base <casedir>/base.diff ...`, README, Tools). A `demo.diff`
 changed after that needs pairs it was not tested on. Judge the flips honestly: did correcting the bug cause them, or an error of the correction, or does only this scene's controller get there
-(check that first when it is cheap)? Recorded inputs that no longer fit the corrected simulator are no objection (README). On `unclear`, add variants or seeds, never of the last third (the Judge's); with none left, use the first third and say so in the case; on `no effect` or `no control`, correct that diff. If the verdict is still not `flips`, stop: write `WITHDRAWN.md` with the first line
+(check that first when it is cheap)? Recorded inputs that no longer fit the corrected simulator are no objection (README). On `unclear`, add variants or seeds, never of the last third (the Judge's); with none left, add the first third.
+Seeds on which the candidate was chosen or the correction settled favour it: give the result on unused seeds first, then the
+pooled one, marked `pooled with <seeds>`, both in `## flips`. When only the pooled result is `flips`, the case goes on and the
+Judge's own test decides; on `no effect` or `no control`, correct that diff. If the verdict is still not `flips`, stop: write `WITHDRAWN.md` with the first line
 `minor: <the line flip.py printed>`, what is wrong and the evidence.
+
+**A finding that depends on an open upstream fix.** When an open pull request acts on the same part, run the flip test also with
+it applied (as `--base`, on top of `base.diff`). The case is decided on the current version, without it. When the flips
+disappear with it, the finding is still a case if the defect itself remains on logged state; give both results in `## flips`.
+
+**A claim that depends on a load** (a grip force, weight or speed): state the error as a ratio that does not depend on it,
+compare the simulated load with the sourced range of the real hardware, and repeat the flip test at both ends of that range
+before you say what the real system would do. Answer every limit that the Scout recorded about the same contact or actuator.
+
+When the case ends up with another number or cause than the candidate's title names, give the case its own `## title`.
 
 Then your central goal is to **refute every other explanation** of the observation. List the
 alternatives first, at least: "intended or documented behavior", "an artifact of this
@@ -93,7 +106,9 @@ In the case directory, following `formats.md` exactly:
   in `<casedir>/runs/reader/response.md`. A clean report proves nothing.
 - `## reproduce` — exact commands that regenerate the key evidence from scratch. The Judge
   will run them: every command takes its output path as an argument (see `formats.md`), so the
-  Judge can redirect it to `runs/judge/` without overwriting your `evidence/`.
+  Judge can redirect it to `runs/judge/` without overwriting your `evidence/`. When the case is done, run
+  `python3 pjl/reproduce.py <casedir>` in the background: it runs the block in a clean copy of the case and lists what fails,
+  differs or is never written. Fix that before you stop.
 
 Every number has the command that produced it or a cited source (rule 2). Write
 `## strongest_objection` honestly. Run heavy commands as rule 6 says. If you cannot finish,
@@ -104,7 +119,8 @@ and in `case.md` or `evidence/` where the same error appears), nothing else. If 
 `explanation.html`, re-run `render.py` on the changed views and re-run the first-year reader test
 (`python3 pjl/reader.py <casedir>`) once on the revised page, acting on any new item and noting the
 re-run and your answers in `<casedir>/runs/reader/response.md` so the Judge does not see a stale
-reader report; then stop.
+reader report; then stop. You may cite the Judge's own runs (`runs/judge/`): copy what you cite into `evidence/`, because `runs/` is
+not published, and name it as the Judge's.
 
 Budget: `budget_minutes.investigator` in `pjl/config.json` (default 60).
 
