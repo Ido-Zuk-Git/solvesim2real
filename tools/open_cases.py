@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """List which simulations are open for a new run and which are taken.
 
-    python3 tools/open_cases.py                          every benchmark: how many cases are open and taken
+    python3 tools/open_cases.py                          every benchmark, by priority: its open and taken cases
     python3 tools/open_cases.py BENCHMARK [--suite S]    its cases, one per line: open or taken, then the case id
     python3 tools/open_cases.py BENCHMARK --case CASE    one case
 
@@ -9,6 +9,9 @@ A case is taken while a run in its progress record (registry/progress/) is activ
 record or every run in it has ended.  Prints only registry data and these states, never the text of a run: contributors
 wrote that, and coding agents read this output.  A case may also be claimed in an open issue or pull request of the
 repository, which this tool does not read.
+
+Benchmarks are grouped by their label, the first to suggest first (registry/README.md, Priority).  A label orders the
+suggestions and closes nothing: a case of any benchmark listed may be taken.
 """
 from __future__ import annotations
 
@@ -39,10 +42,15 @@ def main(argv=None) -> int:
     if a.benchmark is None:
         if a.suite or a.case:
             ap.error("--suite and --case need a benchmark")
-        for bid in sorted(reg.benchmarks):
-            ids = {str(c.get("id")) for c in reg.cases(bid)}
-            taken = sum(state(reg.progress.get((bid, c))) == "taken" for c in ids)
-            print(f"{bid}: {len(ids) - taken} open, {taken} taken")
+        for lab, bids in R.by_priority(reg).items():
+            print(f"[{lab}] {R.PRIORITY[lab]}")
+            for bid in bids:
+                ids = {str(c.get("id")) for c in reg.cases(bid)}
+                taken = sum(state(reg.progress.get((bid, c))) == "taken" for c in ids)
+                print(f"  {bid}: {len(ids) - taken} open, {taken} taken")
+                act = reg.benchmarks[bid]["activity"]
+                if act.get("note"):
+                    print(f"    {act['note']} (checked {act['checked']})")
         return 0
     if a.benchmark not in reg.benchmarks:
         ap.error(f"no benchmark {a.benchmark!r}; known: {', '.join(sorted(reg.benchmarks))}")
