@@ -6,7 +6,6 @@ python3 -m unittest discover -s tests -v
 import copy
 import datetime
 import html
-import io
 import json
 import os
 import re
@@ -22,9 +21,9 @@ REPO = Path(__file__).resolve().parent.parent
 FW = REPO / "frameworks" / "physicist-judge-loop"
 sys.path.insert(0, str(REPO / "tools"))
 sys.path.insert(0, str(REPO / "agents"))
+import agentlib  # noqa: E402
 import ss2r_registry as R  # noqa: E402
 import track_prs  # noqa: E402
-import agentlib  # noqa: E402
 
 PY = sys.executable
 # the first real run, as it was in Dec 2026: a fixture for record and site tests.  A copy, because the live record changes (its
@@ -95,6 +94,11 @@ def run(cmd, cwd, env=None, **kw):
     e = {k: v for k, v in os.environ.items() if k not in ("PJL_AGENT", "PJL_MODEL", "PJL_AGENTS")}
     e.update(env or {})
     return subprocess.run(cmd, cwd=cwd, env=e, **NO_TTY, **kw)
+
+
+def squeezed(script: Path) -> str:
+    """A script without its formatting (spaces, kind of quotes), to look for what it does."""
+    return re.sub(r"\s+", "", script.read_text()).replace('"', "'")
 
 
 class Workspace(unittest.TestCase):
@@ -334,10 +338,12 @@ class Workspace(unittest.TestCase):
         self.assertEqual(len(same), 1)
 
     def test_init_needs_a_simulation(self):
-        init = lambda name, *x: run(
-            [PY, str(self.repo / "tools/init_workspace.py"), str(self.tmp / name), "--framework", "physicist-judge-loop", *x],
-            REPO,
-        )
+        def init(name, *x):
+            return run(
+                [PY, str(self.repo / "tools/init_workspace.py"), str(self.tmp / name), "--framework", "physicist-judge-loop", *x],
+                REPO,
+            )
+
         r = init("a")
         self.assertEqual(r.returncode, 2)
         self.assertIn("--benchmark ID --case CASE", r.stderr)
@@ -357,21 +363,23 @@ class Workspace(unittest.TestCase):
         )
 
     def test_init_names_benchmarks_and_cases(self):
-        init = lambda name, b, c: run(
-            [
-                PY,
-                str(self.repo / "tools/init_workspace.py"),
-                str(self.tmp / name),
-                "--framework",
-                "physicist-judge-loop",
-                "--benchmark",
-                b,
-                "--case",
-                c,
-                "--no-setup",
-            ],
-            REPO,
-        )
+        def init(name, b, c):
+            return run(
+                [
+                    PY,
+                    str(self.repo / "tools/init_workspace.py"),
+                    str(self.tmp / name),
+                    "--framework",
+                    "physicist-judge-loop",
+                    "--benchmark",
+                    b,
+                    "--case",
+                    c,
+                    "--no-setup",
+                ],
+                REPO,
+            )
+
         r = init("a", "libero", TC)
         self.assertEqual(r.returncode, 2)
         self.assertIn("known: behavior-1k, isaac-lab-arena, libero-pro, robocasa, robocurve-tasks, robodojo, robosuite", r.stderr)
@@ -479,7 +487,10 @@ def fake_workspace(tmp, send="SEND s-F01\n", repo=None):
     )
     if send:
         (fd / "send_verdict.md").write_text(send)
-    stamp = lambda f, hhmm: os.utime(f, (0, datetime.datetime.fromisoformat(f"2026-12-14T{hhmm}:00+00:00").timestamp()))
+
+    def stamp(f, hhmm):
+        return os.utime(f, (0, datetime.datetime.fromisoformat(f"2026-12-14T{hhmm}:00+00:00").timestamp()))
+
     stamp(cd / "verdict.md", "13:45")  # the human's verdict: after the Judge, before the Corrector
     if send:
         stamp(fd / "send_verdict.md", "15:45")  # after the Reviewer
@@ -563,7 +574,9 @@ class AutoMerge(unittest.TestCase):
         read.assert_not_called()  # an empty list: off
 
     def test_who_and_what_is_left_alone(self):
-        held = lambda **kw: self.M.held(self.pr(**kw), {7})
+        def held(**kw):
+            return self.M.held(self.pr(**kw), {7})
+
         self.assertIsNone(held())
         self.assertIn("not on the list", held(user={"id": 8, "login": "octocat"}))  # the login was taken over by someone else
         self.assertIn("draft", held(draft=True))
@@ -571,19 +584,25 @@ class AutoMerge(unittest.TestCase):
         self.assertIn("override", held(labels=[{"name": "maintainer-override"}]))
         for repo in (None, {"owner": {"id": 8}}):
             self.assertIn("own fork", held(head={"sha": "a", "repo": repo}))
-        review = lambda who, state, by="COLLABORATOR": {"user": {"id": who}, "state": state, "author_association": by}
+
+        def review(who, state, by="COLLABORATOR"):
+            return {"user": {"id": who}, "state": state, "author_association": by}
+
         asks = self.M.review_asks_changes
         self.assertTrue(asks([review(1, "CHANGES_REQUESTED"), review(1, "COMMENTED"), review(2, "APPROVED")]))
         self.assertFalse(asks([review(1, "CHANGES_REQUESTED"), review(1, "APPROVED")]))
         self.assertFalse(asks([review(1, "CHANGES_REQUESTED", "NONE")]))  # a passer-by cannot block it
         need = sorted(self.M.required_checks(REPO))
-        ran = lambda i, end, status="completed": {
-            "id": i,
-            "name": "validate",
-            "app": {"id": 1},
-            "status": status,
-            "conclusion": end,
-        }
+
+        def ran(i, end, status="completed"):
+            return {
+                "id": i,
+                "name": "validate",
+                "app": {"id": 1},
+                "status": status,
+                "conclusion": end,
+            }
+
         for runs, ok in (
             ([ran(1, "success"), ran(2, "failure")], False),
             ([ran(2, "failure"), ran(1, "success")], False),
@@ -599,18 +618,25 @@ class AutoMerge(unittest.TestCase):
 
     def test_only_a_new_run(self):
         url = "https://github.com/a/b/pull/1"
-        run_ = lambda rid, who="octocat", status="finished", findings=(): {
-            "id": rid,
-            "contributor": who,
-            "status": status,
-            "findings": list(findings),
-        }
-        find = lambda u=None, real=None: {
-            "id": "f",
-            "upstream_pr": {"url": u} if u else None,
-            "human_verification": {"finding_real": real},
-        }
-        rec = lambda *runs, case="c": json.dumps({"benchmark": "b", "case": case, "runs": list(runs)})
+
+        def run_(rid, who="octocat", status="finished", findings=()):
+            return {
+                "id": rid,
+                "contributor": who,
+                "status": status,
+                "findings": list(findings),
+            }
+
+        def find(u=None, real=None):
+            return {
+                "id": "f",
+                "upstream_pr": {"url": u} if u else None,
+                "human_verification": {"finding_real": real},
+            }
+
+        def rec(*runs, case="c"):
+            return json.dumps({"benchmark": "b", "case": case, "runs": list(runs)})
+
         p, q = "registry/progress/b/c.json", "registry/progress/b/d.json"
 
         def problems(old, new, folder=False):
@@ -749,7 +775,10 @@ class AutoMerge(unittest.TestCase):
             ],
         )
         self.assertEqual((gh.writes[1][2]["sha"], gh.writes[1][2]["merge_method"]), (sha, "squash"))
-        merged = lambda gh, c=cfg, p=plan: (M.act(gh, p, c), any(w[1].endswith("/merge") for w in gh.writes))[1]
+
+        def merged(gh, c=cfg, p=plan):
+            return (M.act(gh, p, c), any(w[1].endswith("/merge") for w in gh.writes))[1]
+
         self.assertFalse(merged(self.github([self.pr()], main="n" * 40)))  # main moved
         self.assertFalse(merged(self.github([self.pr(sha="b" * 40)])))  # a new commit
         self.assertFalse(merged(self.github([self.pr(labels=[{"name": "hold"}])])))  # held meanwhile
@@ -781,7 +810,10 @@ class AutoMerge(unittest.TestCase):
     def test_claims_of_a_merged_run(self):
         """Only the author's own claims on the case, older than the pull request, are closed, and only after a merge."""
         M, sha, main = self.M, "a" * 40, "m" * 40
-        issue = lambda n, title, user=self.ME, **kw: {"number": n, "title": title, "user": user, **kw}
+
+        def issue(n, title, user=self.ME, **kw):
+            return {"number": n, "title": title, "user": user, **kw}
+
         claims = [
             issue(3, "Claim: b / c d"),
             issue(4, " claim: b/c_d "),
@@ -899,7 +931,10 @@ class Export(unittest.TestCase):
         home paths outside the workspace scrubbed, and a second run added to an existing record, earlier run kept."""
         ws = fake_workspace(self.tmp, send="Approved after reading the fix card.\nSEND s-F01\n")
         pjl = ws / "pjl"
-        t = lambda hhmm: f"2026-12-14T{hhmm}:00+00:00"
+
+        def t(hhmm):
+            return f"2026-12-14T{hhmm}:00+00:00"
+
         plan = [
             ("uplift", 1, None, "10:00", "10:05"),
             ("scout", 1, None, "10:05", "10:10"),
@@ -943,9 +978,12 @@ class Export(unittest.TestCase):
         (cd / "notes.md").write_text(
             f"compared with {Path.home()}/elsewhere/old-venv/bin/python and {ws}/sim, exported to /tmp/some-exports/sim-pinned\n"
         )
-        with open(cd / "case.md", "a") as fh:
+        with (cd / "case.md").open("a") as fh:
             fh.write("Details in notes.md.\n")
-        stamp = lambda f, hhmm: os.utime(f, (0, datetime.datetime.fromisoformat(t(hhmm)).timestamp()))
+
+        def stamp(f, hhmm):
+            return os.utime(f, (0, datetime.datetime.fromisoformat(t(hhmm)).timestamp()))
+
         stamp(cd / "verdict.md", "10:35")
         stamp(fd / "send_verdict.md", "11:40")
         args = [
@@ -968,10 +1006,10 @@ class Export(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("SIMULATION.json", r.stderr)
         self.assertEqual([p.name for p in (self.repo / "contributions/robosuite/lift").iterdir()], ["2026-12-14-r1"])
-        r = run(args + ["--force"], ws)
+        r = run([*args, "--force"], ws)
         self.assertEqual(r.returncode, 0, r.stderr)
         doc = json.loads((self.repo / "registry/progress/robosuite/lift.json").read_text())
-        self.assertEqual([r["id"] for r in doc["runs"]][0], "2026-12-14-r1")
+        self.assertEqual(next(r["id"] for r in doc["runs"]), "2026-12-14-r1")
         self.assertEqual(len(doc["runs"]), 2)
         run_ = doc["runs"][-1]
         self.assertEqual([p["outcome"] for p in run_["phases"] if p["phase"] == "reviewer"], ["return", "approve"])
@@ -1006,7 +1044,7 @@ class Export(unittest.TestCase):
             "## level\nmodel defaults\nSee evidence/table.md and evidence/ (all of it); the old design is in "
             "evidence/old/. history.md has the rounds.\n"
         )
-        with open(pjl / "logs/launches.jsonl", "a") as fh:  # nothing; then a transcript without a launch line
+        with (pjl / "logs/launches.jsonl").open("a") as fh:  # nothing; then a transcript without a launch line
             fh.write("")
         (pjl / "logs/judge-02.jsonl").write_text("{}\n")
         (pjl / "logs/judge-02.txt").write_text("done\n")
@@ -1073,8 +1111,8 @@ class Export(unittest.TestCase):
                 "approved": None,
             }[name]
             if keep:
-                lines = [l for l in (pjl / "logs/launches.jsonl").read_text().splitlines() if json.loads(l)["role"] in keep]
-                (pjl / "logs/launches.jsonl").write_text("".join(l + "\n" for l in lines))
+                lines = [x for x in (pjl / "logs/launches.jsonl").read_text().splitlines() if json.loads(x)["role"] in keep]
+                (pjl / "logs/launches.jsonl").write_text("".join(x + "\n" for x in lines))
                 shutil.rmtree(pjl / "fixes")
             if name in ("candidates", "none"):
                 shutil.rmtree(pjl / "cases")
@@ -1122,7 +1160,7 @@ class Export(unittest.TestCase):
                 )
                 self.assertEqual(b.returncode, 0, b.stderr)
                 self.assertTrue((out / "index.html").is_file())
-                if name != "candidates" and name != "none":
+                if name not in {"candidates", "none"}:
                     sim = (out / f"sim/{TB}/{TS}.html").read_text()
                     self.assertIn("A thing", sim)  # the run's candidate titles are listed
                     fp = (out / f"sim/{TB}/{TS}/2026-12-14-r1/s-R01.html").read_text()
@@ -1137,10 +1175,12 @@ class Export(unittest.TestCase):
         validator's limit then applies to it."""
         ws = fake_workspace(self.tmp)
         fd = ws / "pjl/fixes/s-F01"
-        line = lambda pct, verdict="pass": (
-            f"{verdict}: run time {pct} % (98 % interval -0.5 to +0.7 %, limit 5 %) over 20 "
-            "environments, 218 runs; open: Some_env"
-        )
+
+        def line(pct, verdict="pass"):
+            return (
+                f"{verdict}: run time {pct} % (98 % interval -0.5 to +0.7 %, limit 5 %) over 20 "
+                "environments, 218 runs; open: Some_env"
+            )
 
         def cost(*extra):
             r = self.export(ws, *extra)
@@ -1181,19 +1221,19 @@ class Export(unittest.TestCase):
             self.assertNotEqual(r.returncode, 0, bad)
         self.assertTrue((self.repo / "registry/benchmarks").is_dir())
         self.assertFalse((self.repo / "contributions" / TB).exists())
-        r = run(base + ["--benchmark", TB, "--case", TC, "--contributor", "octocat"], ws)
+        r = run([*base, "--benchmark", TB, "--case", TC, "--contributor", "octocat"], ws)
         self.assertEqual(r.returncode, 0, r.stderr)
         rec = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())
         rid = rec["runs"][0]["id"]
         self.assertRegex(rid, r"^\d{4}-\d{2}-\d{2}-octocat-r1$")
-        other = base + ["--benchmark", TB, "--case", TC, "--contributor", "someone-else", "--run-id", rid]
+        other = [*base, "--benchmark", TB, "--case", TC, "--contributor", "someone-else", "--run-id", rid]
         r = run(other, ws)
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("octocat", r.stderr)
         self.assertEqual(
             json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())["runs"][0]["contributor"], "octocat"
         )
-        r = run(other + ["--replace"], ws)
+        r = run([*other, "--replace"], ws)
         self.assertEqual(r.returncode, 0, r.stderr)
 
     def test_private_words_and_times(self):
@@ -1353,7 +1393,7 @@ class Export(unittest.TestCase):
         self.assertIsNone(f["human_verification"]["note"])  # the human's reason is not published, only the decision
         rec = (self.repo / f"registry/progress/{TB}/{TS}.json").read_text()
         self.assertNotIn("not measured on enough", rec)
-        held = [p for p in (self.repo / "contributions" / TB).rglob("send_verdict.md")]
+        held = list((self.repo / "contributions" / TB).rglob("send_verdict.md"))
         self.assertEqual([p.read_text().splitlines()[0] for p in held], ["HOLD s-F01"])
         self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
 
@@ -1387,11 +1427,14 @@ class Export(unittest.TestCase):
             f"--title 'Improvement: physicist-judge-loop {version}, run 2026-12-14-r1' --body-file pjl/improvement.md", r.stdout
         )
         # the printed command, with gh replaced: the text is cleaned again after the user's edits, before it is sent
-        command = next(l for l in r.stdout.splitlines() if "gh issue create" in l).strip()
+        command = next(x for x in r.stdout.splitlines() if "gh issue create" in x).strip()
         (ws / "bin").mkdir()
         (ws / "bin/gh").write_text("#!/bin/sh\necho SENT\n")
         (ws / "bin/gh").chmod(0o755)
-        send = lambda: run(["sh", "-c", command], ws, env={"PATH": f"{ws / 'bin'}{os.pathsep}{os.environ['PATH']}"})
+
+        def send():
+            return run(["sh", "-c", command], ws, env={"PATH": f"{ws / 'bin'}{os.pathsep}{os.environ['PATH']}"})
+
         self.assertIn("SENT", send().stdout)
         token = "ghp_" + "a1B2" * 9
         f.write_text(body + f"see {ws}/pjl and {token}\n")
@@ -1489,8 +1532,8 @@ class Export(unittest.TestCase):
         ):
             with self.subTest(export=label):
                 r = run(
-                    cmd
-                    + [
+                    [
+                        *cmd,
                         "--repo",
                         str(self.repo),
                         "--benchmark",
@@ -1534,8 +1577,8 @@ class Export(unittest.TestCase):
         ):
             with self.subTest(improve=label):
                 r = run(
-                    cmd
-                    + [
+                    [
+                        *cmd,
                         "--run-id",
                         "2026-12-14-r1",
                         "--no-ask",
@@ -1609,7 +1652,7 @@ class Export(unittest.TestCase):
         published = "".join(
             p.read_text(errors="replace")
             for p in self.repo.rglob("*")
-            if p.is_file() and "contributions" in str(p) or p.name == f"{TS}.json"
+            if (p.is_file() and "contributions" in str(p)) or p.name == f"{TS}.json"
         )
         for text in (published, (ws / "pjl/improvement.md").read_text(), r.stdout + r.stderr + r2.stdout + r2.stderr):
             self.assertFalse(token in text or key in text)
@@ -1714,9 +1757,12 @@ class Tools(unittest.TestCase):
         self.assertIn("not empty", check("bob", add(None)))
         self.assertIn("finding f: contributor must be", check("bob", add("bob", "alice")))
         self.assertIn("merged_at, state: leave null", check("bob", add(state="merged", merged_at="2026-12-20T00:00:00Z")))
-        same_pr = lambda r: r["runs"].append(
-            {"id": "r2", "contributor": "bob", "findings": [{"id": "f", "upstream_pr": dict(pr)}]}
-        )  # the exporter keeps what the tracker already read about a PR
+
+        def same_pr(r):
+            return r["runs"].append(
+                {"id": "r2", "contributor": "bob", "findings": [{"id": "f", "upstream_pr": dict(pr)}]}
+            )  # the exporter keeps what the tracker already read about a PR
+
         self.assertEqual(check("bob", same_pr), "")
         self.assertIn(
             "state: leave null", check("alice", lambda r: r["runs"][0]["findings"][0]["upstream_pr"].update(state="merged"))
@@ -1733,13 +1779,20 @@ class Tools(unittest.TestCase):
         """Results come alone: one run's folder and its case's record; the tracker and changes without results are free."""
         import check_ownership as O
 
-        run_ = lambda rid, **kw: {"id": rid, "contributor": "bob", "findings": [], **kw}
-        rec = lambda case, *runs: json.dumps({"benchmark": "b", "case": case, "runs": list(runs)})
+        def run_(rid, **kw):
+            return {"id": rid, "contributor": "bob", "findings": [], **kw}
+
+        def rec(case, *runs):
+            return json.dumps({"benchmark": "b", "case": case, "runs": list(runs)})
+
         p, q = "registry/progress/b/c.json", "registry/progress/b/d.json"
         folder = "contributions/b/c/r1/"
         base = {p: None, q: rec("d", run_("r0"))}
         head = {p: rec("c", run_("r1")), q: base[q]}
-        scope = lambda changed, h=head, b=base, who="bob": "\n".join(O.scope_problems(b, h, changed, who))
+
+        def scope(changed, h=head, b=base, who="bob"):
+            return "\n".join(O.scope_problems(b, h, changed, who))
+
         self.assertEqual(scope([p, folder + "case.md", folder + "evidence/x.py"]), "")
         self.assertEqual(scope([p]), "")  # only candidates: no folder
         self.assertEqual(scope([folder + "case.md"], b=head), "")  # a correction of one's own files
@@ -1771,9 +1824,12 @@ class Tools(unittest.TestCase):
 
         tmp = Path(tempfile.mkdtemp(prefix="ss2r-mode-"))
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
-        git = lambda *x: subprocess.run(
-            ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *x], cwd=tmp, check=True, **NO_TTY
-        )
+
+        def git(*x):
+            return subprocess.run(
+                ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *x], cwd=tmp, check=True, **NO_TTY
+            )
+
         folder = "contributions/b/c/r1/"
         git("init", "-q")
         (tmp / folder).mkdir(parents=True)
@@ -1800,7 +1856,8 @@ class Tools(unittest.TestCase):
         up = (
             "diff --git a/sim/x.py b/sim/x.py\nindex 1..2 100644\n--- a/sim/x.py\n+++ b/sim/x.py\n@@ -1,3 +1,3 @@ def f\n"
             " a\n-torque = 80\n+torque = 12\n b\n@@ -9 +9,2 @@\n-- old\n+++ new\n+\tx\n\\ No newline at end of file\n"
-            "diff --git a/tests/test_x.py b/tests/test_x.py\nnew file mode 100644\n--- /dev/null\n+++ b/tests/test_x.py\n@@ -0,0 +1 @@\n+t = 25\n"
+            "diff --git a/tests/test_x.py b/tests/test_x.py\nnew file mode 100644\n--- /dev/null\n+++ b/tests/test_x.py\n"
+            "@@ -0,0 +1 @@\n+t = 25\n"
         )
         self.assertEqual(
             U.changed_lines(up)["sim/x.py"], {"-torque = 80": 1, "+torque = 12": 1, "-- old": 1, "+++ new": 1, "+x": 1}
@@ -1808,7 +1865,8 @@ class Tools(unittest.TestCase):
         self.assertEqual(U.compare(up, up), ([], []))
         plain = (
             "--- sim/x.py\t2026-01-01\n+++ sim/x.py\t2026-01-02\n@@ -5,1 +5,1 @@\n-- old\n+++ new\n@@ -6,0 +7 @@\n+x\n"
-            "@@ -20,5 +20,5 @@\n c\n\n-torque  =  80\r\n+torque = 12\r\n d\n e\n--- /dev/null\n+++ tests/test_x.py\n@@ -0,0 +1 @@\n+t = 25\n"
+            "@@ -20,5 +20,5 @@\n c\n\n-torque  =  80\r\n+torque = 12\r\n d\n e\n"
+            "--- /dev/null\n+++ tests/test_x.py\n@@ -0,0 +1 @@\n+t = 25\n"
         )
         self.assertEqual(U.compare(plain, up), ([], []))
         errors, tests = U.compare(up.replace("t = 25", "t = 60"), up)
@@ -1833,13 +1891,17 @@ class Tools(unittest.TestCase):
     def test_upstream_check(self):
         """On a real git history, with GitHub replaced: which findings are checked, and what is refused."""
         import urllib.error
+
         import check_upstream as U
 
         tmp = Path(tempfile.mkdtemp(prefix="ss2r-up-"))
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
-        git = lambda *x: subprocess.run(
-            ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *x], cwd=tmp, check=True, **NO_TTY
-        )
+
+        def git(*x):
+            return subprocess.run(
+                ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *x], cwd=tmp, check=True, **NO_TTY
+            )
+
         fix = "--- a/x.py\n+++ b/x.py\n@@ -1 +1 @@\n-a = 1\n+a = 2\n"
         link = "contributions/b/c/r1/fixes/F/fix.diff"
         finding = {
@@ -1867,7 +1929,9 @@ class Tools(unittest.TestCase):
         git("commit", "-qm", "run")
         import check_ownership as O
 
-        todo = lambda base: U.to_check(*O.read_change(tmp, base))
+        def todo(base):
+            return U.to_check(*O.read_change(tmp, base))
+
         self.assertEqual(len(todo("base")), 1)
         pr = {"author": "Bob", "created_at": "2026-12-15T00:00:00Z"}
 
@@ -1935,7 +1999,7 @@ class Tools(unittest.TestCase):
         self.assertEqual(required, jobs)  # none may wait for hours, as a macOS job can (macos.yml)
         self.assertIn("\n  workflow_dispatch:", wf)  # tools/auto_merge.py starts it after a merge
         validate_job = wf.split("\n  compatibility:\n")[0]
-        for tool in ("tools/validate.py", "tools/check_ownership.py", "tools/check_upstream.py"):
+        for tool in ("tools/validate.py", "tools/check_ownership.py", "tools/check_upstream.py", "tools/check_tests.py"):
             self.assertIn(tool, validate_job)
         self.assertIn("contents: read", wf)
         self.assertNotIn("write", wf.split("jobs:")[0])
@@ -1944,7 +2008,10 @@ class Tools(unittest.TestCase):
         """The states an agent needs to choose a case, and none of the text contributors wrote."""
         tmp = sandbox(Path(tempfile.mkdtemp(prefix="ss2r-open-")))
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
-        show = lambda *x: run([PY, str(tmp / "tools/open_cases.py"), *x], tmp)
+
+        def show(*x):
+            return run([PY, str(tmp / "tools/open_cases.py"), *x], tmp)
+
         self.assertIn("open (1 earlier run): lift\n", show("robosuite").stdout)
         f = tmp / "registry/progress/robosuite/lift.json"
         rec = json.loads(f.read_text())
@@ -1968,7 +2035,9 @@ class Tools(unittest.TestCase):
             b = {k: v for k, v in {**src, "id": bid, "activity": activity}.items() if v is not None}
             (tmp / f"registry/benchmarks/{bid}.json").write_text(json.dumps(b))
 
-        rated = lambda status: {"status": status, "checked": "2026-12-27", "note": f"why {status}"}
+        def rated(status):
+            return {"status": status, "checked": "2026-12-27", "note": f"why {status}"}
+
         for bid, status in (("a", "dormant"), ("b", "internal_activity"), ("d", "active"), ("c", "active")):
             put(bid, rated(status))
         reg = R.Registry(tmp).load()
@@ -1978,7 +2047,7 @@ class Tools(unittest.TestCase):
         self.assertFalse([e for e in R.validate(reg)[0] if "activity" in e])
         r = run([PY, str(tmp / "tools/open_cases.py")], tmp)
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertEqual([l.split(":")[0].strip() for l in r.stdout.splitlines() if " open, " in l], list("cdba"))
+        self.assertEqual([x.split(":")[0].strip() for x in r.stdout.splitlines() if " open, " in x], list("cdba"))
         self.assertIn("    why active (checked 2026-12-27)\n", r.stdout)
         for bad in (rated("sleepy"), None):  # an unknown label, and none
             put("b", bad)
@@ -1998,12 +2067,17 @@ class Tools(unittest.TestCase):
         change of that run; the contributor may do it, however their user name is capitalised."""
         tmp = Path(tempfile.mkdtemp(prefix="ss2r-own-"))
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
-        git = lambda *x: subprocess.run(
-            ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *x], cwd=tmp, check=True, **NO_TTY
-        )
-        check = lambda author: run(
-            [PY, str(REPO / "tools/check_ownership.py"), "--root", str(tmp), "--base", "base", "--author", author], tmp
-        )
+
+        def git(*x):
+            return subprocess.run(
+                ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *x], cwd=tmp, check=True, **NO_TTY
+            )
+
+        def check(author):
+            return run(
+                [PY, str(REPO / "tools/check_ownership.py"), "--root", str(tmp), "--base", "base", "--author", author], tmp
+            )
+
         rec = tmp / f"registry/progress/{TB}/{TS}.json"
         rec.parent.mkdir(parents=True)
         rec.write_text(json.dumps({"benchmark": TB, "case": TC, "runs": [{"id": "r1", "contributor": "alice"}]}))
@@ -2035,8 +2109,6 @@ class Tools(unittest.TestCase):
     def test_workflows(self):
         """The tracker commits the progress records, pins its third-party action to a commit, and fails visibly; the site
         rebuilds when the start prompt changes, and only the deploy job may write to Pages."""
-        import re
-
         tr = (REPO / ".github/workflows/track-prs.yml").read_text()
         self.assertIn("registry/progress", tr.split("add-paths:")[1])
         self.assertNotIn("pilots", tr)
@@ -2076,9 +2148,12 @@ class Tools(unittest.TestCase):
         self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
         origin, work = tmp / "origin", tmp / "work"
         mf = work / "frameworks/f/framework.json"
-        git = lambda *x: subprocess.run(
-            ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *x], cwd=work, check=True, **NO_TTY
-        ).stdout.strip()
+
+        def git(*x):
+            return subprocess.run(
+                ["git", "-c", "user.name=t", "-c", "user.email=t@example.com", *x], cwd=work, check=True, **NO_TTY
+            ).stdout.strip()
+
         mf.parent.mkdir(parents=True)
         subprocess.run(["git", "init", "-q", "--bare", str(origin)], check=True, **NO_TTY)
         git("init", "-q")
@@ -2097,7 +2172,10 @@ class Tools(unittest.TestCase):
             commits.append(git("rev-parse", "HEAD"))
         self.assertEqual(G.missing(git), [("f-v0.2", commits[2])])
         self.assertEqual(G.missing(git, every=True), [("f-v0.1", commits[0]), ("f-v0.2", commits[2])])
-        tool = lambda *x: run([PY, str(REPO / "tools/tag_frameworks.py"), "--root", str(work), *x], tmp)
+
+        def tool(*x):
+            return run([PY, str(REPO / "tools/tag_frameworks.py"), "--root", str(work), *x], tmp)
+
         self.assertEqual(tool().stdout, f"missing: f-v0.2 {commits[2]}\n")
         self.assertEqual(git("ls-remote", "--tags", "origin"), "")  # nothing is pushed unless asked
         self.assertEqual(tool("--push").stdout, f"tagged: f-v0.2 {commits[2]}\n")
@@ -2303,7 +2381,7 @@ class RegistryChecks(unittest.TestCase):
         return R.validate(R.Registry(self.tmp).load())[0]
 
     def test_repository_is_valid(self):
-        errors, warnings = R.validate(R.Registry(REPO).load())
+        errors, _warnings = R.validate(R.Registry(REPO).load())
         self.assertEqual(errors, [])
         reg = R.Registry(REPO).load()
         self.assertEqual(
@@ -2456,7 +2534,7 @@ class RegistryChecks(unittest.TestCase):
 
     def test_contributed_files(self):
         """What may not be in a results folder: links out of it, files that act on another system or agent, stray files."""
-        rec, d, rd = self.results()
+        rec, d, _rd = self.results()
         (self.tmp / "secret.txt").write_text("not a result")
         for name, make, needle in (
             ("notes.txt", lambda p: p.symlink_to(self.tmp / "secret.txt"), "symbolic link"),
@@ -2485,7 +2563,7 @@ class RegistryChecks(unittest.TestCase):
             self.assertIn("only in letter case", "\n".join(R.check_contributed_paths(tmp)))
 
     def test_credentials_are_refused(self):
-        rec, d, rd = self.results()
+        rec, d, _rd = self.results()
         token = "ghp_" + "A1b2" * 9
         for name, text in (
             ("run.sh", f"x\nexport T={token}\n"),
@@ -2557,8 +2635,13 @@ class RegistryChecks(unittest.TestCase):
         add_lift(self.tmp)
         good = json.dumps({"runs": {name: R.texts_hash(json.loads(LIFT.read_text())["runs"][0])}})
         f.write_text(good)
-        warnings = lambda: "\n".join(R.validate(R.Registry(self.tmp).load())[1])
-        vouch = lambda *x: run([PY, str(REPO / "tools/vouch.py"), "--root", str(self.tmp), *x], self.tmp)
+
+        def warnings():
+            return "\n".join(R.validate(R.Registry(self.tmp).load())[1])
+
+        def vouch(*x):
+            return run([PY, str(REPO / "tools/vouch.py"), "--root", str(self.tmp), *x], self.tmp)
+
         self.assertNotIn("vouched.json", warnings())
         others = f"not read: {TB}/{TS}/2026-12-14-r1\n"  # this test's own record
         self.assertEqual(vouch().stdout, others)
@@ -2584,9 +2667,10 @@ class RegistryChecks(unittest.TestCase):
 
     def test_svg_rules(self):
         d = self.tmp / "s.svg"
-        svg = lambda inner, attrs="": (
-            f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"{attrs}>{inner}</svg>'
-        )
+
+        def svg(inner, attrs=""):
+            return f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"{attrs}>{inner}</svg>'
+
         for ok in (
             svg('<path d="M0 0" style="fill:url(#g)"/><use xlink:href="#a"/><a href="https://example.org"><text>x</text></a>'),
             '<?xml version="1.0" encoding="utf-8"?>\n<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/x.dtd">'
@@ -3023,9 +3107,9 @@ class Site(unittest.TestCase):
         many = T.hero([{"name": "a", "n": 2000, "sent": 200, "merged": 120}, {"name": "b", "n": 332, "sent": 80, "merged": 29}])
         self.assertIn(">280 fixes sent upstream<", many)
         self.assertIn("280 fixes sent upstream, 149 merged across 2,332 cases in 2 benchmarks.", many)
-        js = (REPO / "site/static/hero.js").read_text()
+        js = squeezed(REPO / "site/static/hero.js")
         for needle in ("' fix':' fixes'", "' merged across '", "count(total,'case')", "count(data.length,'benchmark')"):
-            self.assertIn(needle, js)  # the script writes the same words
+            self.assertIn(needle.replace(" ", ""), js)  # the script writes the same words
         self.assertNotIn("grasp-review", T.HERO)
 
     def test_hero_play(self):
@@ -3045,18 +3129,18 @@ class Site(unittest.TestCase):
                 self.assertTrue(
                     all(s.strip().startswith(("#grasp", ".cover #grasp")) or s.strip() == "html" for s in rule.split(",")), rule
                 )  # hero styles stay scoped to #grasp
-        js = (REPO / "site/static/hero.js").read_text()
+        js = squeezed(REPO / "site/static/hero.js")
         for needle in (
             "pointermove",
             "pointercancel",
             "pointerleave",
             "'click'",
             "pointerType==='touch'",
-            "(pointer: coarse)",
+            "(pointer:coarse)",
             "holdFor=3500",
             "holdFor=1200",
             "panel.classList.toggle('live',!reduced.matches)",
-            "if (reduced.matches) return;",
+            "if(reduced.matches)return;",
             "hint.hidden=reduced.matches",
         ):
             self.assertIn(needle, js)
@@ -3189,7 +3273,8 @@ class Site(unittest.TestCase):
             shutil.rmtree(tmp, ignore_errors=True)
 
     def test_frameworks_page_from_manifests(self):
-        """frameworks/index.html is built from frameworks/*/framework.json (README and contract are links; the description is not shown), and the deploy workflow rebuilds on any change under frameworks/."""
+        """frameworks/index.html is built from frameworks/*/framework.json (README and contract are links; the description is not
+        shown), and the deploy workflow rebuilds on any change under frameworks/."""
         wf = (REPO / ".github/workflows/pages.yml").read_text()
         self.assertRegex(wf, r"paths: \[[^\]]*\bframeworks/\*\*")
         self.assertRegex(wf, r"paths: \[[^\]]*\bregistry/\*\*")
@@ -3272,7 +3357,8 @@ class Publishing(unittest.TestCase):
         (self.run_dir / "fixes/key.mp4").write_bytes(b"x")
         (self.run_dir / "cases").mkdir()
         doc = (
-            '\ufeff<!-- <head> --><html><head><title>t</title></head><video src="../fixes/key.mp4#t=1"></video><a href="x.html">x</a>'
+            '\ufeff<!-- <head> --><html><head><title>t</title></head><video src="../fixes/key.mp4#t=1"></video>'
+            '<a href="x.html">x</a>'
             '<a href="#s">s</a><a href="https://example.org/a?b#c">e</a><p id="s">src="../fixes/key.mp4"</p>'
         )
         (self.run_dir / "cases/x.html").write_text("<p>")
@@ -3376,7 +3462,7 @@ class StartPrompt(unittest.TestCase):
                 continue  # made by the first exported run; tools/ss2r_registry.py reads progress records from there
             self.assertTrue((REPO / fixed).exists(), rel)
         self.assertTrue(list((REPO / "frameworks").glob("*/framework.json")))
-        cmd = next(l.strip() for l in text.splitlines() if "init_workspace.py" in l)
+        cmd = next(x.strip() for x in text.splitlines() if "init_workspace.py" in x)
         r = run([PY, str(REPO / "tools/init_workspace.py"), "--help"], REPO)
         for flag in re.findall(r"--[a-z-]+", cmd):
             self.assertIn(flag, r.stdout, flag)

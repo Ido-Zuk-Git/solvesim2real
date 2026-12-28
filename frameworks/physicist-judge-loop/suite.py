@@ -13,24 +13,27 @@ slots ($PJL_SLOTS, README rule 6), so never start it from a command that holds o
                         equals sign (default: -q --continue-on-collection-errors, so a test file that cannot be imported
                         counts as one error and the rest still run)
   --idle-min M          kill the suite when no test starts or ends for M minutes (default 15); the test it hung in is
-                        reported as `hung`, like one that ends the interpreter.  A test in which something else killed pytest (the
-                        kernel, when memory runs out) is reported as `killed`.  A suite that has finished but does not exit is killed after 20 s.
+                        reported as `hung`, like one that ends the interpreter.  A test in which something else killed
+                        pytest (the kernel, when memory runs out) is reported as `killed`.  A suite that has finished but
+                        does not exit is killed after 20 s.
   --jobs N              split the test files over N processes (default 1; only for suites whose files are independent)
 
-  --split file|test     a process of its own for every test file, or for every test (slower: each one imports the simulator again),
-                        one after the other or --jobs at once, with one combined result: for a suite that does not fit in memory,
-                        or whose tests hang.  With `test`, one that is killed or hangs takes no other test with it.  Give --sample the
-                        same --split; both sides of --against use it
+  --split file|test     a process of its own for every test file, or for every test (slower: each one imports the simulator
+                        again), one after the other or --jobs at once, with one combined result: for a suite that does not
+                        fit in memory, or whose tests hang.  With `test`, one that is killed or hangs takes no other test
+                        with it.  Give --sample the same --split; both sides of --against use it
   --fresh               run again even when there is a kept result
 
 Prints one JSON line: counts, `hung`, `killed`, `kept` (reused), the result file; with --against also `changed`, `only_after` and
-`only_before` (what --tests names that exists on one version only: it runs there and reads `absent -> passed` or `passed -> absent`), and `error_on_both`: test
-files that fail to import on both sides, which say nothing about the fix.  Exit 0 when nothing differs (no --against: when the
-suite ran), 1 when a test changed or a sample disagrees, 2 on bad arguments, 3 when a suite or a sample did not reach its end (`complete`
-false: the comparison misses tests; such a result is not reused), 4 when no test could run (pytest itself failed).  A suite that is not pytest: run it yourself under pjl/capped.sh.
+`only_before` (what --tests names that exists on one version only: it runs there and reads `absent -> passed` or
+`passed -> absent`), and `error_on_both`: test files that fail to import on both sides, which say nothing about the fix.
+Exit 0 when nothing differs (no --against: when the suite ran), 1 when a test changed or a sample disagrees, 2 on bad
+arguments, 3 when a suite or a sample did not reach its end (`complete` false: the comparison misses tests; such a result
+is not reused), 4 when no test could run (pytest itself failed).  A suite that is not pytest: run it yourself under pjl/capped.sh.
 """
 
 import argparse
+import contextlib
 import hashlib
 import json
 import os
@@ -44,6 +47,7 @@ import tempfile
 import time
 from collections import Counter
 from pathlib import Path
+from typing import Any, NoReturn
 
 PJL = Path(__file__).resolve().parent
 sys.path.insert(0, str(PJL / "lib"))
@@ -51,21 +55,24 @@ from common import acquire_slot  # noqa: E402
 
 CACHE = PJL / "cache"
 MEMORY = "pytest was killed from outside, mostly because memory ran out (raise CAP, or --split file)"
+Events = tuple[dict[str, str], str | None, int | None]  # what read_events returns
+Ended = tuple[dict[str, str], str | None, int | None, str | None]  # what run_pytest returns
+Part = tuple[Path, dict[str, str], str | None, int | None, str | None]  # what run_groups returns for each process
 
 
-def stop(code, text):
+def stop(code: int, text: str) -> NoReturn:
     print(f"suite.py: {text}", file=sys.stderr)
     raise SystemExit(code)
 
 
-def git(repo, *args):
-    r = subprocess.run(["git", "-C", str(repo), *args], text=True, capture_output=True)
+def git(repo: str | Path, *args: str) -> str:
+    r = subprocess.run(["git", "-C", str(repo), *args], text=True, capture_output=True, check=False)
     if r.returncode:
         stop(2, f"git {' '.join(args)}: {r.stderr.strip()}")
     return r.stdout.strip()
 
 
-def checkout(repo, rev):
+def checkout(repo: str, rev: str) -> tuple[str, Path]:
     """-> (tree id, folder with REV checked out; made once per content)."""
     sha, tree = git(repo, "rev-parse", rev + "^{commit}"), git(repo, "rev-parse", rev + "^{tree}")
     d = CACHE / "trees" / tree[:16]
@@ -85,9 +92,11 @@ def checkout(repo, rev):
     return tree, d
 
 
-def read_events(f):
+def read_events(f: Path) -> Events:
     """-> ({test: outcome}, the test running at the end or None, pytest's exit status or None when it did not finish)."""
-    out, running, done = {}, None, None
+    out: dict[str, str] = {}
+    running: str | None = None
+    done: int | None = None
     for line in f.read_text(encoding="utf-8").splitlines() if f.is_file() else []:
         try:
             e = json.loads(line)
@@ -108,7 +117,7 @@ def read_events(f):
     )
 
 
-def tool_hash(root=None):
+def tool_hash(root: str | Path | None = None) -> str:
     """Hash of suite.py and lib/suite_plugin.py, so a change to the tool code changes the suite cache key."""
     root = PJL if root is None else Path(root)
     h = hashlib.sha256()
@@ -119,12 +128,12 @@ def tool_hash(root=None):
     return h.hexdigest()
 
 
-def cache_key(tree, py, tests, args, envid, root=None):
+def cache_key(tree: str, py: str, tests: list[str], args: str | list[str], envid: str, root: str | Path | None = None) -> str:
     """Cache id for one suite run: tree, command, environment and the tool code that runs it."""
     return hashlib.sha256(json.dumps([tree, py, tests, args, envid, tool_hash(root)]).encode()).hexdigest()[:16]
 
 
-def run_pytest(tree_dir, py, args, targets, log, idle_s):
+def run_pytest(tree_dir: Path, py: str, args: list[str], targets: list[str], log: Path, idle_s: float) -> Ended:
     """-> (*read_events of the run, "hung" | "killed" | None): how it stopped when it did not reach its end.  `killed`: by a
     signal that suite.py did not send, mostly the kernel's when memory runs out."""
     events = log.with_suffix(".events")
@@ -144,7 +153,8 @@ def run_pytest(tree_dir, py, args, targets, log, idle_s):
         "PYTEST_ADDOPTS": " ".join([os.environ.get("PYTEST_ADDOPTS", ""), shlex.join(["-p", "suite_plugin", *args, *targets])]),
     }
     cmd = [str(PJL / "capped.sh"), py, "-m", "pytest"]
-    with open(log, "w") as f:
+    ended: float | None
+    with log.open("w") as f:
         p = subprocess.Popen(cmd, cwd=tree_dir, env=env, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
         size, last, ended, ours = -1, time.monotonic(), None, False
         while p.poll() is None:
@@ -158,14 +168,10 @@ def run_pytest(tree_dir, py, args, targets, log, idle_s):
             if (ended and now - ended > 20) or now - last > idle_s:
                 ours = True
                 for sig, wait in ((signal.SIGTERM, 3), (signal.SIGKILL, None)):
-                    try:
+                    with contextlib.suppress(ProcessLookupError, PermissionError):  # EPERM possible on a zombie-only group
                         os.killpg(p.pid, sig)
-                    except (ProcessLookupError, PermissionError):  # EPERM possible on a zombie-only group
-                        pass
-                    try:
+                    with contextlib.suppress(subprocess.TimeoutExpired):
                         p.wait(timeout=wait)
-                    except subprocess.TimeoutExpired:
-                        pass
                 break
     got = read_events(events)
     how = (
@@ -178,7 +184,7 @@ def run_pytest(tree_dir, py, args, targets, log, idle_s):
     return *got, how
 
 
-def collect(d, py, args, targets, log, idle_s):
+def collect(d: Path, py: str, args: list[str], targets: list[str], log: Path, idle_s: float) -> tuple[list[str], dict[str, str]]:
     """-> (the ids of the tests that targets hold, {file: "error"} for those that cannot be imported); runs none of them."""
     errors, _, _, how = run_pytest(d, py, [*args, "--collect-only"], targets, log, idle_s)
     if how == "killed":
@@ -188,21 +194,21 @@ def collect(d, py, args, targets, log, idle_s):
     return next((e["collected"] for e in lines if "collected" in e), []), errors
 
 
-def split_groups(ids, how, whole_files=True):
+def split_groups(ids: list[str], how: str, *, whole_files: bool = True) -> list[list[str]]:
     """What each process of its own is given: one test, or the tests of one file (named by the file when all of it runs)."""
     if how == "test":
         return [[t] for t in ids]
-    by_file = {}
+    by_file: dict[str, list[str]] = {}
     for t in ids:
         by_file.setdefault(t.split("::")[0], []).append(t)
     return [[f] if whole_files else tests for f, tests in by_file.items()]
 
 
-def run_groups(d, a, args, groups, stem, workers):
+def run_groups(d: Path, a: argparse.Namespace, args: list[str], groups: list[list[str]], stem: Path, workers: int) -> list[Part]:
     """One pytest process per group, `workers` at once -> [(log, *run_pytest)]."""
     from concurrent.futures import ThreadPoolExecutor
 
-    def one(ig):
+    def one(ig: tuple[int, list[str]]) -> Part:
         log = stem.with_name(f"{stem.name}.{ig[0]}.log")
         return log, *run_pytest(d, a.py, args, ig[1], log, a.idle_min * 60)
 
@@ -210,18 +216,21 @@ def run_groups(d, a, args, groups, stem, workers):
         return list(ex.map(one, enumerate(groups)))
 
 
-def environment(a):
+def environment(a: argparse.Namespace) -> str:
     """What the result depends on besides the code: the interpreter and its packages."""
     try:
         r = subprocess.run(
             [
                 a.py,
                 "-c",
-                "import sys, importlib.metadata as m; print(sys.version, sorted((x.metadata['Name'] or '', "
-                "x.version) for x in m.distributions()))",
+                (
+                    "import sys, importlib.metadata as m; print(sys.version, sorted((x.metadata['Name'] or '', "
+                    "x.version) for x in m.distributions()))"
+                ),
             ],
             text=True,
             capture_output=True,
+            check=False,
         )
     except OSError as e:
         stop(2, f"--py {a.py}: cannot start ({e})")
@@ -230,10 +239,11 @@ def environment(a):
     return r.stdout
 
 
-def present(a, rev):
+def present(a: argparse.Namespace, rev: str) -> tuple[list[str], list[str]]:
     """--tests as they exist on rev -> (those to run, those that are not there).  pytest refuses the whole call for one id it
     does not find, and a fix's own new test does not exist on the version before it."""
-    d, lost = checkout(a.repo, rev)[1], []
+    lost: list[str] = []
+    d = checkout(a.repo, rev)[1]
     (CACHE / "suites").mkdir(parents=True, exist_ok=True)
     there = [t for t in a.tests if (d / t.split("::")[0]).exists()]
     if named := [t for t in there if "::" in t]:
@@ -258,7 +268,7 @@ def present(a, rev):
     return there, [t for t in a.tests if t in lost or not (d / t.split("::")[0]).exists()]
 
 
-def suite(a, rev, targets):
+def suite(a: argparse.Namespace, rev: str, targets: list[str]) -> tuple[dict[str, Any], Path]:
     """Run or reuse the suite on rev -> (record, folder of the checkout)."""
     tree, d = checkout(a.repo, rev)
     if a.tests and not targets:  # nothing to run here: not the same as no --tests, which is the whole suite
@@ -291,16 +301,17 @@ def suite(a, rev, targets):
             for x in ([d / t] if (d / t).is_file() else list((d / t).rglob("test_*.py")) + list((d / t).rglob("*_test.py")))
         )
         groups = [g for g in (files[i :: a.jobs] for i in range(a.jobs)) if g] or [targets]
-    ids, errors = None, {}
+    ids: list[str] | None = None
+    errors: dict[str, str] = {}
     with acquire_slot("suite.py"):
         if a.split:
             ids, errors = collect(d, a.py, args, targets, f.with_name(f"{key}.list.log"), a.idle_min * 60)
-            groups = split_groups(ids, a.split, not any("::" in t for t in targets))
+            groups = split_groups(ids, a.split, whole_files=not any("::" in t for t in targets))
         parts = run_groups(d, a, args, groups, f.with_suffix(""), a.jobs if a.split else len(groups))
     tests = {**errors, **{t: o for p in parts for t, o in p[1].items()}}
-    stopped = {p[2]: p[4] for p in parts if p[2]}
+    stopped = {p[2]: p[4] or "hung" for p in parts if p[2]}
     if a.split:  # a process that ended before its first test: its file or test is the one that did it
-        stopped.update({g[0]: p[4] for g, p in zip(groups, parts) if p[4] == "killed" and not p[2]})
+        stopped.update({g[0]: "killed" for g, p in zip(groups, parts, strict=False) if p[4] == "killed" and not p[2]})
     tests.update(stopped)
     hung, killed = ([t for t, how in stopped.items() if how == x] for x in ("hung", "killed"))
     ended = all(p[3] in (0, 1, 5) for p in parts)
@@ -328,7 +339,7 @@ def suite(a, rev, targets):
     return {**rec, "kept": False}, d
 
 
-def main():
+def main() -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],
@@ -348,7 +359,9 @@ def main():
     ap.add_argument("--fresh", action="store_true")
     a = ap.parse_args()
     a.py = str(Path(a.py).absolute()) if "/" in a.py else a.py
-    old_targets, targets, only_after, only_before = a.tests, a.tests, [], []
+    old_targets, targets = a.tests, a.tests
+    only_after: list[str] = []
+    only_before: list[str] = []
     if a.against and a.tests:
         (old_targets, only_after), (targets, only_before) = present(a, a.against), present(a, a.rev)
         if nowhere := [t for t in only_after if t in only_before]:
@@ -378,14 +391,14 @@ def main():
         bad = any(not c.endswith("absent -> passed") for c in out["changed"])
     if a.sample or new:
         pool = sorted(t for t, o in rec["tests"].items() if o not in ("hung", "killed") and t not in new and "::" in t)
-        pick = random.Random().sample(pool, min(a.sample, len(pool))) + new
+        pick = random.Random().sample(pool, min(a.sample, len(pool))) + new  # noqa: S311  # no secret
         stem = CACHE / "suites" / f"sample-{os.getpid()}"
         with acquire_slot("suite.py"):
             parts = run_groups(
                 d,
                 a,
                 shlex.split(a.args),
-                split_groups(pick, a.split, False) if a.split else [pick],
+                split_groups(pick, a.split, whole_files=False) if a.split else [pick],
                 stem,
                 a.jobs if a.split else 1,
             )
@@ -409,9 +422,10 @@ def main():
     cut = [x["rev"] for x in (before, rec) if x and not x["complete"]]
     if cut:
         print(
-            f"suite.py: the suite did not reach its end on {', '.join(cut)}: tests after the one in `hung` or `killed` are missing. "
-            'Leave that one out (--args="-q --continue-on-collection-errors --deselect ID"), or give every test its own process '
-            "(--split test), and run again" + (f". `killed`: {MEMORY}" if any(x and x["killed"] for x in (before, rec)) else ""),
+            f"suite.py: the suite did not reach its end on {', '.join(cut)}: tests after the one in `hung` or `killed` are "
+            'missing. Leave that one out (--args="-q --continue-on-collection-errors --deselect ID"), or give every test its '
+            "own process (--split test), and run again"
+            + (f". `killed`: {MEMORY}" if any(x and x["killed"] for x in (before, rec)) else ""),
             file=sys.stderr,
         )
     if cut_sample:

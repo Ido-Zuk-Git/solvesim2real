@@ -119,9 +119,9 @@ def blocked() -> list[str]:
     ):
         first = next(
             (
-                l.strip()
-                for l in b.read_text(encoding="utf-8", errors="replace").splitlines()
-                if l.strip() and not l.startswith("#")
+                line.strip()
+                for line in b.read_text(encoding="utf-8", errors="replace").splitlines()
+                if line.strip() and not line.startswith("#")
             ),
             "",
         )
@@ -147,13 +147,13 @@ def ask_user(no_ask: bool) -> list[str]:
     return out
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("--run-id", default=datetime.date.today().isoformat() + "-r1")
+    ap.add_argument("--run-id", default=datetime.date.today().isoformat() + "-r1")  # noqa: DTZ011  # the user's day
     ap.add_argument("--suggestion", action="append", default=[], help="a suggestion of yours (repeatable)")
     ap.add_argument("--no-ask", action="store_true", help="do not ask for suggestions")
     ap.add_argument("--out", type=Path, default=HERE / "improvement.md")
@@ -165,8 +165,12 @@ def main(argv=None) -> int:
         return recheck(a.out)
     les, fb, bl = lessons(), feedback(), blocked()
     mine = a.suggestion + ask_user(a.no_ask)
-    version = re.search(r'"version":\s*"([^"]+)"', (HERE / "framework.json").read_text()).group(1)
-    sect = lambda title, items, empty: f"## {title}\n" + ("".join(f"- {i}\n" for i in items) if items else f"{empty}\n")
+    found = re.search(r'"version":\s*"([^"]+)"', (HERE / "framework.json").read_text())
+    version = found.group(1) if found else "?"
+
+    def sect(title: str, items: list[str], empty: str) -> str:
+        return f"## {title}\n" + ("".join(f"- {i}\n" for i in items) if items else f"{empty}\n")
+
     body = (
         f"# Improvement proposal: {FW_ID} {version}, run {a.run_id}\n\n"
         "Collected by pjl/improve.py at the end of a run. General rules and defects only; no simulation data.\n\n"
@@ -190,7 +194,8 @@ def main(argv=None) -> int:
         "public at once. If you want to send it, from your account:"
     )
     print(
-        f"  python3 pjl/improve.py --recheck --out {out} && gh issue create --repo {GITHUB} --title {shlex.quote(title)} --body-file {out}"
+        f"  python3 pjl/improve.py --recheck --out {out} && gh issue create --repo {GITHUB} "
+        f"--title {shlex.quote(title)} --body-file {out}"
     )
     print(f"  or, without gh, paste it into https://github.com/{GITHUB}/issues/new?template=improvement-proposal.md")
     return 0
@@ -208,7 +213,7 @@ def recheck(path: Path) -> int:
         print(f"{path}: nothing to take out")
         return 0
     path.write_text(new, encoding="utf-8")
-    lines = [i for i, (x, y) in enumerate(zip(old.split("\n"), new.split("\n")), 1) if x != y]
+    lines = [i for i, (x, y) in enumerate(zip(old.split("\n"), new.split("\n"), strict=False), 1) if x != y]
     print(
         f"improve.py: {path}: cleaned line(s) {', '.join(map(str, lines[:20])) or '?'}; read it again, then send it",
         file=sys.stderr,

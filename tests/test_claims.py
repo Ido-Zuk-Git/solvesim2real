@@ -6,6 +6,7 @@ import io
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
@@ -98,6 +99,15 @@ class Claims(unittest.TestCase):
         self.claim(1, 1)
         self.assertEqual(self.closed(), [])
         self.assertEqual(self.calls, [])
+
+    def test_command(self):
+        self.claim(1, 400)
+        for args, said, calls in ((["--dry-run"], "1 claim(s) to close", 0), ([], "1 claim(s) closed", 3)):
+            out = io.StringIO()
+            with mock.patch.object(M, "GitHub", return_value=self.gh) as github, contextlib.redirect_stdout(out):
+                self.assertEqual(C.main(["--repo", "o/r", *args]), 0)
+            self.assertEqual(github.call_args[0][0], "o/r")
+            self.assertEqual((said in out.getvalue(), len(self.calls)), (True, calls), out.getvalue())
 
     def test_workflow(self):
         wf = (ROOT / ".github/workflows/claims.yml").read_text(encoding="utf-8")

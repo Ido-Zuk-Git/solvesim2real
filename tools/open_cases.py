@@ -19,19 +19,20 @@ from __future__ import annotations
 import argparse
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import ss2r_registry as R  # noqa: E402
+import ss2r_registry as R
 
 
-def state(record: dict | None) -> str:
+def state(record: dict[str, Any] | None) -> str:
     runs = (record or {}).get("runs") or []
     if any(r.get("status") not in ("finished", "abandoned") for r in runs):
         return "taken"
     return f"open ({len(runs)} earlier run{'s' if len(runs) > 1 else ''})" if runs else "open"
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],

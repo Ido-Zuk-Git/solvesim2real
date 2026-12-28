@@ -16,9 +16,9 @@ speed, `--slow 4` at quarter speed, `--slow 0.5` at double speed.
 models once.  The tool caps itself (re-executes with the interpreter of sim/version.json, or $PJL_VERSION, under
 pjl/capped.sh, cap $PJL_CAP_SIM, default 4G; without that file it fails: run the uplift first), refuses to start if
 MemAvailable < $PJL_MIN_FREE_MB (default 4096), and waits for a free slot (at most $PJL_SLOTS, default 1,
-run.py/video.py jobs at once machine-wide: flock on $PJL_SLOT_DIR/slot_<i>.lock, default <system temp directory>/pjl-slots).  Callers just
-run it; wrapping it in capped.sh as well is harmless.  ffmpeg: $PJL_FFMPEG, else `ffmpeg` on PATH.  MUJOCO_GL defaults
-to egl (headless GPU/EGL rendering; cgl on macOS); set MUJOCO_GL=osmesa where EGL is not available.
+run.py/video.py jobs at once machine-wide: flock on $PJL_SLOT_DIR/slot_<i>.lock, default <system temp directory>/pjl-slots).
+Callers just run it; wrapping it in capped.sh as well is harmless.  ffmpeg: $PJL_FFMPEG, else `ffmpeg` on PATH.  MUJOCO_GL
+defaults to egl (headless GPU/EGL rendering; cgl on macOS); set MUJOCO_GL=osmesa where EGL is not available.
 Cameras (these are the cube_lifting example scene's, robosuite Lift with a Panda; a scene without the body cube_main
 gets generic side/front/top cameras on its first key body, and `wide`/`top` must be adapted, see README.md next to this file):
 side, front (both centred on the cube, 0.36 m away), close (between the finger pads, 0.15 m), wide (whole arm, table
@@ -27,12 +27,12 @@ rotation about the vertical axis).
 """
 
 import argparse
+import contextlib
 import os
 import re
 import shutil
 import subprocess
 import sys
-import time
 from pathlib import Path
 
 # must be set before mujoco is imported: egl (headless GPU) on Linux, osmesa where EGL is missing; cgl on macOS
@@ -165,20 +165,20 @@ def parent(argv):
         return 6
     slot = acquire_slot("video.py")  # held until this process exits  # noqa: F841
     env = dict(os.environ, PJL_VIDEO_CHILD="1", CAP=cap)
-    r = subprocess.run([str(PJL / "capped.sh"), str(py), str(Path(__file__).resolve()), *argv], env=env)
+    r = subprocess.run([str(PJL / "capped.sh"), str(py), str(Path(__file__).resolve()), *argv], env=env, check=False)
     if r.returncode in (137, -9):
         print(f"video.py: killed by the {cap} memory cap", file=sys.stderr)
     return r.returncode
 
 
-def render(a, np, RS, logs, rends, rows, n, cam, out, W, h):
+def render(a, np, RS, logs, rends, rows, n, cam, out, W, h) -> None:
     """One mp4: frame i of every log through camera `cam`, halves side by side."""
     labels, size = a.labels or [None] * len(logs), max(14, h // 24)
     ff = start_ffmpeg(out, W, h, a.fps)
     try:
         for i in range(n):
             parts = []
-            for li, (r, lg) in enumerate(zip(rends, logs)):
+            for li, (r, lg) in enumerate(zip(rends, logs, strict=False)):
                 j = rows[li][i]
                 img = r.render(j, cam)
                 tl = f"t = {lg.time[j]:.3f} s" + (f"   slow x{a.slow:g}" if a.slow != 1 else "")
@@ -193,21 +193,19 @@ def render(a, np, RS, logs, rends, rows, n, cam, out, W, h):
             try:
                 ff.stdin.write(frame.tobytes())
             except BrokenPipeError:
-                raise SystemExit("ffmpeg exited early (see its message above)")
+                raise SystemExit("ffmpeg exited early (see its message above)") from None
             if i % 100 == 99:
                 print(f"  {i + 1}/{n}", file=sys.stderr)
     finally:
-        try:
+        with contextlib.suppress(BrokenPipeError):
             ff.stdin.close()
-        except BrokenPipeError:
-            pass
         rc = ff.wait()
     if rc:
         raise SystemExit(f"ffmpeg failed with exit code {rc}")
     print(f"wrote {out}", file=sys.stderr)
 
 
-def main(argv=None):
+def main(argv=None) -> None:
     argv = list(sys.argv[1:] if argv is None else argv)
     a = parse_args(argv)
     if os.environ.get("PJL_VIDEO_CHILD") != "1":  # callers just run video.py; it caps itself (also fine inside capped.sh)

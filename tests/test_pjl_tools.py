@@ -100,9 +100,10 @@ class LaunchStage(unittest.TestCase):
             pjl = Path(t)
             cd, fd = pjl / "cases/s-R01", pjl / "fixes/s-F01"
             cd.mkdir(parents=True), fd.mkdir(parents=True)
-            say = lambda role: launch.stage(
-                role, "s-R01" if role != "reviewer" else None, "s-F01" if role == "reviewer" else None, pjl
-            )
+
+            def say(role):
+                return launch.stage(role, "s-R01" if role != "reviewer" else None, "s-F01" if role == "reviewer" else None, pjl)
+
             roles = ("scout", "investigator", "judge", "corrector", "reviewer")
             self.assertEqual([say(r) for r in roles], [None] * 5)
             (cd / "review.md").write_text("- map | x | y\n")
@@ -180,6 +181,22 @@ class Hold(unittest.TestCase):
             self.assertTrue((self.fd / "fix_review.md").is_file())
         with self.assertRaisesRegex(ValueError, "no fix"):
             hold.hold(self.pjl, "s-F09")
+        self.approved("HOLD s-F01: x\n")
+        (self.pjl / "cases/s-R01/base.diff").unlink()
+        with self.assertRaisesRegex(ValueError, "cannot be put back"):
+            hold.hold(self.pjl, "s-F01")
+
+    def test_command(self):
+        def run(*args):
+            command = [sys.executable, str(FW / "hold.py"), *args]
+            return subprocess.run(command, cwd=self.pjl.parent, text=True, capture_output=True)
+
+        r = run("--fix", "s-F01")
+        self.assertEqual((r.returncode, "launch.py corrector --case s-R01" in r.stdout), (0, True), r.stderr)
+        r = run("--fix", "s-F01")  # it is open again: nothing to hold
+        self.assertEqual((r.returncode, "only an approved fix can be held" in r.stderr), (1, True), r.stderr)
+        self.pjl.rename(self.pjl.with_name("elsewhere"))
+        self.assertIn("run from the workspace root", run("--fix", "s-F01").stderr)
 
 
 class ExportPhases(unittest.TestCase):
@@ -685,7 +702,10 @@ class Flip(unittest.TestCase):
     def test_nothing_stale_is_reused(self):
         with tempfile.TemporaryDirectory() as t, mock.patch.object(flip, "STORE", Path(t) / "store"):
             d = Path(t)
-            code = "import sys; open(sys.argv[2] + '/run.json', 'w').write('{\"n\": 1}'); open('n', 'a').write('.'); sys.exit(int(sys.argv[1]))"
+            code = (
+                "import sys; open(sys.argv[2] + '/run.json', 'w').write('{\"n\": 1}'); open('n', 'a').write('.'); "
+                "sys.exit(int(sys.argv[1]))"
+            )
 
             def job(status="0", inputs="x", **kw):
                 out = d / f"j{len(list(d.iterdir()))}"
@@ -792,7 +812,7 @@ class Flip(unittest.TestCase):
             args = ("--push", "a=flip.diff", "--seeds", "0-1")
             self.assertEqual(self.cli(Path(t), *args).returncode, 0)
             before = (Path(t) / "o/pushes.json").read_bytes()
-            with open(Path(t) / "o/.lock", "a") as f:
+            with (Path(t) / "o/.lock").open("a") as f:
                 fcntl.flock(f, fcntl.LOCK_EX)
                 r = self.cli(Path(t), "--push", "b=nudge.diff", "--seeds", "0-1")
             self.assertEqual((r.returncode, (Path(t) / "o/pushes.json").read_bytes()), (2, before))
@@ -917,9 +937,8 @@ class Flip(unittest.TestCase):
 
     def test_invalid_arguments(self):
         for bad in ("", "  ", ",", "5-2", "0-"):
-            with self.subTest(seeds=bad):
-                with self.assertRaises(ValueError):
-                    flip.parse_seeds(bad)
+            with self.subTest(seeds=bad), self.assertRaises(ValueError):
+                flip.parse_seeds(bad)
         with tempfile.TemporaryDirectory() as t:
             (Path(t) / "f").write_text("")
             base = [sys.executable, str(FW / "flip.py"), "--out", "o", "--fix", "f", "--harmless", "f", "--scene", "a=x"]
@@ -1271,7 +1290,8 @@ cp $CASE/runs/as_is/run.json $CASE/evidence/key.mp4
         (self.ws / "sim.sh").write_text('mkdir -p "$2"; echo \'{"x": 0.30000000000000004}\' > "$2/run.json"\n')
         (self.ws / "SCENE.md").write_text(f'## log\nno\n## commands\n```bash\nRUN="bash sim.sh"\nPY={sys.executable}\n```\n')
         (self.case / "evidence/reduce.py").write_text(
-            "import json, sys\njson.dump({'twice': 2 * json.load(open(sys.argv[1]))['x'], 'from': sys.argv[1]}, open(sys.argv[2], 'w'))\n"
+            "import json, sys\n"
+            "json.dump({'twice': 2 * json.load(open(sys.argv[1]))['x'], 'from': sys.argv[1]}, open(sys.argv[2], 'w'))\n"
         )
         (self.case / "evidence/numbers.json").write_text('{"twice": 0.6, "from": "pjl/cases/s-R01/runs/as_is/run.json"}')
         (self.case / "evidence/key.mp4").write_text("a video")
@@ -1333,10 +1353,33 @@ cp $CASE/runs/as_is/run.json $CASE/evidence/key.mp4
         (self.case / "case.md").write_text("## claim\nx\n")
         self.assertIn("has no ```bash block", self.go()[0].stderr)
         self.assertFalse((self.case / "runs/reproduce").exists())
+        self.write(self.BLOCK)
+        (self.ws / "kept/case").mkdir(parents=True)
+        self.assertIn("give another --out", self.go("--out", "kept")[0].stderr)
+
+    def test_dry_run_prints_the_script(self):
+        r, got = self.go("--dry-run")
+        self.assertEqual((r.returncode, got), (0, None))
+        self.assertIn('RUN="bash sim.sh"', r.stdout)
+        self.assertIn("CASE=pjl/cases/s-R01/runs/reproduce/case\n", r.stdout)
+
+    def test_files_that_are_not_numbers(self):
+        """Other words, or bytes that are no text, differ; a file the case does not have is named."""
+        for name, old, new in (("a.txt", b"left 1", b"right 1"), ("b.bin", b"\xff\x00", b"\xff\x01")):
+            (self.case / "evidence" / name).write_bytes(old)
+            (self.ws / name).write_bytes(new)
+        copies = "".join(
+            f"cp {x} $CASE/evidence/{y}\n" for x, y in (("a.txt", "a.txt"), ("b.bin", "b.bin"), ("a.txt", "new.txt"))
+        )
+        self.write(self.BLOCK + copies)
+        r, got = self.go()
+        self.assertEqual((r.returncode, got["differs"]), (1, ["evidence/a.txt", "evidence/b.bin"]), r.stdout + r.stderr)
+        self.assertEqual(got["not_in_the_case"], ["evidence/new.txt"])
 
 
 def suite_repo(t):
-    """A workspace folder with an empty git repository to test -> (it, the repository, commit(mod.py, test_a.py), run(suite.py arguments))."""
+    """A workspace folder with an empty git repository to test
+    -> (it, the repository, commit(mod.py, test_a.py), run(suite.py arguments))."""
     d, repo = Path(t), Path(t) / "repo"
     shutil.copytree(FW, d / "pjl", ignore=shutil.ignore_patterns("examples", "cache"))
     (repo / "src").mkdir(parents=True)
@@ -1367,7 +1410,7 @@ class SuiteMemory(unittest.TestCase):
 
     def test_killed_is_not_hung(self):
         with tempfile.TemporaryDirectory() as t:
-            d, repo, commit, run = suite_repo(t)
+            d, _, commit, run = suite_repo(t)
             oom = "import os, signal\ndef test_0(): pass\ndef test_1(): %s\ndef test_2(): pass\n"  # as the kernel does it
             kill = "os.kill(os.getpid(), signal.SIGKILL)"
             code, out = run("--rev", commit("", oom % kill))
@@ -1395,7 +1438,7 @@ class SuiteMemory(unittest.TestCase):
 class SuiteSplit(unittest.TestCase):
     def test_same_result_in_parts(self):
         with tempfile.TemporaryDirectory() as t:
-            d, repo, commit, run = suite_repo(t)
+            _, repo, commit, run = suite_repo(t)
             (repo / "test_b.py").write_text("import missing_module\n")
             c = commit("", "import mod\ndef test_1(): assert mod.x == 1\ndef test_2(): pass\n")
             whole, parts = (run("--rev", c, *x)[1] for x in ((), ("--split", "file", "--jobs", "2")))
@@ -1409,7 +1452,7 @@ class SuiteSplit(unittest.TestCase):
 class SuiteOneSided(unittest.TestCase):
     def test_a_test_that_one_version_does_not_have(self):
         with tempfile.TemporaryDirectory() as t:
-            d, repo, commit, run = suite_repo(t)
+            _, _, commit, run = suite_repo(t)
             tests = "import mod\ndef test_1(): assert mod.x == 1\ndef test_2(): pass\n"
             a = commit("x = 1\n", tests)
             c = commit("x = 1\n", tests + "def test_new(): pass\n")  # a test that only the new version has
@@ -1444,7 +1487,7 @@ class Suite(unittest.TestCase):
                 )
             )
             self.assertEqual(suite.read_events(f), ({"a": "passed", "b": "error"}, "c", None))
-            with open(f, "a") as h:
+            with f.open("a") as h:
                 h.write("\n" + json.dumps({"test": "c", "outcome": "failed"}) + "\n" + json.dumps({"finished": 1}))
             self.assertEqual(suite.read_events(f), ({"a": "passed", "b": "error", "c": "failed"}, None, 1))
 
@@ -1461,7 +1504,7 @@ class Suite(unittest.TestCase):
             self.assertEqual(run("--rev", b, "--new", "test_a.py::test_typo")[0], 2)
             self.assertEqual(run("--rev", "nope")[0], 2)
             self.assertFalse(run("--rev", b, "--fresh")[1]["kept"])
-            with open(d / "slots/slot_0.lock", "a") as f:  # another heavy job runs: the suite waits, a kept result does not
+            with (d / "slots/slot_0.lock").open("a") as f:  # another heavy job runs: the suite waits, a kept result does not
                 fcntl.flock(f, fcntl.LOCK_EX)
                 self.assertTrue(run("--rev", b)[1]["kept"])
                 threading.Timer(1, lambda: fcntl.flock(f, fcntl.LOCK_UN)).start()
@@ -1534,10 +1577,8 @@ class Suite(unittest.TestCase):
                     time.sleep(0.02)
                 self.assertFalse(alive, f"child process {child_pid} survived idle kill")
             finally:
-                try:
+                with contextlib.suppress(ProcessLookupError):
                     os.kill(child_pid, signal.SIGKILL)
-                except ProcessLookupError:
-                    pass
 
     def test_idle_kill_escalates_to_sigkill_on_timeout(self):
         with tempfile.TemporaryDirectory() as t:
@@ -1559,7 +1600,7 @@ class Suite(unittest.TestCase):
 
     def test_checkout_cleans_up_tmp_on_failure(self):
         with tempfile.TemporaryDirectory() as t:
-            d, repo, cache = Path(t), Path(t) / "repo", Path(t) / "cache"
+            repo, cache = Path(t) / "repo", Path(t) / "cache"
             repo.mkdir()
             subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
             (repo / "a.txt").write_text("hi\n")
@@ -1572,9 +1613,11 @@ class Suite(unittest.TestCase):
                 return real_run(cmd, *a, **kw)
 
             with mock.patch.object(suite, "CACHE", cache):
-                with mock.patch.object(suite.subprocess, "run", side_effect=fail_clone):
-                    with self.assertRaises(subprocess.CalledProcessError):
-                        suite.checkout(repo, "HEAD")
+                with (
+                    mock.patch.object(suite.subprocess, "run", side_effect=fail_clone),
+                    self.assertRaises(subprocess.CalledProcessError),
+                ):
+                    suite.checkout(repo, "HEAD")
                 self.assertEqual(list((cache / "trees").glob("new-*")), [])
 
                 real_git = suite.git

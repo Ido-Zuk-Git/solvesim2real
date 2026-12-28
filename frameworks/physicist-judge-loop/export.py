@@ -5,7 +5,8 @@ form of the framework contract) and a results folder.
     python3 pjl/export.py --repo PATH --benchmark ID --case CASE_ID [--run-id ID] [--contributor GITHUB_USER]
                           [--replace] [--force] [--ended]
                           [--verifier GITHUB_USER] [--orchestrator CLI:MODEL | --orchestrator human]
-                          [--pr FIX_ID=URL ...] [--cost FIX_ID=PCT ...] [--omit PATH ...] [--record-only] [--record-out FILE] [--workspace DIR]
+                          [--pr FIX_ID=URL ...] [--cost FIX_ID=PCT ...] [--omit PATH ...] [--record-only] [--record-out FILE]
+                          [--workspace DIR]
 
 Run from the workspace root.  Reads only small text files: pjl/logs/launches.jsonl (and the names of transcripts that
 have no launch line: a launch still running, or one whose launcher was stopped), sim/version.json, UPLIFT.md,
@@ -18,17 +19,19 @@ correction); the human verification is verdict.md (finding real: ACCEPT) and the
 be sent: SEND), optionally naming the verifier with --verifier; --pr is refused for a fix without SEND.  A human
 decision is recorded to the day: the file's `date: YYYY-MM-DD` line when it has one, else the day the file was last
 written.  A fix's run-time cost (cost_pct) is read from the line cost.py printed: the fix's evidence/cost.md, else
-`## cost` of fix.md; --cost gives it for a fix measured another way.  The free-text reason of a verdict is not published (the record has `ACCEPT <id> | BASE no`, no note).
+`## cost` of fix.md; --cost gives it for a fix measured another way.  The free-text reason of a verdict is not published
+(the record has `ACCEPT <id> | BASE no`, no note).
 Times are written in UTC; launch costs are not exported.  The run id defaults to <first day>-<contributor>-r1; a run
 of the same id recorded under another contributor is not replaced (--replace for your own).  --benchmark and --case
-must match the workspace's SIMULATION.json (--force to override).  Candidates, rulings and the Reviewer's F1-F5 go to framework_detail.  Writes, in the SolveSim2Real checkout
-PATH (a branch of your fork):
+must match the workspace's SIMULATION.json (--force to override).  Candidates, rulings and the Reviewer's F1-F5 go to
+framework_detail.  Writes, in the SolveSim2Real checkout PATH (a branch of your fork):
   registry/progress/<benchmark>/<case slug>.json   the record; the run with the same id is replaced, others are kept
   contributions/<benchmark>/<case slug>/<run id>/  the results (unless --record-only), only what a reader needs to
       check the finding and the fix: per case case.md, ruling.md, review.md, explanation.html, demo.diff, base.diff,
       evidence/key.mp4 and verdict.md; per fix fix.md, fix.diff, send.diff, current.diff, fix_review.md, evidence/key.mp4 and
       send_verdict.md; plus every file of the case and fix folders that these cite (by path, by a unique file name, by
-      its folder written as a path, e.g. `evidence/traces/` or `evidence/`, or by a glob), and what those cite in turn.  A file reached only through its folder or a glob is left
+      its folder written as a path, e.g. `evidence/traces/` or `evidence/`, or by a glob), and what those cite in turn.
+      A file reached only through its folder or a glob is left
       out when it is a byte-identical copy of a file already kept.  The verdict files keep only their verdict lines and
       the date (the human's other words stay private).  Never copied: runs/, transcripts and the launch log, history.md,
       lessons.md, candidates, generated pages, raw state logs, files over 3 MB (listed in LINKS.md, where you add a URL
@@ -60,7 +63,9 @@ import re
 import shlex
 import shutil
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 FW = Path(__file__).resolve().parent  # this framework's files (framework.json)
 HERE = FW  # the workspace's pjl/ (set by --workspace)
@@ -78,7 +83,7 @@ SKIP_SUFFIX = (".npz", ".npy", ".pkl", ".gz", ".bin", ".h5", ".hdf5")  # raw sta
 PROGRAM_TO_AGENT = {"claude": "claude-code", "codex": "codex"}
 
 
-def sections(path: Path) -> dict:
+def sections(path: Path) -> dict[str, str]:
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
@@ -87,8 +92,8 @@ def sections(path: Path) -> dict:
     return {parts[i].lower(): parts[i + 1].strip() for i in range(1, len(parts) - 1, 2)}
 
 
-def first_line(d: dict, k: str):
-    return next((l.strip() for l in d.get(k, "").splitlines() if l.strip()), None)
+def first_line(d: dict[str, str], k: str) -> str | None:
+    return next((line.strip() for line in d.get(k, "").splitlines() if line.strip()), None)
 
 
 def iso_mtime(p: Path) -> str:
@@ -110,12 +115,12 @@ SEND_LINE = re.compile(r"^(SEND|HOLD)\s+\S+")
 REASON = re.compile(r"^((?:ACCEPT|REJECT|SEND|HOLD)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?)\s*:.*$")
 
 
-def verdict_only(f: Path, rx) -> str:
+def verdict_only(f: Path, rx: re.Pattern[str]) -> str:
     """The public part of a verdict file: its verdict lines without the human's free-text reason (`ACCEPT <id> | BASE
     no`, `HOLD <id>`) and the decision's date; anything else (the human's other words, the orchestrator's notes) stays
     in the workspace."""
-    lines = [l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
-    return "".join(REASON.sub(r"\1", l) + "\n" for l in lines if rx.match(l)) + f"date: {decision_day(f, lines)}\n"
+    lines = [line.strip() for line in f.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return "".join(REASON.sub(r"\1", line) + "\n" for line in lines if rx.match(line)) + f"date: {decision_day(f, lines)}\n"
 
 
 def reasons_of(f: Path) -> list[str]:
@@ -123,8 +128,8 @@ def reasons_of(f: Path) -> list[str]:
     if not f.is_file():
         return []
     out = []
-    for l in f.read_text(encoding="utf-8").splitlines():
-        m = re.match(r"^(?:ACCEPT|REJECT|SEND|HOLD)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?\s*:\s*(.+?)\s*$", l.strip())
+    for line in f.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^(?:ACCEPT|REJECT|SEND|HOLD)\s+\S+(?:\s*\|\s*BASE\s+(?:yes|no))?\s*:\s*(.+?)\s*$", line.strip())
         if m:
             out.append(m.group(1))
     return out
@@ -135,7 +140,7 @@ ATTRIBUTION = re.compile(
 )
 
 
-def when(t):
+def when(t: str | None) -> datetime.datetime | None:
     """An ISO time (with or without an offset, or a bare date) -> an aware datetime; None if absent or not a time.
     A bare date is UTC midnight, the same instant utc() and the launch-day logic use."""
     if not t:
@@ -152,7 +157,7 @@ def when(t):
     return d.astimezone()
 
 
-def utc(t):
+def utc(t: str | None) -> str | None:
     """An ISO time with an offset -> the same instant in UTC ("...Z"); a bare date or None is kept."""
     if not t or len(str(t)) <= 10:
         return t
@@ -167,11 +172,11 @@ def safe_id(x: str) -> bool:
     return bool(SAFE_ID.fullmatch(x or "")) and ".." not in x
 
 
-def slug(case_id) -> str:
+def slug(case_id: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", str(case_id)).strip("_") or "_"
 
 
-def launch_agent(rec: dict, tested_ids: set) -> dict:
+def launch_agent(rec: dict[str, Any], tested_ids: set[str]) -> dict[str, Any]:
     agent, model = rec.get("agent"), rec.get("model")
     cmd = rec.get("cmd") or []
     if not agent and cmd:  # launch lines written before the agent/model fields existed
@@ -187,7 +192,7 @@ def launch_agent(rec: dict, tested_ids: set) -> dict:
     }
 
 
-def resolved_model(logs: Path, role, nn):
+def resolved_model(logs: Path, role: str, nn: int | None) -> str | None:
     """The model the agent CLI actually used, from the first line of the role's transcript (an init line naming it)."""
     t = logs / f"{role}-{int(nn):02d}.jsonl" if nn is not None else None
     if not t or not t.is_file():
@@ -200,7 +205,7 @@ def resolved_model(logs: Path, role, nn):
     return first.get("model") if isinstance(first, dict) and isinstance(first.get("model"), str) else None
 
 
-def read_launches(logs: Path, tested_ids: set) -> list[dict]:
+def read_launches(logs: Path, tested_ids: set[str]) -> list[dict[str, Any]]:
     """Launch lines, plus transcripts without one (running, or launcher stopped), sorted by start."""
     out, seen = [], set()
     f = logs / "launches.jsonl"
@@ -258,7 +263,7 @@ def read_launches(logs: Path, tested_ids: set) -> list[dict]:
     return out
 
 
-def _home_re() -> re.Pattern | None:
+def _home_re() -> re.Pattern[str] | None:
     paths = path_aliases(Path.home())
     if not paths:
         return None
@@ -271,7 +276,7 @@ HOME_PATH = _home_re()
 TMP_PATH = re.compile(r"""(?<![\w.~/])/(?:private/)?(?:var/)?tmp(/[^\s"'`()<>|;,}]*)?""")
 
 
-def _last(m, prefix=""):
+def _last(m: re.Match[str], prefix: str = "") -> str:
     tail = (m.group(1) or "").rstrip("/").rsplit("/", 1)[-1]
     return (f"{prefix}{tail}" if prefix else f"<{tail}>") if tail else (prefix.rstrip("/") or "<home>")
 
@@ -288,7 +293,7 @@ def scrub(text: str) -> str:
     only the last part is kept, as <python>; a temporary path becomes <tmp>/<its last part>."""
     text = scrub_ws(text)
     if HOME_PATH:
-        text = HOME_PATH.sub(lambda m: _last(m), text)
+        text = HOME_PATH.sub(_last, text)
     return TMP_PATH.sub(lambda m: _last(m, "<tmp>/") if m.group(1) else "<tmp>", text)
 
 
@@ -371,7 +376,7 @@ CORE = {
 }
 
 
-def select_cited(sources: dict, left_out) -> list[str]:
+def select_cited(sources: dict[str, Path], left_out: Callable[[str], bool]) -> list[str]:
     """The files of the case and fix folders to publish: the core files, then every file they cite, and what those cite,
     until nothing new is cited.  A citation is a file's path inside its case or fix folder (`evidence/x.json`, also with
     a prefix such as `$CASE/` or `pjl/fixes/<id>/`), its file name when no other file there has it, a folder that holds it
@@ -380,7 +385,7 @@ def select_cited(sources: dict, left_out) -> list[str]:
     import fnmatch
     import hashlib
 
-    by_dir = {}
+    by_dir: dict[tuple[str, str], list[str]] = {}
     for rel in sources:
         kind, name, inner = rel.split("/", 2)
         by_dir.setdefault((kind, name), []).append(inner)
@@ -394,7 +399,7 @@ def select_cited(sources: dict, left_out) -> list[str]:
         globs = re.findall(r"[\w$./-]*\*[\w*./-]*", text)
         for (kind, name), inners in by_dir.items():
             here = rel.startswith(f"{kind}/{name}/")
-            names = {}
+            names: dict[str, list[str]] = {}
             for i in inners:
                 names.setdefault(i.rsplit("/", 1)[-1], []).append(i)
             dirs = {i.rsplit("/", 1)[0] for i in inners if "/" in i}
@@ -433,7 +438,7 @@ def select_cited(sources: dict, left_out) -> list[str]:
                     todo.append(full)
                     if how == "explicit":
                         explicit.add(full)
-    digest = {}
+    digest: dict[str, str] = {}
     for rel in sorted(explicit):
         digest.setdefault(hashlib.sha256(sources[rel].read_bytes()).hexdigest(), rel)
     out = []
@@ -446,7 +451,7 @@ def select_cited(sources: dict, left_out) -> list[str]:
     return out
 
 
-def chosen_level(fix_md: dict):
+def chosen_level(fix_md: dict[str, str]) -> str | None:
     """fix.md ## level: the level whose line says it was chosen (`- **simulator core** | **Chosen ...`), else the first
     line, shortened."""
     sec = fix_md.get("level", "")
@@ -460,7 +465,7 @@ def chosen_level(fix_md: dict):
 COST_LINE = re.compile(r"\b(?:pass|fail|undecided): run time ([+-]?\d+(?:\.\d+)?) % \(\d+ % interval")  # what cost.py prints
 
 
-def measured_cost(fd: Path):
+def measured_cost(fd: Path) -> float | None:
     """The fix's run-time cost in %, from the line cost.py printed: evidence/cost.md (cost.py's own file), else `## cost`
     of fix.md.  None without such a line, or when a text holds several with different values: it is not guessed."""
     md = fd / "evidence" / "cost.md"
@@ -474,7 +479,7 @@ def measured_cost(fd: Path):
     return None
 
 
-def given_costs(items: list[str]) -> dict:
+def given_costs(items: list[str]) -> dict[str, float]:
     """--cost FIX_ID=PCT ... -> {fix id: percent}."""
     out = {}
     for x in items:
@@ -488,10 +493,10 @@ def given_costs(items: list[str]) -> dict:
     return out
 
 
-def parse_verdict(f: Path):
+def parse_verdict(f: Path) -> dict[str, Any] | None:
     if not f.is_file():
         return None
-    lines = [l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
+    lines = [line.strip() for line in f.read_text(encoding="utf-8").splitlines() if line.strip()]
     vt = lines[0] if lines else ""
     date, at = decision_day(f, lines), iso_mtime(f)
     if vt == "STOP":
@@ -504,24 +509,24 @@ def parse_verdict(f: Path):
     )
 
 
-def returned_before(review: dict) -> bool:
+def returned_before(review: dict[str, str]) -> bool:
     """fix_review.md: does its `## outcome` say that the fix was returned once?"""
     return "yes" in review.get("outcome", "").lower().split("returned before:")[-1][:6]
 
 
-def parse_send(f: Path):
+def parse_send(f: Path) -> dict[str, Any] | None:
     """send_verdict.md: the last line counts (a HOLD may later be followed by a SEND)."""
     if not f.is_file():
         return None
-    lines = [l.strip() for l in f.read_text(encoding="utf-8").splitlines() if l.strip()]
-    dec = [l for l in lines if SEND_LINE.match(l)]
+    lines = [line.strip() for line in f.read_text(encoding="utf-8").splitlines() if line.strip()]
+    dec = [line for line in lines if SEND_LINE.match(line)]
     m = re.match(r"(SEND|HOLD)\s+\S+\s*(?::\s*(.*))?$", dec[-1]) if dec else None
     return (
         {"decision": m.group(1).lower(), "reason": m.group(2), "date": decision_day(f, lines), "at": iso_mtime(f)} if m else None
     )
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:  # noqa: C901
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],
@@ -565,7 +570,7 @@ def main(argv=None) -> int:
     ap.add_argument("--note", help="a note on the run")
     ap.add_argument("--workspace", type=Path, help="the workspace root (default: the folder that holds this pjl/)")
     a = ap.parse_args(argv)
-    global HERE, WS, WS_PATHS, HOME_PATH
+    global HERE, WS, WS_PATHS, HOME_PATH  # noqa: PLW0603  # one workspace per process, set here
     if a.workspace:
         WS = a.workspace.resolve()
         HERE = WS / "pjl"
@@ -649,6 +654,8 @@ def main(argv=None) -> int:
             )
 
     # ---- cases (framework detail) and fixes
+    d_fixes: dict[str, dict[str, Any]]
+    info: dict[str, dict[str, Any]]
     d_cases, d_fixes, info = [], {}, {}
     for cd in sorted((HERE / "cases").glob("*-R[0-9][0-9]")):
         cid, rnd = cd.name, int(cd.name.rsplit("-R", 1)[1])
@@ -707,7 +714,7 @@ def main(argv=None) -> int:
             mm.group(1).upper(): mm.group(2).lower()
             for mm in re.finditer(r"^\s*\|\s*(F[1-5])\s*\|\s*(yes|no)\s*\|", fr.get("answers", ""), re.M | re.I)
         }
-        corr = [l for l in launches if l["role"] == "corrector" and l["case"] in (cid, None)]
+        corr = [line for line in launches if line["role"] == "corrector" and line["case"] in (cid, None)]
         running = bool(corr) and not corr[-1]["recorded"]
         if (fd / "BLOCKED.md").is_file():
             st = "blocked"
@@ -760,20 +767,23 @@ def main(argv=None) -> int:
             )
 
     # ---- phases, in launch order; the human decisions placed at their time
-    def finding_of(l):
-        if l["case"]:
-            return l["case"]
-        if l["fix"] and "-F" in l["fix"]:
-            return l["fix"].rsplit("-F", 1)[0] + "-R" + l["fix"].rsplit("-F", 1)[1]
+    def finding_of(line: dict[str, Any]) -> str | None:
+        case: str | None = line["case"]
+        fix: str | None = line["fix"]
+        if case:
+            return case
+        if fix and "-F" in fix:
+            return fix.rsplit("-F", 1)[0] + "-R" + fix.rsplit("-F", 1)[1]
         return None
 
+    judge_seen: dict[str | None, int]
     phases, judge_seen, scout_round = [], {}, 0
-    for i, l in enumerate(launches):
-        role, note, outcome = l["role"], None, None
-        fnd = finding_of(l)
-        if not l["recorded"]:
+    for i, line in enumerate(launches):
+        role, note, outcome = line["role"], None, None
+        fnd = finding_of(line)
+        if not line["recorded"]:
             newest = all(not x["recorded"] for x in launches[i:])
-            status = "running" if newest and not l.get("has_txt") and not a.ended else "failed"
+            status = "running" if newest and not line.get("has_txt") and not a.ended else "failed"
             note = (
                 "in progress when exported"
                 if status == "running"
@@ -783,18 +793,18 @@ def main(argv=None) -> int:
             fnd = finding_of(prev[-1]) if prev else None
             ch = slots_choice.get(role) or {}
             last = [x for x in launches[:i] if x["recorded"]]
-            l["agent"] = {
+            line["agent"] = {
                 "cli": ch.get("cli") or (last[-1]["agent"]["cli"] if last else "unknown"),
-                "model": resolved_model(HERE / "logs", role, l["nn"])
+                "model": resolved_model(HERE / "logs", role, line["nn"])
                 or ch.get("model")
                 or (last[-1]["agent"]["model"] if last else None),
                 "tested_template": last[-1]["agent"].get("tested_template") if last else None,
             }
         else:
-            status = "done" if l["exit"] == 0 else "failed"
+            status = "done" if line["exit"] == 0 else "failed"
         inf = info.get(fnd or "", {})
         if role == "uplift":
-            outcome = first_line(up, "outcome") if l is [x for x in launches if x["role"] == "uplift"][-1] else None
+            outcome = first_line(up, "outcome") if line is [x for x in launches if x["role"] == "uplift"][-1] else None
         elif role == "scout":
             outcome = "candidates" if candidates else None
         elif role == "investigator":
@@ -812,41 +822,44 @@ def main(argv=None) -> int:
         elif role == "corrector":
             outcome = "fix" if status == "done" else None
         elif role == "reviewer":
-            fx_ = d_fixes.get(fnd) or {}
+            fx_ = d_fixes.get(fnd or "") or {}
             k = sum(x["role"] == "reviewer" and finding_of(x) == fnd for x in launches[:i])
             later = [x for x in launches[i + 1 :] if x["role"] == "reviewer" and finding_of(x) == fnd]
-            held = fx_.get("_held_reviews") or []  # the reviews before a HOLD, one or two launches each
-            outcome = held[k] if k < len(held) else "return" if later and fx_.get("returned_once") else fx_.get("reviewer")
+            earlier_reviews = fx_.get("_held_reviews") or []  # the reviews before a HOLD, one or two launches each
+            if k < len(earlier_reviews):
+                outcome = earlier_reviews[k]
+            else:
+                outcome = "return" if later and fx_.get("returned_once") else fx_.get("reviewer")
         if role == "scout":
             # the round launch.py recorded; a launch without one (an older log, or no launch line) counts as a new round
-            rnd = l["round"] or scout_round + 1
+            rnd = line["round"] or scout_round + 1
             scout_round = max(scout_round, rnd)
         else:
             rnd = inf.get("round")
-        if status == "failed" and outcome and not l["recorded"]:
+        if status == "failed" and outcome and not line["recorded"]:
             status = "done"
-            note += "; its result files were written before it was stopped"
-        dur = l["seconds"]  # None without a launch line: its start is not known, only when its files were last written
-        end = l["end"] or (l.get("last_write") if status != "running" else None)
+            note = f"{note}; its result files were written before it was stopped"
+        dur = line["seconds"]  # None without a launch line: its start is not known, only when its files were last written
+        end = line["end"] or (line.get("last_write") if status != "running" else None)
         phases.append(
             {
                 "phase": role,
                 "round": rnd,
                 "finding": fnd,
                 "status": status,
-                "started": l["start"],
+                "started": line["start"],
                 "ended": end,
                 "duration_s": dur,
-                "agent": l["agent"],
+                "agent": line["agent"],
                 "outcome": outcome,
                 "launches": [
                     {
-                        "nn": l["nn"],
-                        "agent": l["agent"],
-                        "start": l["start"],
+                        "nn": line["nn"],
+                        "agent": line["agent"],
+                        "start": line["start"],
                         "end": end,
                         "duration_s": dur,
-                        "exit": l["exit"],
+                        "exit": line["exit"],
                         "note": note,
                     }
                 ],
@@ -855,11 +868,15 @@ def main(argv=None) -> int:
         )
     human = {"cli": "human", "model": None, "tested_template": None}
 
-    def place(ph, at=None):  # at: the instant that orders it (a decision file's time); the record keeps the day
+    # at: the instant that orders it (a decision file's time); the record keeps the day
+    def place(ph: dict[str, Any], at: str | None = None) -> None:
         t = when(at or ph["started"])
         ph["_at"] = at or ph["started"]
-        at_of = lambda p: when(p.get("_at") or p.get("started"))  # None: a phase still waiting has no time
-        i = next((i for i, p in enumerate(phases) if t and at_of(p) and at_of(p) > t), len(phases))
+
+        def at_of(p: dict[str, Any]) -> datetime.datetime | None:
+            return when(p.get("_at") or p.get("started"))  # None: a phase still waiting has no time
+
+        i = next((i for i, p in enumerate(phases) if t and (u := at_of(p)) and u > t), len(phases))
         phases.insert(i, ph)
 
     for cid, inf in info.items():
@@ -975,14 +992,14 @@ def main(argv=None) -> int:
     starts = [p["started"] for p in phases if p.get("started") and len(p["started"]) > 10] or [
         p["started"] for p in phases if p.get("started")
     ]  # a launch's time before a decision's bare day
-    day = (min(starts) if starts else datetime.date.today().isoformat())[:10]
+    day = (min(starts) if starts else datetime.date.today().isoformat())[:10]  # noqa: DTZ011  # the user's day
     run_id = a.run_id or f"{day}-{a.contributor or 'anonymous'}-r1"
-    for what, x in (("--benchmark", a.benchmark), ("--case (as a folder name)", slug(a.case)), ("--run-id", run_id)):
-        if not safe_id(x):
-            sys.exit(f"export.py: {what} {x!r}: only letters, digits, '.', '_' and '-' (and no '..')")
+    for what, given in (("--benchmark", a.benchmark), ("--case (as a folder name)", slug(a.case)), ("--run-id", run_id)):
+        if not safe_id(given):
+            sys.exit(f"export.py: {what} {given!r}: only letters, digits, '.', '_' and '-' (and no '..')")
     if len(run_id) > 64:
         sys.exit(f"export.py: --run-id {run_id!r} is longer than 64 characters")
-    rd = f"contributions/{a.benchmark}/{slug(a.case)}/{run_id}"
+    rd: str | None = f"contributions/{a.benchmark}/{slug(a.case)}/{run_id}"
     dest = repo / rd
     if not dest.resolve().is_relative_to((repo / "contributions").resolve()):
         sys.exit(f"export.py: {rd} is outside contributions/")
@@ -1010,7 +1027,7 @@ def main(argv=None) -> int:
             reverse=True,
         )
         sources = {}  # path in the results folder -> workspace file, for every file of the case and fix folders
-        for kind, dirs in (("cases", [i["dir"] for i in info.values()]), ("fixes", [f["_dir"] for f in d_fixes.values()])):
+        for folder, dirs in (("cases", [i["dir"] for i in info.values()]), ("fixes", [f["_dir"] for f in d_fixes.values()])):
             for src in dirs:
                 for p in sorted(src.rglob("*")):
                     relp = p.relative_to(src)
@@ -1020,9 +1037,12 @@ def main(argv=None) -> int:
                         and p.name not in SKIP_FILES
                         and not p.name.endswith(SKIP_SUFFIX)
                     ):
-                        sources[f"{kind}/{src.name}/{relp.as_posix()}"] = p
+                        sources[f"{folder}/{src.name}/{relp.as_posix()}"] = p
         omit = [o.strip("/") for o in a.omit]
-        left_out = lambda rel: any(rel == o or rel.startswith(o + "/") for o in omit)
+
+        def left_out(rel: str) -> bool:
+            return any(rel == o or rel.startswith(o + "/") for o in omit)
+
         keep = select_cited(sources, left_out)
         for rel in keep:
             src = sources[rel]
@@ -1081,7 +1101,9 @@ def main(argv=None) -> int:
             f"({sum(p.stat().st_size for p in dest.rglob('*') if p.is_file()) / 1e6 if rd else 0:.1f} MB"
             f"{'; omitted ' + str(len(omitted)) + ' files, listed in LINKS.md' if omitted else ''})"
         )
-    have = (lambda rel: f"{rd}/{rel}" if (dest / rel).is_file() else None) if not a.record_only else (lambda rel: None)
+    have: Callable[[str], str | None] = (
+        (lambda rel: f"{rd}/{rel}" if (dest / rel).is_file() else None) if not a.record_only else (lambda _: None)
+    )
 
     # ---- findings (the contract)
     findings = []
@@ -1202,7 +1224,7 @@ def main(argv=None) -> int:
         or (cf.is_file() and re.search(r"^Top:\s*none", cf.read_text(), re.M))
         or (findings and all(f["status"] in ENDED for f in findings) and not any(p["status"] == "running" for p in phases))
         else "active",
-        "started": min(starts, key=lambda t: utc(t) if len(t) > 10 else t + "T00:00:00Z") if starts else None,
+        "started": min(starts, key=lambda t: str(utc(t)) if len(t) > 10 else t + "T00:00:00Z") if starts else None,
         "updated": max(
             [p.get("ended") or p.get("started") for p in phases if p.get("ended") or p.get("started")] or [None],
             key=lambda t: (when(t) is not None, when(t) or datetime.datetime.min.replace(tzinfo=datetime.timezone.utc)),

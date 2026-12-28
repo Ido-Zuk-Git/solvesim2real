@@ -17,11 +17,18 @@ all media share one size budget so that the whole card stays under 16 MB.  Probl
 attributes, external src, <marker>/url(#..)/<use>, a stray </template>, missing section ids, the text limit) are shown as
 visible notes on the card, never silently.  All of the card's own CSS is class-based (and set on .pjl-card, not on :root or
 body), so the card still works inside a host page's own html/head/body.
-"""
+"""  # noqa: E501  # --help prints it
 
-import argparse, base64, html, json, re, sys
+import argparse
+import base64
+import html
+import json
+import re
+import sys
+from collections.abc import Callable, Collection
 from html.parser import HTMLParser
 from pathlib import Path
+from typing import ClassVar
 
 MAXVID, MAXIMG, MAXTOTAL = 12_000_000, 2_000_000, 15_000_000  # card clips, <=2 MB images, whole-card media budget (card < 16 MB)
 MAXEXPLVID, MAXEXPLIMG = 3_000_000, 2_000_000  # media inside the explanation
@@ -40,7 +47,7 @@ IMG_MIME = {
 VID_MIME = {".mp4": "video/mp4", ".webm": "video/webm"}
 
 
-def sections(path):
+def sections(path: Path) -> dict[str, str]:
     """Split a markdown file on lower-case '## name' headings -> {name: text}."""
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
@@ -50,25 +57,25 @@ def sections(path):
     return {parts[i].lower(): parts[i + 1].strip() for i in range(1, len(parts) - 1, 2)}
 
 
-def esc(s):  # escape, then minimal inline markdown: `code`
+def esc(s: str) -> str:  # escape, then minimal inline markdown: `code`
     return re.sub(r"`([^`]+)`", r'<code class="c-code">\1</code>', html.escape(s or "", quote=True))
 
 
-def one_raw(d, k):
-    return next((l.strip() for l in d.get(k, "").splitlines() if l.strip()), "") or "missing"
+def one_raw(d: dict[str, str], k: str) -> str:
+    return next((line.strip() for line in d.get(k, "").splitlines() if line.strip()), "") or "missing"
 
 
-def one(d, k):  # first non-empty line, or a visible "missing" note
-    line = next((l.strip() for l in d.get(k, "").splitlines() if l.strip()), "")
+def one(d: dict[str, str], k: str) -> str:  # first non-empty line, or a visible "missing" note
+    line = next((x.strip() for x in d.get(k, "").splitlines() if x.strip()), "")
     return esc(line) if line else MISSING
 
 
-def block(d, k):
+def block(d: dict[str, str], k: str) -> str:
     t = d.get(k, "").strip()
-    return "<br>".join(esc(l.strip()) for l in t.splitlines() if l.strip()) if t else MISSING
+    return "<br>".join(esc(line.strip()) for line in t.splitlines() if line.strip()) if t else MISSING
 
 
-def b64(path, mime):
+def b64(path: Path, mime: str) -> str:
     return f"data:{mime};base64," + base64.b64encode(path.read_bytes()).decode()
 
 
@@ -76,10 +83,10 @@ class Budget:
     """Bytes (as base64) the card may still spend on embedded media.  With sticky=True (card-level clips), once one does
     not fit no later sticky one is embedded either."""
 
-    def __init__(self, left):
+    def __init__(self, left: int) -> None:
         self.left, self.full = left, False
 
-    def take(self, n, sticky=False):
+    def take(self, n: int, sticky: bool = False) -> bool:
         cost = n * 4 // 3
         if (sticky and self.full) or cost > self.left:
             self.full = self.full or sticky
@@ -88,7 +95,7 @@ class Budget:
         return True
 
 
-def video(case, rel, label, bud):
+def video(case: Path, rel: str, label: str, bud: Budget) -> str:
     p, rel_h = case / rel, html.escape(rel)
     cap = f'<figcaption class="c-cap">{html.escape(label)}</figcaption>'
     if not p.is_file():
@@ -111,12 +118,13 @@ _TAG = re.compile(r"<(img|video|source)\b((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>", re
 _ATTR = re.compile(r"(?<![\w-])(src|poster)(\s*=\s*)([\"'])(.*?)\3", re.I | re.S)
 
 
-def inline_media(case, doc, bud):
+def inline_media(case: Path, doc: str, bud: Budget) -> tuple[str, list[str]]:
     """Replace relative img/video/source src and video poster by data URIs. Returns (html, [notes about files left out])."""
-    notes, root = [], case.resolve()
+    notes: list[str] = []
+    root = case.resolve()
 
-    def attr_sub(tag):
-        def sub(m):
+    def attr_sub(tag: str) -> Callable[[re.Match[str]], str]:
+        def sub(m: re.Match[str]) -> str:
             name, eq, q, val = m.group(1).lower(), m.group(2), m.group(3), m.group(4).strip()
             if name == "poster" and tag != "video":
                 return m.group(0)
@@ -142,7 +150,7 @@ def inline_media(case, doc, bud):
 
         return sub
 
-    def tag_sub(m):
+    def tag_sub(m: re.Match[str]) -> str:
         tag = m.group(1).lower()
         return f"<{m.group(1)}{_ATTR.sub(attr_sub(tag), m.group(2))}>"
 
@@ -153,7 +161,7 @@ def inline_media(case, doc, bud):
 _STYLE = re.compile(r"<style\b[^>]*>.*?</style\s*>", re.I | re.S)
 
 
-def split_doc(doc):
+def split_doc(doc: str) -> tuple[list[str], str]:
     """(styles [full <style> elements], body markup) of a complete explanation page: comments, doctype, html/head/body/title
     and meta tags are removed, every <style> is kept."""
     doc = re.sub(r"<!--.*?-->", "", doc, flags=re.S)
@@ -164,7 +172,7 @@ def split_doc(doc):
     return styles, defang(doc).strip()
 
 
-def defang(markup):
+def defang(markup: str) -> str:
     """The explanation's markup without anything that runs: <script>/<iframe>/<object>/<embed>/<form> elements, on*=
     event attributes and javascript: URLs are removed before the card embeds it (check_explanation still reports them)."""
     markup = re.sub(
@@ -174,16 +182,16 @@ def defang(markup):
         flags=re.I | re.S,
     )
     markup = re.sub(
-        r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", lambda m: m.group(1), markup, flags=re.I
+        r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*)""", lambda m: m.group(1), markup, flags=re.I
     )
     while re.search(r"""<[a-zA-Z][^>]*?\son[a-z]+\s*=""", markup, re.I):  # several handlers in one tag
         markup = re.sub(
-            r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", lambda m: m.group(1), markup, flags=re.I
+            r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*)""", lambda m: m.group(1), markup, flags=re.I
         )
     return re.sub(r"""(\s(?:href|src|xlink:href)\s*=\s*["']?)\s*javascript:[^"'\s>]*""", r"\1#", markup, flags=re.I)
 
 
-def _scope_selector(sel, cls):
+def _scope_selector(sel: str, cls: str) -> str:
     sel = sel.strip()
     root = re.compile(r"(?::root|:host(?:\([^)]*\))?|html|body)(?![\w-])", re.I)
     m = root.match(sel)
@@ -198,10 +206,12 @@ def _scope_selector(sel, cls):
     return f".{cls} {sel}"
 
 
-def _split_top(s, sep=","):
-    out, depth, cur = [], 0, []
+def _split_top(s: str, sep: str = ",") -> list[str]:
+    out: list[str] = []
+    cur: list[str] = []
+    depth = 0
     for ch in s:
-        depth += ch in "([" and 1 or ch in ")]" and -1 or 0
+        depth += (ch in "([" and 1) or (ch in ")]" and -1) or 0
         if ch == sep and depth == 0:
             out.append("".join(cur))
             cur = []
@@ -211,14 +221,14 @@ def _split_top(s, sep=","):
     return out
 
 
-def scope_css(css, cls="pjl-expl", kf="pjl-"):
+def scope_css(css: str, cls: str = "pjl-expl", kf: str = "pjl-") -> str:
     """Rewrite explanation CSS so it only affects `.cls`: :root/:host/html/body -> .cls, other selectors get ".cls " in
     front, @keyframes names (and their uses in animation / animation-name) get the prefix `kf`."""
     css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
     names = set(re.findall(r"@(?:-\w+-)?keyframes\s+([\w-]+)", css))
 
-    def decls(body):
-        def sub(m):
+    def decls(body: str) -> str:
+        def sub(m: re.Match[str]) -> str:
             val = m.group(2)
             for n in names:
                 val = re.sub(rf"(?<![\w-]){re.escape(n)}(?![\w-])", kf + n, val)
@@ -226,8 +236,9 @@ def scope_css(css, cls="pjl-expl", kf="pjl-"):
 
         return re.sub(r"(animation(?:-name)?\s*:)([^;}]*)", sub, body) if names else body
 
-    def walk(text):
-        out, i = [], 0
+    def walk(text: str) -> str:
+        out: list[str] = []
+        i = 0
         while i < len(text):
             j = text.find("{", i)
             if j < 0:
@@ -247,9 +258,9 @@ def scope_css(css, cls="pjl-expl", kf="pjl-"):
                 else:
                     out.append(f"{head}{{{body}}}")
             else:
-                sels = []
-                for s in _split_top(head):
-                    s = _scope_selector(s, cls)
+                sels: list[str] = []
+                for sel in _split_top(head):
+                    s = _scope_selector(sel, cls)
                     if s not in sels:
                         sels.append(s)
                 out.append(f"{','.join(sels)}{{{decls(body)}}}")
@@ -261,24 +272,25 @@ def scope_css(css, cls="pjl-expl", kf="pjl-"):
 
 # ----------------------------------------------------------------------------- the explanation: checks
 class Prose(HTMLParser):
-    """Counts words of running prose (<p>, <li> outside figure, table, details, .claim, #map, #sources) and the longest run of prose
-    sentences between displays (figure, .eq, table, pre, svg, video, img, block math)."""
+    """Counts words of running prose (<p>, <li> outside figure, table, details, .claim, #map, #sources) and the longest run
+    of prose sentences between displays (figure, .eq, table, pre, svg, video, img, block math)."""
 
-    VOID = {"img", "br", "hr", "meta", "link", "input", "source", "wbr", "col", "area", "base", "embed", "track"}
+    VOID: ClassVar = {"img", "br", "hr", "meta", "link", "input", "source", "wbr", "col", "area", "base", "embed", "track"}
     ABBR = r"(?<!\beq)(?<!\beqs)(?<!\bFig)(?<!\bFigs)(?<!\bSec)(?<!\bcf)(?<!\bvs)(?<!\bapprox)(?<!\bal)(?<!\bNo)(?<!\bEq)"
     SENT = re.compile(ABBR + r"[.!?][\"')\]]*\s+(?=[A-ZÀ-ÝΑ-Ω])")
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
-        self.stack, self.excl, self.skip = [], 0, 0
-        self.cur, self.coll = None, 0
+        self.stack: list[tuple[str, bool, bool, bool]] = []
+        self.excl = self.skip = self.coll = 0
+        self.cur: list[str] | None = None
         self.words = self.run = self.maxrun = 0
 
-    def display(self):
+    def display(self) -> None:
         self.flush()
         self.run = 0
 
-    def flush(self):
+    def flush(self) -> None:
         if self.cur is not None:
             text = re.sub(r"\s+", " ", "".join(self.cur)).strip()
             if text:
@@ -287,7 +299,7 @@ class Prose(HTMLParser):
                 self.maxrun = max(self.maxrun, self.run)
             self.cur = []
 
-    def handle_starttag(self, tag, attrs):
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         a = dict(attrs)
         if tag in self.VOID:
             if tag == "img":
@@ -317,7 +329,7 @@ class Prose(HTMLParser):
         if tag in ("p", "li") and not self.excl and self.cur is None and not self.skip:
             self.cur, self.coll = [], len(self.stack)
 
-    def handle_endtag(self, tag):
+    def handle_endtag(self, tag: str) -> None:
         if tag in self.VOID or not any(s[0] == tag for s in self.stack):
             return
         while self.stack:
@@ -332,23 +344,23 @@ class Prose(HTMLParser):
             if t == tag:
                 break
 
-    def handle_data(self, data):
+    def handle_data(self, data: str) -> None:
         if self.cur is not None and not self.skip:
             self.cur.append(data)
 
-    def close(self):
+    def close(self) -> None:
         super().close()
         self.flush()
 
 
-def text_limit(doc):
+def text_limit(doc: str) -> tuple[int, int]:
     pr = Prose()
     pr.feed(re.sub(r"<!--.*?-->", "", doc, flags=re.S))
     pr.close()
     return pr.words, pr.maxrun
 
 
-def check_explanation(doc):
+def check_explanation(doc: str) -> tuple[list[str], str, bool]:
     """Visible notes (list of plain strings) about things the explanation must not contain, plus the text-limit line."""
     d = re.sub(r"<!--.*?-->", "", doc, flags=re.S)
     notes = []
@@ -375,7 +387,7 @@ def check_explanation(doc):
     return notes, f"{words} words (limit about {WORD_LIMIT}); longest run {run} sentences (limit {RUN_LIMIT})", over
 
 
-def explanation(case, mode, bud):
+def explanation(case: Path, mode: str, bud: Budget) -> tuple[str, str]:
     """-> (embedded html, notes html)"""
     p = case / "explanation.html"
     if not p.is_file():
@@ -403,10 +415,10 @@ def explanation(case, mode, bud):
 
 
 # ----------------------------------------------------------------------------- card parts
-def evidence(d, shown):
+def evidence(d: dict[str, str], shown: Collection[str]) -> list[list[str]]:
     items = []
-    for line in d.get("evidence", "").splitlines():
-        line = line.strip()
+    for raw in d.get("evidence", "").splitlines():
+        line = raw.strip()
         if not line.startswith("-"):
             continue
         f = [x.strip() for x in line.lstrip("-").strip().split("|")] + [""] * 5
@@ -415,7 +427,7 @@ def evidence(d, shown):
     return [i for i in items if i[0] and i[0] not in shown]
 
 
-def evidence_html(case, items, bud):
+def evidence_html(case: Path, items: list[list[str]], bud: Budget) -> str:
     out = []
     for fn, typ, side, sup, what in items:
         p = case / "evidence" / fn
@@ -433,7 +445,7 @@ def evidence_html(case, items, bud):
     return "".join(out) or f'<li class="c-li">{MISSING}</li>'
 
 
-def alternatives(d):
+def alternatives(d: dict[str, str]) -> str:
     rows = []
     for line in d.get("alternatives", "").splitlines():
         if line.strip().startswith("-"):
@@ -441,18 +453,18 @@ def alternatives(d):
             res = f[3].lower().strip(" .*_`")
             cls = "good" if res.split(" ")[0].strip(".,;:") == "refuted" else "bad"
             rows.append(
-                f'<tr><td>{esc(f[0])}</td><td>{esc(f[1])}</td><td>{esc(f[2])}</td><td class="{cls}"><b>{esc(f[3]) or "none"}</b></td></tr>'
+                f"<tr><td>{esc(f[0])}</td><td>{esc(f[1])}</td><td>{esc(f[2])}</td>"
+                f'<td class="{cls}"><b>{esc(f[3]) or "none"}</b></td></tr>'
             )
     if not rows:
         return MISSING
     return (
-        '<table class="c-table"><tr><th>Alternative</th><th>What we would see if true</th><th>Test, evidence</th><th>Result</th></tr>'
-        + "".join(rows)
-        + "</table>"
+        '<table class="c-table"><tr><th>Alternative</th><th>What we would see if true</th><th>Test, evidence</th>'
+        "<th>Result</th></tr>" + "".join(rows) + "</table>"
     )
 
 
-def parts(d):
+def parts(d: dict[str, str]) -> str:
     """The case's parts table, or "" when the section is missing or says none."""
     t = d.get("parts", "").strip()
     if not t or t.splitlines()[0].strip().lower().strip(" .*_`<>\"'") == "none":
@@ -473,7 +485,7 @@ def parts(d):
     )
 
 
-def sources(d):
+def sources(d: dict[str, str]) -> str:
     lis = []
     for line in d.get("sources", "").splitlines():
         if line.strip().startswith("-"):
@@ -489,7 +501,7 @@ def sources(d):
     return f'<h2 class="c-h2">Sources</h2><ul class="c-list">{inner}</ul>'
 
 
-def sources_check(rd):
+def sources_check(rd: dict[str, str]) -> str:
     if "sources_check" not in rd:
         return '<div class="box"><b>Sources check.</b> ' + MISSING + "</div>"
     lis = []
@@ -502,7 +514,7 @@ def sources_check(rd):
     return f'<div class="box"><b>Sources check (Judge).</b>{inner}</div>'
 
 
-def marks(rd):
+def marks(rd: dict[str, str]) -> tuple[str, str]:
     rows = {}
     for m in re.finditer(r"^\s*\|\s*(Q[1-8])\s*\|\s*(yes|no|unclear)\s*\|?([^|\n]*)", rd.get("answers", ""), re.M | re.I):
         rows[m.group(1).upper()] = (m.group(2).lower(), m.group(3).strip())
@@ -521,14 +533,16 @@ def marks(rd):
 DIFF_MAX = 200
 
 
-def diff_block(p, name):
+def diff_block(p: Path, name: str) -> str:
     """A unified diff file as coloured HTML (first DIFF_MAX lines)."""
     if not p.is_file():
         return f'<p class="miss">{html.escape(name)} missing</p>'
     lines = p.read_text(encoding="utf-8", errors="replace").splitlines()
-    shown, out, cur, hunk = lines[:DIFF_MAX], [], None, False
+    out: list[str] = []
+    cur: str | None = None
+    shown, hunk = lines[:DIFF_MAX], False
 
-    def close():
+    def close() -> None:
         if cur is not None:
             out.append("</pre>")
 
@@ -561,7 +575,7 @@ def diff_block(p, name):
     return "".join(out) + more if out else f'<p class="miss">{html.escape(name)} is empty</p>'
 
 
-def demo_section(case, cd):
+def demo_section(case: Path, cd: dict[str, str]) -> str:
     """ "Proposed correction": the case's plain-words demo-correction field (first heading containing 'demo' or 'correction',
     if any) and demo.diff as a coloured unified diff (first DIFF_MAX lines)."""
     key = (
@@ -621,7 +635,7 @@ background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Seg
 font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace}
 .pjl-card .dl{display:block;white-space:pre;min-width:max-content;padding:0 8px}
 .pjl-card .dl.a{background:var(--addbg);color:var(--fg)}.pjl-card .dl.d{background:var(--delbg);color:var(--fg)}
-.pjl-card .dl.h{background:var(--hbg);color:var(--mut)}"""
+.pjl-card .dl.h{background:var(--hbg);color:var(--mut)}"""  # noqa: E501
 
 JS = r"""(function(){var T=__ID__,me=document.currentScript,root=(me&&me.closest&&me.closest('.pjl-card'))||document.querySelector('.pjl-card');
 if(!root)return;var q=function(s){return root.querySelector(s)},why=q('.c-why'),out=q('.c-out');
@@ -634,10 +648,10 @@ t=k=='no'?'ACCEPT '+T+' | BASE no: '+r:'REJECT '+T+': '+r}
 function done(){say('Copied — paste this to the orchestrator: '+t)}
 function fb(){say('Copy this: ');var f=document.createElement('input');f.type='text';f.readOnly=true;f.className='c-in';f.value=t;out.appendChild(f);f.focus();f.select()}
 try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}}
-[['.c-acc','yes'],['.c-accn','no'],['.c-rej','rej'],['.c-stp','stop']].forEach(function(p){var b=q(p[0]);if(b)b.onclick=function(){go(p[1])}});})();"""
+[['.c-acc','yes'],['.c-accn','no'],['.c-rej','rej'],['.c-stp','stop']].forEach(function(p){var b=q(p[0]);if(b)b.onclick=function(){go(p[1])}});})();"""  # noqa: E501
 
 
-def main(case, embed="shadow"):
+def main(case: Path | str, embed: str = "shadow") -> None:
     case = Path(case)
     if not case.is_dir():
         sys.exit(f"card.py: {case} is not a directory")
@@ -707,11 +721,13 @@ def main(case, embed="shadow"):
 <div class="act"><p class="meta">Replies: ACCEPT {ide} | BASE yes &middot; ACCEPT {ide} | BASE no: reason &middot; REJECT {ide}: reason &middot; STOP</p>
 <input type="text" class="c-in c-why" placeholder="Reason (for BASE no or Reject)">
 <button class="c-btn c-acc">Accept, base yes</button><button class="c-btn c-accn">Accept, base no</button><button class="c-btn c-rej">Reject</button><button class="c-btn c-stp">Stop</button><div class="c-out" role="status"></div></div>
-</div>"""
+</div>"""  # noqa: E501
     js = JS.replace("__ID__", json.dumps(cid).replace("</", "<\\/"))
     doc = (
-        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        f'<title>{ide}</title></head><body><div class="pjl-card"><style>{CSS}</style>{body}<script>{js}</script></div></body></html>'
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{ide}</title></head><body><div class="pjl-card"><style>{CSS}</style>{body}'
+        f"<script>{js}</script></div></body></html>"
     )
     (case / "card.html").write_text(doc, encoding="utf-8")
     size = len(doc.encode())
@@ -727,10 +743,10 @@ function go(k){var r=why.value.trim().replace(/\s+/g,' '),t;if(k=='send')t='SEND
 function done(){say('Copied — paste this to the orchestrator: '+t)}
 function fb(){say('Copy this: ');var f=document.createElement('input');f.type='text';f.readOnly=true;f.className='c-in';f.value=t;out.appendChild(f);f.focus();f.select()}
 try{navigator.clipboard.writeText(t).then(done,fb)}catch(e){fb()}}
-[['.c-acc','send'],['.c-rej','hold']].forEach(function(p){var b=q(p[0]);if(b)b.onclick=function(){go(p[1])}});})();"""
+[['.c-acc','send'],['.c-rej','hold']].forEach(function(p){var b=q(p[0]);if(b)b.onclick=function(){go(p[1])}});})();"""  # noqa: E501
 
 
-def fmarks(fr):
+def fmarks(fr: dict[str, str]) -> tuple[str, str]:
     rows = {}
     for m in re.finditer(r"^\s*\|\s*(F[1-5])\s*\|\s*(yes|no)\s*\|([^|\n]*)", fr.get("answers", ""), re.M | re.I):
         rows[m.group(1).upper()] = (m.group(2).lower(), m.group(3).strip())
@@ -740,13 +756,14 @@ def fmarks(fr):
         ans, why = rows.get(q, ("", ""))
         cls = "na" if not ans else "good" if ans == "yes" else "bad"
         chips.append(
-            f'<span class="mark {cls}" title="{html.escape(why, quote=True)}">{q} {"✓" if ans == "yes" else "✗" if ans else "–"}</span>'
+            f'<span class="mark {cls}" title="{html.escape(why, quote=True)}">'
+            f"{q} {'✓' if ans == 'yes' else '✗' if ans else '–'}</span>"
         )
         lis.append(f'<li class="c-li {cls}"><b>{q} {names[q]}: {ans or "missing"}</b> {esc(why)}</li>')
     return "".join(chips), "".join(lis)
 
 
-def fix_card(fixdir, embed="shadow"):
+def fix_card(fixdir: Path | str, embed: str = "shadow") -> None:
     fd = Path(fixdir)
     if not fd.is_dir():
         sys.exit(f"card.py: {fd} is not a directory")
@@ -766,7 +783,8 @@ def fix_card(fixdir, embed="shadow"):
         patch = (
             f'<h2 class="c-h2">The fix that is sent ({ide}/send.diff)</h2>{diff_block(fd / "send.diff", "send.diff")}'
             f'<h2 class="c-h2">Its stand-in in the measurements (fix.diff, not sent)</h2><p>{block(fx, "stand_in")}</p>'
-            f'<details class="c-details"><summary>fix.diff</summary>{diff_block(fd / "fix.diff", "fix.diff in the fix directory")}</details>'
+            '<details class="c-details"><summary>fix.diff</summary>'
+            f"{diff_block(fd / 'fix.diff', 'fix.diff in the fix directory')}</details>"
         )
     warn = (
         ""
@@ -791,11 +809,13 @@ def fix_card(fixdir, embed="shadow"):
 <div class="act"><p class="meta">Replies: SEND {ide} &middot; HOLD {ide}: reason. When the reason says what to change, the fix is changed, reviewed and shown to you again. Only after SEND may the upstream PR be opened, by you or on your explicit instruction.</p>
 <input type="text" class="c-in c-why" placeholder="Reason, or what to change (for HOLD)">
 <button class="c-btn c-acc">Send upstream</button><button class="c-btn c-rej">Hold</button><div class="c-out" role="status"></div></div>
-</div>"""
+</div>"""  # noqa: E501
     js = SEND_JS.replace("__ID__", json.dumps(fid).replace("</", "<\\/"))
     doc = (
-        f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-        f'<title>{ide}</title></head><body><div class="pjl-card"><style>{CSS}</style>{body}<script>{js}</script></div></body></html>'
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        f'<title>{ide}</title></head><body><div class="pjl-card"><style>{CSS}</style>{body}'
+        f"<script>{js}</script></div></body></html>"
     )
     (fd / "send_card.html").write_text(doc, encoding="utf-8")
     size = len(doc.encode())
@@ -806,9 +826,9 @@ def fix_card(fixdir, embed="shadow"):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(
-        description=__doc__.split("\n\n")[0],
+        description=(__doc__ or "").split("\n\n")[0],
         formatter_class=argparse.RawDescriptionHelpFormatter,
-        epilog=__doc__.split("\n\n", 1)[1],
+        epilog=(__doc__ or "").split("\n\n", 1)[1],
     )
     ap.add_argument("case", nargs="?", help="case directory")
     ap.add_argument("--fix", metavar="FIXDIR", help="build the fix card (send_card.html) for the SEND/HOLD verification instead")

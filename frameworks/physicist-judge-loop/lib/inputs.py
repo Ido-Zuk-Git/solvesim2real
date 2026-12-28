@@ -3,21 +3,22 @@
 import hashlib
 import os
 import shlex
+from collections.abc import Iterable
 from pathlib import Path
 
 BIG = 1 << 20
 
 
-def _add(h, name, p):
+def _add(h: "hashlib._Hash", name: str, p: Path) -> None:
     st = p.stat()
     h.update(f"{name}\0{st.st_size}\0{st.st_mtime_ns if st.st_size > BIG else ''}\0".encode())
     if st.st_size <= BIG:
         h.update(p.read_bytes())
 
 
-def digest(ws, commands, files=()):
-    """sha256 over the pinned version, the scenes (cases/), the scene commands (sim/tools/), every file or folder that a command names
-    (also as --option=path), PYTHONPATH, and `files`.  Files over 1 MB count by size and date."""
+def digest(ws: Path | str, commands: Iterable[str], files: Iterable[Path | str] = ()) -> str:
+    """sha256 over the pinned version, the scenes (cases/), the scene commands (sim/tools/), every file or folder that a
+    command names (also as --option=path), PYTHONPATH, and `files`.  Files over 1 MB count by size and date."""
     ws, h = Path(ws), hashlib.sha256()
     words = {t for c in commands for t in shlex.split(c)}
     named = {t for t in words | {w.partition("=")[2] for w in words} if t}

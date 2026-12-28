@@ -15,6 +15,8 @@ listed under `look`: compare it by eye.  Exit 0 when the block ran and nothing e
 arguments.
 """
 
+from __future__ import annotations
+
 import argparse
 import json
 import math
@@ -24,13 +26,14 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 COMMANDS = ("RUN", "CLONE", "VIDEO", "UPSTREAM", "PY")
 NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 PICTURES = (".mp4", ".webm", ".gif", ".png", ".jpg", ".jpeg", ".pdf")
 
 
-def section(f, name):
+def section(f: Path, name: str) -> str:
     """The text under `## name` of a markdown file, or ""."""
     m = re.search(
         rf"^##[ \t]+{name}[ \t]*$(.*?)(?=^##[ \t]|\Z)", f.read_text(encoding="utf-8") if f.is_file() else "", re.M | re.S
@@ -38,18 +41,18 @@ def section(f, name):
     return m.group(1) if m else ""
 
 
-def block(text):
+def block(text: str) -> str:
     """The commands of the ```bash blocks in text."""
     return "\n".join(re.findall(r"^```(?:bash|sh)[ \t]*\n(.*?)^```", text, re.M | re.S))
 
 
-def script_of(ws, case, copy):
+def script_of(ws: Path, case: Path, copy: Path) -> str:
     """The block as a script that works on the copy; ValueError when the case has none."""
     commands = block(section(case / "case.md", "reproduce"))
     if not commands.strip():
         raise ValueError(f"{case / 'case.md'} has no ```bash block under ## reproduce")
     old, new = (os.path.relpath(p, ws) for p in (case, copy))
-    moved = re.sub(re.escape(old) + r"(?![\w-])", lambda m: new, commands.replace(str(case), old))
+    moved = re.sub(re.escape(old) + r"(?![\w-])", lambda _: new, commands.replace(str(case), old))
     if moved == commands:
         raise ValueError(f"the block never names {old}: its outputs cannot be kept apart from the case's own")
     scene = [
@@ -58,17 +61,17 @@ def script_of(ws, case, copy):
     return "\n".join([*scene, moved])
 
 
-def same_text(a, b, tol):
+def same_text(a: str, b: str, tol: float) -> bool:
     """Equal but for numbers that differ by at most tol, relatively?"""
     if NUMBER.split(a) != NUMBER.split(b):
         return False
     return all(
         x == y or math.isclose(float(x), float(y), rel_tol=tol, abs_tol=tol * 1e-6)
-        for x, y in zip(NUMBER.findall(a), NUMBER.findall(b))
+        for x, y in zip(NUMBER.findall(a), NUMBER.findall(b), strict=True)
     )
 
 
-def compare(old, new, names, tol):
+def compare(old: Path, new: Path, names: tuple[str, str], tol: float) -> str:
     """-> "same", "differs" or "look" (a picture or video with other bytes).  names: (folder of the copy, the case's own)."""
     a, b = old.read_bytes(), new.read_bytes()
     if a == b:
@@ -81,7 +84,7 @@ def compare(old, new, names, tol):
         return "differs"
 
 
-def main():
+def main() -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],
@@ -109,15 +112,17 @@ def main():
     if a.dry_run:
         print(script)
         return 0
-    shutil.copytree(case, copy, ignore=lambda d, names: ["runs"] if Path(d) == case else [])
+    shutil.copytree(case, copy, ignore=lambda d, _names: ["runs"] if Path(d) == case else [])
     before = {}
     for f in (p for p in copy.rglob("*") if p.is_file()):
         os.utime(f, (0, 0))  # whatever the block writes gets a new time, also when the content is the same
         before[f] = f.stat().st_mtime_ns
     (out / "reproduce.sh").write_text(script + "\n", encoding="utf-8")
-    with open(out / "reproduce.log", "w") as log:
-        code = subprocess.run(["bash", "-e", str(out / "reproduce.sh")], cwd=ws, stdout=log, stderr=subprocess.STDOUT).returncode
-    names = tuple(os.path.relpath(p, ws) for p in (copy, case))
+    with (out / "reproduce.log").open("w") as log:
+        code = subprocess.run(
+            ["bash", "-e", str(out / "reproduce.sh")], cwd=ws, stdout=log, stderr=subprocess.STDOUT, check=False
+        ).returncode
+    names = (os.path.relpath(copy, ws), os.path.relpath(case, ws))
     written = [
         f
         for f in sorted(copy.rglob("*"))
@@ -126,7 +131,7 @@ def main():
         and f.stat().st_mtime_ns != before.get(f)
         and "__pycache__" not in f.parts
     ]
-    result = {"exit": code, "same": [], "differs": [], "look": [], "not_in_the_case": []}
+    result: dict[str, Any] = {"exit": code, "same": [], "differs": [], "look": [], "not_in_the_case": []}
     for f in written:
         rel = f.relative_to(copy).as_posix()
         mine = case / rel

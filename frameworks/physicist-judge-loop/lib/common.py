@@ -17,7 +17,9 @@ import subprocess
 import sys
 import tempfile
 import time
+from collections.abc import Mapping, Sequence
 from pathlib import Path
+from typing import Any, TextIO
 
 PJL_DIR = Path(__file__).resolve().parent.parent  # the framework folder (pjl/)
 CAPPED = PJL_DIR / "capped.sh"
@@ -38,7 +40,7 @@ def cap_render() -> str:
 class LoopError(Exception):
     """A refusal or failure with an exit code (see README)."""
 
-    def __init__(self, msg: str, code: int = 1):
+    def __init__(self, msg: str, code: int = 1) -> None:
         super().__init__(msg)
         self.code = code
 
@@ -51,12 +53,12 @@ def sha256_file(p: Path) -> str:
     return sha256_bytes(Path(p).read_bytes())
 
 
-def cgroup_free_mb(root="/sys/fs/cgroup", me="/proc/self/cgroup") -> int | None:
+def cgroup_free_mb(root: str | Path = "/sys/fs/cgroup", me: str | Path = "/proc/self/cgroup") -> int | None:
     """What the memory limits on this process still allow, in MB (a container's, a service's, a capped session's): the
     smallest over its control group and all groups above it, with the file cache the kernel can drop counted as free.
     None without a limit.  Versions 1 and 2 of the kernel's interface."""
 
-    def number(f):
+    def number(f: Path) -> int | None:
         try:
             return int(f.read_text())
         except (OSError, ValueError):  # no such file, or `max`: no limit
@@ -92,7 +94,7 @@ def memfree_mb() -> int:
     (cgroup_free_mb); on macOS (no /proc) the free, inactive and speculative pages of `vm_stat`, the memory the system can
     hand out without swapping."""
     try:
-        for line in open("/proc/meminfo"):
+        for line in open("/proc/meminfo"):  # noqa: PTH123, SIM115  # a test replaces open(); read once
             if line.startswith("MemAvailable:"):
                 free, limit = int(line.split()[1]) // 1024, cgroup_free_mb()
                 return free if limit is None else min(free, limit)
@@ -118,10 +120,10 @@ def require_memory(min_mb: int | None = None) -> None:
 def held_back() -> bool:
     """macOS only: is this process kept at background priority, where a run takes 10 to 40 times longer?  It can befall
     every job of an agent that a desktop app started."""
-    if sys.platform != "darwin":
+    if str(sys.platform) != "darwin":
         return False
     try:
-        r = subprocess.run(["/bin/ps", "-o", "pri=", "-p", str(os.getpid())], text=True, capture_output=True)
+        r = subprocess.run(["/bin/ps", "-o", "pri=", "-p", str(os.getpid())], text=True, capture_output=True, check=False)
         return int(r.stdout) <= 4  # 31 is normal
     except (OSError, ValueError):
         return False
@@ -133,7 +135,7 @@ HELD_BACK = (
 )
 
 
-def acquire_slot(tool: str):
+def acquire_slot(tool: str) -> TextIO:
     """Take one of $PJL_SLOTS (default 1) machine-wide slots for a heavy job: exclusive non-blocking flock on
     $PJL_SLOT_DIR/slot_<i>.lock (default <system temp directory>/pjl-slots), polling every 2 s.  Returns the open file:
     keep it until the heavy part is done (the OS drops the lock when the process dies).  For the scene commands."""
@@ -146,7 +148,7 @@ def acquire_slot(tool: str):
         print(f"{tool}: warning: {HELD_BACK}", file=sys.stderr, flush=True)
     while True:
         for i in range(n):
-            f = open(d / f"slot_{i}.lock", "a")
+            f = (d / f"slot_{i}.lock").open("a")  # returned open: closing it drops the lock
             try:
                 fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
             except OSError:
@@ -161,11 +163,20 @@ def acquire_slot(tool: str):
         time.sleep(2)
 
 
-def read_json(p: Path):
-    return json.loads(Path(p).read_text())
+def read_json(p: Path) -> dict[str, Any]:
+    d: dict[str, Any] = json.loads(Path(p).read_text())
+    return d
 
 
-def run_capped(cmd: list[str], *, cwd=None, env=None, timeout=None, cap: str | None = None, check_mem: bool = True):
+def run_capped(
+    cmd: Sequence[str | Path],
+    *,
+    cwd: Path | str | None = None,
+    env: Mapping[str, str] | None = None,
+    timeout: float | None = None,
+    cap: str | None = None,
+    check_mem: bool = True,
+) -> subprocess.CompletedProcess[str]:
     """Run cmd under capped.sh (memory cap `cap`, default $PJL_CAP_SIM).
     Returns subprocess.CompletedProcess with text stdout/stderr (never raises on non-zero)."""
     if check_mem:
@@ -176,17 +187,23 @@ def run_capped(cmd: list[str], *, cwd=None, env=None, timeout=None, cap: str | N
     for k in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):  # the default cap mode of capped.sh needs the user session bus
         if k in os.environ:
             e.setdefault(k, os.environ[k])
-    return subprocess.run(full, cwd=cwd, env=e, text=True, capture_output=True, timeout=timeout)
+    return subprocess.run(full, cwd=cwd, env=e, text=True, capture_output=True, timeout=timeout, check=False)
 
 
-def run_plain(cmd, cwd=None, env=None, check=True, input=None):
-    r = subprocess.run([str(c) for c in cmd], cwd=cwd, env=env, text=True, capture_output=True, input=input)
+def run_plain(
+    cmd: Sequence[str | Path],
+    cwd: Path | str | None = None,
+    env: Mapping[str, str] | None = None,
+    check: bool = True,
+    input: str | None = None,  # noqa: A002  # the name subprocess.run uses
+) -> subprocess.CompletedProcess[str]:
+    r = subprocess.run([str(c) for c in cmd], cwd=cwd, env=env, text=True, capture_output=True, input=input, check=False)
     if check and r.returncode != 0:
         raise LoopError(f"command failed ({r.returncode}): {' '.join(map(str, cmd))}\n{r.stdout}\n{r.stderr}", 5)
     return r
 
 
-def git(*args, cwd, check=True) -> str:
+def git(*args: str, cwd: Path | str, check: bool = True) -> str:
     r = run_plain(["git", *args], cwd=cwd, check=False)
     if check and r.returncode != 0:
         raise LoopError(f"git {' '.join(args)} failed in {cwd}: {r.stderr.strip()}", 5)
@@ -197,7 +214,8 @@ def export_repo(repo: Path, commit: str, dest: Path) -> None:
     """Export a clean copy of `commit` (no .git, the clone is never touched)."""
     dest.mkdir(parents=True, exist_ok=True)
     p1 = subprocess.Popen(["git", "archive", "--format=tar", commit], cwd=repo, stdout=subprocess.PIPE)
-    p2 = subprocess.run(["tar", "-x", "-C", str(dest)], stdin=p1.stdout)
-    p1.stdout.close()
+    p2 = subprocess.run(["tar", "-x", "-C", str(dest)], stdin=p1.stdout, check=False)
+    if p1.stdout:
+        p1.stdout.close()
     if p1.wait() != 0 or p2.returncode != 0:
         raise LoopError(f"git archive {commit} failed in {repo}", 5)

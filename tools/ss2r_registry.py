@@ -11,6 +11,7 @@ import os
 import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 SLUG_RE = re.compile(r"[^A-Za-z0-9._-]+")
@@ -75,8 +76,8 @@ RESULT_SUFFIXES = {
     ".webp",
     ".mp4",
 }  # the file types of a results folder
-# What the website may serve from its own address: types a browser never runs.  No .html (site/build.py shows
-# a finding's explanation inside its page, behind a content policy), .svg only when check_svg() passes; the rest is linked on GitHub.
+# What the website may serve from its own address: types a browser never runs.  No .html (site/build.py shows a finding's
+# explanation inside its page, behind a content policy), .svg only when check_svg() passes; the rest is linked on GitHub.
 PUBLISH_SUFFIXES = {
     ".md",
     ".txt",
@@ -123,25 +124,25 @@ MANIFEST_KEYS = (
 )
 
 
-def slug(case_id) -> str:
+def slug(case_id: object) -> str:
     """File-name form of a case id: every run of characters outside A-Z a-z 0-9 . _ - becomes one '_'."""
     s = SLUG_RE.sub("_", str(case_id)).strip("_")
     return s or "_"
 
 
-def repo_key(url) -> str:
+def repo_key(url: object) -> str:
     """A repository URL, to compare: no letter case, no trailing slash or .git."""
     return str(url or "").strip().lower().rstrip("/").removesuffix(".git")
 
 
-def known_repos(b: dict | None) -> set[str]:
+def known_repos(b: dict[str, Any] | None) -> set[str]:
     """The repositories a run on this benchmark may work on and send corrections to (as repo_key): the benchmark's, its
     simulator's, and any further one a maintainer listed in upstream_repos (e.g. the physics engine's)."""
     b = b or {}
     return {repo_key(u) for u in [b.get("repo"), b.get("simulator_repo"), *(b.get("upstream_repos") or [])] if u}
 
 
-def starts_word(m: re.Match) -> bool:
+def starts_word(m: re.Match[str]) -> bool:
     """The match does not continue a longer word.  (Tested here, not in the pattern: a pattern that starts with fixed text
     is found ten times faster.)"""
     return not re.match(r"[A-Za-z0-9_-]", m.string[max(m.start() - 1, 0) : m.start()])
@@ -167,11 +168,12 @@ def secret_errors(where: str, text: str) -> list[str]:
     ]
 
 
-def load_json(p: Path):
-    return json.loads(Path(p).read_text(encoding="utf-8"))
+def load_json(p: Path) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(Path(p).read_text(encoding="utf-8"))
+    return data
 
 
-def dump_json(p: Path, obj) -> None:
+def dump_json(p: Path, obj: object) -> None:
     Path(p).write_text(json.dumps(obj, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -179,7 +181,7 @@ def dump_json(p: Path, obj) -> None:
 _TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "null": type(None)}
 
 
-def _is(v, t):
+def _is(v: object, t: str) -> bool:
     if t == "integer":
         return isinstance(v, int) and not isinstance(v, bool)
     if t == "number":
@@ -187,7 +189,7 @@ def _is(v, t):
     return isinstance(v, _TYPES[t])
 
 
-def schema_errors(v, s, root=None, path="$") -> list[str]:
+def schema_errors(v: object, s: dict[str, Any], root: dict[str, Any] | None = None, path: str = "$") -> list[str]:  # noqa: C901
     """Validate v against the subset of JSON Schema used in registry/schema/: type, enum, const, pattern, minimum,
     minLength, required, properties, additionalProperties, items, oneOf/anyOf (as "any of"), $ref (#/$defs/...)."""
     root = root or s
@@ -239,20 +241,20 @@ def schema_errors(v, s, root=None, path="$") -> list[str]:
 
 # ----------------------------------------------------------------------------- loading
 class Registry:
-    def __init__(self, root: Path = ROOT, registry: Path | None = None):
+    def __init__(self, root: Path = ROOT, registry: Path | None = None) -> None:
         self.root = Path(root)
         self.reg = Path(registry) if registry else self.root / "registry"
-        self.benchmarks: dict[str, dict] = {}
+        self.benchmarks: dict[str, dict[str, Any]] = {}
         self.bench_files: dict[str, Path] = {}
-        self.progress: dict[tuple[str, str], dict] = {}
+        self.progress: dict[tuple[str, str], dict[str, Any]] = {}
         self.progress_files: dict[tuple[str, str], Path] = {}
-        self.frameworks: dict[str, dict] = {}
-        self.removed: list[dict] = []
-        self.removed_doc: dict | None = None
+        self.frameworks: dict[str, dict[str, Any]] = {}
+        self.removed: list[dict[str, Any]] = []
+        self.removed_doc: dict[str, Any] | None = None
         self.vouched: dict[str, str] = {}  # "<benchmark>/<case slug>/<run id>" -> texts_hash() of what a maintainer has read
         self.load_errors: list[str] = []
 
-    def load(self, progress=True, frameworks=True) -> "Registry":
+    def load(self, progress: bool = True, frameworks: bool = True) -> Registry:
         for f in sorted((self.reg / "benchmarks").glob("*.json")):
             try:
                 b = load_json(f)
@@ -303,7 +305,7 @@ class Registry:
         except ValueError:
             return str(p)
 
-    def runs(self) -> dict[str, dict]:
+    def runs(self) -> dict[str, dict[str, Any]]:
         """Every recorded run, by its name in vouched.json."""
         return {
             f"{b}/{slug(c)}/{x.get('id')}": x
@@ -312,16 +314,16 @@ class Registry:
             if isinstance(x, dict)
         }
 
-    def has_read(self, name: str, run: dict) -> bool:
+    def has_read(self, name: str, run: dict[str, Any]) -> bool:
         """A maintainer has read the titles and claims of this run as they are now: an edit since then counts as unread."""
         return self.vouched.get(name) == texts_hash(run)
 
-    def cases(self, bid: str) -> list[dict]:
+    def cases(self, bid: str) -> list[dict[str, Any]]:
         return (self.benchmarks.get(bid) or {}).get("cases") or []
 
 
 # ----------------------------------------------------------------------------- derived values
-def texts_hash(run: dict) -> str:
+def texts_hash(run: dict[str, Any]) -> str:
     """Of the texts of a run that tools/init_workspace.py may hand to agents: the id, title and claim of each finding."""
     texts = [[f.get("id"), f.get("title"), f.get("claim")] for f in run.get("findings") or []]
     return hashlib.sha256(json.dumps(texts).encode()).hexdigest()
@@ -330,7 +332,7 @@ def texts_hash(run: dict) -> str:
 NOT_A_FINDING = ("not_a_bug", "rejected", "withdrawn")  # a case examined that found no physics error to correct
 
 
-def counters(record: dict | None) -> dict:
+def counters(record: dict[str, Any] | None) -> dict[str, int]:
     """Counters of one progress record, from the framework-neutral findings: the numbers the site shows.  A case ruled
     not a bug, rejected by the human or withdrawn is a case examined, not a finding.  Runs on the same case are not
     added up: each counter is the largest of any one run, and PRs are counted once per URL."""
@@ -354,8 +356,8 @@ def counters(record: dict | None) -> dict:
     return c
 
 
-def _run_counters(run: dict) -> dict:
-    c = dict(findings=0, examined=0, verified=0, corrections_approved=0, corrections_verified=0)
+def _run_counters(run: dict[str, Any]) -> dict[str, int]:
+    c = {"findings": 0, "examined": 0, "verified": 0, "corrections_approved": 0, "corrections_verified": 0}
     for f in run.get("findings", []):
         c["examined"] += f.get("status") in NOT_A_FINDING
         if f.get("status") in NOT_A_FINDING:
@@ -368,7 +370,7 @@ def _run_counters(run: dict) -> dict:
     return c
 
 
-def status(record: dict | None) -> str:
+def status(record: dict[str, Any] | None) -> str:
     """The state of a simulation (STATUS_ORDER): open, in progress, finding verified, PR open, PR merged."""
     c = counters(record)
     if not record or not c["runs"]:
@@ -379,13 +381,13 @@ def status(record: dict | None) -> str:
     return "in progress"
 
 
-def last_phases(record: dict | None) -> dict:
+def last_phases(record: dict[str, Any] | None) -> dict[str, dict[str, Any]]:
     """Per phase id of the latest run: its last entry."""
     runs = (record or {}).get("runs") or []
     return {ph["phase"]: ph for ph in (runs[-1].get("phases", []) if runs else [])}
 
 
-def updated(record: dict | None) -> str | None:
+def updated(record: dict[str, Any] | None) -> str | None:
     ds = [r.get("updated") or r.get("started") for r in (record or {}).get("runs", [])]
     ds = [d for d in ds if d]
     return max(ds) if ds else None
@@ -397,7 +399,7 @@ _ATTR_RE = re.compile(r"(?<![\w-])([a-zA-Z_:][\w:.-]*)\s*=\s*(\"[^\"]*\"|'[^']*'
 _EXTERNAL = re.compile(r"^\s*(?:[a-zA-Z][\w+.-]*:|//)")  # any scheme or protocol-relative
 
 
-def check_explanation(path: Path, results_dir: Path, ids: dict | None = None) -> list[str]:
+def check_explanation(path: Path, results_dir: Path, ids: dict[str, str] | None = None) -> list[str]:  # noqa: C901
     """The contract's explanation file: one HTML file, publishable as is.  -> problems (empty = ok).
     ids maps each required content (claim, evidence, unreal, cause, correction) to the element id that holds it."""
     out = []
@@ -458,7 +460,10 @@ def check_explanation(path: Path, results_dir: Path, ids: dict | None = None) ->
 def check_svg(path: Path) -> list[str]:
     """An SVG opened on its own page runs its scripts: only a plain drawing passes.  -> problems (empty = ok)."""
     data = path.read_bytes()
-    bad = lambda why: [f"{path.name}: {why} (an SVG must be a plain drawing; or use a PNG)"]
+
+    def bad(why: str) -> list[str]:
+        return [f"{path.name}: {why} (an SVG must be a plain drawing; or use a PNG)"]
+
     try:
         text = data.decode("utf-8-sig")
     except UnicodeDecodeError:
@@ -471,7 +476,7 @@ def check_svg(path: Path) -> list[str]:
     if re.search(r"@import\b", text, re.I) or re.search(r"url\(\s*[\"']?\s*(?!#|data:|[\"'\s])", text, re.I):
         return bad("loads an external resource")
     try:
-        root = ET.fromstring(text)
+        root = ET.fromstring(text)  # noqa: S314  # entities, the way to attack this parser, are refused above
     except (ET.ParseError, ValueError):  # ValueError: a declaration this Python cannot decode
         return bad("not well-formed XML")
     for el in root.iter():
@@ -483,8 +488,8 @@ def check_svg(path: Path) -> list[str]:
             or tag.startswith("animate")
         ):
             return bad(f"<{tag}> is not allowed")
-        for k, v in el.attrib.items():
-            k, v = k.rpartition("}")[2].lower(), v.strip().lower()
+        for name, val in el.attrib.items():
+            k, v = name.rpartition("}")[2].lower(), val.strip().lower()
             if k.startswith("on"):
                 return bad(f"{k}=... is a script")
             if k in ("href", "src") and not (
@@ -516,7 +521,8 @@ def check_video(path: Path) -> list[str]:
 def check_contributed_paths(root: Path) -> list[str]:
     """The files under contributions/ and registry/progress/, by name and kind: regular files in their place, of the allowed
     types, that no other system or agent treats specially.  -> errors."""
-    errors, seen = [], {}
+    errors: list[str] = []
+    seen: dict[str, str] = {}
     for top in ("contributions", "registry/progress"):
         for d, dirs, files in os.walk(root / top):  # links are listed, not followed
             for name in sorted(dirs + files):
@@ -555,11 +561,11 @@ def check_contributed_paths(root: Path) -> list[str]:
     return errors
 
 
-def _schema(name: str) -> dict:
+def _schema(name: str) -> dict[str, Any]:
     return load_json(ROOT / "registry" / "schema" / f"{name}.schema.json")
 
 
-def check_manifest(reg: "Registry", fid: str, m: dict) -> list[str]:
+def check_manifest(reg: Registry, fid: str, m: dict[str, Any]) -> list[str]:  # noqa: C901
     """The framework contract, as far as a manifest can show it."""
     f, errors = f"frameworks/{fid}/framework.json", []
     for k in MANIFEST_KEYS:
@@ -681,7 +687,7 @@ def by_priority(reg: Registry) -> dict[str, list[str]]:
     return {k: ids for k, ids in groups.items() if ids}
 
 
-def validate(reg: Registry) -> tuple[list[str], list[str]]:
+def validate(reg: Registry) -> tuple[list[str], list[str]]:  # noqa: C901
     """-> (errors, warnings) for benchmarks, framework manifests, progress records and results folders."""
     errors, warnings = list(reg.load_errors), []
     bs, ps = _schema("benchmark"), _schema("progress")
@@ -709,7 +715,7 @@ def validate(reg: Registry) -> tuple[list[str], list[str]]:
         dup = sorted({i for i in ids if ids.count(i) > 1}) if len(ids) < 50_000 else []
         if dup:
             warnings.append(f"{f}: duplicate case ids {dup[:5]}{' ...' if len(dup) > 5 else ''} (the first one is used)")
-        slugs = {}
+        slugs: dict[str, str] = {}
         for i in dict.fromkeys(ids):
             if slug(i) in slugs and slugs[slug(i)] != i:
                 warnings.append(f"{f}: case ids {slugs[slug(i)]!r} and {i!r} share the file name {slug(i)}.json")
@@ -737,12 +743,12 @@ def validate(reg: Registry) -> tuple[list[str], list[str]]:
         if bid not in reg.benchmarks:
             errors.append(f"{f}: unknown benchmark {bid!r} (no registry/benchmarks/{bid}.json)")
             continue  # nothing else in the record can be checked against it
-        elif cid not in {str(c.get("id")) for c in reg.cases(bid)}:
+        if cid not in {str(c.get("id")) for c in reg.cases(bid)}:
             errors.append(f"{f}: case {cid!r} is not in registry/benchmarks/{bid}.json")
             continue
-        m = PRIVATE_PATH_RE.search(pf.read_text(encoding="utf-8"))
-        if m:
-            errors.append(f"{f}: contains a machine-specific path ({m.group(0)}...)")
+        private = PRIVATE_PATH_RE.search(pf.read_text(encoding="utf-8"))
+        if private:
+            errors.append(f"{f}: contains a machine-specific path ({private.group(0)}...)")
         run_ids = [x["id"] for x in r["runs"]]
         if len({x.lower() for x in run_ids}) != len(run_ids):
             errors.append(f"{f}: duplicate run ids")
@@ -761,14 +767,14 @@ def validate(reg: Registry) -> tuple[list[str], list[str]]:
     ]
     cdir = reg.root / "contributions"
     for d in sorted(p for p in cdir.glob("*/*/*") if p.is_dir()) if cdir.is_dir() else []:
-        b, s, rid = d.parts[-3:]
-        rec = next((r for (bb, cc), r in reg.progress.items() if bb == b and slug(cc) == s), None)
+        bid, s, rid = d.parts[-3:]
+        rec = next((r for (bb, cc), r in reg.progress.items() if bb == bid and slug(cc) == s), None)
         if not rec or rid not in {x["id"] for x in rec["runs"]}:
-            errors.append(f"{reg.rel(d)}: no run {rid!r} in a progress record registry/progress/{b}/{s}.json")
+            errors.append(f"{reg.rel(d)}: no run {rid!r} in a progress record registry/progress/{bid}/{s}.json")
     return errors, warnings
 
 
-def _link(reg, w, what, link, rd, errors) -> Path | None:
+def _link(reg: Registry, w: str, what: str, link: str | None, rd: str | None, errors: list[str]) -> Path | None:
     """A link in a finding: an https URL, or a path inside the run's results_dir that exists. -> the local path."""
     if not link:
         return None
@@ -787,7 +793,7 @@ def _link(reg, w, what, link, rd, errors) -> Path | None:
     return p
 
 
-def _date(d):
+def _date(d: str | None) -> str:
     return (d or "")[:10]
 
 
@@ -796,7 +802,7 @@ def _before(a: str, b: str) -> bool:
     local time); when either is a bare date, only a whole day earlier counts, since its time zone is unknown."""
     import datetime as _dt
 
-    def instant(x):
+    def instant(x: str) -> _dt.datetime | None:
         try:
             t = _dt.datetime.fromisoformat(x.replace("Z", "+00:00"))
         except ValueError:
@@ -812,7 +818,9 @@ def _before(a: str, b: str) -> bool:
         return False
 
 
-def _check_finding(reg, w, x, rd, contract, errors, warnings):
+def _check_finding(  # noqa: C901
+    reg: Registry, w: str, x: dict[str, Any], rd: str | None, contract: dict[str, Any], errors: list[str], warnings: list[str]
+) -> None:
     w = f"{w} finding {x['id']}"
     hv = x.get("human_verification") or {}
     real, ok = hv.get("finding_real"), hv.get("correction_ok")
@@ -849,7 +857,7 @@ def _check_finding(reg, w, x, rd, contract, errors, warnings):
     # links: explanation, videos, other links
     ids = (contract.get("explanation") or {}).get("sections")
     ep = _link(reg, w, "explanation", x.get("explanation"), rd, errors)
-    if ep:
+    if ep and rd:
         errors += [f"{w}: explanation: {e}" for e in check_explanation(ep, reg.root / rd, ids)]
     elif (x.get("explanation") or "").startswith("https://"):
         warnings.append(f"{w}: explanation is hosted elsewhere; the website links it instead of showing it")
@@ -892,7 +900,7 @@ def _check_finding(reg, w, x, rd, contract, errors, warnings):
 URL_FIELDS = ("url", "website", "repo", "simulator_repo", "source")  # rendered as links by the site
 
 
-def _https_errors(d: dict, fields=URL_FIELDS) -> list[str]:
+def _https_errors(d: dict[str, Any], fields: tuple[str, ...] = URL_FIELDS) -> list[str]:
     """Every link field the site renders into an href must be an https URL (or empty); prose stays in notes."""
     out = []
     for k in fields:
@@ -902,8 +910,9 @@ def _https_errors(d: dict, fields=URL_FIELDS) -> list[str]:
     return out
 
 
-def _check_run(reg, f, bid, cid, run):
-    errors, warnings = [], []
+def _check_run(reg: Registry, f: str, bid: str, cid: str, run: dict[str, Any]) -> tuple[list[str], list[str]]:  # noqa: C901
+    errors: list[str] = []
+    warnings: list[str] = []
     w = f"{f} run {run['id']}"
     fw = reg.frameworks.get(run["framework"]["id"])
     if not fw:
@@ -955,11 +964,11 @@ def _check_run(reg, f, bid, cid, run):
     for x in run["findings"]:
         _check_finding(reg, w, x, rd, (fw or {}).get("contract") or {}, errors, warnings)
     if rd:
-        errors += _check_results(reg, w, reg.root / rd, run, fw)
+        errors += _check_results(w, reg.root / rd, run, fw or {})
     return errors, warnings
 
 
-def _check_results(reg, w, d: Path, run, fw) -> list[str]:
+def _check_results(w: str, d: Path, run: dict[str, Any], fw: dict[str, Any]) -> list[str]:  # noqa: C901
     errors, total = [], 0
     for p in sorted(d.rglob("*")):
         if not p.is_file():
@@ -983,9 +992,9 @@ def _check_results(reg, w, d: Path, run, fw) -> list[str]:
             errors += secret_errors(f"{w}: {rel}", text)
     if total > MAX_RUN_MB * 1_000_000:
         errors.append(f"{w}: results folder is {total / 1e6:.1f} MB > {MAX_RUN_MB} MB")
-    req = (fw or {}).get("result_files") or {}
+    req = fw.get("result_files") or {}
 
-    def need(key, **ids):
+    def need(key: str, **ids: str) -> None:
         for t in req.get(key, []):
             path = t
             for k, v in ids.items():

@@ -23,31 +23,33 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
+RunKey = tuple[Any, str, Any]  # (benchmark, case slug, run id), as an unchecked record gives them
 ROOT = Path(__file__).resolve().parent.parent
 BOT = "github-actions[bot]"
 TRACKED = {"state", "created_at", "merged_at", "closed_at", "author", "last_checked"}
 
 
-def git(*args, cwd=ROOT) -> str:
+def git(*args: str, cwd: Path = ROOT) -> str:
     return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True, check=True).stdout
 
 
-def git_paths(*args, cwd=ROOT) -> list[str]:
+def git_paths(*args: str, cwd: Path = ROOT) -> list[str]:
     """The paths a git command lists with -z: as they are, never quoted or split at a space."""
     return [p for p in git(*args, cwd=cwd).split("\0") if p]
 
 
-def same_user(a, b) -> bool:
+def same_user(a: object, b: object) -> bool:
     """GitHub user names are compared without letter case."""
     return bool(a) and bool(b) and str(a).lower() == str(b).lower()
 
 
-def slug(case_id) -> str:
+def slug(case_id: object) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", str(case_id)).strip("_") or "_"
 
 
-def runs_of(text: str | None) -> dict:
+def runs_of(text: str | None) -> dict[RunKey, dict[str, Any]]:
     """A record file's text -> {(benchmark, case slug, run id): run}."""
     if not text:
         return {}
@@ -59,7 +61,7 @@ def runs_of(text: str | None) -> dict:
     return {(rec.get("benchmark"), slug(rec.get("case")), r.get("id")): r for r in rec.get("runs") or [] if isinstance(r, dict)}
 
 
-def top_fields(text: str) -> dict:
+def top_fields(text: str) -> dict[str, Any]:
     """A record's fields other than its runs."""
     try:
         doc = json.loads(text)
@@ -68,21 +70,21 @@ def top_fields(text: str) -> dict:
     return {k: v for k, v in doc.items() if k != "runs"} if isinstance(doc, dict) else {}
 
 
-def only_tracker_fields(old: dict, new: dict) -> bool:
+def only_tracker_fields(old: dict[str, Any], new: dict[str, Any]) -> bool:
     """The two runs differ only in upstream_pr fields the PR tracker writes."""
 
-    def strip(run):
-        run = json.loads(json.dumps(run))
-        for f in run.get("findings") or []:
+    def strip(run: dict[str, Any]) -> dict[str, Any]:
+        copy: dict[str, Any] = json.loads(json.dumps(run))
+        for f in copy.get("findings") or []:
             pr = f.get("upstream_pr") or {}
             for k in TRACKED:
                 pr.pop(k, None)
-        return run
+        return copy
 
     return strip(old) == strip(new)
 
 
-def credit_problems(where: str, run: dict, author: str, known: dict[str, dict]) -> list[str]:
+def credit_problems(where: str, run: dict[str, Any], author: str, known: dict[str | None, dict[str, Any]]) -> list[str]:
     """A run that this PR adds or changes: credited to the PR's author only, with no tracker field of their own making.
     known: {PR URL: the upstream_pr fields already in the base branch}."""
     out = []
@@ -111,14 +113,16 @@ def credit_problems(where: str, run: dict, author: str, known: dict[str, dict]) 
 def scope_problems(base: dict[str, str | None], head: dict[str, str | None], changed: list[str], author: str) -> list[str]:
     """Results come in a pull request of their own: one run's folder, its case's record, and no other file.  A pull request
     that touches no results is not concerned, nor is the tracker's, which updates many records."""
-    folders = {tuple(p.split("/")[1:4]) for p in changed if p.startswith("contributions/") and p.count("/") >= 4}
+    parts = [p.split("/") for p in changed if p.startswith("contributions/") and p.count("/") >= 4]
+    folders: set[RunKey] = {(x[1], x[2], x[3]) for x in parts}
     records = [p for p in changed if p.startswith("registry/progress/")]
-    if not folders and not records or author == BOT and len(records) == len(changed):
+    if (not folders and not records) or (author == BOT and len(records) == len(changed)):
         return []
-    old, new = {}, {}
-    for texts, runs in ((base, old), (head, new)):
+    old: dict[RunKey, dict[str, Any]] = {}
+    new: dict[RunKey, dict[str, Any]] = {}
+    for texts, into in ((base, old), (head, new)):
         for t in texts.values():
-            runs.update(runs_of(t))
+            into.update(runs_of(t))
     runs = folders | {k for k in set(old) | set(new) if old.get(k) != new.get(k)}
     out = []
     if len(runs) > 1:
@@ -140,13 +144,17 @@ def scope_problems(base: dict[str, str | None], head: dict[str, str | None], cha
     return out
 
 
-def problems(base: dict[str, str | None], head: dict[str, str | None], changed: list[str], author: str) -> list[str]:
+def problems(  # noqa: C901
+    base: dict[str, str | None], head: dict[str, str | None], changed: list[str], author: str
+) -> list[str]:
     """base/head: {record path: text or None}; changed: paths changed by the PR; -> problems."""
     out = []
-    old_runs, new_runs, known = {}, {}, {}
-    for p, t in base.items():
+    old_runs: dict[RunKey, dict[str, Any]] = {}
+    new_runs: dict[RunKey, dict[str, Any]] = {}
+    known: dict[str | None, dict[str, Any]] = {}
+    for t in base.values():
         old_runs.update(runs_of(t))
-    for p, t in head.items():
+    for t in head.values():
         new_runs.update(runs_of(t))
     for run in old_runs.values():
         for f in run.get("findings") or []:
@@ -160,9 +168,10 @@ def problems(base: dict[str, str | None], head: dict[str, str | None], changed: 
                 out += credit_problems(f"run {rid} of {b}/{s}", run, author, known)
     for p, t in base.items():
         others = [r for r in runs_of(t).values() if not same_user(r.get("contributor"), author)]
-        if not others or not head.get(p):
+        now = head.get(p)
+        if not others or not t or not now:
             continue
-        old, new = top_fields(t), top_fields(head[p])
+        old, new = top_fields(t), top_fields(now)
         out += [
             f"changes {k} of {p}, a record that holds another contributor's run"
             for k in sorted(set(old) | set(new))
@@ -186,7 +195,7 @@ def problems(base: dict[str, str | None], head: dict[str, str | None], changed: 
     return out
 
 
-def read_change(root: Path, base: str) -> tuple[dict, dict, list[str]]:
+def read_change(root: Path, base: str) -> tuple[dict[str, str | None], dict[str, str | None], list[str]]:
     """What a pull request changes, against where it left the base branch.  -> ({record path: text or None} in the base, the
     same in the checkout, the changed paths)"""
     mb = git("merge-base", base, "HEAD", cwd=root).strip()
@@ -195,13 +204,13 @@ def read_change(root: Path, base: str) -> tuple[dict, dict, list[str]]:
     paths = set(git_paths("ls-tree", "-r", "--name-only", "-z", mb, "--", "registry/progress", cwd=root))
     paths |= {p for p in changed if p.startswith("registry/progress/") and p.endswith(".json")}
 
-    def at_base(p):
+    def at_base(p: str) -> str | None:
         try:
             return git("show", f"{mb}:{p}", cwd=root)
         except subprocess.CalledProcessError:
             return None
 
-    def at_head(p):
+    def at_head(p: str) -> str | None:
         f = root / p
         return f.read_text(encoding="utf-8") if f.is_file() else None
 
@@ -220,7 +229,7 @@ def mode_problems(root: Path, changed: list[str]) -> list[str]:
     return out
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],

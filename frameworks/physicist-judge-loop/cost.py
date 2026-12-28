@@ -7,7 +7,8 @@ Times every environment without and with the fix in alternating pairs, and stops
         `with`, for a script of your own that picks the export), {seed}, {out} (a folder for this run).  Its last JSON
         line on stdout, or {out}/run.json, gives wall_s and peak_rss_mb; without them the whole command is timed.
         When it also gives `steps` (how many simulation steps it timed) and the two sides differ, cost.py stops: an episode that
-        ends at another step with the fix is not a time saved.  It runs without a shell: write `env CAP=6G pjl/capped.sh ...` for a variable.
+        ends at another step with the fix is not a time saved.  It runs without a shell: write
+        `env CAP=6G pjl/capped.sh ...` for a variable.
   --limit PCT      default: runtime_limit_pct of pjl/config.json (5)
   --seeds N        the first N seeds in turn (default: cost_seeds of pjl/config.json)
   --warmup N       untimed pairs per environment first, so that compiling kernels is not timed (default 1 when `device` of
@@ -38,43 +39,54 @@ import statistics as st
 import subprocess
 import sys
 import time
+from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from common import HELD_BACK, held_back  # noqa: E402
-from inputs import digest  # noqa: E402
+from common import HELD_BACK, held_back
+from inputs import digest
 
 MIN_PAIRS, MIN_ROUNDS, CONF, ENV_MAX = 10, 3, 0.98, 40
 
 
-def interval(x, conf=CONF, n_boot=1500, seed=0):
+def interval(x: Sequence[float], conf: float = CONF, n_boot: int = 1500, seed: int = 0) -> tuple[float, float]:
     """Bootstrap interval of the median (seeded: the same data give the same answer)."""
-    rng = random.Random(seed)
+    rng = random.Random(seed)  # noqa: S311  # statistics, no secret
     b = sorted(st.median(rng.choices(x, k=len(x))) for _ in range(n_boot))
     a = (1 - conf) / 2
     return b[int(a * n_boot)], b[int((1 - a) * n_boot) - 1]
 
 
-def side_of(x, limit):
+def side_of(x: Sequence[float], limit: float) -> str | None:
     lo, hi = interval(x)
     return "pass" if hi < limit else "fail" if lo > limit else None
 
 
-def pooled(x):
+def pooled(x: dict[str, list[float]]) -> list[float]:
     """The rounds every environment has, so that one with extra pairs of its own does not count more than the others."""
     n = min(map(len, x.values()))
     return [r for v in x.values() for r in v[:n]]
 
 
-def decide(envs, pair, limit_pct, max_runs=400, same=lambda env: False):
+def decide(
+    envs: list[str],
+    pair: Callable[[str, int], float],
+    limit_pct: float,
+    max_runs: int = 400,
+    same: Callable[[str], bool] = lambda _env: False,
+) -> tuple[str, dict[str, list[float]], list[str]]:
     """Run pair(env, i) -> log(time with / time without) until the rule decides -> (verdict, {env: [ratios]}, open).
     same(env): both sides computed bit-identical results there so far."""
+    x: dict[str, list[float]]
+    verdict: str | None
+    still: list[str]
     limit, x, verdict, still = math.log(1 + limit_pct / 100), {e: [] for e in envs}, None, []
 
-    def runs():
+    def runs() -> int:
         return 2 * sum(map(len, x.values()))
 
-    def slow():
+    def slow() -> list[str]:
         return [e for e in envs if len(x[e]) >= MIN_PAIRS and side_of(x[e], limit) == "fail"]
 
     while verdict is None and runs() + 2 * len(envs) <= max_runs:
@@ -99,13 +111,13 @@ def decide(envs, pair, limit_pct, max_runs=400, same=lambda env: False):
     return verdict or "undecided", x, still
 
 
-def one(cmd, out):
+def one(cmd: list[str], out: Path) -> dict[str, Any]:
     """-> {wall_s, peak_rss_mb} of one run."""
     out.mkdir(parents=True, exist_ok=True)
     (out / "run.json").unlink(missing_ok=True)
     t0 = time.monotonic()
     try:
-        r = subprocess.run(cmd, text=True, capture_output=True)
+        r = subprocess.run(cmd, text=True, capture_output=True, check=False)
     except OSError as e:
         raise RuntimeError(f"cannot start '{cmd[0]}': {e} (the command runs without a shell)") from None
     rec = {
@@ -129,24 +141,24 @@ def one(cmd, out):
     return rec
 
 
-def setting(path, key, default):
+def setting(path: str, key: str, default: object) -> object:
     try:
         return json.loads(Path(path).read_text()).get(key, default)
     except (OSError, ValueError):
         return default
 
 
-def _pos_num(v):
+def _pos_num(v: object) -> bool:
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0
 
 
-def _valid_pair(got):
+def _valid_pair(got: object) -> bool:
     return isinstance(got, dict) and all(
         isinstance(got.get(s), dict) and _pos_num(got[s].get("wall_s")) for s in ("without", "with")
     )
 
 
-def main():
+def main() -> int:  # noqa: C901
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],
@@ -174,9 +186,9 @@ def main():
     if held_back():
         print(f"cost.py: undecided, nothing timed: {HELD_BACK}", file=sys.stderr)
         return 3
-    rows = []
+    rows: list[dict[str, Any]] = []
 
-    def run(env, i, side):
+    def run(env: str, i: int, side: str) -> dict[str, Any]:
         out = a.out / "runs" / env / f"{side}{i}"
         fill = {
             "{fix}": f"--diff {shlex.quote(str(a.fix))}" if side == "with" else "",
@@ -202,7 +214,7 @@ def main():
         if isinstance(d, dict) and d.get("key") == key and "env" in d and "pair" in d and _valid_pair(d.get("got")):
             kept[d["env"], d["pair"]] = d["got"]
 
-    def pair(env, i):
+    def pair(env: str, i: int) -> float:
         got = kept.get((env, i)) or {s: run(env, i, s) for s in (("without", "with") if i % 2 == 0 else ("with", "without"))}
         for s in ("without", "with"):
             w = got[s].get("wall_s")
@@ -221,8 +233,8 @@ def main():
         rows.extend({"env": env, "pair": i, "side": s, **r} for s, r in got.items())
         return math.log(got["with"]["wall_s"] / got["without"]["wall_s"])
 
-    def same(env):
-        hashes = {}
+    def same(env: str) -> bool:
+        hashes: dict[int, list[str | None]] = {}
         for r in rows:
             if r["env"] == env:
                 hashes.setdefault(r["pair"], []).append(r.get("state_hash"))
@@ -237,10 +249,10 @@ def main():
         print(f"cost.py: {e}", file=sys.stderr)
         return 2
 
-    def pct(v):
+    def pct(v: float) -> float:
         return 100 * (math.exp(v) - 1)
 
-    def med(env, side, key):
+    def med(env: str, side: str, key: str) -> float:
         v = [r[key] for r in rows if r["env"] == env and r["side"] == side and r.get(key) is not None]
         return st.median(v) if v else float("nan")
 

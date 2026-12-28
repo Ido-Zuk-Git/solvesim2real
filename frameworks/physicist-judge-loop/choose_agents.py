@@ -23,59 +23,68 @@ import importlib.util
 import json
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 HERE = Path(__file__).resolve().parent  # pjl/ in a workspace
 WS = HERE.parent
 CONFIG = HERE / "agent_choice.json"
 
 
-class NotConfigured(Exception):
+class NotConfigured(Exception):  # noqa: N818  # launch.py and reader.py catch it by this name
     pass
 
 
-def manifest() -> dict:
-    return json.loads((HERE / "framework.json").read_text(encoding="utf-8"))
+def manifest() -> dict[str, Any]:
+    m: dict[str, Any] = json.loads((HERE / "framework.json").read_text(encoding="utf-8"))
+    return m
 
 
-def signature() -> list[dict]:
-    return manifest()["agent_signature"]
+def signature() -> list[dict[str, Any]]:
+    slots: list[dict[str, Any]] = manifest()["agent_signature"]
+    return slots
 
 
-def shared():
+def shared() -> ModuleType:
     f = WS / "agents" / "agentlib.py"
     if not f.is_file():
         sys.exit(f"{f} not found: the workspace needs the shared agent library (tools/init_workspace.py copies it)")
     spec = importlib.util.spec_from_file_location("ss2r_agentlib", f)
+    if spec is None or spec.loader is None:
+        raise ImportError(str(f))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
-def load() -> dict:
+def load() -> dict[str, Any]:
     if not CONFIG.is_file():
         return {"framework": manifest()["id"], "slots": {}, "custom": {}}
-    return json.loads(CONFIG.read_text(encoding="utf-8"))
+    cfg: dict[str, Any] = json.loads(CONFIG.read_text(encoding="utf-8"))
+    return cfg
 
 
-def save(cfg: dict) -> None:
+def save(cfg: dict[str, Any]) -> None:
     CONFIG.write_text(json.dumps(cfg, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
-def agent_for(cli: str, cfg: dict, lib) -> dict | None:
-    a = lib.get(cli)
+def agent_for(cli: str, cfg: dict[str, Any], lib: ModuleType) -> dict[str, Any] | None:
+    a: dict[str, Any] | None = lib.get(cli)
     if a:
         return a
     t = (cfg.get("custom") or {}).get(cli)
     if not t:
         return None
     try:
-        return lib.custom(cli, t.get("template", ""), t.get("output", "text"))
+        made: dict[str, Any] = lib.custom(cli, t.get("template", ""), t.get("output", "text"))
+        return made
     except (ValueError, KeyError, TypeError, AttributeError):
         return None
 
 
-def check(cfg: dict, lib) -> list[str]:
+def check(cfg: dict[str, Any], lib: ModuleType) -> list[str]:
     """Problems with a choice: unset slots, unknown agents for launched slots, missing models."""
     out = []
     for s in signature():
@@ -100,7 +109,7 @@ def check(cfg: dict, lib) -> list[str]:
     return out
 
 
-def parse_specs(specs: list[str], cfg: dict) -> None:
+def parse_specs(specs: list[str], cfg: dict[str, Any]) -> None:
     ids = [s["id"] for s in signature()]
     roles = [s["id"] for s in signature() if s["launched_by"] == "framework"]
     for spec in specs:
@@ -113,7 +122,9 @@ def parse_specs(specs: list[str], cfg: dict) -> None:
             cfg.setdefault("slots", {})[t] = {"cli": cli, "model": model or None}
 
 
-def ask_all(cfg: dict, lib, ask=input, out=print) -> dict:
+def ask_all(  # noqa: C901
+    cfg: dict[str, Any], lib: ModuleType, ask: Callable[[str], str] = input, out: Callable[[str], None] = print
+) -> dict[str, Any]:
     m = manifest()
     agents = lib.known_agents()
     out(f"{m['name']}: which coding agent and model fills each agent slot?")
@@ -130,17 +141,21 @@ def ask_all(cfg: dict, lib, ask=input, out=print) -> dict:
         by = "you run it" if s["launched_by"] == "user" else "launched by pjl/launch.py"
         out(f"  {s['id']:<13} {(sg.get('cli') or '-'):<12} {(sg.get('model') or '-'):<8} ({by})")
 
-    def choose_cli(default):
+    def choose_cli(default: str | None) -> str:
         while True:
             r = ask(f"    agent [{'Enter = ' + default if default else 'number or id'}]: ").strip() or (default or "")
             if r.isdigit() and 1 <= int(r) <= len(agents):
-                return agents[int(r) - 1]["id"]
-            if r.isdigit() and int(r) == len(agents) + 1 or r == "custom":
+                return str(agents[int(r) - 1]["id"])
+            if (r.isdigit() and int(r) == len(agents) + 1) or r == "custom":
                 name = ask("    name for your agent: ").strip() or "custom"
                 t = ask("    its command template, one line: ").strip()
                 if "{prompt}" in t:
                     cfg.setdefault("custom", {})[name] = {"template": t, "output": "text"}
-                    return name
+                    if agent_for(name, cfg, lib):
+                        return name
+                    del cfg["custom"][name]
+                    out("    the template cannot be split into words: is a quote left open?")
+                    continue
                 out("    the template must contain {prompt}")
                 continue
             if agent_for(r, cfg, lib):
@@ -157,7 +172,7 @@ def ask_all(cfg: dict, lib, ask=input, out=print) -> dict:
         out(f"  {s['label']}: {s['does']}")
         cli = choose_cli(sg.get("cli"))
         a = agent_for(cli, cfg, lib)
-        hint = sg.get("model") if cli == sg.get("cli") else a.get("model_hint")
+        hint = sg.get("model") if cli == sg.get("cli") else (a or {}).get("model_hint")
         while True:
             model = (
                 ask(f"    model [{'Enter = ' + hint if hint else 'required' if lib.needs_model(a) else 'optional'}]: ").strip()
@@ -182,7 +197,7 @@ def ask_all(cfg: dict, lib, ask=input, out=print) -> dict:
     return cfg
 
 
-def summary(cfg: dict) -> str:
+def summary(cfg: dict[str, Any]) -> str:
     return "\n".join(
         f"  {s['id']:<13} {cfg['slots'][s['id']]['cli']:<12} {cfg['slots'][s['id']].get('model') or '-'}"
         for s in signature()
@@ -190,7 +205,9 @@ def summary(cfg: dict) -> str:
     )
 
 
-def role_agent(role: str, lib, agent: str | None = None, model: str | None = None, interactive: bool | None = None):
+def role_agent(
+    role: str, lib: ModuleType, agent: str | None = None, model: str | None = None, interactive: bool | None = None
+) -> tuple[dict[str, Any], str | None]:
     """-> (agent dict, model) for a role: this launch's --agent/--model or $PJL_AGENT/$PJL_MODEL, else the saved choice;
     unset and on a terminal: ask now; unset without a terminal: NotConfigured."""
     cfg = load()
@@ -221,7 +238,7 @@ def role_agent(role: str, lib, agent: str | None = None, model: str | None = Non
     return a, model
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],

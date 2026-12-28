@@ -21,7 +21,8 @@ no progress record but an open "Claim: <benchmark> / <case>" issue (--claims, se
 and its Ledger row names who claimed it.  Contract files
 (videos, pictures, diffs) are copied from contributions/ to files/, only of types a browser does not run (see
 Site.copy()); a link to any other file goes to GitHub.  An explanation is shown inside its finding's page only (see
-Site.explanation()): a page of a contributor's own on this address could pass for one of the project's.  Writes CNAME and .nojekyll.
+Site.explanation()): a page of a contributor's own on this address could pass for one of the project's.
+Writes CNAME and .nojekyll.
 All markup is in site/templates.py, all styling in site/static/style.css, all script in site/static/site.js (the table)
 and site/static/hero.js (the home page hero).
 """
@@ -37,8 +38,10 @@ import shutil
 import sys
 import time
 import urllib.parse
+from collections.abc import Iterable
 from html import unescape
 from pathlib import Path
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -61,18 +64,18 @@ EXPLANATION_CSP = (
 )
 
 
-def duration(s) -> str:
+def duration(s: float | None) -> str:
     if s is None:
         return ""
     s = float(s)
     return f"{s:.0f} s" if s < 90 else f"{s / 60:.0f} min" if s < 5400 else f"{s / 3600:.1f} h"
 
 
-def agent_text(a: dict | None) -> str:
+def agent_text(a: dict[str, Any] | None) -> str:
     return " · ".join(x for x in ((a or {}).get("cli"), (a or {}).get("model")) if x) or "–"
 
 
-def bench_view(bid: str, b: dict) -> dict:
+def bench_view(bid: str, b: dict[str, Any]) -> dict[str, Any]:
     return {
         "id": bid,
         "name": b.get("name") or bid,
@@ -93,13 +96,13 @@ def bench_view(bid: str, b: dict) -> dict:
     }
 
 
-def short_label(x, limit=38) -> str:
+def short_label(x: object, limit: int = 38) -> str:
     """'robosuite 1.4.0 (pinned in ...)' -> 'robosuite 1.4.0': the text before the first bracket or semicolon."""
     t = re.split(r"\s*[(;]|\s+–\s+", str(x or ""))[0].strip().rstrip(",")
     return t if len(t) <= limit else t[: limit - 1].rstrip() + "…"
 
 
-def case_state(rec: dict | None, cn: dict | None) -> str:
+def case_state(rec: dict[str, Any] | None, cn: dict[str, Any] | None) -> str:
     """STATES from the registry's counters: a merged PR, else any PR sent (open, closed or not yet tracked), else a run."""
     if not rec or not cn or not cn["runs"]:
         return "not started"
@@ -109,7 +112,7 @@ def case_state(rec: dict | None, cn: dict | None) -> str:
 CLAIM_TITLE = re.compile(r"^\s*Claim:\s*(?P<b>[^/]+?)\s*/\s*(?P<c>.+?)\s*$", re.I)  # the "Claim a simulation" issue title
 
 
-def load_claims(path: Path | None, repo_url: str) -> list[dict]:
+def load_claims(path: Path | None, repo_url: str) -> list[dict[str, Any]]:
     """The open issues of this repository, as the GitHub REST API gives them (a JSON array, or one object per line:
     {number, title, html_url, user (login or {login}), state, pull_request}), reduced to the claims: open issues, not pull
     requests, titled "Claim: <benchmark> / <case>" by a plain GitHub user.  -> [{benchmark, case, title, user, url}]"""
@@ -137,16 +140,16 @@ def load_claims(path: Path | None, repo_url: str) -> list[dict]:
     return out
 
 
-def bench_order(items):
+def bench_order(items: Iterable[tuple[str, dict[str, Any]]]) -> list[tuple[str, dict[str, Any]]]:
     """Newest benchmark first (year, then name)."""
     return sorted(items, key=lambda kv: (-int(kv[1].get("year") or 0), str(kv[1].get("name") or kv[0]).lower()))
 
 
 class Site:
-    def __init__(self, root: Path, out: Path, repo_url: str, claims: list[dict] | None = None):
+    def __init__(self, root: Path, out: Path, repo_url: str, claims: list[dict[str, Any]] | None = None) -> None:
         self.root, self.out, self.repo_url = root, out, repo_url.rstrip("/")
         self.reg = R.Registry(root).load()
-        self.claims: dict[tuple, list[list[str]]] = {}  # (benchmark, case id) -> [[user, issue url], ...]
+        self.claims: dict[tuple[str, str], list[list[str]]] = {}  # (benchmark, case id) -> [[user, issue url], ...]
         self.claims_unmatched: list[str] = []
         for c in claims or []:
             cases = {
@@ -158,14 +161,14 @@ class Site:
             else:
                 self.claims.setdefault((c["benchmark"], cid), []).append([c["user"], c["url"]])
         self.copied: set[str] = set()
-        self.sent: list[dict] = []  # findings with an upstream PR, gathered by sim_pages() for examples()
+        self.sent: list[dict[str, Any]] = []  # findings with an upstream PR, gathered by sim_pages() for examples()
 
     def write(self, rel: str, text: str) -> None:
         p = self.out / rel
         p.parent.mkdir(parents=True, exist_ok=True)
         p.write_text(text, encoding="utf-8")
 
-    def framework(self, fid: str) -> dict:
+    def framework(self, fid: str) -> dict[str, Any]:
         return self.reg.frameworks.get(fid) or {"id": fid, "name": fid, "phases": [], "agent_signature": []}
 
     # ---------------------------------------------------------------- contract files
@@ -205,7 +208,7 @@ class Site:
             return None
         base = Path(link).parent
 
-        def ref(m):
+        def ref(m: re.Match[str]) -> str:
             path = m[2]
             if not path:  # a place in the explanation itself; a bare "#x" would mean the page around the frame
                 return m[1] + ("about:srcdoc" if m.string[m.end() : m.end() + 1] == "#" else "")
@@ -213,7 +216,7 @@ class Site:
                 return m[0]
             return m[1] + (self.file_href(os.path.normpath(base / path).replace(os.sep, "/"), root) or path)
 
-        def tag(m):
+        def tag(m: re.Match[str]) -> str:
             t = _REF_RE.sub(ref, m[0])
             if (
                 m[1].lower() == "a"
@@ -225,7 +228,7 @@ class Site:
 
         # the policy comes before anything of the file, so nothing in it can comment it out or precede it
         head = f'<!doctype html><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{EXPLANATION_CSP}">'
-        return head + "\n" + R._TAG_RE.sub(tag, doc)
+        return head + "\n" + R._TAG_RE.sub(tag, doc)  # noqa: SLF001  # a tag here is what the validator takes for one
 
     def file_href(self, link: str | None, root: str) -> str | None:
         """A record link -> an href: https URLs as they are; repository files copied to files/, or on GitHub when the site
@@ -244,7 +247,7 @@ class Site:
         return f"{root}files/{link}"
 
     # ---------------------------------------------------------------- per record
-    def strip(self, rec: dict | None) -> tuple[list[dict], str | None, str | None]:
+    def strip(self, rec: dict[str, Any] | None) -> tuple[list[dict[str, Any]], str | None, str | None]:
         """The phase strip of the latest run: one cell per manifest phase, then PR and Merged."""
         runs = (rec or {}).get("runs") or []
         if not runs:
@@ -257,9 +260,9 @@ class Site:
             ph = last.get(p["id"])
             st = (ph or {}).get("status")
             human = p.get("actor") == "human"
-            cls = {"done": "h" if human else "d", "running": "r", "waiting": "w", "failed": "f", "blocked": "f"}.get(st, "")
+            cls = {"done": "h" if human else "d", "running": "r", "waiting": "w", "failed": "f", "blocked": "f"}.get(st or "", "")
             ag = (ph or {}).get("agent") or {}
-            code = AGENT_CODE.get(ag.get("cli"), (ag.get("cli") or "")[:2]) if ph else ""
+            code = AGENT_CODE.get(ag.get("cli") or "", (ag.get("cli") or "")[:2]) if ph else ""
             out.append(
                 {
                     "short": p.get("short") or p["name"][:1],
@@ -274,8 +277,8 @@ class Site:
         out.append({"short": "M", "cls": "d" if merged else "", "code": "", "title": f"Merged upstream: {len(merged)}"})
         return out, fw.get("name"), fw.get("id")
 
-    def timeline(self, run: dict, fw: dict) -> list[dict]:
-        every: dict[str, list] = {}
+    def timeline(self, run: dict[str, Any], fw: dict[str, Any]) -> list[dict[str, Any]]:
+        every: dict[str, list[dict[str, Any]]] = {}
         for ph in run.get("phases", []):
             every.setdefault(ph["phase"], []).append(ph)
         out = []
@@ -289,18 +292,18 @@ class Site:
                 "waiting": "w",
                 "failed": "f",
                 "blocked": "f",
-            }.get(st, "w")
+            }.get(st or "", "w")
             # a phase that ran more than once shows each outcome in order, and the total time
             vals = [str((x.get("outcome") or x.get("status")) if x.get("status") == "done" else x.get("status")) for x in all_]
             val = (" → ".join(vals) if vals else "not reached").replace("_", " ")
-            secs = [x.get("duration_s") for x in all_]
+            secs: list[Any] = [x.get("duration_s") for x in all_]
             dur = duration(sum(secs)) if secs and None not in secs else ""  # no total when one run's time is unknown
             out.append(
                 {
                     "label": p["name"],
                     "cls": cls,
                     "value": f"{val}{' · ' + dur if dur else ''}",
-                    "agent": agent_text((ph or {}).get("agent")) if ph else "–",
+                    "agent": agent_text(ph.get("agent")) if ph else "–",
                 }
             )
         prs = [f["upstream_pr"] for f in run.get("findings", []) if f.get("upstream_pr")]
@@ -317,7 +320,7 @@ class Site:
         return out
 
     # ---------------------------------------------------------------- build
-    def build(self) -> dict:
+    def build(self) -> dict[str, Any]:
         t0 = time.monotonic()
         if self.out.exists():
             shutil.rmtree(self.out)
@@ -332,7 +335,7 @@ class Site:
             " · ".join(f"{p.get('short') or p['name'][:1]} {p['name']}" for _, m in fws[:1] for p in m.get("phases", []))
             + " · PR upstream PR · M merged"
         )
-        idx = {
+        idx: dict[str, Any] = {
             "states": states,
             "benchmarks": [],
             "suites": [],
@@ -343,15 +346,24 @@ class Site:
         }
         n_claimed = 0
         suite_i: dict[str, int] = {}
-        counts = {s: 0 for s in states}
-        totals = dict(simulations=0, benchmarks=0, findings=0, verified=0, prs=0, prs_merged=0, cases_pr=0, cases_verified=0)
+        counts = dict.fromkeys(states, 0)
+        totals = {
+            "simulations": 0,
+            "benchmarks": 0,
+            "findings": 0,
+            "verified": 0,
+            "prs": 0,
+            "prs_merged": 0,
+            "cases_pr": 0,
+            "cases_verified": 0,
+        }
         hero, bench_rows = [], []
-        bstats = dict(benchmarks=0, started=0, verified=0, merged=0)
+        bstats = {"benchmarks": 0, "started": 0, "verified": 0, "merged": 0}
         order = bench_order(self.reg.benchmarks.items())
         for bi, (bid, b) in enumerate(order):
             bv = bench_view(bid, b)
             idx["benchmarks"].append([bid, bv["name"], bv["engine_short"], 1 if bv["engine_closed"] else 0, bv["website"]])
-            seen, rows, bcount, bver, bsent, bmerged = set(), [], {s: 0 for s in states}, 0, 0, 0
+            seen, rows, bcount, bver, bsent, bmerged = set(), [], dict.fromkeys(states, 0), 0, 0, 0
             for c in b.get("cases") or []:
                 cid = str(c.get("id"))
                 if cid in seen:
@@ -401,9 +413,9 @@ class Site:
                 idx["rows"].append([bi, cid, suite_i[s], states.index(st), 1 if rec else 0])
                 if claim:
                     idx["claims"][ri] = claim
-                if rec:
+                if rec and n:
                     idx["detail"][ri] = {
-                        "fw": fw_index.get(fw_id),
+                        "fw": fw_index.get(fw_id or ""),
                         "strip": [[p["short"], p["cls"], p["code"], p["title"]] for p in strip],
                         "n": [n["findings"], n["verified"], n["prs"], n["prs_merged"]],
                     }
@@ -482,7 +494,7 @@ class Site:
             "claims": {"shown": n_claimed, "unmatched": self.claims_unmatched},
         }
 
-    def examples(self, root: str) -> list[dict]:
+    def examples(self, root: str) -> list[dict[str, Any]]:
         """The findings sent upstream that have before/after videos, oldest PR first (upstream_pr.created_at), each PR
         once.  -> [{b, case, f, href (finding page), pr, videos [{label, href}]}]"""
         out, seen = [], set()
@@ -500,13 +512,13 @@ class Site:
                 out.append({**x, "pr": pr, "videos": videos})
         return out
 
-    def leaderboard(self) -> list[dict]:
+    def leaderboard(self) -> list[dict[str, Any]]:
         """Upstream PRs per GitHub user, counted as the registry's counters count them: once per URL; merged when its
         state is "merged"; sent whatever its state (a PR closed without merging is sent, not merged).  A PR belongs to its
         recorded opener (upstream_pr.author, which tools/track_prs.py reads from GitHub), else to the finding's
         contributor, else to the run's.  -> [{rank, handle, href, sent, merged, cases}], sorted by merged, then sent
         (descending), then handle; equal (merged, sent) share a rank."""
-        prs: dict[str, dict] = {}
+        prs: dict[str, dict[str, Any]] = {}
         for (bid, cid), rec in sorted(self.reg.progress.items()):
             for run in rec.get("runs") or []:
                 for f in run.get("findings") or []:
@@ -518,7 +530,7 @@ class Site:
                     if pr.get("author") or not x["read"]:  # what the tracker read is kept against a mention without it
                         x.update(who=who, state=pr.get("state"), read=bool(pr.get("author")))
                     x["cases"].add((bid, cid))
-        users: dict[str, dict] = {}
+        users: dict[str, dict[str, Any]] = {}
         for x in prs.values():
             u = users.setdefault(x["who"], {"handle": x["who"], "sent": 0, "merged": 0, "cases": set()})
             u["sent"] += 1
@@ -543,13 +555,13 @@ class Site:
             if not any((r.get("framework") or {}).get("id") == fid for r in rec.get("runs") or []):
                 continue
             b = self.reg.benchmarks.get(bid) or {}
-            c = next((x for x in b.get("cases") or [] if str(x.get("id")) == str(cid)), {})
+            c: dict[str, Any] = next((x for x in b.get("cases") or [] if str(x.get("id")) == str(cid)), {})
             out.append(
                 f"{short_label(b.get('simulator') or bid)} {c.get('name') or cid} on {short_label(b.get('engine') or '?')}"
             )
         return out
 
-    def fw_view(self, fid: str, m: dict) -> dict:
+    def fw_view(self, fid: str, m: dict[str, Any]) -> dict[str, Any]:
         c, imp = m.get("contract") or {}, m.get("improvement") or {}
         hv = c.get("human_verification") or {}
         names = {p["id"]: p["name"] for p in m.get("phases", [])}
@@ -580,7 +592,7 @@ class Site:
             "ran_on": self.ran_on(fid),
         }
 
-    def sim_pages(self, bid: str, bv: dict, row: dict) -> None:
+    def sim_pages(self, bid: str, bv: dict[str, Any], row: dict[str, Any]) -> None:
         rec, root = row["rec"], "../../"
         case = {"id": row["case"], "description": row["description"]}
         sim_href = f"sim/{bid}/{R.slug(row['case'])}.html"
@@ -607,7 +619,7 @@ class Site:
             for f in run.get("findings", []):
                 fhref = f"sim/{bid}/{R.slug(row['case'])}/{run['id']}/{f['id']}.html"
                 finds.append({**f, "href": fhref, "hv": f.get("human_verification"), "pr": f.get("upstream_pr")})
-                self.finding_page(bid, bv, case, sim_href, run, f, fhref)
+                self.finding_page(bv, case, sim_href, run, f, fhref)
                 if (f.get("upstream_pr") or {}).get("url"):
                     self.sent.append({"b": bv, "case": row["case"], "f": f, "href": fhref})
             runs.append(
@@ -646,7 +658,9 @@ class Site:
             ),
         )
 
-    def finding_page(self, bid, bv, case, sim_href, run, f, fhref) -> None:
+    def finding_page(
+        self, bv: dict[str, Any], case: dict[str, Any], sim_href: str, run: dict[str, Any], f: dict[str, Any], fhref: str
+    ) -> None:
         root = "../" * fhref.count("/")
         vids = f.get("videos") or {}
         made = vids.get("made_with")
@@ -672,7 +686,7 @@ class Site:
             ) + "Made with the framework's demo correction, not yet with the correction sent upstream."
         ex = f.get("explanation")
         doc = self.explanation(ex, root)
-        if doc is not None:  # where the explanation used to be: links to it that were shared still lead somewhere
+        if ex and doc is not None:  # where the explanation used to be: links to it that were shared still lead somewhere
             up = "../" * len(Path("files", ex).parent.parts)
             self.write(f"files/{os.path.normpath(ex)}", T.moved_page(up + urllib.parse.quote(fhref)))
         cor = dict(f.get("correction") or {})
@@ -695,7 +709,7 @@ class Site:
                     "correction": cor or None,
                     "pr": f.get("upstream_pr"),
                     "contributor": f.get("contributor"),
-                    "links": [{"label": l["label"], "href": self.file_href(l["href"], root)} for l in f.get("links") or []],
+                    "links": [{"label": x["label"], "href": self.file_href(x["href"], root)} for x in f.get("links") or []],
                 },
                 root,
             ),
@@ -711,20 +725,20 @@ def single_file(out: Path, rel: str, dest: Path) -> int:
     html = page.read_text(encoding="utf-8")
     here = page.parent
     css = (out / "static/style.css").read_text(encoding="utf-8")
-    html = re.sub(r'<link rel="stylesheet" href="[^"]*static/style\.css">', lambda m: f"<style>{css}</style>", html)
+    html = re.sub(r'<link rel="stylesheet" href="[^"]*static/style\.css">', lambda _m: f"<style>{css}</style>", html)
 
-    def script(m):
+    def script(_m: re.Match[str]) -> str:
         js = (out / "static/site.js").read_text(encoding="utf-8").replace("</script", "<\\/script")
         return f'<script data-root="">window.__SS2R_SINGLE__=true;\n{js}</script>'
 
-    def hero_script(m):
+    def hero_script(_m: re.Match[str]) -> str:
         return "<script>" + (out / "static/hero.js").read_text(encoding="utf-8").replace("</script", "<\\/script") + "</script>"
 
     def data_uri(target: Path) -> str:
         mt = mimetypes.guess_type(target.name)[0] or "application/octet-stream"
         return f"data:{mt};base64,{base64.b64encode(target.read_bytes()).decode()}"
 
-    def media(m):
+    def media(m: re.Match[str]) -> str:
         attr, ref = m.group(1), m.group(2)
         target = (here / ref).resolve()
         if ("/files/" in ref or ref.startswith("files/")) and target.is_file():
@@ -738,7 +752,7 @@ def single_file(out: Path, rel: str, dest: Path) -> int:
         html,
     )  # an explanation in its frame
 
-    def anchor(m):
+    def anchor(m: re.Match[str]) -> str:
         ref = m.group(1)
         if re.match(r"^(?:[a-zA-Z][\w+.-]*:|//|#)", ref):
             return m.group(0)
@@ -760,7 +774,7 @@ def single_file(out: Path, rel: str, dest: Path) -> int:
     return dest.stat().st_size
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],

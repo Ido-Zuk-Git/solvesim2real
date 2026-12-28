@@ -19,9 +19,11 @@ Version run: B (--base, a diff against the pinned commit; default pjl/current.di
 "none", or a missing / empty / whitespace-only file, means the pinned commit) is applied first, then FILE (--diff,
 made against B) on top.  Parent (any python3): exports the pinned commit of the clone (cached under $PJL_TMP, default
 sim/.exports in the workspace, as <package>-<c>-<kb>-<kd>: c = first 12 hex of the commit, kb = first 16 hex of
-sha256(B) or "pinned", kd = first 16 of sha256(FILE) or "nodiff"), applies B and FILE (each checked with `git apply --check` first),
+sha256(B) or "pinned", kd = first 16 of sha256(FILE) or "nodiff"), applies B and FILE (each checked with
+`git apply --check` first),
 waits for a free slot (at most $PJL_SLOTS, default 1, heavy jobs of run.py/video.py run at once machine-wide: flock on
-$PJL_SLOT_DIR/slot_<i>.lock, default <system temp directory>/pjl-slots, released when the tool exits), then re-executes itself with the
+$PJL_SLOT_DIR/slot_<i>.lock, default <system temp directory>/pjl-slots, released when the tool exits), then
+re-executes itself with the
 version's python, passing --base on, under pjl/capped.sh (cap $PJL_CAP_SIM, default 4G) with PYTHONPATH,
 SIM_ROOT_<PACKAGE> and PJL_SIM_ROOT pointing at the export.  Refuses to start if MemAvailable < $PJL_MIN_FREE_MB
 (default 4096).  Child: checks the simulator package came from the export and the engine is the version's
@@ -104,7 +106,7 @@ def version() -> dict:
     try:
         v = json.loads(f.read_text())
     except ValueError as e:
-        raise VersionError(f"{f}: not valid JSON ({e}); re-run the uplift")
+        raise VersionError(f"{f}: not valid JSON ({e}); re-run the uplift") from e
     missing = [k for k in FIELDS if not v.get(k)]
     if missing:
         raise VersionError(f"{f}: missing fields {missing}; re-run the uplift")
@@ -207,8 +209,8 @@ def get_export(v, base: Path | None, diff: Path | None) -> Path:
                 not (plain / MARKER).stat().st_mode & 0o222
             )  # then a writable file is not the commit's: something was built there
 
-            def link(src, dst):
-                if not sealed or not os.stat(src).st_mode & 0o222:
+            def link(src, dst) -> None:
+                if not sealed or not Path(src).stat().st_mode & 0o222:
                     os.link(src, dst)
 
             shutil.copytree(plain, tmp, symlinks=True, copy_function=link, ignore=shutil.ignore_patterns(MARKER, "__pycache__"))
@@ -223,7 +225,7 @@ def get_export(v, base: Path | None, diff: Path | None) -> Path:
         (tmp / MARKER).write_text(commit + "\n")
         (tmp / MARKER).chmod(0o444)
         try:
-            os.rename(tmp, dest)
+            Path(tmp).rename(dest)
         except OSError:  # a concurrent run completed the same export first: use theirs
             if not (dest / MARKER).exists():
                 raise
@@ -349,7 +351,7 @@ def parent(a, v) -> int:
             d.update(wall_s=round(wall_s, 2), peak_rss_mb=peak_mb)
             rj.write_text(json.dumps(d, indent=1, sort_keys=True))
             lines = out.splitlines()
-            i = max(i for i, l in enumerate(lines) if l.startswith("{"))
+            i = max(i for i, line in enumerate(lines) if line.startswith("{"))
             lines[i] = json.dumps(d, sort_keys=True)
             out = "\n".join(lines) + "\n"
         except (OSError, ValueError):

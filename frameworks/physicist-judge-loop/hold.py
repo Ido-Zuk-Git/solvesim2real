@@ -11,6 +11,8 @@ reviews the changed fix like a new one, and the human sees a new card.  The word
 published.
 """
 
+from __future__ import annotations
+
 import argparse
 import re
 import shutil
@@ -20,7 +22,7 @@ from pathlib import Path
 KEEP = ("fix.md", "fix.diff", "send.diff", "current.diff", "send_card.html")  # copied; the review and the reply are moved
 
 
-def hold(pjl, fix):
+def hold(pjl: Path, fix: str) -> int:
     """-> the number of this hold; ValueError when the fix is not held with a reason."""
     fd = Path(pjl) / "fixes" / fix
     if not re.fullmatch(r"[\w.-]+-F\d\d", fix) or not fd.is_dir():
@@ -31,7 +33,8 @@ def hold(pjl, fix):
     said = [
         m
         for m in (
-            re.match(r"(SEND|HOLD)\s+\S+\s*(?::\s*(.*))?$", l.strip()) for l in reply.read_text(encoding="utf-8").splitlines()
+            re.match(r"(SEND|HOLD)\s+\S+\s*(?::\s*(.*))?$", line.strip())
+            for line in reply.read_text(encoding="utf-8").splitlines()
         )
         if m
     ]
@@ -63,7 +66,7 @@ def hold(pjl, fix):
     return n
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],

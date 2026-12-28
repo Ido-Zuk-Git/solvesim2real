@@ -93,7 +93,7 @@ class FinalMessage(unittest.TestCase):
     def test_large_stream_is_parsed_without_holding_raw(self):
         def lines():
             yield '{"type":"system","subtype":"init"}\n'
-            for i in range(200_000):
+            for _ in range(200_000):
                 yield '{"type":"assistant","message":{"content":"' + ("x" * 50) + '"}}\n'
             yield '{"type":"result","result":"streamed answer","total_cost_usd":0.25,"usage":{"output_tokens":2}}\n'
 

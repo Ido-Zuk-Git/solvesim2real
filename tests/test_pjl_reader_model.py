@@ -78,7 +78,7 @@ class ReaderNullModel(unittest.TestCase):
         reader = load("reader_under_test2", self.ws / "pjl" / "reader.py")
         ch = reader.choose_agents()
         lib = ch.shared()
-        a, model = reader.reader_agent(ch, lib, "claude-code", "sonnet")
+        _a, model = reader.reader_agent(ch, lib, "claude-code", "sonnet")
         self.assertEqual(model, "sonnet")
 
 

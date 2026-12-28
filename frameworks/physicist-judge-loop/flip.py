@@ -3,35 +3,39 @@
 result?
 flip.py --out DIR --push NAME=P.diff [--push ...] --seeds 0-9: which of these changes decide the result at all?
 
-With --fix it runs the scene as is, with the correction and with each harmless change, on the same seeds, and counts the seeds whose
-result flips (success to failure, or failure to success; both count the same).  A correction matters only if it flips
+With --fix it runs the scene as is, with the correction and with each harmless change, on the same seeds, and counts the seeds
+whose result flips (success to failure, or failure to success; both count the same).  A correction matters only if it flips
 clearly more results than a harmless change does: one-sided Fisher exact test, p < 0.05, and at least 3 flips.  A harmless
 change moves the same parameters by an amount within their real uncertainty (about 5 %, one diff up and one down), so it
 shows how easily this scene flips for no good reason.
 
-  --seeds 0-9,12        the seeds.  With --fix it looks after every 10 pairs per scene and stops as soon as the answer is `flips` at the
-                        stricter p < 0.005 (false alarms stay under 5 %), or, before any harmless run, when the correction left the
-                        first 10 pairs of every scene bit-identical (`no effect`); --all runs every seed
-  --push NAME=P.diff    no verdict, only a count per change and the seeds it changed: the scene as is and with each change (to compare corrections, or to search)
+  --seeds 0-9,12        the seeds.  With --fix it looks after every 10 pairs per scene and stops as soon as the answer is `flips`
+                        at the stricter p < 0.005 (false alarms stay under 5 %), or, before any harmless run, when the
+                        correction left the first 10 pairs of every scene bit-identical (`no effect`); --all runs every seed
+  --push NAME=P.diff    no verdict, only a count per change and the seeds it changed: the scene as is and with each change (to
+                        compare corrections, or to search)
   --base B              passed to the run command (default: its own default, the current version)
   --scene LABEL=CMD     a scene to run, repeatable: CMD is a run command that takes --seed, --out, --diff and --no-log
-                        (default: scene=$RUN of SCENE.md; add its variants here).  LABEL=CMD@0-6,9 gives it seeds of its own instead
-                        of --seeds: one pooled verdict over variants whose unused seeds differ
+                        (default: scene=$RUN of SCENE.md; add its variants here).  LABEL=CMD@0-6,9 gives it seeds of its own
+                        instead of --seeds: one pooled verdict over variants whose unused seeds differ
   --success EXPR        METRIC>=X or METRIC<=X on scene_metrics (default success>=1)
   --repeats N           runs per seed and side, the majority decides (default 1; `repeats` of pjl/config.json when
                         sim/version.json says the simulator is not deterministic)
   --jobs N              runs at once (default $PJL_SLOTS, else 1)
-  --fresh               make every run again: for a check of someone else's test.  Otherwise a run that any role has already finished (same command, seed, diff,
-                        base, scene code and simulator version) is taken from pjl/cache/runs/; the result says
-                        how many were
+  --fresh               make every run again: for a check of someone else's test.  Otherwise a run that any role has already
+                        finished (same command, seed, diff, base, scene code and simulator version) is taken from
+                        pjl/cache/runs/; the result says how many were
 
-Run it from the workspace root.  The diffs are copied to DIR/inputs/ first and the copies are run, so they may be edited meanwhile;
+Run it from the workspace root.  The diffs are copied to DIR/inputs/ first and the copies are run, so they may be edited
+meanwhile;
 when the scene's code or the base changes during the test, the runs it touches are errors.
-Writes DIR/flips.json and DIR/flips.md (--push: pushes.json, pushes.md), and prints the result.  Verdict: `flips`, `does not flip` (no more flips
+Writes DIR/flips.json and DIR/flips.md (--push: pushes.json, pushes.md), and prints the result.
+Verdict: `flips`, `does not flip` (no more flips
 than a harmless change, on at least 10 pairs), `unclear` (add seeds), `no effect` (the correction left every run
 bit-identical: it edits something these scenes do not use, so it was not tested), `no control` (it flips results, but every
 harmless change left every run bit-identical, e.g. 5 % on a limit that never binds: pass one that moves the same physical
-quantity through another parameter; with several scenes, those without a control are not counted), `incomplete` (a run failed: `errors`).
+quantity through another parameter; with several scenes, those without a control are not counted), `incomplete` (a run
+failed: `errors`).
 Exit 0 with a verdict, 1 when incomplete, 2 on bad arguments, or when another flip.py is writing to DIR.
 """
 
@@ -47,18 +51,21 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from collections.abc import Collection, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
-from inputs import digest  # noqa: E402
+from inputs import digest
 
 MIN_PAIRS, MIN_FLIPS, ALPHA, ALPHA_EARLY = 10, 3, 0.05, 0.005
 STORE = Path(__file__).resolve().parent / "cache" / "runs"
+Results = dict[tuple[str, int], dict[str, bool | None]]  # {(scene, seed): {side: success, None = a run failed}}
 
 
-def parse_seeds(text):
-    out = []
+def parse_seeds(text: str) -> list[int]:
+    out: list[int] = []
     for part in text.split(","):
         p = part.strip()
         if not p:
@@ -73,7 +80,7 @@ def parse_seeds(text):
     return sorted(set(out))
 
 
-def parse_scene(text, seeds):
+def parse_scene(text: str, seeds: list[int] | None) -> tuple[str, str, list[int]]:
     """LABEL=CMD or LABEL=CMD@SEEDS -> (label, command, seeds)."""
     label, _, cmd = text.partition("=")
     m = re.fullmatch(r"(.*\S)\s*@([\d,\s-]+)", cmd)
@@ -86,25 +93,25 @@ def parse_scene(text, seeds):
     return label, cmd, seeds
 
 
-def rounds_of(seeds):
+def rounds_of(seeds: dict[str, list[int]]) -> list[list[tuple[str, int]]]:
     """{scene: [seeds]} -> [[(scene, seed), ...]]: round i holds the i-th seed of every scene that has one."""
     return [[(s, v[i]) for s, v in seeds.items() if i < len(v)] for i in range(max(map(len, seeds.values())))]
 
 
-def parse_success(text):
+def parse_success(text: str) -> tuple[str, str, float]:
     m = re.fullmatch(r"\s*([\w.]+)\s*(>=|<=)\s*(-?[\d.eE+-]+)\s*", text)
     if not m:
         raise ValueError(f"--success must look like METRIC>=X or METRIC<=X (got '{text}')")
     return m.group(1), m.group(2), float(m.group(3))
 
 
-def fisher(f, n, g, m):
+def fisher(f: int, n: int, g: int, m: int) -> float:
     """P(at least f of the flips fall on the fix side | f+g flips in n+m pairs), one-sided."""
     k, total = f + g, math.comb(n + m, f + g)
     return sum(math.comb(n, i) * math.comb(m, k - i) for i in range(f, min(n, k) + 1) if k - i <= m) / total
 
 
-def decide(f, n, g, m):
+def decide(f: int, n: int, g: int, m: int) -> tuple[str, float | None]:
     """-> (verdict, p): f flips in n pairs with the correction, g in m pairs with a harmless change."""
     if not n or not m:
         return "incomplete", None
@@ -116,31 +123,32 @@ def decide(f, n, g, m):
     return "unclear", p
 
 
-def scene_md_run(ws):
+def scene_md_run(ws: Path) -> str | None:
     """$RUN as `## commands` of SCENE.md defines it."""
     f = ws / "SCENE.md"
     m = re.search(r'^RUN=(["\']?)(.+?)\1\s*(?:#.*)?$', f.read_text(encoding="utf-8"), re.M) if f.is_file() else None
     return m.group(2) if m else None
 
 
-def sha(p):
+def sha(p: Path | None) -> str | None:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest() if p else None
 
 
-def job_key(job):
+def job_key(job: dict[str, Any]) -> str:
     """What the run's result depends on: not its folder, nor the names of the diff and base files."""
     return hashlib.sha256(json.dumps([job["run"], job["seed"], job["rep"], sha(job["diff"]), job["inputs"]]).encode()).hexdigest()
 
 
-def finished(key):
+def finished(key: str) -> dict[str, Any] | None:
     """The record of the same run made earlier by any role, or None."""
     try:
-        return json.loads((STORE / f"{key}.json").read_text())
+        rec: dict[str, Any] = json.loads((STORE / f"{key}.json").read_text())
+        return rec
     except (OSError, ValueError):
         return None
 
 
-def run_one(job):
+def run_one(job: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
     """-> (record, None) or (None, error).  A run is kept only once it has ended well, on the inputs its key names."""
     key = job_key(job)
     d, old = job["dir"], None if job["fresh"] else finished(key)
@@ -151,7 +159,7 @@ def run_one(job):
         job["reused"] = True
         return old, None
     try:
-        r = subprocess.run(job["cmd"], text=True, capture_output=True)
+        r = subprocess.run(job["cmd"], text=True, capture_output=True, check=False)
     except OSError as e:
         return None, f"cannot start: {e}"
     if r.returncode or not (d / "run.json").is_file():
@@ -165,23 +173,23 @@ def run_one(job):
     fd, tmp = tempfile.mkstemp(dir=STORE, suffix=".tmp")
     with os.fdopen(fd, "w") as f:
         f.write(json.dumps(rec))
-    os.replace(tmp, STORE / f"{key}.json")
+    Path(tmp).replace(STORE / f"{key}.json")
     return rec, None
 
 
-def summarise(results, harmless, inert=()):
+def summarise(results: Results, harmless: list[str], inert: Collection[tuple[str, str]] = ()) -> dict[str, Any]:
     """results: {(scene, seed): {side: True/False/None}} -> the counts and the verdict (None = a run failed).
     inert: the (side, scene) whose every run has the state hash of the run as is.  A scene where the correction or every
     harmless change is inert proves nothing about it, so only the other scenes are compared."""
 
-    def count(side, scenes):
+    def count(side: str, scenes: list[str]) -> dict[str, int]:
         up = down = n = 0
         for (scene, _), r in results.items():
             if scene not in scenes or r.get("as_is") is None or r.get(side) is None:
                 continue
             n += 1
-            up += r[side] and not r["as_is"]
-            down += r["as_is"] and not r[side]
+            up += bool(r[side] and not r["as_is"])
+            down += bool(r["as_is"] and not r[side])
         return {"pairs": n, "flips": up + down, "success_to_failure": down, "failure_to_success": up}
 
     scenes = list(dict.fromkeys(k[0] for k in results))
@@ -224,7 +232,7 @@ def summarise(results, harmless, inert=()):
     return {"verdict": verdict, "p": p, "line": line, "fix": fix, "harmless": harm}
 
 
-def inert_sides(hashes):
+def inert_sides(hashes: dict[tuple[str, str], list[str | None]]) -> list[tuple[str, str]]:
     """The (side, scene) pairs whose non-empty, complete state hashes match `as_is`."""
     return [
         (s, c)
@@ -233,9 +241,17 @@ def inert_sides(hashes):
     ]
 
 
-def report_pushes(a, sides, results, inert, errors, scenes, kept):
+def report_pushes(
+    a: argparse.Namespace,
+    sides: dict[str, Path | None],
+    results: Results,
+    inert: list[tuple[str, str]],
+    errors: list[str],
+    scenes: dict[str, str],
+    kept: str,
+) -> int:
     """One row per change: how many results it flips, and which way.  No verdict: a harmless control comes later, with --fix."""
-    rows = []
+    rows: list[dict[str, Any]] = []
     for name in [s for s in sides if s != "as_is"]:
         ran = {k: r for k, r in results.items() if r["as_is"] is not None and r[name] is not None}
         got = [(r["as_is"], r[name]) for r in ran.values()]
@@ -246,8 +262,8 @@ def report_pushes(a, sides, results, inert, errors, scenes, kept):
                 "push": name,
                 "diff": str(sides[name]),
                 "pairs": len(got),
-                "success_to_failure": sum(x and not y for x, y in got),
-                "failure_to_success": sum(y and not x for x, y in got),
+                "success_to_failure": sum(bool(x and not y) for x, y in got),
+                "failure_to_success": sum(bool(y and not x) for x, y in got),
                 "changed_seeds": {c: v for c, v in changed.items() if v},
                 "changes_nothing_in": dead,
             }
@@ -259,9 +275,11 @@ def report_pushes(a, sides, results, inert, errors, scenes, kept):
         "| push | pairs | success to failure | failure to success | changed seeds | |",
         "|---|---|---|---|---|---|",
     ]
-    seeds = lambda r: (
-        "; ".join((f"{c}: " if len(scenes) > 1 else "") + ", ".join(map(str, v)) for c, v in r["changed_seeds"].items()) or "none"
-    )
+
+    def seeds(r: dict[str, Any]) -> str:
+        changed = r["changed_seeds"].items()
+        return "; ".join((f"{c}: " if len(scenes) > 1 else "") + ", ".join(map(str, v)) for c, v in changed) or "none"
+
     lines += (
         [
             f"| {r['push']} | {r['pairs']} | {r['success_to_failure']} | {r['failure_to_success']} | {seeds(r)} | "
@@ -287,7 +305,7 @@ def report_pushes(a, sides, results, inert, errors, scenes, kept):
     return 1 if errors else 0
 
 
-def main():
+def main() -> int:  # noqa: C901
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],
@@ -312,7 +330,7 @@ def main():
         seeds, (metric, op, limit) = None if a.seeds is None else parse_seeds(a.seeds), parse_success(a.success)
         if not a.scene and not scene_md_run(ws):
             raise ValueError("no run command: give --scene LABEL=CMD")
-        scenes = [parse_scene(s, seeds) for s in a.scene or [f"scene={scene_md_run(ws)}"]]
+        parsed = [parse_scene(s, seeds) for s in a.scene or [f"scene={scene_md_run(ws)}"]]
         if bool(pushes) == bool(a.fix and a.harmless) or (pushes and (a.fix or a.harmless)):
             raise ValueError("give either --fix with --harmless, or --push")
         if len({n for n, _ in pushes} - {"", "as_is"}) < len(pushes):
@@ -340,7 +358,7 @@ def main():
                     raise ValueError(f"pjl/config.json repeats must be >= 1 (got {raw!r})") from None
         if a.repeats < 1:
             raise ValueError(f"--repeats must be >= 1 (got {a.repeats})")
-        if len({s[0] for s in scenes}) < len(scenes):
+        if len({s[0] for s in parsed}) < len(parsed):
             raise ValueError("two scenes have the same label")
         if missing:
             raise ValueError(f"no such diff: {', '.join(missing)}")
@@ -349,26 +367,26 @@ def main():
     except ValueError as e:
         print(f"flip.py: {e}", file=sys.stderr)
         return 2
-    seeds_of, scenes = {label: s for label, _, s in scenes}, [(label, cmd) for label, cmd, _ in scenes]
+    seeds_of, scenes = {label: s for label, _, s in parsed}, [(label, cmd) for label, cmd, _ in parsed]
     if not pushes and sum(map(len, seeds_of.values())) < MIN_PAIRS:
         print(
             f"flip.py: warning: fewer than {MIN_PAIRS} pairs: `does not flip` is not possible, only `flips` or `unclear`",
             file=sys.stderr,
         )
-    sides = {
+    sides: dict[str, Path | None] = {
         "as_is": None,
         **({n: Path(p) for n, p in pushes} or {"fix": a.fix, **{f"harmless{i}": h for i, h in enumerate(a.harmless, 1)}}),
     }
     (a.out / "inputs").mkdir(parents=True, exist_ok=True)
-    lock = open(a.out / ".lock", "a")  # held until this process ends
+    lock = (a.out / ".lock").open("a")  # held until this process ends
     try:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
     except OSError:
         print(f"flip.py: another flip.py is writing to {a.out}: give this test an --out of its own", file=sys.stderr)
         return 2
 
-    def frozen(p, name):
-        copy = a.out / "inputs" / f"{name.replace('/', '_')}.diff"
+    def frozen(p: str | Path, name: str) -> Path:
+        copy: Path = a.out / "inputs" / f"{name.replace('/', '_')}.diff"
         if not (copy.exists() and copy.samefile(p)):
             shutil.copyfile(p, copy)
         return copy
@@ -377,12 +395,12 @@ def main():
     base_arg = str(frozen(a.base, "_base")) if a.base and Path(a.base).is_file() else a.base
     base = Path(base_arg or "pjl/current.diff")
 
-    def inputs_of(run):
+    def inputs_of(run: str) -> list[str]:
         return [digest(ws, [run]), hashlib.sha256(base.read_bytes() if base.is_file() else (a.base or "").encode()).hexdigest()]
 
     inputs = {label: inputs_of(run) for label, run in scenes}
 
-    def jobs_of(pairs):
+    def jobs_of(pairs: Iterable[tuple[str, int]]) -> Iterator[dict[str, Any]]:
         for label, seed in pairs:
             for side, diff in sides.items():
                 for rep in range(a.repeats):
@@ -411,10 +429,13 @@ def main():
                         ],
                     }
 
-    votes, errors, hashes, made, reused = {}, [], {}, 0, 0
+    votes: dict[tuple[str, int], dict[str, list[bool | None]]] = {}
+    errors: list[str] = []
+    hashes: dict[tuple[str, str], list[str | None]] = {}
+    made = reused = 0
 
-    def tally():
-        res = {k: {s: None if None in v else sum(v) * 2 > len(v) for s, v in r.items()} for k, r in votes.items()}
+    def tally() -> tuple[Results, list[tuple[str, str]]]:
+        res = {k: {s: None if None in v else sum(map(bool, v)) * 2 > len(v) for s, v in r.items()} for k, r in votes.items()}
         return res, inert_sides(hashes)
 
     rounds, done, early = rounds_of(seeds_of), 0, False
@@ -423,11 +444,12 @@ def main():
     ):  # a run of an earlier test in this folder must not look like one of this test
         (job["dir"] / "run.json").unlink(missing_ok=True)
     harmless = [s for s in sides if s.startswith("harmless")] if not pushes else []
+    results, inert = tally()
     with ThreadPoolExecutor(a.jobs) as ex:
 
-        def do(jobs):
+        def do(jobs: list[dict[str, Any]]) -> None:
             nonlocal made, reused
-            for job, (rec, err) in zip(jobs, ex.map(run_one, jobs)):
+            for job, (rec, err) in zip(jobs, ex.map(run_one, jobs), strict=False):
                 x = None if rec is None else rec.get("scene_metrics", {}).get(metric)
                 if x is None:
                     errors.append(f"{job['dir']}: {err or f'no scene metric {metric}'}")
@@ -461,8 +483,8 @@ def main():
     out = summarise(results, harmless, inert)
     if out["verdict"] == "no effect":
         out["line"] = (
-            f"the correction left all {out['fix']['pairs']} runs bit-identical: it edits something these scenes do not use: no effect"
-            + (" (no harmless run was made)" if early else "")
+            f"the correction left all {out['fix']['pairs']} runs bit-identical: "
+            "it edits something these scenes do not use: no effect" + (" (no harmless run was made)" if early else "")
         )
     out.update(
         stopped_early=early,

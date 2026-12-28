@@ -1,7 +1,8 @@
 """Rendering helpers for logged runs (used by video.py): frame renderer, cameras, labels.
 
 States are replayed from the log (qpos, qvel, act, ctrl, warm start) with mj_forward, so any row of any
-logged run can be rendered without re-running the case (the re-solved contacts/forces equal the logged ones).  Needs MUJOCO_GL=egl, or cgl on macOS (set automatically if unset).
+logged run can be rendered without re-running the case (the re-solved contacts/forces equal the logged ones).
+Needs MUJOCO_GL=egl, or cgl on macOS (set automatically if unset).
 """
 
 from __future__ import annotations
@@ -11,14 +12,11 @@ import sys
 
 os.environ.setdefault("MUJOCO_GL", "cgl" if sys.platform == "darwin" else "egl")
 
+import mujoco
 import numpy as np
+import rlr_log as RL
 from matplotlib import font_manager
 from PIL import Image, ImageDraw, ImageFont
-
-import mujoco
-
-import rlr_log as RL
-
 
 # Cameras of the cube_lifting example scene (robosuite Lift, Panda); other scenes get the generic default_cameras().
 # name -> camera dict.  lookat: [x,y,z] | "body:NAME" | "geom:NAME" | list of those (mean).
@@ -58,7 +56,7 @@ load_model = RL.load_model
 class FrameRenderer:
     """Renders rows of one log with contact points / force arrows."""
 
-    def __init__(self, log, tile_w, tile_h, geoms="visual", contact_points=True, contact_force=True):
+    def __init__(self, log, tile_w, tile_h, geoms="visual", contact_points=True, contact_force=True) -> None:
         self.log = log
         self.m = load_model(log)
         self.m.vis.global_.offwidth = max(int(self.m.vis.global_.offwidth), tile_w)
@@ -83,10 +81,10 @@ class FrameRenderer:
             "geom": {n: i for i, n in enumerate(log.names["geom"])},
         }
 
-    def close(self):
+    def close(self) -> None:
         self.r.close()
 
-    def set_state(self, j):
+    def set_state(self, j) -> None:
         lg, d, m = self.log, self.d, self.m
         d.qpos[:] = lg.qpos[j]
         d.qvel[:] = lg.qvel[j]

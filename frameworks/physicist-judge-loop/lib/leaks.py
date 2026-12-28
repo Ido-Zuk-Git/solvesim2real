@@ -22,7 +22,7 @@ SECRETS = {
 SECRET_RE = {k: re.compile("(?:" + v + r")(?![A-Za-z0-9_-])") for k, v in SECRETS.items()}
 
 
-def starts_word(m: re.Match) -> bool:
+def starts_word(m: re.Match[str]) -> bool:
     """The match does not continue a longer word.  (Tested here, not in the pattern: a pattern that starts with fixed text
     is found ten times faster.)"""
     return not re.match(r"[A-Za-z0-9_-]", m.string[max(m.start() - 1, 0) : m.start()])
@@ -32,7 +32,11 @@ def redact(text: str) -> tuple[str, list[str]]:
     """-> (the text with each credential replaced by <removed: kind>, the kinds found); the values are not returned."""
     found = []
     for kind, rx in SECRET_RE.items():
-        new = rx.sub(lambda m: f"<removed: {kind}>" if starts_word(m) else m.group(0), text)
+
+        def mark(m: re.Match[str], kind: str = kind) -> str:
+            return f"<removed: {kind}>" if starts_word(m) else m.group(0)
+
+        new = rx.sub(mark, text)
         found += [kind] * (new != text)
         text = new
     return text, found

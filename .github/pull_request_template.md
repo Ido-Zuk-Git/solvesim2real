@@ -18,7 +18,8 @@
 Upstream PR (if any):
 
 ### Framework, tools, site or agent template
-- [ ] `python3 -m unittest discover -s tests` passes
+- [ ] `tools/check.sh` passes (style, lint, types, tests, 95 % coverage)
+- [ ] A fix has a test that fails without it
 - [ ] The issue it acts on, if any, is named (`Fixes #N`)
 - [ ] A changed method bumps the framework's `version`
 - [ ] A new agent template is `"tested": false` unless this PR reports a real run with it

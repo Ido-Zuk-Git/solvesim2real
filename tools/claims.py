@@ -20,10 +20,11 @@ import os
 import re
 import sys
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import auto_merge as M  # noqa: E402
-import check_ownership as O  # noqa: E402
+import auto_merge as M
+import check_ownership as O
 
 EXPIRE_DAYS, MAX_OPEN = 7, 5
 MARK = "<!-- solvesim2real claims -->"
@@ -33,7 +34,7 @@ def when(text: str) -> datetime.datetime:
     return datetime.datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def open_claims(gh) -> list[dict]:
+def open_claims(gh: M.GitHub) -> list[dict[str, Any]]:
     """The open claims, oldest first: {number, user, user_id, benchmark, case (slug), created}"""
     out = []
     for it in gh.pages("issues?state=open&sort=created&direction=asc"):
@@ -52,19 +53,20 @@ def open_claims(gh) -> list[dict]:
     return sorted(out, key=lambda c: c["number"])
 
 
-def is_bot(user: dict | None) -> bool:
+def is_bot(user: dict[str, Any] | None) -> bool:
     return (user or {}).get("type") == "Bot" or str((user or {}).get("login") or "").endswith("[bot]")
 
 
-def last_activity(gh, claim: dict) -> datetime.datetime:
+def last_activity(gh: M.GitHub, claim: dict[str, Any]) -> datetime.datetime:
     """When the claim was opened, last reopened or last commented on by a person."""
-    n, times = claim["number"], [claim["created"]]
+    n = claim["number"]
+    times: list[datetime.datetime] = [claim["created"]]
     times += [when(c["created_at"]) for c in gh.pages(f"issues/{n}/comments") if not is_bot(c.get("user"))]
     times += [when(e["created_at"]) for e in gh.pages(f"issues/{n}/events") if e.get("event") == "reopened"]
     return max(times)
 
 
-def has_open_pr(gh, claim: dict, prs: list[dict]) -> bool:
+def has_open_pr(gh: M.GitHub, claim: dict[str, Any], prs: list[dict[str, Any]]) -> bool:
     """The claim's author has an open pull request that names the claim or changes the case's record or results."""
     b, c = claim["benchmark"], claim["case"]
     for pr in prs:
@@ -80,9 +82,11 @@ def has_open_pr(gh, claim: dict, prs: list[dict]) -> bool:
     return False
 
 
-def to_close(gh, now: datetime.datetime) -> list[tuple[dict, str]]:
+def to_close(gh: M.GitHub, now: datetime.datetime) -> list[tuple[dict[str, Any], str]]:
     """-> [(claim, the comment that says why)].  Expired claims do not count towards the limit."""
-    out, held, prs = [], {}, None
+    out: list[tuple[dict[str, Any], str]] = []
+    held: dict[int, int] = {}
+    prs: list[dict[str, Any]] | None = None
     for c in open_claims(gh):
         if now - c["created"] > datetime.timedelta(days=EXPIRE_DAYS) and now - last_activity(gh, c) > datetime.timedelta(
             days=EXPIRE_DAYS
@@ -92,9 +96,11 @@ def to_close(gh, now: datetime.datetime) -> list[tuple[dict, str]]:
                 out.append(
                     (
                         c,
-                        f"Closing this claim: for {EXPIRE_DAYS} days it had no comment and no open pull request, so it no longer "
-                        "holds the case. Still working on it? Open a new claim. If your run stopped, you can still "
-                        "submit what it found.",
+                        (
+                            f"Closing this claim: for {EXPIRE_DAYS} days it had no comment and no open pull request, so it no "
+                            "longer holds the case. Still working on it? Open a new claim. If your run stopped, you can still "
+                            "submit what it found."
+                        ),
                     )
                 )
                 continue
@@ -103,14 +109,16 @@ def to_close(gh, now: datetime.datetime) -> list[tuple[dict, str]]:
             out.append(
                 (
                     c,
-                    f"Closing this claim: one contributor can hold {MAX_OPEN} open claims, and your {MAX_OPEN} older ones are "
-                    "still open. Close one you are not working on, or finish a run, and claim this case again.",
+                    (
+                        f"Closing this claim: one contributor can hold {MAX_OPEN} open claims, and your {MAX_OPEN} older ones "
+                        "are still open. Close one you are not working on, or finish a run, and claim this case again."
+                    ),
                 )
             )
     return out
 
 
-def run(gh, now: datetime.datetime, dry_run=False) -> list[int]:
+def run(gh: M.GitHub, now: datetime.datetime, dry_run: bool = False) -> list[int]:
     """Close what has to be closed. -> the numbers"""
     closing = to_close(gh, now)
     for c, why in closing:
@@ -123,7 +131,7 @@ def run(gh, now: datetime.datetime, dry_run=False) -> list[int]:
     return [c["number"] for c, _ in closing]
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],

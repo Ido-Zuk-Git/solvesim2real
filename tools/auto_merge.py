@@ -36,10 +36,12 @@ import tempfile
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import check_ownership as O  # noqa: E402
+import check_ownership as O
 
 ROOT = Path(__file__).resolve().parent.parent
 API = "https://api.github.com"
@@ -51,11 +53,11 @@ MAINTAINERS = ("OWNER", "MEMBER", "COLLABORATOR")
 
 
 class GitHub:
-    def __init__(self, repo: str, token: str | None, opener=urllib.request.urlopen):
+    def __init__(self, repo: str, token: str | None, opener: Callable[..., Any] = urllib.request.urlopen) -> None:
         self.repo, self.token, self.opener = repo, token, opener
 
-    def __call__(self, method: str, path: str, body: dict | None = None):
-        req = urllib.request.Request(
+    def __call__(self, method: str, path: str, body: dict[str, Any] | None = None) -> Any:  # noqa: ANN401  # JSON: object or list
+        req = urllib.request.Request(  # noqa: S310  # the address starts with API, an https constant
             f"{API}/repos/{self.repo}/{path}",
             method=method,
             data=json.dumps(body).encode() if body else None,
@@ -71,8 +73,8 @@ class GitHub:
             data = r.read()
         return json.loads(data) if data else None
 
-    def pages(self, path: str, key: str | None = None) -> list:
-        out = []
+    def pages(self, path: str, key: str | None = None) -> list[dict[str, Any]]:
+        out: list[dict[str, Any]] = []
         for n in range(1, 31):
             got = self("GET", f"{path}{'&' if '?' in path else '?'}per_page=100&page={n}")
             got = got[key] if key else got
@@ -107,7 +109,7 @@ def required_checks(root: Path) -> set[tuple[str, int]]:
     }
 
 
-def held(pr: dict, picked: set[int]) -> str | None:
+def held(pr: dict[str, Any], picked: set[int]) -> str | None:
     """Why a pull request is not for automatic merging at all, from what GitHub says about it."""
     author = pr.get("user") or {}
     labels = {x["name"] for x in pr.get("labels") or []}
@@ -122,7 +124,7 @@ def held(pr: dict, picked: set[int]) -> str | None:
     return None
 
 
-def passed_checks(runs: list[dict]) -> set[tuple]:
+def passed_checks(runs: list[dict[str, Any]]) -> set[tuple[str, int | None]]:
     """(name, app id) of the checks whose newest run succeeded: a label starts them again on the same commit."""
     newest = {}
     for c in sorted(runs, key=lambda c: c.get("id") or 0):
@@ -130,7 +132,7 @@ def passed_checks(runs: list[dict]) -> set[tuple]:
     return {k for k, c in newest.items() if c.get("status") == "completed" and c.get("conclusion") == "success"}
 
 
-def review_asks_changes(reviews: list[dict]) -> bool:
+def review_asks_changes(reviews: list[dict[str, Any]]) -> bool:
     last = {}
     for r in reviews:  # oldest first; a comment does not replace an earlier verdict
         if r.get("author_association") in MAINTAINERS and r.get("state") in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
@@ -138,14 +140,21 @@ def review_asks_changes(reviews: list[dict]) -> bool:
     return "CHANGES_REQUESTED" in last.values()
 
 
-def pr_key(url) -> str:
+def pr_key(url: object) -> str:
     return str(url).strip().lower().rstrip("/")
 
 
-def run_problems(base: dict, head: dict, changed: list[str], author: str, in_base) -> tuple[list[str], tuple | None]:
+def run_problems(
+    base: dict[str, str | None],
+    head: dict[str, str | None],
+    changed: list[str],  # noqa: ARG001  # with base and head, what read_change() returns
+    author: str,
+    in_base: Callable[[str], bool],
+) -> tuple[list[str], O.RunKey | None]:
     """What tools/check_ownership.py allows but a human should see. base, head: {record path: text}; in_base(folder): it
     exists on main. -> (problems, the one new run's (benchmark, case slug, run id))"""
-    old, new = {}, {}
+    old: dict[O.RunKey, dict[str, Any]] = {}
+    new: dict[O.RunKey, dict[str, Any]] = {}
     for texts, runs in ((base, old), (head, new)):
         for t in texts.values():
             runs.update(O.runs_of(t))
@@ -183,16 +192,16 @@ def run_problems(base: dict, head: dict, changed: list[str], author: str, in_bas
     return out, key
 
 
-def merged_today(closed: list[dict], author_id: int, now: datetime.datetime) -> int:
+def merged_today(closed: list[dict[str, Any]], author_id: int, now: datetime.datetime) -> int:
     since = (now - datetime.timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
     return sum((p.get("user") or {}).get("id") == author_id and (p.get("merged_at") or "") > since for p in closed)
 
 
-def git(*args) -> str:
+def git(*args: str) -> str:
     return O.git("-c", "user.name=auto-merge", "-c", "user.email=auto-merge@localhost", *args, cwd=ROOT).strip()
 
 
-def content_problems(pr: dict, main: str) -> tuple[str, list[str], tuple | None]:
+def content_problems(pr: dict[str, Any], main: str) -> tuple[str, list[str], O.RunKey | None]:
     """Merge the pull request's commit with main in a folder of its own and check the result with this checkout's tools.
     -> ("ok" | "human" | "other": no results in it, problems, the new run)"""
     n, sha, author = pr["number"], pr["head"]["sha"], pr["user"]["login"]
@@ -207,7 +216,7 @@ def content_problems(pr: dict, main: str) -> tuple[str, list[str], tuple | None]
         return "human", ["it conflicts with main: update the branch"], None
     commit = git("commit-tree", tree, "-p", main, "-p", sha, "-m", "check")
     changed = O.git_paths("diff", "--name-only", "--no-renames", "-z", main, commit, cwd=ROOT)
-    if not any(p.startswith("registry/progress/") or p.startswith("contributions/") and p.count("/") >= 4 for p in changed):
+    if not any(p.startswith("registry/progress/") or (p.startswith("contributions/") and p.count("/") >= 4) for p in changed):
         return "other", ["it holds no results"], None
     with tempfile.TemporaryDirectory(prefix="ss2r-merge-") as tmp:
         root = Path(tmp).resolve() / "tree"
@@ -229,6 +238,7 @@ def content_problems(pr: dict, main: str) -> tuple[str, list[str], tuple | None]
                     capture_output=True,
                     text=True,
                     timeout=600,
+                    check=False,
                 )
                 if r.returncode:
                     lines = [x for x in r.stdout.splitlines() if x.startswith("error: ")]
@@ -255,9 +265,11 @@ def comment(problems: list[str]) -> str:
     )
 
 
-def check(gh, main: str, only: int | None = None, config: Path | None = None, now=None) -> dict:
+def check(
+    gh: GitHub, main: str, only: int | None = None, config: Path | None = None, now: datetime.datetime | None = None
+) -> dict[str, Any]:
     """-> the plan: {"main", "merge": {"number", "sha", "title", "case"} or None, "comments": [{"number", "body"}]}"""
-    plan = {"main": main, "merge": None, "comments": []}
+    plan: dict[str, Any] = {"main": main, "merge": None, "comments": []}
     picked, per_day = read_list(config or ROOT / ".github/auto-merge.json")
     if not picked:
         print("the list is empty: automatic merging is off")
@@ -287,13 +299,13 @@ def check(gh, main: str, only: int | None = None, config: Path | None = None, no
         print(f"#{n}: {state}" + "".join(f"\n    {p}" for p in problems))
         if state == "human":
             plan["comments"].append({"number": n, "body": comment(problems)})
-        elif state == "ok":
+        elif state == "ok" and key:
             plan["merge"] = {"number": n, "sha": sha, "title": f"{key[0]} / {key[1]}: run {key[2]} (#{n})", "case": list(key[:2])}
             break  # main moves now: the next one is checked against the new main
     return plan
 
 
-def say(gh, n: int, body: str, only_edit=False) -> None:
+def say(gh: GitHub, n: int, body: str, only_edit: bool = False) -> None:
     """The one comment of this tool on a pull request: written once, then edited."""
     mine = [c for c in gh.pages(f"issues/{n}/comments") if c["user"]["login"] == O.BOT and c["body"].startswith(MARK)]
     if mine and mine[0]["body"].strip() != body.strip():
@@ -302,7 +314,7 @@ def say(gh, n: int, body: str, only_edit=False) -> None:
         gh("POST", f"issues/{n}/comments", {"body": body})
 
 
-def start(gh, workflow: str, wait=5.0) -> None:
+def start(gh: GitHub, workflow: str, wait: float = 5.0) -> None:
     """A merge with the workflow's own token starts no workflow, so what follows it is started here."""
     for left in (2, 1, 0):
         try:
@@ -314,7 +326,7 @@ def start(gh, workflow: str, wait=5.0) -> None:
             time.sleep(wait)
 
 
-def close_claims(gh, pr: dict, benchmark: str, case: str) -> list[int]:
+def close_claims(gh: GitHub, pr: dict[str, Any], benchmark: str, case: str) -> list[int]:
     """Close the claims that a merged run settles: the author's own, on this case, opened before the pull request (a later
     one is for a further run).  -> their numbers"""
     author, done = pr["user"], []
@@ -335,7 +347,7 @@ def close_claims(gh, pr: dict, benchmark: str, case: str) -> list[int]:
     return done
 
 
-def act(gh, plan: dict, config: Path | None = None) -> str:
+def act(gh: GitHub, plan: dict[str, Any], config: Path | None = None) -> str:
     """Carry out a plan. -> what happened to its merge"""
     for c in plan["comments"]:
         say(gh, int(c["number"]), str(c["body"]))
@@ -372,7 +384,7 @@ def act(gh, plan: dict, config: Path | None = None) -> str:
     return f"#{n}: merged at {sha}" + "".join(f"; closed claim #{c}" for c in claims)
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],

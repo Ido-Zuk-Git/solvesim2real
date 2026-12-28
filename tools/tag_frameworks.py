@@ -17,15 +17,17 @@ import json
 import re
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 VERSION = re.compile(r"[0-9]+(\.[0-9]+)*")
 
 
-def missing(git, every=False) -> list[tuple[str, str]]:
+def missing(git: Callable[..., str], every: bool = False) -> list[tuple[str, str]]:
     """-> [(tag, commit)], oldest first in each framework"""
-    have, out = set(git("tag", "--list").split()), []
+    have = set(git("tag", "--list").split())
+    out: list[tuple[str, str]] = []
     for path in git("ls-files", "frameworks/*/framework.json").splitlines():
         first: dict[str, str] = {}  # version -> the commit that brought it
         for commit in git("log", "--first-parent", "--reverse", "--format=%H", "--diff-filter=AM", "--", path).split():
@@ -43,7 +45,7 @@ def missing(git, every=False) -> list[tuple[str, str]]:
     return out
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],
@@ -54,7 +56,7 @@ def main(argv=None) -> int:
     ap.add_argument("--root", type=Path, default=ROOT, help="repository root (default: this checkout)")
     a = ap.parse_args(argv)
 
-    def git(*args):
+    def git(*args: str) -> str:
         return subprocess.run(["git", *args], cwd=a.root, check=True, stdout=subprocess.PIPE, text=True).stdout
 
     for tag, commit in missing(git, a.all):

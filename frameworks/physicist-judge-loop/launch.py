@@ -28,6 +28,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from types import ModuleType
 
 ROLES = ("uplift", "scout", "investigator", "judge", "corrector", "reviewer")
 NEEDS = {"investigator": "case", "judge": "case", "corrector": "case", "reviewer": "fix"}  # the id each role works on
@@ -38,7 +39,7 @@ CASE_ID = re.compile(r"(.+)-R([0-9]{2})")
 FIX_ID = re.compile(r"(.+)-F([0-9]{2})")
 
 
-def check_ids(role, case, fix, pjl):
+def check_ids(role: str, case: str | None, fix: str | None, pjl: Path) -> str | None:
     """-> an error message, or None: the role's ids are given, their folders exist where required, and --case/--fix
     name the same round."""
     need = NEEDS.get(role)
@@ -58,12 +59,12 @@ def check_ids(role, case, fix, pjl):
         return f"--fix '{fix}' must be <scene>-F<NN>"
     if case and fix:
         mc, mf = CASE_ID.fullmatch(case), FIX_ID.fullmatch(fix)
-        if mc.group(1) != mf.group(1) or mc.group(2) != mf.group(2):
+        if mc and mf and mc.groups() != mf.groups():
             return f"--case '{case}' and --fix '{fix}' must be the same round: <scene>-R<NN> and <scene>-F<NN>"
     return None
 
 
-def review_outcome(pjl, fix):
+def review_outcome(pjl: Path, fix: str) -> str | None:
     """-> the first line of `## outcome` in pjl/fixes/<fix>/fix_review.md, or None when there is no review yet."""
     f = pjl / "fixes" / fix / "fix_review.md"
     if not f.is_file():
@@ -75,7 +76,7 @@ def review_outcome(pjl, fix):
     return None
 
 
-def check_final(role, case, fix, pjl):
+def check_final(role: str, case: str | None, fix: str | None, pjl: Path) -> str | None:
     """-> an error message, or None: a corrector or reviewer launched on a fix whose review is already final."""
     if role == "corrector" and case:
         fix = re.sub(r"-R(\d+)$", r"-F\1", case)
@@ -90,7 +91,7 @@ def check_final(role, case, fix, pjl):
     return None
 
 
-def stage(role, case, fix, pjl):
+def stage(role: str, case: str | None, fix: str | None, pjl: Path) -> str | None:
     """-> the sentence that tells a role which of its launches this is, or None for a first one."""
     cd = pjl / "cases" / (case or "-")
     if role == "judge" and (cd / "verdict.md").is_file():
@@ -106,7 +107,9 @@ def stage(role, case, fix, pjl):
     return None
 
 
-def prompt_for(role, ws, case=None, fix=None, note=None, stage=None):
+def prompt_for(
+    role: str, ws: Path, case: str | None = None, fix: str | None = None, note: str | None = None, stage: str | None = None
+) -> str:
     return " ".join(
         x
         for x in (
@@ -118,31 +121,37 @@ def prompt_for(role, ws, case=None, fix=None, note=None, stage=None):
             stage,
             note,
             "Write only inside the workspace; follow the README's rules on what may be read or executed outside it.",
-            "Before your final message, stop every background job you started (watchers, servers, long runs): this process "
-            "does not exit while one of them is still running. Stop them by their own task or process id, never by name (no "
-            "`pkill -f`, no `killall`): other people's and other agents' processes run on this machine too.",
-            "When done, stop; your final message is one short paragraph saying what you wrote and where, then one last line "
-            "'framework_feedback: <what in the pjl/ instructions or tools slowed you down or was wrong, in general terms; "
-            "none if nothing>'.",
+            (
+                "Before your final message, stop every background job you started (watchers, servers, long runs): this process "
+                "does not exit while one of them is still running. Stop them by their own task or process id, never by name (no "
+                "`pkill -f`, no `killall`): other people's and other agents' processes run on this machine too."
+            ),
+            (
+                "When done, stop; your final message is one short paragraph saying what you wrote and where, then one last line "
+                "'framework_feedback: <what in the pjl/ instructions or tools slowed you down or was wrong, in general terms; "
+                "none if nothing>'."
+            ),
         )
         if x
     )
 
 
-def round_of(note):
+def round_of(note: str | None) -> int | None:
     """-> NN of the first "Round NN" in the Scout's note, or None."""
     m = re.search(r"\bRound (\d+)\b", note or "")
     return int(m.group(1)) if m else None
 
 
-def choose_agents():
+def choose_agents() -> ModuleType:
     spec = importlib.util.spec_from_file_location("pjl_choose_agents", Path(__file__).resolve().parent / "choose_agents.py")
+    if spec is None or spec.loader is None:
+        raise ImportError("pjl/choose_agents.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
-def main():
+def main() -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],
@@ -201,7 +210,8 @@ def main():
     record = {"slot": a.role, "case": a.case, "fix": a.fix}
     if a.role == "scout":
         record["round"] = round_of(a.note)
-    return lib.run(agent, model, prompt, ws, pjl / "logs", a.role, record=record)
+    rc: int = lib.run(agent, model, prompt, ws, pjl / "logs", a.role, record=record)
+    return rc
 
 
 if __name__ == "__main__":

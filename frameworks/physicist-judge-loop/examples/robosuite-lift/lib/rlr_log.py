@@ -1,7 +1,7 @@
 """Run a scene's `run_episode` and log the full MuJoCo state at every physics step; load logs.
 
-The log format is described in LOG_FORMAT.md (this example's folder).  Plain numpy + mujoco only (MuJoCo-specific: a scene on another
-engine needs its own logger with the same Log interface; see this example's README.md).
+The log format is described in LOG_FORMAT.md (this example's folder).  Plain numpy + mujoco only (MuJoCo-specific: a scene on
+another engine needs its own logger with the same Log interface; see this example's README.md).
 Timing convention (important, also documented in LOG_FORMAT.md):
   row j of a "state" array describes the state AFTER physics step j (row 0 = restored initial state);
   row j of a "step" array describes the forward dynamics evaluated AT the state of row j, with the
@@ -18,9 +18,8 @@ import sys
 import time
 from pathlib import Path
 
-import numpy as np
-
 import mujoco
+import numpy as np
 
 HERE = Path(__file__).resolve().parent
 # key bodies of the cube_lifting example scene (robosuite Lift, Panda); other scenes fall back to every body with a
@@ -86,8 +85,7 @@ def geom_char_size(m) -> np.ndarray:
     """Characteristic size of each geom: 2 * smallest half-extent of its local bounding box
     (box: smallest side, sphere: diameter, capsule/cylinder: min(diameter, length)); inf for plane/hfield."""
     out = 2.0 * np.min(m.geom_aabb[:, 3:6], axis=1)
-    out = np.where(np.isin(m.geom_type, [mujoco.mjtGeom.mjGEOM_PLANE, mujoco.mjtGeom.mjGEOM_HFIELD]), np.inf, out)
-    return out
+    return np.where(np.isin(m.geom_type, [mujoco.mjtGeom.mjGEOM_PLANE, mujoco.mjtGeom.mjGEOM_HFIELD]), np.inf, out)
 
 
 def driven_bodies(m) -> np.ndarray:
@@ -141,7 +139,7 @@ def controller_info(env) -> dict:
 class Logger:
     """Collects the per-physics-step log; use as model_hook / on_step of run_episode."""
 
-    def __init__(self, key_bodies=None, energy_flag=False, model_path=None):
+    def __init__(self, key_bodies=None, energy_flag=False, model_path=None) -> None:
         self.key_bodies = key_bodies
         self.energy_flag = energy_flag
         self.model_path = model_path
@@ -153,7 +151,7 @@ class Logger:
         self.env = None
 
     # ---------------------------------------------------------------- setup
-    def model_hook(self, env):
+    def model_hook(self, env) -> None:
         m = env.sim.model._model
         self.env = env
         if self.model_path is not None:
@@ -194,7 +192,7 @@ class Logger:
         self.m_nu = m.nu
 
     # ---------------------------------------------------------------- per step
-    def _add(self, name, val):
+    def _add(self, name, val) -> None:
         self.rows.setdefault(name, []).append(val)
 
     def _goal(self):
@@ -209,7 +207,7 @@ class Logger:
         except Exception:
             return np.zeros(0)
 
-    def on_step(self, env, k, phase):
+    def on_step(self, env, k, phase) -> None:
         m, d, sh = self.m, env.sim.data._data, self.sh
         # ---- step arrays for the PREVIOUS row (stale mjData still holds the forward pass of state k-1)
         if k >= 1:
@@ -253,7 +251,7 @@ class Logger:
         self._add("geom_xpos", sh.geom_xpos[self.kg].copy())
         self._add("geom_xmat", sh.geom_xmat[self.kg].copy())
 
-    def _step_arrays(self, m, d):
+    def _step_arrays(self, m, d) -> None:
         a = self._add
         a("ctrl", d.ctrl.copy())
         a("qacc", d.qacc.copy())
@@ -330,7 +328,7 @@ class Logger:
         out = {}
         for name in STATE_ARRAYS:
             vals = r[name]
-            if name == "action" or name == "controller_goal_qpos":  # may change length only at k=0
+            if name in {"action", "controller_goal_qpos"}:  # may change length only at k=0
                 w = max(len(v) for v in vals)
                 vals = [np.full(w, np.nan) if len(v) != w else v for v in vals]
             out[name] = np.array(vals)
@@ -354,7 +352,7 @@ class Logger:
             fixed_step.append("energy_flag")
         for name in fixed_step:
             v = np.array(r[name])
-            pad = np.full((1,) + v.shape[1:], 0 if v.dtype.kind in "iu" else np.nan, dtype=v.dtype)
+            pad = np.full((1, *v.shape[1:]), 0 if v.dtype.kind in "iu" else np.nan, dtype=v.dtype)
             if name == "warning_count":
                 pad = v[-1:].copy()  # cumulative counter: repeat
             out[name] = np.concatenate([v, pad])
@@ -388,7 +386,7 @@ class Logger:
             counts = np.array(r[cnt_name] + [0], np.int64)
             out[f"{grp}_offset"] = np.concatenate([[0], np.cumsum(counts)])
             for name in names:
-                out[name] = np.concatenate(r[name]) if counts.sum() else np.zeros((0,) + np.asarray(r[name][0]).shape[1:])
+                out[name] = np.concatenate(r[name]) if counts.sum() else np.zeros((0, *np.asarray(r[name][0]).shape[1:]))
         out["nefc"] = np.array(r["efc_n"] + [0], np.int32)
         out["ncon"] = counts_from_offset(out["contact_offset"]).astype(np.int32)
         step_valid = np.ones(T, bool)
@@ -407,8 +405,11 @@ class Logger:
 
     def names(self):
         m = self.m
-        nm = lambda t, n: [mujoco.mj_id2name(m, t, i) or f"{t.name}{i}" for i in range(n)]
-        O = mujoco.mjtObj
+
+        def nm(t, n):
+            return [mujoco.mj_id2name(m, t, i) or f"{t.name}{i}" for i in range(n)]
+
+        O = mujoco.mjtObj  # noqa: E741
         dof_name = []
         for dof in range(m.nv):
             j = int(m.dof_jntid[dof])
@@ -446,7 +447,7 @@ def run_and_log(case_mod, seed, out_dir, key_bodies=None, energy_flag=False, sav
     meta = {
         "seed": int(seed),
         "case": str(case_path or getattr(case_mod, "__file__", "?")),
-        "n_rows": int(len(arrays["time"])),
+        "n_rows": len(arrays["time"]),
         "timestep": float(m.opt.timestep),
         "state_hash": res.get("state_hash"),
         "segment_hash": res.get("segment_hash"),
@@ -465,7 +466,7 @@ def run_and_log(case_mod, seed, out_dir, key_bodies=None, energy_flag=False, sav
         "opt_iterations": int(m.opt.iterations),
         "gravity": [float(x) for x in lg.grav],
         "controller": lg.controller,
-        "run_result": {k: v for k, v in res.items() if k not in ("_arrays",) and _jsonable(v)},
+        "run_result": {k: v for k, v in res.items() if k != "_arrays" and _jsonable(v)},
     }
     if save:
         npz.parent.mkdir(parents=True, exist_ok=True)
@@ -478,7 +479,7 @@ def run_and_log(case_mod, seed, out_dir, key_bodies=None, energy_flag=False, sav
     return arrays, meta
 
 
-def _jsonable(v):
+def _jsonable(v) -> bool | None:
     try:
         json.dumps(v)
         return True
@@ -504,7 +505,7 @@ def load_model(log):
 class Log:
     """Loaded log of one seed: attribute access to every npz array plus `.meta`, `.model()`, helpers."""
 
-    def __init__(self, out_dir, seed=None):
+    def __init__(self, out_dir, seed=None) -> None:
         base = Path(out_dir)
         if (base / "log").is_dir():
             base = base / "log"
@@ -606,7 +607,7 @@ class Log:
         elif s.startswith("geom_"):
             lookup = {n: i for i, n in enumerate(names["key_geoms"])}
         for t in idx:
-            i = int(t) if t.lstrip("-").isdigit() else lookup[t] if t in lookup else None
+            i = int(t) if t.lstrip("-").isdigit() else lookup.get(t)
             if i is None:
                 raise SystemExit(f"index '{t}' of '{spec}' not understood; known names: {sorted(lookup)}")
             arr = arr[:, i] if arr.ndim == 2 else arr[:, i, ...]

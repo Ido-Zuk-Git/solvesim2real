@@ -25,12 +25,14 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable
 from pathlib import Path
+from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import check_ownership as O  # noqa: E402
-import ss2r_registry as R  # noqa: E402
-import track_prs  # noqa: E402
+import check_ownership as O
+import ss2r_registry as R
+import track_prs
 
 MAX_DIFF = 20_000_000
 HUNK = re.compile(r"^@@ -\d+(?:,(\d+))? \+\d+(?:,(\d+))? @@")
@@ -39,21 +41,21 @@ TEST_FILE = re.compile(r"(^|/)(tests?/|test_[^/]*$|[^/]*_test\.[^/]*$)")
 
 def _name(text: str) -> str:
     """The path of a '--- a/x' or '+++ b/x' line, without its prefix and any date after a tab."""
-    return re.sub(r"^[ab]/", "", text.split("\t")[0].strip().strip('"'))
+    return re.sub(r"^[ab]/", "", text.split("\t", maxsplit=1)[0].strip().strip('"'))
 
 
-def changed_lines(diff: str) -> dict[str, collections.Counter]:
+def changed_lines(diff: str) -> dict[str, collections.Counter[str]]:
     """A unified diff -> {file: its added and removed lines, counted}; blank lines and spacing do not count.  Lines are
     told from headers by the lengths each hunk states, so a changed line that looks like a header is read as a line; one
     beyond the stated length is counted too (a tool applying the diff might not ignore it)."""
-    files: dict[str, collections.Counter] = {}
+    files: dict[str, collections.Counter[str]] = {}
     cur, old, minus, plus = None, "", 0, 0
     for line in diff.split("\n"):  # not splitlines(): a form feed inside a line does not end it
         if minus > 0 or plus > 0:
             sign = line[:1]
             minus -= sign in ("-", " ", "")
             plus -= sign in ("+", " ", "")
-            if sign and sign in "+-" and line[1:].strip():
+            if cur is not None and sign and sign in "+-" and line[1:].strip():
                 files[cur][sign + " ".join(line[1:].split())] += 1
         elif line.startswith("diff --git "):
             m = re.match(r'diff --git "?(?:a/)?(.+?)"? "?(?:b/)?(.+?)"?$', line)
@@ -79,7 +81,8 @@ def changed_lines(diff: str) -> dict[str, collections.Counter]:
 def compare(submitted: str, upstream: str) -> tuple[list[str], list[str]]:
     """-> (differences outside test files, differences in test files), one text per file."""
     a, b = changed_lines(submitted), changed_lines(upstream)
-    out, tests = [], []
+    out: list[str] = []
+    tests: list[str] = []
     for f in sorted(set(a) | set(b)):
         if f not in b:
             why = "is changed only in the submitted correction"
@@ -98,13 +101,18 @@ def compare(submitted: str, upstream: str) -> tuple[list[str], list[str]]:
     return out, tests
 
 
-def read_upstream(url: str, token: str | None = None, opener=urllib.request.urlopen, wait=2.0) -> tuple[dict, str]:
+def read_upstream(
+    url: str, token: str | None = None, opener: Callable[..., Any] = urllib.request.urlopen, wait: float = 2.0
+) -> tuple[dict[str, Any], str]:
     """-> (state, dates and author as tools/track_prs.py reads them, the PR's diff).  A failure other than "not found" is
     tried three times."""
-    owner, repo, n = track_prs.URL_RE.match(url).groups()
+    m = track_prs.URL_RE.match(url)
+    if not m:
+        raise ValueError(f"not a GitHub pull request URL: {url}")
+    owner, repo, n = m.groups()
 
-    def diff():
-        req = urllib.request.Request(
+    def diff() -> str:
+        req = urllib.request.Request(  # noqa: S310  # track_prs.API: GitHub's own address
             f"{track_prs.API}/repos/{owner}/{repo}/pulls/{n}",
             headers={
                 "Accept": "application/vnd.github.diff",
@@ -115,7 +123,7 @@ def read_upstream(url: str, token: str | None = None, opener=urllib.request.urlo
         if token:
             req.add_header("Authorization", f"Bearer {token}")
         with opener(req, timeout=30) as r:
-            data = r.read(MAX_DIFF + 1)
+            data: bytes = r.read(MAX_DIFF + 1)
         if len(data) > MAX_DIFF:
             raise ValueError("its diff is too large to compare")
         return data.decode("utf-8", errors="replace")
@@ -127,12 +135,15 @@ def read_upstream(url: str, token: str | None = None, opener=urllib.request.urlo
             if not left or getattr(e, "code", 0) in (404, 406, 410):
                 raise
             time.sleep(wait)
+    raise AssertionError("not reached: the last try returns or raises")
 
 
-def to_check(base: dict, head: dict, changed: list[str]) -> list[tuple[str, dict, dict]]:
+def to_check(
+    base: dict[str, str | None], head: dict[str, str | None], changed: list[str]
+) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
     """The findings with an upstream PR whose PR, correction, contributor or verification this change adds or alters.
     -> [(where, run, finding)]"""
-    old = {}
+    old: dict[O.RunKey, dict[str, Any]] = {}
     for t in base.values():
         old.update(O.runs_of(t))
     out = []
@@ -140,7 +151,7 @@ def to_check(base: dict, head: dict, changed: list[str]) -> list[tuple[str, dict
         for key, run in O.runs_of(t).items():
             before = {f.get("id"): f for f in (old.get(key) or {}).get("findings") or [] if isinstance(f, dict)}
 
-            def facts(f):
+            def facts(f: dict[str, Any] | None) -> tuple[Any, ...]:
                 f = f or {}
                 return (
                     (f.get("upstream_pr") or {}).get("url"),
@@ -159,7 +170,9 @@ def to_check(base: dict, head: dict, changed: list[str]) -> list[tuple[str, dict
     return out
 
 
-def check(where: str, run: dict, f: dict, root: Path, read) -> tuple[list[str], list[str]]:
+def check(
+    where: str, run: dict[str, Any], f: dict[str, Any], root: Path, read: Callable[[str], tuple[dict[str, Any], str]]
+) -> tuple[list[str], list[str]]:
     """One finding. -> (problems, warnings)"""
     url, link = f["upstream_pr"]["url"], (f.get("correction") or {}).get("diff")
     if not track_prs.URL_RE.match(str(url)):
@@ -185,14 +198,14 @@ def check(where: str, run: dict, f: dict, root: Path, read) -> tuple[list[str], 
     if not O.same_user(pr["author"], who):
         out.append(f"{where}: {url} was opened by @{pr['author']}, not by the contributor @{who}")
     verified = (f.get("human_verification") or {}).get("correction_date")
-    if verified and pr["created_at"] and R._before(pr["created_at"], verified):
+    if verified and pr["created_at"] and R._before(pr["created_at"], verified):  # noqa: SLF001  # validate.py's own comparison
         out.append(f"{where}: {url} was opened ({pr['created_at']}) before the human verified the correction ({verified})")
     differ, tests = compare(path.read_text(encoding="utf-8", errors="replace"), upstream)
     out += [f"{where}: {link} is not what {url} changes: {x}" for x in differ]
     return out, [f"{where}: {link} and {url}: {x}" for x in tests]
 
 
-def main(argv=None) -> int:
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],
