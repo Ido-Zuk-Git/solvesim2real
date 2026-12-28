@@ -24,7 +24,9 @@ Only the case id `<scene>-RNN` (in your prompt as `Case: <id>.`): the case direc
 ## Be skeptical
 The Investigator chose all the evidence, all the alternatives and all the sources. Read
 `demo.diff` yourself: it must change only the claimed bug (no scene, command, tool, or unrelated
-parameter change); for a merged case, only the kept parts, and each kept part must matter.
+parameter change); for a merged case, only the kept parts, and each kept part must
+matter: test each one alone (the demo with only that part, and without it, on a few pairs or on the key measurement). A part
+that is real but changes no result is named in the ruling, so that the Corrector can send it separately.
 "Corrected" must be closer to reality against a cited real-world reference, not just
 nicer-looking. Check `## bug_location` against the code. A video or plot is only a pointer
 (rule 3); find the measurement behind it.
