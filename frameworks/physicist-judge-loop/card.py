@@ -3,7 +3,7 @@
 + CASEDIR/explanation_inlined.html (the explanation with its media inlined).
 card.py --fix FIXDIR [--embed ...] -> FIXDIR/send_card.html: the fix card for the human's second verification (SEND or
 HOLD), shown after the Reviewer approves: the before/after video made with the fix (FIXDIR/evidence/key.mp4), the case's
-explanation, the fix's diff (fix.diff), the Reviewer's F1-F5, the cost numbers, the level and the PR text.
+explanation, the fix's diff (send.diff when the fix is in a companion repository, else fix.diff), the Reviewer's F1-F5, the cost numbers, the level and the PR text.
 
 The explanation is embedded without an iframe, in one of two ways:
   shadow (default)  <div class="expl"><template shadowrootmode="open"><style>..</style>..body..</template><p class="note">fallback</p></div>
@@ -684,6 +684,11 @@ def fix_card(fixdir, embed="shadow"):
     chips, flist = fmarks(fr)
     remarks = f'<div class="box"><b>Remarks.</b> {block(fr, "remarks")}</div>' if fr.get("remarks", "").strip() else ""
     ide = html.escape(fid)
+    patch = f'<h2 class="c-h2">The fix ({ide}/fix.diff)</h2>{diff_block(fd / "fix.diff", "fix.diff in the fix directory")}'
+    if (fd / "send.diff").is_file():   # the fix is in a companion repository: the human is asked to send that patch
+        patch = (f'<h2 class="c-h2">The fix that is sent ({ide}/send.diff)</h2>{diff_block(fd / "send.diff", "send.diff")}'
+                 f'<h2 class="c-h2">Its stand-in in the measurements (fix.diff, not sent)</h2><p>{block(fx, "stand_in")}</p>'
+                 f'<details class="c-details"><summary>fix.diff</summary>{diff_block(fd / "fix.diff", "fix.diff in the fix directory")}</details>')
     warn = "" if outcome == "approve" else (f'<div class="box bad"><b>The Reviewer has not approved this fix (outcome: '
                                              f'{html.escape(outcome)}). It must not be sent.</b></div>')
     body = f"""<div class="c-wrap">
@@ -691,7 +696,7 @@ def fix_card(fixdir, embed="shadow"):
 <h1 class="c-h1">{one(cd, "claim")}</h1>{warn}
 <div class="vids one">{vid}</div>
 <p class="meta">Made with the fix (not the demo correction): same scene, seed, camera and time window as the case.</p>
-<h2 class="c-h2">The fix ({html.escape(fid)}/fix.diff)</h2>{diff_block(fd / "fix.diff", "fix.diff in the fix directory")}
+{patch}
 <h2 class="c-h2">Level</h2><p>{block(fx, "level")}</p>
 <h2 class="c-h2">Reviewer</h2><div class="marks">{chips}</div><ul class="q">{flist}</ul>{remarks}
 <h2 class="c-h2">Cost (limit: at most 5 % run time above the uncorrected simulator)</h2><div class="box rv">{html.escape(fx.get("cost", "missing"))}</div>

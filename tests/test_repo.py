@@ -913,6 +913,32 @@ class Export(unittest.TestCase):
             self.assertEqual((run_["status"], run_["phases"][-1]["status"]), (status, scout))
         self.assertEqual(run_["note"], "Stopped by the user.")
 
+    def test_fix_in_a_second_repository(self):
+        """With send.diff the record names the patch that is sent, not the stand-in the measurements were made with, and the
+        human sees both on the card."""
+        ws = fake_workspace(self.tmp)
+        fd = ws / "pjl/fixes/s-F01"
+
+        def diff():
+            self.assertEqual(self.export(ws).returncode, 0)
+            self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
+            f = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())["runs"][0]["findings"][0]
+            return f["correction"]["diff"].split("/fixes/")[1]
+        self.assertEqual(diff(), "s-F01/fix.diff")
+        (fd / "send.diff").write_text("diff --git a/bench/model.xml b/bench/model.xml\n--- a/bench/model.xml\n+++ b/bench/model.xml\n"
+                                      "@@ -1 +1 @@\n-damping=0\n+damping=1\n")
+        with (fd / "fix.md").open("a") as fh:
+            fh.write("\n## stand_in\nEqual hashes on 12 seeds.\n")
+        self.assertEqual(diff(), "s-F01/send.diff")
+        out = self.repo / f"contributions/{TB}/{TS}/2026-12-14-r1/fixes/s-F01"
+        self.assertTrue((out / "fix.diff").is_file() and (out / "send.diff").is_file())
+        r = run([PY, "pjl/card.py", "--fix", "pjl/fixes/s-F01"], ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        card = (fd / "send_card.html").read_text()
+        self.assertLess(card.index("The fix that is sent"), card.index("not sent"))
+        self.assertIn("damping=1", card)
+        self.assertIn("Equal hashes on 12 seeds.", card)
+
     def test_change_after_a_hold(self):
         """hold.py opens an approved fix again: the run stays valid at every stop, the earlier reply stays in the phases,
         and neither the human's words nor the held version are published."""

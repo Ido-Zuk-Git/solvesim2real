@@ -375,8 +375,9 @@ or invoke them via shell functions, arrays, or `${=RUN}`.
 
 **The pinned version.** `sim/version.json` (written by the Uplift; fields in `formats.md`) names the
 pinned commit, the upstream head at the last uplift. The scene commands read it and fail (exit 7)
-without it; there is no fallback to an older version. `$PJL_VERSION` names another such file (only
-the Uplift uses it). `$UPSTREAM` tells whether upstream has moved.
+without it; there is no fallback to an older version. `$PJL_VERSION` names another such file (the
+Uplift uses it, and a Corrector whose fix is in a companion repository). `companions` lists further repositories the scene uses,
+such as the benchmark's own; the cause of a bug, and its fix, can be there. `$UPSTREAM` tells whether upstream has moved.
 
 **The current version.** `pjl/current.diff` is one cumulative diff from the pinned commit to the
 current version (the pinned commit plus every approved fix). Only the orchestrator changes it, by
@@ -427,7 +428,7 @@ middle for the Investigator's flip test, the last for the Judge's. `SCENE.md` gi
 **`python3 pjl/hold.py --fix <fix id>`** opens an approved fix again after a `HOLD` that asks for a change (Loop, step 6).
 
 **`python3 pjl/card.py --fix FIXDIR`** builds `FIXDIR/send_card.html`, the fix card for the second human
-verification: the video made with the fix, `fix.diff`, F1–F5, the cost, the level, the PR text, the
+verification: the video made with the fix, `fix.diff` (or `send.diff` and its stand-in), F1–F5, the cost, the level, the PR text, the
 case's explanation, and SEND / HOLD buttons.
 
 **`python3 pjl/render.py PAGE.html --out DIR [--width 1100] [--phone] [--dark] [--at S ...] [--select [CSS]]`** renders an HTML
@@ -546,6 +547,7 @@ pjl/fixes/runs/engine      Corrector: upstream engine clone and build, only if a
 pjl/fixes/<scene>-FNN/     (NN = the round)
   fix.md                   Corrector (headings in formats.md)
   fix.diff                 Corrector: the fix on top of the case's base.diff (for $RUN --diff)
+  send.diff                Corrector, only when the fix is in a companion repository: the patch to send; fix.diff stands in for it
   current.diff             Corrector: the new current version (copied to pjl/current.diff on approve)
   fix_review.md            Reviewer: F1–F5, outcome
   send_card.html           pjl/card.py --fix (the fix card)

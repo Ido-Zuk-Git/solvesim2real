@@ -5,7 +5,7 @@
 
 Run from the workspace root, once the reply is in pjl/fixes/<fix id>/send_verdict.md (its last SEND/HOLD line is
 `HOLD <fix id>: <what to change>`).  It keeps the reviewed version in pjl/fixes/<fix id>/held/NN/ (fix_review.md,
-send_verdict.md, fix.md, fix.diff, current.diff), writes the human's words to hold.md, and puts pjl/current.diff back
+send_verdict.md, fix.md, fix.diff, send.diff, current.diff), writes the human's words to hold.md, and puts pjl/current.diff back
 to the case's base.diff when it holds this fix.  With the review gone the Corrector answers hold.md, a fresh Reviewer
 reviews the changed fix like a new one, and the human sees a new card.  The words stay in the workspace: they are never
 published.
@@ -16,7 +16,7 @@ import shutil
 import sys
 from pathlib import Path
 
-KEEP = ("fix.md", "fix.diff", "current.diff", "send_card.html")   # copied; the review and the reply are moved
+KEEP = ("fix.md", "fix.diff", "send.diff", "current.diff", "send_card.html")   # copied; the review and the reply are moved
 
 
 def hold(pjl, fix):

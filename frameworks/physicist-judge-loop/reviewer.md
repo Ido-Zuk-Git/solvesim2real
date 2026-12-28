@@ -63,6 +63,11 @@ fix, its branch or the Corrector's files.
    new current version (`## interactions`). If the fix is in the engine, also run the key
    measurement with the built engine as `fix.md` says (building it yourself under `$CAPPED` if
    needed). Note whether results match `fix.md`.
+   **When `send.diff` exists**, the fix is in a companion repository and every measurement was made with a stand-in. Check that
+   `send.diff` is the change of the branch in `pjl/fixes/runs/<companion>`, and check `## stand_in` yourself: compare the compiled
+   models with the one and with the other value by value, compare state hashes on seeds that the Corrector did not use, and look
+   for a path on which they differ (a saved and restored model, a reset, another robot or asset). A difference that the text does
+   not name is F4 = no. Judge F1, F3 and F5 on `send.diff`, not on the stand-in.
 2. **F1 General.** General means right in every case, which is not the same as global. Search the
    simulator yourself for other places where the bug's situation occurs (environments, robots or
    agents, objects, model files). Check that the fix covers them; run at least one the

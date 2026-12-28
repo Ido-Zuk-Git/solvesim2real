@@ -21,6 +21,9 @@ engine, and the case). How the benchmark launches the case you work out from its
 matches this simulator (copy its tools into `sim/tools/`); check everything it assumes against the upstream head.
 
 ## Your job
+When the benchmark keeps code or models that the scene uses in a repository of its own, clone that one too (`sim/<name>/`, read-only),
+pin its head, and list it under `companions` in `sim/version.json` (`formats.md`): a bug can live there.
+
 Make the scene run on the newest upstream version of the simulator (README rule 9): the head of the
 simulator's upstream default branch now, with the newest released engine version that this commit's
 own dependency declaration allows, and record the scene commands. On an uplift the scene must still

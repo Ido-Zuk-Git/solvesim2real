@@ -113,6 +113,13 @@ leave the evidence for each in `fix.md`:
    behaviour on that engine
    (say in `fix.md` that it is a stand-in until the engine fix is released), or is empty if none
    exists.
+   **A companion repository.** When the cause lives in a companion (`companions` in `sim/version.json`), the real fix goes there and
+   not into the simulator. Clone it as in step 2 into `pjl/fixes/runs/<companion>`, and write the fix on a local branch
+   `pjl/<fix-id>` from its pinned commit; steps 1, 2, 5 and 6 (standards, open pull requests, tests) apply to that repository.
+   `suite.py --repo pjl/fixes/runs/<companion>` takes the simulator from `PYTHONPATH=<the export of a run.json>`. Save the
+   branch's own change as `pjl/fixes/<fix-id>/send.diff`: it is what the human approves and what is sent. `fix.diff` then holds a stand-in, the smallest simulator-side
+   change with the same effect, so that `$RUN`, `flip.py` and `cost.py` can measure it (empty when there is none: then measure
+   with a second version file that names your branch, given as `$PJL_VERSION`). Show in `## stand_in` that the two are equivalent.
 5. **Write the fix** on a local branch `pjl/<fix-id>` in `pjl/fixes/runs/upstream`, from the
    pinned commit. Change only simulator or engine code (rule 4). Smallest change that meets F1–F4.
    With no git identity on this machine, commit with a placeholder and say so in `## patch`; the orchestrator sets the real author, and

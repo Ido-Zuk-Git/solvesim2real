@@ -26,7 +26,7 @@ PATH (a branch of your fork):
   registry/progress/<benchmark>/<case slug>.json   the record; the run with the same id is replaced, others are kept
   contributions/<benchmark>/<case slug>/<run id>/  the results (unless --record-only), only what a reader needs to
       check the finding and the fix: per case case.md, ruling.md, review.md, explanation.html, demo.diff, base.diff,
-      evidence/key.mp4 and verdict.md; per fix fix.md, fix.diff, current.diff, fix_review.md, evidence/key.mp4 and
+      evidence/key.mp4 and verdict.md; per fix fix.md, fix.diff, send.diff, current.diff, fix_review.md, evidence/key.mp4 and
       send_verdict.md; plus every file of the case and fix folders that these cite (by path, by a unique file name, by
       its folder written as a path, e.g. `evidence/traces/` or `evidence/`, or by a glob), and what those cite in turn.  A file reached only through its folder or a glob is left
       out when it is a byte-identical copy of a file already kept.  The verdict files keep only their verdict lines and
@@ -293,7 +293,7 @@ TEXT = (".md", ".json", ".jsonl", ".diff", ".patch", ".html", ".htm", ".txt", ".
 CITING = (".md", ".html", ".txt", ".py", ".sh")   # the files whose mentions of other files are followed
 CORE = {"cases": ("case.md", "ruling.md", "review.md", "verdict.md", "explanation.html", "demo.diff", "base.diff",
                   "evidence/key.mp4", "WITHDRAWN.md", "BLOCKED.md"),
-        "fixes": ("fix.md", "fix.diff", "current.diff", "fix_review.md", "send_verdict.md", "evidence/key.mp4",
+        "fixes": ("fix.md", "fix.diff", "send.diff", "current.diff", "fix_review.md", "send_verdict.md", "evidence/key.mp4",
                   "BLOCKED.md")}
 
 
@@ -831,7 +831,9 @@ def main(argv=None) -> int:
                   if cvid else None)
         correction = None
         if fx:
-            correction = {"id": fx["id"], "status": fx["status"], "diff": have(f"fixes/{fx['id']}/fix.diff"),
+            correction = {"id": fx["id"], "status": fx["status"],
+                          # send.diff: the fix is in a companion repository, and fix.diff only stands in for it here
+                          "diff": have(f"fixes/{fx['id']}/send.diff") or have(f"fixes/{fx['id']}/fix.diff"),
                           "branch": None,   # the local branch name means nothing outside the workspace
                           "review": {"outcome": fx["reviewer"], "by": "Reviewer (agent)",
                                      "summary": "; ".join(x for x in (fx["reviewer_answers"], "returned once before"

@@ -22,7 +22,7 @@ Numbers written "default N" below are defaults from `pjl/config.json`.
 | `## verdict.md` | Orchestrator | `ACCEPT <id> \| BASE yes/no`, `REJECT <id>`, or `STOP` |
 | `## review.md` | Judge (return) | Section-by-section defects in `explanation.html` |
 | `## ruling.md` | Judge | `reran`, `explanation_check`, `sources_check`, `alternatives_tried`, `answers` (Q1–Q8), `flips`, `overall`, `deciding_reason`, `open_doubts` |
-| `## fix.md` | Corrector | `case`, `level`, `patch`, `upstream_status`, `tests`, `generality`, `cost`, `correctness`, `interactions`, `video`, `balance`, `pr_text`, `review_answers`, `hold_answers` |
+| `## fix.md` | Corrector | `case`, `level`, `patch`, `stand_in`, `upstream_status`, `tests`, `generality`, `cost`, `correctness`, `interactions`, `video`, `balance`, `pr_text`, `review_answers`, `hold_answers` |
 | `## fix_review.md` | Reviewer | `answers` (F1–F5), `outcome`, `points`, `checks_run` |
 | `## send_verdict.md` | Orchestrator | `SEND <fix-id>` or `HOLD <fix-id>: <reason>` |
 | `## history.md entry` | Orchestrator | Per-round summary (`case`, `parts`, `outcome`, `reason`, `fix`, `send`) |
@@ -207,6 +207,11 @@ it, and `--base none` brings it back inside.
  "python": "<the environment's interpreter, relative to the workspace or absolute>",
  "clone": "sim/<simulator>", "baseline": "sim/baseline-<c12>.json"}
 ```
+When the scene also uses code or models of another repository (a benchmark that keeps its tasks, controllers or assets in
+its own), that one is a **companion**, pinned like the simulator:
+`"companions": [{"name": "<name>", "repo": "<upstream url>", "branch": "<default branch>", "commit": "<full sha>", "clone": "sim/<name>"}]`.
+`$RUN` loads it at that commit and checks so. `--diff` patches the simulator only, so a cause in a companion is corrected in
+the measurements by a stand-in (`fix.md`, `## stand_in`).
 Further fields the commands need (an import name, a launcher) may be added; the commands document
 them in their own help.
 
@@ -616,6 +621,13 @@ Branch `pjl/<scene>-FNN` in `pjl/fixes/runs/upstream` (and/or the engine clone `
 <the patch>
 ```
 <If the fix is in the engine: what fix.diff holds instead (the simulator-side stand-in, or "empty").>
+<If the fix is in a companion repository (sim/version.json): the branch is in `pjl/fixes/runs/<companion>`, based on that
+repository's commit; the patch above is `send.diff`, what the pull request changes.>
+
+## stand_in
+<Only when `send.diff` exists: how fix.diff gives the scene the same behaviour as send.diff, and the evidence that the two are
+equivalent: the compiled models compared value by value, equal state hashes over the seeds of the case, and every path on
+which the two could differ (a model that is saved and restored, a reset, another robot or asset), with commands.>
 
 ## upstream_status
 <Upstream head at fix time (commit <sha>): the pinned commit, or what changed since in the files of each part and whether the part is still there. Related issues/PRs with links, or "none found" and what you searched.>
@@ -698,7 +710,7 @@ returned before: <no | yes>
 
 After the Reviewer approves, the orchestrator builds the fix card (`python3 pjl/card.py --fix
 pjl/fixes/<fix-id>` -> `send_card.html`: the before/after video made with the fix, the case's
-explanation, `fix.diff`, the Reviewer's F1-F5, `## cost`, `## level` and `## pr_text` of `fix.md`)
+explanation, `fix.diff` (or `send.diff` with its stand-in), the Reviewer's F1-F5, `## cost`, `## level` and `## pr_text` of `fix.md`)
 and shows it to the human. The reply is one line, written verbatim to
 `pjl/fixes/<fix-id>/send_verdict.md`:
 
