@@ -89,10 +89,24 @@ def check_final(role, case, fix, pjl):
     return None
 
 
-def prompt_for(role, ws, case=None, fix=None, note=None):
+def stage(role, case, fix, pjl):
+    """-> the sentence that tells a role which of its launches this is, or None for a first one."""
+    cd = pjl / "cases" / (case or "-")
+    if role == "judge" and (cd / "verdict.md").is_file():
+        return "The human's verdict is in: this launch only records its lesson."
+    if role in ("investigator", "judge") and (cd / "review.md").is_file() and not (cd / "ruling.md").is_file():
+        return "This launch is the return." if role == "investigator" else "This launch continues after the return."
+    if role in ("corrector", "reviewer"):
+        fix = fix or re.sub(r"-R(\d+)$", r"-F\1", case or "")
+        if fix and review_outcome(pjl, fix) == "return":
+            return "This launch is the return." if role == "corrector" else "This launch is the final ruling after the return."
+    return None
+
+
+def prompt_for(role, ws, case=None, fix=None, note=None, stage=None):
     return " ".join(x for x in (
         f"You are the {role.capitalize()} for the Physicist–Judge Loop.", f"Workspace: {ws}.",
-        f"Read pjl/{role}.md and follow it exactly.", case and f"Case: {case}.", fix and f"Fix: {fix}.", note,
+        f"Read pjl/{role}.md and follow it exactly.", case and f"Case: {case}.", fix and f"Fix: {fix}.", stage, note,
         "Write only inside the workspace; follow the README's rules on what may be read or executed outside it.",
         "Before your final message, stop every background job you started (watchers, servers, long runs): this process "
         "does not exit while one of them is still running. Stop them by their own task or process id, never by name (no "
@@ -144,7 +158,7 @@ def main():
     except ch.NotConfigured as e:
         print(f"launch.py: {e}", file=sys.stderr)
         return 2
-    prompt = prompt_for(a.role, ws, a.case, a.fix, a.note)
+    prompt = prompt_for(a.role, ws, a.case, a.fix, a.note, stage(a.role, a.case, a.fix, pjl))
     ok = lib.installed(agent)
     prog = agent.get("program") or ((agent.get("template") or "").split() or ["?"])[0]
     if a.dry_run:

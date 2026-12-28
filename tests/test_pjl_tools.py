@@ -86,6 +86,29 @@ class LaunchFinalReview(unittest.TestCase):
         self.assertIsNone(launch.check_final("judge", "lift-R01", None, self.pjl))
 
 
+class LaunchStage(unittest.TestCase):
+    """The prompt says whether a launch is a return: the rule for it sits in the middle of the role files."""
+
+    def test_stages(self):
+        with tempfile.TemporaryDirectory() as t:
+            pjl = Path(t)
+            cd, fd = pjl / "cases/s-R01", pjl / "fixes/s-F01"
+            cd.mkdir(parents=True), fd.mkdir(parents=True)
+            say = lambda role: launch.stage(role, "s-R01" if role != "reviewer" else None, "s-F01" if role == "reviewer" else None, pjl)
+            roles = ("scout", "investigator", "judge", "corrector", "reviewer")
+            self.assertEqual([say(r) for r in roles], [None] * 5)
+            (cd / "review.md").write_text("- map | x | y\n")
+            self.assertEqual([say(r) for r in roles[:3]], [None, "This launch is the return.", "This launch continues after the return."])
+            (cd / "ruling.md").write_text("## overall\nbug\n")
+            self.assertEqual([say(r) for r in roles], [None] * 5)
+            (cd / "verdict.md").write_text("ACCEPT s-R01 | BASE yes\n")
+            self.assertIn("lesson", say("judge"))
+            (fd / "fix_review.md").write_text("## outcome\nreturn\n")
+            self.assertEqual([say(r) for r in roles[3:]], ["This launch is the return.", "This launch is the final ruling after the return."])
+            self.assertIn("Case: s-R01. This launch is the return. Hello.",
+                          launch.prompt_for("corrector", t, "s-R01", None, "Hello.", say("corrector")))
+
+
 class ExportPhases(unittest.TestCase):
     """The phases of a progress record, exported from a workspace that holds only the small files export.py reads."""
 
