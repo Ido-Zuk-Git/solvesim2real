@@ -248,7 +248,7 @@ NN counts rounds from 01.
    fix's return, and no new round starts in between. On `reject`: `pjl/current.diff` stays as it is.
 7. Append the round's entry to `pjl/history.md` (`formats.md`), rename `pjl/candidates.md` to
    `pjl/candidates.round-NN.md`, and start round NN+1.
-8. When the loop stops: `python3 pjl/improve.py`. It asks the user what should change in the
+8. When the loop stops: `python3 pjl/improve.py [--contributor <GitHub user>]`. It asks the user what should change in the
    framework and writes `pjl/improvement.md` (lessons without case ids, the roles'
    `framework_feedback`, `BLOCKED.md` reasons, the user's suggestions), the text of an issue at
    SolveSim2Real. The user reads and edits it. The issue is public at once, so it is opened only if they
