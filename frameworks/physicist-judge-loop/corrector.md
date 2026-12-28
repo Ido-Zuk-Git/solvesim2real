@@ -166,6 +166,10 @@ leave the evidence for each in `fix.md`:
     test, not only the clearest: the counts and both directions of the case's test (`case.md` `## flips`) and of the Judge's
     on seeds the case did not use (`ruling.md` `## flips`), and says when the two differ.
 
+**Small corrections to the page.** `## explanation_check` of `ruling.md` may list lines that start with `minor:`. Make exactly
+those corrections in the case's `explanation.html`, look at the changed views with `render.py`, and list them in `## case` of
+`fix.md`. Change nothing else there: the human has seen that page.
+
 **Two traps.** A case's own measurement script may build parts with class defaults and so miss a fix placed elsewhere: measure
 on the environment's own parts. An environment whose objects come from a Python set or a hash needs a fixed `PYTHONHASHSEED`
 on both sides of a comparison.

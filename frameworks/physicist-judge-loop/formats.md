@@ -555,6 +555,7 @@ starts with `correct` or `errors found` on its first line.
 <correct | errors found>
 returned to the Investigator: <no | yes>
 - <each remaining error: section id, what is wrong, what is right>
+- minor: <section id> | <a small display defect that misleads nobody> | <what is right> (the Corrector puts it right)
 
 ## sources_check
 - S1 | <confirmed | not confirmed: what the source actually says | not opened: why>

@@ -109,7 +109,8 @@ Push, open a PR, open an issue, comment, or post anything upstream. Do not chang
 `pjl/current.diff`; the orchestrator copies the fix's `current.diff` there on `approve`. Your
 approval is not the last word: on `approve` the orchestrator builds the fix card and the human
 replies `SEND` or `HOLD`; only after `SEND` may the upstream PR be opened. Check that
-`evidence/key.mp4` was made with the fix (F4); the human judges the fix from it.
+`evidence/key.mp4` was made with the fix (F4); the human judges the fix from it. Where `ruling.md` lists `minor:` corrections to
+the page, check that they were made and that nothing else on it changed.
 
 ## When you stop
 After `fix_review.md` (and the lesson line, if any), or when blocked. Write the files and stop.

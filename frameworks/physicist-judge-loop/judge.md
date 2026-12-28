@@ -74,7 +74,9 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
      horizontal overflow are failures;
    - **the first-year reader test** was run on the finished page and `<casedir>/runs/reader/response.md` answers every item. An item
      kept for a weak reason, or a wrong retelling not acted on, is a failure. A clean report never replaces your own cold read.
-   Any failure above justifies the one return.
+   Any failure above justifies the one return, except a small display defect that misleads nobody (a clipped label, an arrow no step
+   of the argument uses): list it in `## explanation_check` as `minor: <section id> | <what is wrong> | <what is right>`, and
+   the Corrector puts it right in the page. When there are other failures, put the small ones in `review.md` with them.
    If anything fails and the case has not been returned before, write `review.md` (`formats.md`)
    and stop; your final message is `returned`. The Investigator is then launched once to fix the
    items, and after it a new Judge launch continues (see "You receive"). Errors that remain after a
