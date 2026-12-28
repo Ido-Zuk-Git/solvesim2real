@@ -17,6 +17,10 @@ slots ($PJL_SLOTS, README rule 6), so never start it from a command that holds o
                         kernel, when memory runs out) is reported as `killed`.  A suite that has finished but does not exit is killed after 20 s.
   --jobs N              split the test files over N processes (default 1; only for suites whose files are independent)
 
+  --split file|test     a process of its own for every test file, or for every test (slower: each one imports the simulator again),
+                        one after the other or --jobs at once, with one combined result: for a suite that does not fit in memory,
+                        or whose tests hang.  With `test`, one that is killed or hangs takes no other test with it.  Give --sample the
+                        same --split; both sides of --against use it
   --fresh               run again even when there is a kept result
 
 Prints one JSON line: counts, `hung`, `killed`, `kept` (reused), the result file; with --against also `changed`, and `error_on_both`: test
@@ -44,7 +48,7 @@ sys.path.insert(0, str(PJL / "lib"))
 from common import acquire_slot   # noqa: E402
 
 CACHE = PJL / "cache"
-MEMORY = "pytest was killed from outside, mostly because memory ran out (raise CAP, or see dmesg)"
+MEMORY = "pytest was killed from outside, mostly because memory ran out (raise CAP, or --split file)"
 
 
 def stop(code, text):
@@ -152,9 +156,39 @@ def run_pytest(tree_dir, py, args, targets, log, idle_s):
     return *got, how
 
 
-def suite(a, rev):
-    """Run or reuse the suite on rev -> (record, folder of the checkout)."""
-    tree, d = checkout(a.repo, rev)
+def collect(d, py, args, targets, log, idle_s):
+    """-> (the ids of the tests that targets hold, {file: "error"} for those that cannot be imported); runs none of them."""
+    errors, _, _, how = run_pytest(d, py, [*args, "--collect-only"], targets, log, idle_s)
+    if how == "killed":
+        stop(4, f"while listing the tests, {MEMORY}; see {log}")
+    events = log.with_suffix(".events")
+    lines = [json.loads(x) for x in events.read_text(encoding="utf-8").splitlines()] if events.is_file() else []
+    return next((e["collected"] for e in lines if "collected" in e), []), errors
+
+
+def split_groups(ids, how, whole_files=True):
+    """What each process of its own is given: one test, or the tests of one file (named by the file when all of it runs)."""
+    if how == "test":
+        return [[t] for t in ids]
+    by_file = {}
+    for t in ids:
+        by_file.setdefault(t.split("::")[0], []).append(t)
+    return [[f] if whole_files else tests for f, tests in by_file.items()]
+
+
+def run_groups(d, a, args, groups, stem, workers):
+    """One pytest process per group, `workers` at once -> [(log, *run_pytest)]."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    def one(ig):
+        log = stem.with_name(f"{stem.name}.{ig[0]}.log")
+        return log, *run_pytest(d, a.py, args, ig[1], log, a.idle_min * 60)
+    with ThreadPoolExecutor(workers) as ex:
+        return list(ex.map(one, enumerate(groups)))
+
+
+def environment(a):
+    """What the result depends on besides the code: the interpreter and its packages."""
     try:
         r = subprocess.run([a.py, "-c", "import sys, importlib.metadata as m; print(sys.version, sorted((x.metadata['Name'] or '', "
                             "x.version) for x in m.distributions()))"], text=True, capture_output=True)
@@ -162,12 +196,17 @@ def suite(a, rev):
         stop(2, f"--py {a.py}: cannot start ({e})")
     if r.returncode:
         stop(2, f"--py {a.py}: exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:]}")
-    envid = r.stdout
-    key = cache_key(tree, a.py, a.tests, a.args, envid)
+    return r.stdout
+
+
+def suite(a, rev):
+    """Run or reuse the suite on rev -> (record, folder of the checkout)."""
+    tree, d = checkout(a.repo, rev)
+    key = cache_key(tree, a.py, a.tests, [a.args, a.split] if a.split else a.args, environment(a))
     f = CACHE / "suites" / f"{key}.json"
     if f.is_file() and not a.fresh:
         old = json.loads(f.read_text())
-        if old["complete"]:
+        if old["complete"] and not old["killed"]:   # with more memory a killed test may pass
             return {**old, "kept": True}, d
     f.parent.mkdir(parents=True, exist_ok=True)
     t0, args = time.monotonic(), shlex.split(a.args)
@@ -176,20 +215,25 @@ def suite(a, rev):
         files = sorted(str(x.relative_to(d)) for t in (a.tests or ["."])
                        for x in ([d / t] if (d / t).is_file() else list((d / t).rglob("test_*.py")) + list((d / t).rglob("*_test.py"))))
         groups = [g for g in (files[i::a.jobs] for i in range(a.jobs)) if g] or [a.tests]
-    from concurrent.futures import ThreadPoolExecutor
-    with acquire_slot("suite.py"), ThreadPoolExecutor(len(groups)) as ex:
-        parts = list(ex.map(lambda ig: run_pytest(d, a.py, args, ig[1], f.with_name(f"{key}.{ig[0]}.log"), a.idle_min * 60),
-                            enumerate(groups)))
-    tests = {t: o for p in parts for t, o in p[0].items()}
-    stopped = {p[1]: p[3] for p in parts if p[1]}
+    ids, errors = None, {}
+    with acquire_slot("suite.py"):
+        if a.split:
+            ids, errors = collect(d, a.py, args, a.tests, f.with_name(f"{key}.list.log"), a.idle_min * 60)
+            groups = split_groups(ids, a.split, not any("::" in t for t in a.tests))
+        parts = run_groups(d, a, args, groups, f.with_suffix(""), a.jobs if a.split else len(groups))
+    tests = {**errors, **{t: o for p in parts for t, o in p[1].items()}}
+    stopped = {p[2]: p[4] for p in parts if p[2]}
+    if a.split:   # a process that ended before its first test: its file or test is the one that did it
+        stopped.update({g[0]: p[4] for g, p in zip(groups, parts) if p[4] == "killed" and not p[2]})
     tests.update(stopped)
     hung, killed = ([t for t, how in stopped.items() if how == x] for x in ("hung", "killed"))
+    ended = all(p[3] in (0, 1, 5) for p in parts)
     rec = {"rev": rev, "tree": tree, "py": a.py, "tests_arg": a.tests, "args": a.args, "counts": dict(Counter(tests.values())),
-           "hung": hung, "killed": killed, "complete": all(p[2] in (0, 1, 5) for p in parts), "seconds": round(time.monotonic() - t0), "file": str(f),
-           "logs": [str(f.with_name(f"{key}.{i}.log")) for i in range(len(groups))], "tests": tests}
-    broken = [log for log, p in zip(rec["logs"], parts) if p[2] not in (0, 1, 5) and not p[1]]
+           "hung": hung, "killed": killed, "complete": ended or (ids is not None and set(ids) <= set(tests)), "seconds": round(time.monotonic() - t0), "file": str(f),
+           "logs": [str(p[0]) for p in parts], "split": a.split, "tests": tests}
+    broken = [str(p[0]) for p in parts if p[3] not in (0, 1, 5) and not p[2] and not (a.split and p[4] == "killed")]
     if broken or not tests:   # never kept, never reported as a result: tests would be missing from it
-        why = MEMORY if any(p[3] == "killed" for p in parts) else "pytest itself failed, not a test"
+        why = MEMORY if any(p[4] == "killed" for p in parts) else "pytest itself failed, not a test"
         stop(4, f"{rev}: {why}; see {', '.join(broken or rec['logs'])}")
     f.write_text(json.dumps(rec, indent=1))
     return {**rec, "kept": False}, d
@@ -208,6 +252,7 @@ def main():
     ap.add_argument("--new", nargs="*", default=[])
     ap.add_argument("--idle-min", type=float, default=15)
     ap.add_argument("--jobs", type=int, default=1)
+    ap.add_argument("--split", choices=("file", "test"))
     ap.add_argument("--fresh", action="store_true")
     a = ap.parse_args()
     a.py = str(Path(a.py).absolute()) if "/" in a.py else a.py
@@ -233,20 +278,23 @@ def main():
     if a.sample or new:
         pool = sorted(t for t, o in rec["tests"].items() if o not in ("hung", "killed") and t not in new and "::" in t)
         pick = random.Random().sample(pool, min(a.sample, len(pool))) + new
-        log = CACHE / "suites" / f"sample-{os.getpid()}.log"
+        stem = CACHE / "suites" / f"sample-{os.getpid()}"
         with acquire_slot("suite.py"):
-            got, running, _, how = run_pytest(d, a.py, shlex.split(a.args), pick, log, a.idle_min * 60)
+            parts = run_groups(d, a, shlex.split(a.args), split_groups(pick, a.split, False) if a.split else [pick], stem, a.jobs if a.split else 1)
+        got, how = {t: o for p in parts for t, o in p[1].items()}, next((p[4] for p in parts if p[4]), None)
         if how:   # it stopped early: the tests it did not reach say nothing
-            cut_sample = f"the sample was {how} in {running or 'its start'}: {sum(t not in got for t in pick)} of {len(pick)} tests did not run"
+            where = next(p[2] for p in parts if p[4]) or "its start"
+            cut_sample = f"the sample was {how} in {where}: {sum(t not in got for t in pick)} of {len(pick)} tests did not run"
             pick = [t for t in pick if t in got]
-        out["sample"] = {"tests": len(pick), "log": str(log), "stopped": how, "disagree": [
+        out["sample"] = {"tests": len(pick), "logs": [str(p[0]) for p in parts], "stopped": how, "disagree": [
             f"{t}: kept {rec['tests'].get(t, 'absent')}, now {got.get(t, 'absent')}" for t in pick if rec["tests"].get(t) != got.get(t)]}
         bad = bad or bool(out["sample"]["disagree"])
     print(json.dumps(out, ensure_ascii=False))
     cut = [x["rev"] for x in (before, rec) if x and not x["complete"]]
     if cut:
         print(f"suite.py: the suite did not reach its end on {', '.join(cut)}: tests after the one in `hung` or `killed` are missing. "
-              "Leave that one out (--args=\"-q --continue-on-collection-errors --deselect ID\") and run again" +
+              "Leave that one out (--args=\"-q --continue-on-collection-errors --deselect ID\"), or give every test its own process "
+              "(--split test), and run again" +
               (f". `killed`: {MEMORY}" if any(x and x["killed"] for x in (before, rec)) else ""), file=sys.stderr)
     if cut_sample:
         print(f"suite.py: {cut_sample}" + (f": {MEMORY}" if out["sample"]["stopped"] == "killed" else ""), file=sys.stderr)

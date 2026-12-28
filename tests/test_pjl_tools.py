@@ -893,6 +893,66 @@ class Capped(unittest.TestCase):
         self.assertGreaterEqual(int(r.stdout), 500)
 
 
+def suite_repo(t):
+    """A workspace folder with an empty git repository to test -> (it, the repository, commit(mod.py, test_a.py), run(suite.py arguments))."""
+    d, repo = Path(t), Path(t) / "repo"
+    shutil.copytree(FW, d / "pjl", ignore=shutil.ignore_patterns("examples", "cache"))
+    (repo / "src").mkdir(parents=True)
+    subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+
+    def commit(mod, test):
+        (repo / "src/mod.py").write_text(mod)
+        (repo / "test_a.py").write_text(test)
+        subprocess.run("git add -A && git -c user.name=a -c user.email=a@b commit -qm x", shell=True, cwd=repo, check=True)
+        return subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, text=True, capture_output=True).stdout.strip()
+
+    def run(*args):
+        r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--py", sys.executable, *args], cwd=d,
+                           text=True, capture_output=True, env={**os.environ, "PJL_CAP_MODE": "none", "PJL_SLOT_DIR": f"{t}/slots"})
+        return r.returncode, json.loads(r.stdout) if r.stdout.startswith("{") else r.stderr
+    return d, repo, commit, run
+
+
+@unittest.skipUnless(importlib.util.find_spec("pytest"), "needs pytest")
+class SuiteMemory(unittest.TestCase):
+    """What suite.py says when the kernel kills pytest."""
+
+    def test_killed_is_not_hung(self):
+        with tempfile.TemporaryDirectory() as t:
+            d, repo, commit, run = suite_repo(t)
+            oom = "import os, signal\ndef test_0(): pass\ndef test_1(): %s\ndef test_2(): pass\n"   # as the kernel does it
+            kill = "os.kill(os.getpid(), signal.SIGKILL)"
+            code, out = run("--rev", commit("", oom % kill))
+            self.assertEqual((code, out["complete"], out["hung"], out["killed"]), (3, False, [], ["test_a.py::test_1"]))
+            code, err = run("--rev", commit(kill.replace("os.", "import os, signal; os.", 1), "import mod\n"))
+            self.assertEqual((code, "memory ran out" in err), (4, True), err)
+            for split, complete, seen in (("file", False, 2), ("test", True, 3)):   # its own process: only what shares it is lost
+                code, out = run("--rev", "HEAD~1", "--split", split)
+                self.assertEqual((code, out["complete"], out["killed"], sum(out["counts"].values())),
+                                 (0 if complete else 3, complete, ["test_a.py::test_1"], seen))
+                self.assertFalse(run("--rev", "HEAD~1", "--split", split)[1]["kept"])    # more memory may change it
+            flag = d / "tight"                                                      # memory is short only when the sample runs
+            c = commit("", oom % f"os.path.exists({str(flag)!r}) and {kill}")
+            self.assertEqual(run("--rev", c)[0], 0)
+            flag.write_text("")
+            code, out = run("--rev", c, "--new", "test_a.py")
+            self.assertEqual((code, out["sample"]["stopped"], out["sample"]["tests"], out["sample"]["disagree"]), (3, "killed", 1, []))
+
+
+@unittest.skipUnless(importlib.util.find_spec("pytest"), "needs pytest")
+class SuiteSplit(unittest.TestCase):
+    def test_same_result_in_parts(self):
+        with tempfile.TemporaryDirectory() as t:
+            d, repo, commit, run = suite_repo(t)
+            (repo / "test_b.py").write_text("import missing_module\n")
+            c = commit("", "import mod\ndef test_1(): assert mod.x == 1\ndef test_2(): pass\n")
+            whole, parts = (run("--rev", c, *x)[1] for x in ((), ("--split", "file", "--jobs", "2")))
+            self.assertEqual((parts["counts"], parts["complete"]), (whole["counts"], True))
+            self.assertEqual(parts["counts"], {"failed": 1, "passed": 1, "error": 1})   # test_b.py cannot be imported
+            code, out = run("--rev", c, "--split", "test", "--sample", "5")
+            self.assertEqual((code, out["sample"]["disagree"], len(out["sample"]["logs"])), (0, [], 2))
+
+
 class Suite(unittest.TestCase):
     def test_events(self):
         with tempfile.TemporaryDirectory() as t:
@@ -908,21 +968,7 @@ class Suite(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("pytest"), "needs pytest")
     def test_end_to_end(self):
         with tempfile.TemporaryDirectory() as t:
-            d, repo = Path(t), Path(t) / "repo"
-            shutil.copytree(FW, d / "pjl", ignore=shutil.ignore_patterns("examples", "cache"))
-            (repo / "src").mkdir(parents=True)
-
-            def commit(mod, test):
-                (repo / "src/mod.py").write_text(mod)
-                (repo / "test_a.py").write_text(test)
-                subprocess.run("git add -A && git -c user.name=a -c user.email=a@b commit -qm x", shell=True, cwd=repo, check=True)
-                return subprocess.run(["git", "rev-parse", "HEAD"], cwd=repo, text=True, capture_output=True).stdout.strip()
-
-            def run(*args):
-                r = subprocess.run([sys.executable, str(d / "pjl/suite.py"), "--repo", str(repo), "--py", sys.executable, *args], cwd=d,
-                                   text=True, capture_output=True, env={**os.environ, "PJL_CAP_MODE": "none", "PJL_SLOT_DIR": f"{t}/slots"})
-                return r.returncode, json.loads(r.stdout) if r.stdout.startswith("{") else r.stderr
-            subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+            d, repo, commit, run = suite_repo(t)
             tests = "import mod\ndef test_1(): assert mod.x == 1\ndef test_2(): pass\n"
             a, b = commit("x = 1\n", tests), commit("x = 2\n", tests)
             code, out = run("--rev", b, "--against", a)                             # src/ is found without an install
@@ -946,18 +992,6 @@ class Suite(unittest.TestCase):
             code, out = run("--rev", b, "--against", a, "--args=-q --deselect test_a.py::test_1")
             self.assertEqual((code, out["changed"]), (1, ["test_a.py::test_2: passed -> failed"]))
             self.assertEqual(run("--rev", commit("", "import missing_module\n"))[0], 4)
-            oom = "import os, signal\ndef test_0(): pass\ndef test_1(): %s\ndef test_2(): pass\n"   # as the kernel does it
-            kill = "os.kill(os.getpid(), signal.SIGKILL)"
-            code, out = run("--rev", commit("", oom % kill))
-            self.assertEqual((code, out["complete"], out["hung"], out["killed"]), (3, False, [], ["test_a.py::test_1"]))
-            code, err = run("--rev", commit(kill.replace("os.", "import os, signal; os.", 1), "import mod\n"))
-            self.assertEqual((code, "memory ran out" in err), (4, True), err)
-            flag = d / "tight"                                                      # memory is short only when the sample runs
-            c = commit("", oom % f"os.path.exists({str(flag)!r}) and {kill}")
-            self.assertEqual(run("--rev", c)[0], 0)
-            flag.write_text("")
-            code, out = run("--rev", c, "--new", "test_a.py")
-            self.assertEqual((code, out["sample"]["stopped"], out["sample"]["tests"], out["sample"]["disagree"]), (3, "killed", 1, []))
 
     def test_idle_kill_fast_on_sigterm(self):
         with tempfile.TemporaryDirectory() as t:
