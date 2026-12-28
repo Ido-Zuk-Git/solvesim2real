@@ -1,0 +1,779 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>turn_off_stove-R01 explanation</title>
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0; --param: #7b3fb0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8; --param: #d0a8ff;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why, .pjl .eq .dir, .pjl .eq .num { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.3rem; }
+.pjl .eq .why::before { content: "Why: "; font-weight: 600; }
+.pjl .eq .dir::before { content: "Logic: "; font-weight: 600; }
+.pjl .eq .num::before { content: "Numbers: "; font-weight: 600; }
+/* derivation steps: Level 0 (claim + .eq), Level 1 (details.steps), Level 2 (details.bg) */
+.pjl .step { margin: 1.6rem 0; }
+.pjl .step > .claim { font-weight: 600; margin: 0 0 .2rem; }
+.pjl details { margin: .4rem 0 .6rem; border-left: 3px solid var(--rule); padding: .1rem 0 .1rem .8rem; }
+.pjl details > summary { cursor: pointer; color: var(--accent); font-size: .95rem; }
+.pjl details.bg { border-left-color: var(--param); }
+.pjl details.bg > summary { color: var(--param); }
+.pjl details[open] { background: var(--box); border-radius: 0 4px 4px 0; padding: .3rem .8rem .5rem; }
+.pjl details ol.lines { padding-left: 1.4rem; }
+.pjl details ol.lines li { margin: .35rem 0; }
+.pjl details ol.lines .r { color: var(--muted); font-size: .88rem; }
+/* the roadmap: numbered steps drawn as boxes with arrows */
+.pjl figure.roadmap ol { list-style: none; margin: 0; padding: 0; counter-reset: rm; }
+.pjl figure.roadmap li { counter-increment: rm; border: 1.5px solid var(--fg); border-radius: 6px; padding: .45rem .7rem;
+  margin: 0 0 1.6rem; position: relative; background: var(--bg); }
+.pjl figure.roadmap li::before { content: counter(rm) ". "; font-weight: 600; }
+.pjl figure.roadmap li:not(:last-child)::after { content: "\2193"; position: absolute; left: 50%; bottom: -1.55rem;
+  color: var(--muted); font-size: 1.2rem; }
+.pjl figure.roadmap li a { font-size: .88rem; margin-left: .3rem; }
+.pjl .lede { margin: .3rem 0 1rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; overflow-wrap: anywhere; }
+.pjl .meas { color: var(--motion); }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .p { fill: var(--param); font-style: italic; } .pjl svg .pl { stroke: var(--param); stroke-width: 2; fill: none; }
+.pjl svg .meas { fill: var(--motion); font-style: normal; }  /* the measured marker ◉ */
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+/* added for the worked example: label colours, data curves, upright labels of at least 15 units */
+.pjl svg text.lab { font-style: normal; font-size: 15px; fill: var(--muted); }
+.pjl svg text.ft { fill: var(--force); } .pjl svg text.vt { fill: var(--motion); } .pjl svg text.rt { fill: var(--ref); }
+.pjl svg .pad { fill: var(--rule); stroke: var(--fg); stroke-width: 1.5; }
+.pjl svg .vs { stroke: var(--motion); stroke-width: 2.5; fill: none; }
+.pjl svg .rs { stroke: var(--ref); stroke-width: 2.5; fill: none; }
+.pjl svg .rsd { stroke: var(--ref); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .pld { stroke: var(--param); stroke-width: 2.5; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .vd { fill: var(--motion); stroke: none; }
+.pjl svg .dim.head { fill: var(--muted); } .pjl svg .pl.head { fill: var(--param); } .pjl svg .ref.head { fill: var(--ref); }
+.pjl figure svg.inset { max-width: 560px; margin-bottom: .6rem; }
+.pjl figure svg.plot { max-width: 560px; }
+.pjl td.sym { white-space: nowrap; }
+.pjl ul.src li { overflow-wrap: anywhere; } /* long URLs must wrap on a phone */
+</style>
+</head>
+<body>
+<main class="pjl">
+<h1>The simulated stove knob sticks to the robot's fingers as if glued, so grips that would slip off a real knob turn the burner off</h1>
+<p class="lede">Two fingers that press with 1.4 N and 20.7 N pull the knob outward with 275 N and do not slip off; at these pressing forces real friction would allow about 18 N. The cause is a friction coefficient of 100 on every knob, where real pairs of materials have about 0.3 to 1.7. With 0.8, and a realistic knob inertia, the same robot slips off and the burner stays on; over 30 episodes (runs of the same task from other starts), 9 results change.</p>
+<p class="lede"><small>turn_off_stove-R01 · RoboCasa 1.0.1 on robosuite 1.5.2 · MuJoCo 3.3.1 · kitchen “pretrain”, seed 8</small></p>
+<section id="map"><h2>1. The scene</h2>
+<figure id="fig1"><svg viewBox="0 0 480 408" role="img" aria-label="Front view of the knob with both finger pads and the forces on it" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">(a) the knob from the front, t = 10.8 s</text>
+<circle cx="225.0" cy="215.0" r="74.1" class="body"/>
+<polygon points="274.8,261.2 290.6,232.5 175.2,168.8 159.4,197.5" class="pad" style="opacity:.6"/>
+<polygon points="226.6,110.2 267.5,124.1 262.6,145.1 221.7,131.2" class="pad"/>
+<polygon points="187.5,277.3 228.4,291.1 223.5,312.2 182.6,298.3" class="pad"/>
+<line x1="225.0" y1="215.0" x2="225.0" y2="144.9" class="guide"/>
+<line x1="225.0" y1="215.0" x2="162.9" y2="180.7" class="guide"/>
+<path d="M225.0,171.0 A44,44 0 0 0 186.5,193.7" class="vs" style="fill:none"/>
+<path d="M186.5,193.7 L187.8,181.8 L195.9,186.3 Z" class="vs head" style="fill:var(--motion);stroke:none"/>
+<text x="200.0" y="165.0" class="vt">φ</text>
+<path d="M316.4,174.3 A100,100 0 0 1 316.4,255.7" class="vs" style="fill:none"/>
+<path d="M316.4,255.7 L316.6,243.7 L325.0,247.5 Z" class="vs head" style="fill:var(--motion);stroke:none"/>
+<text x="332.0" y="219.0" class="vt">ω</text>
+<text x="332.0" y="239.0" class="lab">(towards off)</text>
+<circle cx="225.0" cy="215.0" r="3.0" class="" style="fill:var(--fg)"/>
+<line x1="248.8" y1="144.8" x2="268.1" y2="151.4" class="f"/>
+<path d="M278.5,154.9 L266.6,155.7 L269.6,147.0 Z" class="f head"/>
+<text x="290.8" y="152.8" class="ft">c<tspan dy="5" font-size="15">1</tspan><tspan dy="-5">&#8203;</tspan> = 33.1 N <tspan class="meas">◉</tspan></text>
+<line x1="208.8" y1="287.1" x2="160.1" y2="276.2" class="f"/>
+<path d="M149.4,273.8 L161.1,271.7 L159.1,280.7 Z" class="f head"/>
+<text x="140.8" y="261.1" text-anchor="end" class="ft">c<tspan dy="5" font-size="15">2</tspan><tspan dy="-5">&#8203;</tspan> = 64.1 N <tspan class="meas">◉</tspan></text>
+<line x1="244.8" y1="120.8" x2="241.4" y2="134.1" class="f"/>
+<path d="M238.8,144.8 L236.9,133.0 L245.9,135.2 Z" class="f head"/>
+<text x="226.8" y="112.8" text-anchor="end" class="ft">N<tspan dy="5" font-size="15">1</tspan><tspan dy="-5">&#8203;</tspan> = 1.35 N <tspan class="meas">◉</tspan></text>
+<line x1="202.0" y1="329.1" x2="207.0" y2="299.9" class="f"/>
+<path d="M208.8,289.1 L211.5,300.7 L202.4,299.2 Z" class="f head"/>
+<text x="224.8" y="329.1" class="ft">N<tspan dy="5" font-size="15">2</tspan><tspan dy="-5">&#8203;</tspan> = 20.7 N <tspan class="meas">◉</tspan></text>
+<text x="290.0" y="98.0" class="lab">pad of finger 1</text>
+<text x="180.0" y="334.0" text-anchor="end" class="lab">pad of</text>
+<text x="180.0" y="352.0" text-anchor="end" class="lab">finger 2</text>
+<line x1="225.0" y1="215.0" x2="295.4" y2="238.0" class="dim"/>
+<text x="247.0" y="249.0">r</text>
+<text x="8.0" y="378.0" class="lab">r = 27.4 mm;  φ = 61.1° (0 = off, up)</text>
+<text x="8.0" y="398.0" class="vt">ω = 24.6 °/s <tspan class="meas">◉</tspan></text>
+</svg>
+<svg viewBox="0 0 480 330" role="img" aria-label="Side view of the knob: the fingers pull it away from the stove" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">(b) the same from the side: the pull along the axis</text>
+<polygon points="365.6,62.0 478.0,62.0 478.0,292.0 365.6,292.0" class="ground"/>
+<text x="424.0" y="310.0" text-anchor="middle" class="lab">stove</text>
+<polygon points="318.8,254.1 364.0,254.1 364.0,105.9 318.8,105.9" class="body"/>
+<polygon points="287.7,223.2 318.8,223.2 318.8,136.8 287.7,136.8" class="pad" style="opacity:.6"/>
+<polygon points="311.1,104.4 365.1,104.4 365.1,82.8 311.1,82.8" class="pad"/>
+<polygon points="281.4,277.2 324.6,277.2 324.6,255.6 281.4,255.6" class="pad"/>
+<line x1="150.0" y1="180.0" x2="366.0" y2="180.0" class="guide"/>
+<line x1="120.0" y1="180.0" x2="91.0" y2="180.0" class="ax"/>
+<path d="M82.0,180.0 L91.0,176.2 L91.0,183.8 Z" class="ax head"/>
+<text x="92.0" y="170.0">x</text>
+<text x="76.0" y="202.0" class="lab">out of the stove</text>
+<line x1="359.7" y1="106.0" x2="226.6" y2="106.0" class="f"/>
+<path d="M215.6,106.0 L226.6,101.4 L226.6,110.6 Z" class="f head"/>
+<text x="212.0" y="97.0" text-anchor="end" class="ft">a<tspan dy="5" font-size="15">1</tspan><tspan dy="-5">&#8203;</tspan> = 131 N <tspan class="meas">◉</tspan></text>
+<line x1="318.9" y1="254.0" x2="172.0" y2="254.0" class="f"/>
+<path d="M161.0,254.0 L172.0,249.4 L172.0,258.6 Z" class="f head"/>
+<text x="148.0" y="278.0" text-anchor="end" class="ft">a<tspan dy="5" font-size="15">2</tspan><tspan dy="-5">&#8203;</tspan> = 144 N <tspan class="meas">◉</tspan></text>
+<text x="300.0" y="52.0" text-anchor="end" class="p">μ<tspan dy="5" font-size="15">pad</tspan><tspan dy="-5">&#8203;</tspan> = 2 on the pads</text>
+<text x="362.0" y="322.0" text-anchor="end" class="p">μ<tspan dy="5" font-size="15">knob</tspan><tspan dy="-5">&#8203;</tspan> = 100 on the knob</text>
+<line x1="345.0" y1="306.0" x2="345.0" y2="238.0" class="pl"/>
+<circle cx="345.0" cy="236.0" r="3.0" style="fill:var(--param)"/>
+<line x1="304.0" y1="52.0" x2="329.0" y2="90.0" class="pl"/>
+<circle cx="330.0" cy="92.0" r="3.0" style="fill:var(--param)"/>
+<text x="8.0" y="122.0" class="p">contact: μ<tspan dy="5" font-size="15">sim</tspan><tspan dy="-5">&#8203;</tspan> = 100</text>
+<text x="8.0" y="146.0" class="rt">real pair: μ = 0.8</text>
+</svg>
+<svg viewBox="0 0 480 270" role="img" aria-label="The knob's joint with its torques and parameters" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">(c) the knob's joint</text>
+<circle cx="150" cy="126" r="70" class="body"/>
+<circle cx="150" cy="126" r="8" class="ground"/>
+<path d="M204.0,61.7 A84,84 0 0 1 227.6,158.1" class="f" style="fill:none"/>
+<path d="M222.7,168.0 L223.4,156.4 L231.9,159.9 Z" class="f head" style=""/>
+<path d="M169.8,145.8 A28,28 0 0 0 168.9,105.4" class="f" style="fill:none"/>
+<path d="M159.6,99.7 L165.8,108.8 L172.0,102.0 Z" class="f head" style=""/>
+<path d="M77.3,168.0 A84,84 0 0 1 75.5,87.2" class="vs" style="fill:none"/>
+<path d="M81.2,77.8 L79.6,89.3 L71.4,85.1 Z" class="vs head" style="fill:var(--motion);stroke:none"/>
+<text x="150" y="102" text-anchor="end" class="ft">D + bω</text>
+<text x="66" y="74" text-anchor="end" class="vt">ω<tspan dy="5" font-size="15">0</tspan><tspan dy="-5">&#8203;</tspan></text>
+<text x="250" y="72" class="p">D = 0.75 N m</text>
+<text x="376" y="72" class="lab">dry friction</text>
+<text x="250" y="97" class="p">b = 0.05 N m s</text>
+<text x="376" y="97" class="lab">damping</text>
+<text x="250" y="122" class="p">J = 1 kg m²</text>
+<text x="376" y="122" class="lab">added inertia</text>
+<text x="250" y="176" class="ft">M = 2.66 N m <tspan class="meas">◉</tspan></text>
+<text x="376" y="176" class="lab">from fingers</text>
+<text x="8" y="234" class="ft">D + bω = 0.77 N m</text>
+<text x="150" y="234" class="lab">opposing torque of the joint</text>
+<text x="8" y="258" class="vt">ω<tspan dy="5" font-size="15">0</tspan><tspan dy="-5">&#8203;</tspan> = 52.8 °/s <tspan class="meas">◉</tspan></text>
+<text x="150" y="258" class="lab">fastest turning of the run (step 7)</text>
+<circle cx="442.0" cy="28.0" r="13.0" class="pl" style="fill:none"/>
+<line x1="442.0" y1="28.0" x2="442.0" y2="19.0" class="pl"/>
+<line x1="442.0" y1="28.0" x2="449.0" y2="31.0" class="pl"/>
+<text x="422.0" y="34.0" text-anchor="end">t</text>
+</svg>
+<svg viewBox="0 0 480 202" role="img" aria-label="The two friction components of each finger and the whole friction force" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="22.0" class="lab">(d) the whole friction force of each finger</text>
+<line x1="62.5" y1="68" x2="62.5" y2="102.8" class="guide"/>
+<line x1="200" y1="102.8" x2="62.5" y2="102.8" class="guide"/>
+<polyline points="191,68 191,77 200,77" class="dim"/>
+<line x1="200.0" y1="68.0" x2="73.5" y2="68.0" class="f"/>
+<path d="M62.5,68.0 L73.5,63.4 L73.5,72.6 Z" class="f head"/>
+<line x1="200.0" y1="68.0" x2="200.0" y2="91.8" class="f"/>
+<path d="M200.0,102.8 L195.4,91.8 L204.6,91.8 Z" class="f head"/>
+<line x1="200.0" y1="68.0" x2="73.1" y2="100.1" class="f"/>
+<path d="M62.5,102.8 L72.0,95.6 L74.2,104.5 Z" class="f head"/>
+<circle cx="200" cy="68" r="3" style="fill:var(--fg)"/>
+<text x="204" y="56" text-anchor="end" class="lab">finger 1</text>
+<text x="62.5" y="53" class="ft">a<tspan dy="5" font-size="15">1</tspan><tspan dy="-5">&#8203;</tspan></text>
+<text x="208" y="106.8" class="ft">c<tspan dy="5" font-size="15">1</tspan><tspan dy="-5">&#8203;</tspan></text>
+<text x="56.5" y="124.8" class="ft">T<tspan dy="5" font-size="15">1</tspan><tspan dy="-5">&#8203;</tspan> = 135.1 N <tspan class="meas">◉</tspan></text>
+<line x1="289.3" y1="68" x2="289.3" y2="135.3" class="guide"/>
+<line x1="440" y1="135.3" x2="289.3" y2="135.3" class="guide"/>
+<polyline points="431,68 431,77 440,77" class="dim"/>
+<line x1="440.0" y1="68.0" x2="300.3" y2="68.0" class="f"/>
+<path d="M289.3,68.0 L300.3,63.4 L300.3,72.6 Z" class="f head"/>
+<line x1="440.0" y1="68.0" x2="440.0" y2="124.3" class="f"/>
+<path d="M440.0,135.3 L435.4,124.3 L444.6,124.3 Z" class="f head"/>
+<line x1="440.0" y1="68.0" x2="299.3" y2="130.8" class="f"/>
+<path d="M289.3,135.3 L297.4,126.6 L301.2,135.0 Z" class="f head"/>
+<circle cx="440" cy="68" r="3" style="fill:var(--fg)"/>
+<text x="444" y="56" text-anchor="end" class="lab">finger 2</text>
+<text x="289.3" y="53" class="ft">a<tspan dy="5" font-size="15">2</tspan><tspan dy="-5">&#8203;</tspan></text>
+<text x="448" y="139.3" class="ft">c<tspan dy="5" font-size="15">2</tspan><tspan dy="-5">&#8203;</tspan></text>
+<text x="283.3" y="157.3" class="ft">T<tspan dy="5" font-size="15">2</tspan><tspan dy="-5">&#8203;</tspan> = 159.3 N <tspan class="meas">◉</tspan></text>
+<text x="8" y="192" class="lab">sideways: along x; downwards: along the rim</text>
+</svg>
+<figcaption>Figure 1. The scene map: a robot hand turns the knob of a lit burner on the front of a stove; the instant is <var>t</var> = 10.8 s of the run as is. <b>(a)</b> The knob seen by the robot: a round disc with a grip bar (shaded), held between the pads of fingers 1 and 2. The pads touch only the rim of the disc. <b>(b)</b> The same from the side; the axis <var>x</var> points out of the stove, towards the robot. <b>(c)</b> The joint about which the knob turns, and the clock: the fingers' torque <var>M</var> and, against it, the joint's resistance <var>D</var> + <var>b</var><var>ω</var>. <b>(d)</b> At each contact, <var>a</var><sub>k</sub> and <var>c</var><sub>k</sub> are at right angles and make up <var>T</var><sub>k</sub> (both fingers to one scale). For finger 2 the drawing leaves out a third part of 26 N towards the axis; with it, <var>T</var><sub>2</sub> is 159.3 N instead of 157.3 N (step 1). <var>N</var><sub>k</sub> are normal forces, <var>c</var><sub>k</sub> and <var>a</var><sub>k</sub> the friction along the rim (positive towards off) and along <var>x</var>. Lengths in (a) and (b) are to scale (the disc is 54.9 mm wide; pad outlines simplified). Friction arrows are to scale within each view (in (a) a newton is drawn 0.35 mm long, in (b) 0.41 mm); the <var>N</var><sub>k</sub> arrows and those of (c) show direction only. Red: forces and torques; green: motion; purple: parameters; blue: real values; <span class="meas">◉</span> measured in the run [E1, E2].</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value in this scene</th><th>Where in Figure 1</th><th>Source</th></tr></thead><tbody>
+<tr><td class="sym"><var>k</var></td><td>number of the finger, 1 or 2</td><td>–</td><td>1, 2</td><td>(a)</td><td>definition</td></tr>
+<tr><td class="sym"><var>x</var></td><td>axis of the knob, positive out of the stove</td><td>–</td><td>–</td><td>(b)</td><td>definition</td></tr>
+<tr><td class="sym"><var>t</var></td><td>time in the run</td><td>s</td><td>10.8 at the instant drawn</td><td>(c), clock</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>φ</var></td><td>knob angle, 0 = off; burner off below 20.05° (0.35 rad, set in the scene's code)</td><td>°</td><td>61.1 <span class="meas">◉</span></td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>ω</var></td><td>turning rate of the knob, positive towards off, so the rate at which φ falls</td><td>°/s</td><td>24.6 <span class="meas">◉</span></td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>r</var></td><td>distance from axis to rim contact</td><td>mm</td><td>27.4</td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>N</var><sub>k</sub></td><td>normal force of finger k on the knob</td><td>N</td><td>1.35, 20.7 <span class="meas">◉</span></td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>c</var><sub>k</sub></td><td>friction along the rim, positive towards off</td><td>N</td><td>33.1, 64.1 <span class="meas">◉</span></td><td>(a)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>a</var><sub>k</sub></td><td>friction along x</td><td>N</td><td>131, 143.6 <span class="meas">◉</span></td><td>(b)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>T</var><sub>k</sub></td><td>size of the whole friction force of finger k</td><td>N</td><td>135.1, 159.3 <span class="meas">◉</span></td><td>(d)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>M</var></td><td>torque of both fingers about the axis, towards off</td><td>N m</td><td>2.66 <span class="meas">◉</span></td><td>(c)</td><td>[E2]</td></tr>
+<tr><td class="sym"><var>D</var></td><td>dry friction torque of the joint</td><td>N m</td><td>0.75</td><td>(c)</td><td>[E4]</td></tr>
+<tr><td class="sym"><var>b</var></td><td>damping of the joint</td><td>N m s</td><td>0.05</td><td>(c)</td><td>[E4]</td></tr>
+<tr><td class="sym"><var>J</var></td><td>inertia of the knob about its axis</td><td>kg m²</td><td>1 as is; 0.0005 corrected (estimate, see step 7)</td><td>(c)</td><td>[E4]</td></tr>
+<tr><td class="sym"><var>μ</var></td><td>friction coefficient of a real finger pad on a real knob</td><td>1</td><td>0.8 (0.3 to 1.7)</td><td>(b)</td><td>[S1, S2, S3]</td></tr>
+<tr><td class="sym"><var>μ</var><sub>knob</sub></td><td>coefficient written on the knob</td><td>1</td><td>100 as is, 0.8 corrected</td><td>(b)</td><td>[E4]</td></tr>
+<tr><td class="sym"><var>μ</var><sub>pad</sub></td><td>coefficient written on the finger pads</td><td>1</td><td>2</td><td>(b)</td><td>[E4]</td></tr>
+<tr><td class="sym"><var>μ</var><sub>sim</sub></td><td>coefficient the simulator uses at the contact</td><td>1</td><td>100 as is, 0.8 corrected</td><td>(b)</td><td>eq. (6), [E1]</td></tr>
+<tr><td class="sym"><var>M</var><sub>real</sub></td><td>largest torque real friction allows at the logged normal forces</td><td>N m</td><td>0.48</td><td>eq. (5)</td><td>eq. (5)</td></tr>
+<tr><td class="sym"><var>ω</var><sub>0</sub></td><td>turning rate at which a knob is let go; here the largest of the run</td><td>°/s</td><td>52.8 <span class="meas">◉</span></td><td>(c)</td><td>[E1]</td></tr>
+<tr><td class="sym"><var>φ</var><sub>c</sub></td><td>angle a released knob still turns</td><td>°</td><td>32.5</td><td>eq. (7)</td><td>eq. (7)</td></tr>
+</tbody></table></div></section>
+<section id="roadmap"><h2>2. The argument in five steps</h2>
+<figure class="roadmap"><ol>
+<li>In the simulation the hand turns the knob from 66.7° at the start to 17.9° at the end, and the burner goes off. <a href="#see">Section 3</a></li>
+<li>Pressing as hard as logged, real fingers could give at most 17.6 N of pull and 0.48 N m of torque; the simulated fingers give 275 N and 2.66 N m. <a href="#physics">Section 4</a></li>
+<li>The simulator uses the larger of two coefficients, and every stove knob carries 100. On stoves it also turns with an inertia of 1 kg m², that of a 50 kg disc 40 cm wide. <a href="#algorithm">Section 5</a></li>
+<li>In the same state, with the knob's corrected contact, the pull drops from 274.6 N to 35.0 N; with the coefficient alone set to 0.8, to 34.5 N. <a href="#gap">Section 6</a></li>
+<li>With realistic values the hand slips off and the burner stays on; 9 of 30 episodes change their result. <a href="#fix">Section 8</a></li>
+</ol><figcaption>Figure 2. The argument. Each box names the section that proves it.</figcaption></figure></section>
+<section id="see"><h2>3. What is observed</h2>
+<figure><video src="evidence/key.mp4" poster="evidence/key_poster.png" controls muted loop playsinline preload="metadata"></video>
+<figcaption>Video 1. Left as is, right corrected (friction 0.8 and a light knob); side camera, run time 10.2 to 11.7 s, played 4× slower. Watch the fingers: they close on the knob at 10.4 s in both. On the left they stay on it while the hand turns; on the right they slide off the rim, and by 11.1 s (3.6 s into the video) they are closed in the air. The still, shown before the video plays, is run time 11.4 s: fingers on the knob on the left, closed in front of it on the right. The knob ends at 17.9° on the left and 72.2° on the right [E1]. The light strip that appears on the right is the oven door below the knobs: the slipping hand catches it and opens it 3.4°. It plays no part in turning the knob (section 7) [E10].</figcaption></figure>
+<figure><svg viewBox="0 0 480 330" class="plot" role="img" aria-label="Knob angle against time" xmlns="http://www.w3.org/2000/svg">
+<line x1="64.0" y1="280.0" x2="460.0" y2="280.0" class="ax"/>
+<line x1="64.0" y1="44.0" x2="64.0" y2="280.0" class="ax"/>
+<line x1="81.2" y1="280.0" x2="81.2" y2="285.0" class="ax"/>
+<text x="81.2" y="301.0" text-anchor="middle" class="lab">10</text>
+<line x1="167.3" y1="280.0" x2="167.3" y2="285.0" class="ax"/>
+<text x="167.3" y="301.0" text-anchor="middle" class="lab">11</text>
+<line x1="253.4" y1="280.0" x2="253.4" y2="285.0" class="ax"/>
+<text x="253.4" y="301.0" text-anchor="middle" class="lab">12</text>
+<line x1="339.5" y1="280.0" x2="339.5" y2="285.0" class="ax"/>
+<text x="339.5" y="301.0" text-anchor="middle" class="lab">13</text>
+<line x1="425.6" y1="280.0" x2="425.6" y2="285.0" class="ax"/>
+<text x="425.6" y="301.0" text-anchor="middle" class="lab">14</text>
+<line x1="59.0" y1="280.0" x2="64.0" y2="280.0" class="ax"/>
+<text x="55.0" y="285.0" text-anchor="end" class="lab">0</text>
+<line x1="59.0" y1="221.0" x2="64.0" y2="221.0" class="ax"/>
+<text x="55.0" y="226.0" text-anchor="end" class="lab">20</text>
+<line x1="59.0" y1="162.0" x2="64.0" y2="162.0" class="ax"/>
+<text x="55.0" y="167.0" text-anchor="end" class="lab">40</text>
+<line x1="59.0" y1="103.0" x2="64.0" y2="103.0" class="ax"/>
+<text x="55.0" y="108.0" text-anchor="end" class="lab">60</text>
+<line x1="59.0" y1="44.0" x2="64.0" y2="44.0" class="ax"/>
+<text x="55.0" y="49.0" text-anchor="end" class="lab">80</text>
+<text x="460.0" y="324.0" text-anchor="end">t (s)</text>
+<text x="6.0" y="22.0">φ (°)</text>
+<polyline points="64.2,83.3 68.5,83.3 72.8,83.3 77.1,83.3 81.4,83.3 85.7,83.3 90.0,83.3 94.3,83.3 98.6,83.3 102.9,83.3 107.2,83.3 111.5,83.3 115.8,83.3 120.1,83.2 124.4,83.3 128.7,84.7 133.0,87.0 137.3,89.9 141.7,93.1 146.0,96.3 150.3,99.8 154.6,104.0 158.9,109.2 163.2,114.9 167.5,120.9 171.8,127.2 176.1,134.1 180.4,141.4 184.7,148.9 189.0,156.6 193.3,163.8 197.6,170.0 201.9,176.1 206.2,182.4 210.5,189.6 214.8,197.1 219.1,204.7 223.4,212.4 227.7,219.9" class="vs" style="fill:none"/>
+<polyline points="64.2,83.8 68.5,83.8 72.8,83.8 77.1,83.8 81.4,83.8 85.7,83.8 90.0,83.8 94.3,83.8 98.6,83.8 102.9,83.8 107.2,83.8 111.5,83.8 115.8,83.4 120.1,81.5 124.4,80.2 128.7,80.0 133.0,80.3 137.3,80.8 141.7,80.9 146.0,82.3 150.3,84.0 154.6,85.6 158.9,81.8 163.2,76.6 167.5,70.1 171.8,67.0 176.1,66.9 180.4,66.9 184.7,67.0 189.0,67.0 193.3,67.0 197.6,67.0 201.9,67.0 206.2,67.0 210.5,67.0 214.8,67.0 219.1,67.0 223.4,67.0 227.7,67.0 232.0,67.0 236.3,67.0 240.7,67.0 245.0,67.0 249.3,67.0 253.6,67.0 257.9,67.0 262.2,67.0 266.5,67.0 270.8,67.0 275.1,67.0 279.4,67.0 283.7,67.0 288.0,67.0 292.3,67.0 296.6,67.0 300.9,67.0 305.2,67.0 309.5,67.0 313.8,67.0 318.1,67.0 322.4,67.0 326.7,67.0 331.0,67.1 335.3,67.1 339.7,67.1 344.0,67.1 348.3,67.1 352.6,67.1 356.9,67.1 361.2,67.1 365.5,67.1 369.8,67.1 374.1,67.1 378.4,67.1 382.7,67.1 387.0,67.1 391.3,67.1 395.6,67.1 399.9,67.1 404.2,67.1 408.5,67.1 412.8,67.1 417.1,67.1 421.4,67.1 425.7,67.1 430.0,67.1 434.3,67.1 438.7,67.1 443.0,67.1 447.3,67.1 451.6,67.1 455.9,67.1 460.2,67.1" class="pld" style="fill:none"/>
+<circle cx="231.9" cy="227.1" r="4.5" class="vd"/>
+<line x1="64.0" y1="220.9" x2="460.0" y2="220.9" class="ref"/>
+<text x="460.0" y="212.9" text-anchor="end" class="rt">burner off below 20.05°</text>
+<text x="206.0" y="153.2" class="vt">as is</text>
+<text x="460.0" y="89.0" text-anchor="end" class="p">corrected: 72.2° at the end</text>
+<text x="239.9" y="247.2" class="vt">17.9° <tspan class="meas">◉</tspan></text>
+</svg><figcaption>Figure 3. Knob angle <var>φ</var> in both runs, from the logs [E1]. Green: as is; the episode ends when the burner is off (dot). Purple: corrected; the slipping fingers drag the knob a few degrees the wrong way and let go.</figcaption></figure>
+<p>The robot follows a published human demonstration of this task and corrects its hand's position 20 times per second. Both runs start from the same state and follow the same demonstration.</p></section>
+<section id="physics"><h2>4. What the real system does</h2>
+<figure><svg viewBox="0 0 480 340" class="plot" role="img" aria-label="Friction over normal force at the fingers" xmlns="http://www.w3.org/2000/svg">
+<line x1="64.0" y1="290.0" x2="460.0" y2="290.0" class="ax"/>
+<line x1="64.0" y1="44.0" x2="64.0" y2="290.0" class="ax"/>
+<line x1="90.4" y1="290.0" x2="90.4" y2="295.0" class="ax"/>
+<text x="90.4" y="311.0" text-anchor="middle" class="lab">10.4</text>
+<line x1="196.0" y1="290.0" x2="196.0" y2="295.0" class="ax"/>
+<text x="196.0" y="311.0" text-anchor="middle" class="lab">10.8</text>
+<line x1="301.6" y1="290.0" x2="301.6" y2="295.0" class="ax"/>
+<text x="301.6" y="311.0" text-anchor="middle" class="lab">11.2</text>
+<line x1="407.2" y1="290.0" x2="407.2" y2="295.0" class="ax"/>
+<text x="407.2" y="311.0" text-anchor="middle" class="lab">11.6</text>
+<line x1="59.0" y1="290.0" x2="64.0" y2="290.0" class="ax"/>
+<text x="55.0" y="295.0" text-anchor="end" class="lab">0.1</text>
+<line x1="59.0" y1="215.5" x2="64.0" y2="215.5" class="ax"/>
+<text x="55.0" y="220.5" text-anchor="end" class="lab">1</text>
+<line x1="59.0" y1="141.0" x2="64.0" y2="141.0" class="ax"/>
+<text x="55.0" y="146.0" text-anchor="end" class="lab">10</text>
+<line x1="59.0" y1="66.4" x2="64.0" y2="66.4" class="ax"/>
+<text x="55.0" y="71.4" text-anchor="end" class="lab">100</text>
+<text x="460.0" y="334.0" text-anchor="end">t (s)</text>
+<text x="6.0" y="22.0">T<tspan dy="5" font-size="15">k</tspan><tspan dy="-5">&#8203;</tspan> / N<tspan dy="5" font-size="15">k</tspan><tspan dy="-5">&#8203;</tspan></text>
+<circle cx="83.0" cy="157.4" r="2.4" class="vd"/>
+<circle cx="85.1" cy="166.1" r="2.4" class="vd"/>
+<circle cx="90.4" cy="172.8" r="2.4" class="vd"/>
+<circle cx="95.7" cy="171.4" r="2.4" class="vd"/>
+<circle cx="101.0" cy="171.2" r="2.4" class="vd"/>
+<circle cx="106.2" cy="154.4" r="2.4" class="vd"/>
+<circle cx="111.5" cy="144.0" r="2.4" class="vd"/>
+<circle cx="113.1" cy="66.4" r="2.4" class="vd"/>
+<circle cx="116.8" cy="69.5" r="2.4" class="vd"/>
+<circle cx="116.8" cy="151.4" r="2.4" class="vd"/>
+<circle cx="122.1" cy="148.6" r="2.4" class="vd"/>
+<circle cx="122.6" cy="66.4" r="2.4" class="vd"/>
+<circle cx="127.4" cy="66.4" r="2.4" class="vd"/>
+<circle cx="127.4" cy="171.5" r="2.4" class="vd"/>
+<circle cx="132.6" cy="144.7" r="2.4" class="vd"/>
+<circle cx="133.2" cy="66.4" r="2.4" class="vd"/>
+<circle cx="137.9" cy="66.4" r="2.4" class="vd"/>
+<circle cx="137.9" cy="174.1" r="2.4" class="vd"/>
+<circle cx="143.2" cy="139.5" r="2.4" class="vd"/>
+<circle cx="143.7" cy="66.4" r="2.4" class="vd"/>
+<circle cx="148.5" cy="66.4" r="2.4" class="vd"/>
+<circle cx="148.5" cy="157.4" r="2.4" class="vd"/>
+<circle cx="153.8" cy="66.4" r="2.4" class="vd"/>
+<circle cx="153.8" cy="158.0" r="2.4" class="vd"/>
+<circle cx="159.0" cy="66.4" r="2.4" class="vd"/>
+<circle cx="159.0" cy="170.3" r="2.4" class="vd"/>
+<circle cx="164.3" cy="66.4" r="2.4" class="vd"/>
+<circle cx="164.3" cy="172.1" r="2.4" class="vd"/>
+<circle cx="169.6" cy="66.4" r="2.4" class="vd"/>
+<circle cx="169.6" cy="180.1" r="2.4" class="vd"/>
+<circle cx="174.9" cy="66.4" r="2.4" class="vd"/>
+<circle cx="174.9" cy="172.9" r="2.4" class="vd"/>
+<circle cx="180.2" cy="66.4" r="2.4" class="vd"/>
+<circle cx="180.2" cy="148.9" r="2.4" class="vd"/>
+<circle cx="185.4" cy="66.4" r="2.4" class="vd"/>
+<circle cx="185.4" cy="168.7" r="2.4" class="vd"/>
+<circle cx="190.7" cy="66.4" r="2.4" class="vd"/>
+<circle cx="190.7" cy="173.0" r="2.4" class="vd"/>
+<circle cx="196.0" cy="66.4" r="2.4" class="vd"/>
+<circle cx="196.0" cy="149.4" r="2.4" class="vd"/>
+<circle cx="201.3" cy="72.9" r="2.4" class="vd"/>
+<circle cx="201.3" cy="143.4" r="2.4" class="vd"/>
+<circle cx="206.6" cy="78.8" r="2.4" class="vd"/>
+<circle cx="206.6" cy="163.8" r="2.4" class="vd"/>
+<circle cx="211.8" cy="78.4" r="2.4" class="vd"/>
+<circle cx="211.8" cy="154.7" r="2.4" class="vd"/>
+<circle cx="217.1" cy="80.8" r="2.4" class="vd"/>
+<circle cx="217.1" cy="161.5" r="2.4" class="vd"/>
+<circle cx="222.4" cy="78.7" r="2.4" class="vd"/>
+<circle cx="222.4" cy="149.3" r="2.4" class="vd"/>
+<circle cx="227.7" cy="135.9" r="2.4" class="vd"/>
+<circle cx="228.2" cy="114.5" r="2.4" class="vd"/>
+<circle cx="233.0" cy="117.2" r="2.4" class="vd"/>
+<circle cx="233.0" cy="167.5" r="2.4" class="vd"/>
+<circle cx="238.2" cy="79.3" r="2.4" class="vd"/>
+<circle cx="238.2" cy="138.7" r="2.4" class="vd"/>
+<circle cx="243.5" cy="112.5" r="2.4" class="vd"/>
+<circle cx="243.5" cy="153.1" r="2.4" class="vd"/>
+<circle cx="248.8" cy="86.9" r="2.4" class="vd"/>
+<circle cx="248.8" cy="131.3" r="2.4" class="vd"/>
+<circle cx="254.1" cy="107.6" r="2.4" class="vd"/>
+<circle cx="254.1" cy="146.3" r="2.4" class="vd"/>
+<circle cx="259.4" cy="98.9" r="2.4" class="vd"/>
+<circle cx="259.4" cy="113.3" r="2.4" class="vd"/>
+<circle cx="264.6" cy="95.0" r="2.4" class="vd"/>
+<circle cx="264.6" cy="108.2" r="2.4" class="vd"/>
+<circle cx="269.9" cy="94.1" r="2.4" class="vd"/>
+<circle cx="269.9" cy="112.2" r="2.4" class="vd"/>
+<circle cx="275.2" cy="94.3" r="2.4" class="vd"/>
+<circle cx="275.2" cy="108.1" r="2.4" class="vd"/>
+<circle cx="280.5" cy="94.6" r="2.4" class="vd"/>
+<circle cx="280.5" cy="108.2" r="2.4" class="vd"/>
+<circle cx="285.8" cy="95.1" r="2.4" class="vd"/>
+<circle cx="285.8" cy="108.4" r="2.4" class="vd"/>
+<circle cx="291.0" cy="86.4" r="2.4" class="vd"/>
+<circle cx="291.0" cy="125.0" r="2.4" class="vd"/>
+<circle cx="296.3" cy="134.8" r="2.4" class="vd"/>
+<circle cx="297.9" cy="67.6" r="2.4" class="vd"/>
+<circle cx="301.6" cy="67.4" r="2.4" class="vd"/>
+<circle cx="301.6" cy="181.7" r="2.4" class="vd"/>
+<circle cx="306.9" cy="146.4" r="2.4" class="vd"/>
+<circle cx="308.5" cy="68.1" r="2.4" class="vd"/>
+<circle cx="312.2" cy="139.8" r="2.4" class="vd"/>
+<circle cx="312.7" cy="102.1" r="2.4" class="vd"/>
+<circle cx="317.4" cy="136.7" r="2.4" class="vd"/>
+<circle cx="318.0" cy="66.5" r="2.4" class="vd"/>
+<circle cx="322.7" cy="178.9" r="2.4" class="vd"/>
+<circle cx="325.9" cy="66.5" r="2.4" class="vd"/>
+<circle cx="328.0" cy="66.5" r="2.4" class="vd"/>
+<circle cx="328.0" cy="152.1" r="2.4" class="vd"/>
+<circle cx="333.3" cy="212.6" r="2.4" class="vd"/>
+<circle cx="333.8" cy="66.5" r="2.4" class="vd"/>
+<circle cx="338.6" cy="66.5" r="2.4" class="vd"/>
+<circle cx="338.6" cy="156.0" r="2.4" class="vd"/>
+<circle cx="343.8" cy="212.6" r="2.4" class="vd"/>
+<circle cx="345.4" cy="66.4" r="2.4" class="vd"/>
+<circle cx="349.1" cy="212.4" r="2.4" class="vd"/>
+<circle cx="352.3" cy="66.4" r="2.4" class="vd"/>
+<circle cx="354.4" cy="216.5" r="2.4" class="vd"/>
+<circle cx="357.0" cy="66.4" r="2.4" class="vd"/>
+<circle cx="359.7" cy="218.4" r="2.4" class="vd"/>
+<circle cx="361.8" cy="66.4" r="2.4" class="vd"/>
+<circle cx="365.0" cy="220.3" r="2.4" class="vd"/>
+<circle cx="366.0" cy="66.4" r="2.4" class="vd"/>
+<circle cx="370.2" cy="72.2" r="2.4" class="vd"/>
+<circle cx="370.2" cy="132.7" r="2.4" class="vd"/>
+<circle cx="375.5" cy="80.3" r="2.4" class="vd"/>
+<circle cx="375.5" cy="133.4" r="2.4" class="vd"/>
+<circle cx="380.8" cy="81.6" r="2.4" class="vd"/>
+<circle cx="380.8" cy="128.5" r="2.4" class="vd"/>
+<circle cx="386.1" cy="84.3" r="2.4" class="vd"/>
+<circle cx="386.1" cy="127.8" r="2.4" class="vd"/>
+<circle cx="391.4" cy="87.3" r="2.4" class="vd"/>
+<circle cx="391.4" cy="126.2" r="2.4" class="vd"/>
+<circle cx="396.6" cy="84.2" r="2.4" class="vd"/>
+<circle cx="396.6" cy="127.0" r="2.4" class="vd"/>
+<circle cx="401.9" cy="86.6" r="2.4" class="vd"/>
+<circle cx="401.9" cy="127.5" r="2.4" class="vd"/>
+<circle cx="407.2" cy="82.7" r="2.4" class="vd"/>
+<circle cx="407.2" cy="126.3" r="2.4" class="vd"/>
+<circle cx="412.5" cy="81.5" r="2.4" class="vd"/>
+<circle cx="412.5" cy="129.7" r="2.4" class="vd"/>
+<circle cx="417.8" cy="83.2" r="2.4" class="vd"/>
+<circle cx="417.8" cy="130.6" r="2.4" class="vd"/>
+<circle cx="423.0" cy="79.4" r="2.4" class="vd"/>
+<circle cx="423.0" cy="130.0" r="2.4" class="vd"/>
+<circle cx="428.3" cy="80.4" r="2.4" class="vd"/>
+<circle cx="428.3" cy="131.2" r="2.4" class="vd"/>
+<circle cx="433.6" cy="76.5" r="2.4" class="vd"/>
+<circle cx="433.6" cy="135.4" r="2.4" class="vd"/>
+<circle cx="438.9" cy="76.7" r="2.4" class="vd"/>
+<circle cx="438.9" cy="139.3" r="2.4" class="vd"/>
+<circle cx="444.2" cy="78.0" r="2.4" class="vd"/>
+<circle cx="444.2" cy="145.3" r="2.4" class="vd"/>
+<circle cx="83.0" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="85.1" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="90.4" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="95.7" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="101.0" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="106.2" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="111.5" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="112.0" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="116.8" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="116.8" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="122.1" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="122.6" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="127.4" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="127.4" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="132.6" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="132.6" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="137.9" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="137.9" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="143.2" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="144.3" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="148.5" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="148.5" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="153.8" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="153.8" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="159.0" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="159.0" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="164.3" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="164.8" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="169.6" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="170.1" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="174.9" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="174.9" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="180.7" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="180.7" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="185.4" cy="223.1" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="186.0" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="190.7" cy="222.8" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="191.2" cy="222.8" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="196.0" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="201.8" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="206.6" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="206.6" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="211.8" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="211.8" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="217.1" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="218.2" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="222.4" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="222.4" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="227.7" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="233.0" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="238.2" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="243.5" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<circle cx="248.8" cy="222.7" r="2.4" class="" style="fill:var(--param)"/>
+<line x1="64.0" y1="198.1" x2="460.0" y2="198.1" class="ref"/>
+<text x="69.3" y="254.4" class="rt">best measured pad: 1.71</text>
+<text x="69.3" y="278.4" class="p">corrected: at most 0.8</text>
+<text x="460.0" y="58.4" text-anchor="end" class="vt">as is: up to 100 <tspan class="meas">◉</tspan></text>
+</svg><figcaption>Figure 4. Friction divided by normal force, <var>T</var><sub>k</sub>/<var>N</var><sub>k</sub>, for both fingers, every 0.02 s where <var>N</var><sub>k</sub> exceeds 1 N; logarithmic scale [E1]. Green: as is. The row of points at 100 is finger 1 at the simulator's limit, <var>T</var><sub>1</sub> = 100 <var>N</var><sub>1</sub>: there its pad slides slowly over the rim while it still pulls with 100 times its normal force. This holds for 37 % of its contacts, and it slides about 7 mm in the whole run; finger 2 is never at the limit [E11]. Purple: corrected. Blue: 1.71, the highest of twelve silicone finger pads pressed with 12.5 N; at 25 N the highest is 1.17, and only at about 1 N is it larger, 6.10 [S2].</figcaption></figure>
+<p>The question is how much friction a real knob would give these fingers. Steps 1 and 2 bound the pull, steps 3 to 5 the turning.</p>
+<div class="step" id="s1">
+<p class="claim">Step 1. Friction at a finger is at most the coefficient times the normal force.</p>
+<div class="eq"><math display="block"><msqrt><msubsup><mi>a</mi><mi>k</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>c</mi><mi>k</mi><mn>2</mn></msubsup></msqrt><mo>≤</mo><msub><mi>T</mi><mrow><mi>k</mi></mrow></msub><mo>≤</mo><mi>μ</mi><msub><mi>N</mi><mrow><mi>k</mi></mrow></msub></math><span class="n">(1)</span>
+<span class="why">The two friction components of Figure 1(d) are at right angles and are parts of the whole friction force <var>T</var><sub>k</sub>; the upper bound is Coulomb's law of friction.</span>
+<span class="dir">Assumed: dry contact. Required of any real pair of surfaces: (1). With any measured μ, the simulated contact breaks (1), so no real pair of surfaces behaves like it.</span>
+<span class="num">Finger 1: 135.1 N, but 0.8 × 1.35 N = 1.1 N. Finger 2: 159.3 N, but 0.8 × 20.7 N = 16.6 N. Units: N ≤ N. The ratios are 100 and 7.7.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Finger 1: √(131.0² + 33.1²) = 135.1 N, the whole friction force. <span class="r">— Pythagoras, Figure 1(d)</span></li>
+<li>Finger 2: √(143.6² + 64.1²) = 157.3 N; the whole friction force is 159.3 N. <span class="r">— the rest is a 26 N part towards the axis, because the pad presses on the edge of the rim at a slant; it neither turns nor pulls the knob, but it is friction too, so it counts in <var>T</var><sub>2</sub> and against the limit</span></li>
+<li>135.1/1.35 = 100 and 159.3/20.7 = 7.7. <span class="r">— divide by the normal forces</span></li>
+<li>Rubber on steel: 0.70 [S1]. Rubber on various dry surfaces: 0.5 to 1.16 [S3]. Twelve silicone pads on acrylic: 0.36 to 1.71 at 12.5 N and 0.26 to 1.17 at 25 N [S2]. <span class="r">— measured values</span></li>
+</ol></details>
+<details class="bg"><summary>Background: Coulomb's law of friction and the friction cone</summary>
+<p>Press a block onto a table and push it sideways. Coulomb's law of dry friction says that the block stays put as long as the sideways
+push is at most <var>μ</var> times the normal force; <var>μ</var> is a property of the two surfaces. Beyond that, the block slides, and friction stays at <var>μ</var> times the normal force.</p>
+<p>So the total contact force, normal plus friction, can lean away from the normal by at most the angle arctan <var>μ</var>. All allowed forces fill a cone around the normal, the <i>friction cone</i>.
+With <var>μ</var> = 0.8 the half-angle is 38.7°. With 100 it is 89.4°: the cone is almost the whole half-space, so a surface that is barely touched can be dragged along in any direction, as if glued.</p>
+<figure><svg viewBox="0 0 480 250" role="img" aria-label="Friction cones for a coefficient of 0.8 and of 100" xmlns="http://www.w3.org/2000/svg">
+<polygon points="20.0,190.0 220.0,190.0 220.0,215.0 20.0,215.0" class="ground"/>
+<polygon points="120.0,190.0 32.0,80.0 32.0,80.0 208.0,80.0 208.0,80.0" class="" style="fill:var(--ref);fill-opacity:.22;stroke:none"/>
+<polyline points="32.0,80.0 120.0,190.0 208.0,80.0" class="" style="fill:none;stroke:var(--ref);stroke-width:1.5"/>
+<line x1="120.0" y1="190.0" x2="120.0" y2="106.0" class="f"/>
+<path d="M120.0,95.0 L124.6,106.0 L115.4,106.0 Z" class="f head"/>
+<text x="128.0" y="100.0" class="ft">N</text>
+<text x="120.0" y="40.0" text-anchor="middle" class="p">μ = 0.8: 38.7°</text>
+<polygon points="260.0,190.0 460.0,190.0 460.0,215.0 260.0,215.0" class="ground"/>
+<polygon points="360.0,190.0 260.0,189.0 260.0,80.0 460.0,80.0 460.0,189.0" class="" style="fill:var(--ref);fill-opacity:.22;stroke:none"/>
+<polyline points="260.0,189.0 360.0,190.0 460.0,189.0" class="" style="fill:none;stroke:var(--ref);stroke-width:1.5"/>
+<line x1="360.0" y1="190.0" x2="360.0" y2="106.0" class="f"/>
+<path d="M360.0,95.0 L364.6,106.0 L355.4,106.0 Z" class="f head"/>
+<text x="368.0" y="100.0" class="ft">N</text>
+<text x="360.0" y="40.0" text-anchor="middle" class="p">μ<tspan dy="5" font-size="15">sim</tspan><tspan dy="-5">&#8203;</tspan> = 100: 89.4°</text>
+<text x="240.0" y="240.0" text-anchor="middle" class="lab">allowed contact forces: shaded</text>
+</svg><figcaption>Friction cones drawn at their true angles, cut off at the edge of the drawing. Left: a real pair of materials. Right: the simulated knob.</figcaption></figure>
+</details>
+</div>
+
+<div class="step" id="s2">
+<p class="claim">Step 2. Real fingers pressing this hard could pull the knob outward with about 18 N, not 275 N.</p>
+<div class="eq"><math display="block"><msub><mi>a</mi><mrow><mi>1</mi></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mi>2</mi></mrow></msub><mo>≤</mo><mi>μ</mi><mo>(</mo><msub><mi>N</mi><mrow><mi>1</mi></mrow></msub><mo>+</mo><msub><mi>N</mi><mrow><mi>2</mi></mrow></msub><mo>)</mo></math><span class="n">(2)</span>
+<span class="why">Eq. (1) for both fingers, added; a component <var>a</var><sub>k</sub> is never larger than the whole <var>T</var><sub>k</sub>.</span>
+<span class="dir">Assumed: (1). Follows: an upper bound on the pull. If the hand pulls harder, the fingers must slide off the knob. The bound is for the logged normal forces; step 8 finds the new ones.</span>
+<span class="num">131.0 + 143.6 = 274.6 N on the left; 0.8 × (1.35 + 20.71) N = 0.8 × 22.06 N = 17.6 N on the right. With 1.71 the bound is 37.7 N. Units: N ≤ N.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li><var>a</var><sub>1</sub> ≤ <var>T</var><sub>1</sub> ≤ <var>μ</var> <var>N</var><sub>1</sub> and <var>a</var><sub>2</sub> ≤ <var>T</var><sub>2</sub> ≤ <var>μ</var> <var>N</var><sub>2</sub>. <span class="r">— eq. (1)</span></li>
+<li>Add the two lines. <span class="r">— sum of inequalities</span></li>
+<li>Soft pads have higher coefficients at very light loads: 6.10 at 1 N [S2]. So even the most generous choice, 6.10 for finger 1 and 1.71 for finger 2, gives 8.2 + 35.4 = 43.6 N, still far below 274.6 N. The argument uses 0.8; the larger values only show that it does not depend on that choice. <span class="r">— the most favourable real values</span></li>
+</ol></details>
+</div>
+
+<div class="step" id="s3">
+<p class="claim">Step 3. The fingers turn the knob by friction alone, because they press on a round rim.</p>
+<div class="eq"><math display="block"><mi>M</mi><mo>=</mo><mi>r</mi><mo>(</mo><msub><mi>c</mi><mrow><mi>1</mi></mrow></msub><mo>+</mo><msub><mi>c</mi><mrow><mi>2</mi></mrow></msub><mo>)</mo></math><span class="n">(3)</span>
+<span class="why">Torque = lever arm × force across it. In Figure 1(a) the normal forces point at the axis, so their lever arm is zero.</span>
+<span class="dir">Assumed: the pads touch the disc's rim and not the grip bar, as logged. Follows: without friction there is no torque.</span>
+<span class="num">27.4 mm × (33.1 + 64.1) N = 2.66 N m. In the log, friction gives 2.669 N m and the normal forces −0.005 N m, because they miss the axis by a fraction of a millimetre; the sum, 2.664 N m, is the simulated torque <var>M</var>, rounded to 2.66 elsewhere and used in full in step 4. Units: m × N = N m.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li><var>N</var><sub>k</sub> acts along the radius: lever arm 0, torque 0. <span class="r">— Figure 1(a)</span></li>
+<li><var>a</var><sub>k</sub> is parallel to the axis: no torque about it. <span class="r">— Figure 1(b)</span></li>
+<li><var>c</var><sub>k</sub> acts at right angles to the radius <var>r</var>: torque <var>r</var> <var>c</var><sub>k</sub>. <span class="r">— definition of torque</span></li>
+<li>0.91 N m (finger 1) + 1.75 N m (finger 2) = 2.66 N m. <span class="r">— logged contact forces</span></li>
+</ol></details>
+</div>
+
+<div class="step" id="s4">
+<p class="claim">Step 4. What is left of that torque after the joint's friction and damping speeds the knob up.</p>
+<div class="eq"><math display="block"><mi>J</mi><mfrac><mrow><mi>d</mi><mi>ω</mi></mrow><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><mo>=</mo><mi>M</mi><mo>−</mo><mi>D</mi><mo>−</mo><mi>b</mi><mi>ω</mi></math><span class="n">(4)</span>
+<span class="why">Newton's second law for rotation about the axis, with the torques of Figure 1(c).</span>
+<span class="dir">Assumed: the knob is turning towards off, so <var>D</var> and <var>b</var><var>ω</var> oppose it. Follows: if <var>M</var> is below <var>D</var>, a turning knob stops and a resting one stays.</span>
+<span class="num">2.664 − 0.750 − 0.021 = 1.893 N m; with <var>J</var> = 1 kg m² this is 1.893 rad/s², and the log says 1.893 rad/s². Units: kg m²/s² = N m.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>24.6 °/s = 0.430 rad/s. <span class="r">— convert</span></li>
+<li>Damping: 0.05 × 0.430 = 0.021 N m. <span class="r">— from the model</span></li>
+<li>2.664 − 0.750 − 0.021 = 1.893 N m. <span class="r">— subtract</span></li>
+<li>Logged angular acceleration 1.893 rad/s² × 1 kg m² = 1.893 N m. <span class="r">— check: every torque is accounted for</span></li>
+</ol></details>
+<details class="bg"><summary>Background: moment of inertia and a joint's added inertia</summary>
+<p>For turning, the moment of inertia plays the part that mass plays for motion along a line: torque = inertia × angular acceleration. For a solid disc it is half its mass times its radius squared.
+An inertia of 1 kg m² is that of a solid disc of 50 kg and 40 cm diameter.</p>
+<p>Simulators let the author of a model add an extra inertia to a joint, called <i>armature</i>. It is meant for the rotor of a motor behind a gearbox, which spins faster than the joint and therefore feels heavier [S6]. A stove knob sits on a plain valve stem and has no such rotor.</p>
+</details>
+</div>
+
+<div class="step" id="s5">
+<p class="claim">Step 5. Pressing this hard, real fingers could turn the knob with at most 0.48 N m, not 2.66 N m.</p>
+<div class="eq"><math display="block"><msub><mi>M</mi><mrow><mi>real</mi></mrow></msub><mo>=</mo><mi>μ</mi><mi>r</mi><mo>(</mo><msub><mi>N</mi><mrow><mi>1</mi></mrow></msub><mo>+</mo><msub><mi>N</mi><mrow><mi>2</mi></mrow></msub><mo>)</mo><mo>&lt;</mo><mi>M</mi></math><span class="n">(5)</span>
+<span class="why">Eq. (3) with each <var>c</var><sub>k</sub> at its largest value allowed by eq. (1), <var>μ</var><var>N</var><sub>k</sub>; compared with the simulated <var>M</var> of eq. (3).</span>
+<span class="dir">Assumed: <var>μ</var> = 0.8, the logged normal forces, and all friction spent on turning. Follows: at these normal forces, real friction cannot give the simulated torque. That is all step 5 proves. It does not follow that a real knob would stand still, because the normal forces change once the fingers slip (step 8). That the burner stays on is shown by simulating the whole corrected run (step 9).</span>
+<span class="num">0.8 × 0.0274 m × 22.06 N = 0.48 N m &lt; 2.66 N m. With 1.71 the bound is 1.03 N m, still far below 2.66 N m. Units: m × N = N m.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li><var>c</var><sub>k</sub> ≤ <var>T</var><sub>k</sub> ≤ <var>μ</var> <var>N</var><sub>k</sub>. <span class="r">— eq. (1)</span></li>
+<li><var>M</var> ≤ <var>r</var> <var>μ</var> (<var>N</var><sub>1</sub> + <var>N</var><sub>2</sub>) = <var>M</var><sub>real</sub>. <span class="r">— insert into eq. (3)</span></li>
+<li>0.8 × 0.0274 × 22.06 = 0.484 N m. <span class="r">— numbers</span></li>
+</ol></details>
+</div>
+
+</section>
+<section id="algorithm"><h2>5. What the simulator computes</h2>
+<figure><svg viewBox="0 0 480 200" role="img" aria-label="The rule that picks the friction coefficient" xmlns="http://www.w3.org/2000/svg">
+<polygon points="8.0,40.0 180.0,40.0 180.0,94.0 8.0,94.0" class="body"/>
+<text x="94.0" y="64.0" text-anchor="middle" class="p">knob: μ<tspan dy="5" font-size="15">knob</tspan><tspan dy="-5">&#8203;</tspan> = 100</text>
+<text x="94.0" y="84.0" text-anchor="middle" class="lab">in the stove's model file</text>
+<polygon points="8.0,112.0 180.0,112.0 180.0,166.0 8.0,166.0" class="body"/>
+<text x="94.0" y="136.0" text-anchor="middle" class="p">pad: μ<tspan dy="5" font-size="15">pad</tspan><tspan dy="-5">&#8203;</tspan> = 2</text>
+<text x="94.0" y="156.0" text-anchor="middle" class="lab">in the hand's model file</text>
+<line x1="182.0" y1="67.0" x2="218.3" y2="89.3" class="ax"/>
+<path d="M226.0,94.0 L216.4,92.5 L220.3,86.1 Z" class="ax head"/>
+<line x1="182.0" y1="139.0" x2="218.3" y2="116.7" class="ax"/>
+<path d="M226.0,112.0 L220.3,119.9 L216.4,113.5 Z" class="ax head"/>
+<polygon points="228.0,76.0 330.0,76.0 330.0,130.0 228.0,130.0" class="body"/>
+<text x="279.0" y="100.0" text-anchor="middle" class="lab">take the</text>
+<text x="279.0" y="118.0" text-anchor="middle" class="lab">larger</text>
+<line x1="332.0" y1="103.0" x2="357.0" y2="103.0" class="ax"/>
+<path d="M366.0,103.0 L357.0,106.8 L357.0,99.2 Z" class="ax head"/>
+<text x="372.0" y="98.0" class="p">μ<tspan dy="5" font-size="15">sim</tspan><tspan dy="-5">&#8203;</tspan> = 100</text>
+<text x="372.0" y="120.0" class="lab">used</text>
+</svg><figcaption>Figure 5. How the simulator finds <var>μ</var><sub>sim</sub>. The value is no exception: all 586 collision shapes (the simple bodies the simulator uses for contact) of the knobs in the 50 stove models carry 100 [E4].</figcaption></figure>
+<div class="step" id="s6">
+<p class="claim">Step 6. The knob's coefficient of 100 always wins.</p>
+<div class="eq"><math display="block"><msub><mi>μ</mi><mrow><mi>sim</mi></mrow></msub><mo>=</mo><mrow><mi>max</mi><mo>(</mo><msub><mi>μ</mi><mrow><mi>knob</mi></mrow></msub><mo>,</mo><msub><mi>μ</mi><mrow><mi>pad</mi></mrow></msub><mo>)</mo></mrow></math><span class="n">(6)</span>
+<span class="why">The rule of the physics engine MuJoCo for two bodies of equal priority, a rank set in the model file, here 0 for both [S5].</span>
+<span class="dir">Definition of the contact's coefficient. Lowering the pad's value changes nothing.</span>
+<span class="num">max(100, 2) = 100; every logged contact on the knob reads 100 [E1].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>Neither shape has a priority set, so the larger value counts. <span class="r">— model files; [S5]</span></li>
+<li>100 &gt; 2, so 100. <span class="r">— compare</span></li>
+</ol></details>
+<details class="bg"><summary>Background: how the simulator chooses the coefficient of a contact</summary>
+<p>In the simulator, each body carries its own friction coefficient, although friction really belongs to a pair of surfaces. When two bodies touch, a rule must make one number out of two.
+MuJoCo, the physics engine, takes the larger one, unless one of the two bodies is marked with a higher priority; then that body's number is used [S5].</p>
+<p>The rule is harmless while all numbers are realistic. One very large number, however, wins every contact it takes part in, and no value on the other body can lower it.</p>
+</details>
+</div>
+
+<div class="step" id="s7">
+<p class="claim">Step 7. A second value is wrong too: a released stove knob would keep turning by itself.</p>
+<div class="eq"><math display="block"><msub><mi>φ</mi><mrow><mi>c</mi></mrow></msub><mo>=</mo><mfrac><mrow><mi>J</mi><msubsup><mi>ω</mi><mn>0</mn><mn>2</mn></msubsup></mrow><mrow><mn>2</mn><mi>D</mi></mrow></mfrac></math><span class="n">(7)</span>
+<span class="why">Eq. (4) with <var>M</var> = 0 and the small damping left out: the joint's friction <var>D</var> uses up the energy of the turning.</span>
+<span class="dir">Assumed, as an example: the fingers let go at <var>ω</var><sub>0</sub>. Follows: the angle through which the knob goes on turning before it stops. A knob let go at this rate less than about 31° before the “off” mark would still reach it: a second reason why “off” is reached too easily; the impossible grip does not depend on it. It did not happen in this run, where the fingers never let go.</span>
+<span class="num">0.922² / (2 × 0.75) = 0.567 rad = 32.5°; simulating the joint alone, with damping, gives 31.2° [E5]. With 0.0005 kg m² the formula gives 0.02°. Units: kg m²/s² / (N m) = rad.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>52.8 °/s = 0.922 rad/s. <span class="r">— convert</span></li>
+<li>Energy of the turning: <var>J</var><var>ω</var><sub>0</sub>²/2. <span class="r">— kinetic energy of rotation</span></li>
+<li>Work of the dry friction over the angle <var>φ</var><sub>c</sub>: <var>D</var><var>φ</var><sub>c</sub>. <span class="r">— torque × angle</span></li>
+<li>Set them equal and solve for <var>φ</var><sub>c</sub>. <span class="r">— energy balance</span></li>
+<li>A solid disc of 50 g and 25 mm radius has 0.000016 kg m²; even 200 g and 37.5 mm give 0.00014. The corrected 0.0005 is an estimate chosen above both, so that the correction changes no more than it must. The model's 1 kg m² is thousands of times more. <span class="r">— half × mass × radius²; masses are estimates</span></li>
+</ol></details>
+</div>
+
+</section>
+<section id="gap"><h2>6. Where they part ways</h2>
+<figure><svg viewBox="0 0 480 220" role="img" aria-label="Outward pull in the same state with three friction coefficients" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="54.0" class="p">μ<tspan dy="5" font-size="15">sim</tspan><tspan dy="-5">&#8203;</tspan> = 100</text>
+<polygon points="150.0,34.0 380.0,34.0 380.0,64.0 150.0,64.0" style="fill:var(--force)"/>
+<text x="388.0" y="55.0" class="ft">274.6 N <tspan class="meas">◉</tspan></text>
+<text x="8.0" y="112.0" class="p">μ<tspan dy="5" font-size="15">sim</tspan><tspan dy="-5">&#8203;</tspan> = 1.71</text>
+<polygon points="150.0,92.0 215.5,92.0 215.5,122.0 150.0,122.0" style="fill:var(--ref)"/>
+<text x="223.5" y="113.0" class="ft">78.2 N</text>
+<text x="8.0" y="170.0" class="p">μ<tspan dy="5" font-size="15">sim</tspan><tspan dy="-5">&#8203;</tspan> = 0.8</text>
+<polygon points="150.0,150.0 179.3,150.0 179.3,180.0 150.0,180.0" style="fill:var(--ref)"/>
+<text x="8.0" y="192.0" class="lab">(corrected knob)</text>
+<text x="187.3" y="171.0" class="ft">35.0 N</text>
+<line x1="150.0" y1="24.0" x2="150.0" y2="190.0" class="ax"/>
+<text x="150.0" y="212.0">a<tspan dy="5" font-size="15">1</tspan><tspan dy="-5">&#8203;</tspan> + a<tspan dy="5" font-size="15">2</tspan><tspan dy="-5">&#8203;</tspan></text>
+<text x="212.0" y="212.0" class="lab">(pull out of the stove)</text>
+</svg><figcaption>Figure 6. The outward pull computed from one and the same state, <var>t</var> = 10.8 s, for three coefficients [E3]. The saved positions, velocities and motor commands of that instant are loaded three times, and the contact forces are solved once for each coefficient; 1.71 and 0.8 come with the correction's contact type and softness. So the lowest bar is the corrected knob. Two further checks are not drawn: the coefficient 0.8 alone, without that type and softness, gives 34.5 N, and type and softness alone leave 274.6 N. The robot's controller is not run. Only 274.6 N is also the value logged in the run (<span class="meas">◉</span>); the other two are computed.</figcaption></figure>
+<div class="step" id="s8">
+<p class="claim">Step 8. Changing only the coefficient removes the impossible pull.</p>
+<div class="eq"><math display="block"><msub><mi>a</mi><mrow><mi>1</mi></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mi>2</mi></mrow></msub><mo>≈</mo><msub><mi>μ</mi><mrow><mi>sim</mi></mrow></msub><mo>(</mo><msub><mi>N</mi><mrow><mi>1</mi></mrow></msub><mo>+</mo><msub><mi>N</mi><mrow><mi>2</mi></mrow></msub><mo>)</mo></math><span class="n">(8)</span>
+<span class="why">Eq. (2) with the simulator's coefficient; the bound is reached when both fingers slide along the axis.</span>
+<span class="dir">Assumed: both fingers slide along the axis. Follows: at 0.8 and 1.71 the pull is set by friction alone. At 100, (8) does not apply: only finger 1 is at its limit and slides slowly; finger 2 holds, far below its own limit, so the sum is far below the summed bound.</span>
+<span class="num">At 0.8: 0.8 × 44.8 N = 35.8 N, computed 35.0 N. At 1.71: 1.71 × 46.3 N = 79.1 N, computed 78.2 N. These normal forces are larger than the 22.06 N of step 2, so the bound is larger than 17.6 N too: “about 18 N” is the limit for the logged pressing forces, 35 N the pull once the fingers slip and press anew. Both are far below 274.6 N. At 100: 274.6 N against a bound of 2206 N; finger 1 carries 100 times its normal force and slides at 8.6 mm/s, finger 2 carries 7.7 times and creeps at 0.3 mm/s [E11].</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>The forces are solved anew, so <var>N</var><sub>1</sub> and <var>N</var><sub>2</sub> change as well: 23.7 + 21.1 = 44.8 N at 0.8 and 22.1 + 24.1 = 46.3 N at 1.71 (rounded). <span class="r">— the normal and friction forces of one time step are found together, so a new coefficient also changes the normal forces: finger 1 goes from 1.35 N to 23.7 N at 0.8</span></li>
+<li>The coefficient-100 step gives the logged forces, 135.1 N and 159.3 N. <span class="r">— check that the state was restored correctly</span></li>
+<li>The small difference from the bound is friction along the rim. <span class="r">— <var>T</var><sub>k</sub> has two parts, eq. (1)</span></li>
+<li>Can these fingers still turn the knob at 0.8? If all friction pointed along the rim, 0.8 × 0.0274 m × 44.8 N = 0.98 N m, more than <var>D</var> = 0.75 N m. <span class="r">— eq. (5) with the new normal forces</span></li>
+<li>But the pull uses up nearly all of it. For finger 1, the whole friction force is now 18.93 N and the pull 18.46 N, which leaves at most √(18.93² − 18.46²) = 4.2 N along the rim; for finger 2, √(16.84² − 16.58²) = 2.9 N. <span class="r">— eq. (1) solved for <var>c</var><sub>k</sub></span></li>
+<li>0.0274 m × 7.1 N, about 0.2 N m, is less than <var>D</var>: at this instant the turning knob slows down. This is one instant; the whole run is step 9. <span class="r">— eqs. (3) and (4)</span></li>
+</ol></details>
+</div>
+
+</section>
+<section id="alternatives"><h2>7. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table><thead><tr><th>Alternative</th><th>If it were true, we would see</th><th>Test and result</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>Intended or documented behaviour</td><td>a stated reason for 100, or a rule that needs it</td><td>No reason in the code, documentation, issues or pull requests. An open pull request for the sink's faucet calls similar joint values wrong and says that the stove's are unchanged [S4]. MuJoCo's default coefficient is 1 [S5].</td><td>refuted</td></tr>
+<tr><td>An artefact of this scene's controller</td><td>the impossible pull vanishing when no controller acts</td><td>The saved instant solved again with its saved motor commands, controller not run: 274.6 N with the knob as is, 35.0 N with its corrected contact (Figure 6) [E3]. So the impossible force comes from the contact, whatever the controller commands.</td><td>refuted</td></tr>
+<tr><td>The real system would do the same</td><td>a real pad that carries 7.7 to 100 times its normal force</td><td>Best measured pad: 1.71 at 12.5 N, 1.17 at 25 N [S2]. In three other as-is runs on other stoves, 89 %, 80 % and 57 % of the finger contacts while the knob turns exceed that pad's 1.71, so the run of Video 1 is no exception [E6].</td><td>refuted</td></tr>
+<tr><td>0.8 is too low</td><td>success with a grippier pad</td><td>The run of Video 1 ends at 71.3° (still on) with 1.2 and at 68.4° (still on) with 1.7. Even with the hand's own values (2 on the pads, 1 on the rest of the finger, from the hand's model file) in place of the 100 for every contact with the knob, it ends at 73.9° (still on) [E7]. On 30 other episodes, used only to choose the correction, 12 results change with 0.8 and 4 with 1.2 [E8]. On a third set of 30, used neither there nor in section 8, 9 results change with 1.2 and none with a harmless change [E12].</td><td>refuted</td></tr>
+<tr><td>The contact settings the correction carries along</td><td>a changed result with these settings and a coefficient of 100</td><td>The full correction (demo.diff) also sets on the knob the contact's softness (how far and how long the surfaces give way; solref) and its type (whether friction also resists twisting on the spot; condim), to the values the pads' contacts had before; Listing 1 leaves these two lines out. With these two but the old coefficient 100, the run of Video 1 ends at 17.8° (off), and none of 10 other episodes changes its result [E7, E8].</td><td>refuted</td></tr>
+<tr><td>The simulated hand is too weak (20 N; real 30 to 70 N)</td><td>success with friction 0.8 and a 70 N hand</td><td>The hand's model limits each finger's motor to 20 N; Franka, the maker of the real hand modelled here, gives 30 to 70 N. Correction and 70 N: the run of Video 1 ends at 73.9° (still on). Of ten episodes that all succeed as is, 4 end with the burner still on with 70 N, and 4 with 20 N [E7, S8].</td><td>refuted</td></tr>
+<tr><td>The hand's contact with the oven door spoils the corrected run</td><td>a door contact that differs before the fingers slip</td><td>The hand bumps into the oven door at 9.4 s, before it grips the knob, and the bump (peak force between hand and door 426.5 N) is the same in both runs, so it cannot explain why they differ later. As is, the sticky knob holds the hand and the door stays shut; with real friction the fingers slip and the door opens [E10].</td><td>refuted</td></tr>
+<tr><td>The joint's dry friction is too high</td><td>success once it is lowered</td><td>Correction and 0.2 instead of 0.75 N m, a trial value well below the 0.5 N m of the patent [S7]: 83.6° (still on). On the 30 episodes used to choose the correction, 9 results change; with 0.75 N m left as it is, 12 [E7, E8]. (The 9 of 30 in section 8 are other episodes.)</td><td>refuted</td></tr>
+</tbody></table></div>
+<p>The angles are the knob's at the end of a run; “off” and “still on” are the state of the burner. A result changes when the burner ends off in one run and on in the other.</p></section>
+<section id="fix"><h2>8. The correction and why it works</h2>
+<figure><pre>for body in knob_bodies:
+    joint.set("armature", "0.0005")
+    for geom in body:
+        geom.set("friction",
+                 "0.8 0.005 0.0001")
+        geom.set("priority", "1")</pre><figcaption>Listing 1. The demo correction, shortened; it runs when a stove is loaded (robocasa/models/fixtures/stove.py). Armature is the simulator's name for the added inertia <var>J</var>; the first friction number is the sliding coefficient of this page. The other two are MuJoCo's defaults, in metres, for resistance to twisting on the spot and to rolling [S5, E9].</figcaption></figure>
+<div class="step" id="s9">
+<p class="claim">Step 9. With priority, the knob's realistic coefficient is the one that counts.</p>
+<div class="eq"><math display="block"><msub><mi>μ</mi><mrow><mi>sim</mi></mrow></msub><mo>=</mo><msub><mi>μ</mi><mrow><mi>knob</mi></mrow></msub><mo>=</mo><mn>0.8</mn></math><span class="n">(9)</span>
+<span class="why">MuJoCo's rule for two bodies of different priority [S5]; it replaces eq. (6).</span>
+<span class="dir">Follows: eq. (1) now holds in the simulation with a real coefficient, for whatever hand touches the knob.</span>
+<span class="num">In the corrected run <var>T</var><sub>k</sub>/<var>N</var><sub>k</sub> never exceeds 0.80 (Figure 4) [E1]; the knob ends at 72.2° instead of 17.9°, so the burner stays on. This whole run, not eq. (5), carries that conclusion.</span>
+</div>
+<details class="steps"><summary>Show every step</summary>
+<ol class="lines">
+<li>The knob has priority 1, the pads 0, so the knob's 0.8 is used and the pads' 2 is ignored. <span class="r">— [S5]</span></li>
+<li>Every logged contact on the corrected knob reads 0.8. <span class="r">— log</span></li>
+</ol></details>
+</div>
+
+<div class="scroll"><table><thead><tr><th>30 episodes</th><th>Off to still on</th><th>Still on to off</th><th>Result changes</th></tr></thead><tbody>
+<tr><td>Correction (friction and inertia)</td><td>9</td><td>0</td><td>9 of 30</td></tr>
+<tr><td>Harmless change: the knobs' original friction numbers and added inertia moved by 5 %, once up and once down (30 runs each)</td><td>0</td><td>0</td><td>0 of 60</td></tr></tbody></table></div>
+<p>The correction changes far more results than a harmless change does [E8]. In the run of Video 1 the friction decides: with the inertia alone corrected the burner still goes off (19.8°) [E7]. These episodes come from seeds that were not used to choose it.</p></section>
+<section id="open"><h2>9. What remains open</h2>
+<div class="scroll"><table><thead><tr><th>Open point</th><th>Bearing on the result</th></tr></thead><tbody>
+<tr><td>No measurement of the maker's own fingertips on a stove knob was found; 0.8 is an estimate within the measured range [S1, S2, S3].</td><td>the exact number of changed results depends on it; no measured value comes near 100</td></tr>
+<tr><td>The dry friction of real burner valves: one patent for cooktop knobs names about 0.5 N m between settings and at most 1.5 to 2 N m [S7]; no data sheet was found.</td><td>left as it is; it changes the count, not the claim: the impossible pull is a matter of the contact, not of the joint</td></tr>
+<tr><td>The two corrections partly cancel: in a first survey of 20 episodes, friction alone changes 11 results and friction with inertia 6, because real friction makes turning harder, while a knob without the huge inertia speeds up faster under the same torque [E8].</td><td>both values are wrong, so both are corrected</td></tr>
+<tr><td>The demonstrations were recorded with the sticky knob.</td><td>robots trained on them learn grips that a real knob does not hold</td></tr>
+</tbody></table></div></section>
+<section id="sources"><h2>Sources</h2><p><b>References</b></p><ul class="src">
+<li>[S1] Gortef, coefficient of friction chart, table: rubber on steel 0.70 static, 0.60 kinetic, https://www.gortef.com.au/resources/tools/coefficient-of-friction-chart</li>
+<li>[S2] Leddy and Dollar, robotic finger pads (silicone rubber Dragon Skin 30A on acrylic), Table II: static coefficients of twelve pads 0.36 to 1.71 at 12.5 N and 0.26 to 1.17 at 25 N; the best pad 6.10 at 1 N, https://www.eng.yale.edu/grablab/pubs/Leddy_RAL2020.pdf</li>
+<li>[S3] Engineering ToolBox, table of friction coefficients: rubber on rubber 1.16, rubber on cardboard 0.5 to 0.8, polystyrene on steel 0.3 to 0.35, https://www.engineeringtoolbox.com/friction-coefficients-d_778.html</li>
+<li>[S4] RoboCasa pull request 250 (open), section “Please note”: “Stove, oven and toaster knobs have similar values (armature 1, friction 0.75). This PR does not change them.”, https://github.com/robocasa/robocasa/pull/250</li>
+<li>[S5] MuJoCo 3.3.1 documentation, Modeling, “Contact parameters”: the geom with higher priority gives the friction, “otherwise the element-wise maximum”; default friction 1 0.005 0.0001 in the XML reference, body/geom, https://mujoco.readthedocs.io/en/3.3.1/modeling.html</li>
+<li>[S6] MuJoCo 3.3.1 XML reference, body/joint, armature: additional inertia “usually due to a rotor … spinning faster than the joint itself due to a geared transmission”, https://mujoco.readthedocs.io/en/3.3.1/XMLreference.html</li>
+<li>[S7] Patent WO2013104515A2, rotary control knob for a domestic appliance: about 50 N cm between adjacent cooking settings (example), highest resistance below 200 N cm, in particular at most 150 N cm, https://patents.google.com/patent/WO2013104515A2/en</li>
+<li>[S8] Franka Hand product manual 1.2, technical data: “Grasping (continuous) force adjustable [N] 30-70”, https://download.franka.de/documents/220010_Product%20Manual_Franka%20Hand_1.2_EN.pdf</li>
+</ul><p><b>Evidence</b> (paths in the case directory)</p><ul class="src">
+<li>[E1] runs/as_is, runs/corrected (state logs); evidence/grip_as_is.json, grip_corrected.json (every contact patch on the knob, evidence/grip.py); evidence/key.mp4.</li>
+<li>[E2] evidence/moment_as_is.json (evidence/moment.py): all forces on the knob at 10.8 s.</li>
+<li>[E3] evidence/same_state.json (evidence/same_state.py).</li>
+<li>[E4] The stoves' model files, robocasa/models/assets/fixtures/stoves and stovetops, model.xml (counts: evidence/values.txt); robosuite/models/assets/grippers/panda_gripper.xml.</li>
+<li>[E5] evidence/coast.json (evidence/coast.py).</li>
+<li>[E6] evidence/others/*.json (evidence/others.sh).</li>
+<li>[E7] evidence/variants_seed8.md, evidence/variants_grip70.md (evidence/variants.sh).</li>
+<li>[E8] evidence/flips.md (evidence/flips.sh); evidence/settle.md (first-third runs with other values).</li>
+<li>[E9] demo.diff.</li>
+<li>[E10] evidence/compare.json (evidence/compare.py): the two compiled models differ only in the knobs; oven door angle and hand–door force in both runs.</li>
+<li>[E11] evidence/slip_as_is.json, slip_corrected.json (evidence/slip.py): sliding speed of each finger on the knob and share of its contacts at the friction limit.</li>
+<li>[E12] evidence/judge_mu1.2.md: the Judge's runs with other values, on episodes this case did not use.</li>
+</ul></section>
+</main>
+</body>
+</html>

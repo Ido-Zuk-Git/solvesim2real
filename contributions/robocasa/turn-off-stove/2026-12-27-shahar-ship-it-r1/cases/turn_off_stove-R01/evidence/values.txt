@@ -1,0 +1,7 @@
+50 models
+stoves collision geom friction 100 0.5 0.01 x 358
+stoves joint armature 1 x 172
+stoves joint frictionloss 0.75 x 172
+stovetops collision geom friction 100 0.5 0.01 x 228
+stovetops joint armature 0.01 x 114
+stovetops joint frictionloss 1 x 114

@@ -1,0 +1,58 @@
+{
+ "run": "pjl/cases/turn_off_stove-R01/evidence/others/target_22",
+ "knob": "stove_right_group_knob_front_left",
+ "axis": [
+  -1.0,
+  0.0,
+  0.0
+ ],
+ "start_deg": 66.98030097877783,
+ "end_deg": 19.145506862297946,
+ "t_end": 9.899999999999975,
+ "mu_logged": [
+  100.0
+ ],
+ "patches": 1469,
+ "ratio_median": 4.551502530339794,
+ "ratio_p90": 95.96510797854029,
+ "ratio_max": 100.00000000000006,
+ "while_turning": {
+  "patches": 1285,
+  "outside_0.8": 0.989,
+  "outside_1.2": 0.949,
+  "outside_1.71": 0.89,
+  "outside_leddy_static": 0.94
+ },
+ "share_of_positive_torque_from_patches_outside": {
+  "0.8": 0.995,
+  "1.2": 0.98,
+  "1.71": 0.963
+ },
+ "joint": {
+  "armature": 1.0,
+  "frictionloss": 0.75,
+  "damping": 0.05,
+  "body_inertia_kgm2": [
+   5.55621660467622e-06,
+   4.4576685369957015e-06,
+   3.372900977180827e-06
+  ],
+  "body_mass_kg": 0.02481167227436211
+ },
+ "fastest_deg_s": -63.835736438589365,
+ "contact_solref_used": [
+  [
+   0.015,
+   0.75
+  ],
+  [
+   0.02,
+   1.0
+  ]
+ ],
+ "contact_dim": [
+  3,
+  4
+ ],
+ "turned_while_untouched_deg": 4.580254381570541e-05
+}

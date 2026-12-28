@@ -1,0 +1,10 @@
+arm success 1 end 19.8 deg
+as_is success 1 end 17.9 deg
+demo success 0 end 72.2 deg
+demo_grip70 success 0 end 73.9 deg
+hand_values_count success 0 end 73.9 deg
+mu0.8 success 0 end 66.7 deg
+mu0.8_arm_dry0.2 success 0 end 83.6 deg
+mu1.2_arm success 0 end 71.3 deg
+mu1.7_arm success 0 end 68.4 deg
+soft_only success 1 end 17.8 deg

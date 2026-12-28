@@ -1,0 +1,44 @@
+{
+ "run": "pjl/fixes/turn_off_stove-F01/runs/fixed",
+ "t": 10.800000000000276,
+ "fingers": {
+  "finger1": {
+   "at_t": {
+    "N": 22.736450891535956,
+    "T_sum_of_sizes": 22.721772039386863,
+    "ratio_per_contact": [
+     1.0,
+     1.0,
+     1.0
+    ],
+    "slip_mm_s": [
+     34.41,
+     34.42,
+     34.4
+    ]
+   },
+   "contacts": 300,
+   "share_at_limit": 1.0,
+   "slip_median_mm_s_at_limit": 45.42680881297614,
+   "slip_median_mm_s_inside": null,
+   "slip_path_mm": 18.486983632034132
+  },
+  "finger2": {
+   "at_t": {
+    "N": 11.932581788330479,
+    "T_sum_of_sizes": 11.905617994111187,
+    "ratio_per_contact": [
+     1.0
+    ],
+    "slip_mm_s": [
+     19.99
+    ]
+   },
+   "contacts": 486,
+   "share_at_limit": 0.9979423868312757,
+   "slip_median_mm_s_at_limit": 22.635226495100863,
+   "slip_median_mm_s_inside": 47.17629678654703,
+   "slip_path_mm": 13.327767875479559
+  }
+ }
+}

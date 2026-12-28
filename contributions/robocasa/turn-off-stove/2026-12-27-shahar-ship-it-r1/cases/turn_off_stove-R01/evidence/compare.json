@@ -1,0 +1,84 @@
+{
+ "model_fields_that_differ": {
+  "body_invweight0": [
+   "60",
+   "61",
+   "62",
+   "63",
+   "64",
+   "65"
+  ],
+  "dof_M0": [
+   "stove_main_group_knob_front_left_joint",
+   "stove_main_group_knob_front_right_joint",
+   "stove_main_group_knob_rear_left_joint",
+   "stove_main_group_knob_rear_right_joint",
+   "stove_main_group_knob_temp_joint",
+   "stove_main_group_knob_time_joint"
+  ],
+  "dof_armature": [
+   "stove_main_group_knob_front_left_joint",
+   "stove_main_group_knob_front_right_joint",
+   "stove_main_group_knob_rear_left_joint",
+   "stove_main_group_knob_rear_right_joint",
+   "stove_main_group_knob_temp_joint",
+   "stove_main_group_knob_time_joint"
+  ],
+  "dof_invweight0": [
+   "stove_main_group_knob_front_left_joint",
+   "stove_main_group_knob_front_right_joint",
+   "stove_main_group_knob_rear_left_joint",
+   "stove_main_group_knob_rear_right_joint",
+   "stove_main_group_knob_temp_joint",
+   "stove_main_group_knob_time_joint"
+  ],
+  "geom_condim": [
+   "stove_main_group_knob_front_left",
+   "stove_main_group_knob_front_right",
+   "stove_main_group_knob_rear_left",
+   "stove_main_group_knob_rear_right",
+   "stove_main_group_knob_temp",
+   "stove_main_group_knob_time"
+  ],
+  "geom_friction": [
+   "stove_main_group_knob_front_left",
+   "stove_main_group_knob_front_right",
+   "stove_main_group_knob_rear_left",
+   "stove_main_group_knob_rear_right",
+   "stove_main_group_knob_temp",
+   "stove_main_group_knob_time"
+  ],
+  "geom_priority": [
+   "stove_main_group_knob_front_left",
+   "stove_main_group_knob_front_right",
+   "stove_main_group_knob_rear_left",
+   "stove_main_group_knob_rear_right",
+   "stove_main_group_knob_temp",
+   "stove_main_group_knob_time"
+  ],
+  "geom_solref": [
+   "stove_main_group_knob_front_left",
+   "stove_main_group_knob_front_right",
+   "stove_main_group_knob_rear_left",
+   "stove_main_group_knob_rear_right",
+   "stove_main_group_knob_temp",
+   "stove_main_group_knob_time"
+  ]
+ },
+ "runs": {
+  "pjl/cases/turn_off_stove-R01/runs/as_is": {
+   "door_deg_at_11.6s": -0.002087258360127998,
+   "door_deg_max": -0.002084492810707323,
+   "hand_door_first_s": 9.43399999999982,
+   "hand_door_peak_N": 426.54180983240497,
+   "peak_at_s": 9.439999999999822
+  },
+  "pjl/cases/turn_off_stove-R01/runs/corrected": {
+   "door_deg_at_11.6s": 3.348485982434542,
+   "door_deg_max": 3.489930693912321,
+   "hand_door_first_s": 9.43399999999982,
+   "hand_door_peak_N": 426.5418098323593,
+   "peak_at_s": 9.439999999999822
+  }
+ }
+}

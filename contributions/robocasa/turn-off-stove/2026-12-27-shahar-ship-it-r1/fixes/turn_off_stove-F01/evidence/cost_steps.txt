@@ -1,0 +1,1 @@
+40 pairs: episode length +0.3 % (max +35 %), wall time +3.9 %, wall time per simulated second +0.7 %; 20 pairs with equal episode length: wall time +1.8 %
