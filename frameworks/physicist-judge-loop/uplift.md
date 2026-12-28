@@ -97,7 +97,9 @@ scene commands cap themselves; anything else as `CAP=<size> pjl/capped.sh <comma
    and the weight or drive of what moves (`no effect`: the scene loads another file). Run `python3 pjl/flip.py` (README, Tools) with each as `--fix` and the same probe at 5 % up and
    down as `--harmless`. The scene is useful when at least one gives `flips`. If none does, no bug can matter here: when your prompt
    lists other cases, build the next; otherwise the outcome is `blocked`. Put the results
-   in `SCENE.md` (`Scene check:`), without naming a suspected bug.
+   in `SCENE.md` (`Scene check:`), without naming a suspected bug. Until `SCENE.md` exists, give `flip.py` the run command with
+   `--scene LABEL=CMD`. On `unclear`, add seeds. A probe stays inside what real hardware or materials allow; after three that flip
+   nothing you may try two more, and `Scene check:` lists every probe tried.
 6. **The scene commands** in `sim/tools/`: `RUN`, `CLONE`, `VIDEO`, `UPSTREAM` and `PY`, each
    producing exactly what `formats.md` ("Scene commands") says: run a seed on the pinned commit plus
    an optional base and diff, applied to an export, never to the reference clone, giving a result
