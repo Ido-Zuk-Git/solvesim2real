@@ -31,3 +31,7 @@ contributions/**/logs/
 *.swp
 # Secrets
 .env
+# Coverage (.coveragerc)
+.coverage
+.coverage.*
+coverage.xml

@@ -764,5 +764,10 @@
     "best_reported": "38.6% avg SR over 67 kitchen_bench tasks - pi0.5 (pi05_droid_jointpos), Oct-Dec 2026",
     "source": "https://github.com/isaac-sim/IsaacLab-Arena/blob/main/docs/pages/example_workflows/kitchen_bench_catalog.rst",
     "note": "Only kitchen_bench has a published per-task score; robolab/python-catalog suites have no Arena-specific leaderboard."
+  },
+  "activity": {
+    "status": "active",
+    "checked": "2026-12-27",
+    "note": "Active through its simulator: Isaac Lab merges outside corrections every week. Arena itself has many commits but merged only one outside pull request in 90 days, so prefer a correction in Isaac Lab where the cause is there."
   }
 }

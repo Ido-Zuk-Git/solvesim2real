@@ -1,0 +1,260 @@
+{
+ "cannot_turn": {
+  "ovens/Oven035": {
+   "as_is": 16.4,
+   "fix": 0.81,
+   "fix_with_0.1_Nm": 38.34,
+   "bar_half_sizes_mm": [
+    3.1,
+    7.3,
+    11.8
+   ],
+   "frictionloss": 0.75
+  },
+  "ovens/Oven047": {
+   "as_is": 19.49,
+   "fix": 2.89,
+   "fix_with_0.1_Nm": 50.38,
+   "bar_half_sizes_mm": [
+    10.0,
+    4.4,
+    2.8
+   ],
+   "frictionloss": 0.75
+  },
+  "toaster_ovens/ToasterOven017": {
+   "as_is": 26.0,
+   "fix": 6.25,
+   "fix_with_0.1_Nm": 54.51,
+   "bar_half_sizes_mm": [
+    4.1,
+    5.4,
+    10.2
+   ],
+   "frictionloss": 0.75
+  },
+  "toaster_ovens/ToasterOven030": {
+   "as_is": 23.54,
+   "fix": 2.73,
+   "fix_with_0.1_Nm": 48.97,
+   "bar_half_sizes_mm": [
+    4.7,
+    6.3,
+    11.6
+   ],
+   "frictionloss": 0.75
+  },
+  "toaster_ovens/ToasterOven036": {
+   "as_is": 22.47,
+   "fix": 8.74,
+   "fix_with_0.1_Nm": 50.35,
+   "bar_half_sizes_mm": [
+    2.9,
+    4.9,
+    10.5
+   ],
+   "frictionloss": 0.75
+  },
+  "toaster_ovens/ToasterOven058": {
+   "as_is": 19.4,
+   "fix": 2.48,
+   "fix_with_0.1_Nm": 51.08,
+   "bar_half_sizes_mm": [
+    3.0,
+    5.3,
+    9.9
+   ],
+   "frictionloss": 0.75
+  },
+  "toasters/Toaster002": {
+   "as_is": 41.2,
+   "fix": 1.24,
+   "fix_with_0.1_Nm": 57.31,
+   "bar_half_sizes_mm": [
+    3.7,
+    5.2,
+    9.6
+   ],
+   "frictionloss": 0.75
+  },
+  "toasters/Toaster017": {
+   "as_is": 35.0,
+   "fix": 0.04,
+   "fix_with_0.1_Nm": 53.44,
+   "bar_half_sizes_mm": [
+    2.6,
+    5.0,
+    9.0
+   ],
+   "frictionloss": 0.75
+  },
+  "toasters/Toaster063": {
+   "as_is": 35.61,
+   "fix": 0.03,
+   "fix_with_0.1_Nm": 54.1,
+   "bar_half_sizes_mm": [
+    3.0,
+    5.0,
+    7.7
+   ],
+   "frictionloss": 0.75
+  }
+ },
+ "pull": {
+  "stovetops/Stovetop013": {
+   "as_is": 2833.7,
+   "fix": 94.0,
+   "without_any_friction": 0.0
+  },
+  "stovetops/Stovetop015": {
+   "as_is": 2920.1,
+   "fix": 322.8,
+   "without_any_friction": 0.1
+  },
+  "stovetops/Stovetop018": {
+   "as_is": 2833.2,
+   "fix": 94.0,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster001": {
+   "as_is": 1530.4,
+   "fix": 96.0,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster002": {
+   "as_is": 1527.2,
+   "fix": 95.0,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster007": {
+   "as_is": 2196.8,
+   "fix": 92.0,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster008": {
+   "as_is": 2317.9,
+   "fix": 108.8,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster009": {
+   "as_is": 1763.4,
+   "fix": 98.5,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster013": {
+   "as_is": 1558.2,
+   "fix": 91.9,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster014": {
+   "as_is": 2771.9,
+   "fix": 134.7,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster022": {
+   "as_is": 1966.7,
+   "fix": 111.6,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster026": {
+   "as_is": 2418.8,
+   "fix": 123.8,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster029": {
+   "as_is": 1697.8,
+   "fix": 96.6,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster031": {
+   "as_is": 1645.2,
+   "fix": 96.9,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster032": {
+   "as_is": 1885.5,
+   "fix": 108.8,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster034": {
+   "as_is": 1938.1,
+   "fix": 108.4,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster036": {
+   "as_is": 1293.1,
+   "fix": 94.4,
+   "without_any_friction": 0.1
+  },
+  "toasters/Toaster039": {
+   "as_is": 2174.0,
+   "fix": 115.9,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster044": {
+   "as_is": 1490.8,
+   "fix": 97.6,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster048": {
+   "as_is": 1613.8,
+   "fix": 104.9,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster051": {
+   "as_is": 1610.6,
+   "fix": 97.6,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster052": {
+   "as_is": 1484.1,
+   "fix": 93.6,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster053": {
+   "as_is": 1355.9,
+   "fix": 92.1,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster054": {
+   "as_is": 1293.6,
+   "fix": 92.4,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster055": {
+   "as_is": 1761.5,
+   "fix": 104.5,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster058": {
+   "as_is": 1942.2,
+   "fix": 106.8,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster061": {
+   "as_is": 1529.8,
+   "fix": 91.6,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster063": {
+   "as_is": 1241.3,
+   "fix": 90.7,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster065": {
+   "as_is": 1658.2,
+   "fix": 98.4,
+   "without_any_friction": 0.0
+  },
+  "toasters/Toaster066": {
+   "as_is": 2090.5,
+   "fix": 112.8,
+   "without_any_friction": 0.0
+  }
+ },
+ "turnable_10deg": {
+  "as_is": 166,
+  "fix": 157
+ },
+ "knobs_with_friction_100": 169
+}

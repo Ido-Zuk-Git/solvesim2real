@@ -1,0 +1,236 @@
+{
+ "run": "pjl/cases/turn_off_stove-R01/runs/as_is",
+ "t": 10.800000000000276,
+ "knob_deg": 61.1272372599695,
+ "axis": [
+  0.0,
+  -1.0,
+  0.0
+ ],
+ "anchor": [
+  2.342863008210725,
+  -0.6517068360909959,
+  0.8192971154703621
+ ],
+ "contacts": [
+  {
+   "finger_geom": "gripper0_right_finger1_pad_collision",
+   "knob_geom": "stove_main_group_g33",
+   "pos_rel_axis_mm": [
+    8.85,
+    11.013,
+    26.042
+   ],
+   "normal_on_knob": [
+    -0.3153,
+    -0.0,
+    -0.949
+   ],
+   "N": 1.3511348098758498,
+   "T": 135.11348098758495,
+   "friction_on_knob": [
+    31.407,
+    -130.997,
+    -10.437
+   ],
+   "mu": 100.0,
+   "torsional_Nm": 0.0,
+   "moment_towards_off_normal": 0.00025220116155509967,
+   "moment_towards_off_friction": 0.9102609737711669,
+   "moment_towards_off_torsion": 0.0
+  },
+  {
+   "finger_geom": "gripper0_right_finger2_pad_collision",
+   "knob_geom": "stove_main_group_g33",
+   "pos_rel_axis_mm": [
+    -5.998,
+    -4.139,
+    -26.704
+   ],
+   "normal_on_knob": [
+    0.2247,
+    0.17,
+    0.9595
+   ],
+   "N": 6.904568163974936,
+   "T": 52.85721405178208,
+   "friction_on_knob": [
+    -19.065,
+    -47.582,
+    12.897
+   ],
+   "mu": 100.0,
+   "torsional_Nm": 0.0,
+   "moment_towards_off_normal": -0.001689273473232951,
+   "moment_towards_off_friction": 0.5864714193181092,
+   "moment_towards_off_torsion": 0.0
+  },
+  {
+   "finger_geom": "gripper0_right_finger2_pad_collision",
+   "knob_geom": "stove_main_group_g33",
+   "pos_rel_axis_mm": [
+    -6.048,
+    -4.139,
+    -26.693
+   ],
+   "normal_on_knob": [
+    0.2256,
+    0.17,
+    0.9593
+   ],
+   "N": 6.910838957313016,
+   "T": 51.9587945962046,
+   "friction_on_knob": [
+    -19.109,
+    -46.603,
+    12.756
+   ],
+   "mu": 100.0,
+   "torsional_Nm": 0.0,
+   "moment_towards_off_normal": -0.0015279317208908155,
+   "moment_towards_off_friction": 0.5872197035130804,
+   "moment_towards_off_torsion": 0.0
+  },
+  {
+   "finger_geom": "gripper0_right_finger2_pad_collision",
+   "knob_geom": "stove_main_group_g33",
+   "pos_rel_axis_mm": [
+    -5.906,
+    -4.139,
+    -26.726
+   ],
+   "normal_on_knob": [
+    0.2237,
+    0.17,
+    0.9597
+   ],
+   "N": 6.892281493313313,
+   "T": 54.5099061804278,
+   "friction_on_knob": [
+    -18.991,
+    -49.368,
+    13.172
+   ],
+   "mu": 100.0,
+   "torsional_Nm": 0.0,
+   "moment_towards_off_normal": -0.0021461287645638677,
+   "moment_towards_off_friction": 0.5853413438322886,
+   "moment_towards_off_torsion": 0.0
+  }
+ ],
+ "joint": {
+  "qvel_deg_s": -24.63670593236612,
+  "qacc_rad_s2": -1.892830171668287,
+  "qfrc_constraint": -1.9141823076375126,
+  "qfrc_passive": 0.021499583991937878,
+  "M": 1.0,
+  "frictionloss": 0.75,
+  "damping": 0.05
+ },
+ "finger_actuator_force": {
+  "gripper0_right_gripper_finger_joint1": -20.0,
+  "gripper0_right_gripper_finger_joint2": 20.0
+ },
+ "geoms": [
+  {
+   "name": "gripper0_right_finger1_pad_collision",
+   "type": 6,
+   "half_size_mm": [
+    8.0,
+    4.0,
+    8.0
+   ],
+   "pos_rel_axis_mm": [
+    7.255,
+    0.941,
+    32.352
+   ],
+   "mat": [
+    0.8268,
+    -0.2247,
+    -0.5157,
+    0.4879,
+    -0.17,
+    0.8562,
+    -0.2801,
+    -0.9595,
+    -0.031
+   ]
+  },
+  {
+   "name": "gripper0_right_finger2_pad_collision",
+   "type": 6,
+   "half_size_mm": [
+    8.0,
+    4.0,
+    8.0
+   ],
+   "pos_rel_axis_mm": [
+    -7.234,
+    -10.026,
+    -29.524
+   ],
+   "mat": [
+    0.8268,
+    -0.2247,
+    -0.5157,
+    0.4879,
+    -0.17,
+    0.8562,
+    -0.2801,
+    -0.9595,
+    -0.031
+   ]
+  },
+  {
+   "name": "stove_main_group_g33",
+   "type": 5,
+   "half_size_mm": [
+    27.443,
+    8.377,
+    0.0
+   ],
+   "pos_rel_axis_mm": [
+    0.22,
+    4.235,
+    0.009
+   ],
+   "mat": [
+    0.4829,
+    -0.8757,
+    -0.0,
+    -0.0,
+    0.0,
+    -1.0,
+    0.8757,
+    0.4829,
+    0.0
+   ]
+  },
+  {
+   "name": "stove_main_group_knob_rear_right_main",
+   "type": 6,
+   "half_size_mm": [
+    6.066,
+    7.134,
+    24.435
+   ],
+   "pos_rel_axis_mm": [
+    1.127,
+    -8.519,
+    -0.508
+   ],
+   "mat": [
+    0.4829,
+    -0.0,
+    -0.8757,
+    0.0,
+    1.0,
+    -0.0,
+    0.8757,
+    0.0,
+    0.4829
+   ]
+  }
+ ]
+}

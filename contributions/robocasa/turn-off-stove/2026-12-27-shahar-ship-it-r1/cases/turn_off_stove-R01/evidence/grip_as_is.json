@@ -1,0 +1,58 @@
+{
+ "run": "pjl/cases/turn_off_stove-R01/runs/as_is",
+ "knob": "stove_main_group_knob_rear_right",
+ "axis": [
+  0.0,
+  -1.0,
+  0.0
+ ],
+ "start_deg": 66.68373386926284,
+ "end_deg": 17.9272690786019,
+ "t_end": 11.750000000000593,
+ "mu_logged": [
+  100.0
+ ],
+ "patches": 1262,
+ "ratio_median": 20.516103811243056,
+ "ratio_p90": 99.99999346060554,
+ "ratio_max": 100.00000000000004,
+ "while_turning": {
+  "patches": 1199,
+  "outside_0.8": 1.0,
+  "outside_1.2": 0.969,
+  "outside_1.71": 0.957,
+  "outside_leddy_static": 1.0
+ },
+ "share_of_positive_torque_from_patches_outside": {
+  "0.8": 1.0,
+  "1.2": 1.0,
+  "1.71": 1.0
+ },
+ "joint": {
+  "armature": 1.0,
+  "frictionloss": 0.75,
+  "damping": 0.05,
+  "body_inertia_kgm2": [
+   1.6722906426326992e-05,
+   1.1359337730665829e-05,
+   9.770619260053353e-06
+  ],
+  "body_mass_kg": 0.04809914908043091
+ },
+ "fastest_deg_s": -52.84061037046255,
+ "contact_solref_used": [
+  [
+   0.015,
+   0.75
+  ],
+  [
+   0.02,
+   1.0
+  ]
+ ],
+ "contact_dim": [
+  3,
+  4
+ ],
+ "turned_while_untouched_deg": 0.00010865800421530839
+}

@@ -1,0 +1,23 @@
+diff --git a/robocasa/models/fixtures/stove.py b/robocasa/models/fixtures/stove.py
+index 3929feff..9af6ad2b 100644
+--- a/robocasa/models/fixtures/stove.py
++++ b/robocasa/models/fixtures/stove.py
+@@ -47,6 +47,18 @@ class Stove(Fixture):
+             xml=xml, name=name, duplicate_collision_geoms=False, *args, **kwargs
+         )
+ 
++        # knob bodies: physical values instead of the placeholders in the model files
++        for body in self.worldbody.iter("body"):
++            joint = body.find("joint")
++            if joint is None or "knob_" not in joint.get("name", ""):
++                continue
++            joint.set("armature", "0.0005")  # kg m2, was 1 (stoves) or 0.01 (stovetops)
++            for geom in body.findall("geom"):
++                if geom.get("friction", "").startswith("100 "):
++                    geom.set("friction", "0.8 0.005 0.0001")  # was 100 0.5 0.01
++                    # the knob's friction counts, not the larger of knob and finger; the next two
++                    # keep what the finger pads' contacts with the knob had before
++
+     def get_reset_regions(self, env, locs=None):
+         """
+         Returns dictionary of reset regions, usually used when initializing a receptacle on the stove.

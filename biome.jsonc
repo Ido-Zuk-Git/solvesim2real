@@ -1,0 +1,17 @@
+// Style and lint of the site's JavaScript and CSS (.github/workflows/validate.yml).  Repair most of it with:
+//   npx @biomejs/biome@2.6.12 check --write
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "files": { "includes": ["site/static/*.js", "site/static/*.css"] },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 130 },
+  // the style sheet keeps one rule per line, which its formatter cannot
+  "css": { "formatter": { "enabled": false } },
+  "linter": {
+    "rules": {
+      "preset": "recommended",
+      "correctness": { "noInnerDeclarations": "off" }, // `var` inside a block, as the scripts do throughout
+      "style": { "useTemplate": "off", "noDescendingSpecificity": "off" },
+      "complexity": { "noImportantStyles": "off" } // reduced motion and print need it
+    }
+  }
+}

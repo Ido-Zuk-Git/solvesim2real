@@ -1,0 +1,210 @@
+{
+ "run": "pjl/cases/turn_off_stove-R01/runs/corrected",
+ "t": 10.800000000000276,
+ "knob_deg": 66.46596509408455,
+ "axis": [
+  0.0,
+  -1.0,
+  0.0
+ ],
+ "anchor": [
+  2.342863008210725,
+  -0.6517068360909959,
+  0.8192971154703621
+ ],
+ "contacts": [
+  {
+   "finger_geom": "gripper0_right_finger1_collision",
+   "knob_geom": "stove_main_group_g33",
+   "pos_rel_axis_mm": [
+    8.64,
+    1.595,
+    26.147
+   ],
+   "normal_on_knob": [
+    -0.3077,
+    0.0,
+    -0.9515
+   ],
+   "N": 6.872261450963082,
+   "T": 5.491886187122863,
+   "friction_on_knob": [
+    3.466,
+    -4.11,
+    -1.121
+   ],
+   "mu": 0.8,
+   "torsional_Nm": 0.001594566897761211,
+   "moment_towards_off_normal": 0.0012031996086815586,
+   "moment_towards_off_friction": 0.1003115909107832,
+   "moment_towards_off_torsion": 1.9144617627209032e-08
+  },
+  {
+   "finger_geom": "gripper0_right_finger1_collision",
+   "knob_geom": "stove_main_group_g33",
+   "pos_rel_axis_mm": [
+    8.67,
+    1.612,
+    26.138
+   ],
+   "normal_on_knob": [
+    -0.3087,
+    -0.0,
+    -0.9512
+   ],
+   "N": 6.744114359411139,
+   "T": 5.389481327457077,
+   "friction_on_knob": [
+    3.398,
+    -4.035,
+    -1.103
+   ],
+   "mu": 0.8,
+   "torsional_Nm": 0.0015645144064112438,
+   "moment_towards_off_normal": 0.0012060177934830538,
+   "moment_towards_off_friction": 0.09837191554706096,
+   "moment_towards_off_torsion": -1.2238899032639772e-08
+  },
+  {
+   "finger_geom": "gripper0_right_finger1_collision",
+   "knob_geom": "stove_main_group_g33",
+   "pos_rel_axis_mm": [
+    8.59,
+    1.565,
+    26.163
+   ],
+   "normal_on_knob": [
+    -0.3068,
+    0.0,
+    -0.9518
+   ],
+   "N": 6.996827159469985,
+   "T": 5.591426878112903,
+   "friction_on_knob": [
+    3.533,
+    -4.182,
+    -1.139
+   ],
+   "mu": 0.8,
+   "torsional_Nm": 0.0016240773630088554,
+   "moment_towards_off_normal": 0.0010510348532105293,
+   "moment_towards_off_friction": 0.10220439019294127,
+   "moment_towards_off_torsion": 1.8338377716788823e-08
+  }
+ ],
+ "joint": {
+  "qvel_deg_s": -10.693445849888706,
+  "qacc_rad_s2": -39.44698255980646,
+  "qfrc_constraint": -0.029533265725506085,
+  "qfrc_passive": 0.009331792713082722,
+  "M": 0.0005,
+  "frictionloss": 0.75,
+  "damping": 0.05
+ },
+ "finger_actuator_force": {
+  "gripper0_right_gripper_finger_joint1": -20.0,
+  "gripper0_right_gripper_finger_joint2": 20.0
+ },
+ "geoms": [
+  {
+   "name": "gripper0_right_finger1_pad_collision",
+   "type": 6,
+   "half_size_mm": [
+    8.0,
+    4.0,
+    8.0
+   ],
+   "pos_rel_axis_mm": [
+    14.672,
+    -9.342,
+    30.548
+   ],
+   "mat": [
+    0.8345,
+    -0.201,
+    -0.5131,
+    0.4853,
+    -0.1728,
+    0.8571,
+    -0.2609,
+    -0.9642,
+    -0.0467
+   ]
+  },
+  {
+   "name": "gripper0_right_finger2_pad_collision",
+   "type": 6,
+   "half_size_mm": [
+    8.0,
+    4.0,
+    8.0
+   ],
+   "pos_rel_axis_mm": [
+    4.002,
+    -18.516,
+    -20.635
+   ],
+   "mat": [
+    0.8345,
+    -0.201,
+    -0.5131,
+    0.4853,
+    -0.1728,
+    0.8571,
+    -0.2609,
+    -0.9642,
+    -0.0467
+   ]
+  },
+  {
+   "name": "stove_main_group_g33",
+   "type": 5,
+   "half_size_mm": [
+    27.443,
+    8.377,
+    0.0
+   ],
+   "pos_rel_axis_mm": [
+    0.218,
+    4.235,
+    0.03
+   ],
+   "mat": [
+    0.3993,
+    -0.9168,
+    -0.0,
+    0.0,
+    0.0,
+    -1.0,
+    0.9168,
+    0.3993,
+    0.0
+   ]
+  },
+  {
+   "name": "stove_main_group_knob_rear_right_main",
+   "type": 6,
+   "half_size_mm": [
+    6.066,
+    7.134,
+    24.435
+   ],
+   "pos_rel_axis_mm": [
+    1.169,
+    -8.519,
+    -0.401
+   ],
+   "mat": [
+    0.3993,
+    -0.0,
+    -0.9168,
+    0.0,
+    1.0,
+    -0.0,
+    0.9168,
+    0.0,
+    0.3993
+   ]
+  }
+ ]
+}

@@ -1,4 +1,5 @@
 """Regression tests for launch.py installed-program checks (issue #100, stdlib unittest only)."""
+
 import json
 import os
 import shlex
@@ -27,16 +28,22 @@ class LaunchInstalled(unittest.TestCase):
         self.tmp.cleanup()
 
     def write_choice(self, template):
-        (self.ws / "pjl/agent_choice.json").write_text(json.dumps({
-            "framework": "physicist-judge-loop",
-            "slots": {"scout": {"cli": "myagent", "model": None}},
-            "custom": {"myagent": {"template": template, "output": "text"}}}))
+        (self.ws / "pjl/agent_choice.json").write_text(
+            json.dumps(
+                {
+                    "framework": "physicist-judge-loop",
+                    "slots": {"scout": {"cli": "myagent", "model": None}},
+                    "custom": {"myagent": {"template": template, "output": "text"}},
+                }
+            )
+        )
 
     def run_launch(self, *args, env=None):
         e = {k: v for k, v in os.environ.items() if not k.startswith("PJL_")}
         e.update(env or {})
-        return subprocess.run([sys.executable, "pjl/launch.py", *args], cwd=self.ws, env=e,
-                              capture_output=True, text=True, timeout=20)
+        return subprocess.run(
+            [sys.executable, "pjl/launch.py", *args], cwd=self.ws, env=e, capture_output=True, text=True, timeout=20
+        )
 
     def test_custom_missing_program_dry_run_fails_with_warning(self):
         r = self.run_launch("scout", "--dry-run")
@@ -61,10 +68,11 @@ class LaunchInstalled(unittest.TestCase):
         self.assertIn("agent: myagent", r.stdout)
 
     def test_known_missing_program_warns_in_dry_run_and_refuses_launch(self):
-        (self.ws / "pjl/agent_choice.json").write_text(json.dumps({
-            "framework": "physicist-judge-loop",
-            "slots": {"scout": {"cli": "claude-code", "model": "opus"}},
-            "custom": {}}))
+        (self.ws / "pjl/agent_choice.json").write_text(
+            json.dumps(
+                {"framework": "physicist-judge-loop", "slots": {"scout": {"cli": "claude-code", "model": "opus"}}, "custom": {}}
+            )
+        )
         empty = {"PATH": "/nonexistent-dir-for-installed-test"}
         r = self.run_launch("scout", "--dry-run", env=empty)
         self.assertEqual(r.returncode, 0, r.stderr)

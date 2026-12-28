@@ -7,12 +7,12 @@ The data behind the coverage map and the tracker. Everything here is JSON, check
 One file per open simulated robot-evaluation benchmark, listing **all of its cases**; each case
 is one simulation to verify. The launch set: 7 benchmarks, 2,332 cases, chosen by the maintainers
 from 39 surveyed ([SOURCES.md](SOURCES.md)); one of them, robosuite, is listed as an exception to the
-selection rule and says why in `selection_exception`. The file name is the benchmark `id` (kebab-case). Shape (only `id`, `name`
-and `cases[].id` are required; [`schema/benchmark.schema.json`](schema/benchmark.schema.json)):
+selection rule and says why in `selection_exception`. The file name is the benchmark `id` (kebab-case). Shape (only `id`, `name`,
+`activity` and `cases[].id` are required; [`schema/benchmark.schema.json`](schema/benchmark.schema.json)):
 ```
 {id, name, url, website, repo, paper, year, last_release, simulator, engine, engine_open_source, simulator_repo,
  license, robots[], used_by[], recent, selection_exception, n_cases, case_unit, case_list_source, case_list_complete,
- cases: [{id, name, suite, description}], notes, saturation {status, best_reported, source, note}}
+ cases: [{id, name, suite, description}], notes, saturation {status, best_reported, source, note}, activity {status, checked, note}}
 ```
 `simulator_repo` is one URL, the simulator's source repository (more detail goes in `notes`); a run works on, and sends corrections to, `repo`, `simulator_repo` or one of the optional `upstream_repos[]` (e.g. the physics engine's), which a maintainer adds; `tools/init_workspace.py` copies it into the workspace's `SIMULATION.json`. `website` is the benchmark's own site (its homepage, or its repository when it has none); the website has no page per
 benchmark and links each benchmark there, in a new tab. An optional `saturation {status, best_reported, source, note}` says whether top models still leave
@@ -21,6 +21,21 @@ training suite without a standard score, unknown when no recent score was found)
 is set only for a benchmark listed although it does not meet the selection rule, and says why. Where each list
 comes from, the licence flags, the benchmarks left out and why, and where to start:
 [SOURCES.md](SOURCES.md).
+
+### Priority: which benchmark to suggest first
+A correction only helps once it is merged, so benchmarks are suggested by how likely that is. Each has one label;
+`python3 tools/open_cases.py` lists them in this order, and the start prompt suggests from the top:
+
+| Label | In the last 90 days |
+|---|---|
+| `active` | commits, and corrections from outside contributors merged |
+| `internal_activity` | commits, but no merged outside correction found |
+| `dormant` | neither |
+
+Look at the default branch and merged pull requests of `repo` and `simulator_repo`, and take the better of the two:
+a correction may go to either. A maintainer sets `activity.status` by hand, with the date in `checked` and the evidence in
+`note`; check again when the date is more than about 90 days old. A label orders the suggestions and closes nothing:
+cases of a dormant benchmark stay open, and its runs and upstream PRs are recorded and tracked as before.
 
 ## `removed.json`: benchmarks taken out
 A saturated benchmark no longer separates models: its file is deleted from `benchmarks/` and an

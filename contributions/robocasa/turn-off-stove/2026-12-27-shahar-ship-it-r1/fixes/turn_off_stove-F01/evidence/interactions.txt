@@ -1,0 +1,2 @@
+--base pjl/cases/turn_off_stove-R01/base.diff --diff pjl/fixes/turn_off_stove-F01/fix.diff <workspace>/sim/.exports/kitchen-a880402e7780-pinned-dd08cb493fcbbf66 a0f542a83cee4cef5213d69321119ea2674b4f9202359cc78d7dd0ce68ce8f7a 0 70.44788781698854
+--base pjl/fixes/turn_off_stove-F01/current.diff <workspace>/sim/.exports/kitchen-a880402e7780-dd08cb493fcbbf66-nodiff a0f542a83cee4cef5213d69321119ea2674b4f9202359cc78d7dd0ce68ce8f7a 0 70.44788781698854

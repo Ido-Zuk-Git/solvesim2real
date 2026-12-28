@@ -1,0 +1,44 @@
+{
+ "stove as is": {
+  "creep_deg_s_at_half_friction": 0.023,
+  "coast_deg": 31.165,
+  "breakaway_Nm": 0.927,
+  "frictionloss_Nm": 0.75
+ },
+ "stove demo.diff": {
+  "creep_deg_s_at_half_friction": 40.396,
+  "coast_deg": 0.499,
+  "breakaway_Nm": 0.047,
+  "frictionloss_Nm": 0.75
+ },
+ "stove armature 0.001": {
+  "creep_deg_s_at_half_friction": 21.367,
+  "coast_deg": 0.477,
+  "breakaway_Nm": 0.089,
+  "frictionloss_Nm": 0.75
+ },
+ "stove armature 0.001 + solimpfriction": {
+  "creep_deg_s_at_half_friction": 0.021,
+  "coast_deg": 0.475,
+  "breakaway_Nm": 0.755,
+  "frictionloss_Nm": 0.75
+ },
+ "stovetop as is": {
+  "creep_deg_s_at_half_friction": 2.959,
+  "coast_deg": 0.462,
+  "breakaway_Nm": 0.853,
+  "frictionloss_Nm": 1
+ },
+ "stovetop demo.diff": {
+  "creep_deg_s_at_half_friction": 42.013,
+  "coast_deg": 0.598,
+  "breakaway_Nm": 0.06,
+  "frictionloss_Nm": 1
+ },
+ "stovetop armature 0.001 + solimpfriction": {
+  "creep_deg_s_at_half_friction": 0.028,
+  "coast_deg": 0.632,
+  "breakaway_Nm": 1.018,
+  "frictionloss_Nm": 1
+ }
+}

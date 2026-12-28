@@ -5,34 +5,42 @@ Run from the workspace root (the directory that contains pjl/ and agents/).  Ren
 --page) twice with pjl/render.py, as a reader first sees it (every <details> closed) and with every expander open,
 into CASEDIR/runs/reader/NN/closed/ and .../open/; then starts a separate, small coding agent with pjl/reader.md, which
 reads only those screenshots and writes CASEDIR/runs/reader/reader-NN.md: the argument retold in its own words and every
-place where it got lost.  The report is a one-sided test (formats.md, "explanation.html"): what it could not follow is
-a signal to act on; a report with no problems proves nothing.  One run takes a few minutes (render twice, then the
-agent); the render lock is held only while rendering.
+place where it got lost (while it works the file is called reader-NN.draft).  The report is a one-sided test
+(formats.md, "explanation.html"): what it could not follow is a signal to act on; a report with no problems
+proves nothing.  One run takes a few minutes (render twice, then the agent); the render lock is held only while rendering.
 
 Agent and model: --agent/--model; else pjl/config.json "reader" {"agent", "model"}; a null agent means the agent of the
 investigator slot (pjl/agent_choice.json), a null model the agent's small_model_hint in agents/agents.json (e.g. haiku
-for Claude Code), also when the agent is chosen explicitly.  Logs (agent stdout, stderr, final message, launches.jsonl) go to CASEDIR/runs/reader/, with their
-own lock, so the reader can run while the Investigator's own launch holds pjl/logs/.lock.
+for Claude Code), also when the agent is chosen explicitly.  Logs (agent stdout, stderr, final message,
+launches.jsonl) go to CASEDIR/runs/reader/, with their own lock,
+so the reader can run while the Investigator's own launch holds pjl/logs/.lock.
 Prints the report's path; exit codes: the agent's, 2 bad arguments or no agent, 4 the render failed.
 """
+
 import argparse
 import importlib.util
 import json
 import subprocess
 import sys
 from pathlib import Path
+from types import ModuleType
+from typing import Any
 
 HERE = Path(__file__).resolve().parent
 
 
-def choose_agents():
+def choose_agents() -> ModuleType:
     spec = importlib.util.spec_from_file_location("pjl_choose_agents", HERE / "choose_agents.py")
+    if spec is None or spec.loader is None:
+        raise ImportError("pjl/choose_agents.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
 
 
-def reader_agent(ch, lib, agent=None, model=None):
+def reader_agent(
+    ch: ModuleType, lib: ModuleType, agent: str | None = None, model: str | None = None
+) -> tuple[dict[str, Any], str | None]:
     """-> (agent dict, model): flags, else config.json "reader", else the investigator's agent and its small model."""
     try:
         conf = json.loads((HERE / "config.json").read_text(encoding="utf-8")).get("reader") or {}
@@ -52,24 +60,32 @@ def reader_agent(ch, lib, agent=None, model=None):
     return a, model
 
 
-def next_reader_number(logs, lib=None):
+def next_reader_number(logs: Path, lib: ModuleType | None = None) -> int:
     """The next reader run number, from the shared agentlib numbering of reports (.md) and transcripts (.jsonl)."""
     lib = lib or choose_agents().shared()
-    return lib.next_run_number(logs, "reader")
+    n: int = lib.next_run_number(logs, "reader")
+    return n
 
 
-def render(page, out, extra):
-    r = subprocess.run([sys.executable, str(HERE / "render.py"), str(page), "--out", str(out), *extra],
-                       capture_output=True, text=True)
+def render(page: Path, out: Path, extra: list[str]) -> list[Path] | None:
+    r = subprocess.run(
+        [sys.executable, str(HERE / "render.py"), str(page), "--out", str(out), *extra],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     if r.returncode:
         sys.stderr.write(r.stdout + r.stderr)
         return None
     return sorted(Path(out).glob("page_*.png"))
 
 
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], epilog=__doc__.split("\n\n", 1)[1],
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+def main() -> int:
+    ap = argparse.ArgumentParser(
+        description=__doc__.split("\n\n")[0],
+        epilog=__doc__.split("\n\n", 1)[1],
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     ap.add_argument("casedir", help="the case directory (pjl/cases/<scene>-RNN), or any directory to write runs/reader/ in")
     ap.add_argument("--page", help="the page to read (default CASEDIR/explanation.html)")
     ap.add_argument("--agent", help="agent id for the reader (default: see above)")
@@ -93,12 +109,16 @@ def main():
     nn = next_reader_number(logs, lib)
     shots = logs / f"{nn:02d}"
     report = logs / f"reader-{nn:02d}.md"
-    prompt = " ".join((
-        f"Read {HERE / 'reader.md'} and follow it exactly.",
-        f"Pass 1 screenshots (expanders closed), in order: {shots / 'closed'}/page_NN.png.",
-        f"Pass 2 screenshots (expanders open), in order: {shots / 'open'}/page_NN.png.",
-        f"Write your report to {report}.",
-        "Open no other file and run no command other than reading those images and writing the report."))
+    draft = logs / f"reader-{nn:02d}.draft"  # renamed when the reader has ended: a report that is there is whole
+    prompt = " ".join(
+        (
+            f"Read {HERE / 'reader.md'} and follow it exactly.",
+            f"Pass 1 screenshots (expanders closed), in order: {shots / 'closed'}/page_NN.png.",
+            f"Pass 2 screenshots (expanders open), in order: {shots / 'open'}/page_NN.png.",
+            f"Write your report to {draft}.",
+            "Open no other file and run no command other than reading those images and writing the report.",
+        )
+    )
     if a.dry_run:
         print(f"agent: {agent['id']}", f"model: {model or '-'}", f"report: {report}", "prompt:", prompt, sep="\n")
         return 0
@@ -107,7 +127,18 @@ def main():
     if not closed or not opened:
         print("reader.py: rendering the page failed (see above)", file=sys.stderr)
         return 4
-    rc = lib.run(agent, model, prompt, ws, logs, "reader", record={"page": str(page), "report": str(report)})
+    rc = lib.run(
+        agent,
+        model,
+        prompt,
+        ws,
+        logs,
+        "reader",
+        record={"page": str(page), "report": str(report)},
+        timeout=ch.hard_limit("reader", HERE),
+    )
+    if draft.is_file():
+        draft.replace(report)
     print(report if report.is_file() else f"reader.py: the reader wrote no report (exit {rc}); see {logs}")
     return rc if report.is_file() else (rc or 1)
 

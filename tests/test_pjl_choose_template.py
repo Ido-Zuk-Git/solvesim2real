@@ -1,4 +1,5 @@
 """Issue #91: choose_agents.py validates --template and reports malformed custom templates without a traceback."""
+
 import importlib.util
 import json
 import shutil
@@ -26,8 +27,9 @@ class ChooseTemplate(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_cli(self, *args):
-        return subprocess.run([sys.executable, str(self.ws / "pjl" / "choose_agents.py"), *args],
-                              cwd=self.ws, capture_output=True, text=True)
+        return subprocess.run(
+            [sys.executable, str(self.ws / "pjl" / "choose_agents.py"), *args], cwd=self.ws, capture_output=True, text=True
+        )
 
     def test_template_without_prompt_clean_error_exit_2(self):
         r = self.run_cli("--template", "bad=echo hi", "--all", "bad:m")
@@ -44,27 +46,30 @@ class ChooseTemplate(unittest.TestCase):
             self.assertIn("expected ID=TEMPLATE", r.stderr)
 
     def test_valid_template_saves(self):
-        r = self.run_cli("--template", "mycli=echo {prompt} {model}", "--all", "mycli:m",
-                         "--slot", "orchestrator=human")
+        r = self.run_cli("--template", "mycli=echo {prompt} {model}", "--all", "mycli:m", "--slot", "orchestrator=human")
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         saved = json.loads((self.ws / "pjl" / "agent_choice.json").read_text())
         self.assertEqual(saved["custom"]["mycli"]["template"], "echo {prompt} {model}")
         self.assertEqual(saved["slots"]["investigator"]["cli"], "mycli")
 
     def test_malformed_custom_in_config_reported_without_traceback(self):
-        (self.ws / "pjl" / "agent_choice.json").write_text(json.dumps({
-            "framework": "physicist-judge-loop",
-            "slots": {
-                "orchestrator": {"cli": "human", "model": None},
-                "uplift": {"cli": "bad", "model": "m"},
-                "scout": {"cli": "bad", "model": "m"},
-                "investigator": {"cli": "bad", "model": "m"},
-                "judge": {"cli": "bad", "model": "m"},
-                "corrector": {"cli": "bad", "model": "m"},
-                "reviewer": {"cli": "bad", "model": "m"},
-            },
-            "custom": {"bad": {"template": "echo hi", "output": "text"}},
-        }))
+        (self.ws / "pjl" / "agent_choice.json").write_text(
+            json.dumps(
+                {
+                    "framework": "physicist-judge-loop",
+                    "slots": {
+                        "orchestrator": {"cli": "human", "model": None},
+                        "uplift": {"cli": "bad", "model": "m"},
+                        "scout": {"cli": "bad", "model": "m"},
+                        "investigator": {"cli": "bad", "model": "m"},
+                        "judge": {"cli": "bad", "model": "m"},
+                        "corrector": {"cli": "bad", "model": "m"},
+                        "reviewer": {"cli": "bad", "model": "m"},
+                    },
+                    "custom": {"bad": {"template": "echo hi", "output": "text"}},
+                }
+            )
+        )
         r = self.run_cli("--show")
         self.assertEqual(r.returncode, 2)
         self.assertNotIn("Traceback", r.stdout + r.stderr)
@@ -75,11 +80,15 @@ class ChooseTemplate(unittest.TestCase):
         self.assertIn("invalid template", r2.stderr)
 
     def test_role_agent_malformed_custom_raises_not_configured(self):
-        (self.ws / "pjl" / "agent_choice.json").write_text(json.dumps({
-            "framework": "physicist-judge-loop",
-            "slots": {"investigator": {"cli": "bad", "model": "m"}},
-            "custom": {"bad": {"template": "echo hi", "output": "text"}},
-        }))
+        (self.ws / "pjl" / "agent_choice.json").write_text(
+            json.dumps(
+                {
+                    "framework": "physicist-judge-loop",
+                    "slots": {"investigator": {"cli": "bad", "model": "m"}},
+                    "custom": {"bad": {"template": "echo hi", "output": "text"}},
+                }
+            )
+        )
         spec = importlib.util.spec_from_file_location("choose_agents_under_test", self.ws / "pjl" / "choose_agents.py")
         ch = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(ch)

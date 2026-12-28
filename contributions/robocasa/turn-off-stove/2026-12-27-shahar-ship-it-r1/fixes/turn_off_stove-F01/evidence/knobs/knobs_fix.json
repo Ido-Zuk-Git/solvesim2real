@@ -1,0 +1,1858 @@
+{
+ "stoves/Stove001": {
+  "turn_deg": 28.25,
+  "pull_N": 16.3,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove002": {
+  "turn_deg": 42.12,
+  "pull_N": 68.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove003": {
+  "turn_deg": 31.03,
+  "pull_N": 52.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove027": {
+  "turn_deg": 38.61,
+  "pull_N": 62.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove028": {
+  "turn_deg": 42.9,
+  "pull_N": 69.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove051": {
+  "turn_deg": 33.57,
+  "pull_N": 54.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove054": {
+  "turn_deg": 39.5,
+  "pull_N": 63.1,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove055": {
+  "turn_deg": 40.7,
+  "pull_N": 67.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove057": {
+  "turn_deg": 49.18,
+  "pull_N": 81.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove060": {
+  "turn_deg": 33.92,
+  "pull_N": 57.3,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove062": {
+  "turn_deg": 40.44,
+  "pull_N": 65.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove063": {
+  "turn_deg": 29.49,
+  "pull_N": 49.1,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove064": {
+  "turn_deg": 33.57,
+  "pull_N": 55.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove066": {
+  "turn_deg": 32.88,
+  "pull_N": 55.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove067": {
+  "turn_deg": 33.85,
+  "pull_N": 55.1,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove068": {
+  "turn_deg": 34.46,
+  "pull_N": 60.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove069": {
+  "turn_deg": 41.45,
+  "pull_N": 67.6,
+  "hold_deg_s": 0.02,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove070": {
+  "turn_deg": 43.09,
+  "pull_N": 69.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove071": {
+  "turn_deg": 38.02,
+  "pull_N": 61.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove072": {
+  "turn_deg": 41.37,
+  "pull_N": 67.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove073": {
+  "turn_deg": 34.14,
+  "pull_N": 56.1,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove074": {
+  "turn_deg": 33.03,
+  "pull_N": 54.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove075": {
+  "turn_deg": 42.91,
+  "pull_N": 69.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove076": {
+  "turn_deg": 35.3,
+  "pull_N": 57.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stoves/Stove077": {
+  "turn_deg": 39.21,
+  "pull_N": 64.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "stovetops/Stovetop002": {
+  "turn_deg": 33.22,
+  "pull_N": 61.6,
+  "hold_deg_s": 0.028,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop004": {
+  "turn_deg": 27.57,
+  "pull_N": 51.2,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop005": {
+  "turn_deg": 43.06,
+  "pull_N": 78.3,
+  "hold_deg_s": 0.028,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop006": {
+  "turn_deg": 27.26,
+  "pull_N": 51.1,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop007": {
+  "turn_deg": -14.17,
+  "pull_N": 6.7,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop008": {
+  "turn_deg": 31.04,
+  "pull_N": 57.4,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop009": {
+  "turn_deg": 23.36,
+  "pull_N": 28.2,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop011": {
+  "turn_deg": 32.27,
+  "pull_N": 60.3,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop012": {
+  "turn_deg": 24.15,
+  "pull_N": 43.1,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop013": {
+  "turn_deg": 51.5,
+  "pull_N": 94.0,
+  "hold_deg_s": 0.028,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop014": {
+  "turn_deg": 0.02,
+  "pull_N": 5.3,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop015": {
+  "turn_deg": 55.16,
+  "pull_N": 322.8,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop016": {
+  "turn_deg": 40.04,
+  "pull_N": 71.3,
+  "hold_deg_s": 0.028,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop017": {
+  "turn_deg": 25.84,
+  "pull_N": 48.1,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop018": {
+  "turn_deg": 51.5,
+  "pull_N": 94.0,
+  "hold_deg_s": 0.028,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop019": {
+  "turn_deg": 42.24,
+  "pull_N": 76.0,
+  "hold_deg_s": 0.028,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop021": {
+  "turn_deg": 22.08,
+  "pull_N": 49.7,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop022": {
+  "turn_deg": 30.57,
+  "pull_N": 55.9,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop023": {
+  "turn_deg": 31.88,
+  "pull_N": 58.9,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop024": {
+  "turn_deg": 26.46,
+  "pull_N": 49.3,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop025": {
+  "turn_deg": 41.76,
+  "pull_N": 74.3,
+  "hold_deg_s": 0.028,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop026": {
+  "turn_deg": 28.16,
+  "pull_N": 35.2,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop056": {
+  "turn_deg": 28.09,
+  "pull_N": 52.1,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "stovetops/Stovetop057": {
+  "turn_deg": 27.93,
+  "pull_N": 51.3,
+  "hold_deg_s": 0.029,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 1.0
+ },
+ "ovens/Oven031": {
+  "turn_deg": 59.28,
+  "pull_N": 60.8,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "ovens/Oven032": {
+  "turn_deg": 33.46,
+  "pull_N": 55.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven033": {
+  "turn_deg": 34.73,
+  "pull_N": 56.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven034": {
+  "turn_deg": 35.38,
+  "pull_N": 58.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven035": {
+  "turn_deg": 0.81,
+  "pull_N": 24.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven036": {
+  "turn_deg": 30.25,
+  "pull_N": 50.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven037": {
+  "turn_deg": 30.03,
+  "pull_N": 49.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven038": {
+  "turn_deg": 50.68,
+  "pull_N": 81.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven039": {
+  "turn_deg": 46.82,
+  "pull_N": 76.2,
+  "hold_deg_s": 0.019,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven040": {
+  "turn_deg": 34.79,
+  "pull_N": 56.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven041": {
+  "turn_deg": 28.5,
+  "pull_N": 47.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven042": {
+  "turn_deg": 0.0,
+  "pull_N": 0.0,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven043": {
+  "turn_deg": 35.06,
+  "pull_N": 56.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven044": {
+  "turn_deg": 30.59,
+  "pull_N": 50.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven045": {
+  "turn_deg": 31.49,
+  "pull_N": 52.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven046": {
+  "turn_deg": 29.25,
+  "pull_N": 47.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven047": {
+  "turn_deg": 2.89,
+  "pull_N": 44.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven048": {
+  "turn_deg": 29.45,
+  "pull_N": 49.3,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven049": {
+  "turn_deg": 35.73,
+  "pull_N": 59.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven050": {
+  "turn_deg": 30.45,
+  "pull_N": 50.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven051": {
+  "turn_deg": 42.1,
+  "pull_N": 68.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven052": {
+  "turn_deg": 42.13,
+  "pull_N": 68.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven053": {
+  "turn_deg": 28.5,
+  "pull_N": 47.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven054": {
+  "turn_deg": 32.1,
+  "pull_N": 53.1,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "ovens/Oven055": {
+  "turn_deg": 33.34,
+  "pull_N": 52.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven001": {
+  "turn_deg": 29.3,
+  "pull_N": 48.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven002": {
+  "turn_deg": 28.58,
+  "pull_N": 47.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven003": {
+  "turn_deg": 36.23,
+  "pull_N": 59.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven004": {
+  "turn_deg": 37.26,
+  "pull_N": 60.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven005": {
+  "turn_deg": 45.87,
+  "pull_N": 72.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven006": {
+  "turn_deg": 36.55,
+  "pull_N": 13.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven007": {
+  "turn_deg": 34.25,
+  "pull_N": 56.0,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven008": {
+  "turn_deg": 31.79,
+  "pull_N": 53.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven009": {
+  "turn_deg": 36.26,
+  "pull_N": 58.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven010": {
+  "turn_deg": 34.78,
+  "pull_N": 53.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven014": {
+  "turn_deg": 29.24,
+  "pull_N": 48.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven015": {
+  "turn_deg": 30.48,
+  "pull_N": 50.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven017": {
+  "turn_deg": 6.25,
+  "pull_N": 51.0,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven018": {
+  "turn_deg": 43.48,
+  "pull_N": 70.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven019": {
+  "turn_deg": 30.86,
+  "pull_N": 50.3,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven020": {
+  "turn_deg": 25.55,
+  "pull_N": 26.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven023": {
+  "turn_deg": 42.04,
+  "pull_N": 67.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven024": {
+  "turn_deg": 34.66,
+  "pull_N": 56.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven025": {
+  "turn_deg": 46.22,
+  "pull_N": 73.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven026": {
+  "turn_deg": 30.54,
+  "pull_N": 50.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven027": {
+  "turn_deg": 33.29,
+  "pull_N": 54.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven028": {
+  "turn_deg": 29.72,
+  "pull_N": 48.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven029": {
+  "turn_deg": 31.79,
+  "pull_N": 52.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven030": {
+  "turn_deg": 2.73,
+  "pull_N": 28.1,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven031": {
+  "turn_deg": 30.57,
+  "pull_N": 50.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven032": {
+  "turn_deg": 37.78,
+  "pull_N": 57.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven033": {
+  "turn_deg": 32.69,
+  "pull_N": 54.3,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven034": {
+  "turn_deg": 46.64,
+  "pull_N": 74.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven035": {
+  "turn_deg": 32.21,
+  "pull_N": 53.3,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven036": {
+  "turn_deg": 8.74,
+  "pull_N": 45.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven037": {
+  "turn_deg": 37.74,
+  "pull_N": 61.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven038": {
+  "turn_deg": 30.33,
+  "pull_N": 50.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven039": {
+  "turn_deg": 28.38,
+  "pull_N": 50.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven042": {
+  "turn_deg": 29.77,
+  "pull_N": 49.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven046": {
+  "turn_deg": 31.34,
+  "pull_N": 52.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven049": {
+  "turn_deg": 35.03,
+  "pull_N": 57.3,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven051": {
+  "turn_deg": 23.28,
+  "pull_N": 12.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven052": {
+  "turn_deg": 31.72,
+  "pull_N": 52.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven053": {
+  "turn_deg": 32.1,
+  "pull_N": 49.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven054": {
+  "turn_deg": 46.45,
+  "pull_N": 75.1,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven055": {
+  "turn_deg": 30.56,
+  "pull_N": 50.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven056": {
+  "turn_deg": 34.89,
+  "pull_N": 56.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven057": {
+  "turn_deg": 36.53,
+  "pull_N": 60.3,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven058": {
+  "turn_deg": 2.48,
+  "pull_N": 45.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven059": {
+  "turn_deg": 29.59,
+  "pull_N": 48.0,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven060": {
+  "turn_deg": 26.18,
+  "pull_N": 46.3,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven061": {
+  "turn_deg": 29.31,
+  "pull_N": 48.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven062": {
+  "turn_deg": 45.24,
+  "pull_N": 72.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven063": {
+  "turn_deg": 40.53,
+  "pull_N": 66.0,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toaster_ovens/ToasterOven064": {
+  "turn_deg": 30.72,
+  "pull_N": 50.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster001": {
+  "turn_deg": 37.77,
+  "pull_N": 96.0,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster002": {
+  "turn_deg": 1.24,
+  "pull_N": 95.0,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster003": {
+  "turn_deg": 38.16,
+  "pull_N": 52.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster004": {
+  "turn_deg": 58.38,
+  "pull_N": 81.4,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "toasters/Toaster006": {
+  "turn_deg": 59.38,
+  "pull_N": 118.9,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "toasters/Toaster007": {
+  "turn_deg": 44.09,
+  "pull_N": 92.0,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster008": {
+  "turn_deg": 45.58,
+  "pull_N": 108.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster009": {
+  "turn_deg": 39.61,
+  "pull_N": 98.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster010": {
+  "turn_deg": 37.67,
+  "pull_N": 51.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster012": {
+  "turn_deg": 0.72,
+  "pull_N": 0.0,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "toasters/Toaster013": {
+  "turn_deg": 37.39,
+  "pull_N": 91.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster014": {
+  "turn_deg": 51.52,
+  "pull_N": 134.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster015": {
+  "turn_deg": 36.91,
+  "pull_N": 51.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster016": {
+  "turn_deg": 59.38,
+  "pull_N": 83.6,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "toasters/Toaster017": {
+  "turn_deg": 0.04,
+  "pull_N": 86.0,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster018": {
+  "turn_deg": 37.38,
+  "pull_N": 50.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster019": {
+  "turn_deg": 58.89,
+  "pull_N": 111.5,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "toasters/Toaster020": {
+  "turn_deg": 59.38,
+  "pull_N": 140.3,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "toasters/Toaster022": {
+  "turn_deg": 41.27,
+  "pull_N": 111.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster024": {
+  "turn_deg": 56.96,
+  "pull_N": 93.1,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "toasters/Toaster026": {
+  "turn_deg": 47.41,
+  "pull_N": 123.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster028": {
+  "turn_deg": 35.92,
+  "pull_N": 74.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster029": {
+  "turn_deg": 40.43,
+  "pull_N": 96.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster031": {
+  "turn_deg": 38.42,
+  "pull_N": 96.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster032": {
+  "turn_deg": 35.59,
+  "pull_N": 108.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster033": {
+  "turn_deg": 39.16,
+  "pull_N": 55.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster034": {
+  "turn_deg": 42.11,
+  "pull_N": 108.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster035": {
+  "turn_deg": 60.86,
+  "pull_N": 150.2,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "toasters/Toaster036": {
+  "turn_deg": 37.62,
+  "pull_N": 94.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster037": {
+  "turn_deg": 38.94,
+  "pull_N": 74.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster039": {
+  "turn_deg": 43.71,
+  "pull_N": 115.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster044": {
+  "turn_deg": 37.7,
+  "pull_N": 97.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster047": {
+  "turn_deg": 58.67,
+  "pull_N": 102.3,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "toasters/Toaster048": {
+  "turn_deg": 39.11,
+  "pull_N": 104.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster051": {
+  "turn_deg": 39.09,
+  "pull_N": 97.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster052": {
+  "turn_deg": 36.72,
+  "pull_N": 93.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster053": {
+  "turn_deg": 35.87,
+  "pull_N": 92.1,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster054": {
+  "turn_deg": 35.89,
+  "pull_N": 92.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster055": {
+  "turn_deg": 40.45,
+  "pull_N": 104.5,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster056": {
+  "turn_deg": 58.27,
+  "pull_N": 65.7,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "toasters/Toaster057": {
+  "turn_deg": 54.11,
+  "pull_N": 87.5,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "toasters/Toaster058": {
+  "turn_deg": 43.15,
+  "pull_N": 106.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster060": {
+  "turn_deg": 35.19,
+  "pull_N": 57.1,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster061": {
+  "turn_deg": 37.38,
+  "pull_N": 91.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster062": {
+  "turn_deg": 59.38,
+  "pull_N": 113.2,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "toasters/Toaster063": {
+  "turn_deg": 0.03,
+  "pull_N": 90.7,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster064": {
+  "turn_deg": 36.19,
+  "pull_N": 50.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster065": {
+  "turn_deg": 39.99,
+  "pull_N": 98.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "toasters/Toaster066": {
+  "turn_deg": 43.82,
+  "pull_N": 112.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "microwaves/Microwave032": {
+  "turn_deg": 32.54,
+  "pull_N": 53.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "microwaves/Microwave045": {
+  "turn_deg": 33.21,
+  "pull_N": 28.9,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "microwaves/Microwave049": {
+  "turn_deg": 29.85,
+  "pull_N": 49.8,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "microwaves/Microwave055": {
+  "turn_deg": 30.89,
+  "pull_N": 51.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "microwaves/Microwave058": {
+  "turn_deg": 33.94,
+  "pull_N": 56.0,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "microwaves/Microwave059": {
+  "turn_deg": 30.79,
+  "pull_N": 51.1,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "microwaves/Microwave061": {
+  "turn_deg": 41.51,
+  "pull_N": 67.2,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "microwaves/Microwave065": {
+  "turn_deg": 34.38,
+  "pull_N": 56.4,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "microwaves/Microwave067": {
+  "turn_deg": 36.08,
+  "pull_N": 58.6,
+  "hold_deg_s": 0.021,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.75
+ },
+ "blenders/Blender001": {
+  "turn_deg": 58.43,
+  "pull_N": 96.1,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender002": {
+  "turn_deg": 59.32,
+  "pull_N": 118.5,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender003": {
+  "turn_deg": 57.08,
+  "pull_N": 55.3,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender004": {
+  "turn_deg": 61.02,
+  "pull_N": 114.0,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "blenders/Blender006": {
+  "turn_deg": 58.65,
+  "pull_N": 104.7,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender008": {
+  "turn_deg": 59.3,
+  "pull_N": 112.8,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "blenders/Blender009": {
+  "turn_deg": 58.6,
+  "pull_N": 90.4,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender010": {
+  "turn_deg": 58.71,
+  "pull_N": 140.1,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "blenders/Blender011": {
+  "turn_deg": 59.09,
+  "pull_N": 90.2,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "blenders/Blender012": {
+  "turn_deg": 59.38,
+  "pull_N": 122.0,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "blenders/Blender013": {
+  "turn_deg": 59.32,
+  "pull_N": 123.9,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender014": {
+  "turn_deg": 59.31,
+  "pull_N": 117.6,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender015": {
+  "turn_deg": 59.38,
+  "pull_N": 97.4,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "blenders/Blender016": {
+  "turn_deg": 59.07,
+  "pull_N": 47.7,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "blenders/Blender018": {
+  "turn_deg": 54.67,
+  "pull_N": 117.2,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender019": {
+  "turn_deg": 58.05,
+  "pull_N": 95.0,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender020": {
+  "turn_deg": 59.34,
+  "pull_N": 148.9,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender021": {
+  "turn_deg": 59.16,
+  "pull_N": 96.0,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "blenders/Blender022": {
+  "turn_deg": 59.38,
+  "pull_N": 107.5,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "blenders/Blender023": {
+  "turn_deg": 58.95,
+  "pull_N": 111.6,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender026": {
+  "turn_deg": 57.38,
+  "pull_N": 95.3,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender027": {
+  "turn_deg": 59.39,
+  "pull_N": 136.6,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "blenders/Blender028": {
+  "turn_deg": 59.34,
+  "pull_N": 142.0,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender029": {
+  "turn_deg": 37.16,
+  "pull_N": 42.2,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "blenders/Blender030": {
+  "turn_deg": 57.73,
+  "pull_N": 52.4,
+  "hold_deg_s": 0.003,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.1
+ },
+ "stand_mixers/StandMixer003": {
+  "turn_deg": 59.28,
+  "pull_N": 55.0,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer004": {
+  "turn_deg": 0.0,
+  "pull_N": 0.0,
+  "hold_deg_s": 0.002,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer005": {
+  "turn_deg": 0.0,
+  "pull_N": 0.0,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer006": {
+  "turn_deg": 58.38,
+  "pull_N": 20.8,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer007": {
+  "turn_deg": 59.35,
+  "pull_N": 76.1,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer008": {
+  "turn_deg": 59.29,
+  "pull_N": 72.1,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer009": {
+  "turn_deg": 59.28,
+  "pull_N": 56.9,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer010": {
+  "turn_deg": 59.28,
+  "pull_N": 52.7,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer011": {
+  "turn_deg": 59.28,
+  "pull_N": 60.9,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer012": {
+  "turn_deg": 59.28,
+  "pull_N": 23.6,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer013": {
+  "turn_deg": 59.28,
+  "pull_N": 62.1,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer014": {
+  "turn_deg": 59.21,
+  "pull_N": 78.4,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer015": {
+  "turn_deg": 59.23,
+  "pull_N": 64.0,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer017": {
+  "turn_deg": 42.82,
+  "pull_N": 15.0,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer019": {
+  "turn_deg": 59.28,
+  "pull_N": 66.7,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer020": {
+  "turn_deg": 59.29,
+  "pull_N": 62.1,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer021": {
+  "turn_deg": 59.28,
+  "pull_N": 56.3,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer023": {
+  "turn_deg": 58.64,
+  "pull_N": 68.8,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer024": {
+  "turn_deg": 59.28,
+  "pull_N": 55.5,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer025": {
+  "turn_deg": 59.29,
+  "pull_N": 71.5,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer026": {
+  "turn_deg": 59.28,
+  "pull_N": 63.3,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer027": {
+  "turn_deg": 59.3,
+  "pull_N": 83.1,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer028": {
+  "turn_deg": 57.38,
+  "pull_N": 36.3,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer029": {
+  "turn_deg": 59.26,
+  "pull_N": 79.8,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ },
+ "stand_mixers/StandMixer030": {
+  "turn_deg": 59.25,
+  "pull_N": 75.8,
+  "hold_deg_s": 0.0,
+  "knob_friction": 1.0,
+  "armature": 0.001,
+  "frictionloss": 0.0
+ }
+}

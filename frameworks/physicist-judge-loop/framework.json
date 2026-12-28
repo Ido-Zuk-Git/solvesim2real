@@ -1,7 +1,7 @@
 {
   "id": "physicist-judge-loop",
   "name": "Physicist–Judge Loop",
-  "version": "0.5.1",
+  "version": "0.6.0",
   "description": "Coding agents in fixed roles (Uplift, Scout, Investigator, Judge, Corrector, Reviewer) hand off through files to find a sim-to-real bug, prove it to a skeptical Judge and a human, and prepare a general, measured upstream fix that a human verifies before it is sent.",
   "simulator_agnostic": true,
   "input": "SIMULATION.json: a pointer to one simulation of the SolveSim2Real registry (benchmark, simulator, engine, case), written by tools/init_workspace.py --benchmark --case",
@@ -295,7 +295,7 @@
   },
   "exporter": "python3 pjl/export.py --repo <solvesim2real checkout> --benchmark <id> --case <case id> --contributor <github user> [--verifier <github user of the human who verified, optional>] [--pr FIX_ID=URL]",
   "improvement": {
-    "command": "python3 pjl/improve.py",
+    "command": "python3 pjl/improve.py [--contributor <github user>]",
     "when": "at the end of each run (the loop stops, or the user stops it), and optionally after a round",
     "collects": [
       "the generalised lessons of pjl/lessons.md (case and fix ids removed)",

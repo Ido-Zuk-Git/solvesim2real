@@ -1,0 +1,4 @@
+# Spelling of the texts people read (.github/workflows/validate.yml).  Runs' own results and records are left as written.
+[codespell]
+skip = .git,.claude,contributions,./registry,./site/dist,*.svg,./tests/fixtures,.venv,coverage.xml
+ignore-words-list = ans,cript,mesure
