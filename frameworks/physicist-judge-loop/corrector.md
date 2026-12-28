@@ -17,7 +17,7 @@ pinned commit (`sim/version.json`) is the upstream head at the last uplift (READ
 was found on upstream's own code, and your fix is written directly against it.
 
 What this launch does depends on `pjl/fixes/<fix-id>/fix_review.md`:
-- absent: a first fix, from step 1.
+- absent: a first fix, from step 1; or, when `hold.md` exists, a change that the human asked for: do only "On a hold" below.
 - `## outcome` is `return`: this launch is the return; do only "On a return" below.
 - `## outcome` is `approve` or `reject`: the review is already final; stop without changes.
 
@@ -192,6 +192,14 @@ after the Reviewer approves.
 as needed, and redo every measurement the change affects (`fix.diff`, `current.diff`, the
 branch). Then add `## review_answers` to `fix.md`, one line per point:
 `<n> | <what you did> | <evidence: file, command or section>`. Nothing else.
+
+## On a hold
+The Reviewer had approved the fix; the human held it and wrote in `hold.md` what to change (`## change`, their words). Make that
+change, and nothing else that it does not need. Redo every measurement it affects and update `fix.md`, `fix.diff`,
+`current.diff`, the branch and the video as for a first fix. When a measurement speaks against the change, do not make it:
+show the numbers, so that the human can decide again. Then rewrite `## hold_answers` in `fix.md`, one line per thing asked:
+`<what was asked, in your words> | <what you did, or why not> | <evidence>`. Do not quote the human: `fix.md` is published.
+The version before is in `held/NN/`. Then a fresh review follows, which may return the fix once.
 
 ## Never
 Push, open a PR, open an issue, comment, or post anything upstream (simulator or engine). You stop at

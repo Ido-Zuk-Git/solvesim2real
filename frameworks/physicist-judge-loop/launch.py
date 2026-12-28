@@ -100,6 +100,8 @@ def stage(role, case, fix, pjl):
         fix = fix or re.sub(r"-R(\d+)$", r"-F\1", case or "")
         if fix and review_outcome(pjl, fix) == "return":
             return "This launch is the return." if role == "corrector" else "This launch is the final ruling after the return."
+        if fix and review_outcome(pjl, fix) is None and (pjl / "fixes" / fix / "hold.md").is_file():
+            return "The human held the approved fix and asked for a change: hold.md in the fix directory."
     return None
 
 

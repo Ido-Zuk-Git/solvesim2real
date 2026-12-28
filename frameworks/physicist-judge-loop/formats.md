@@ -22,7 +22,7 @@ Numbers written "default N" below are defaults from `pjl/config.json`.
 | `## verdict.md` | Orchestrator | `ACCEPT <id> \| BASE yes/no`, `REJECT <id>`, or `STOP` |
 | `## review.md` | Judge (return) | Section-by-section defects in `explanation.html` |
 | `## ruling.md` | Judge | `reran`, `explanation_check`, `sources_check`, `alternatives_tried`, `answers` (Q1–Q8), `flips`, `overall`, `deciding_reason`, `open_doubts` |
-| `## fix.md` | Corrector | `case`, `level`, `patch`, `upstream_status`, `tests`, `generality`, `cost`, `correctness`, `interactions`, `video`, `balance`, `pr_text`, `review_answers` |
+| `## fix.md` | Corrector | `case`, `level`, `patch`, `upstream_status`, `tests`, `generality`, `cost`, `correctness`, `interactions`, `video`, `balance`, `pr_text`, `review_answers`, `hold_answers` |
 | `## fix_review.md` | Reviewer | `answers` (F1–F5), `outcome`, `points`, `checks_run` |
 | `## send_verdict.md` | Orchestrator | `SEND <fix-id>` or `HOLD <fix-id>: <reason>` |
 | `## history.md entry` | Orchestrator | Per-round summary (`case`, `parts`, `outcome`, `reason`, `fix`, `send`) |
@@ -645,6 +645,9 @@ measured need, or "none".>
 
 ## review_answers
 <Only after a return: one line per point of fix_review.md: <n> | <what you did> | <evidence: file, command or section>>
+
+## hold_answers
+<Only after a HOLD that asked for a change (hold.md): one line per thing asked: <in your words> | <what you did, or why not> | <evidence>>
 ````
 
 ## fix_review.md (Reviewer)
@@ -697,7 +700,9 @@ HOLD <fix-id>: <reason>
 ```
 `SEND`: the human verified the finding and this correction and allows the upstream PR. It is then
 opened by the human, or by the orchestrator only on the human's explicit instruction, from the
-human's account. `HOLD`: not sent; the reason is kept. A later decision is appended as a new line
+human's account. `HOLD`: not sent; the reason is kept. When the reason names something to change, `python3 pjl/hold.py --fix
+<fix-id>` moves the review and this file to `held/NN/` and writes the reason to `hold.md` (`## change`); the changed fix is
+reviewed again and gets its own reply, so this file starts anew. A later decision is appended as a new line
 (the last line counts). Without a `SEND` line, no upstream PR may be opened and none may be
 recorded (SolveSim2Real's validator refuses it). This is the human verification of the correction
 in the SolveSim2Real framework contract; `verdict.md` (ACCEPT) is the verification of the finding.
@@ -727,7 +732,7 @@ Nothing is sent without the user's go-ahead; `--recheck` cleans the edited text 
 - outcome: <accepted | rejected by the human | not a bug (Judge) | minor: real, flips no result (Judge or Investigator) | withdrawn (Investigator) | blocked (<role>)>
 - reason: <verbatim: the human's reason ("none given" if none), the Judge's deciding_reason, or the first line of WITHDRAWN.md / BLOCKED.md; "-" if accepted>
 - fix: <scene>-FNN approved | <scene>-FNN rejected by the Reviewer: <the first `no` row's reason> | <scene>-FNN blocked (<role>) | none
-- send: SEND | HOLD: <reason, verbatim> | not asked (no approved fix)
+- send: SEND | HOLD: <reason, verbatim> | HOLD: <reason, verbatim>, changed, then SEND | not asked (no approved fix)
 ```
 
 ## lessons.md line

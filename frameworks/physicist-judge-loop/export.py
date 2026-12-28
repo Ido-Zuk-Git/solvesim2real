@@ -70,8 +70,8 @@ from checkout import main_ref   # noqa: E402
 from leaks import redact   # noqa: E402
 from paths import path_aliases   # noqa: E402
 MAX_FILE = 3_000_000
-SKIP_DIRS = {"runs", "__pycache__", ".git"}
-SKIP_FILES = {"card.html", "send_card.html", "explanation_inlined.html", "improvement.md", "improvement_pr.md"}
+SKIP_DIRS = {"runs", "held", "__pycache__", ".git"}   # held/: versions the human held (hold.py)
+SKIP_FILES = {"card.html", "send_card.html", "explanation_inlined.html", "improvement.md", "improvement_pr.md", "hold.md"}
 SKIP_SUFFIX = (".npz", ".npy", ".pkl", ".gz", ".bin", ".h5", ".hdf5")  # raw state logs and model dumps stay local
 PROGRAM_TO_AGENT = {"claude": "claude-code", "codex": "codex"}
 
@@ -411,6 +411,11 @@ def parse_verdict(f: Path):
     return {"decision": mv.group(1).lower(), "base": mv.group(2), "reason": mv.group(3) or mv.group(4), "date": date, "at": at} if mv else None
 
 
+def returned_before(review: dict) -> bool:
+    """fix_review.md: does its `## outcome` say that the fix was returned once?"""
+    return "yes" in review.get("outcome", "").lower().split("returned before:")[-1][:6]
+
+
 def parse_send(f: Path):
     """send_verdict.md: the last line counts (a HOLD may later be followed by a SEND)."""
     if not f.is_file():
@@ -557,13 +562,17 @@ def main(argv=None) -> int:
         else:
             st = "in_review"
         send = parse_send(fd / "send_verdict.md")
+        held = sorted((fd / "held").glob("[0-9][0-9]"))
         if send and st != "approved":
             sys.exit(f"export.py: {fid} has send_verdict.md but is not approved by the Reviewer")
         d_fixes[cid] = {"id": fid, "case": cid, "status": st,
                         "level": chosen_level(sections(fd / "fix.md")) if st != "in_progress" else None,
                         "reviewer": outcome, "reviewer_answers": " ".join(f"{q} {x}" for q, x in ans.items()) or None,
-                        "returned_once": "yes" in (fr.get("outcome", "").lower().split("returned before:")[-1][:6]),
+                        "returned_once": returned_before(fr),
                         "send_verdict": send["decision"] if send else None,
+                        "_held": [s for s in (parse_send(h / "send_verdict.md") for h in held) if s],
+                        "_held_reviews": [o for s in (sections(h / "fix_review.md") for h in held)
+                                          for o in (["return"] if returned_before(s) else []) + ["approve"]],
                         "_send": send, "_dir": fd, "_cost": costs[fid] if fid in costs else measured_cost(fd)}
         if st == "approved" and d_fixes[cid]["_cost"] is None:
             print(f"export.py: warning: no run-time cost found for {fid} (no single cost.py line in evidence/cost.md or "
@@ -621,8 +630,10 @@ def main(argv=None) -> int:
             outcome = "fix" if status == "done" else None
         elif role == "reviewer":
             fx_ = d_fixes.get(fnd) or {}
+            k = sum(x["role"] == "reviewer" and finding_of(x) == fnd for x in launches[:i])
             later = [x for x in launches[i + 1:] if x["role"] == "reviewer" and finding_of(x) == fnd]
-            outcome = "return" if later and fx_.get("returned_once") else fx_.get("reviewer")
+            held = fx_.get("_held_reviews") or []   # the reviews before a HOLD, one or two launches each
+            outcome = held[k] if k < len(held) else "return" if later and fx_.get("returned_once") else fx_.get("reviewer")
         if role == "scout":
             # the round launch.py recorded; a launch without one (an older log, or no launch line) counts as a new round
             rnd = l["round"] or scout_round + 1
@@ -655,11 +666,11 @@ def main(argv=None) -> int:
             phases.append({"phase": "human_verdict", "round": inf["round"], "finding": cid, "status": "waiting",
                            "agent": human, "outcome": None, "launches": []})
         fx = d_fixes.get(cid)
-        if fx and fx["_send"]:
+        for s in (fx["_held"] + ([fx["_send"]] if fx["_send"] else [])) if fx else []:
             place({"phase": "send_verdict", "round": inf["round"], "finding": cid, "status": "done",
-                   "started": fx["_send"]["date"], "ended": fx["_send"]["date"], "duration_s": None, "agent": human,
-                   "outcome": fx["_send"]["decision"], "launches": [], "note": None}, fx["_send"]["at"])
-        elif fx and fx["status"] == "approved":
+                   "started": s["date"], "ended": s["date"], "duration_s": None, "agent": human,
+                   "outcome": s["decision"], "launches": [], "note": None}, s["at"])
+        if fx and not fx["_send"] and fx["status"] == "approved":
             phases.append({"phase": "send_verdict", "round": inf["round"], "finding": cid, "status": "waiting",
                            "agent": human, "outcome": None, "launches": []})
 
@@ -722,7 +733,7 @@ def main(argv=None) -> int:
         omitted = []
 
         reasons = sorted({w for i in info.values() for w in reasons_of(i["dir"] / "verdict.md")} |
-                         {w for f in d_fixes.values() for w in reasons_of(f["_dir"] / "send_verdict.md")}, key=len, reverse=True)
+                         {w for f in d_fixes.values() for v in f["_dir"].rglob("send_verdict.md") for w in reasons_of(v)}, key=len, reverse=True)
         sources = {}   # path in the results folder -> workspace file, for every file of the case and fix folders
         for kind, dirs in (("cases", [i["dir"] for i in info.values()]), ("fixes", [f["_dir"] for f in d_fixes.values()])):
             for src in dirs:

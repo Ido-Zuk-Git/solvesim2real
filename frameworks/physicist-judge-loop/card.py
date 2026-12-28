@@ -698,8 +698,8 @@ def fix_card(fixdir, embed="shadow"):
 <h2 class="c-h2">Generality</h2><p>{block(fx, "generality")}</p>
 <h2 class="c-h2">Pull request text</h2><div class="box rv">{html.escape(fx.get("pr_text", "missing"))}</div>
 <h2 class="c-h2">Explanation (of the finding)</h2>{expl_notes}{expl}
-<div class="act"><p class="meta">Replies: SEND {ide} &middot; HOLD {ide}: reason. Only after SEND may the upstream PR be opened, by you or on your explicit instruction.</p>
-<input type="text" class="c-in c-why" placeholder="Reason (for HOLD)">
+<div class="act"><p class="meta">Replies: SEND {ide} &middot; HOLD {ide}: reason. When the reason says what to change, the fix is changed, reviewed and shown to you again. Only after SEND may the upstream PR be opened, by you or on your explicit instruction.</p>
+<input type="text" class="c-in c-why" placeholder="Reason, or what to change (for HOLD)">
 <button class="c-btn c-acc">Send upstream</button><button class="c-btn c-rej">Hold</button><div class="c-out" role="status"></div></div>
 </div>"""
     js = SEND_JS.replace("__ID__", json.dumps(fid).replace("</", "<\\/"))

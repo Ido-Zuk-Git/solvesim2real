@@ -59,6 +59,7 @@ flowchart TD
   A --> G{{"<b>Human verifies the correction</b><br/>reads send_card.html → send_verdict.md"}}
   G -->|"SEND"| PR["upstream PR, opened by the human<br/>(or on their explicit instruction)"]
   G -->|"HOLD: reason"| H
+  G -->|"HOLD: change X<br/>(hold.py)"| C
   PR --> H
   R -->|reject| H
   H["orchestrator: one history.md entry;<br/>next round"] --> V
@@ -240,7 +241,11 @@ NN counts rounds from 01.
    card (`python3 pjl/card.py --fix pjl/fixes/<scene>-FNN`), show `send_card.html`, and write the
    human's reply verbatim to `pjl/fixes/<scene>-FNN/send_verdict.md`. On `SEND`, the upstream PR
    may be opened, by the human or on their explicit instruction (branch `pjl/<scene>-FNN`, the PR
-   text of `fix.md`; first check that its commits carry the human's name, not a placeholder, and no tool credit lines they do not want). On `HOLD`, nothing is sent. On `reject`: `pjl/current.diff` stays as it is.
+   text of `fix.md`; first check that its commits carry the human's name, not a placeholder, and no tool credit lines they do not want). On `HOLD`, nothing is sent.
+   When the human's reason names something to change, run `python3 pjl/hold.py --fix <scene>-FNN` (ask them when it is unclear
+   whether they want a change): it opens the fix again and puts `pjl/current.diff` back. Then `launch.py corrector --case
+   <scene>-RNN`, `launch.py reviewer --fix <scene>-FNN`, and this step again with a new card. This does not use up the
+   fix's return, and no new round starts in between. On `reject`: `pjl/current.diff` stays as it is.
 7. Append the round's entry to `pjl/history.md` (`formats.md`), rename `pjl/candidates.md` to
    `pjl/candidates.round-NN.md`, and start round NN+1.
 8. When the loop stops: `python3 pjl/improve.py`. It asks the user what should change in the
@@ -418,6 +423,8 @@ middle for the Investigator's flip test, the last for the Judge's. `SCENE.md` gi
 **`python3 pjl/card.py CASEDIR`** builds `CASEDIR/card.html`: claim, lead clip, angle videos, the embedded
 `explanation.html`, parts, sources, the eight marks, the proposed correction (`demo.diff` in full and
 `## demo_correction`), reply buttons (reply formats and parsing rules: `pjl/formats.md`).
+**`python3 pjl/hold.py --fix <fix id>`** opens an approved fix again after a `HOLD` that asks for a change (Loop, step 6).
+
 **`python3 pjl/card.py --fix FIXDIR`** builds `FIXDIR/send_card.html`, the fix card for the second human
 verification: the video made with the fix, `fix.diff`, F1–F5, the cost, the level, the PR text, the
 case's explanation, and SEND / HOLD buttons.
@@ -539,6 +546,7 @@ pjl/fixes/<scene>-FNN/     (NN = the round)
   fix_review.md            Reviewer: F1–F5, outcome
   send_card.html           pjl/card.py --fix (the fix card)
   send_verdict.md          orchestrator: the human's SEND / HOLD reply, verbatim
+  hold.md, held/NN/        pjl/hold.py: what the human wants changed, and the reviewed version it replaces
   evidence/                Corrector: videos and measurements with the real fix
   runs/                    Corrector: its clone and runs; runs/review/: the Reviewer's
 ```

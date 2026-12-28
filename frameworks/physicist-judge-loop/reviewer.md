@@ -13,7 +13,9 @@ Only the fix id `<scene>-FNN` (in your prompt as `Fix: <id>.`): the fix director
 `pjl/<fix-id>` in `pjl/fixes/runs/upstream` (and in `pjl/fixes/runs/engine` if the fix is in the
 engine), the case directory `pjl/cases/<scene>-RNN/` (same NN), and the tools. You have no other
 context. What this launch does depends on `fix_review.md`:
-- absent: a first review.
+- absent: a first review. When `hold.md` exists, the human held an approved version and asked for a change (its words are in
+  `hold.md`, the version before in `held/NN/`): review the fix in full like a new one, and check in F4 that `## hold_answers` in `fix.md`
+  covers all that was asked. What the change cannot affect (compare the two `fix.diff`) you may take from `held/NN/fix_review.md`.
 - `## outcome` is `return`: the Corrector has answered (`## review_answers` in `fix.md`). This is
   the final ruling: check every point, then rule `approve` or `reject`. Do not return it again.
 - `## outcome` is `approve` or `reject`: nothing to do; stop.

@@ -913,6 +913,36 @@ class Export(unittest.TestCase):
             self.assertEqual((run_["status"], run_["phases"][-1]["status"]), (status, scout))
         self.assertEqual(run_["note"], "Stopped by the user.")
 
+    def test_change_after_a_hold(self):
+        """hold.py opens an approved fix again: the run stays valid at every stop, the earlier reply stays in the phases,
+        and neither the human's words nor the held version are published."""
+        ws = fake_workspace(self.tmp, send="HOLD s-F01: my secret wish\n")
+        fd = ws / "pjl/fixes/s-F01"
+        (ws / "pjl/cases/s-R01/base.diff").write_text("")
+        for f in (fd / "current.diff", ws / "pjl/current.diff"):
+            f.write_text("the fix\n")
+        review = (fd / "fix_review.md").read_text()
+
+        def export(*extra):
+            r = self.export(ws, *extra)
+            self.assertEqual(r.returncode, 0, r.stderr)
+            self.assertEqual(R.validate(R.Registry(self.repo).load())[0], [])
+            run_ = json.loads((self.repo / f"registry/progress/{TB}/{TS}.json").read_text())["runs"][0]
+            return (run_["findings"][0]["status"], [p.get("outcome") for p in run_["phases"] if p["phase"] == "send_verdict"])
+        self.assertEqual(export(), ("held", ["hold"]))
+        r = run([PY, "pjl/hold.py", "--fix", "s-F01"], ws)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(export(), ("correcting", ["hold"]))
+        (fd / "fix_review.md").write_text(review)
+        self.assertEqual(export(), ("awaiting_send", ["hold", None]))
+        with (fd / "fix.md").open("a") as fh:
+            fh.write("\nChanged as asked: my secret wish. See hold.md, held/01/fix_review.md.\n")
+        (fd / "send_verdict.md").write_text("SEND s-F01\n")
+        self.assertEqual(export("--pr", "s-F01=https://github.com/ARISE-Initiative/robosuite/pull/1"), ("sent", ["hold", "send"]))
+        out = self.repo / f"contributions/{TB}/{TS}/2026-12-14-r1"
+        self.assertEqual([p for p in out.rglob("*") if p.name in ("held", "hold.md")], [])
+        self.assertNotIn("secret", "".join(p.read_text(errors="replace") for p in out.rglob("*.md")))
+
     def test_hold_refuses_pr(self):
         ws = fake_workspace(self.tmp, send="HOLD s-F01: the cost is not measured on enough scenes\n")
         r = self.export(ws, "--pr", "s-F01=https://github.com/ARISE-Initiative/robosuite/pull/1", "--verifier", "octocat")

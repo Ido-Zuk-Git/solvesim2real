@@ -34,6 +34,7 @@ def load(name, path):
 
 
 launch = load("pjl_launch_under_test", FW / "launch.py")
+hold = load("pjl_hold_under_test", FW / "hold.py")
 export = load("pjl_export_under_test", FW / "export.py")
 common = load("pjl_common_under_test", FW / "lib" / "common.py")
 render = load("pjl_render_under_test", FW / "render.py")
@@ -107,6 +108,59 @@ class LaunchStage(unittest.TestCase):
             self.assertEqual([say(r) for r in roles[3:]], ["This launch is the return.", "This launch is the final ruling after the return."])
             self.assertIn("Case: s-R01. This launch is the return. Hello.",
                           launch.prompt_for("corrector", t, "s-R01", None, "Hello.", say("corrector")))
+
+
+class Hold(unittest.TestCase):
+    """hold.py: an approved fix that the human wants changed goes back to the Corrector with its return unspent."""
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.pjl = Path(tmp.name) / "pjl"
+        self.fd = self.pjl / "fixes/s-F01"
+        self.fd.mkdir(parents=True), (self.pjl / "cases/s-R01").mkdir(parents=True)
+        (self.pjl / "cases/s-R01/base.diff").write_text("base")
+        self.approved("HOLD s-F01: use a smaller step\n")
+
+    def approved(self, reply):
+        for f in (self.fd / "current.diff", self.pjl / "current.diff"):
+            f.write_text("base+fix")
+        (self.fd / "fix.diff").write_text("fix")
+        (self.fd / "fix_review.md").write_text("## outcome\napprove\nreturned before: yes\n")
+        (self.fd / "send_verdict.md").write_text(reply)
+
+    def test_opens_the_fix_again(self):
+        self.assertIn("is final", launch.check_final("corrector", "s-R01", None, self.pjl))
+        for n in (1, 2):
+            self.assertEqual(hold.hold(self.pjl, "s-F01"), n)
+            self.assertIn("## change\nuse a smaller step\n", (self.fd / "hold.md").read_text())
+            self.assertEqual((self.pjl / "current.diff").read_text(), "base")
+            self.assertEqual({p.name for p in (self.fd / f"held/0{n}").iterdir()},
+                             {"fix.diff", "current.diff", "fix_review.md", "send_verdict.md"})
+            self.assertFalse((self.fd / "fix_review.md").exists() or (self.fd / "send_verdict.md").exists())
+            self.assertIsNone(launch.check_final("corrector", "s-R01", None, self.pjl))
+            for role, ids in (("corrector", ("s-R01", None)), ("reviewer", (None, "s-F01"))):
+                self.assertIn("hold.md", launch.stage(role, *ids, self.pjl))
+            self.approved("HOLD s-F01: use a smaller step\n")   # the changed fix is approved, and held once more
+
+    def test_another_current_version_is_left_alone(self):
+        (self.pjl / "current.diff").write_text("a later round")
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            hold.hold(self.pjl, "s-F01")
+        self.assertIn("left as it is", err.getvalue())
+        self.assertEqual((self.pjl / "current.diff").read_text(), "a later round")
+
+    def test_refuses(self):
+        for reply, why in (("SEND s-F01\n", "not a HOLD"), ("HOLD s-F01: x\nSEND s-F01\n", "not a HOLD"),
+                           ("HOLD s-F01\n", "does not say what to change"), (None, "only an approved fix")):
+            self.approved(reply or "")
+            if reply is None:
+                (self.fd / "send_verdict.md").unlink()
+            with self.subTest(reply=reply), self.assertRaisesRegex(ValueError, why):
+                hold.hold(self.pjl, "s-F01")
+            self.assertTrue((self.fd / "fix_review.md").is_file())
+        with self.assertRaisesRegex(ValueError, "no fix"):
+            hold.hold(self.pjl, "s-F09")
 
 
 class ExportPhases(unittest.TestCase):
