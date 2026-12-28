@@ -142,7 +142,9 @@ leave the evidence for each in `fix.md`:
 10. **Correctness (F4).** The case's key measurement with the fix; the physics of the change
     against `explanation.html` and the cited sources; side effects: the scene's other measured
     quantities (its `scene_metrics`, energy, solver warnings, and what else its log holds) and the environments of step
-    8; no new unreal behaviour.
+    8; no new unreal behaviour. When the fix adds a delay, a ramp or a rate limit to a command path, measure every transition of
+    that path against its real value, not only the one of the bug: both directions, from a loaded state, the first command
+    after a reset, other control rates. What the path already ramps or integrates adds up with it.
 11. **Interactions.** With `--base pjl/fixes/<fix-id>/current.diff`: this case's key measurement
     shows the correction, and every earlier approved case's key measurement still shows its own.
     If two fixes fight, change this fix until they do not, or write `BLOCKED.md`.
