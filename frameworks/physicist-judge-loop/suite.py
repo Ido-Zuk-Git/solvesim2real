@@ -5,6 +5,8 @@ Checks REV (a commit or branch) out into its own folder, runs `PY -m pytest` the
 in pjl/cache/suites/ under the content of REV, the command and the environment.  The same call again, by any role, returns the
 kept result at once, so the suite before a fix runs once per version.  While pytest runs it holds one of the machine-wide
 slots ($PJL_SLOTS, README rule 6), so never start it from a command that holds one.
+The folder holds the version's files but no .git: a test or version tool that calls git does not find the project's own
+repository there.
 
   --against REV0        also run (or reuse) REV0 and list every test whose outcome differs: this is the before/after check
   --sample N [--new T]  rerun N kept tests drawn at random (and every test id T given) and compare them with the kept
@@ -72,19 +74,33 @@ def git(repo: str | Path, *args: str) -> str:
     return r.stdout.strip()
 
 
+def export_tree(repo: str, sha: str, dest: Path) -> None:
+    """Write every file of commit sha into dest, without a .git folder (executables and symlinks kept).  Through a temporary
+    index, not `git archive`, which leaves out files marked export-ignore (often the tests) and rewrites export-subst ones.
+    dest is the work tree, so REPO's own files, index and folder play no part."""
+    git_dir = git(repo, "rev-parse", "--absolute-git-dir")
+    with tempfile.TemporaryDirectory(prefix="pjl-index-") as t:
+        env = {**os.environ, "GIT_DIR": git_dir, "GIT_WORK_TREE": str(dest), "GIT_INDEX_FILE": str(Path(t) / "index")}
+        for args in (["read-tree", sha], ["checkout-index", "--all"]):
+            r = subprocess.run(["git", *args], cwd=dest, env=env, text=True, capture_output=True, check=False)
+            if r.returncode:
+                stop(2, f"git {' '.join(args)}: {r.stderr.strip()}")
+
+
 def checkout(repo: str, rev: str) -> tuple[str, Path]:
-    """-> (tree id, folder with REV checked out; made once per content)."""
+    """-> (tree id, folder with REV's content; exported once per content, no .git)."""
     sha, tree = git(repo, "rev-parse", rev + "^{commit}"), git(repo, "rev-parse", rev + "^{tree}")
     d = CACHE / "trees" / tree[:16]
-    if not (d / ".git").is_dir():
+    if not d.is_dir():
         d.parent.mkdir(parents=True, exist_ok=True)
         tmp = Path(tempfile.mkdtemp(prefix="new-", dir=d.parent))
         try:
-            subprocess.run(["git", "clone", "-q", "--no-checkout", str(Path(repo).resolve()), str(tmp)], check=True)
-            git(tmp, "checkout", "-q", "--detach", sha)
+            export_tree(repo, sha, tmp)
             try:
                 tmp.rename(d)
             except OSError:  # another call made it meanwhile
+                if not d.is_dir():
+                    raise
                 shutil.rmtree(tmp, ignore_errors=True)
         except BaseException:
             shutil.rmtree(tmp, ignore_errors=True)
