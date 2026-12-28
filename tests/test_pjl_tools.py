@@ -292,6 +292,31 @@ class MemfreeWithoutProc(unittest.TestCase):
                 mock.patch.object(common.subprocess, "run", return_value=done):
             self.assertEqual(common.memfree_mb(), (10000 + 50000 + 4000) * 16384 // (1024 * 1024))
 
+    def test_a_containers_limit_counts(self):
+        """/proc/meminfo shows the whole machine inside a container; the limit is in the control group's files."""
+        gb = 1 << 30
+        with tempfile.TemporaryDirectory() as t:
+            root, me = Path(t) / "cg", Path(t) / "me"
+
+            def group(path, limit, used, cache, names=("memory.max", "memory.current", "inactive_file")):
+                d = root / path
+                d.mkdir(parents=True, exist_ok=True)
+                (d / names[0]).write_text(f"{limit}\n"), (d / names[1]).write_text(f"{used}\n")
+                (d / "memory.stat").write_text(f"anon 1\n{names[2]} {cache}\n")
+            self.assertIsNone(common.cgroup_free_mb(root, me))          # not Linux
+            me.write_text("0::/a/b\n")
+            self.assertIsNone(common.cgroup_free_mb(root, me))          # no files there
+            group("a/b", "max", gb, 0)
+            self.assertIsNone(common.cgroup_free_mb(root, me))          # no limit
+            group("a", 4 * gb, 3 * gb, gb // 2)
+            self.assertEqual(common.cgroup_free_mb(root, me), 1536)     # the limit of a group above, its cache counted as free
+            group("", 2 * gb, 3 * gb, 0)
+            self.assertEqual(common.cgroup_free_mb(root, me), 0)
+            v1 = ("memory.limit_in_bytes", "memory.usage_in_bytes", "total_inactive_file")
+            me.write_text("5:cpu,cpuacct:/x\n4:memory:/docker/123\n")   # the host's path: only the top is there
+            group("memory", 3 * gb, gb, 0, v1)
+            self.assertEqual(common.cgroup_free_mb(root, me), 2048)
+
     @unittest.skipUnless(sys.platform.startswith("linux"), "Linux /proc/meminfo")
     def test_linux(self):
         self.assertGreater(common.memfree_mb(), 0)
