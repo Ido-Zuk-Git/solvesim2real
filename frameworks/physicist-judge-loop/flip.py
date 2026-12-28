@@ -12,7 +12,7 @@ shows how easily this scene flips for no good reason.
   --seeds 0-9,12        the seeds.  With --fix it looks after every 10 pairs per scene and stops as soon as the answer is `flips` at the
                         stricter p < 0.005 (false alarms stay under 5 %), or, before any harmless run, when the correction left the
                         first 10 pairs of every scene bit-identical (`no effect`); --all runs every seed
-  --push NAME=P.diff    no verdict, only a count per change: the scene as is and with each change (to compare corrections, or to search)
+  --push NAME=P.diff    no verdict, only a count per change and the seeds it changed: the scene as is and with each change (to compare corrections, or to search)
   --base B              passed to the run command (default: its own default, the current version)
   --scene LABEL=CMD     a scene to run, repeatable: CMD is a run command that takes --seed, --out, --diff and --no-log
                         (default: scene=$RUN of SCENE.md; add its variants here).  LABEL=CMD@0-6,9 gives it seeds of its own instead
@@ -219,13 +219,17 @@ def report_pushes(a, sides, results, inert, errors, scenes, kept):
     """One row per change: how many results it flips, and which way.  No verdict: a harmless control comes later, with --fix."""
     rows = []
     for name in [s for s in sides if s != "as_is"]:
-        got = [(r["as_is"], r[name]) for r in results.values() if r["as_is"] is not None and r[name] is not None]
+        ran = {k: r for k, r in results.items() if r["as_is"] is not None and r[name] is not None}
+        got = [(r["as_is"], r[name]) for r in ran.values()]
+        changed = {c: sorted(seed for (s, seed), r in ran.items() if s == c and r["as_is"] != r[name]) for c in scenes}
         dead = [c for c in scenes if (name, c) in inert]
         rows.append({"push": name, "diff": str(sides[name]), "pairs": len(got), "success_to_failure": sum(x and not y for x, y in got),
-                     "failure_to_success": sum(y and not x for x, y in got), "changes_nothing_in": dead})
+                     "failure_to_success": sum(y and not x for x, y in got),
+                     "changed_seeds": {c: v for c, v in changed.items() if v}, "changes_nothing_in": dead})
     good = sum(bool(r["as_is"]) for r in results.values())
-    lines = [f"as is: {good} of {len(results)} succeed", "", "| push | pairs | success to failure | failure to success | |", "|---|---|---|---|---|"]
-    lines += [f"| {r['push']} | {r['pairs']} | {r['success_to_failure']} | {r['failure_to_success']} | "
+    lines = [f"as is: {good} of {len(results)} succeed", "", "| push | pairs | success to failure | failure to success | changed seeds | |", "|---|---|---|---|---|---|"]
+    seeds = lambda r: "; ".join((f"{c}: " if len(scenes) > 1 else "") + ", ".join(map(str, v)) for c, v in r["changed_seeds"].items()) or "none"
+    lines += [f"| {r['push']} | {r['pairs']} | {r['success_to_failure']} | {r['failure_to_success']} | {seeds(r)} | "
               + (f"changes nothing at all in {', '.join(r['changes_nothing_in'])}: not tested there" if r["changes_nothing_in"] else "") + " |"
               for r in rows] + [f"- error: {e}" for e in errors] + ["", kept]
     (a.out / "pushes.json").write_text(json.dumps({"as_is_successes": good, "pairs": len(results), "pushes": rows, "errors": errors,

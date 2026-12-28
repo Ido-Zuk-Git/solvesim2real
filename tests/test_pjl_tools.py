@@ -697,6 +697,10 @@ class Flip(unittest.TestCase):
             rows = json.loads((Path(t) / "o/pushes.json").read_text())["pushes"]
             self.assertEqual((r.returncode, [x["success_to_failure"] + x["failure_to_success"] for x in rows]), (0, [10, 0]), r.stderr)
             self.assertEqual([x["changes_nothing_in"] for x in rows], [[], ["s"]])
+            r = self.cli(Path(t), "--push", "big=flip.diff", "--push", "small=nudge.diff", "--seeds", "0-2", "--scene", f"b={sys.executable} ./run.py@0,4")
+            rows = json.loads((Path(t) / "o/pushes.json").read_text())["pushes"]
+            self.assertEqual([x["changed_seeds"] for x in rows], [{"s": [0, 1, 2], "b": [0, 4]}, {"s": [0], "b": [0]}])
+            self.assertIn("| s: 0, 1, 2; b: 0, 4 |", r.stdout)
             self.assertEqual(self.cli(Path(t), "--push", "big=flip.diff", "--fix", "flip.diff", "--harmless", "nudge.diff", "--seeds", "0").returncode, 2)
 
     def test_same_label_twice(self):
