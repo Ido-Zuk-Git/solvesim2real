@@ -78,7 +78,7 @@ title>` section per candidate, numbered C01, C02, … in the order you found the
   correction with the best real-world value you found, and two harmless changes (the same parameters, or the nearest that
   act, moved about 5 % up and down), each as a diff from your clone, and run
   `python3 pjl/flip.py` (README, Tools) on `flip_seeds` seeds (`pjl/config.json`), with `SCENE.md`'s variants as further `--scene`s when there are any.
-  Use only the first third of the seeds (README, Tools), here and everywhere. Copy its line into `flips:`;
+  Use only the first third of the seeds (`SCENE.md` gives the split), here and everywhere. Copy its line into `flips:`;
   the others get `flips: not tested`.
 - **Whose bug is it?** If the scene's controller brings the bug about (a limit, a pose, a speed), look for the same in the
   benchmark's published demonstrations; if they never get there, it is the controller's: say so in `flips:` and rank it last.

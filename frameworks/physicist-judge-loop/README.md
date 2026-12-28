@@ -408,7 +408,7 @@ python3 pjl/suite.py --repo CLONE --rev REV --against REV0 --py PY [--sample N -
 `flip.py` compares the correction with a harmless change (the same parameters moved about 5 %): some scenes flip at any touch,
 and only flips beyond that count. All three stop as soon as the answer is clear and keep results (`pjl/cache/`), so that no role repeats
 another's runs. The seeds of a scene, and of each variant, are split in thirds: the first for the Scout and for settling the correction, the
-middle for the Investigator's flip test, the last for the Judge's.
+middle for the Investigator's flip test, the last for the Judge's. `SCENE.md` gives the split, which the Uplift balanced before any flip test; nobody changes it later.
 
 **`python3 pjl/card.py CASEDIR`** builds `CASEDIR/card.html`: claim, lead clip, angle videos, the embedded
 `explanation.html`, parts, sources, the eight marks, the proposed correction (`demo.diff` in full and
