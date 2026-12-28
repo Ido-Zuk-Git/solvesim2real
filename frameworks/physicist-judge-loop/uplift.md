@@ -59,7 +59,9 @@ scene commands cap themselves; anything else as `CAP=<size> pjl/capped.sh <comma
    any package cache under `sim/`), with the simulator's declared runtime dependencies at NEW (name
    the file they come from) but not the simulator itself (the run command imports it from an export
    of the pinned commit, so that a diff can be applied), plus what your commands need. The engine
-   is the newest release the declaration allows, as the engine's own release channel lists it. Import or start every
+   is the newest release the declaration allows, as the engine's own release channel lists it. When the benchmark pins an older
+   simulator or engine than the simulator's head allows, the pin decides what the case can run on: use the newest version inside it,
+   and say in `UPLIFT.md` what upstream's head has instead, because the fix is written against that head. Import or start every
    top-level requirement once; replace a missing system library only by an equivalent build of the same version, and say so. Save the exact versions (`$W/freeze.txt` or the equivalent).
    Find out where the engine's code lives: a released compiled package in the environment
    (`engine_in_export: false`), or source in the simulator's repository that the run loads or
@@ -92,7 +94,10 @@ scene commands cap themselves; anything else as `CAP=<size> pjl/capped.sh <comma
    differences the scene exercises (masses, contact and material parameters, solver options,
    actuator settings, geometry), from the two logged runs. `diff -ru $W/scene-old cases/<scene> >
    $W/scene.diff`.
-   **Scene check** (setup, once step 8 passes): does physics decide this result? Make three probe diffs of the simulator, each one
+   Before you tune further, run two or three seeds twice, each in a process of its own: non-determinism found now costs minutes,
+   after step 8 it costs all of it.
+   **Scene check** (setup, once those seeds repeat and before the long checks of step 8, because it can force a new scene; repeat
+   it only if the scene changes afterwards): does physics decide this result? Make three probe diffs of the simulator, each one
    large change that real hardware or materials allow: friction at the contact that decides the task, the force that acts there,
    and the weight or drive of what moves (`no effect`: the scene loads another file). Run `python3 pjl/flip.py` (README, Tools) with each as `--fix` and the same probe at 5 % up and
    down as `--harmless`. The scene is useful when at least one gives `flips`. If none does, no bug can matter here: when your prompt
