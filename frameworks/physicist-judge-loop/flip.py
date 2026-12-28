@@ -10,7 +10,8 @@ change moves the same parameters by an amount within their real uncertainty (abo
 shows how easily this scene flips for no good reason.
 
   --seeds 0-9,12        the seeds.  With --fix it looks after every 10 pairs per scene and stops as soon as the answer is `flips` at the
-                        stricter p < 0.005 (false alarms stay under 5 %); --all runs every seed
+                        stricter p < 0.005 (false alarms stay under 5 %), or, before any harmless run, when the correction left the
+                        first 10 pairs of every scene bit-identical (`no effect`); --all runs every seed
   --push NAME=P.diff    no verdict, only a count per change: the scene as is and with each change (to compare corrections, or to search)
   --base B              passed to the run command (default: its own default, the current version)
   --scene LABEL=CMD     a scene to run, repeatable: CMD is a run command that takes --seed, --out, --diff and --no-log
@@ -329,10 +330,10 @@ def main():
     rounds, done, early = rounds_of(seeds_of), 0, False
     for job in jobs_of(k for r in rounds for k in r):   # a run of an earlier test in this folder must not look like one of this test
         (job["dir"] / "run.json").unlink(missing_ok=True)
+    harmless = [s for s in sides if s.startswith("harmless")] if not pushes else []
     with ThreadPoolExecutor(a.jobs) as ex:
-        while done < len(rounds) and not early:
-            step = rounds[done:] if a.all or pushes else rounds[done:done + MIN_PAIRS]
-            jobs = list(jobs_of(k for r in step for k in r))
+        def do(jobs):
+            nonlocal made, reused
             for job, (rec, err) in zip(jobs, ex.map(run_one, jobs)):
                 x = None if rec is None else rec.get("scene_metrics", {}).get(metric)
                 if x is None:
@@ -341,23 +342,38 @@ def main():
                 hashes.setdefault((job["side"], job["key"][0]), []).append((rec or {}).get("state_hash"))
                 votes.setdefault(job["key"], {}).setdefault(job["side"], []).append(ok)
                 made, reused = made + 1, reused + job.get("reused", False)
+        while done < len(rounds) and not early:
+            step = rounds[done:] if a.all or pushes else rounds[done:done + MIN_PAIRS]
+            jobs = list(jobs_of(k for r in step for k in r))
+            if not (a.all or pushes or done):   # when the correction changes nothing at all, the harmless runs are not needed
+                do([j for j in jobs if j["side"] not in harmless])
+                results, inert = tally()
+                if all(("fix", s) in inert for s in seeds_of):
+                    early = True
+                    break
+                jobs = [j for j in jobs if j["side"] in harmless]
+            do(jobs)
             done += len(step)
             results, inert = tally()
             if done < len(rounds) and not pushes:
-                now = summarise(results, [s for s in sides if s.startswith("harmless")], inert)
+                now = summarise(results, harmless, inert)
                 early = now["verdict"] == "flips" and now["p"] < ALPHA_EARLY
     a.out.mkdir(parents=True, exist_ok=True)
     kept = f"{reused} of {made} runs were taken from earlier tests" + (": not an independent repeat (--fresh makes them again)" if reused else "")
     if pushes:
         return report_pushes(a, given, results, inert, errors, dict(scenes), kept)
-    out = summarise(results, [s for s in sides if s.startswith("harmless")], inert)
+    out = summarise(results, harmless, inert)
+    if out["verdict"] == "no effect":
+        out["line"] = (f"the correction left all {out['fix']['pairs']} runs bit-identical: it edits something these scenes do not use: no effect"
+                       + (" (no harmless run was made)" if early else ""))
     out.update(stopped_early=early, seeds=sorted({k[1] for k in results}),
-               scene_seeds={s: sorted(k[1] for k in results if k[0] == s) for s in seeds_of}, scenes=dict(scenes), runs=made, reused=reused, success=a.success, repeats=a.repeats, base=a.base, errors=errors,
+               scene_seeds={s: sorted(k[1] for k in results if k[0] == s) for s in seeds_of}, scenes=dict(scenes),
+               runs=made, reused=reused, success=a.success, repeats=a.repeats, base=a.base, errors=errors,
                diffs={s: {"file": str(given[s]), "sha256": sha(d)} for s, d in sides.items() if d},
                results=[{"scene": k[0], "seed": k[1], **r} for k, r in results.items()])
     (a.out / "flips.json").write_text(json.dumps(out, indent=1))
     word = {True: "success", False: "failure", None: "error"}
-    rows = [f"| {k[0]} | {k[1]} | " + " | ".join(word[r[s]] + ("" if s == "as_is" or r[s] == r["as_is"] else " (flip)") for s in sides) +
+    rows = [f"| {k[0]} | {k[1]} | " + " | ".join("not run" if s not in r else word[r[s]] + ("" if r[s] == r["as_is"] else " (flip)") for s in sides) +
             " |" for k, r in results.items()]
     (a.out / "flips.md").write_text("\n".join([out["line"], "", "| scene | seed | " + " | ".join(sides) + " |",
                                                "|---" * (len(sides) + 2) + "|", *rows, *(f"- error: {e}" for e in errors), "", kept]) + "\n")

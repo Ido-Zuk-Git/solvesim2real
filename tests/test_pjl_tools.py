@@ -557,11 +557,14 @@ class Flip(unittest.TestCase):
             self.assertIn("40 of 40 runs were taken from earlier tests: not an independent repeat", r.stdout)
             r, out = self.run_it(Path(t), "none")   # the same folder: the changed diff is run again, not reused
             self.assertEqual(out["verdict"], "no effect")   # every run bit-identical: the diff was never tested
-            self.assertIn("harmless2 changes nothing at all", out["line"])
+            self.assertEqual((out["runs"], out["stopped_early"]), (20, True))   # and no harmless run was needed to see it
+            self.assertIn("all 10 runs bit-identical", out["line"])
+            self.assertIn("| not run | not run |", (Path(t) / "o/flips.md").read_text())
             self.assertEqual(flip.summarise({("s", i): {"as_is": True, "fix": False, "harmless1": True} for i in range(10)},
                                             ["harmless1"], [("harmless1", "s")])["verdict"], "no control")
             r, out = self.run_it(Path(t), "nudge")   # 1 flip in 10, as many as the only live control (the same change)
             self.assertEqual(out["verdict"], "does not flip")
+            self.assertIn("harmless2 changes nothing at all", out["line"])
             r, out = self.run_it(Path(t), "crash")
             self.assertEqual((r.returncode, out["verdict"], len(out["errors"])), (1, "incomplete", 10))
 
