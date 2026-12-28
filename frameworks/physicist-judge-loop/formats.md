@@ -535,7 +535,7 @@ uses the day the file was last written. Only the verdict line and that date are 
 
 ```markdown
 # Review <scene>-RNN
-- <section id> | <what fails: diagram, equation, number, source, text limit or standard> | <what is right or required>
+- <section id, or `case.md ## <field>`: a gap in the case or its alternatives counts too> | <what fails: diagram, equation, number, source, text limit or standard> | <what is right or required>
 ```
 
 ## ruling.md

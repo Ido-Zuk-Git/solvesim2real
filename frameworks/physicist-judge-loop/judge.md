@@ -83,6 +83,8 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
    and counts against Q5 only if the claim rests on it (step 6). Keep your findings (re-run results,
    measurements, ablations, checks done) in `<casedir>/runs/judge/notes.md` as you go and leave it
    in place across the return, so the next launch can continue from it instead of starting over.
+   The next launch re-runs a heavy test that the Investigator added for the return only when the ruling rests on it; of the
+   others it checks the command, the raw output and the arithmetic, and says which.
 5. Answer each question `yes`, `no`, or `unclear`, with a one-line reason:
    - Q1 Does the problem evidence show something unreal?
    - Q2 Is the correction evidence closer to real than the problem evidence?

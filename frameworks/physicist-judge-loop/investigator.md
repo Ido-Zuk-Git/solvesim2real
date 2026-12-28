@@ -115,7 +115,8 @@ and in `case.md` or `evidence/` where the same error appears), nothing else. If 
 `explanation.html`, re-run `render.py` on the changed views and re-run the first-year reader test
 (`python3 pjl/reader.py <casedir>`) once on the revised page, acting on any new item and noting the
 re-run and your answers in `<casedir>/runs/reader/response.md` so the Judge does not see a stale
-reader report; then stop.
+reader report; then stop. You may cite the Judge's own runs (`runs/judge/`): copy what you cite into `evidence/`, because `runs/` is
+not published, and name it as the Judge's.
 
 Budget: `budget_minutes.investigator` in `pjl/config.json` (default 60).
 
