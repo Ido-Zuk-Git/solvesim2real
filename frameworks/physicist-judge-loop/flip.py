@@ -32,9 +32,10 @@ than a harmless change, on at least 10 pairs), `unclear` (add seeds), `no effect
 bit-identical: it edits something these scenes do not use, so it was not tested), `no control` (it flips results, but every
 harmless change left every run bit-identical, e.g. 5 % on a limit that never binds: pass one that moves the same physical
 quantity through another parameter; with several scenes, those without a control are not counted), `incomplete` (a run failed: `errors`).
-Exit 0 with a verdict, 1 when incomplete, 2 on bad arguments.
+Exit 0 with a verdict, 1 when incomplete, 2 on bad arguments, or when another flip.py is writing to DIR.
 """
 import argparse
+import fcntl
 import hashlib
 import json
 import math
@@ -299,6 +300,12 @@ def main():
     sides = {"as_is": None, **({n: Path(p) for n, p in pushes} or
                                {"fix": a.fix, **{f"harmless{i}": h for i, h in enumerate(a.harmless, 1)}})}
     (a.out / "inputs").mkdir(parents=True, exist_ok=True)
+    lock = open(a.out / ".lock", "a")   # held until this process ends
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        print(f"flip.py: another flip.py is writing to {a.out}: give this test an --out of its own", file=sys.stderr)
+        return 2
 
     def frozen(p, name):
         copy = a.out / "inputs" / f"{name.replace('/', '_')}.diff"

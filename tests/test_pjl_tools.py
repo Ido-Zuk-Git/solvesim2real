@@ -644,6 +644,18 @@ class Flip(unittest.TestCase):
             self.assertNotIn("warning", r.stderr)
             self.assertIn("fewer than 10 pairs", self.cli(Path(t), "--fix", "flip.diff", "--harmless", "nudge.diff", "--seeds", "0-6").stderr)
 
+    def test_two_tests_in_one_folder(self):
+        with tempfile.TemporaryDirectory() as t:
+            args = ("--push", "a=flip.diff", "--seeds", "0-1")
+            self.assertEqual(self.cli(Path(t), *args).returncode, 0)
+            before = (Path(t) / "o/pushes.json").read_bytes()
+            with open(Path(t) / "o/.lock", "a") as f:
+                fcntl.flock(f, fcntl.LOCK_EX)
+                r = self.cli(Path(t), "--push", "b=nudge.diff", "--seeds", "0-1")
+            self.assertEqual((r.returncode, (Path(t) / "o/pushes.json").read_bytes()), (2, before))
+            self.assertIn("another flip.py is writing to o", r.stderr)
+            self.assertEqual(self.cli(Path(t), *args).returncode, 0)
+
     def test_edits_during_the_test(self):
         """The diff that ran is the one on record; a run whose scene code changed under it is an error and is not kept."""
         with tempfile.TemporaryDirectory() as t:
