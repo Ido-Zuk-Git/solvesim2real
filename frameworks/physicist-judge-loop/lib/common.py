@@ -111,6 +111,22 @@ def require_memory(min_mb: int | None = None) -> None:
         raise LoopError(f"only {free} MB available (< {min_mb} MB, $PJL_MIN_FREE_MB): refusing to start a heavy job", 6)
 
 
+def held_back() -> bool:
+    """macOS only: is this process kept at background priority, where a run takes 10 to 40 times longer?  It can befall
+    every job of an agent that a desktop app started."""
+    if sys.platform != "darwin":
+        return False
+    try:
+        r = subprocess.run(["/bin/ps", "-o", "pri=", "-p", str(os.getpid())], text=True, capture_output=True)
+        return int(r.stdout) <= 4   # 31 is normal
+    except (OSError, ValueError):
+        return False
+
+
+HELD_BACK = ("macOS runs this job at background priority: 10 to 40 times slower than normal (README, \"Requirements\"); start the "
+             "agents from a terminal window, or wait until it ends")
+
+
 def acquire_slot(tool: str):
     """Take one of $PJL_SLOTS (default 1) machine-wide slots for a heavy job: exclusive non-blocking flock on
     $PJL_SLOT_DIR/slot_<i>.lock (default <system temp directory>/pjl-slots), polling every 2 s.  Returns the open file:
@@ -119,6 +135,8 @@ def acquire_slot(tool: str):
     d = Path(os.environ.get("PJL_SLOT_DIR") or Path(tempfile.gettempdir()) / "pjl-slots")
     d.mkdir(mode=0o777, exist_ok=True)
     n, t0, said = max(1, int(os.environ.get("PJL_SLOTS") or 1)), time.monotonic(), False
+    if held_back():
+        print(f"{tool}: warning: {HELD_BACK}", file=sys.stderr, flush=True)
     while True:
         for i in range(n):
             f = open(d / f"slot_{i}.lock", "a")

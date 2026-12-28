@@ -285,6 +285,31 @@ class LaunchRound(unittest.TestCase):
                          {"slot": "judge", "case": "s-R02", "fix": None})
 
 
+class HeldBack(unittest.TestCase):
+    """macOS can keep an agent's jobs at background priority; times taken then mean nothing."""
+
+    def at(self, platform, stdout):
+        with mock.patch.object(common.sys, "platform", platform), mock.patch.object(
+                common.subprocess, "run", return_value=subprocess.CompletedProcess([], 0, stdout=stdout, stderr="")):
+            return common.held_back()
+
+    def test_priority(self):
+        self.assertEqual([self.at("darwin", x) for x in (" 4\n", "31\n", "")], [True, False, False])
+        self.assertFalse(self.at("linux", "4\n"))
+
+    def test_cost_stops_and_the_slot_warns(self):
+        with tempfile.TemporaryDirectory() as t, mock.patch.dict(os.environ, PJL_SLOT_DIR=t), contextlib.redirect_stderr(io.StringIO()) as err:
+            fix = Path(t) / "f.diff"
+            fix.write_text("")
+            with mock.patch.object(cost, "held_back", return_value=True), \
+                    mock.patch.object(sys, "argv", ["cost.py", "--out", f"{t}/o", "--fix", str(fix), "--env", "e=false"]):
+                self.assertEqual(cost.main(), 3)
+            with mock.patch.object(common, "held_back", return_value=True):
+                common.acquire_slot("x.py").close()
+        self.assertEqual(err.getvalue().count("background priority"), 2)
+        self.assertFalse((Path(t) / "o").exists())
+
+
 class Feedback(unittest.TestCase):
     def test_a_code_span_at_the_start_keeps_its_backtick(self):
         with tempfile.TemporaryDirectory() as t, mock.patch.object(improve, "HERE", Path(t)):

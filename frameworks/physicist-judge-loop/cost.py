@@ -20,7 +20,8 @@ limit the result is `fail`, however fast the others are; if it stays open it is 
 Run it alone: no other heavy job, or the times mean nothing.  On a noisy machine it can take 40 minutes: start it in the
 background, without a time limit.  Stopped early, the same call goes on where it was, unless the fix, the scene, the simulator
 version or a file named in CMD changed.  Writes DIR/cost.json (every value) and DIR/cost.md, and prints
-one line.  Exit 0 pass, 1 fail, 3 undecided (more runs, or a quieter machine), 2 bad arguments or a run that failed.
+one line.  Exit 0 pass, 1 fail, 3 undecided (more runs, or a quieter machine; also when macOS holds the job at background
+priority), 2 bad arguments or a run that failed.
 """
 import argparse
 import hashlib
@@ -36,6 +37,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from common import HELD_BACK, held_back   # noqa: E402
 from inputs import digest   # noqa: E402
 
 MIN_PAIRS, MIN_ROUNDS, CONF, ENV_MAX = 10, 3, 0.98, 40
@@ -156,6 +158,9 @@ def main():
     if a.warmup is None:
         v = "sim/version.json"
         a.warmup = int(setting(v, "device", "cpu") != "cpu" or setting(v, "engine_in_export", False) is True)
+    if held_back():
+        print(f"cost.py: undecided, nothing timed: {HELD_BACK}", file=sys.stderr)
+        return 3
     rows = []
 
     def run(env, i, side):

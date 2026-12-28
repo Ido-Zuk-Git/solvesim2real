@@ -456,7 +456,9 @@ the shell that starts `launch.py` (agents inherit them).
   available memory (`pjl/lib/common.py`, `memfree_mb`), Linux reads `/proc/meminfo`
   (`MemAvailable`) and macOS falls back to `vm_stat` (free, inactive and speculative pages). On
   macOS, set `PJL_CAP_MODE=none` (no systemd user session), and set `PJL_FFMPEG` if `ffmpeg` is not
-  on `PATH`.
+  on `PATH`. macOS can hold every job of an agent that a desktop app started at background priority (`ps -o pri= -p <pid>`
+  shows 4 instead of 31): runs then take 10 to 40 times longer. The tools warn, and `cost.py` stops. It ends by itself, or
+  start the agents from a terminal window.
 - **`python3`** (3.9 or newer, standard library only) for the core tools; `git`; `tar`.
 - **Memory caps** (`pjl/capped.sh`): by default a transient systemd user scope with a memory and swap
   limit. Where there is no systemd user session (including macOS), `PJL_CAP_MODE=none` runs jobs
