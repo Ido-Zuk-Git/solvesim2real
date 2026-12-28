@@ -829,6 +829,33 @@ class Capped(unittest.TestCase):
             self.assertIn("systemd-run", r.stderr)
             self.assertIn("PJL_CAP_MODE=none", r.stderr)
 
+    def test_default_cap_and_swap(self):
+        """A plain call works on a machine whose PJL_CAP_MAX is below the default cap; no swap needs no unit."""
+        with tempfile.TemporaryDirectory() as t:
+            fake = Path(t) / "systemd-run"
+            fake.write_text('#!/bin/sh\necho "$@"\n')
+            fake.chmod(0o755)
+
+            def capped(**env):
+                keep = {k: v for k, v in os.environ.items() if not k.startswith("PJL_CAP_") and k != "CAP"}
+                r = subprocess.run([str(FW / "capped.sh"), "true"], env={**keep, "PATH": f"{t}:{keep['PATH']}", **env},
+                                   text=True, capture_output=True)
+                return r.returncode, r.stdout
+            for env, want in (({}, "MemoryMax=8G -p MemorySwapMax=2G"), ({"PJL_CAP_MAX": "3G"}, "MemoryMax=3G "),
+                              ({"PJL_CAP_MAX": "3000M"}, "MemoryMax=3000M "), ({"PJL_CAP_MAX": "12G", "PJL_CAP_SWAP": "0"}, "MemorySwapMax=0")):
+                with self.subTest(env=env):
+                    code, out = capped(**env)
+                    self.assertEqual(code, 0)
+                    self.assertIn(want, out)
+            self.assertEqual(capped(CAP="4G", PJL_CAP_MAX="3G")[0], 2)   # asked for by name: still refused
+            self.assertEqual(capped(PJL_CAP_SWAP="lots")[0], 2)
+
+    @unittest.skipUnless(sys.platform.startswith("linux"), "Linux oom_score_adj")
+    def test_the_kernel_ends_the_job_first(self):
+        r = subprocess.run([str(FW / "capped.sh"), "cat", "/proc/self/oom_score_adj"], text=True, capture_output=True,
+                           env={**os.environ, "PJL_CAP_MODE": "none"})
+        self.assertGreaterEqual(int(r.stdout), 500)
+
 
 class Suite(unittest.TestCase):
     def test_events(self):

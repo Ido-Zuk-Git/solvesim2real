@@ -364,7 +364,7 @@ simulator's and the engine's own documentation, issues and pull requests.
 ```
 # the scene commands: set them as SCENE.md, ## commands, says
 RUN=...  CLONE=...  VIDEO=...  UPSTREAM=...  PY=...
-CAPPED=pjl/capped.sh                 # CAP=6G $CAPPED <command>: memory cap (default 8G, at most $PJL_CAP_MAX)
+CAPPED=pjl/capped.sh                 # CAP=6G $CAPPED <command>: memory cap (default 8G, never above $PJL_CAP_MAX)
 ```
 Run from the working directory.
 
@@ -484,7 +484,7 @@ Memory settings (defaults):
 PJL_MIN_FREE_MB=4096   heavy tools refuse to start below this much available memory
 PJL_CAP_SIM=4G         cap of one simulation or video render (the scene commands)
 PJL_CAP_RENDER=2G      cap of render.py's headless browser
-PJL_CAP_MAX=12G        capped.sh refuses any larger CAP (default CAP for your own jobs: 8G)
+PJL_CAP_MAX=12G        capped.sh refuses any larger CAP (default CAP for your own jobs: 8G, or this when it is less)
 PJL_CAP_SWAP=2G        swap allowed on top of a cap
 PJL_CAP_MODE=systemd   or none: no cap
 PJL_SLOTS=1            heavy jobs at once, machine-wide (flock in $PJL_SLOT_DIR, default <system temp dir>/pjl-slots;
