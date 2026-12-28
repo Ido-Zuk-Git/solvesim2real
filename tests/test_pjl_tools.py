@@ -946,6 +946,18 @@ class Suite(unittest.TestCase):
             code, out = run("--rev", b, "--against", a, "--args=-q --deselect test_a.py::test_1")
             self.assertEqual((code, out["changed"]), (1, ["test_a.py::test_2: passed -> failed"]))
             self.assertEqual(run("--rev", commit("", "import missing_module\n"))[0], 4)
+            oom = "import os, signal\ndef test_0(): pass\ndef test_1(): %s\ndef test_2(): pass\n"   # as the kernel does it
+            kill = "os.kill(os.getpid(), signal.SIGKILL)"
+            code, out = run("--rev", commit("", oom % kill))
+            self.assertEqual((code, out["complete"], out["hung"], out["killed"]), (3, False, [], ["test_a.py::test_1"]))
+            code, err = run("--rev", commit(kill.replace("os.", "import os, signal; os.", 1), "import mod\n"))
+            self.assertEqual((code, "memory ran out" in err), (4, True), err)
+            flag = d / "tight"                                                      # memory is short only when the sample runs
+            c = commit("", oom % f"os.path.exists({str(flag)!r}) and {kill}")
+            self.assertEqual(run("--rev", c)[0], 0)
+            flag.write_text("")
+            code, out = run("--rev", c, "--new", "test_a.py")
+            self.assertEqual((code, out["sample"]["stopped"], out["sample"]["tests"], out["sample"]["disagree"]), (3, "killed", 1, []))
 
     def test_idle_kill_fast_on_sigterm(self):
         with tempfile.TemporaryDirectory() as t:

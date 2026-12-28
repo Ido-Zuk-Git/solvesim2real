@@ -13,14 +13,15 @@ slots ($PJL_SLOTS, README rule 6), so never start it from a command that holds o
                         equals sign (default: -q --continue-on-collection-errors, so a test file that cannot be imported
                         counts as one error and the rest still run)
   --idle-min M          kill the suite when no test starts or ends for M minutes (default 15); the test it hung in is
-                        reported as `hung`, like one that kills the interpreter.  A suite that has finished but does not exit is killed after 20 s.
+                        reported as `hung`, like one that ends the interpreter.  A test in which something else killed pytest (the
+                        kernel, when memory runs out) is reported as `killed`.  A suite that has finished but does not exit is killed after 20 s.
   --jobs N              split the test files over N processes (default 1; only for suites whose files are independent)
 
   --fresh               run again even when there is a kept result
 
-Prints one JSON line: counts, `hung`, `kept` (reused), the result file; with --against also `changed`, and `error_on_both`: test
+Prints one JSON line: counts, `hung`, `killed`, `kept` (reused), the result file; with --against also `changed`, and `error_on_both`: test
 files that fail to import on both sides, which say nothing about the fix.  Exit 0 when nothing differs (no --against: when the
-suite ran), 1 when a test changed or a sample disagrees, 2 on bad arguments, 3 when a suite did not reach its end (`complete`
+suite ran), 1 when a test changed or a sample disagrees, 2 on bad arguments, 3 when a suite or a sample did not reach its end (`complete`
 false: the comparison misses tests; such a result is not reused), 4 when no test could run (pytest itself failed).  A suite that is not pytest: run it yourself under pjl/capped.sh.
 """
 import argparse
@@ -43,6 +44,7 @@ sys.path.insert(0, str(PJL / "lib"))
 from common import acquire_slot   # noqa: E402
 
 CACHE = PJL / "cache"
+MEMORY = "pytest was killed from outside, mostly because memory ran out (raise CAP, or see dmesg)"
 
 
 def stop(code, text):
@@ -113,7 +115,8 @@ def cache_key(tree, py, tests, args, envid, root=None):
 
 
 def run_pytest(tree_dir, py, args, targets, log, idle_s):
-    """-> read_events of the run."""
+    """-> (*read_events of the run, "hung" | "killed" | None): how it stopped when it did not reach its end.  `killed`: by a
+    signal that suite.py did not send, mostly the kernel's when memory runs out."""
     events = log.with_suffix(".events")
     events.unlink(missing_ok=True)
     env = {**os.environ, "PJL_SUITE_EVENTS": str(events),
@@ -123,7 +126,7 @@ def run_pytest(tree_dir, py, args, targets, log, idle_s):
     cmd = [str(PJL / "capped.sh"), py, "-m", "pytest"]
     with open(log, "w") as f:
         p = subprocess.Popen(cmd, cwd=tree_dir, env=env, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
-        size, last, ended = -1, time.monotonic(), None
+        size, last, ended, ours = -1, time.monotonic(), None, False
         while p.poll() is None:
             time.sleep(0.5)
             if p.poll() is not None:
@@ -133,6 +136,7 @@ def run_pytest(tree_dir, py, args, targets, log, idle_s):
                 size, last = n, now
                 ended = now if read_events(events)[2] is not None else None
             if (ended and now - ended > 20) or now - last > idle_s:
+                ours = True
                 for sig, wait in ((signal.SIGTERM, 3), (signal.SIGKILL, None)):
                     try:
                         os.killpg(p.pid, sig)
@@ -143,7 +147,9 @@ def run_pytest(tree_dir, py, args, targets, log, idle_s):
                     except subprocess.TimeoutExpired:
                         pass
                 break
-    return read_events(events)
+    got = read_events(events)
+    how = None if got[2] is not None else "killed" if not ours and p.returncode in (-signal.SIGKILL, 128 + signal.SIGKILL) else "hung"
+    return *got, how
 
 
 def suite(a, rev):
@@ -175,14 +181,16 @@ def suite(a, rev):
         parts = list(ex.map(lambda ig: run_pytest(d, a.py, args, ig[1], f.with_name(f"{key}.{ig[0]}.log"), a.idle_min * 60),
                             enumerate(groups)))
     tests = {t: o for p in parts for t, o in p[0].items()}
-    hung = [p[1] for p in parts if p[1]]
-    tests.update({t: "hung" for t in hung})
+    stopped = {p[1]: p[3] for p in parts if p[1]}
+    tests.update(stopped)
+    hung, killed = ([t for t, how in stopped.items() if how == x] for x in ("hung", "killed"))
     rec = {"rev": rev, "tree": tree, "py": a.py, "tests_arg": a.tests, "args": a.args, "counts": dict(Counter(tests.values())),
-           "hung": hung, "complete": all(p[2] in (0, 1, 5) for p in parts), "seconds": round(time.monotonic() - t0), "file": str(f),
+           "hung": hung, "killed": killed, "complete": all(p[2] in (0, 1, 5) for p in parts), "seconds": round(time.monotonic() - t0), "file": str(f),
            "logs": [str(f.with_name(f"{key}.{i}.log")) for i in range(len(groups))], "tests": tests}
     broken = [log for log, p in zip(rec["logs"], parts) if p[2] not in (0, 1, 5) and not p[1]]
     if broken or not tests:   # never kept, never reported as a result: tests would be missing from it
-        stop(4, f"pytest itself failed on {rev}, not a test; see {', '.join(broken or rec['logs'])}")
+        why = MEMORY if any(p[3] == "killed" for p in parts) else "pytest itself failed, not a test"
+        stop(4, f"{rev}: {why}; see {', '.join(broken or rec['logs'])}")
     f.write_text(json.dumps(rec, indent=1))
     return {**rec, "kept": False}, d
 
@@ -213,29 +221,36 @@ def main():
         new += [x for x in ids if x not in new and "::" in x]
     if all(set(x["tests"].values()) == {"error"} for x in (before, rec) if x):
         stop(4, f"no test could be imported; see {rec['logs'][0]}")
-    out, bad = {k: rec[k] for k in ("rev", "counts", "hung", "complete", "kept", "seconds", "file")}, False
+    out = {k: rec[k] for k in ("rev", "counts", "hung", "killed", "complete", "kept", "seconds", "file")}
+    bad, cut_sample = False, None
     if before:
         ids = sorted(set(before["tests"]) | set(rec["tests"]))
-        out["against"] = {k: before[k] for k in ("rev", "counts", "hung", "complete", "kept", "seconds")}
+        out["against"] = {k: before[k] for k in ("rev", "counts", "hung", "killed", "complete", "kept", "seconds")}
         out["error_on_both"] = [t for t in ids if before["tests"].get(t) == rec["tests"].get(t) == "error"]
         out["changed"] = [f"{t}: {before['tests'].get(t, 'absent')} -> {rec['tests'].get(t, 'absent')}" for t in ids
                           if before["tests"].get(t) != rec["tests"].get(t)]
         bad = any(not c.endswith("absent -> passed") for c in out["changed"])
     if a.sample or new:
-        pool = sorted(t for t, o in rec["tests"].items() if o != "hung" and t not in new and "::" in t)
+        pool = sorted(t for t, o in rec["tests"].items() if o not in ("hung", "killed") and t not in new and "::" in t)
         pick = random.Random().sample(pool, min(a.sample, len(pool))) + new
         log = CACHE / "suites" / f"sample-{os.getpid()}.log"
         with acquire_slot("suite.py"):
-            got = run_pytest(d, a.py, shlex.split(a.args), pick, log, a.idle_min * 60)[0]
-        out["sample"] = {"tests": len(pick), "log": str(log), "disagree": [
+            got, running, _, how = run_pytest(d, a.py, shlex.split(a.args), pick, log, a.idle_min * 60)
+        if how:   # it stopped early: the tests it did not reach say nothing
+            cut_sample = f"the sample was {how} in {running or 'its start'}: {sum(t not in got for t in pick)} of {len(pick)} tests did not run"
+            pick = [t for t in pick if t in got]
+        out["sample"] = {"tests": len(pick), "log": str(log), "stopped": how, "disagree": [
             f"{t}: kept {rec['tests'].get(t, 'absent')}, now {got.get(t, 'absent')}" for t in pick if rec["tests"].get(t) != got.get(t)]}
         bad = bad or bool(out["sample"]["disagree"])
     print(json.dumps(out, ensure_ascii=False))
     cut = [x["rev"] for x in (before, rec) if x and not x["complete"]]
     if cut:
-        print(f"suite.py: the suite did not reach its end on {', '.join(cut)}: tests after the one in `hung` are missing. Leave that one "
-              "out (--args=\"-q --continue-on-collection-errors --deselect ID\") and run again", file=sys.stderr)
-    return 1 if bad else 3 if cut else 0
+        print(f"suite.py: the suite did not reach its end on {', '.join(cut)}: tests after the one in `hung` or `killed` are missing. "
+              "Leave that one out (--args=\"-q --continue-on-collection-errors --deselect ID\") and run again" +
+              (f". `killed`: {MEMORY}" if any(x and x["killed"] for x in (before, rec)) else ""), file=sys.stderr)
+    if cut_sample:
+        print(f"suite.py: {cut_sample}" + (f": {MEMORY}" if out["sample"]["stopped"] == "killed" else ""), file=sys.stderr)
+    return 1 if bad else 3 if cut or cut_sample else 0
 
 
 if __name__ == "__main__":
