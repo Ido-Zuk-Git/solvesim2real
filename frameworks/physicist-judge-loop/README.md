@@ -457,7 +457,7 @@ the shell that starts `launch.py` (agents inherit them).
   this user's Playwright browser cache, else, on macOS, a standard app of that family
   (such as Google Chrome) in `/Applications` or `~/Applications`. On Linux, shared libraries or math
   fonts the system lacks may be unpacked without root into `pjl/.render-libs/root` (git-ignored;
-  for example with `apt-get download <package>` and `dpkg -x <deb> pjl/.render-libs/root` on Debian-family systems); without the math fonts, Greek
+  for example with `apt-get download <package>` and `dpkg -x <deb> pjl/.render-libs/root` on Debian-family systems; a bare Linux system usually lacks `libnss3` and `libnspr4`); without the math fonts, Greek
   letters in MathML may show as boxes.
 - **PDF text tool (optional):** a command-line PDF reader such as `pdftotext` (or `pdftoppm`) on
   `PATH`, so roles can read manufacturer datasheets and manuals published as PDF.
