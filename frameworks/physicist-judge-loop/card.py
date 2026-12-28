@@ -13,9 +13,10 @@ The explanation is embedded without an iframe, in one of two ways:
                     prefix ".pjl-expl ", @keyframes names get the prefix "pjl-") and the body sits in <div class="pjl-expl">.
                     Use it when the host that shows the card may not support shadow DOM.
 Relative img/video/source/poster files inside the case directory are inlined as data URIs (images <= 2 MB, videos <= 3 MB);
-all media share one size budget so that the whole card stays under 16 MB.  Problems with the explanation (scripts, on*=
-attributes, external src, <marker>/url(#..)/<use>, a stray </template>, missing section ids, the text limit) are shown as
-visible notes on the card, never silently.  All of the card's own CSS is class-based (and set on .pjl-card, not on :root or
+all media share one size budget so that the whole card stays under 16 MB.  Only known elements, attributes and link types are
+embedded (class Sanitizer).  Problems with the explanation (scripts, on*= attributes, anything else left out, external src,
+<marker>/url(#..)/<use>, a stray </template>, missing section ids, the text limit) are shown as visible notes on the card,
+never silently.  All of the card's own CSS is class-based (and set on .pjl-card, not on :root or
 body), so the card still works inside a host page's own html/head/body.
 """  # noqa: E501  # --help prints it
 
@@ -164,32 +165,171 @@ _STYLE = re.compile(r"<style\b[^>]*>.*?</style\s*>", re.I | re.S)
 
 def split_doc(doc: str) -> tuple[list[str], str]:
     """(styles [full <style> elements], body markup) of a complete explanation page: comments, doctype, html/head/body/title
-    and meta tags are removed, every <style> is kept."""
+    and meta tags are removed, every <style> is kept, without attributes other than media (onload= would run)."""
     doc = re.sub(r"<!--.*?-->", "", doc, flags=re.S)
-    styles = _STYLE.findall(doc)
+    styles = [_STYLE_OPEN.sub(_plain_style, s, count=1) for s in _STYLE.findall(doc)]
     doc = _STYLE.sub("", doc)
     doc = re.sub(r"<head\b.*?</head\s*>", "", doc, flags=re.I | re.S)
     doc = re.sub(r"<!doctype[^>]*>|</?(?:html|head|body)\b[^>]*>|<meta\b[^>]*>", "", doc, flags=re.I)
     return styles, defang(doc).strip()
 
 
-def defang(markup: str) -> str:
-    """The explanation's markup without anything that runs: <script>/<iframe>/<object>/<embed>/<form> elements, on*=
-    event attributes and javascript: URLs are removed before the card embeds it (check_explanation still reports them)."""
-    markup = re.sub(
-        r"<(script|iframe|object|embed|form)\b.*?</\1\s*>|<(?:script|iframe|object|embed|form|base|link)\b[^>]*/?>",
-        "",
-        markup,
-        flags=re.I | re.S,
+_STYLE_OPEN = re.compile(r"<style\b[^>]*>", re.I)
+
+
+def _plain_style(m: re.Match[str]) -> str:
+    media = re.search(r"""\smedia\s*=\s*(["'])([^"'<>&]*)\1""", m.group(0), re.I)
+    return f'<style media="{media.group(2)}">' if media else "<style>"
+
+
+Attrs = list[tuple[str, str | None]]  # an element's attributes, as HTMLParser gives them
+
+
+class Sanitizer(HTMLParser):
+    """Writes markup again from what the parser understood, with only the elements, attributes and URL schemes listed here,
+    so that nothing in it runs however it was written.  `removed` says what was left out: {(kind, name)}, kind "element",
+    "event", "attribute" or "url"."""
+
+    PAGE: ClassVar = {"html", "head", "body", "meta", "title", "style"}  # of the page around it; not worth a note
+    CONTENT_TOO: ClassVar = {"script", "iframe", "object", "form", "style"}  # removed with what is inside
+    TAGS: ClassVar = set(
+        """
+        a abbr address article aside b bdi bdo blockquote br caption cite code col colgroup data dd del details dfn
+        div dl dt em figcaption figure footer h1 h2 h3 h4 h5 h6 header hgroup hr i img ins kbd li main mark nav ol p
+        picture pre q rp rt ruby s samp section small source span strong sub summary sup table tbody td tfoot th thead
+        time tr track u ul var video audio wbr center font tt math annotation maction menclose merror mfenced mfrac mi
+        mmultiscripts mn mo mover mpadded mphantom mprescripts mroot mrow ms mspace msqrt mstyle msub msubsup msup
+        mtable mtd mtext mtr munder munderover none semantics svg animate animatemotion animatetransform circle
+        clippath defs desc ellipse filter foreignobject g image line lineargradient marker mask mpath path pattern
+        polygon polyline radialgradient rect set stop switch symbol text textpath title tspan use view feblend
+        fecolormatrix fecomponenttransfer fecomposite feconvolvematrix fediffuselighting fedisplacementmap
+        fedistantlight fedropshadow feflood fefunca fefuncb fefuncg fefuncr fegaussianblur femerge femergenode
+        femorphology feoffset fepointlight fespecularlighting fespotlight fetile feturbulence
+        """.split()  # noqa: SIM905  # as text it can be read
     )
-    markup = re.sub(
-        r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*)""", lambda m: m.group(1), markup, flags=re.I
-    )
-    while re.search(r"""<[a-zA-Z][^>]*?\son[a-z]+\s*=""", markup, re.I):  # several handlers in one tag
-        markup = re.sub(
-            r"""(<[a-zA-Z][^>]*?)\s+on[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]*)""", lambda m: m.group(1), markup, flags=re.I
+    ATTRS: ClassVar = set(
+        """
+        abbr align alt border cellpadding cellspacing char cite class color cols colspan controls datetime decoding
+        dir disabled download face headers height hidden href hreflang id kind label lang loading loop media muted
+        name nowrap open playsinline poster preload rel reversed role rowspan scope size sizes span src srclang start
+        summary tabindex target title translate type valign value width autoplay itemprop accent accentunder close
+        columnalign columnlines columnspacing columnspan depth dir display displaystyle encoding fence form frame
+        framespacing largeop linebreak linethickness lspace mathbackground mathcolor mathsize mathvariant maxsize
+        minsize movablelimits notation open rowalign rowlines rowspacing rspace scriptlevel separator separators
+        stretchy subscriptshift superscriptshift symmetric voffset accumulate additive amplitude attributename
+        attributetype azimuth basefrequency begin bias by calcmode clippathunits cx cy d diffuseconstant divisor dur
+        dx dy edgemode elevation end exponent fill filterunits from fr fx fy gradienttransform gradientunits in in2
+        intercept k1 k2 k3 k4 kernelmatrix kernelunitlength keypoints keysplines keytimes lengthadjust
+        limitingconeangle markerheight markerunits markerwidth maskcontentunits maskunits max method min mode
+        numoctaves offset operator order orient origin overflow path pathlength patterncontentunits patterntransform
+        patternunits points pointsatx pointsaty pointsatz preservealpha preserveaspectratio primitiveunits r radius
+        refx refy repeatcount repeatdur restart result rotate rx ry scale seed side slope spacing specularconstant
+        specularexponent spreadmethod startoffset stddeviation stitchtiles surfacescale tablevalues targetx targety
+        textlength to transform values version viewbox x x1 x2 xchannelselector y y1 y2 ychannelselector z xmlns
+        xmlns:xlink xlink:href xlink:title xml:lang xml:space alignment-baseline baseline-shift clip clip-path
+        clip-rule color-interpolation color-interpolation-filters cursor direction dominant-baseline fill-opacity
+        fill-rule filter flood-color flood-opacity font font-family font-size font-size-adjust font-stretch font-style
+        font-variant font-weight image-rendering letter-spacing lighting-color marker marker-end marker-mid
+        marker-start mask mask-type opacity paint-order pointer-events shape-rendering stop-color stop-opacity stroke
+        stroke-dasharray stroke-dashoffset stroke-linecap stroke-linejoin stroke-miterlimit stroke-opacity
+        stroke-width style text-anchor text-decoration text-rendering transform-box transform-origin unicode-bidi
+        vector-effect visibility word-spacing writing-mode
+        """.split()  # noqa: SIM905  # as text it can be read
+    ) - {"form"}
+    URL_ATTRS: ClassVar = {"href", "src", "poster", "xlink:href", "cite"}
+    SCHEMES: ClassVar = {"http", "https", "mailto"}
+    ANIMATES: ClassVar = {"animate", "set", "animatemotion", "animatetransform"}
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.out: list[str] = []
+        self.removed: set[tuple[str, str]] = set()
+        self.skip: str | None = None
+        self.ends: dict[str, int] = {}
+
+    def run(self, markup: str) -> str:
+        for t in re.findall(r"</([a-z]+)", markup, re.I):
+            self.ends[t.lower()] = self.ends.get(t.lower(), 0) + 1  # an element never closed is removed without the rest
+        self.feed(markup)
+        self.close()
+        return "".join(self.out)
+
+    def drop(self, kind: str, name: str) -> None:
+        if not (kind == "element" and name in self.PAGE):
+            self.removed.add((kind, name))
+
+    @classmethod
+    def url_ok(cls, tag: str, value: str) -> bool:
+        head, colon, rest = value.partition(":")
+        if not colon or re.search(r"[/?#]", head):
+            return True  # relative, or #id
+        scheme = re.sub(r"[\x00-\x20]+", "", head).lower()  # browsers skip these characters
+        return scheme in cls.SCHEMES or (
+            scheme == "data" and tag != "a" and bool(re.match(r"\s*(image|video|audio)/", rest, re.I))
         )
-    return re.sub(r"""(\s(?:href|src|xlink:href)\s*=\s*["']?)\s*javascript:[^"'\s>]*""", r"\1#", markup, flags=re.I)
+
+    def start(self, tag: str, attrs: Attrs, close: str = "") -> None:
+        if self.skip:
+            return
+        kept: list[str] = []
+        seen: set[str] = set()
+        for name, value in attrs:
+            if name in seen:  # a browser uses the first one
+                continue
+            seen.add(name)
+            if name.startswith("on"):
+                self.drop("event", name)
+            elif tag not in self.TAGS or tag in self.PAGE - {"title"}:
+                pass  # the element goes anyway
+            elif not (name in self.ATTRS or re.fullmatch(r"(?:data|aria)-[a-z0-9_.-]+", name)):
+                self.drop("attribute", name)
+            elif value is None:
+                kept.append(f" {name}")
+            else:
+                ok = name not in self.URL_ATTRS or self.url_ok(tag, value)
+                if not ok:
+                    self.drop("url", re.sub(r"[\x00-\x20]+", "", value.partition(":")[0]).lower() + ":")
+                kept.append(f' {name}="{html.escape(value if ok else "#")}"')
+        if tag in self.ANIMATES:
+            target = (dict(reversed(attrs)).get("attributename") or "").strip().lower()
+            if target.startswith("on") or target.endswith("href"):  # it could set what is not allowed above
+                self.drop("attribute", f"attributeName={target}")
+                return
+        if tag not in self.TAGS:
+            self.drop("element", tag)
+            if tag in self.CONTENT_TOO and not close and self.ends.get(tag):
+                self.skip = tag
+            return
+        self.out.append(f"<{tag}{''.join(kept)}{close}>")
+
+    def handle_starttag(self, tag: str, attrs: Attrs) -> None:
+        self.start(tag, attrs)
+
+    def handle_startendtag(self, tag: str, attrs: Attrs) -> None:
+        self.start(tag, attrs, "/")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag in self.ends:
+            self.ends[tag] -= 1
+        if self.skip:
+            if tag == self.skip:
+                self.skip = None
+        elif tag in self.TAGS:
+            self.out.append(f"</{tag}>")
+
+    def handle_data(self, data: str) -> None:
+        if not self.skip:
+            self.out.append(html.escape(data, quote=False))
+
+    def unknown_decl(self, data: str) -> None:  # <![CDATA[text]]> in an svg
+        if data.startswith("CDATA["):
+            self.handle_data(data[6:])
+
+
+def defang(markup: str) -> str:
+    """The explanation's markup without anything that runs or that the card does not know: see Sanitizer (check_explanation
+    still reports it)."""
+    return Sanitizer().run(markup)
 
 
 def _scope_selector(sel: str, cls: str) -> str:
@@ -368,10 +508,20 @@ def check_explanation(doc: str) -> tuple[list[str], str, bool]:
     n = len(re.findall(r"<script\b", d, re.I))
     if n:
         notes.append(f"the explanation contains {n} &lt;script&gt; element(s) (not allowed)")
-    tags = re.findall(r"<[a-zA-Z][^>]*>", d)
-    on = sorted({m.lower() for t in tags for m in re.findall(r"(?<=[\s\"'/])(on[a-z]+)\s*=", t, re.I)})
-    if on:
-        notes.append("event-handler attributes in the explanation: " + html.escape(", ".join(on)))
+    cleaner = Sanitizer()
+    cleaner.run(d)
+
+    def removed(kind: str) -> list[str]:
+        return sorted(name for k, name in cleaner.removed if k == kind)
+
+    if removed("event"):
+        notes.append("event-handler attributes in the explanation: " + html.escape(", ".join(removed("event"))))
+    others = [f"<{t}>" for t in removed("element") if t not in ("script", "template")] + removed("attribute") + removed("url")
+    if others:
+        notes.append(
+            "left out of the embedded explanation (not on the card's list of allowed elements, attributes and link "
+            "types): " + html.escape(", ".join(others[:20]))
+        )
     ext = re.findall(r"""(?<![\w-])src\s*=\s*["']?\s*((?:https?:)?//[^"'\s>]*)""", d, re.I)
     if ext:
         notes.append("external src in the explanation (network use is not allowed): " + html.escape(", ".join(ext[:5])))
