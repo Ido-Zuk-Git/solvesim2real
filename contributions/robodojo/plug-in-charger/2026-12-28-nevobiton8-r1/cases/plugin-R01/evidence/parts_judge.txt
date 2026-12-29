@@ -1,0 +1,8 @@
+as is: 3 of 3 succeed
+
+| push | pairs | success to failure | failure to success | changed seeds | |
+|---|---|---|---|---|---|
+| stiffness_only | 3 | 3 | 0 | 4, 9, 12 |  |
+| damping_only | 3 | 0 | 0 | none |  |
+
+0 of 9 runs were taken from earlier tests

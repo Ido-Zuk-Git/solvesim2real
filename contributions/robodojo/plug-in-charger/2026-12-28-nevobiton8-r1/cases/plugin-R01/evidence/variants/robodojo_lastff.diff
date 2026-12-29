@@ -1,0 +1,28 @@
+diff --git a/src/eval_client/eval_env.py b/src/eval_client/eval_env.py
+index 202eb5f..f5844b8 100644
+--- a/src/eval_client/eval_env.py
++++ b/src/eval_client/eval_env.py
+@@ -595,8 +595,12 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
+                 if key_name in control_info.keys():
+                     position = control_info[key_name]["position"]
+                     current_position = self.robot_manager.get_joint(robot, env_idx_list=[env_idx])[env_idx]
++                    # Judge's test: ramp from the last commanded target, as the gripper does below, not from the measured angle
++                    self._pjl_last = getattr(self, "_pjl_last", {})
++                    current_position = self._pjl_last.get((env_idx, key_name), current_position)
++                    self._pjl_last[(env_idx, key_name)] = list(position)
+                     if current_position is not None:
+-                        interp_count = int(np.floor(interpolation_nums * 0.8))
++                        interp_count = interpolation_nums - 1
+ 
+                         current_arr = np.array(current_position)
+                         target_arr = np.array(position)
+@@ -608,6 +612,9 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
+ 
+                         for i in range(interp_count, interpolation_nums):
+                             control_info_list[i][key_name]["position"] = target_arr.tolist()
++                        slope = (target_arr - current_arr) / (interpolation_nums * 0.004)
++                        for i in range(interpolation_nums):
++                            control_info_list[i][key_name]["velocity"] = slope.tolist()
+ 
+                 key_name = self.robot_manager.process_name(robot.gripper_name)
+                 if key_name in control_info.keys() and robot.ee_type == "gripper":

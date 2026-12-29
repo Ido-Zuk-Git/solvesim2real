@@ -1,0 +1,30 @@
+{
+ "simulator": "IsaacLab",
+ "repo": "https://github.com/yuechen0614/IsaacLab.git",
+ "branch": "main",
+ "commit": "afca7b09d60d8beb9c1cb28b43066499940b969b",
+ "commit_date": "2026-04-10",
+ "engine": "PhysX",
+ "engine_version": "107.3.26",
+ "engine_isaacsim": "5.1.0",
+ "engine_in_export": false,
+ "device": "cuda:0",
+ "deterministic": true,
+ "python": "sim/env-afca7b09d60d/bin/python",
+ "clone": "sim/IsaacLab",
+ "baseline": "sim/baseline-afca7b09d60d.json",
+ "companions": [
+  {
+   "name": "RoboDojo",
+   "repo": "https://github.com/RoboDojo-Benchmark/RoboDojo",
+   "branch": "main",
+   "commit": "c178b386181aba4caeed02c4b64d7df7d8401a38",
+   "clone": "sim/RoboDojo"
+  }
+ ],
+ "assets": {
+  "path": "pjl/fixes/plugin-F01/runs/assets",
+  "repo": "https://huggingface.co/datasets/RoboDojo-Benchmark/RoboDojo",
+  "commit": "7289160159f99f9a65d3dc56921b053e14676326"
+ }
+}

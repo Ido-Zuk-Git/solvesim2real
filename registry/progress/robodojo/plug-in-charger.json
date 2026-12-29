@@ -1,0 +1,598 @@
+{
+  "schema_version": 2,
+  "benchmark": "robodojo",
+  "case": "plug-in-charger",
+  "scene": null,
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-28-nevobiton8-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.6.0",
+        "commit": "9d5240ac34efe3527e11185fe2a6eba01abf4b72"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "nevobiton8",
+      "status": "finished",
+      "started": "2026-12-28T19:02:22Z",
+      "updated": "2026-12-29T09:45:48Z",
+      "simulator": {
+        "name": "IsaacLab",
+        "version": "2.3.2",
+        "repo": "https://github.com/yuechen0614/IsaacLab.git",
+        "branch": "main",
+        "commit": "afca7b09d60d8beb9c1cb28b43066499940b969b",
+        "commit_date": "2026-04-10",
+        "engine": "PhysX",
+        "engine_version": "107.3.26",
+        "python": "3.11.18"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-28T19:02:22Z",
+          "ended": "2026-12-28T22:47:15Z",
+          "duration_s": 13492.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-28T19:02:22Z",
+              "end": "2026-12-28T22:47:15Z",
+              "duration_s": 13492.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-28T22:48:51Z",
+          "ended": "2026-12-29T00:19:52Z",
+          "duration_s": 5461.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-28T22:48:51Z",
+              "end": "2026-12-29T00:19:52Z",
+              "duration_s": 5461.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "plugin-R01",
+          "status": "done",
+          "started": "2026-12-29T00:20:25Z",
+          "ended": "2026-12-29T01:34:25Z",
+          "duration_s": 4439.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T00:20:25Z",
+              "end": "2026-12-29T01:34:25Z",
+              "duration_s": 4439.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "plugin-R01",
+          "status": "done",
+          "started": "2026-12-29T01:35:26Z",
+          "ended": "2026-12-29T02:04:53Z",
+          "duration_s": 1766.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T01:35:26Z",
+              "end": "2026-12-29T02:04:53Z",
+              "duration_s": 1766.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "plugin-R01",
+          "status": "done",
+          "started": "2026-12-29T02:05:27Z",
+          "ended": "2026-12-29T02:16:26Z",
+          "duration_s": 659.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T02:05:27Z",
+              "end": "2026-12-29T02:16:26Z",
+              "duration_s": 659.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "plugin-R01",
+          "status": "done",
+          "started": "2026-12-29T02:17:29Z",
+          "ended": "2026-12-29T03:32:29Z",
+          "duration_s": 4500.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T02:17:29Z",
+              "end": "2026-12-29T03:32:29Z",
+              "duration_s": 4500.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "plugin-R01",
+          "status": "done",
+          "started": "2026-12-29T05:04:51Z",
+          "ended": "2026-12-29T05:05:36Z",
+          "duration_s": 45.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T05:04:51Z",
+              "end": "2026-12-29T05:05:36Z",
+              "duration_s": 45.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "plugin-R01",
+          "status": "done",
+          "started": "2026-12-29T05:05:37Z",
+          "ended": "2026-12-29T06:48:07Z",
+          "duration_s": 6150.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T05:05:37Z",
+              "end": "2026-12-29T06:48:07Z",
+              "duration_s": 6150.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "plugin-R01",
+          "status": "done",
+          "started": "2026-12-29T06:48:46Z",
+          "ended": "2026-12-29T07:41:28Z",
+          "duration_s": 3162.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "return",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T06:48:46Z",
+              "end": "2026-12-29T07:41:28Z",
+              "duration_s": 3162.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "plugin-R01",
+          "status": "done",
+          "started": "2026-12-29T07:42:43Z",
+          "ended": "2026-12-29T08:57:37Z",
+          "duration_s": 4493.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T07:42:43Z",
+              "end": "2026-12-29T08:57:37Z",
+              "duration_s": 4493.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "plugin-R01",
+          "status": "done",
+          "started": "2026-12-29T08:58:44Z",
+          "ended": "2026-12-29T09:45:48Z",
+          "duration_s": 2823.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T08:58:44Z",
+              "end": "2026-12-29T09:45:48Z",
+              "duration_s": 2823.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "plugin-R01",
+          "status": "done",
+          "started": "2026-12-29",
+          "ended": "2026-12-29",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 1,
+          "finding": "plugin-R01",
+          "status": "done",
+          "started": "2026-12-29",
+          "ended": "2026-12-29",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "plugin-R01",
+          "title": "Benchmark's robot arm is 29 times stiffer than its maker sets the real one, which hides the arm's lag and swing",
+          "claim": "The simulated ARX X5 arm is 29 times stiffer and 40 times more damped at the shoulder than its maker sets the real arm, so it plugs in a charger that the maker's settings miss.",
+          "status": "sent",
+          "explanation": "contributions/robodojo/plug-in-charger/2026-12-28-nevobiton8-r1/cases/plugin-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robodojo/plug-in-charger/2026-12-28-nevobiton8-r1/fixes/plugin-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": null,
+            "finding_real": true,
+            "finding_date": "2026-12-29",
+            "correction_ok": true,
+            "correction_date": "2026-12-29",
+            "note": null
+          },
+          "correction": {
+            "id": "plugin-F01",
+            "status": "approved",
+            "diff": "contributions/robodojo/plug-in-charger/2026-12-28-nevobiton8-r1/fixes/plugin-F01/send.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes; returned once before"
+            },
+            "cost_pct": 0.6,
+            "level": "The cause is two numbers in the robot description that every X5 task loads, `env/robot_manager/robot_config/x5.py` lines 42 and 43."
+          },
+          "upstream_pr": {
+            "url": "https://github.com/RoboDojo-Benchmark/RoboDojo/pull/130",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "nevobiton8",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robodojo/plug-in-charger/2026-12-28-nevobiton8-r1/cases/plugin-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robodojo/plug-in-charger/2026-12-28-nevobiton8-r1/cases/plugin-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robodojo/plug-in-charger/2026-12-28-nevobiton8-r1/fixes/plugin-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robodojo/plug-in-charger/2026-12-28-nevobiton8-r1/fixes/plugin-F01/fix_review.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "The X5 arm's joint drives are far stiffer than the real motors can be commanded"
+        },
+        {
+          "id": "C02",
+          "title": "The outlet has no spring contacts: a plug goes in and stays in without any force"
+        },
+        {
+          "id": "C03",
+          "title": "The gripper's two fingers move independently"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "The X5 arm's joint drives are far stiffer than the real motors can be commanded",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 stiffness 4400 N m/rad on all six joints",
+              "P2 damping 40 N m s/rad on all six joints"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "The outlet has no spring contacts: a plug goes in and stays in without any force",
+            "rank": 2,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "The gripper's two fingers move independently",
+            "rank": 3,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "plugin-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "wrong parameter",
+            "bug_location": "sim/RoboDojo/env/robot_manager/robot_config/x5.py:42; sim/RoboDojo/env/robot_manager/robot_config/x5.py:43",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base yes"
+          }
+        ],
+        "fixes": [
+          {
+            "id": "plugin-F01",
+            "case": "plugin-R01",
+            "status": "approved",
+            "level": "The cause is two numbers in the robot description that every X5 task loads, `env/robot_manager/robot_config/x5.py` lines 42 and 43.",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": true,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/robodojo/plug-in-charger/2026-12-28-nevobiton8-r1",
+      "note": "After the ruling the orchestrator corrected explanation.html, with the Judge's own measurements: step 6 (the plug strikes during the fast descent because the arm lags, not because an earlier swing had not died out) and the lines on a slower controller, which was run later with the fix. The paragraph on contact in the pull request text was added after the review, from the Reviewer's remark. No code changed."
+    }
+  ]
+}

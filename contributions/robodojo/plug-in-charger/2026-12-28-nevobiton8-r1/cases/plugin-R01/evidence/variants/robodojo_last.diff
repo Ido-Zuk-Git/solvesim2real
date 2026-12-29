@@ -1,0 +1,15 @@
+diff --git a/src/eval_client/eval_env.py b/src/eval_client/eval_env.py
+index 202eb5f..165e23c 100644
+--- a/src/eval_client/eval_env.py
++++ b/src/eval_client/eval_env.py
+@@ -595,6 +595,10 @@ def create_eval_env(config, app, resume_state=None, **kwargs):
+                 if key_name in control_info.keys():
+                     position = control_info[key_name]["position"]
+                     current_position = self.robot_manager.get_joint(robot, env_idx_list=[env_idx])[env_idx]
++                    # Judge's test: ramp from the last commanded target, as the gripper does below, not from the measured angle
++                    self._pjl_last = getattr(self, "_pjl_last", {})
++                    current_position = self._pjl_last.get((env_idx, key_name), current_position)
++                    self._pjl_last[(env_idx, key_name)] = list(position)
+                     if current_position is not None:
+                         interp_count = int(np.floor(interpolation_nums * 0.8))
+ 

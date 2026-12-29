@@ -1,0 +1,5 @@
+pose: pjl/cases/plugin-R01/runs/as_is, right arm, end of approach, q = [-0.089, 1.759, 1.355, -1.167, -0.0, -0.538]
+I (kg m2), joints 1-6: [0.2037, 0.2626, 0.1604, 0.0285, 0.0148, 0.0106]
+as shipped: damping ratio [0.668, 0.588, 0.753, 1.787, 2.477, 2.928]; frequency (Hz) [23.39, 20.6, 26.36, 62.56, 86.74, 102.52]; time in which an error falls to 37 % (s) [0.0102, 0.0131, 0.008, 0.0083, 0.0087, 0.0088]
+ARX library: damping ratio [0.09, 0.08, 0.102, 0.335, 0.657, 1.535]; frequency (Hz) [4.32, 3.8, 4.87, 6.67, 6.54, 4.89]; time in which an error falls to 37 % (s) [0.4075, 0.5252, 0.3207, 0.0712, 0.037, 0.0879]
+motor maximum (500, 5): damping ratio [0.248, 0.218, 0.279, 0.663, 0.919, 1.086]; frequency (Hz) [7.88, 6.94, 8.89, 21.09, 29.24, 34.56]; time in which an error falls to 37 % (s) [0.0815, 0.105, 0.0641, 0.0114, 0.0059, 0.0069]
