@@ -1,0 +1,109 @@
+diff --git a/robocasa/environments/kitchen/kitchen.py b/robocasa/environments/kitchen/kitchen.py
+index f7f50935..987da448 100644
+--- a/robocasa/environments/kitchen/kitchen.py
++++ b/robocasa/environments/kitchen/kitchen.py
+@@ -639,6 +639,10 @@ class Kitchen(ManipulationEnv, metaclass=KitchenEnvMeta):
+             enable_multiccd=True,
+             enable_sleeping_islands=False,
+         )
++        # the task merges the bodies and assets of fixtures, but not their actuators
++        for fxtr in self.fixtures.values():
++            if isinstance(fxtr, Fridge):
++                self.model.actuator.extend(fxtr.door_seals)
+ 
+     def _load_model(self, attempt_num=1):
+         """
+diff --git a/robocasa/models/fixtures/fridge.py b/robocasa/models/fixtures/fridge.py
+index ba86b8be..2e7fc3f0 100644
+--- a/robocasa/models/fixtures/fridge.py
++++ b/robocasa/models/fixtures/fridge.py
+@@ -1,9 +1,21 @@
++import xml.etree.ElementTree as ET
++
+ import numpy as np
+ from robocasa.models.fixtures import Fixture
+ import robosuite.utils.transform_utils as T
+ from robocasa.utils.object_utils import obj_inside_of, get_fixture_to_point_rel_offset
+ from robosuite.utils.mjcf_utils import string_to_array as s2a
+ 
++# Mass of an empty refrigerator door per area of its front [kg/m^2]: 13.45 kg for 1.276 x 0.695 m
++# (Kapadia et al., IJRTE 8(2), 2019)
++DOOR_MASS_PER_AREA = 15.2
++# Pressure that holds a closed door shut [Pa]: suction of the cold interior and magnetic gasket together. With it the
++# median door in the assets needs 25 N at the handle to open, the median of 13 household appliances (Jain et al.,
++# BioRob 2010, Fig. 7). Doors differ: two doors of one new refrigerator need about 150 Pa (Kapadia et al., Tables 3, 4)
++SEAL_PRESSURE = 65.0
++# Opening at which the seal's pull has faded to zero [m]: about 4 degrees for a 0.7 m wide door (Jain et al., Fig. 1)
++SEAL_RANGE = 0.05
++
+ 
+ class Fridge(Fixture):
+     """
+@@ -16,6 +28,8 @@ class Fridge(Fixture):
+         super().__init__(
+             xml=xml, name=name, duplicate_collision_geoms=False, *args, **kwargs
+         )
++        self._set_door_physics()
++
+         self._fridge_door_joint_names = []
+         self._freezer_door_joint_names = []
+         self._drawer_joint_names = []
+@@ -36,6 +50,58 @@ class Fridge(Fixture):
+             reg_name for reg_name in self._regions.keys() if "freezer" in reg_name
+         ]
+ 
++    def _set_door_physics(self):
++        """
++        Gives each outer door (hinged door or pull-out freezer front) the mass of a real one of its size, and
++        creates the actuator that acts as its seal. The actuators are collected in self.door_seals, the
++        environment adds them to the model.
++        """
++        self.door_seals = []
++        for body in self._obj.findall("body"):
++            joint = body.find("joint")
++            if joint is None or not joint.get("name").endswith("door_joint"):
++                continue
++
++            geoms = [g for g in body.iter("geom") if g.get("group") == "0"]
++            volume, low, high = 0, np.inf, -np.inf
++            for geom in geoms:
++                pos, size = s2a(geom.get("pos")), s2a(geom.get("size"))
++                if geom.get("type") == "cylinder":
++                    volume += 2 * np.pi * size[0] ** 2 * size[1]
++                    size = size[[0, 0, 1]]
++                else:
++                    volume += 8 * np.prod(size)
++                quat = T.convert_quat(s2a(geom.get("quat", "1 0 0 0")), to="xyzw")
++                extent = np.abs(T.quat2mat(quat)) @ size
++                low, high = np.minimum(low, pos - extent), np.maximum(
++                    high, pos + extent
++                )
++            width, _, height = high - low
++
++            area = width * height
++            density = DOOR_MASS_PER_AREA * area / volume
++            for geom in geoms:
++                geom.set("density", str(density))
++
++            if joint.get("type") == "hinge":
++                # torque about the hinge
++                pull = SEAL_PRESSURE * area * width / 2
++                fade = SEAL_RANGE / width
++            else:
++                pull = SEAL_PRESSURE * area
++                fade = SEAL_RANGE
++            self.door_seals.append(
++                ET.Element(
++                    "general",
++                    name=joint.get("name") + "_seal",
++                    joint=joint.get("name"),
++                    gainprm="0",
++                    biastype="affine",
++                    biasprm=f"{-pull} {pull / fade} 0",
++                    forcerange=f"{-pull} 0",
++                )
++            )
++
+     def get_reset_regions(
+         self,
+         env,

@@ -1,0 +1,4 @@
+p for a 25 N median: 65.0 Pa
+p that fits Kapadia's doors: [158, 148, 151, 141] Pa, mean 150
+p = 65 Pa: 83 hinged doors, N at the handle 14.0 / 25.0 / 37.1 | N at the latch edge 9.6 / 20.6 / 31.3 | above 66.7 N at the edge: 0 | torque N m 3.2 / 7.6 / 26.2 | 48 pull-out fronts, N 11.9 / 24.8 / 42.6 | Kapadia's doors, N at the edge [28.8, 11.5]
+p = 150 Pa: 83 hinged doors, N at the handle 28.0 / 54.2 / 83.9 | N at the latch edge 22.1 / 47.5 / 72.3 | above 66.7 N at the edge: 3 | torque N m 7.4 / 17.6 / 60.5 | 48 pull-out fronts, N 26.2 / 56.0 / 97.0 | Kapadia's doors, N at the edge [66.5, 26.5]

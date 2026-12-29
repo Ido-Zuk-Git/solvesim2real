@@ -1,0 +1,74 @@
+diff --git a/robocasa/environments/kitchen/kitchen.py b/robocasa/environments/kitchen/kitchen.py
+index f7f50935..940493c4 100644
+--- a/robocasa/environments/kitchen/kitchen.py
++++ b/robocasa/environments/kitchen/kitchen.py
+@@ -639,6 +639,21 @@ class Kitchen(ManipulationEnv, metaclass=KitchenEnvMeta):
+             enable_multiccd=True,
+             enable_sleeping_islands=False,
+         )
++        # door seals: a closing torque that fades linearly to zero over the first few degrees of opening
++        for fxtr in self.fixtures.values():
++            for joint, torque, angle in getattr(fxtr, "door_seals", []):
++                self.model.actuator.append(
++                    ET.Element(
++                        "general",
++                        name=joint + "_seal",
++                        joint=joint,
++                        gainprm="0",
++                        biastype="affine",
++                        biasprm=f"{-torque} {torque / angle} 0",
++                        forcelimited="true",
++                        forcerange=f"{-torque} 0",
++                    )
++                )
+ 
+     def _load_model(self, attempt_num=1):
+         """
+diff --git a/robocasa/models/fixtures/fridge.py b/robocasa/models/fixtures/fridge.py
+index ba86b8be..8526a6ac 100644
+--- a/robocasa/models/fixtures/fridge.py
++++ b/robocasa/models/fixtures/fridge.py
+@@ -4,6 +4,11 @@ import robosuite.utils.transform_utils as T
+ from robocasa.utils.object_utils import obj_inside_of, get_fixture_to_point_rel_offset
+ from robosuite.utils.mjcf_utils import string_to_array as s2a
+ 
++# Pull at the handle that breaks a closed door free, hinge friction included [N]: median of 13 household
++# refrigerators and freezers (Jain et al., BioRob 2010, Fig. 7); it fades within about 4 degrees (Fig. 1).
++DOOR_OPENING_FORCE = 25
++DOOR_SEAL_ANGLE = 0.07
++
+ 
+ class Fridge(Fixture):
+     """
+@@ -16,6 +21,7 @@ class Fridge(Fixture):
+         super().__init__(
+             xml=xml, name=name, duplicate_collision_geoms=False, *args, **kwargs
+         )
++        self._add_door_seals()
+         self._fridge_door_joint_names = []
+         self._freezer_door_joint_names = []
+         self._drawer_joint_names = []
+@@ -36,6 +42,23 @@ class Fridge(Fixture):
+             reg_name for reg_name in self._regions.keys() if "freezer" in reg_name
+         ]
+ 
++    def _hinged_doors(self):
++        """(body, joint) of every door that turns about a vertical hinge"""
++        for body in self.worldbody.iter("body"):
++            for joint in body.findall("joint"):
++                if joint.get("type") == "hinge" and abs(s2a(joint.get("axis"))[2]) > 0.9:
++                    yield body, joint
++
++    def _add_door_seals(self):
++        """(joint, closing torque when shut, angle at which it has faded) of each door's seal; Kitchen adds them to the model."""
++        self.door_seals = []
++        for body, joint in self._hinged_doors():
++            hinge = s2a(joint.get("pos"))[:2]
++            handles = [g for g in body.findall("geom") if "handle" in (g.get("name") or "")]
++            arm = max((np.linalg.norm(s2a(g.get("pos"))[:2] - hinge) for g in handles), default=0.5)
++            torque = DOOR_OPENING_FORCE * arm - float(joint.get("frictionloss", 0))
++            self.door_seals.append((joint.get("name"), torque, DOOR_SEAL_ANGLE))
++
+     def get_reset_regions(
+         self,
+         env,

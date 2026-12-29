@@ -1,0 +1,19 @@
+diff --git a/robocasa/models/fixtures/fridge.py b/robocasa/models/fixtures/fridge.py
+index ba86b8be..c2a1ac2a 100644
+--- a/robocasa/models/fixtures/fridge.py
++++ b/robocasa/models/fixtures/fridge.py
+@@ -16,6 +16,14 @@ class Fridge(Fixture):
+         super().__init__(
+             xml=xml, name=name, duplicate_collision_geoms=False, *args, **kwargs
+         )
++        # harmless control: hinge friction and door density moved by 5 %
++        for body in self.worldbody.iter("body"):
++            for joint in body.findall("joint"):
++                if joint.get("type") == "hinge":
++                    joint.set("frictionloss", "1.05")
++                    for g in body.iter("geom"):
++                        if g.get("group") == "0" or g.get("class") == "collision":
++                            g.set("density", "1050")
+         self._fridge_door_joint_names = []
+         self._freezer_door_joint_names = []
+         self._drawer_joint_names = []

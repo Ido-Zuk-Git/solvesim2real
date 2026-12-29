@@ -1,0 +1,8 @@
+built nu 13 {'_freezer0_door_joint': 102.72, 'up_fridge_door_joint': 104.17}
+built nu 15 {'_freezer0_door_joint': 8.47, 'up_fridge_door_joint': 10.6}
+restored nu 13 {'_freezer0_door_joint': 553.15, 'up_fridge_door_joint': 260.46}
+steps ok
+restored with the as-is code, the same XML (first version's run, as-is code unchanged):
+built nu 13 {'_freezer0_door_joint': 102.72, 'up_fridge_door_joint': 104.17}
+restored nu 13 {'_freezer0_door_joint': 553.15, 'up_fridge_door_joint': 260.46}
+steps ok

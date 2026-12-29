@@ -1,0 +1,1 @@
+blocks listed twice: 20; volume in file 0.1068 m3, repeated 0.0066 m3, share 0.062; of 104.2 kg: 6.4 kg, without them 97.8 kg
