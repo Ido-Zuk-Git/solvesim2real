@@ -414,12 +414,12 @@
           },
           "upstream_pr": {
             "url": "https://github.com/ARISE-Initiative/robosuite/pull/890",
-            "state": null,
-            "created_at": null,
+            "state": "open",
+            "created_at": "2026-12-26T15:34:35Z",
             "merged_at": null,
             "closed_at": null,
-            "author": null,
-            "last_checked": null
+            "author": "morenoraf",
+            "last_checked": "2026-12-28T13:17:48Z"
           },
           "contributor": "morenoraf",
           "links": [
