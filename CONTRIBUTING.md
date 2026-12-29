@@ -89,8 +89,9 @@ A maintainer merges pull requests. For the contributors listed in [`.github/auto
 a pull request that only adds a run is merged by `.github/workflows/auto-merge.yml` once its checks pass; the rules
 are at the top of [`tools/auto_merge.py`](tools/auto_merge.py). In short: one new run of your own, from your own
 fork, on a case where nobody else's run is active; every upstream PR in it belongs to this finding only; and a
-finding a human verified has its upstream PR. Everything else waits for a maintainer: a change to a merged run,
-a tool, a framework or the site. When results of a listed contributor are held back, a comment says why.
+finding a human verified has its upstream PR, unless its correction was rejected and there is none to send.
+Everything else waits for a maintainer: a change to a merged run, a tool, a framework or the site. When results of
+a listed contributor are held back, a comment says why.
 After the merge, your own older claim issue for the case is closed too. When a maintainer merges by hand, only a
 claim named as `Closes #N` in the pull request is closed.
 The checks do not judge the physics, and a merged run is not in `registry/vouched.json` until a maintainer read it.

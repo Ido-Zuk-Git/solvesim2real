@@ -15,7 +15,7 @@ waits for a maintainer, as before.
  - merged with the present main it passes tools/validate.py, tools/check_ownership.py, tools/check_upstream.py and a site
    build, all run from this checkout (main), never from the pull request: its files are only read;
  - it adds one new run; nobody else has an active run on the case; no upstream PR in it belongs to another finding; and
-   a finding that a human verified has its upstream PR;
+   a finding that a human verified has its upstream PR, or its correction was rejected (then there is none to send);
  - fewer than `per_day` pull requests of the author were merged in the last 24 hours.
 A listed contributor's results that fail one of the last three points get one comment that says why.  `act` runs in a job
 of its own, the only one that can write; it merges the exact commit that was checked, and only while main has not moved.
@@ -144,6 +144,13 @@ def pr_key(url: object) -> str:
     return str(url).strip().lower().rstrip("/")
 
 
+def correction_rejected(finding: dict[str, Any]) -> bool:
+    """The framework's review rejected the correction, so there is nothing to send upstream. Both fields must say so:
+    tools/validate.py does not compare them."""
+    correction = finding.get("correction") or {}
+    return finding.get("status") == "correction_rejected" and correction.get("status") == "rejected"
+
+
 def run_problems(
     base: dict[str, str | None],
     head: dict[str, str | None],
@@ -187,7 +194,7 @@ def run_problems(
             out.append(f"finding {f.get('id')}: {url} already belongs to another finding")
         if url:
             used.add(pr_key(url))
-        elif (f.get("human_verification") or {}).get("finding_real") is True:
+        elif (f.get("human_verification") or {}).get("finding_real") is True and not correction_rejected(f):
             out.append(f"finding {f.get('id')} is recorded as verified by a human and has no upstream PR")
     return out, key
 
