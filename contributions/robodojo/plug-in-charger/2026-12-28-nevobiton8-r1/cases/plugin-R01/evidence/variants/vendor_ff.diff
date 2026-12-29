@@ -1,0 +1,33 @@
+diff --git a/source/isaaclab/isaaclab/assets/articulation/articulation.py b/source/isaaclab/isaaclab/assets/articulation/articulation.py
+index b67ded15a..fcb82cd59 100644
+--- a/source/isaaclab/isaaclab/assets/articulation/articulation.py
++++ b/source/isaaclab/isaaclab/assets/articulation/articulation.py
+@@ -1098,6 +1098,9 @@ class Articulation(AssetBase):
+         if env_ids != slice(None) and joint_ids != slice(None):
+             env_ids = env_ids[:, None]
+         # set targets
++        # velocity feed-forward: slope of the position targets, which arrive every 0.04 s (25 Hz)
++        if torch.as_tensor(target).shape[-1] == 6:
++            self._pjl_slope = (target - self._data.joint_pos_target[env_ids, joint_ids]) / 0.04
+         self._data.joint_pos_target[env_ids, joint_ids] = target
+ 
+     def set_joint_velocity_target(
+@@ -1122,6 +1125,8 @@ class Articulation(AssetBase):
+         if env_ids != slice(None) and joint_ids != slice(None):
+             env_ids = env_ids[:, None]
+         # set targets
++        if torch.as_tensor(target).shape[-1] == 6:
++            target = self._pjl_slope
+         self._data.joint_vel_target[env_ids, joint_ids] = target
+ 
+     def set_joint_effort_target(
+@@ -1756,6 +1761,9 @@ class Articulation(AssetBase):
+             )
+             # store actuator group
+             self.actuators[actuator_name] = actuator
++            if actuator_name == "arm":
++                actuator.stiffness[:] = torch.tensor([150.0, 150.0, 150.0, 50.0, 25.0, 10.0], device=self.device)
++                actuator.damping[:] = torch.tensor([1.0, 1.0, 1.0, 0.8, 0.8, 1.0], device=self.device)
+             # set the passed gains and limits into the simulation
+             if isinstance(actuator, ImplicitActuator):
+                 self._has_implicit_actuators = True

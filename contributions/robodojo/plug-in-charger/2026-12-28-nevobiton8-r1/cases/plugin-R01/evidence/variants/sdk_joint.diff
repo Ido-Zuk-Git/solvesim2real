@@ -1,0 +1,14 @@
+diff --git a/source/isaaclab/isaaclab/assets/articulation/articulation.py b/source/isaaclab/isaaclab/assets/articulation/articulation.py
+index b67ded15a..cebe4ca0b 100644
+--- a/source/isaaclab/isaaclab/assets/articulation/articulation.py
++++ b/source/isaaclab/isaaclab/assets/articulation/articulation.py
+@@ -1756,6 +1756,9 @@ class Articulation(AssetBase):
+             )
+             # store actuator group
+             self.actuators[actuator_name] = actuator
++            if actuator_name == "arm":
++                actuator.stiffness[:] = torch.tensor([80.0, 70.0, 70.0, 30.0, 30.0, 20.0], device=self.device)
++                actuator.damping[:] = torch.tensor([2.0, 2.0, 2.0, 1.0, 1.0, 0.7], device=self.device)
+             # set the passed gains and limits into the simulation
+             if isinstance(actuator, ImplicitActuator):
+                 self._has_implicit_actuators = True

@@ -1,0 +1,12 @@
+episode_0            joint 2:  3 stops, swing left: median 0.0039 largest 0.0040 rad
+episode_0            joint 3:  1 stops, swing left: median 0.0037 largest 0.0037 rad
+episode_1            joint 2:  2 stops, swing left: median 0.0029 largest 0.0040 rad
+episode_1            joint 3:  1 stops, swing left: median 0.0058 largest 0.0058 rad
+episode_2            joint 2:  1 stops, swing left: median 0.0034 largest 0.0034 rad
+episode_2            joint 3:  4 stops, swing left: median 0.0038 largest 0.0047 rad
+insert_tubes         joint 2:  2 stops, swing left: median 0.0041 largest 0.0063 rad
+insert_tubes         joint 3:  6 stops, swing left: median 0.0018 largest 0.0052 rad
+pack_and_pour_fruit  joint 2:  7 stops, swing left: median 0.0040 largest 0.0047 rad
+pack_and_pour_fruit  joint 3: 11 stops, swing left: median 0.0029 largest 0.0070 rad
+store_in_safe        joint 2: 13 stops, swing left: median 0.0040 largest 0.0059 rad
+store_in_safe        joint 3: 13 stops, swing left: median 0.0032 largest 0.0060 rad
