@@ -627,9 +627,11 @@ class AutoMerge(unittest.TestCase):
                 "findings": list(findings),
             }
 
-        def find(u=None, real=None):
+        def find(u=None, real=None, status="verified", correction=None):
             return {
                 "id": "f",
+                "status": status,
+                "correction": {"status": correction} if correction else None,
                 "upstream_pr": {"url": u} if u else None,
                 "human_verification": {"finding_real": real},
             }
@@ -652,6 +654,18 @@ class AutoMerge(unittest.TestCase):
         )
         self.assertIn("already on main", problems({p: None}, {p: rec(run_("r1"))}, folder=True))
         self.assertIn("no upstream PR", problems({p: None}, {p: rec(run_("r1", findings=[find(None, True)]))}))
+        gone = find(None, True, "correction_rejected", "rejected")  # nothing to send upstream
+        self.assertEqual(problems({p: None}, {p: rec(run_("r1", findings=[gone]))}), "")
+        for status, correction in (
+            ("correction_rejected", None),
+            ("correction_rejected", "approved"),
+            ("correcting", "rejected"),
+            ("held", "approved"),
+            ("awaiting_send", "approved"),
+        ):
+            with self.subTest(status=status, correction=correction):
+                waits = find(None, True, status, correction)
+                self.assertIn("no upstream PR", problems({p: None}, {p: rec(run_("r1", findings=[gone, waits]))}))
         other = rec(run_("r9", "eve", findings=[find(url.upper().replace("HTTPS", "https") + "/", True)]), case="d")
         self.assertIn(
             "another finding", problems({p: None, q: other}, {p: rec(run_("r1", findings=[find(url, True)])), q: other})
