@@ -1,0 +1,21 @@
+observations of Wipe (default settings):
+  robot0_joint_pos (7,)
+  robot0_joint_pos_cos (7,)
+  robot0_joint_pos_sin (7,)
+  robot0_joint_vel (7,)
+  robot0_joint_acc (7,)
+  robot0_eef_pos (3,)
+  robot0_eef_quat (4,)
+  robot0_eef_quat_site (4,)
+  robot0_gripper_qpos (0,)
+  robot0_gripper_qvel (0,)
+  robot0_contact ()
+  proportion_wiped ()
+  wipe_radius ()
+  wipe_centroid (3,)
+  gripper_to_wipe_centroid (3,)
+  robot0_proprio-state (47,)
+  object-state (8,)
+names with 'force' or 'torque': none
+table_collision friction [0.03, 0.005, 0.0001], priority 0
+pad geoms that can touch: 35, sliding friction [0.001], priority [0]
