@@ -1,0 +1,99 @@
+Bench (nut and bolt alone, one scene per test, all variants side by side; scripts/bench.sh, bench_make.py option mass). Columns per push: passed through / > 3 mm deeper than the turning explains / ends beside the bolt. handF = 2 kg plate pushed with F N.
+
+== design: contact set-up of the fix, nut mass 50 g to 1 kg, 16 / 24 / 32 iterations (seeds 401 hand, 402 abrupt push at 16)
+## hand16 exit 0 physx_errors 0
+RESULT m50                    0N:0/0/0of1 hand10N:7/3/0of24 hand20N:9/6/0of24 hand40N:14/8/0of24 hand80N:23/22/0of24 hand160N:24/21/0of24 hand320N:24/21/0of24 maxdepth 20.0
+RESULT m200                   0N:0/0/0of1 hand10N:0/0/4of24 hand20N:0/0/5of24 hand40N:0/0/9of24 hand80N:1/0/12of24 hand160N:2/0/15of24 hand320N:4/1/17of24 maxdepth 7.4
+RESULT m500                   0N:0/0/0of1 hand10N:0/0/3of24 hand20N:0/0/6of24 hand40N:0/0/10of24 hand80N:0/0/14of24 hand160N:0/0/15of24 hand320N:1/1/17of24 maxdepth 10.8
+RESULT m1000                  0N:0/0/0of1 hand10N:0/0/5of24 hand20N:0/0/5of24 hand40N:0/0/6of24 hand80N:0/0/10of24 hand160N:0/0/13of24 hand320N:0/0/17of24 maxdepth 3.4
+## hand32 exit 0 physx_errors 0
+RESULT m50                    0N:0/0/0of1 hand10N:1/0/5of24 hand20N:1/0/7of24 hand40N:3/1/8of24 hand80N:2/1/13of24 hand160N:2/1/19of24 hand320N:5/3/19of24 maxdepth 12.2
+RESULT m200                   0N:0/0/0of1 hand10N:0/0/6of24 hand20N:0/0/9of24 hand40N:0/0/12of24 hand80N:0/0/16of24 hand160N:0/0/19of24 hand320N:3/3/18of24 maxdepth 11.4
+RESULT m500                   0N:0/0/0of1 hand10N:0/0/3of24 hand20N:0/0/5of24 hand40N:0/0/5of24 hand80N:0/0/6of24 hand160N:0/0/6of24 hand320N:1/0/7of24 maxdepth 4.0
+RESULT m1000                  0N:0/0/0of1 hand10N:0/0/4of24 hand20N:0/0/4of24 hand40N:0/0/3of24 hand80N:0/0/5of24 hand160N:0/0/4of24 hand320N:0/0/6of24 maxdepth 3.3
+## hand24 exit 0 physx_errors 0
+RESULT m50                    0N:0/0/0of1 hand10N:0/0/8of24 hand20N:3/2/8of24 hand40N:9/6/4of24 hand80N:11/5/6of24 hand160N:19/12/5of24 hand320N:23/14/1of24 maxdepth 20.3
+RESULT m200                   0N:0/0/0of1 hand10N:0/0/7of24 hand20N:0/0/11of24 hand40N:0/0/16of24 hand80N:0/0/14of24 hand160N:1/1/17of24 hand320N:1/1/17of24 maxdepth 10.8
+RESULT m500                   0N:0/0/0of1 hand10N:0/0/6of24 hand20N:0/0/5of24 hand40N:0/0/8of24 hand80N:0/0/8of24 hand160N:0/0/17of24 hand320N:0/0/18of24 maxdepth 3.3
+RESULT m1000                  0N:0/0/0of1 hand10N:0/0/4of24 hand20N:0/0/2of24 hand40N:0/0/5of24 hand80N:0/0/4of24 hand160N:0/0/6of24 hand320N:0/0/9of24 maxdepth 3.3
+## abr16 exit 0 physx_errors 0
+RESULT m50                    0N:0/0/4of48 hand40N:13/9/0of24 hand160N:24/23/0of24 hand320N:24/24/0of24 maxdepth 19.4
+RESULT m200                   0N:1/0/3of48 hand40N:1/0/4of24 hand160N:4/1/15of24 hand320N:9/3/12of24 maxdepth 9.6
+RESULT m500                   0N:0/0/3of48 hand40N:0/0/7of24 hand160N:0/0/16of24 hand320N:2/1/19of24 maxdepth 10.8
+RESULT m1000                  0N:0/0/4of48 hand40N:0/0/9of24 hand160N:0/0/12of24 hand320N:1/1/17of24 maxdepth 10.2
+
+== earlier design of this round, x10 (500 g), seeds 501-506, all at 16 iterations: shipped; fix50g = contact set-up alone; fix = 500 g
+## drop503 exit 0 physx_errors 0
+RESULT shipped                0N:9/1/19of144 maxdepth 12.7
+RESULT fix50g                 0N:0/0/28of144 maxdepth 3.3
+RESULT fix                    0N:0/0/34of144 maxdepth 3.4
+## free501 exit 0 physx_errors 0
+RESULT shipped                0N:5/2/9of144 maxdepth 11.4
+RESULT fix50g                 0N:0/0/7of144 maxdepth 3.7
+RESULT fix                    0N:0/0/6of144 maxdepth 3.9
+## free502 exit 0 physx_errors 0
+RESULT shipped                0N:3/1/11of144 maxdepth 11.5
+RESULT fix50g                 0N:0/0/6of144 maxdepth 3.8
+RESULT fix                    0N:1/0/7of144 maxdepth 4.3
+## hand505 exit 0 physx_errors 0
+RESULT shipped                0N:0/0/0of1 hand10N:9/7/0of24 hand20N:13/11/0of24 hand40N:22/21/0of24 hand80N:24/24/0of24 hand160N:24/23/0of24 hand320N:24/23/0of24 maxdepth 20.9
+RESULT fix50g                 0N:0/0/1of1 hand10N:7/3/0of24 hand20N:8/5/0of24 hand40N:12/8/0of24 hand80N:23/13/0of24 hand160N:24/21/0of24 hand320N:24/22/0of24 maxdepth 20.8
+RESULT fix                    0N:0/0/1of1 hand10N:0/0/3of24 hand20N:0/0/6of24 hand40N:0/0/10of24 hand80N:0/0/14of24 hand160N:0/0/15of24 hand320N:1/1/17of24 maxdepth 10.8
+## push504 exit 0 physx_errors 0
+RESULT shipped                0N:0/0/0of1 20N:10/8/0of24 40N:9/8/0of24 80N:17/17/0of24 160N:23/23/0of24 320N:24/24/0of24 maxdepth 20.6
+RESULT fix50g                 0N:0/0/0of1 20N:2/1/5of24 40N:5/5/5of24 80N:12/11/0of24 160N:16/13/0of24 320N:24/20/0of24 maxdepth 13.4
+RESULT fix                    0N:0/0/0of1 20N:0/0/1of24 40N:0/0/5of24 80N:0/0/6of24 160N:3/0/4of24 320N:4/4/4of24 maxdepth 9.7
+## screw506 exit 0 physx_errors 0
+RESULT shipped                0N:0/0/0of1 maxdepth 20.4
+RESULT fix50g                 0N:0/0/0of1 maxdepth 11.2
+RESULT fix                    0N:0/0/0of1 maxdepth 6.9
+RESULT shipped                screwed 16of24 turns 2.05 depth 8.2 (max 29028.2) lead 2.96 [2.63,2.99]; then 300N: slip>1mm 16 max 12.12
+RESULT fix50g                 screwed 16of24 turns 2.27 depth 7.9 (max 36870.1) lead 2.96 [2.28,2.98]; then 300N: slip>1mm 4 max 3.12
+RESULT fix                    screwed 0of24 turns 0.02 depth 2.9 (max 16603.9) lead 0.00 [0.00,0.00]; then 300N: slip>1mm 0 max 0.00
+
+== the same x10 design, screwing with a stronger torque control (--gain, N m s; 0.002 in screw506), seed 507
+## g0.004 exit 0 physx_errors 0
+RESULT shipped                screwed 18of24 turns 2.69 depth 10.0 (max 15.7) lead 2.97 [2.89,3.00]; then 300N: slip>1mm 18 max 9.09
+RESULT fix50g                 screwed 18of24 turns 2.52 depth 8.8 (max 36387.7) lead 2.97 [2.96,2.98]; then 300N: slip>1mm 1 max 3.04
+RESULT fix                    screwed 5of24 turns 1.48 depth 6.7 (max 18193.9) lead 2.88 [2.75,2.96]; then 300N: slip>1mm 0 max 0.04
+## g0.01 exit 0 physx_errors 0
+RESULT shipped                screwed 0of24 turns 0.02 depth 33891.0 (max 39353.3) lead 0.00 [0.00,0.00]; then 300N: slip>1mm 0 max 0.00
+RESULT fix50g                 screwed 0of24 turns -0.02 depth 39145.0 (max 40413.5) lead 0.00 [0.00,0.00]; then 300N: slip>1mm 0 max 0.00
+RESULT fix                    screwed 10of24 turns 1.92 depth 7.6 (max 19166.3) lead 2.96 [2.38,2.97]; then 300N: slip>1mm 0 max 0.01
+## g0.02 exit 0 physx_errors 0
+RESULT shipped                screwed 0of24 turns -0.04 depth 32469.8 (max 38296.0) lead 0.00 [0.00,0.00]; then 300N: slip>1mm 0 max 0.00
+RESULT fix50g                 screwed 0of24 turns 0.01 depth 38690.2 (max 40762.8) lead 0.00 [0.00,0.00]; then 300N: slip>1mm 0 max 0.00
+RESULT fix                    screwed 17of24 turns 2.31 depth 8.0 (max 19014.1) lead 2.97 [2.83,2.98]; then 300N: slip>1mm 0 max 0.02
+
+== FINAL DESIGN (x5: 250 g), fresh seeds 601-606, 16 iterations: shipped; fix50g = contact set-up alone; fix = 250 g, as in the scene at a bolt. *_64it: 250 g and 64 iterations, as in the scene while a tool pushes hard (scripts/final_bench.sh)
+## drop603 exit 0 physx_errors 0
+RESULT shipped                0N:12/5/14of144 maxdepth 15.8
+RESULT fix50g                 0N:0/0/18of144 maxdepth 3.3
+RESULT fix                    0N:1/0/16of144 maxdepth 4.7
+## free601 exit 0 physx_errors 0
+RESULT shipped                0N:6/1/9of144 maxdepth 9.8
+RESULT fix50g                 0N:0/0/5of144 maxdepth 3.3
+RESULT fix                    0N:1/1/8of144 maxdepth 9.1
+## free602 exit 0 physx_errors 0
+RESULT shipped                0N:4/0/8of144 maxdepth 3.6
+RESULT fix50g                 0N:0/0/6of144 maxdepth 3.3
+RESULT fix                    0N:0/0/6of144 maxdepth 3.2
+## hand605 exit 0 physx_errors 0
+RESULT shipped                0N:0/0/0of1 hand10N:9/7/0of24 hand20N:13/11/0of24 hand40N:22/21/0of24 hand80N:24/24/0of24 hand160N:24/23/0of24 hand320N:24/23/0of24 maxdepth 20.9
+RESULT fix50g                 0N:0/0/0of1 hand10N:7/3/0of24 hand20N:8/5/0of24 hand40N:12/8/0of24 hand80N:23/13/0of24 hand160N:24/21/0of24 hand320N:24/22/0of24 maxdepth 20.8
+RESULT fix                    0N:0/0/0of1 hand10N:0/0/5of24 hand20N:0/0/6of24 hand40N:0/0/9of24 hand80N:0/0/11of24 hand160N:0/0/13of24 hand320N:1/0/20of24 maxdepth 4.1
+## hand605_64it exit 0 physx_errors 0
+RESULT fix                    0N:0/0/0of1 hand40N:0/0/3of24 hand80N:0/0/5of24 hand160N:0/0/6of24 hand320N:0/0/8of24 maxdepth 3.5
+## push604 exit 0 physx_errors 0
+RESULT shipped                0N:0/0/0of1 20N:10/8/0of24 40N:9/8/0of24 80N:17/17/0of24 160N:23/23/0of24 320N:24/24/0of24 maxdepth 20.6
+RESULT fix50g                 0N:0/0/0of1 20N:2/1/5of24 40N:5/5/5of24 80N:12/11/0of24 160N:16/13/0of24 320N:24/20/0of24 maxdepth 13.4
+RESULT fix                    0N:0/0/0of1 20N:1/0/2of24 40N:1/0/3of24 80N:3/1/4of24 160N:4/3/3of24 320N:10/7/1of24 maxdepth 10.8
+## push604_64it exit 0 physx_errors 0
+RESULT fix                    0N:0/0/0of1 40N:0/0/0of24 80N:0/0/0of24 160N:0/0/2of24 320N:0/0/4of24 maxdepth 3.4
+## screw606 exit 0 physx_errors 0
+RESULT shipped                0N:0/0/0of1 maxdepth 20.4
+RESULT fix50g                 0N:0/0/0of1 maxdepth 11.2
+RESULT fix                    0N:0/0/0of1 maxdepth 8.5
+RESULT shipped                screwed 16of24 turns 2.05 depth 8.2 (max 29028.2) lead 2.96 [2.63,2.99]; then 300N: slip>1mm 16 max 12.12
+RESULT fix50g                 screwed 16of24 turns 2.27 depth 7.9 (max 36870.1) lead 2.96 [2.28,2.98]; then 300N: slip>1mm 4 max 3.12
+RESULT fix                    screwed 5of24 turns 1.06 depth 5.2 (max 19807.9) lead 2.58 [2.38,2.94]; then 300N: slip>1mm 0 max 0.09

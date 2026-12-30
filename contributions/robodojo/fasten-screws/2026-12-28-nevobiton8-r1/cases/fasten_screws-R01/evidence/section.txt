@@ -1,0 +1,3 @@
+nut hole centre (mm) [-0.294  0.141]
+bolt: strongest helix 1 start(s), lead 3.000 mm; radius 0.5 % 9.59, 99.5 % 11.76 mm
+nut: strongest helix 1 start(s), lead 2.950 mm; radius 0.5 % 10.29, 99.5 % 12.31 mm

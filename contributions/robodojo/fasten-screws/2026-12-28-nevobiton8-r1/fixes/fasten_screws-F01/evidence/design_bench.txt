@@ -1,0 +1,80 @@
+Design runs (GPU). Columns per push: passed through / > 3 mm deeper than turning explains / ends beside the bolt. handF = 2 kg plate pushed with F N. it = position iterations.
+== d6.ab
+RESULT m0.5                   0N:0/0/0of96 20N:24/24/0of24 40N:24/24/0of24 80N:24/24/0of24 160N:24/24/21of24 320N:24/24/0of24 maxdepth 4499888.3
+RESULT m1                     0N:0/0/2of96 20N:23/17/0of24 40N:24/24/0of24 80N:23/24/0of24 160N:13/17/19of24 320N:12/12/12of24 maxdepth 4499888.3
+RESULT m2                     0N:0/0/2of96 20N:0/0/0of24 40N:5/0/5of24 80N:6/4/6of24 160N:12/5/4of24 320N:19/7/0of24 maxdepth 13.3
+RESULT m3                     0N:0/0/3of96 20N:1/0/5of24 40N:5/0/6of24 80N:10/5/1of24 160N:15/4/0of24 320N:22/12/0of24 maxdepth 12.0
+RESULT m5                     0N:0/0/4of96 20N:2/0/2of24 40N:4/1/3of24 80N:8/8/4of24 160N:19/13/1of24 320N:21/17/0of24 maxdepth 14.2
+RESULT m10                    0N:1/0/2of96 20N:1/0/4of24 40N:8/3/2of24 80N:9/8/2of24 160N:19/14/0of24 320N:19/19/0of24 maxdepth 16.3
+== d6.ra
+RESULT m0.5                   0N:0/0/0of96 20N:0/0/0of24 40N:0/0/0of24 80N:0/0/2of24 160N:0/0/2of24 320N:4/2/0of24 maxdepth 10.8
+RESULT m1                     0N:0/0/2of96 20N:0/0/1of24 40N:0/0/1of24 80N:0/0/2of24 160N:3/0/3of24 320N:3/2/3of24 maxdepth 6.9
+RESULT m2                     0N:0/0/2of96 20N:0/0/1of24 40N:0/0/1of24 80N:0/0/3of24 160N:2/0/2of24 320N:5/1/1of24 maxdepth 11.1
+RESULT m3                     0N:0/0/3of96 20N:0/0/3of24 40N:0/0/3of24 80N:0/0/3of24 160N:2/0/2of24 320N:10/6/1of24 maxdepth 11.1
+RESULT m5                     0N:0/0/4of96 20N:0/0/1of24 40N:0/0/3of24 80N:2/0/3of24 160N:7/3/2of24 320N:10/8/2of24 maxdepth 12.1
+RESULT m10                    0N:1/0/2of96 20N:0/0/0of24 40N:0/0/0of24 80N:2/1/0of24 160N:5/3/0of24 320N:13/10/0of24 maxdepth 16.2
+== f
+RESULT shipped                0N:2/0/4of96 maxdepth 4.4
+RESULT nut_only               0N:0/0/3of96 maxdepth 3.2
+RESULT both                   0N:0/0/4of96 maxdepth 3.2
+RESULT shipped                0N:6/2/5of96 maxdepth 12.2
+RESULT nut_only               0N:0/0/0of96 maxdepth 3.2
+RESULT both                   0N:0/0/0of96 maxdepth 3.1
+RESULT shipped                0N:1/0/2of24 40N:0/0/1of24 160N:1/0/0of24 hand80N:1/0/12of24 hand160N:4/2/11of24 hand320N:6/2/8of24 maxdepth 13.4
+RESULT nut_only               0N:0/0/0of24 40N:0/0/1of24 160N:0/0/1of24 hand80N:0/0/12of24 hand160N:0/0/16of24 hand320N:1/0/15of24 maxdepth 4.0
+RESULT both                   0N:0/0/0of24 40N:0/0/3of24 160N:0/0/5of24 hand80N:0/0/10of24 hand160N:0/0/13of24 hand320N:3/3/12of24 maxdepth 10.8
+RESULT shipped                0N:0/0/1of24 20N:0/0/0of24 40N:1/1/0of24 80N:5/2/0of24 160N:6/4/2of24 320N:8/5/0of24 maxdepth 12.2
+RESULT nut_only               0N:0/0/0of24 20N:23/15/0of24 40N:24/24/0of24 80N:24/24/0of24 160N:13/18/14of24 320N:12/12/11of24 maxdepth 9632441.0
+RESULT both                   0N:0/0/3of24 20N:17/16/0of24 40N:24/24/0of24 80N:24/24/0of24 160N:12/17/15of24 320N:12/14/7of24 maxdepth 9632442.0
+RESULT shipped                0N:0/0/0of1 maxdepth 12.3
+RESULT nut_only               0N:0/0/0of1 maxdepth 6.7
+RESULT both                   0N:0/0/0of1 maxdepth 6.7
+RESULT shipped                screwed 14of24 turns 1.29 depth 6.6 (max 16.5) lead 2.93 [-41.65,2.95]; then 300N: slip>1mm 0 max 0.09
+RESULT shipped                screwed 10of24 turns 0.42 depth 3.4 (max 9.5) lead 2.94 [2.93,2.96]; then 150N: slip>1mm 0 max 0.09
+RESULT nut_only               screwed 13of24 turns 1.52 depth 6.6 (max 36237.2) lead 2.95 [2.85,2.96]; then 300N: slip>1mm 0 max 0.01
+RESULT nut_only               screwed 14of24 turns 1.57 depth 6.6 (max 36237.2) lead 2.95 [2.54,2.99]; then 150N: slip>1mm 0 max 0.01
+RESULT both                   screwed 6of24 turns 0.82 depth 5.1 (max 34969.3) lead 2.95 [2.92,2.96]; then 300N: slip>1mm 0 max 0.03
+RESULT both                   screwed 6of24 turns 0.82 depth 5.2 (max 34969.3) lead 2.96 [2.92,2.98]; then 150N: slip>1mm 0 max 0.01
+== f2.ab2
+RESULT m2                     0N:0/0/0of1 20N:0/0/0of24 40N:1/0/3of24 80N:0/0/8of24 160N:0/0/8of24 maxdepth 3.5
+RESULT m3                     0N:0/0/0of1 20N:0/0/0of24 40N:3/0/2of24 80N:2/0/7of24 160N:4/0/5of24 maxdepth 3.5
+RESULT m5                     0N:0/0/0of1 20N:0/0/1of24 40N:1/0/1of24 80N:0/0/7of24 160N:4/0/4of24 maxdepth 3.7
+RESULT m10                    0N:0/0/0of1 20N:0/0/0of24 40N:0/0/0of24 80N:2/0/0of24 160N:1/0/3of24 maxdepth 3.9
+RESULT b3                     0N:0/0/0of1 20N:0/0/0of24 40N:0/0/2of24 80N:0/0/1of24 160N:0/0/2of24 maxdepth 3.7
+RESULT b5                     0N:0/0/0of1 20N:0/0/2of24 40N:0/0/6of24 80N:0/0/5of24 160N:0/0/5of24 maxdepth 3.5
+== f3.fr3
+RESULT ship                   0N:6/3/10of120 maxdepth 10.7
+RESULT n2                     0N:0/0/5of120 maxdepth 3.3
+RESULT b2                     0N:0/0/8of120 maxdepth 3.2
+RESULT b3                     0N:0/0/6of120 maxdepth 3.3
+== f3.dr3
+RESULT ship                   0N:4/1/9of96 maxdepth 15.3
+RESULT n2                     0N:0/0/13of96 maxdepth 3.3
+RESULT b2                     0N:0/0/11of96 maxdepth 3.5
+RESULT b3                     0N:3/0/14of96 maxdepth 3.4
+== f3.hd3
+RESULT n2                     0N:0/0/0of1 hand40N:0/0/12of24 hand80N:0/0/12of24 hand160N:2/2/13of24 hand320N:2/1/13of24 maxdepth 9.7
+RESULT b2                     0N:0/0/0of1 hand40N:0/0/10of24 hand80N:0/0/12of24 hand160N:0/0/14of24 hand320N:3/3/10of24 maxdepth 10.7
+RESULT b3                     0N:0/0/0of1 hand40N:0/0/14of24 hand80N:1/0/12of24 hand160N:1/1/14of24 hand320N:2/2/14of24 maxdepth 7.8
+== f4.ab4
+RESULT b2                     0N:0/0/0of1 20N:0/0/0of24 40N:0/0/0of24 80N:0/0/5of24 160N:1/0/5of24 320N:3/0/4of24 maxdepth 3.7
+RESULT b25                    0N:0/0/0of1 20N:0/0/1of24 40N:1/1/2of24 80N:1/1/4of24 160N:0/0/7of24 320N:3/2/8of24 maxdepth 11.7
+RESULT b3                     0N:0/0/0of1 20N:0/0/0of24 40N:0/0/2of24 80N:0/0/3of24 160N:1/0/2of24 320N:2/0/5of24 maxdepth 4.0
+== f4.ab5
+RESULT ship                   0N:0/0/0of1 20N:10/8/0of24 40N:9/8/0of24 80N:17/17/0of24 160N:23/23/0of24 maxdepth 14.4
+RESULT b2                     0N:0/0/0of1 20N:2/1/5of24 40N:5/5/4of24 80N:12/11/1of24 160N:17/15/0of24 maxdepth 13.3
+RESULT b25                    0N:0/0/0of1 20N:3/2/5of24 40N:5/3/2of24 80N:14/13/0of24 160N:19/17/0of24 maxdepth 13.6
+RESULT b3                     0N:0/0/0of1 20N:1/1/7of24 40N:7/6/1of24 80N:15/12/0of24 160N:20/19/0of24 maxdepth 11.1
+== f4.dr4
+RESULT b2                     0N:0/0/16of144 maxdepth 3.2
+RESULT b25                    0N:0/0/16of144 maxdepth 3.2
+RESULT b3                     0N:2/0/16of144 maxdepth 3.2
+
+== standalone PhysX (engine_bench.cpp, 107.3-omni-and-physx-5.6.1): stock kernel against E1 (evidence/engine_E1.patch), and iterations
+stock tilt0 it24 rn256 rb0 mar0.002 part8 seed1 err0 | 0N:0/0/0 40N:4/3/11 80N:6/2/17 160N:17/9/14 320N:19/14/13 of 24
+stock tilt0 it24 rn256 rb0 mar0.002 part8 seed2 err0 | 0N:0/0/0 40N:4/1/6 80N:8/1/14 160N:15/12/6 320N:18/12/14 of 24
+e1 tilt0 it24 rn256 rb0 mar0.002 part8 seed1 err0 | 0N:0/0/0 40N:4/2/9 80N:11/4/15 160N:12/10/9 320N:18/16/10 of 24
+e1 tilt0 it24 rn256 rb0 mar0.002 part8 seed2 err0 | 0N:0/0/0 40N:6/2/8 80N:9/7/9 160N:16/8/7 320N:17/14/12 of 24
+stock tilt0 it48 rn256 rb0 mar0.002 part8 seed1 err0 | 0N:0/0/0 40N:1/0/12 80N:1/0/17 160N:2/0/19 320N:0/0/23 of 24
+stock tilt0 it64 rn256 rb0 mar0.002 part8 seed1 err0 | 0N:0/0/0 40N:0/0/14 80N:2/0/18 160N:0/0/19 320N:1/0/24 of 24
+stock tilt0 it96 rn256 rb0 mar0.002 part8 seed1 err0 | 0N:0/0/0 40N:0/0/10 80N:1/0/11 160N:1/0/13 320N:0/0/17 of 24

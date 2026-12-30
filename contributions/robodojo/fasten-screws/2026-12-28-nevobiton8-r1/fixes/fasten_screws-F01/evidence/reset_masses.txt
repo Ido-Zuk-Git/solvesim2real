@@ -1,0 +1,10 @@
+MASS reset 0 at once [[0.05, 0.05, 0.05], [0.05, 0.05, 0.05]]
+MASS reset 0 after 20 steps [[0.05, 0.05, 0.05], [0.05, 0.05, 0.05]]
+MASS nut of env 0 on a bolt [[0.25, 0.05, 0.05], [0.05, 0.05, 0.05]]
+MASS reset 1 at once [[0.05, 0.05, 0.05], [0.05, 0.05, 0.05]]
+MASS reset 1 after 20 steps [[0.05, 0.05, 0.05], [0.05, 0.05, 0.05]]
+MASS nut of env 0 on a bolt [[0.25, 0.05, 0.05], [0.05, 0.05, 0.05]]
+MASS reset 2 at once [[0.05, 0.05, 0.05], [0.05, 0.05, 0.05]]
+MASS reset 2 after 20 steps [[0.05, 0.05, 0.05], [0.05, 0.05, 0.05]]
+MASS nut of env 0 on a bolt [[0.25, 0.05, 0.05], [0.05, 0.05, 0.05]]
+physx_errors 0

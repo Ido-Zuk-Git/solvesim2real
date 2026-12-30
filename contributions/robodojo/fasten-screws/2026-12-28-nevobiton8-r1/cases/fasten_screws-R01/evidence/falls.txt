@@ -1,0 +1,18 @@
+asis-0 nut2 t=10.80-11.00 s, no finger contact: depth 4.20 -> 10.38 mm, turned -2.8 deg, tilt 13.9 -> 0.5 deg
+asis-0: 1 falls
+asis-3 nut2 t=10.50-10.70 s, no finger contact: depth 5.04 -> 10.30 mm, turned -7.6 deg, tilt 17.1 -> 0.2 deg
+asis-3 nut2 t=23.52-23.72 s, no finger contact: depth 8.79 -> 11.81 mm, turned -3.2 deg, tilt 0.1 -> 0.3 deg
+asis-3: 2 falls
+asis-6 nut0 t=13.57-13.77 s, no finger contact: depth 12.44 -> 16.13 mm, turned -6.3 deg, tilt 35.4 -> 0.6 deg
+asis-6 nut2 t=8.26-8.46 s, no finger contact: depth 10.81 -> 16.25 mm, turned -1.4 deg, tilt 26.0 -> 0.2 deg
+asis-6: 2 falls
+as_is nut0 t=7.08-7.28 s, no finger contact: depth 4.27 -> 10.32 mm, turned -9.5 deg, tilt 15.0 -> 0.5 deg
+as_is nut2 t=17.71-17.91 s, no finger contact: depth 6.90 -> 10.40 mm, turned +0.7 deg, tilt 21.7 -> 0.2 deg
+as_is: 2 falls
+cpu-0: 0 falls
+cpu-3: 0 falls
+cpu-6: 0 falls
+corrected: 0 falls
+asis-7 nut1 t=29.77-29.97 s, no finger contact: depth 10.96 -> 16.21 mm, turned +0.6 deg, tilt 25.5 -> 0.2 deg
+asis-7: 1 falls
+asis-9: 0 falls

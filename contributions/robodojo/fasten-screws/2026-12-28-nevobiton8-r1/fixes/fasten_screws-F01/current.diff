@@ -1,0 +1,316 @@
+diff --git a/env/environment/task_env.py b/env/environment/task_env.py
+index ed18761..e9ad4b8 100644
+--- a/env/environment/task_env.py
++++ b/env/environment/task_env.py
+@@ -5,6 +5,7 @@ from env.camera_manager.camera_manager import CameraManager
+ from env.environment.base_env import BaseEnv
+ from env.robot_manager.control_manager import ControlSeq
+ from env.robot_manager.robot_manager import RobotManager
++from env.scene_manager.engaged_parts import EngagedParts
+ from env.scene_manager.scene_manager import SceneManager
+ 
+ 
+@@ -46,6 +47,7 @@ class TaskEnv(BaseEnv):
+             task_config=config.task_env,
+         )
+ 
++        self.engaged_parts = EngagedParts(self.scene_manager, self.robot_manager)
+         self.robot_manager._load_camera_cfg(config.camera)
+         self.capture_config = config.camera
+         self.camera_config = config.camera
+@@ -112,6 +114,7 @@ class TaskEnv(BaseEnv):
+             self.placement_monitor.end_action()
+ 
+     def sim_step(self, render: bool = True):
++        self.engaged_parts.update()
+         if self.contact_monitor is not None:
+             self.contact_monitor.capture_pre_step()
+         return super().sim_step(render=render)
+diff --git a/env/robot_manager/robot_manager.py b/env/robot_manager/robot_manager.py
+index 11b552c..992275d 100644
+--- a/env/robot_manager/robot_manager.py
++++ b/env/robot_manager/robot_manager.py
+@@ -169,6 +169,34 @@ class RobotManager:
+                 results[env_idx] = None
+         return results
+ 
++    def get_tool_points(self, env_idx):
++        """World positions of the tool points of all end effectors, shape (n, 3), in the order of ``robot_list``."""
++        points = []
++        for robot, key in zip(self.robot_list, self.robot_key):
++            pose = key.data.body_link_pose_w[env_idx, key.body_names.index(robot.ee_link_name)].cpu().numpy()
++            points.append(pose[:3] + robot.gripper_bias * t3d.quaternions.quat2mat(pose[3:])[:, 0])
++        return np.array(points)
++
++    def get_tool_pull(self, env_idx, tool_idx, tool_point):
++        """How far (m) the joint targets want a tool point from where it is: what the tool presses on holds it back.
++
++        0 for a gripper that is commanded fully open.
++        """
++        robot, key = self.robot_list[tool_idx], self.robot_key[tool_idx]
++        if robot.ee_type == "gripper":
++            low, high = robot.gripper_scale
++            command = self.control_manager.get_last_commanded_gripper(env_idx, self.process_name(robot.gripper_name))
++            fully_open = high if robot.gripper_move["sign"] == 1 else low
++            if command is None or abs(command - fully_open) < 0.05 * (high - low):
++                return 0.0
++        body_idx = key.body_names.index(robot.ee_link_name)
++        # the Jacobian leaves out a fixed root; for a free one its first six columns are the root's motion
++        jacobian = key.root_physx_view.get_jacobians()[env_idx, body_idx - int(key.is_fixed_base)]
++        joint_error = (key.data.joint_pos_target - key.data.joint_pos)[env_idx]
++        motion = (jacobian[:, -joint_error.shape[0] :] @ joint_error).cpu().numpy()
++        offset = tool_point - key.data.body_com_pos_w[env_idx, body_idx].cpu().numpy()
++        return np.linalg.norm(motion[:3] + np.cross(motion[3:], offset))
++
+     def get_joint(self, robot, env_idx_list=None):
+         if env_idx_list is None:
+             env_idx_list = list(range(self.num_envs))
+diff --git a/env/scene_manager/engaged_parts.py b/env/scene_manager/engaged_parts.py
+new file mode 100644
+index 0000000..76b447f
+--- /dev/null
++++ b/env/scene_manager/engaged_parts.py
+@@ -0,0 +1,96 @@
++"""Keep light, finely shaped parts from being pushed through each other, e.g. a nut through the thread of its bolt.
++
++In every solver iteration a light part passes on only a small share of the momentum of the arm that presses on it (about
++2 m / M): at PhysX's default 16 iterations a 50 g nut is pushed over the thread.  Two things raise that share:
++
++- a heavier part.  It costs nothing, and the motion of a rigid part under gravity against fixed ones does not depend on
++  its mass.  The solver therefore uses a larger mass while, and only while, a part is at a fixed one that it can engage.
++  The scale is kept moderate: too heavy a nut jams in the thread and slips in the gripper that turns it.
++- more iterations.  The GPU solver applies the highest count of all awake bodies to the whole scene, so they are requested
++  only while a tool also pushes hard there, which is rare.
++"""
++
++import numpy as np
++from pxr import Gf, Usd, UsdGeom
++
++from env.scene_manager.contact_monitor import to_numpy
++from env.scene_manager.objects.rigid import DEFAULT_POSITION_ITERATIONS, RigidObject
++
++ENGAGED_MASS_SCALE = 5.0  # with 10, a gripper needs more turns to screw a nut on; with 20, it does not get it on
++SHOVED_POSITION_ITERATIONS = 64
++HARD_PULL = (
++    0.002  # m, from a tool point to where the joint targets want it: turning a nut stays below, a shove is above
++)
++CLEARANCE = 0.02  # m, between the outlines of the two parts: a hand sets a nut down with 0.5 m/s, 20 mm per update
++TOOL_REACH = 0.05  # m, from a tool point to the center of the part it can push
++UPDATE_INTERVAL = 10  # physics steps
++HOLD_UPDATES = 2  # updates for which the iterations stay on, the one that sees the shove included
++
++
++class EngagedParts:
++    def __init__(self, scene_manager, robot_manager):
++        self.scene_manager = scene_manager
++        self.robot_manager = robot_manager
++        self._steps = 0
++
++    def update(self):
++        """Set solver mass and iterations of every movable part with a fine SDF; call before every physics step."""
++        self._steps += 1
++        if self._steps % UPDATE_INTERVAL:
++            return
++        for env_idx in range(self.scene_manager.num_envs):
++            # the "rigid" collection also holds DynamicObjects, whose assets are left untouched
++            parts = [
++                obj for obj in self._objects("rigid", env_idx) if isinstance(obj, RigidObject) and obj.has_fine_sdf
++            ]
++            if not parts:
++                continue
++            bounds = [_world_bound(obj) for obj in self._objects("geometry", env_idx) if obj.has_fine_sdf]
++            for part in parts:
++                center, radius = _center_and_radius(part)
++                near = any(
++                    np.linalg.norm(np.clip(center, low, high) - center) < radius + CLEARANCE for low, high in bounds
++                )
++                part.set_solver_mass_scale(ENGAGED_MASS_SCALE if near else 1.0)
++                if near and self._is_shoved(env_idx, center):
++                    part.shoved_until = self._steps + HOLD_UPDATES * UPDATE_INTERVAL
++                shoved = self._steps < part.shoved_until
++                part.set_position_iterations(SHOVED_POSITION_ITERATIONS if shoved else DEFAULT_POSITION_ITERATIONS)
++
++    def _is_shoved(self, env_idx, center):
++        return any(
++            np.linalg.norm(tool - center) < TOOL_REACH
++            and self.robot_manager.get_tool_pull(env_idx, i, tool) > HARD_PULL
++            for i, tool in enumerate(self.robot_manager.get_tool_points(env_idx))
++        )
++
++    def _objects(self, object_type, env_idx):
++        return self.scene_manager._get_object_collections_by_type(object_type)[object_type][env_idx].values()
++
++
++def _local_box(obj):
++    """Bounding box in the frame of the object's prim, before its scale."""
++    if getattr(obj, "_sdf_local_box", None) is None:
++        cache = UsdGeom.BBoxCache(Usd.TimeCode.Default(), [UsdGeom.Tokens.default_, UsdGeom.Tokens.render])
++        prim = obj.stage.GetPrimAtPath(obj._prim_path)
++        obj._sdf_local_box = cache.ComputeUntransformedBound(prim).ComputeAlignedRange()
++    return obj._sdf_local_box
++
++
++def _world_bound(obj):
++    """Lowest and highest corner of an object that physics does not move."""
++    prim = obj.stage.GetPrimAtPath(obj._prim_path)
++    transform = UsdGeom.Xformable(prim).ComputeLocalToWorldTransform(Usd.TimeCode.Default())
++    bound = Gf.BBox3d(_local_box(obj), transform).ComputeAlignedRange()
++    return np.array(bound.GetMin()), np.array(bound.GetMax())
++
++
++def _center_and_radius(obj):
++    """Center of a rigid body in the world, and half of its shortest side."""
++    if getattr(obj, "_sdf_center_and_radius", None) is None:
++        box, scale = _local_box(obj), np.array([float(value) for value in obj.scale])
++        center = np.array(box.GetMidpoint()) * scale
++        obj._sdf_center_and_radius = Gf.Vec3d(*center.tolist()), np.min(np.array(box.GetSize()) * scale) / 2
++    center, radius = obj._sdf_center_and_radius
++    position, (w, x, y, z) = (to_numpy(value).tolist() for value in obj.get_world_pose())
++    return position + np.array(Gf.Quatd(w, x, y, z).Transform(center)), radius
+diff --git a/env/scene_manager/objects/geometry.py b/env/scene_manager/objects/geometry.py
+index f6753bf..18fbeb4 100644
+--- a/env/scene_manager/objects/geometry.py
++++ b/env/scene_manager/objects/geometry.py
+@@ -16,6 +16,7 @@ from pxr import Sdf, UsdGeom, UsdPhysics, UsdShade
+ import torch
+ 
+ from env.scene_manager.objects.physics_utils import (
++    configure_fine_sdf_colliders,
+     enable_collision_tree,
+     enable_contact_report,
+     set_kinematic_body,
+@@ -113,6 +114,7 @@ class GeometryObject(SingleGeometryPrim):
+         )
+         self._remove_rigid_body_if_exists(prim_path)
+         self._apply_physics_config(prim, collision=collision)
++        self.has_fine_sdf = configure_fine_sdf_colliders(prim)
+         self.color_material_path = None
+         self._current_color = self.visual_config.get("color", None)
+         if self._current_color is not None:
+diff --git a/env/scene_manager/objects/physics_utils.py b/env/scene_manager/objects/physics_utils.py
+index 54d114c..5959f92 100644
+--- a/env/scene_manager/objects/physics_utils.py
++++ b/env/scene_manager/objects/physics_utils.py
+@@ -16,6 +16,9 @@ Supported ``physics`` keys:
+ 
+ from pxr import PhysxSchema, Usd, UsdPhysics
+ 
++DEFAULT_SDF_RESOLUTION = 256  # PhysX's own default
++FINE_SDF_CONTACT_OFFSET = 0.002  # m; 1 mm misses contacts of a nut that is pushed abruptly
++
+ 
+ def get_or_apply_api(prim, api_cls):
+     """Return an existing USD/PhysX schema API on ``prim``, applying it if absent."""
+@@ -36,6 +39,31 @@ def enable_collision_tree(root_prim):
+         UsdPhysics.CollisionAPI(prim).CreateCollisionEnabledAttr().Set(True)
+ 
+ 
++def configure_fine_sdf_colliders(root_prim):
++    """Give SDF colliders finer than the PhysX default a shape and contact offset the GPU solver can hold.
++
++    ``factory_nut`` and ``factory_bolt`` ask for resolution 1024 and a contact offset of 10 mm, more than three
++    thread pitches, and nuts sink through the thread under their own weight.  The bolt also names the SDF settings
++    but not the SDF approximation; with an SDF on one side only, PhysX takes contact normals from the triangles of
++    the other side and turns them towards the center of the SDF, which is wrong for a tilted nut in a thread.
++
++    Returns:
++        True if ``root_prim`` has such a collider.
++    """
++    found = False
++    for prim in iter_collider_prims(root_prim):
++        if not prim.HasAPI(PhysxSchema.PhysxSDFMeshCollisionAPI):
++            continue
++        resolution = PhysxSchema.PhysxSDFMeshCollisionAPI(prim).GetSdfResolutionAttr()
++        if not resolution.HasAuthoredValue() or resolution.Get() <= DEFAULT_SDF_RESOLUTION:
++            continue
++        found = True
++        resolution.Set(DEFAULT_SDF_RESOLUTION)
++        get_or_apply_api(prim, UsdPhysics.MeshCollisionAPI).CreateApproximationAttr().Set(PhysxSchema.Tokens.sdf)
++        get_or_apply_api(prim, PhysxSchema.PhysxCollisionAPI).CreateContactOffsetAttr().Set(FINE_SDF_CONTACT_OFFSET)
++    return found
++
++
+ def disable_nested_rigid_bodies(root_prim):
+     """Disable and remove redundant ``RigidBodyAPI`` schemas on descendants of ``root_prim``.
+ 
+diff --git a/env/scene_manager/objects/rigid.py b/env/scene_manager/objects/rigid.py
+index 55d70bd..0366eec 100644
+--- a/env/scene_manager/objects/rigid.py
++++ b/env/scene_manager/objects/rigid.py
+@@ -8,13 +8,14 @@ from isaacsim.core.utils.string import find_unique_string_name
+ import numpy as np
+ from omegaconf import DictConfig
+ import omni.usd
+-from pxr import Gf, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
++from pxr import Gf, PhysxSchema, Sdf, Usd, UsdGeom, UsdPhysics, UsdShade
+ from scipy.spatial import ConvexHull, QhullError
+ import torch
+ 
+ from env.scene_manager.layout_manager import LayoutManager
+ from env.scene_manager.objects.physics_material import PhysicsMaterial
+ from env.scene_manager.objects.physics_utils import (
++    configure_fine_sdf_colliders,
+     disable_nested_rigid_bodies,
+     enable_collision_tree,
+     enable_contact_report,
+@@ -24,6 +25,7 @@ from env.scene_manager.objects.physics_utils import (
+ 
+ MIN_RIGID_MASS = 0.05
+ MAX_RIGID_MASS = 0.5
++DEFAULT_POSITION_ITERATIONS = 16  # PhysX's own default
+ 
+ 
+ class RigidObject(SingleRigidPrim, SingleGeometryPrim):
+@@ -142,6 +144,10 @@ class RigidObject(SingleRigidPrim, SingleGeometryPrim):
+         if collision:
+             enable_collision_tree(prim)
+ 
++        self.has_fine_sdf = configure_fine_sdf_colliders(prim)
++        self._solver_mass_scale = None
++        self._position_iterations = DEFAULT_POSITION_ITERATIONS
++        self.shoved_until = 0
+         disable_nested_rigid_bodies(prim)
+         SingleRigidPrim.__init__(
+             self,
+@@ -483,6 +489,25 @@ class RigidObject(SingleRigidPrim, SingleGeometryPrim):
+                 angular_velocity=self._default_angular_velocity,
+             )
+ 
++    def set_solver_mass_scale(self, scale: float) -> None:
++        """Scale the mass and inertia the solver uses; ``self.mass`` stays the mass of the object."""
++        view = getattr(self, "_rigid_prim_view", None)
++        if scale == self._solver_mass_scale or view is None or not view.is_physics_handle_valid():
++            return
++        masses = view.get_masses()
++        ratio = self.mass * scale / float(masses[0])
++        view.set_masses(masses * ratio)
++        view.set_inertias(view.get_inertias() * ratio)
++        self._solver_mass_scale = scale
++
++    def set_position_iterations(self, count: int) -> None:
++        """Set how many solver position iterations this body asks for; the GPU solver gives them to the whole scene."""
++        if count == self._position_iterations:
++            return
++        body_api = get_or_apply_api(self.stage.GetPrimAtPath(self._prim_path), PhysxSchema.PhysxRigidBodyAPI)
++        body_api.CreateSolverPositionIterationCountAttr().Set(count)
++        self._position_iterations = count
++
+     def set_mass(self, mass: float) -> None:
+         """Set mass and scale inertia consistently for this rigid body."""
+         mass = self._clamp_mass(mass)
+@@ -526,6 +551,7 @@ class RigidObject(SingleRigidPrim, SingleGeometryPrim):
+             mass_api.CreateDiagonalInertiaAttr().Set(target_diagonal_inertia)
+             mass_api.CreatePrincipalAxesAttr().Set(target_principal_axes)
+         self.mass = mass
++        self._solver_mass_scale = None
+         self._mass_inertia_synced = True
+ 
+     @staticmethod
+@@ -556,6 +582,7 @@ class RigidObject(SingleRigidPrim, SingleGeometryPrim):
+         self.physics_sim_view = SimulationManager.get_physics_sim_view()
+         super().initialize(physics_sim_view=self.physics_sim_view)
+         self._sync_mass_properties()
++        self._solver_mass_scale = None  # the handle is new, and its mass comes from USD
+ 
+     def _apply_default_velocities(self):
+         """Re-apply default linear/angular velocity if configured."""

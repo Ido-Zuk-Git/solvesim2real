@@ -1,0 +1,31 @@
+asis-0: unpushed releases 4, of which slipped >=1 mm 1; after a push >=50 N: 5, slipped 0
+   nut2 t=10.57-27.38 h 3.79->10.32 slip 6.57, push before 2 N
+asis-3: unpushed releases 4, of which slipped >=1 mm 2; after a push >=50 N: 9, slipped 0
+   nut2 t=10.50-11.22 h 5.04->10.29 slip 5.32, push before 30 N
+   nut2 t=13.60-31.48 h 8.81->11.77 slip 2.98, push before -0 N
+asis-6: unpushed releases 10, of which slipped >=1 mm 2; after a push >=50 N: 0, slipped 0
+   nut0 t=13.54-26.72 h 13.05->16.06 slip 3.14, push before 5 N
+   nut2 t=8.13-26.72 h 5.79->15.92 slip 10.51, push before 1 N
+as_is: unpushed releases 10, of which slipped >=1 mm 2; after a push >=50 N: 5, slipped 0
+   nut0 t=6.97-7.74 h 3.37->10.24 slip 6.99, push before 5 N
+   nut2 t=17.63-20.09 h 6.53->10.37 slip 3.86, push before -0 N
+asis-7: unpushed releases 3, of which slipped >=1 mm 2; after a push >=50 N: 0, slipped 0
+   nut1 t=29.72-39.56 h 8.54->15.91 slip 7.71, push before 19 N
+   nut2 t=10.38-10.72 h 1.78->3.22 slip 1.43, push before 7 N
+asis-9: unpushed releases 1, of which slipped >=1 mm 0; after a push >=50 N: 0, slipped 0
+cpu-0: unpushed releases 1, of which slipped >=1 mm 0; after a push >=50 N: 2, slipped 0
+cpu-3: unpushed releases 4, of which slipped >=1 mm 1; after a push >=50 N: 3, slipped 0
+   nut2 t=13.60-23.55 h 2.59->3.90 slip 1.27, push before 0 N
+cpu-6: unpushed releases 0, of which slipped >=1 mm 0; after a push >=50 N: 0, slipped 0
+corrected: unpushed releases 7, of which slipped >=1 mm 0; after a push >=50 N: 5, slipped 0
+m2-0: unpushed releases 2, of which slipped >=1 mm 0; after a push >=50 N: 3, slipped 1
+   nut2 t=28.39-29.18 h 8.84->13.24 slip 4.43, push before 545 N
+m2-8: unpushed releases 8, of which slipped >=1 mm 1; after a push >=50 N: 11, slipped 1
+   nut0 t=8.81-9.58 h 7.09->11.09 slip 4.03, push before -1 N
+   nut1 t=29.72-30.16 h 6.11->10.35 slip 4.24, push before 404 N
+tuned-0: unpushed releases 3, of which slipped >=1 mm 0; after a push >=50 N: 6, slipped 1
+   nut2 t=27.56-27.94 h 5.30->10.35 slip 5.09, push before 559 N
+tuned-8: unpushed releases 9, of which slipped >=1 mm 0; after a push >=50 N: 17, slipped 1
+   nut1 t=29.72-30.16 h 5.73->10.36 slip 4.64, push before 389 N
+gpuall-0: unpushed releases 1, of which slipped >=1 mm 0; after a push >=50 N: 4, slipped 0
+gpuall-8: unpushed releases 8, of which slipped >=1 mm 0; after a push >=50 N: 11, slipped 0

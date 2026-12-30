@@ -1,0 +1,18 @@
+Other tasks, layout 0, 150 control steps (push_T: 1), recorded arm motion; hash over all states. scripts/gen_run.py; stock and fixed exports: scripts/gen_setup.py
+stock: runs/gen3; fixed: runs/gen3b, made with the final fix.diff (push_T and the extra runs of pick_from_conveyor_by_image: runs/gen3, made with an earlier diff of this round whose code for objects without a fine SDF is the same)
+
+fixed insert_key                      steps  150 hash 2b35169d0ab860e7 moved 234.6 mm physx_errors 0
+stock insert_key                      steps  150 hash 2b35169d0ab860e7 moved 234.6 mm physx_errors 0
+fixed match_and_pick_from_conveyor    steps  150 hash 9613e0f60a0cc722 moved 605.3 mm physx_errors 0
+stock match_and_pick_from_conveyor    steps  150 hash 9613e0f60a0cc722 moved 605.3 mm physx_errors 0
+fixed pick_from_conveyor_by_image     steps  150 hash 4fe27a520f0a5327 moved 966.2 mm physx_errors 0
+fixed pick_from_conveyor_by_image     steps  150 hash 7dfdcf31c950aeb2 moved 2338.1 mm physx_errors 0
+fixed pick_from_conveyor_by_image     steps  150 hash 7dfdcf31c950aeb2 moved 2338.1 mm physx_errors 0
+fixed pick_from_conveyor_by_image     steps  150 hash 7dfdcf31c950aeb2 moved 2338.1 mm physx_errors 0
+stock pick_from_conveyor_by_image     steps  150 hash 7dfdcf31c950aeb2 moved 2338.1 mm physx_errors 0
+stock pick_from_conveyor_by_image     steps  150 hash 7dfdcf31c950aeb2 moved 2338.1 mm physx_errors 0
+stock pick_from_conveyor_by_image     steps  150 hash 903b69e974a56a20 moved 139369.9 mm physx_errors 0
+fixed plug_in_charger                 steps  150 hash b85f62ed9c5c66bb moved 295.3 mm physx_errors 0
+stock plug_in_charger                 steps  150 hash b85f62ed9c5c66bb moved 295.3 mm physx_errors 0
+fixed push_T                          steps    1 hash 6a30062432857198 moved 0.0 mm physx_errors 0
+stock push_T                          steps    1 hash 6a30062432857198 moved 0.0 mm physx_errors 0

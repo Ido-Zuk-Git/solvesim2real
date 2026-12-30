@@ -1,0 +1,7 @@
+cpu_s1: turned 899 deg, went down 6.85 mm (thread: 7.49 mm); fitted lead 2.938 mm per turn, largest departure 0.54 mm
+cpu_s21: turned 896 deg, went down 6.88 mm (thread: 7.47 mm); fitted lead 2.945 mm per turn, largest departure 0.49 mm
+s1: turned 660 deg, went down 5.44 mm (thread: 5.50 mm); fitted lead 2.954 mm per turn, largest departure 0.38 mm
+s21: turned 210 deg, went down 1.46 mm (thread: 1.75 mm); fitted lead 2.939 mm per turn, largest departure 0.25 mm
+s21 nut0 t=4.59-4.79: depth 4.32 -> 8.14 mm, turned +1.8 deg, slip 3.80 mm, tilt max 11.0; fingers on nut Fz mean -0.2 N, peak down -0.5; bolt on nut Fz mean -58.3 N, peak up 94.3; bolt normal-force sum mean 1967 N, points 292
+s25 nut0 t=4.68-4.88: depth 4.48 -> 10.82 mm, turned -6.6 deg, slip 6.39 mm, tilt max 9.8; fingers on nut Fz mean -0.4 N, peak down -0.7; bolt on nut Fz mean -88.4 N, peak up 94.8; bolt normal-force sum mean 2645 N, points 304
+  "turns": 6   "turns": 3   "turns": 1   "turns": 9   "turns": 9

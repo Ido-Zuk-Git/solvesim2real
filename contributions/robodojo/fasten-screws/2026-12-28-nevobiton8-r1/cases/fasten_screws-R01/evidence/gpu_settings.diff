@@ -1,0 +1,29 @@
+diff --git a/env/scene_manager/objects/geometry.py b/env/scene_manager/objects/geometry.py
+index f6753bf..3bd15d9 100644
+--- a/env/scene_manager/objects/geometry.py
++++ b/env/scene_manager/objects/geometry.py
+@@ -113,6 +113,9 @@ class GeometryObject(SingleGeometryPrim):
+         )
+         self._remove_rigid_body_if_exists(prim_path)
+         self._apply_physics_config(prim, collision=collision)
++        thread = self.stage.GetPrimAtPath(f"{prim_path}/collision/model")
++        if thread.IsValid() and thread.GetAttribute("physxCollision:contactOffset").HasAuthoredValue():
++            thread.GetAttribute("physxCollision:contactOffset").Set(0.002)  # shipped: 0.01, on a thread of 0.003 lead
+         self.color_material_path = None
+         self._current_color = self.visual_config.get("color", None)
+         if self._current_color is not None:
+diff --git a/env/scene_manager/objects/rigid.py b/env/scene_manager/objects/rigid.py
+index 55d70bd..64ee025 100644
+--- a/env/scene_manager/objects/rigid.py
++++ b/env/scene_manager/objects/rigid.py
+@@ -152,6 +152,10 @@ class RigidObject(SingleRigidPrim, SingleGeometryPrim):
+             scale=self.scale,
+         )
+         root_prim = self.stage.GetPrimAtPath(self._prim_path)
++        root_prim.CreateAttribute("physxRigidBody:solverPositionIterationCount", Sdf.ValueTypeNames.Int).Set(192)
++        thread = self.stage.GetPrimAtPath(f"{self._prim_path}/collision/collisions")
++        if thread.IsValid() and thread.GetAttribute("physxCollision:contactOffset").HasAuthoredValue():
++            thread.GetAttribute("physxCollision:contactOffset").Set(0.002)  # shipped: 0.01, on a thread of 0.003 lead
+         if self.physics_config.get("kinematic", False):
+             set_kinematic_body(root_prim)
+         if self.physics_config.get("contact_report", False):

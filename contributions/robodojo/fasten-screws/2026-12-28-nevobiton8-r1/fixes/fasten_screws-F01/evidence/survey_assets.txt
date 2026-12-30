@@ -1,0 +1,25 @@
+544 objects
+approximation, contact offset: colliders
+   ('convexDecomposition', None) 575
+   ('convexHull', None) 190
+   ('sdf', None) 83
+   ('convexHull', 0.0002) 42
+   ('boundingCube', None) 36
+   ('none', None) 17
+   ('convexDecomposition', 0.002) 14
+   (None, None) 12
+   ('meshSimplification', 0.01) 5
+   ('sdf', 0.01) 5
+   ('meshSimplification', None) 2
+   ('boundingSphere', None) 1
+colliders that name an SDF: (approximation, SDF API, resolution, contact offset)
+   ('boundingCube', 'api', None, None) 15 {'Articulation/laptop': 12, 'Rigid/block': 3} extent [0.03, 0.035, 0.04, 0.1781, 0.1793]
+   ('convexDecomposition', 'api', None, None) 16 {'Articulation/SpringButton': 8, 'Articulation/egg_holder': 3, 'Articulation/laptop': 4, 'Geometry/piggy_bank': 1} extent [0.0504, 0.0535, 0.0606, 0.1176, 0.1207, 0.1213]
+   ('convexHull', 'api', None, None) 35 {'Articulation/laptop': 32, 'Rigid/bottle': 1, 'Rigid/oil_pen': 1, 'Rigid/triangular_prism': 1} extent [0.1375, 0.148, 0.15, 0.1652, 0.1752, 0.1793]
+   ('meshSimplification', 'api', 1024, 0.01) 5 {'Geometry/factory_bolt': 5} extent [0.0525]
+   ('meshSimplification', 'api', None, None) 1 {'Geometry/vertical_coin_stand': 1} extent [0.0321]
+   ('sdf', 'api', 1024, 0.01) 5 {'Rigid/factory_nut': 5} extent [0.0407]
+   ('sdf', 'api', None, None) 83 {'Articulation/laptop': 4, 'Articulation/toaster': 1, 'Geometry/basket': 4, 'Geometry/key_slot': 1, 'Geometry/stack_base': 1, 'Geometry/test_tube_slot': 1, 'Geometry/toolbox': 1, 'Rigid/charger': 5, 'Rigid/chocolate_bar': 5, 'Rigid/key': 1, 'Rigid/number': 49, 'Rigid/socket': 3, 'Rigid/stackingblocks': 4, 'Rigid/t': 2, 'Rigid/trophy': 1} extent [0.0055, 0.0068, 0.0159, 0.016, 0.042, 0.0488]
+   (None, 'api', 64, None) 1 {'Geometry/egg_basket': 1} extent [0.2194]
+solver iterations in the assets
+   ('physxArticulation:solverPositionIterationCount', 32) ['Articulation/toaster', 'Rigid/factory_nut']

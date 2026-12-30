@@ -1,0 +1,13 @@
+diff --git a/env/environment/base_env.py b/env/environment/base_env.py
+index eb5ac44..80d5009 100644
+--- a/env/environment/base_env.py
++++ b/env/environment/base_env.py
+@@ -194,7 +194,7 @@ class BaseEnv(gym.Env):
+         """
+         # enable cpu garment and deformable
+         self.physics_interface = acquire_physx_interface()
+-        self.physics_interface.overwrite_gpu_setting(1)
++        self.physics_interface.overwrite_gpu_setting(0)
+ 
+         # expose physics context
+         self.physics_context = sim.sim.get_physics_context()

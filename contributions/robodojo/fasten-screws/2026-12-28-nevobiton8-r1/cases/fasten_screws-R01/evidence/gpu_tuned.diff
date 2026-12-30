@@ -1,0 +1,25 @@
+diff --git a/env/scene_manager/objects/rigid.py b/env/scene_manager/objects/rigid.py
+index 55d70bd..321e2f0 100644
+--- a/env/scene_manager/objects/rigid.py
++++ b/env/scene_manager/objects/rigid.py
+@@ -152,6 +152,7 @@ class RigidObject(SingleRigidPrim, SingleGeometryPrim):
+             scale=self.scale,
+         )
+         root_prim = self.stage.GetPrimAtPath(self._prim_path)
++        root_prim.CreateAttribute("physxRigidBody:solverPositionIterationCount", Sdf.ValueTypeNames.Int).Set(192)
+         if self.physics_config.get("kinematic", False):
+             set_kinematic_body(root_prim)
+         if self.physics_config.get("contact_report", False):
+diff --git a/env/environment/base_env.py b/env/environment/base_env.py
+index eb5ac44..7776038 100644
+--- a/env/environment/base_env.py
++++ b/env/environment/base_env.py
+@@ -35,7 +35,7 @@ DEFAULT_PHYSX_CONFIG = {
+     "gpu_collision_stack_size": 100000000,
+     "gpu_heap_capacity": 67108864,
+     "gpu_temp_buffer_capacity": 16777216,
+-    "gpu_max_num_partitions": 8,
++    "gpu_max_num_partitions": 1,
+     "gpu_max_soft_body_contacts": 1048576,
+     "gpu_max_particle_contacts": 1048576,
+ }
