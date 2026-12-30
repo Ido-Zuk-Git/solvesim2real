@@ -1,0 +1,48 @@
+runs with a PhysX error: 0
+
+FREE: nuts released on the tip (0-1.5 mm off centre, 0-15 deg tilt, random), gravity only, 2 s, gone through / starts, per seed and in all
+  GPU, as shipped                             49 / 1200 =  4.1 %   s31:11 s32:7 s33:9 s34:10 s35:12
+  GPU, 1 partition                            27 /  720 =  3.8 %   s31:11 s32:7 s33:9
+  GPU, 192 iterations                         23 / 1200 =  1.9 %   s31:6 s32:2 s33:3 s34:7 s35:5
+  GPU, margin 1 mm                             8 /  720 =  1.1 %   s31:4 s32:2 s33:2
+  GPU, margin 2 mm                            13 / 1200 =  1.1 %   s31:4 s32:2 s33:1 s34:2 s35:4
+  GPU, 192 iterations + 1 mm                   5 /  720 =  0.7 %   s31:2 s32:2 s33:1
+  GPU, 192 iterations + 2 mm (settings)        5 / 1200 =  0.4 %   s31:0 s32:2 s33:1 s34:1 s35:1
+  GPU, 192 iterations + 3 mm                   3 /  240 =  1.2 %   s31:3
+  GPU, 192 iterations + 5 mm                   5 /  240 =  2.1 %   s31:5
+  GPU, 192 iterations + 1 partition           11 /  720 =  1.5 %   s31:6 s32:2 s33:3
+  GPU, 1 mm + 1 partition                      8 /  720 =  1.1 %   s31:4 s32:2 s33:2
+  GPU, 192 iterations + 1 mm + 1 partition     5 /  720 =  0.7 %   s31:2 s32:2 s33:1
+  GPU, 16 iterations set by hand              11 /  240 =  4.6 %   s31:11
+  GPU, 32 iterations                          18 /  720 =  2.5 %   s31:6 s32:5 s33:7
+  CPU, as shipped (demo.diff)                  0 / 1200 =  0.0 %   s31:0 s32:0 s33:0 s34:0 s35:0
+  CPU, 192 iterations + 1 mm                   0 /  240 =  0.0 %   s31:0
+
+PUSHED: 24 upright nuts on the tip, constant force down for 1 s, gone through of 24
+                                                 5 N    10 N    20 N    40 N    80 N   160 N   320 N   640 N
+  GPU, as shipped                                  0       2       8       7      17      24      24      24
+  GPU, 1 partition                                 -       -       -       7       -       -       -       -
+  GPU, 192 iterations                              0       0       0       2       2       2       4       8
+  GPU, 192 iterations, 1 ms step                   -       -       -       0       -       -       -       -
+  GPU, 255 iterations                              -       -       -       1       -       -       -       -
+  GPU, margin 1 mm                                 -       -       -      24       -       -       -       -
+  GPU, margin 2 mm                                 -       -       -       6       -      17       -       -
+  GPU, 192 iterations + 1 mm                       0       0      23      24      24      12      12      12
+  GPU, 192 iterations + 1 mm, 1 ms step            -       -       -       0       -       -       -       -
+  GPU, 192 iterations + 2 mm (settings)            0       0       0       1       0       0       3       4
+  GPU, 192 iterations + 3 mm                       -       -       -       1       -       -       -       -
+  GPU, 192 iterations + 5 mm                       -       -       -       1       -       -       -       -
+  GPU, 192 iterations + 1 partition                -       -       -       2       -       -       -       -
+  GPU, 1 mm + 1 partition                          -       -       -      24       -       -       -       -
+  GPU, 192 iterations + 1 mm + 1 partition         -       -       -      24       -       -       -       -
+  CPU, as shipped (demo.diff)                      0       0       0       0       1       1       1       4
+  CPU, margin 1 mm                                 -       -       -      12       -       -       -       -
+  CPU, 192 iterations + 1 mm                       -       -       -      12       -       -       -       -
+
+same starts for all five, seeds [31, 32, 33, 34, 35]: GPU, as shipped 49/1200, GPU, 192 iterations 23/1200, GPU, margin 2 mm 13/1200, GPU, 192 iterations + 2 mm (settings) 5/1200, CPU, as shipped (demo.diff) 0/1200
+  GPU, as shipped against GPU, 192 iterations: Fisher, two-sided, p = 0.0025
+  GPU, as shipped against GPU, margin 2 mm: Fisher, two-sided, p = 3.7e-06
+  GPU, 192 iterations against GPU, 192 iterations + 2 mm (settings): Fisher, two-sided, p = 0.00085
+  GPU, margin 2 mm against GPU, 192 iterations + 2 mm (settings): Fisher, two-sided, p = 0.095
+  GPU, 192 iterations + 2 mm (settings) against CPU, as shipped (demo.diff): Fisher, two-sided, p = 0.062
+  GPU, as shipped against GPU, 192 iterations + 2 mm (settings): Fisher, two-sided, p = 2.6e-10

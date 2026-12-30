@@ -1,0 +1,695 @@
+{
+  "schema_version": 2,
+  "benchmark": "robodojo",
+  "case": "fasten-screws",
+  "scene": "fasten_screws",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-28-nevobiton8-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.5.1",
+        "commit": "7f4e4b279769fe1434a96dd55038cf4131c7bffa"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": true,
+          "note": "several: claude-code/claude-opus-5-6, claude-code/opus"
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": "several: claude-code/claude-opus-5-6, claude-code/opus"
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "nevobiton8",
+      "status": "finished",
+      "started": "2026-12-28T06:05:39Z",
+      "updated": "2026-12-30T07:11:45Z",
+      "simulator": {
+        "name": "robodojo",
+        "version": null,
+        "repo": "https://github.com/RoboDojo-Benchmark/RoboDojo",
+        "branch": "main",
+        "commit": "c178b386181aba4caeed02c4b64d7df7d8401a38",
+        "commit_date": "2026-12-27T19:15:29+08:00",
+        "engine": "PhysX (Isaac Sim)",
+        "engine_version": "5.1.0",
+        "python": "3.11.18"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-28T06:05:39Z",
+          "ended": "2026-12-28T11:01:15Z",
+          "duration_s": 17735.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": null,
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-28T06:05:39Z",
+              "end": "2026-12-28T11:01:15Z",
+              "duration_s": 17735.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-28T11:01:51Z",
+          "ended": "2026-12-28T11:12:15Z",
+          "duration_s": 624.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-28T11:01:51Z",
+              "end": "2026-12-28T11:12:15Z",
+              "duration_s": 624.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-28T11:13:07Z",
+          "ended": "2026-12-28T12:17:44Z",
+          "duration_s": 3877.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-28T11:13:07Z",
+              "end": "2026-12-28T12:17:44Z",
+              "duration_s": 3877.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-28T12:19:17Z",
+          "ended": "2026-12-28T12:36:25Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-28T12:19:17Z",
+              "end": "2026-12-28T12:36:25Z",
+              "duration_s": null,
+              "exit": null,
+              "note": "no launch line (its launcher was stopped): duration unknown; its result files were written before it was stopped"
+            }
+          ],
+          "note": "no launch line (its launcher was stopped): duration unknown; its result files were written before it was stopped"
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-28T12:53:15Z",
+          "ended": "2026-12-28T14:02:12Z",
+          "duration_s": 4137.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-28T12:53:15Z",
+              "end": "2026-12-28T14:02:12Z",
+              "duration_s": 4137.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-28T14:03:26Z",
+          "ended": "2026-12-28T14:41:28Z",
+          "duration_s": 2282.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-28T14:03:26Z",
+              "end": "2026-12-28T14:41:28Z",
+              "duration_s": 2282.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-28T14:42:20Z",
+          "ended": "2026-12-28T15:36:51Z",
+          "duration_s": 3271.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-28T14:42:20Z",
+              "end": "2026-12-28T15:36:51Z",
+              "duration_s": 3271.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-28T18:54:47Z",
+          "ended": "2026-12-28T21:10:05Z",
+          "duration_s": 8118.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-28T18:54:47Z",
+              "end": "2026-12-28T21:10:05Z",
+              "duration_s": 8118.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-29",
+          "ended": "2026-12-29",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-29T05:11:04Z",
+          "ended": "2026-12-29T05:11:20Z",
+          "duration_s": 15.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T05:11:04Z",
+              "end": "2026-12-29T05:11:20Z",
+              "duration_s": 15.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-29T05:12:31Z",
+          "ended": "2026-12-29T12:17:16Z",
+          "duration_s": 25485.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T05:12:31Z",
+              "end": "2026-12-29T12:17:16Z",
+              "duration_s": 25485.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-29T14:07:19Z",
+          "ended": "2026-12-29T18:30:30Z",
+          "duration_s": 15791.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "return",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T14:07:19Z",
+              "end": "2026-12-29T18:30:30Z",
+              "duration_s": 15791.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-29T18:35:48Z",
+          "ended": "2026-12-29T23:07:21Z",
+          "duration_s": 16293.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T18:35:48Z",
+              "end": "2026-12-29T23:07:21Z",
+              "duration_s": 16293.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-29T23:08:09Z",
+          "ended": "2026-12-30T00:47:32Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "return",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-29T23:08:09Z",
+              "end": "2026-12-30T00:47:32Z",
+              "duration_s": null,
+              "exit": null,
+              "note": "no launch line (its launcher was stopped): duration unknown; its result files were written before it was stopped"
+            }
+          ],
+          "note": "no launch line (its launcher was stopped): duration unknown; its result files were written before it was stopped"
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-30T06:00:10Z",
+          "ended": "2026-12-30T07:11:45Z",
+          "duration_s": 4295.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-30T06:00:10Z",
+              "end": "2026-12-30T07:11:45Z",
+              "duration_s": 4295.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 1,
+          "finding": "fasten_screws-R01",
+          "status": "done",
+          "started": "2026-12-30",
+          "ended": "2026-12-30",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "fasten_screws-R01",
+          "title": "Nuts slip through the bolt's thread without being turned, on the GPU solver that RoboDojo forces on",
+          "claim": "A released nut drops 6.9 mm down through the bolt's thread in 0.3 s without being screwed, and the benchmark counts it as fastened.",
+          "status": "sent",
+          "explanation": "contributions/robodojo/fasten-screws/2026-12-28-nevobiton8-r1/cases/fasten_screws-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robodojo/fasten-screws/2026-12-28-nevobiton8-r1/fixes/fasten_screws-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": null,
+            "finding_real": true,
+            "finding_date": "2026-12-29",
+            "correction_ok": true,
+            "correction_date": "2026-12-30",
+            "note": null
+          },
+          "correction": {
+            "id": "fasten_screws-F01",
+            "status": "approved",
+            "diff": "contributions/robodojo/fasten-screws/2026-12-28-nevobiton8-r1/fixes/fasten_screws-F01/fix.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes; returned once before"
+            },
+            "cost_pct": 1.1,
+            "level": "RoboDojo builds every object and drives every step, so the correction is made there: contact settings of finely meshed threads, and solver mass and effort only while a nut is at a bolt."
+          },
+          "upstream_pr": {
+            "url": "https://github.com/RoboDojo-Benchmark/RoboDojo/pull/131",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "nevobiton8",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robodojo/fasten-screws/2026-12-28-nevobiton8-r1/cases/fasten_screws-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robodojo/fasten-screws/2026-12-28-nevobiton8-r1/cases/fasten_screws-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robodojo/fasten-screws/2026-12-28-nevobiton8-r1/fixes/fasten_screws-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robodojo/fasten-screws/2026-12-28-nevobiton8-r1/fixes/fasten_screws-F01/fix_review.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "Nuts slip through the bolt's thread without being turned, on the GPU solver that RoboDojo forces on"
+        },
+        {
+          "id": "C02",
+          "title": "The nut's thread is 2 % finer than the bolt's"
+        },
+        {
+          "id": "C03",
+          "title": "Arm joints can push with 100 N·m and hold position far more stiffly than the real X5"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Nuts slip through the bolt's thread without being turned, on the GPU solver that RoboDojo forces on",
+            "rank": 1,
+            "kind": "wrong modeling + wrong parameter",
+            "parts": [
+              "P1 `overwrite_gpu_setting(1)` forces GPU physics although the device is `cpu` and the scene attributes ask for the CPU",
+              "P2 the nut has no rigid-body iteration count: the asset writes 32 as an articulation attribute on /root/visual, which is no articulation; Isaac Lab's Factory nu",
+              "P3 contact margin 9 to 10 mm on threads 1.5 mm apart (Factory: 5 mm)"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "The nut's thread is 2 % finer than the bolt's",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "Arm joints can push with 100 N·m and hold position far more stiffly than the real X5",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 torque limit 100 N·m",
+              "P2 stiffness 4400 N·m/rad"
+            ],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "fasten_screws-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "wrong modeling + wrong parameter",
+            "bug_location": "env/environment/base_env.py:197; env/scene_manager/objects/rigid.py:154; Assets/Object/RoboDojo/Rigid/factory_nut/*/object.usdz; Assets/Object/RoboDojo/Geometry/factory_bolt/*/object.usdz",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 unclear Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base no"
+          }
+        ],
+        "fixes": [
+          {
+            "id": "fasten_screws-F01",
+            "case": "fasten_screws-R01",
+            "status": "approved",
+            "level": "The cause has two parts, separated by measurement (evidence/design_bench.txt, effort_bench.txt, mass_bench.txt):",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": true,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/robodojo/fasten-screws/2026-12-28-nevobiton8-r1",
+      "note": "After the ruling the orchestrator added to explanation.html what the Judge found missing: a larger slip of the corrected thread, the free nuts that fall off beside the bolt on the CPU, and the documentation's advice to increase the contact offset. The pull request text in fix.md is the version before the review; the one sent also carries the Reviewer's remarks. scripts/engine_bench.cpp is stored as engine_bench.cpp.txt. No code of the correction changed."
+    }
+  ]
+}

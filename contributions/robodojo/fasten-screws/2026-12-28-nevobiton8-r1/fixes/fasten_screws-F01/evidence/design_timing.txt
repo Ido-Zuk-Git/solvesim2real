@@ -1,0 +1,25 @@
+Timing of candidates, alone on the machine, replay of layout 8 without log (scripts/timing.sh); "none" = as shipped.
+300 control steps:
+none 8 steps 300 ms/step 92.3 ready 30.5 wall 59.44 peak 6515 0
+s256_i16 8 steps 300 ms/step 84.3 ready 29.2 wall 55.68 peak 6094 0
+s256_i32 8 steps 300 ms/step 101.7 ready 30.1 wall 61.65 peak 6104 0
+s256_i64 8 steps 300 ms/step 133.0 ready 31.7 wall 72.76 peak 6083 0
+n256_i32 8 steps 300 ms/step 100.7 ready 30.1 wall 61.35 peak 6096 0
+none 8 steps 300 ms/step 92.7 ready 29.8 wall 58.79 peak 6508 0
+s256_i32 8 steps 300 ms/step 101.7 ready 30.0 wall 61.7 peak 6126 0
+none 8 steps 300 ms/step 92.0 ready 29.6 wall 58.49 peak 6481 0
+m2_i64_p1 8 steps 300 ms/step 122.3 ready 32.0 wall 69.86 peak 6083 0
+m2_i64_p2 8 steps 300 ms/step 127.3 ready 32.1 wall 71.52 peak 6085 0
+m2_i48_p1 8 steps 300 ms/step 109.3 ready 31.1 wall 65.05 peak 6102 0
+m2_i64 8 steps 300 ms/step 135.0 ready 31.8 wall 73.51 peak 6093 0
+none 8 steps 300 ms/step 92.0 ready 29.7 wall 58.49 peak 6496 0
+640 control steps (a96b: adaptive 96 iterations, check in every physics step; a16b: the same check, 16 iterations; a96bp1: a96b with 1 partition; a96c: check in every 10th physics step):
+none 8 steps 640 ms/step 96.6 ready 29.5 wall 92.54 peak 6515 0
+a96b 8 steps 640 ms/step 113.3 ready 29.2 wall 102.86 peak 6105 0
+none 8 steps 640 ms/step 96.7 ready 29.6 wall 92.75 peak 6507 0
+a96b 8 steps 640 ms/step 113.3 ready 29.2 wall 102.91 peak 6114 0
+a16b 8 steps 640 ms/step 101.2 ready 29.5 wall 95.4 peak 6090 0
+a96bp1 8 steps 640 ms/step 98.1 ready 29.3 wall 93.3 peak 6126 0
+a96c 8 steps 640 ms/step 94.5 ready 29.2 wall 90.84 peak 6111 0
+none 8 steps 640 ms/step 96.7 ready 29.7 wall 92.84 peak 6493 0
+a96c 8 steps 640 ms/step 94.2 ready 29.3 wall 90.79 peak 6115 0

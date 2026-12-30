@@ -1,0 +1,18 @@
+as is (2 runs)
+   no push (< 1 N)    487 windows =   97.4 s; slip    8.55 mm in all =   0.09 mm/s; windows with 1 mm or more: 3
+   1-20 N               3 windows =    0.6 s; slip    1.41 mm in all =   2.34 mm/s; windows with 1 mm or more: 1
+   20-100 N             8 windows =    1.6 s; slip   21.41 mm in all =  13.38 mm/s; windows with 1 mm or more: 6
+   100-300 N            8 windows =    1.6 s; slip   40.08 mm in all =  25.05 mm/s; windows with 1 mm or more: 8
+   over 300 N           0 windows =    0.0 s; slip    0.00 mm in all; windows with 1 mm or more: 0
+CPU switch (demo.diff) (2 runs)
+   no push (< 1 N)    383 windows =   76.6 s; slip   -0.12 mm in all =  -0.00 mm/s; windows with 1 mm or more: 0
+   1-20 N               1 windows =    0.2 s; slip    0.07 mm in all =   0.35 mm/s; windows with 1 mm or more: 0
+   20-100 N             3 windows =    0.6 s; slip    1.13 mm in all =   1.89 mm/s; windows with 1 mm or more: 0
+   100-300 N            3 windows =    0.6 s; slip    0.17 mm in all =   0.28 mm/s; windows with 1 mm or more: 0
+   over 300 N           7 windows =    1.4 s; slip    0.33 mm in all =   0.24 mm/s; windows with 1 mm or more: 1
+GPU with 192 iterations + 2 mm (2 runs)
+   no push (< 1 N)    597 windows =  119.4 s; slip    6.60 mm in all =   0.06 mm/s; windows with 1 mm or more: 2
+   1-20 N               2 windows =    0.4 s; slip   -0.02 mm in all =  -0.05 mm/s; windows with 1 mm or more: 0
+   20-100 N             8 windows =    1.6 s; slip    0.17 mm in all =   0.10 mm/s; windows with 1 mm or more: 0
+   100-300 N           14 windows =    2.8 s; slip   -0.06 mm in all =  -0.02 mm/s; windows with 1 mm or more: 0
+   over 300 N           6 windows =    1.2 s; slip    0.01 mm in all =   0.01 mm/s; windows with 1 mm or more: 0

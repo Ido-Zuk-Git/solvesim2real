@@ -1,0 +1,40 @@
+runs/asis-0: nuts fastened 2, success 0, control steps 800, wall 160 s, physx errors 0, hash 35d811bb
+  nut0: not on its bolt at the end (depth 52.46, off axis 290.4 mm)
+  nut1: depth 29.96 (fastened); on bolt from t=3.5 s at 2.53 mm; turned -158 deg = -1.32 mm of thread, went down 27.40 mm, excess 28.72; fastest slip 11.90 mm in 0.2 s at t=24.58
+  nut2: depth 31.38 (fastened); on bolt from t=10.9 s at 8.17 mm; turned -1 deg = -0.01 mm of thread, went down 23.04 mm, excess 23.04; fastest slip 8.91 mm in 0.2 s at t=27.36
+runs/asis-3: nuts fastened 3, success 1, control steps 895, wall 174 s, physx errors 0, hash e1abd284
+  nut0: depth 26.28 (fastened); on bolt from t=24.1 s at 8.66 mm; turned 35 deg = 0.29 mm of thread, went down 17.34 mm, excess 17.05; fastest slip 6.40 mm in 0.2 s at t=29.48
+  nut1: depth 29.68 (fastened); on bolt from t=18.8 s at 2.30 mm; turned 156 deg = 1.30 mm of thread, went down 27.25 mm, excess 25.96; fastest slip 12.93 mm in 0.2 s at t=32.75
+  nut2: depth 29.76 (fastened); on bolt from t=10.6 s at 7.77 mm; turned -188 deg = -1.57 mm of thread, went down 21.86 mm, excess 23.43; fastest slip 10.19 mm in 0.2 s at t=31.48
+runs/asis-6: nuts fastened 2, success 0, control steps 668, wall 148 s, physx errors 0, hash 2e499956
+  nut0: depth 16.19 (fastened); on bolt from t=13.6 s at 15.17 mm; turned -13 deg = -0.11 mm of thread, went down 0.89 mm, excess 1.00; fastest slip 1.05 mm in 0.2 s at t=13.66
+  nut1: depth 8.58 (not fastened); on bolt from t=4.2 s at 1.85 mm; turned 496 deg = 4.13 mm of thread, went down 6.68 mm, excess 2.55; fastest slip 1.93 mm in 0.2 s at t=4.18
+  nut2: depth 15.97 (fastened); on bolt from t=8.3 s at 13.34 mm; turned -44 deg = -0.37 mm of thread, went down 2.58 mm, excess 2.95; fastest slip 2.95 mm in 0.2 s at t=8.34
+runs/as_is: nuts fastened 3, success 1, control steps 884, wall 290 s, physx errors 0, hash 95a90fc2
+  nut0: depth 18.33 (fastened); on bolt from t=7.2 s at 8.13 mm; turned 243 deg = 2.03 mm of thread, went down 10.07 mm, excess 8.05; fastest slip 6.87 mm in 0.2 s at t=31.48
+  nut1: depth 19.45 (fastened); on bolt from t=29.5 s at 8.34 mm; turned -20 deg = -0.17 mm of thread, went down 10.77 mm, excess 10.94; fastest slip 8.03 mm in 0.2 s at t=29.50
+  nut2: depth 20.93 (fastened); on bolt from t=17.8 s at 7.76 mm; turned 135 deg = 1.12 mm of thread, went down 12.65 mm, excess 11.53; fastest slip 9.46 mm in 0.2 s at t=33.76
+runs/cpu-0: nuts fastened 0, success 0, control steps 850, wall 297 s, physx errors 0, hash d8a6abc5
+  nut0: not on its bolt at the end (depth 52.46, off axis 325.4 mm)
+  nut1: not on its bolt at the end (depth 52.53, off axis 51.1 mm)
+  nut2: not on its bolt at the end (depth 32.32, off axis 16.7 mm)
+runs/cpu-3: nuts fastened 0, success 0, control steps 941, wall 278 s, physx errors 0, hash 09313e91
+  nut0: not on its bolt at the end (depth 52.53, off axis 44.3 mm)
+  nut1: not on its bolt at the end (depth 52.53, off axis 51.2 mm)
+  nut2: not on its bolt at the end (depth 52.46, off axis 163.8 mm)
+runs/cpu-6: nuts fastened 0, success 0, control steps 718, wall 230 s, physx errors 0, hash c883dd13
+  nut0: not on its bolt at the end (depth 23.83, off axis 11.8 mm)
+  nut1: not on its bolt at the end (depth 52.53, off axis 57.8 mm)
+  nut2: not on its bolt at the end (depth 13.85, off axis 6.2 mm)
+runs/corrected: nuts fastened 1, success 0, control steps 1697, wall 477 s, physx errors 0, hash 82fbf805
+  nut0: depth 11.06 (fastened); on bolt from t=9.2 s at 6.94 mm; turned 412 deg = 3.44 mm of thread, went down 4.08 mm, excess 0.64; fastest slip 2.26 mm in 0.2 s at t=52.61
+  nut1: not on its bolt at the end (depth 52.53, off axis 59.8 mm)
+  nut2: not on its bolt at the end (depth 52.46, off axis 52.6 mm)
+runs/m2-0: nuts fastened 1, success 0, control steps 850, wall 506 s, physx errors 0, hash f94a941f
+  nut0: not on its bolt at the end (depth 52.46, off axis 291.7 mm)
+  nut1: not on its bolt at the end (depth 28.90, off axis 12.5 mm)
+  nut2: depth 13.23 (fastened); on bolt from t=28.6 s at 10.96 mm; turned -4 deg = -0.03 mm of thread, went down 2.24 mm, excess 2.27; fastest slip 2.28 mm in 0.2 s at t=28.64
+runs/m2-8: nuts fastened 2, success 0, control steps 1697, wall 960 s, physx errors 0, hash abe44687
+  nut0: depth 11.21 (fastened); on bolt from t=8.9 s at 9.12 mm; turned 2 deg = 0.02 mm of thread, went down 2.01 mm, excess 1.99; fastest slip 2.02 mm in 0.2 s at t=8.88
+  nut1: depth 10.39 (fastened); on bolt from t=29.9 s at 7.87 mm; turned 2 deg = 0.02 mm of thread, went down 2.48 mm, excess 2.46; fastest slip 2.52 mm in 0.2 s at t=29.86
+  nut2: not on its bolt at the end (depth 52.53, off axis 42.6 mm)

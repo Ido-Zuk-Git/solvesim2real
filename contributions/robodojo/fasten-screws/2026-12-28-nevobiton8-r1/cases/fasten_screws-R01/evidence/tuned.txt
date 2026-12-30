@@ -1,0 +1,11 @@
+GPU with 192 position iterations on the nut and 1 partition (evidence/gpu_tuned.diff), layouts 0 and 8
+tuned-0 nut2 t=27.64-27.84 s, no finger contact: depth 7.28 -> 10.34 mm, turned -2.2 deg, tilt 19.8 -> 0.2 deg
+tuned-0: 1 falls
+tuned-8 nut1 t=29.74-29.94 s, no finger contact: depth 6.45 -> 10.35 mm, turned -1.4 deg, tilt 20.5 -> 0.4 deg
+tuned-8: 1 falls
+tuned-0 nut2 t=27.44-27.64: depth 2.92 -> 7.42 mm, turned -1.6 deg, slip 4.52 mm, tilt max 28.9; fingers on nut Fz mean -156.1 N, peak down -473.9; bolt on nut Fz mean -4101.9 N, peak up 682.0; bolt normal-force sum mean 41284 N, points 290
+tuned-0 nut2 t=27.64-27.84: depth 7.42 -> 10.35 mm, turned -2.0 deg, slip 2.95 mm, tilt max 20.7; fingers on nut Fz mean 0.0 N, peak down 0.0; bolt on nut Fz mean -4405.0 N, peak up 144.0; bolt normal-force sum mean 65343 N, points 319
+tuned-8 nut1 t=29.74-29.94: depth 6.45 -> 10.35 mm, turned -1.4 deg, slip 3.91 mm, tilt max 20.5; fingers on nut Fz mean 0.0 N, peak down 0.0; bolt on nut Fz mean -6004.7 N, peak up 697.7; bolt normal-force sum mean 57314 N, points 323
+tuned-8 nut2 t=20.18-20.38: depth 7.41 -> 10.38 mm, turned -1.4 deg, slip 2.98 mm, tilt max 20.4; fingers on nut Fz mean -227.0 N, peak down -452.0; bolt on nut Fz mean -3344.0 N, peak up 1361.9; bolt normal-force sum mean 44962 N, points 324
+tuned-0: nuts fastened 1, PhysX errors 0, wall 491.54 s
+tuned-8: nuts fastened 2, PhysX errors 0, wall 785.89 s

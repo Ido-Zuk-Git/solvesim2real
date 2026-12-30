@@ -1,0 +1,54 @@
+// engine_bench MESHDIR ITERS NUT_RES MARGIN [BOLT_RES=0] [SEED=1] [PARTITIONS=8]
+// Standalone PhysX (no Isaac Sim): the nut/bolt "hand" bench. 24 nuts per push; a 2 kg plate presses with F N (settle 0.3 s, ramp 0.5 s, hold to 2 s).
+// through = 4.5 mm deep, < 1 mm off, < 10 deg tilted, turned < 30 deg; deep = > 3 mm deeper than its turning explains.
+#include "PxPhysicsAPI.h"
+#include <cstdio>
+#include <cstdlib>
+#include <cmath>
+#include <vector>
+#include <string>
+#include <random>
+#include <unistd.h>
+using namespace physx;
+static int gErr = 0;
+struct Err : PxErrorCallback { void reportError(PxErrorCode::Enum c, const char* m, const char* f, int l) { if (c != PxErrorCode::eDEBUG_INFO) { gErr++; fprintf(stderr, "PHYSX %d %s %s:%d\n", int(c), m, f, l); } } } gE;
+static PxDefaultAllocator gA; static PxPhysics* P;
+static PxTriangleMesh* load(const std::string& f, int res, float s0) {
+    FILE* h = fopen(f.c_str(), "rb"); int n[2]; if (!h || fread(n, 4, 2, h) != 2) exit(2);
+    std::vector<PxVec3> v(n[0]); std::vector<PxU32> t(3 * n[1]); if (fread(v.data(), 12, n[0], h) != size_t(n[0]) || fread(t.data(), 12, n[1], h) != size_t(n[1])) exit(2); fclose(h);
+    PxBounds3 b = PxBounds3::empty(); for (auto& p : v) { p *= s0; b.include(p); }
+    PxCookingParams c(P->getTolerancesScale()); c.buildGPUData = true; c.meshPreprocessParams |= PxMeshPreprocessingFlag::eWELD_VERTICES; c.meshPreprocessParams |= PxMeshPreprocessingFlag::eENABLE_INERTIA; c.meshWeldTolerance = 1e-7f;
+    PxTriangleMeshDesc d; d.points.count = n[0]; d.points.stride = 12; d.points.data = v.data(); d.triangles.count = n[1]; d.triangles.stride = 12; d.triangles.data = t.data();
+    PxSDFDesc s; if (res) { s.spacing = b.getDimensions().maxElement() / res; s.subgridSize = 6; s.bitsPerSubgridPixel = PxSdfBitsPerSubgridPixel::e16_BIT_PER_PIXEL; s.numThreadsForSdfConstruction = 6; d.sdfDesc = &s; }
+    std::string k = f + "." + std::to_string(res) + ".cooked", tmp = k + std::to_string(getpid()); if (access(k.c_str(), R_OK)) { { PxDefaultFileOutputStream o(tmp.c_str()); if (!PxCookTriangleMesh(c, d, o)) exit(3); } rename(tmp.c_str(), k.c_str()); }
+    PxDefaultFileInputData in(k.c_str()); PxTriangleMesh* m = P->createTriangleMesh(in); if (!m) exit(3); return m;
+}
+int main(int c, char** a) {
+    std::string dir = a[1]; int iters = atoi(a[2]), rn = atoi(a[3]); float mar = atof(a[4]); int rb = c > 5 ? atoi(a[5]) : 0, seed = c > 6 ? atoi(a[6]) : 1, part = c > 7 ? atoi(a[7]) : 8;
+    PxFoundation* F = PxCreateFoundation(PX_PHYSICS_VERSION, gA, gE); PxCudaContextManagerDesc cd; PxCudaContextManager* cm = PxCreateCudaContextManager(*F, cd); if (!cm || !cm->contextIsValid()) return 4;
+    P = PxCreatePhysics(PX_PHYSICS_VERSION, *F, PxTolerancesScale()); PxInitExtensions(*P, nullptr);
+    PxSceneDesc sd(P->getTolerancesScale()); sd.gravity = PxVec3(0, 0, -9.81f); sd.cudaContextManager = cm; sd.cpuDispatcher = PxDefaultCpuDispatcherCreate(4); sd.filterShader = PxDefaultSimulationFilterShader;
+    sd.flags |= PxSceneFlag::eENABLE_PCM | PxSceneFlag::eENABLE_GPU_DYNAMICS; sd.broadPhaseType = PxBroadPhaseType::eGPU; sd.solverType = PxSolverType::eTGS; sd.gpuMaxNumPartitions = part; sd.bounceThresholdVelocity = 0.5f;
+    sd.frictionOffsetThreshold = 0.04f; sd.frictionCorrelationDistance = 0.025f; sd.gpuDynamicsConfig.collisionStackSize = 1500000000; sd.gpuDynamicsConfig.maxRigidPatchCount = 655360; sd.gpuDynamicsConfig.maxRigidContactCount = 8388608;
+    PxScene* S = P->createScene(sd); PxMaterial* M = P->createMaterial(0.5f, 0.5f, 0); PxTriangleMesh *B = load(dir + "/bolt.bin", rb, 1), *N = load(dir + "/nut.bin", rn, 1);
+    const float TI = getenv("TILT") ? atof(getenv("TILT")) : 0; const float AX = -0.000295f, NB = -0.0086419f, TOP = 0.0525f, GAP = 0.0003f; const int PU[] = {0, 40, 80, 160, 320}; const int n = 24, K = 500; struct It { PxRigidDynamic *nut, *hand; float bx, by; int push; float yaw0, yaw, turn; bool thr, deep, near; };
+    std::vector<It> I; std::mt19937 g(seed); std::uniform_real_distribution<float> U(0, 1);
+    for (int p : PU) for (int i = 0; i < n; i++) {
+        int k = I.size(); float bx = 0.15f * (k % 12), by = 0.15f * (k / 12), yaw = 2 * PxPi * U(g), o = 0.0009f * U(g), od = 2 * PxPi * U(g);
+        PxRigidStatic* b = P->createRigidStatic(PxTransform(PxVec3(bx, by, 0))); PxShape* s = PxRigidActorExt::createExclusiveShape(*b, PxTriangleMeshGeometry(B), *M); s->setContactOffset(mar); s->setRestOffset(0); S->addActor(*b);
+        float ti = TI * PxPi / 180 * (0.5f + 0.5f * U(g)), td = 2 * PxPi * U(g), lift = 0.0135f * sinf(ti); PxQuat q = PxQuat(ti, PxVec3(cosf(td), sinf(td), 0)) * PxQuat(yaw, PxVec3(0, 0, 1)); PxVec3 e = q.rotate(PxVec3(AX, 0, NB)); PxRigidDynamic* d = P->createRigidDynamic(PxTransform(PxVec3(bx + o * cosf(od) - e.x, by + o * sinf(od) - e.y, TOP + GAP + lift - e.z), q));
+        s = PxRigidActorExt::createExclusiveShape(*d, PxTriangleMeshGeometry(N), *M); s->setContactOffset(mar); s->setRestOffset(0); PxRigidBodyExt::setMassAndUpdateInertia(*d, 0.05f); d->setSolverIterationCounts(iters, 1); d->setSleepThreshold(0); S->addActor(*d);
+        PxRigidDynamic* h = nullptr;
+        if (p) { h = P->createRigidDynamic(PxTransform(PxVec3(bx, by, TOP + GAP + 2 * lift + 0.0191f + 0.0051f))); PxRigidActorExt::createExclusiveShape(*h, PxBoxGeometry(0.02f, 0.02f, 0.005f), *M); PxRigidBodyExt::setMassAndUpdateInertia(*h, 2.f); h->setSolverIterationCounts(iters, 1); if (TI > 0) h->setRigidDynamicLockFlags(PxRigidDynamicLockFlag::eLOCK_ANGULAR_X | PxRigidDynamicLockFlag::eLOCK_ANGULAR_Y | PxRigidDynamicLockFlag::eLOCK_ANGULAR_Z | PxRigidDynamicLockFlag::eLOCK_LINEAR_X | PxRigidDynamicLockFlag::eLOCK_LINEAR_Y); S->addActor(*h); }
+        I.push_back({d, h, bx, by, p, yaw, yaw, 0, false, false, true});
+    }
+    for (int k = 0; k < K; k++) {
+        float f = PxClamp((k * 0.004f - 0.3f) / 0.5f, 0.f, 1.f); for (auto& i : I) if (i.hand) i.hand->addForce(PxVec3(0, 0, -f * i.push));
+        S->simulate(0.004f); PxU32 e = 0; S->fetchResults(true, &e); if (e) gErr++;
+        for (auto& i : I) { PxTransform T = i.nut->getGlobalPose(); PxQuat q = T.q; float y = atan2f(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z)), dy = y - i.yaw; dy -= 2 * PxPi * roundf(dy / (2 * PxPi)); i.yaw = y; if (k) i.turn -= dy * 180 / PxPi;
+            float depth = 1e3f * (TOP - T.p.z - NB), tilt = acosf(PxClamp(1 - 2 * (q.x * q.x + q.y * q.y), -1.f, 1.f)) * 180 / PxPi; PxVec3 A = q.rotate(PxVec3(AX, 0, 0)); float off = 1e3f * hypotf(T.p.x + A.x - i.bx, T.p.y + A.y - i.by);
+            i.near = i.near && off < 4; i.thr |= depth > 4.5f && off < 1 && tilt < 10 && fabsf(i.turn) < 30; i.deep |= i.near && depth - PxMax(i.turn, 0.f) / 120 > 6; }
+    }
+    printf("tilt%g it%d rn%d rb%d mar%g part%d seed%d err%d |", TI, iters, rn, rb, mar, part, seed, gErr);
+    for (int p : PU) { int t = 0, d = 0, b = 0; for (auto& i : I) if (i.push == p) t += i.thr, d += i.deep, b += !i.near; printf(" %dN:%d/%d/%d", p, t, d, b); } printf(" of %d\n", n); fflush(stdout); _Exit(0);
+}

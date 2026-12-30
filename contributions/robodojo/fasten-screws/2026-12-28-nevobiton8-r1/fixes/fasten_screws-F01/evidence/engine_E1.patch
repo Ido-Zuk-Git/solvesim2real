@@ -1,0 +1,25 @@
+diff --git a/physx/source/gpunarrowphase/src/CUDA/convexMeshMidphase.cu b/physx/source/gpunarrowphase/src/CUDA/convexMeshMidphase.cu
+index c4b3dfd0..5bae5a70 100644
+--- a/physx/source/gpunarrowphase/src/CUDA/convexMeshMidphase.cu
++++ b/physx/source/gpunarrowphase/src/CUDA/convexMeshMidphase.cu
+@@ -795,13 +795,13 @@ PX_FORCE_INLINE __device__ void tryToAssignContactToExistingPatch(Patch* patches
+ 	// syncthreads() but with explicit barrier number to make sure we really have the whole block waiting here.
+ 	asm volatile ("bar.sync 1;");
+ 
+-	//if (accept2)
+-	//{
+-	//	//If we are going to process this patch in an existing patch,
+-	//	//we ensure that it's either acceptable for this patch, or it is not deeper penetrated
+-	//	//than the deepest value in that patch.
+-	//	accept2 = accept || contact.separation > patch.Deepest;
+-	//}
++	if (accept2)
++	{
++		//If we are going to process this patch in an existing patch,
++		//we ensure that it's either acceptable for this patch, or it is not deeper penetrated
++		//than the deepest value in that patch.
++		accept2 = accept || contact.separation > patch.Deepest;
++	}
+ 
+ 	// AD: attention - we branch on a shared memory variable. Proper synchronization needs to be enforced, for all we know
+ 	// some warp could be waiting right after that last barrier while another one is already around the loop!

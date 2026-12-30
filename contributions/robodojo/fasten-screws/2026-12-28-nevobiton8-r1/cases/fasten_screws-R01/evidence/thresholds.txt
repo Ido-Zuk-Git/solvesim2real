@@ -1,0 +1,12 @@
+| seed | as_is | fix | harmless1 | harmless2 |  (nuts fastened; * = full success of the benchmark)
+|---|---|---|---|---|
+| 10 | 1 | 0 | 3* | 2 |
+| 11 | 1 | 0 | 1 | 1 |
+| 13 | 3* | 0 | 3* | 3* |
+| 15 | 3* | 0 | 3* | 3* |
+| 17 | 1 | 0 | 2 | 2 |
+| 18 | 2 | 0 | 2 | 2 |
+at least 1 nut: as is 6 pass; flips: fix 6 down, 0 up of 6; harmless1 0 down, 0 up of 6; harmless2 0 down, 0 up of 6
+at least 2 nuts: as is 3 pass; flips: fix 3 down, 0 up of 6; harmless1 0 down, 2 up of 6; harmless2 0 down, 2 up of 6
+at least 3 nuts: as is 2 pass; flips: fix 2 down, 0 up of 6; harmless1 0 down, 1 up of 6; harmless2 0 down, 0 up of 6
+full success: as is 2 pass; flips: fix 2 down, 0 up of 6; harmless1 0 down, 1 up of 6; harmless2 0 down, 0 up of 6

@@ -1,0 +1,4 @@
+as is: last finger contact t = 6.968 s at depth 3.37 mm, off axis 1.73 mm, tilt 7.6 deg; the nut is free until t = 7.744 s, then at depth 10.24 mm, tilt 0.1 deg
+   while free: down 6.88 mm, turned -13.7 deg (+ = tightening; thread needs 825 deg); normal forces on the bolt, sum: median 97.86 N, largest 5012 N at t = 7.208 s; last 0.2 s: vertical force of the bolt -14.37 N
+fixed: last finger contact t = 6.968 s at depth 2.55 mm, off axis 1.15 mm, tilt 3.6 deg; the nut is free until t = 7.752 s, then at depth 2.55 mm, tilt 3.6 deg
+   while free: down 0.00 mm, turned -0.1 deg (+ = tightening; thread needs 0 deg); normal forces on the bolt, sum: median 13.54 N, largest 34 N at t = 6.972 s; last 0.2 s: vertical force of the bolt 9.56 N

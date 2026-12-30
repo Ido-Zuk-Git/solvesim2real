@@ -1,0 +1,10 @@
+Geometry/factory_bolt/00000: /root/collision/model contactOffset = 0.01
+Geometry/factory_bolt/00001: /root/collision/model contactOffset = 0.01
+Geometry/factory_bolt/00002: /root/collision/model contactOffset = 0.01
+Geometry/factory_bolt/00003: /root/collision/model contactOffset = 0.01
+Geometry/factory_bolt/00004: /root/collision/model contactOffset = 0.01
+Rigid/factory_nut/00000: /root/visual solverPositionIterationCount = 32 (physxArticulation; articulation root: True, rigid body: False); /root/collision/collisions contactOffset = 0.01
+Rigid/factory_nut/00001: /root/visual solverPositionIterationCount = 32 (physxArticulation; articulation root: True, rigid body: False); /root/collision/collisions contactOffset = 0.01
+Rigid/factory_nut/00002: /root/visual solverPositionIterationCount = 32 (physxArticulation; articulation root: True, rigid body: False); /root/collision/collisions contactOffset = 0.01
+Rigid/factory_nut/00003: /root/visual solverPositionIterationCount = 32 (physxArticulation; articulation root: True, rigid body: False); /root/collision/collisions contactOffset = 0.01
+Rigid/factory_nut/00004: /root/visual solverPositionIterationCount = 32 (physxArticulation; articulation root: True, rigid body: False); /root/collision/collisions contactOffset = 0.01

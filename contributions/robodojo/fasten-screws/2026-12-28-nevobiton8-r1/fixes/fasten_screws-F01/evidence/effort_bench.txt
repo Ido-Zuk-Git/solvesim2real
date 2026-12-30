@@ -1,0 +1,33 @@
+Hand (2 kg plate, ramped) pushing upright nuts, contact set-up of the fix, by position iterations: passed / > 3 mm too deep / beside, of 24 (scripts/bench.sh runs/bench/light ... --ramp, seed 206)
+it16 0N:0/0/0of1 hand10N:7/3/0of24 hand20N:9/6/0of24 hand40N:14/8/0of24 hand80N:23/22/0of24 hand160N:24/21/0of24 maxdepth 19.6
+it24 0N:0/0/0of1 hand10N:1/0/7of24 hand20N:3/2/8of24 hand40N:9/6/4of24 hand80N:11/5/6of24 hand160N:19/12/5of24 maxdepth 14.8
+it32 0N:0/0/0of1 hand10N:1/0/5of24 hand20N:1/0/7of24 hand40N:3/1/8of24 hand80N:2/1/13of24 hand160N:2/1/19of24 maxdepth 12.2
+it48 0N:0/0/0of1 hand10N:0/0/11of24 hand20N:0/0/12of24 hand40N:0/0/15of24 hand80N:0/0/16of24 hand160N:0/0/18of24 maxdepth 3.7
+
+Final bench, seeds 201-207 (scripts/final_bench.sh): free nuts and drops at 16 iterations, pushes at 96; shipped at 16
+## free201 exit 0 physx_errors 0
+RESULT shipped                0N:3/0/11of144 maxdepth 3.8
+RESULT fix                    0N:0/0/5of144 maxdepth 3.2
+## free202 exit 0 physx_errors 0
+RESULT shipped                0N:8/2/8of144 maxdepth 12.7
+RESULT fix                    0N:0/0/9of144 maxdepth 3.3
+## free203 exit 0 physx_errors 0
+RESULT shipped                0N:7/4/8of144 maxdepth 16.4
+RESULT fix                    0N:0/0/5of144 maxdepth 3.3
+## drop204 exit 0 physx_errors 0
+RESULT shipped                0N:4/3/17of144 maxdepth 15.7
+RESULT fix                    0N:0/0/22of144 maxdepth 3.3
+## push205 exit 0 physx_errors 0
+RESULT fix                    0N:0/0/0of1 20N:0/0/0of24 40N:0/0/0of24 80N:0/0/5of24 160N:1/0/5of24 320N:3/0/4of24 maxdepth 3.7
+## push205_shipped exit 0 physx_errors 0
+RESULT shipped                0N:0/0/0of1 20N:10/8/0of24 40N:9/8/0of24 80N:17/17/0of24 160N:23/23/0of24 320N:24/24/0of24 maxdepth 20.6
+## hand206 exit 0 physx_errors 0
+RESULT fix                    0N:0/0/0of1 hand40N:0/0/9of24 hand80N:0/0/10of24 hand160N:0/0/11of24 hand320N:5/5/9of24 maxdepth 10.7
+## hand206_shipped exit 0 physx_errors 0
+RESULT shipped                0N:0/0/0of1 hand40N:20/20/0of24 hand80N:24/24/0of24 hand160N:24/24/0of24 hand320N:23/24/0of24 maxdepth 23.2
+## screw207 exit 0 physx_errors 0
+RESULT fix                    0N:0/0/0of1 maxdepth 6.8
+RESULT fix                    screwed 8of24 turns 1.38 depth 6.6 (max 35197.1) lead 2.96 [2.95,2.98]; then 300N: slip>1mm 0 max 0.02
+## screw207_shipped exit 0 physx_errors 0
+RESULT shipped                0N:0/0/1of1 maxdepth 20.4
+RESULT shipped                screwed 16of24 turns 2.05 depth 8.2 (max 29028.2) lead 2.96 [2.63,2.99]; then 300N: slip>1mm 16 max 12.12
