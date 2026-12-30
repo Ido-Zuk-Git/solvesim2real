@@ -1,0 +1,16 @@
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..bdb3a370 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -1068,6 +1068,11 @@ class MjSim:
+             model: should be an MjModel instance created via a factory function
+                 such as mujoco.MjModel.from_xml_string(xml)
+         """
++        _b = [mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_BODY, i) or "" for i in range(model.nbody)]
++        _h = [i for i, n in enumerate(_b) if n.startswith("stand_mixer") and n.endswith("_head")]
++        _t = [i for i in range(model.nbody) if _h and (i in _h or model.body_parentid[i] in _h)]
++        for _i in _h:
++            model.dof_frictionloss[model.body_dofadr[_i]] *= 1.05
+         self.model = MjModel(model)
+         self.data = MjData(self.model)
+ 

@@ -1,0 +1,241 @@
+{
+ "models": {
+  "StandMixer003": {
+   "kind": "push button",
+   "travel": "1.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.08,
+   "head_deg_after_1s_button_pressed": 90.08,
+   "largest_difference_deg": 0.0
+  },
+  "StandMixer004": {
+   "kind": "push button",
+   "travel": "3.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.217,
+   "head_deg_after_1s_button_pressed": 90.217,
+   "largest_difference_deg": 1.4210854715202004e-14
+  },
+  "StandMixer005": {
+   "kind": "push button",
+   "travel": "2.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 57.862,
+   "head_deg_after_1s_button_pressed": 57.862,
+   "largest_difference_deg": 0.0
+  },
+  "StandMixer006": {
+   "kind": "push button",
+   "travel": "4.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.088,
+   "head_deg_after_1s_button_pressed": 90.088,
+   "largest_difference_deg": 1.4210854715202004e-14
+  },
+  "StandMixer007": {
+   "kind": "push button",
+   "travel": "5.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.644,
+   "head_deg_after_1s_button_pressed": 90.644,
+   "largest_difference_deg": 1.4210854715202004e-14
+  },
+  "StandMixer008": {
+   "kind": "push button",
+   "travel": "1.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.068,
+   "head_deg_after_1s_button_pressed": 90.068,
+   "largest_difference_deg": 1.7763568394002505e-15
+  },
+  "StandMixer009": {
+   "kind": "lever",
+   "travel": "40 deg",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.074,
+   "head_deg_after_1s_button_pressed": 90.074,
+   "largest_difference_deg": 0.028289274852127733
+  },
+  "StandMixer010": {
+   "kind": "lever",
+   "travel": "72.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.073,
+   "head_deg_after_1s_button_pressed": 90.073,
+   "largest_difference_deg": 0.27028158714333017
+  },
+  "StandMixer011": {
+   "kind": "push button",
+   "travel": "2.5 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.074,
+   "head_deg_after_1s_button_pressed": 90.074,
+   "largest_difference_deg": 8.526512829121202e-14
+  },
+  "StandMixer012": {
+   "kind": "push button",
+   "travel": "8.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.096,
+   "head_deg_after_1s_button_pressed": 90.096,
+   "largest_difference_deg": 4.263256414560601e-14
+  },
+  "StandMixer013": {
+   "kind": "push button",
+   "travel": "1.5 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.085,
+   "head_deg_after_1s_button_pressed": 90.085,
+   "largest_difference_deg": 0.0
+  },
+  "StandMixer014": {
+   "kind": "push button",
+   "travel": "3.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.072,
+   "head_deg_after_1s_button_pressed": 90.072,
+   "largest_difference_deg": 2.220446049250313e-16
+  },
+  "StandMixer015": {
+   "kind": "push button",
+   "travel": "2.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.217,
+   "head_deg_after_1s_button_pressed": 90.217,
+   "largest_difference_deg": 4.263256414560601e-14
+  },
+  "StandMixer017": {
+   "kind": "push button",
+   "travel": "4.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.119,
+   "head_deg_after_1s_button_pressed": 90.119,
+   "largest_difference_deg": 3.552713678800501e-15
+  },
+  "StandMixer019": {
+   "kind": "push button",
+   "travel": "1.5 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.13,
+   "head_deg_after_1s_button_pressed": 90.13,
+   "largest_difference_deg": 0.0
+  },
+  "StandMixer020": {
+   "kind": "lever",
+   "travel": "75 deg",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 15.155,
+   "head_deg_after_1s_button_pressed": 15.155,
+   "largest_difference_deg": 1.4210854715202004e-14
+  },
+  "StandMixer021": {
+   "kind": "push button",
+   "travel": "3.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 15.269,
+   "head_deg_after_1s_button_pressed": 15.269,
+   "largest_difference_deg": 4.440892098500626e-16
+  },
+  "StandMixer023": {
+   "kind": "lever",
+   "travel": "55 deg",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.082,
+   "head_deg_after_1s_button_pressed": 90.082,
+   "largest_difference_deg": 1.4210854715202004e-14
+  },
+  "StandMixer024": {
+   "kind": "push button",
+   "travel": "1.5 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.077,
+   "head_deg_after_1s_button_pressed": 90.077,
+   "largest_difference_deg": 3.469446951953614e-18
+  },
+  "StandMixer025": {
+   "kind": "push button",
+   "travel": "3.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.086,
+   "head_deg_after_1s_button_pressed": 90.086,
+   "largest_difference_deg": 0.0
+  },
+  "StandMixer026": {
+   "kind": "push button",
+   "travel": "3.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.087,
+   "head_deg_after_1s_button_pressed": 90.087,
+   "largest_difference_deg": 1.4210854715202004e-14
+  },
+  "StandMixer027": {
+   "kind": "push button",
+   "travel": "5.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 77.575,
+   "head_deg_after_1s_button_pressed": 77.575,
+   "largest_difference_deg": 9.947598300641403e-14
+  },
+  "StandMixer028": {
+   "kind": "lever",
+   "travel": "64 deg",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.149,
+   "head_deg_after_1s_button_pressed": 90.149,
+   "largest_difference_deg": 4.440892098500626e-16
+  },
+  "StandMixer029": {
+   "kind": "push button",
+   "travel": "10.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 93.196,
+   "head_deg_after_1s_button_pressed": 93.196,
+   "largest_difference_deg": 1.7763568394002505e-15
+  },
+  "StandMixer030": {
+   "kind": "push button",
+   "travel": "4.0 mm",
+   "equality_constraints": 0,
+   "tendons": 0,
+   "head_deg_after_1s_button_at_rest": 90.112,
+   "head_deg_after_1s_button_pressed": 90.112,
+   "largest_difference_deg": 8.881784197001252e-16
+  }
+ },
+ "push_buttons": 20,
+ "levers": [
+  "StandMixer009",
+  "StandMixer010",
+  "StandMixer020",
+  "StandMixer023",
+  "StandMixer028"
+ ],
+ "models_with_any_coupling": 0,
+ "largest_difference_deg_push_buttons": 9.947598300641403e-14,
+ "largest_difference_deg": 0.27028158714333017,
+ "smallest_opening_deg_button_at_rest": 15.155
+}

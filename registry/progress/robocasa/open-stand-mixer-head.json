@@ -1,0 +1,549 @@
+{
+  "schema_version": 2,
+  "benchmark": "robocasa",
+  "case": "open-stand-mixer-head",
+  "scene": "open_mixer",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-30-morenoraf-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.6.0",
+        "commit": "baaffd3f4ce7e426737ab0bd9526dfa6dee9e365"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "morenoraf",
+      "status": "finished",
+      "started": "2026-12-30T07:02:33Z",
+      "updated": "2026-12-30T15:09:41Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.3.1",
+        "python": "3.11.18"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-30T07:02:33Z",
+          "ended": "2026-12-30T11:09:03Z",
+          "duration_s": 10353.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-30T07:02:33Z",
+              "end": "2026-12-30T11:09:03Z",
+              "duration_s": 10353.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-30T11:09:22Z",
+          "ended": "2026-12-30T11:54:51Z",
+          "duration_s": 2729.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-30T11:09:22Z",
+              "end": "2026-12-30T11:54:51Z",
+              "duration_s": 2729.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "open_mixer-R01",
+          "status": "done",
+          "started": "2026-12-30T11:55:12Z",
+          "ended": "2026-12-30T12:32:56Z",
+          "duration_s": 2264.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-30T11:55:12Z",
+              "end": "2026-12-30T12:32:56Z",
+              "duration_s": 2264.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "open_mixer-R01",
+          "status": "done",
+          "started": "2026-12-30T12:32:56Z",
+          "ended": "2026-12-30T12:46:03Z",
+          "duration_s": 787.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-30T12:32:56Z",
+              "end": "2026-12-30T12:46:03Z",
+              "duration_s": 787.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "open_mixer-R01",
+          "status": "done",
+          "started": "2026-12-30T13:52:25Z",
+          "ended": "2026-12-30T13:52:39Z",
+          "duration_s": 13.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-30T13:52:25Z",
+              "end": "2026-12-30T13:52:39Z",
+              "duration_s": 13.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "open_mixer-R01",
+          "status": "done",
+          "started": "2026-12-30",
+          "ended": "2026-12-30",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "open_mixer-R01",
+          "status": "done",
+          "started": "2026-12-30T13:52:39Z",
+          "ended": "2026-12-30T14:29:56Z",
+          "duration_s": 2237.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-30T13:52:39Z",
+              "end": "2026-12-30T14:29:56Z",
+              "duration_s": 2237.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "open_mixer-R01",
+          "status": "done",
+          "started": "2026-12-30T14:29:56Z",
+          "ended": "2026-12-30T14:58:37Z",
+          "duration_s": 1720.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "return",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-30T14:29:56Z",
+              "end": "2026-12-30T14:58:37Z",
+              "duration_s": 1720.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "open_mixer-R01",
+          "status": "done",
+          "started": "2026-12-30T14:58:37Z",
+          "ended": "2026-12-30T15:04:06Z",
+          "duration_s": 329.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-30T14:58:37Z",
+              "end": "2026-12-30T15:04:06Z",
+              "duration_s": 329.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "open_mixer-R01",
+          "status": "done",
+          "started": "2026-12-30T15:04:07Z",
+          "ended": "2026-12-30T15:09:41Z",
+          "duration_s": 334.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-30T15:04:07Z",
+              "end": "2026-12-30T15:09:41Z",
+              "duration_s": 334.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 1,
+          "finding": "open_mixer-R01",
+          "status": "done",
+          "started": "2026-12-30",
+          "ended": "2026-12-30",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "open_mixer-R01",
+          "title": "The head lock of the stand mixer does nothing: a closed head lifts without its release button",
+          "claim": "In the simulator the robot just lifts the closed head of a stand mixer; on a real mixer with a release button a pin holds the head until the button is pressed, and nobody presses it here.",
+          "status": "sent",
+          "explanation": "contributions/robocasa/open-stand-mixer-head/2026-12-30-morenoraf-r1/cases/open_mixer-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robocasa/open-stand-mixer-head/2026-12-30-morenoraf-r1/fixes/open_mixer-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": null,
+            "finding_real": true,
+            "finding_date": "2026-12-30",
+            "correction_ok": true,
+            "correction_date": "2026-12-30",
+            "note": null
+          },
+          "correction": {
+            "id": "open_mixer-F01",
+            "status": "approved",
+            "diff": "contributions/robocasa/open-stand-mixer-head/2026-12-30-morenoraf-r1/fixes/open_mixer-F01/send.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes; returned once before"
+            },
+            "cost_pct": 0.0,
+            "level": "Cause: RoboCasa's `StandMixer` reads the button into `_button_head_lock`, which nothing uses, and no model file couples button and head. It lives in RoboCasa..."
+          },
+          "upstream_pr": {
+            "url": "https://github.com/robocasa/robocasa/pull/254",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "morenoraf",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robocasa/open-stand-mixer-head/2026-12-30-morenoraf-r1/cases/open_mixer-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robocasa/open-stand-mixer-head/2026-12-30-morenoraf-r1/cases/open_mixer-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robocasa/open-stand-mixer-head/2026-12-30-morenoraf-r1/fixes/open_mixer-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robocasa/open-stand-mixer-head/2026-12-30-morenoraf-r1/fixes/open_mixer-F01/fix_review.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "The head lock of the stand mixer does nothing: a closed head can be lifted without releasing it"
+        },
+        {
+          "id": "C02",
+          "title": "Hand and mixer slide on each other with friction 1.0 or more"
+        },
+        {
+          "id": "C03",
+          "title": "The mixer head is a block of water on a hinge with the same made-up numbers in every model"
+        },
+        {
+          "id": "C04",
+          "title": "The mixer is welded to the counter"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "The head lock of the stand mixer does nothing: a closed head can be lifted without releasing it",
+            "rank": 1,
+            "kind": "absent physics",
+            "parts": [],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "Hand and mixer slide on each other with friction 1.0 or more",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "The mixer head is a block of water on a hinge with the same made-up numbers in every model",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 head mass and inertia",
+              "P2 hinge friction and damping"
+            ],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 1,
+            "title": "The mixer is welded to the counter",
+            "rank": 4,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "open_mixer-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "absent physics",
+            "bug_location": "sim/robocasa/robocasa/models/fixtures/stand_mixer.py:84; downloads/robocasa-assets/fixtures/stand_mixers/StandMixerNNN/model.xml (`button_head_lock_joint` and `head_joint`, no coupling; the 20 push-button models)",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": false,
+            "human_verdict": "accept, base yes"
+          }
+        ],
+        "fixes": [
+          {
+            "id": "open_mixer-F01",
+            "case": "open_mixer-R01",
+            "status": "approved",
+            "level": "Cause: RoboCasa's `StandMixer` reads the button into `_button_head_lock`, which nothing uses, and no model file couples button and head. It lives in RoboCasa...",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": true,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/robocasa/open-stand-mixer-head/2026-12-30-morenoraf-r1",
+      "note": null
+    }
+  ]
+}

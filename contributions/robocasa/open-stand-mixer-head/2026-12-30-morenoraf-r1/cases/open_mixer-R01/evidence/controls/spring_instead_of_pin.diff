@@ -1,0 +1,33 @@
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..36f9a528 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -1069,6 +1069,13 @@ class MjSim:
+                 such as mujoco.MjModel.from_xml_string(xml)
+         """
+         self.model = MjModel(model)
++        self._latch, self._latched = None, True
++        for _j in range(model.njnt):
++            _n = mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, _j) or ""
++            if _n.startswith("stand_mixer") and _n.endswith("_head_joint"):
++                _q = _n[: -len("_head_joint")] + "_button_head_lock_joint"
++                _p = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_JOINT, _q)
++                self._latch = (model.jnt_qposadr[_j], model.jnt_dofadr[_j], model.jnt_qposadr[_p], *model.jnt_range[_p])
+         self.data = MjData(self.model)
+ 
+         # offscreen render context object
+@@ -1104,6 +1111,14 @@ class MjSim:
+ 
+     def step2(self):
+         """Step2 (after actions are set)."""
++        if self._latch is not None:
++            _q, _v, _p, _lo, _hi = self._latch
++            _d = self.data._data
++            if _d.qpos[_p] > _lo + 0.5 * (_hi - _lo):
++                self._latched = False
++            elif _d.qpos[_q] < 0.01:
++                self._latched = True
++            _d.qfrc_applied[_v] = -4000.0 * _d.qpos[_q] - 15.0 * _d.qvel[_v] if self._latched else 0.0
+         mujoco.mj_step2(self.model._model, self.data._data)
+ 
+     def render(

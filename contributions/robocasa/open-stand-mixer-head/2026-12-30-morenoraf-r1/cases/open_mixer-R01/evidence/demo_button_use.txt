@@ -1,0 +1,6 @@
+target demos 502 read 502 errors []
+  head max frac min/median 1.0 1.006 head min -0.005
+  demos with the button past half travel before the head moves: 0 ; at any time: 0 ; largest travel frac 0.0
+pretrain demos 109 read 109 errors []
+  head max frac min/median 1.002 1.005 head min -0.004
+  demos with the button past half travel before the head moves: 0 ; at any time: 0 ; largest travel frac 0.001

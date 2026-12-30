@@ -1,0 +1,77 @@
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..1534af48 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -4,6 +4,7 @@ Useful classes for supporting DeepMind MuJoCo binding.
+ 
+ import gc
+ import os
++import re
+ from tempfile import TemporaryDirectory
+ 
+ # DIRTY HACK copied from mujoco-py - a global lock on rendering
+@@ -1070,13 +1071,50 @@ class MjSim:
+         """
+         self.model = MjModel(model)
+         self.data = MjData(self.model)
++        self._find_head_locks()
+ 
+         # offscreen render context object
+         self._render_context_offscreen = None
+ 
++    _HEAD_LOCK = "_head_lock"  # name ending of the equality constraint that stands for the locking pin of a mixer's head
++
++    @classmethod
++    def _add_head_locks(cls, xml):
++        """Add a locking pin (head joint held at 0) to every stand mixer whose lock is released by a push button."""
++        pins = ""
++        for tag in re.findall(r"<joint [^>]*_button_head_lock_joint[^>]*>", xml):
++            att = dict(re.findall(r'(\w+)="([^"]*)"', tag))
++            travel = float(att["range"].split()[1])
++            if att.get("type") == "slide" and travel <= 0.01:  # the others are levers, which stay where they are put
++                mixer = att["name"][: -len("_button_head_lock_joint")]
++                pins += (
++                    f'<joint name="{mixer}{cls._HEAD_LOCK}" joint1="{mixer}_head_joint" polycoef="0 0 0 0 0" '
++                    'solref="0.004 1" solimp="0.99 0.99 0.001"/>'
++                )
++        return xml.replace("</mujoco>", f"<equality>{pins}</equality></mujoco>") if pins else xml
++
++    def _find_head_locks(self):
++        m, self._head_locks = self.model._model, []
++        for e in range(m.neq):
++            name = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_EQUALITY, e) or ""
++            if name.endswith(self._HEAD_LOCK):
++                button = m.joint(name[: -len(self._HEAD_LOCK)] + "_button_head_lock_joint").id
++                head = m.eq_obj1id[e]
++                self._head_locks.append((e, m.jnt_qposadr[head], m.jnt_qposadr[button], 0.5 * m.jnt_range[button][1]))
++
++    def _update_head_locks(self):
++        """The pin holds a closed head (within 0.01 rad) unless the button is pressed past half its travel."""
++        d = self.data._data
++        for e, _, button, _ in self._head_locks:  # CONTROL: a 5 N press on the button from t = 0.6 s to 0.8 s, then let go
++            m = self.model._model
++            dof = m.jnt_dofadr[list(m.jnt_qposadr).index(button)]
++            d.qfrc_applied[dof] = 5.0 if 0.6 <= d.time < 0.8 else 0.0
++        for e, head, button, half in self._head_locks:
++            d.eq_active[e] = d.qpos[head] < 0.01 and d.qpos[button] < half
++
+     @classmethod
+     def from_xml_string(cls, xml):
+-        model = mujoco.MjModel.from_xml_string(xml)
++        model = mujoco.MjModel.from_xml_string(cls._add_head_locks(xml))
+         return cls(model)
+ 
+     @classmethod
+@@ -1096,10 +1134,12 @@ class MjSim:
+ 
+     def step(self, with_udd=True):
+         """Step simulation."""
++        self._update_head_locks()
+         mujoco.mj_step(self.model._model, self.data._data)
+ 
+     def step1(self):
+         """Step1 (before actions are set)."""
++        self._update_head_locks()
+         mujoco.mj_step1(self.model._model, self.data._data)
+ 
+     def step2(self):
