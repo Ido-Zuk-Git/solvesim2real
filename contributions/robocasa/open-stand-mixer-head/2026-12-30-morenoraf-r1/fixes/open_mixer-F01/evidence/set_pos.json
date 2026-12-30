@@ -1,0 +1,46 @@
+{
+ "commit 54aa82d (work in progress: set_head_pos does not call update_state)": {
+  "without_sync": {
+   "pin_after_reset": [
+    1
+   ],
+   "head_after_1": 0.0006742288637240348,
+   "head_after_10": -4.285166135305743e-05,
+   "pin_end": [
+    1
+   ]
+  },
+  "with_sync": {
+   "pin_after_reset": [
+    1
+   ],
+   "head_after_1": 1.0002336547331665,
+   "head_after_10": 1.0003614046379483,
+   "pin_end": [
+    0
+   ]
+  }
+ },
+ "commit a52a93d (final)": {
+  "without_sync": {
+   "pin_after_reset": [
+    1
+   ],
+   "head_after_1": 1.0002336547331665,
+   "head_after_10": 1.0003614046379483,
+   "pin_end": [
+    0
+   ]
+  },
+  "with_sync": {
+   "pin_after_reset": [
+    1
+   ],
+   "head_after_1": 1.0002336547331665,
+   "head_after_10": 1.0003614046379483,
+   "pin_end": [
+    0
+   ]
+  }
+ }
+}

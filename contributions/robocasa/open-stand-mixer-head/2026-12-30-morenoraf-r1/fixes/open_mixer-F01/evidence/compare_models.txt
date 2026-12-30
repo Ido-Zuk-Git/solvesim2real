@@ -1,0 +1,1 @@
+488 arrays and sizes compared, different: ['geom_rgba', 'mesh_pathadr', 'nbuffer', 'npaths', 'paths', 'tex_pathadr']; neq 1 / 1

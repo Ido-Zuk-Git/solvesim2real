@@ -1,0 +1,57 @@
+diff --git a/robosuite/environments/base.py b/robosuite/environments/base.py
+index 09d6c299..a01d1866 100644
+--- a/robosuite/environments/base.py
++++ b/robosuite/environments/base.py
+@@ -676,7 +676,7 @@ class MujocoEnv(metaclass=EnvMeta):
+         """
+         update internal state of environment (can be called after resetting simulation or after step)
+         """
+-        pass
++        self.sim.update_head_locks()
+ 
+     def check_contact(self, geoms_1, geoms_2=None):
+         """
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..fdf16d67 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -4,6 +4,7 @@ Useful classes for supporting DeepMind MuJoCo binding.
+ 
+ import gc
+ import os
++import re
+ from tempfile import TemporaryDirectory
+ 
+ # DIRTY HACK copied from mujoco-py - a global lock on rendering
+@@ -1074,9 +1075,30 @@ class MjSim:
+         # offscreen render context object
+         self._render_context_offscreen = None
+ 
++    @staticmethod
++    def add_head_locks(xml):
++        """Stand-in for RoboCasa's StandMixer: a pin (head joint held at 0) for every mixer with a push button."""
++        pins = ""
++        for tag in re.findall(r"<joint [^>]*button_head_lock_joint[^>]*>", xml):
++            att = dict(re.findall(r'(\w+)="([^"]*)"', tag))
++            if att.get("type") == "slide" and float(att["range"].split()[1]) <= 0.02:
++                mixer = att["name"][: -len("button_head_lock_joint")]
++                pins += f'<joint name="{mixer}head_lock" joint1="{mixer}head_joint" active="false" solref="0.004 1"/>'
++        return xml.replace("</mujoco>", f"<equality>{pins}</equality></mujoco>") if pins else xml
++
++    def update_head_locks(self):
++        """Stand-in for RoboCasa's StandMixer.update_state: the pin holds a closed head while the button is not pressed."""
++        m, d = self.model._model, self.data._data
++        for e in range(m.neq):
++            name = mujoco.mj_id2name(m, mujoco.mjtObj.mjOBJ_EQUALITY, e) or ""
++            if name.endswith("head_lock"):
++                head, button = m.joint(m.eq_obj1id[e]), m.joint(name[: -len("head_lock")] + "button_head_lock_joint")
++                frac = [(d.qpos[j.qposadr[0]] - j.range[0]) / (j.range[1] - j.range[0]) for j in (head, button)]
++                d.eq_active[e] = frac[0] < 0.01 and not frac[1] > 0.5
++
+     @classmethod
+     def from_xml_string(cls, xml):
+-        model = mujoco.MjModel.from_xml_string(xml)
++        model = mujoco.MjModel.from_xml_string(cls.add_head_locks(xml))
+         return cls(model)
+ 
+     @classmethod

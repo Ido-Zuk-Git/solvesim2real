@@ -1,0 +1,158 @@
+{
+ "models": {
+  "StandMixer003": {
+   "type": "slide",
+   "range": 0.0011103450851584211,
+   "held_by_correction": true
+  },
+  "StandMixer004": {
+   "type": "slide",
+   "range": 0.003,
+   "held_by_correction": true
+  },
+  "StandMixer005": {
+   "type": "slide",
+   "range": 0.0014947712650110216,
+   "held_by_correction": true
+  },
+  "StandMixer006": {
+   "type": "slide",
+   "range": 0.004,
+   "held_by_correction": true
+  },
+  "StandMixer007": {
+   "type": "slide",
+   "range": 0.003667897891502076,
+   "held_by_correction": true
+  },
+  "StandMixer008": {
+   "type": "slide",
+   "range": 0.0007707619462987136,
+   "held_by_correction": true
+  },
+  "StandMixer009": {
+   "type": "hinge",
+   "range": 0.6981317007977318,
+   "held_by_correction": false
+  },
+  "StandMixer010": {
+   "type": "slide",
+   "range": 0.07200000000000001,
+   "held_by_correction": false
+  },
+  "StandMixer011": {
+   "type": "slide",
+   "range": 0.0025,
+   "held_by_correction": true
+  },
+  "StandMixer012": {
+   "type": "slide",
+   "range": 0.008,
+   "held_by_correction": true
+  },
+  "StandMixer013": {
+   "type": "slide",
+   "range": 0.0015110532143709735,
+   "held_by_correction": true
+  },
+  "StandMixer014": {
+   "type": "slide",
+   "range": 0.0025394196968296996,
+   "held_by_correction": true
+  },
+  "StandMixer015": {
+   "type": "slide",
+   "range": 0.001542291281161218,
+   "held_by_correction": true
+  },
+  "StandMixer017": {
+   "type": "slide",
+   "range": 0.004,
+   "held_by_correction": true
+  },
+  "StandMixer019": {
+   "type": "slide",
+   "range": 0.0010703317866101408,
+   "held_by_correction": true
+  },
+  "StandMixer020": {
+   "type": "hinge",
+   "range": 1.3089969389957472,
+   "held_by_correction": false
+  },
+  "StandMixer021": {
+   "type": "slide",
+   "range": 0.001272477232816827,
+   "held_by_correction": true
+  },
+  "StandMixer023": {
+   "type": "hinge",
+   "range": 0.9599310885968813,
+   "held_by_correction": false
+  },
+  "StandMixer024": {
+   "type": "slide",
+   "range": 0.0014069520012842975,
+   "held_by_correction": true
+  },
+  "StandMixer025": {
+   "type": "slide",
+   "range": 0.0027710267078408114,
+   "held_by_correction": true
+  },
+  "StandMixer026": {
+   "type": "slide",
+   "range": 0.003,
+   "held_by_correction": true
+  },
+  "StandMixer027": {
+   "type": "slide",
+   "range": 0.0037288997664284983,
+   "held_by_correction": true
+  },
+  "StandMixer028": {
+   "type": "hinge",
+   "range": 1.117010721276371,
+   "held_by_correction": false
+  },
+  "StandMixer029": {
+   "type": "slide",
+   "range": 0.006917329761819963,
+   "held_by_correction": true
+  },
+  "StandMixer030": {
+   "type": "slide",
+   "range": 0.0030264656858059514,
+   "held_by_correction": true
+  }
+ },
+ "held": [
+  "StandMixer003",
+  "StandMixer004",
+  "StandMixer005",
+  "StandMixer006",
+  "StandMixer007",
+  "StandMixer008",
+  "StandMixer011",
+  "StandMixer012",
+  "StandMixer013",
+  "StandMixer014",
+  "StandMixer015",
+  "StandMixer017",
+  "StandMixer019",
+  "StandMixer021",
+  "StandMixer024",
+  "StandMixer025",
+  "StandMixer026",
+  "StandMixer027",
+  "StandMixer029",
+  "StandMixer030"
+ ],
+ "left_free": [
+  "StandMixer009",
+  "StandMixer010",
+  "StandMixer020",
+  "StandMixer023",
+  "StandMixer028"
+ ]
+}
