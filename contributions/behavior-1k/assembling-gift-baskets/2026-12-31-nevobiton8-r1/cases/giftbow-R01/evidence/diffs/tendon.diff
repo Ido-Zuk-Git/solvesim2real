@@ -1,0 +1,29 @@
+diff --git a/OmniGibson/omnigibson/robots/robot.py b/OmniGibson/omnigibson/robots/robot.py
+index 2c40104..69396d1 100644
+--- a/OmniGibson/omnigibson/robots/robot.py
++++ b/OmniGibson/omnigibson/robots/robot.py
+@@ -560,6 +560,24 @@ class Robot(USDObject, GymObservable):
+                 self.eef_links[arm].visual_only = True
+                 self.eef_links[arm].visible = False
+ 
++    def _apply_usd_hotfixes(self, stage, default_prim):
++        super()._apply_usd_hotfixes(stage, default_prim)
++        # One motor moves both fingers of a parallel gripper by equal amounts: a stiff two-way link (PhysX fixed tendon of
++        # length q1 - q2, rest length 0) carries force from one finger to the other
++        if self.is_manipulation:
++            schema = lazy.pxr.PhysxSchema
++            prims = {p.GetName(): p for p in stage.Traverse()}
++            for arm, names in self.finger_joint_names.items():
++                root = schema.PhysxTendonAxisRootAPI.Apply(prims[f"{arm}_gripper_joint"], "fingers")
++                root.CreateStiffnessAttr().Set(100000.0)
++                root.CreateDampingAttr().Set(1000.0)
++                root.CreateRestLengthAttr().Set(0.0)
++                schema.PhysxTendonAxisAPI(root, "fingers").CreateGearingAttr().Set([0.0])
++                for name, gearing in zip(names, (1.0, -1.0)):
++                    axis = schema.PhysxTendonAxisAPI.Apply(prims[name], "fingers")
++                    axis.CreateGearingAttr().Set([gearing])
++                    axis.CreateForceCoefficientAttr().Set([gearing])
++
+     def _load_controllers(self):
+         """
+         Loads controller(s) to map inputted actions into executable (pos, vel, and / or effort) signals on this object.

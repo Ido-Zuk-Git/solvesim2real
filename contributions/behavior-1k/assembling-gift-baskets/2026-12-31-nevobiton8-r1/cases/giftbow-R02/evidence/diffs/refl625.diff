@@ -1,0 +1,18 @@
+diff --git a/OmniGibson/omnigibson/robots/robot.py b/OmniGibson/omnigibson/robots/robot.py
+index 2c40104..ddf25cf 100644
+--- a/OmniGibson/omnigibson/robots/robot.py
++++ b/OmniGibson/omnigibson/robots/robot.py
+@@ -560,6 +560,13 @@ class Robot(USDObject, GymObservable):
+                 self.eef_links[arm].visual_only = True
+                 self.eef_links[arm].visible = False
+ 
++    def _apply_usd_hotfixes(self, stage, default_prim):
++        super()._apply_usd_hotfixes(stage, default_prim)
++        # Reflected inertia of the geared gripper motor: rotor 1.8e-5 kg m2, 10:1, one pinion for two fingers (kg per finger)
++        for p in stage.Traverse():
++            if "gripper_finger_joint" in p.GetName():
++                lazy.pxr.PhysxSchema.PhysxJointAPI.Apply(p).CreateArmatureAttr().Set(6.25)
++
+     def _load_controllers(self):
+         """
+         Loads controller(s) to map inputted actions into executable (pos, vel, and / or effort) signals on this object.

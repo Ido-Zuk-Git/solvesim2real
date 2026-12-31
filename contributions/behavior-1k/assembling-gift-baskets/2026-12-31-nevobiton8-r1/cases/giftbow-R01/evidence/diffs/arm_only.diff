@@ -1,0 +1,20 @@
+diff --git a/OmniGibson/omnigibson/robots/robot.py b/OmniGibson/omnigibson/robots/robot.py
+index 2c40104..2eda9ef 100644
+--- a/OmniGibson/omnigibson/robots/robot.py
++++ b/OmniGibson/omnigibson/robots/robot.py
+@@ -560,6 +560,15 @@ class Robot(USDObject, GymObservable):
+                 self.eef_links[arm].visual_only = True
+                 self.eef_links[arm].visible = False
+ 
++    def _apply_usd_hotfixes(self, stage, default_prim):
++        super()._apply_usd_hotfixes(stage, default_prim)
++        # Control for the coupling: only the reflected inertia of the finger motors, fingers still independent
++        if self.is_manipulation:
++            prims = {p.GetName(): p for p in stage.Traverse()}
++            for names in self.finger_joint_names.values():
++                for name in names:
++                    lazy.pxr.PhysxSchema.PhysxJointAPI.Apply(prims[name]).CreateArmatureAttr().Set(0.1)
++
+     def _load_controllers(self):
+         """
+         Loads controller(s) to map inputted actions into executable (pos, vel, and / or effort) signals on this object.
