@@ -1,0 +1,214 @@
+{
+  "schema_version": 2,
+  "benchmark": "robocasa",
+  "case": "turn-on-microwave",
+  "scene": "turn_on_microwave",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-31-shaal-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.6.0",
+        "commit": "d4f151afab441300da73833fcb8cead4bfeddf14"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "antigravity",
+          "model": "gemini-4-neon",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "judge": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "corrector": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "reviewer": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        }
+      },
+      "contributor": "shaal",
+      "status": "finished",
+      "started": "2026-12-31T17:09:48Z",
+      "updated": "2026-12-31T21:51:05Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.3.1",
+        "python": "3.11.18"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-31T17:09:48Z",
+          "ended": "2026-12-31T20:22:59Z",
+          "duration_s": 11590.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T17:09:48Z",
+              "end": "2026-12-31T20:22:59Z",
+              "duration_s": 11590.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-31T20:23:16Z",
+          "ended": "2026-12-31T21:34:30Z",
+          "duration_s": 4273.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T20:23:16Z",
+              "end": "2026-12-31T21:34:30Z",
+              "duration_s": 4273.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "improve",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-31T21:51:05Z",
+          "ended": "2026-12-31T21:51:05Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "antigravity",
+            "model": "gemini-4-neon",
+            "tested_template": null
+          },
+          "outcome": "proposal",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "Panda arm joints have a 0.1 N m placeholder instead of the measured friction"
+        },
+        {
+          "id": "C02",
+          "title": "The Panda's fingers sit 6 mm too close to the hand"
+        },
+        {
+          "id": "C03",
+          "title": "Any touch of the start button turns the microwave on"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Panda arm joints have a 0.1 N m placeholder instead of the measured friction",
+            "rank": 1,
+            "kind": "wrong parameter + wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "The Panda's fingers sit 6 mm too close to the hand",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "Any touch of the start button turns the microwave on",
+            "rank": 3,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [],
+        "fixes": []
+      },
+      "results_dir": null,
+      "note": "Scout round 01 ended with Top: none (no sourced, new correction flipped results in this scene)."
+    }
+  ]
+}
