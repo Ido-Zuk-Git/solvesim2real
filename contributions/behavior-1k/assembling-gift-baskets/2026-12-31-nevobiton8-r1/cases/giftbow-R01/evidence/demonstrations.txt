@@ -1,0 +1,40 @@
+0 bow_74 median |q1-q2| 19.0 mm, max 19.1; one finger shut with the other > 40 mm open in 0% of steps
+1 butter_cookie_82 median |q1-q2| 22.2 mm, max 22.2; one finger shut with the other > 40 mm open in 0% of steps
+2 bow_76 median |q1-q2| 27.1 mm, max 28.2; one finger shut with the other > 40 mm open in 0% of steps
+3 swiss_cheese_77 median |q1-q2| 47.0 mm, max 47.3; one finger shut with the other > 40 mm open in 100% of steps
+4 bow_73 median |q1-q2| 21.2 mm, max 21.2; one finger shut with the other > 40 mm open in 0% of steps
+5 pillar_candle_87 median |q1-q2| 0.0 mm, max 0.0; one finger shut with the other > 40 mm open in 0% of steps
+6 bow_76 median |q1-q2| 22.8 mm, max 22.9; one finger shut with the other > 40 mm open in 0% of steps
+7 butter_cookie_81 median |q1-q2| 22.9 mm, max 23.1; one finger shut with the other > 40 mm open in 0% of steps
+8 bow_73 median |q1-q2| 20.0 mm, max 20.0; one finger shut with the other > 40 mm open in 0% of steps
+9 swiss_cheese_80 median |q1-q2| 37.3 mm, max 37.4; one finger shut with the other > 40 mm open in 0% of steps
+10 bow_75 median |q1-q2| 28.4 mm, max 50.0; one finger shut with the other > 40 mm open in 1% of steps
+11 pillar_candle_85 median |q1-q2| 0.0 mm, max 0.0; one finger shut with the other > 40 mm open in 0% of steps
+12 bow_75 median |q1-q2| 19.0 mm, max 19.0; one finger shut with the other > 40 mm open in 0% of steps
+13 butter_cookie_82 median |q1-q2| 24.8 mm, max 24.8; one finger shut with the other > 40 mm open in 0% of steps
+14 bow_74 median |q1-q2| 24.0 mm, max 24.3; one finger shut with the other > 40 mm open in 0% of steps
+15 swiss_cheese_78 median |q1-q2| 36.2 mm, max 37.1; one finger shut with the other > 40 mm open in 0% of steps
+16 bow_74 median |q1-q2| 20.8 mm, max 20.8; one finger shut with the other > 40 mm open in 0% of steps
+17 pillar_candle_87 median |q1-q2| 0.0 mm, max 0.0; one finger shut with the other > 40 mm open in 0% of steps
+18 bow_73 median |q1-q2| 18.7 mm, max 18.8; one finger shut with the other > 40 mm open in 0% of steps
+19 butter_cookie_83 median |q1-q2| 16.2 mm, max 17.6; one finger shut with the other > 40 mm open in 0% of steps
+20 bow_74 median |q1-q2| 27.5 mm, max 48.1; one finger shut with the other > 40 mm open in 1% of steps
+21 swiss_cheese_80 median |q1-q2| 19.5 mm, max 20.0; one finger shut with the other > 40 mm open in 0% of steps
+22 bow_76 median |q1-q2| 19.8 mm, max 19.8; one finger shut with the other > 40 mm open in 0% of steps
+23 pillar_candle_86 median |q1-q2| 0.4 mm, max 0.5; one finger shut with the other > 40 mm open in 0% of steps
+24 bow_74 median |q1-q2| 22.1 mm, max 22.1; one finger shut with the other > 40 mm open in 0% of steps
+25 butter_cookie_81 median |q1-q2| 19.3 mm, max 19.3; one finger shut with the other > 40 mm open in 0% of steps
+26 bow_76 median |q1-q2| 22.9 mm, max 22.9; one finger shut with the other > 40 mm open in 0% of steps
+27 swiss_cheese_77 median |q1-q2| 39.7 mm, max 40.2; one finger shut with the other > 40 mm open in 0% of steps
+28 bow_73 median |q1-q2| 14.1 mm, max 15.2; one finger shut with the other > 40 mm open in 0% of steps
+29 pillar_candle_87 median |q1-q2| 2.1 mm, max 2.1; one finger shut with the other > 40 mm open in 0% of steps
+30 bow_73 median |q1-q2| 23.6 mm, max 23.6; one finger shut with the other > 40 mm open in 0% of steps
+31 butter_cookie_81 median |q1-q2| 21.0 mm, max 21.0; one finger shut with the other > 40 mm open in 0% of steps
+32 bow_76 median |q1-q2| 16.6 mm, max 17.0; one finger shut with the other > 40 mm open in 0% of steps
+33 swiss_cheese_78 median |q1-q2| 20.0 mm, max 20.1; one finger shut with the other > 40 mm open in 0% of steps
+34 bow_76 median |q1-q2| 12.8 mm, max 12.8; one finger shut with the other > 40 mm open in 0% of steps
+35 pillar_candle_85 median |q1-q2| 1.0 mm, max 1.0; one finger shut with the other > 40 mm open in 0% of steps
+bow 18 grasps: median of medians 21.0 range 12.8 28.4
+butter_cookie 6 grasps: median of medians 21.6 range 16.2 24.8
+swiss_cheese 6 grasps: median of medians 36.8 range 19.5 47.0
+pillar_candle 6 grasps: median of medians 0.2 range 0.0 2.1

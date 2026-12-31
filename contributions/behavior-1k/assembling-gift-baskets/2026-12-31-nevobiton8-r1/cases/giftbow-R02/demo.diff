@@ -1,0 +1,14 @@
+diff --git a/OmniGibson/omnigibson/physics_backends/physx_backend.py b/OmniGibson/omnigibson/physics_backends/physx_backend.py
+index 9cb14c6..362857f 100644
+--- a/OmniGibson/omnigibson/physics_backends/physx_backend.py
++++ b/OmniGibson/omnigibson/physics_backends/physx_backend.py
+@@ -267,6 +267,9 @@ class PhysXBackend(PhysicsBackend):
+         physics_context.set_invert_collision_group_filter(False)
+         physics_context.enable_ccd(enable_ccd)
+         physics_context.enable_fabric(True)
++        # Solve contacts of articulations, and then joint speed limits, after the joint drives. In the default order a drive's
++        # push is cut by the finger's speed limit before the contact sees it, and a gripper squeezes with less than its force
++        physics_context._physx_scene_api.CreateSolveArticulationContactLastAttr().Set(True)
+ 
+         # Enable GPU dynamics based on whether we need omni particles feature
+         if use_gpu_dynamics:

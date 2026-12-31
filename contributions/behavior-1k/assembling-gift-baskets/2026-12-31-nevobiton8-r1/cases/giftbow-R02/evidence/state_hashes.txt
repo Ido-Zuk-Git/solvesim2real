@@ -1,0 +1,14 @@
+seed: as is -> contact last (state hash, success, item to basket centre m, held to release)
+12 f8718baf -> 898ff87c | success 1 1 | 0.083 0.059 | 1 1 | lost at None None
+13 fc31cd12 -> a144adfc | success 1 1 | 0.029 0.034 | 1 1 | lost at None None
+14 b7bc14e8 -> 1dcac0be | success 0 0 | 2.871 2.876 | 0 0 | lost at 2.8 2.8
+15 98304cb1 -> 56ba4228 | success 1 1 | 0.030 0.037 | 1 1 | lost at None None
+16 ba412145 -> 567872dc | success 1 1 | 0.083 0.098 | 1 1 | lost at None None
+17 b06bea19 -> d845622c | success 0 0 | 2.869 2.867 | 0 0 | lost at 2.333 2.333
+18 36a6c231 -> 4964c9be | success 1 1 | 0.049 0.059 | 1 1 | lost at None None
+19 128e4266 -> 23735aae | success 1 1 | 0.022 0.122 | 1 1 | lost at None None
+20 5a680705 -> 9e4f14d9 | success 1 1 | 0.075 0.073 | 1 1 | lost at None None
+21 01c63ff6 -> b59bfb2d | success 1 1 | 0.059 0.051 | 1 1 | lost at None None
+22 e7df6ecc -> dce7c9ab | success 1 1 | 0.040 0.041 | 1 1 | lost at None None
+23 af00b511 -> 02ba5c6e | success 1 1 | 0.018 0.075 | 1 1 | lost at None None
+identical runs: 0 of 12

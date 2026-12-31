@@ -1,0 +1,27 @@
+as_is.jsonl: 324 replays, held 170, fingers apart > 10 mm in 224, median |q1-q2| max 19.8 mm, still open and empty at the end 2
+mimic_arm.jsonl: 324 replays, held 167, fingers apart > 10 mm in 0, median |q1-q2| max 0.0 mm, still open and empty at the end 7
+arm_only.jsonl: 324 replays, held 194, fingers apart > 10 mm in 199, median |q1-q2| max 18.8 mm, still open and empty at the end 2
+force_up.jsonl: 324 replays, held 162, fingers apart > 10 mm in 228, median |q1-q2| max 20.3 mm, still open and empty at the end 2
+force_down.jsonl: 324 replays, held 175, fingers apart > 10 mm in 234, median |q1-q2| max 19.6 mm, still open and empty at the end 2
+lockstep.jsonl: 324 replays, held 158, fingers apart > 10 mm in 2, median |q1-q2| max 1.5 mm, still open and empty at the end 3
+  mimic_arm.jsonl start 1: 162 pairs, held->lost 21, lost->held 19, net -2, McNemar p=0.875
+  mimic_arm.jsonl start 2: 162 pairs, held->lost 22, lost->held 21, net -1, McNemar p=1
+  arm_only.jsonl start 1: 162 pairs, held->lost 6, lost->held 21, net +15, McNemar p=0.00592
+  arm_only.jsonl start 2: 162 pairs, held->lost 11, lost->held 20, net +9, McNemar p=0.15
+  force_up.jsonl start 1: 162 pairs, held->lost 6, lost->held 5, net -1, McNemar p=1
+  force_up.jsonl start 2: 162 pairs, held->lost 12, lost->held 5, net -7, McNemar p=0.143
+  force_down.jsonl start 1: 162 pairs, held->lost 4, lost->held 9, net +5, McNemar p=0.267
+  force_down.jsonl start 2: 162 pairs, held->lost 9, lost->held 9, net +0, McNemar p=1
+  lockstep.jsonl start 1: 162 pairs, held->lost 22, lost->held 14, net -8, McNemar p=0.243
+  lockstep.jsonl start 2: 162 pairs, held->lost 23, lost->held 19, net -4, McNemar p=0.644
+start 1: held as is 83/162; mimic_arm: held 81, changed 40, arm_only: held 98, changed 27, force_up: held 82, changed 11, force_down: held 88, changed 13
+   changed only by mimic_arm 21, only by arm_only 8: one-sided p=0.012
+   changed only by mimic_arm 33, only by force_up 4: one-sided p=5.4e-07
+   changed only by mimic_arm 34, only by force_down 7: one-sided p=1.3e-05
+start 2: held as is 87/162; mimic_arm: held 86, changed 43, arm_only: held 96, changed 31, force_up: held 80, changed 17, force_down: held 87, changed 18
+   changed only by mimic_arm 21, only by arm_only 9: one-sided p=0.021
+   changed only by mimic_arm 36, only by force_up 10: one-sided p=7.8e-05
+   changed only by mimic_arm 35, only by force_down 10: one-sided p=0.00012
+as is, the two starts of the same grasp disagree in 16 of 162
+consistent change by mimic_arm (both starts held -> both lost, or reverse): 18 12
+same for arm_only: 4 12

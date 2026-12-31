@@ -1,0 +1,6 @@
+m 0.020 kg: default order   19.2 N, contact last  100.0 N
+m 0.027 kg: default order   25.9 N, contact last  100.0 N
+m 0.100 kg: default order   96.0 N, contact last  100.0 N
+m 1.000 kg: default order  100.0 N, contact last  100.0 N
+m 6.250 kg: default order  100.0 N, contact last  100.0 N
+limit 50/150 N, 0.02 kg, default order: 19.2 19.2

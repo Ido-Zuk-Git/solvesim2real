@@ -1,0 +1,23 @@
+diff --git a/OmniGibson/omnigibson/controllers/multi_finger_gripper_controller.py b/OmniGibson/omnigibson/controllers/multi_finger_gripper_controller.py
+index 1e155da..aa1b4e6 100644
+--- a/OmniGibson/omnigibson/controllers/multi_finger_gripper_controller.py
++++ b/OmniGibson/omnigibson/controllers/multi_finger_gripper_controller.py
+@@ -259,6 +259,18 @@ class MultiFingerGripperController(GripperController):
+         # Update grasping state for all members
+         self._update_grasping_state(all_joint_pos, u)
+ 
++        # One motor moves both fingers of a parallel gripper by equal amounts: a finger that is ahead of the other one waits
++        # for it, and its share of the motor's force goes to the finger that lags
++        if self._motor_type == "position" and self.control_dim == 2:
++            other = all_joint_pos[:, [1, 0]]
++            way = cb.where(u < all_joint_pos, -1.0, 1.0)  # closing: -1, opening: +1
++            ahead = (all_joint_pos - other) * way > 0.0005
++            force = self._control_limits[ControlType.EFFORT][1][self.dof_idx]
++            ControllableObjectViewAPI.set_all_joint_efforts(
++                self.routing_path, rows, ahead[:, [1, 0]] * way * force, self.dof_idx
++            )
++            u = cb.where(ahead, all_joint_pos, u)
++
+         # Zero out unregistered members
+         u[unregistered_mask] = 0.0
+ 

@@ -1,0 +1,30 @@
+diff --git a/OmniGibson/omnigibson/robots/robot.py b/OmniGibson/omnigibson/robots/robot.py
+index 2c40104..1104c59 100644
+--- a/OmniGibson/omnigibson/robots/robot.py
++++ b/OmniGibson/omnigibson/robots/robot.py
+@@ -560,6 +560,25 @@ class Robot(USDObject, GymObservable):
+                 self.eef_links[arm].visual_only = True
+                 self.eef_links[arm].visible = False
+ 
++    def _apply_usd_hotfixes(self, stage, default_prim):
++        super()._apply_usd_hotfixes(stage, default_prim)
++        # One motor moves both fingers of a parallel gripper by equal amounts: finger 2 mimics finger 1 (q2 = q1) and has
++        # no motor of its own; the motor of finger 1 has the force of both
++        if self.is_manipulation:
++            prims = {p.GetName(): p for p in stage.Traverse()}
++            for names in self.finger_joint_names.values():
++                j1, j2 = (prims[n] for n in names)
++                api = lazy.pxr.PhysxSchema.PhysxMimicJointAPI.Apply(j2, "rotX")
++                api.GetReferenceJointRel().AddTarget(j1.GetPath())
++                api.GetGearingAttr().Set(-1.0)
++                api.GetOffsetAttr().Set(0.0)
++                j2.CreateAttribute("physxMimicJoint:rotX:naturalFrequency", lazy.pxr.Sdf.ValueTypeNames.Float).Set(0.0)
++                j2.CreateAttribute("physxMimicJoint:rotX:dampingRatio", lazy.pxr.Sdf.ValueTypeNames.Float).Set(0.0)
++                for gain in ("stiffness", "damping", "maxForce"):
++                    j2.GetAttribute(f"drive:linear:physics:{gain}").Set(0.0)
++                force = j1.GetAttribute("drive:linear:physics:maxForce")
++                force.Set(2.0 * force.Get())
++
+     def _load_controllers(self):
+         """
+         Loads controller(s) to map inputted actions into executable (pos, vel, and / or effort) signals on this object.
