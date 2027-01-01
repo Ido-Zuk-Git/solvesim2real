@@ -1,0 +1,2 @@
+rod in wall deepest per demo mm: median 1.54 p90 2.60 max 5.13; demos >0.5 mm: 59, >1 mm: 46 of 60
+ring in frame deepest per demo mm: median 1.11 p90 2.24 max 2.73; demos >0.5 mm: 49, >1 mm: 32 of 60

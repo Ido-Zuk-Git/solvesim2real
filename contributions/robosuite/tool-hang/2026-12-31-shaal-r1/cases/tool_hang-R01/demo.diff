@@ -1,0 +1,107 @@
+diff --git a/robosuite/environments/manipulation/tool_hang.py b/robosuite/environments/manipulation/tool_hang.py
+index 1a603d63..2b0b0dd2 100644
+--- a/robosuite/environments/manipulation/tool_hang.py
++++ b/robosuite/environments/manipulation/tool_hang.py
+@@ -292,7 +292,7 @@ class ToolHang(ManipulationEnv):
+             initialize_on_side=False,
+             add_hole_vis=True,
+             density=50000.0,
+-            solref=(0.02, 1.0),
++            solref=(0.004, 1.0),
+             solimp=(0.998, 0.998, 0.001),
+         )
+         self.stand = StandWithMount(**self.stand_args)
+@@ -312,8 +312,8 @@ class ToolHang(ManipulationEnv):
+                 (0.65 / 200.0),
+                 (1.905 / 100.0),
+             ),  # 1-inch cylinder, 0.65 inch solder tip
+-            density=500.0,
+-            solref=(0.02, 1.0),
++            density=7850,
++            solref=(0.004, 1.0),
+             solimp=(0.998, 0.998, 0.001),
+         )
+         self.frame = HookFrame(**self.frame_args)
+@@ -333,8 +333,8 @@ class ToolHang(ManipulationEnv):
+             height_2=(0.7 / 200.0),  # 0.7 cm height
+             ngeoms=8,
+             grip_size=((3 / 200.0), (8.0 / 200.0)),  # 8 cm length, 3 cm thick
+-            density=2000.0,
+-            solref=(0.02, 1.0),
++            density=7850,
++            solref=(0.004, 1.0),
+             solimp=(0.998, 0.998, 0.001),
+             friction=(0.95, 0.3, 0.1),
+         )
+diff --git a/robosuite/models/objects/composite/hook_frame.py b/robosuite/models/objects/composite/hook_frame.py
+index 3741c7b7..d680fd72 100644
+--- a/robosuite/models/objects/composite/hook_frame.py
++++ b/robosuite/models/objects/composite/hook_frame.py
+@@ -1,8 +1,10 @@
++import xml.etree.ElementTree as ET
++
+ import numpy as np
+ 
+ import robosuite.utils.transform_utils as T
+ from robosuite.models.objects import CompositeObject
+-from robosuite.utils.mjcf_utils import BLUE, GREEN, RED, CustomMaterial, add_to_dict
++from robosuite.utils.mjcf_utils import BLUE, GREEN, RED, CustomMaterial, add_to_dict, array_to_string
+ 
+ 
+ class HookFrame(CompositeObject):
+@@ -71,6 +73,13 @@ class HookFrame(CompositeObject):
+         # Create dictionary of values to create geoms for composite object and run super init
+         super().__init__(**self._get_geom_attrs())
+ 
++        # The tip's collision shape is one smooth tapered solid; stacked slabs would leave ledges that catch on an edge
++        if self.tip_size is not None:
++            lo, up, h = self.tip_size[1], self.tip_size[2], self.tip_size[3] / 2.0
++            corners = [(sx * r, sy * r, z) for r, z in ((lo, -h), (up, h)) for sx in (-1, 1) for sy in (-1, 1)]
++            self.asset = ET.Element("asset")
++            self.asset.append(ET.Element("mesh", name="tip_mesh", vertex=array_to_string(np.array(corners).flatten())))
++
+         # Define materials we want to use for this object
+         tex_attrib = {
+             "type": "cube",
+@@ -109,6 +118,19 @@ class HookFrame(CompositeObject):
+             )
+             self.append_material(tip_mat)
+ 
++    def _get_object_subtree(self):
++        obj = super()._get_object_subtree()
++        slabs = [g for g in obj.findall("geom") if "tip_cone" in g.get("name") and not g.get("name").endswith("_vis")]
++        if slabs:
++            middle = slabs[len(slabs) // 2]
++            for g in slabs:
++                if g is not middle:
++                    obj.remove(g)
++            del middle.attrib["size"]
++            middle.set("type", "mesh")
++            middle.set("mesh", "tip_mesh")
++        return obj
++
+     def _get_geom_attrs(self):
+         """
+         Creates geom elements that will be passed to superclass CompositeObject constructor
+@@ -312,6 +334,8 @@ class HookFrame(CompositeObject):
+                 },
+             )
+ 
++        obj_args['density'] = [(100.0 if n == 'grip_frame' else self.density) for n in obj_args['geom_names']]
++        base_args.pop('density')
+         # Add back in base args and site args
+         obj_args.update(base_args)
+ 
+diff --git a/robosuite/models/objects/composite_body/ratcheting_wrench.py b/robosuite/models/objects/composite_body/ratcheting_wrench.py
+index 66865419..b3848dd4 100644
+--- a/robosuite/models/objects/composite_body/ratcheting_wrench.py
++++ b/robosuite/models/objects/composite_body/ratcheting_wrench.py
+@@ -129,7 +129,7 @@ class RatchetingWrenchObject(CompositeBodyObject):
+                     name="grip",
+                     size=[self.grip_size[0], self.grip_size[0], self.grip_size[1]],
+                     rgba=(0.13, 0.13, 0.13, 1.0),
+-                    density=density,
++                    density=100.0,
+                     solref=solref,
+                     solimp=solimp,
+                     friction=(1.0, 0.005, 0.0001),  # use default friction

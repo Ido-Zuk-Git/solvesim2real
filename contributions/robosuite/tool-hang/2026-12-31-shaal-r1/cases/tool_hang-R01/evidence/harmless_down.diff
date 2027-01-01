@@ -1,0 +1,61 @@
+diff --git a/robosuite/environments/manipulation/tool_hang.py b/robosuite/environments/manipulation/tool_hang.py
+index 1a603d63..a040fc47 100644
+--- a/robosuite/environments/manipulation/tool_hang.py
++++ b/robosuite/environments/manipulation/tool_hang.py
+@@ -292,7 +292,7 @@ class ToolHang(ManipulationEnv):
+             initialize_on_side=False,
+             add_hole_vis=True,
+             density=50000.0,
+-            solref=(0.02, 1.0),
++            solref=(0.019, 1.0),
+             solimp=(0.998, 0.998, 0.001),
+         )
+         self.stand = StandWithMount(**self.stand_args)
+@@ -312,8 +312,8 @@ class ToolHang(ManipulationEnv):
+                 (0.65 / 200.0),
+                 (1.905 / 100.0),
+             ),  # 1-inch cylinder, 0.65 inch solder tip
+-            density=500.0,
+-            solref=(0.02, 1.0),
++            density=475,
++            solref=(0.019, 1.0),
+             solimp=(0.998, 0.998, 0.001),
+         )
+         self.frame = HookFrame(**self.frame_args)
+@@ -333,8 +333,8 @@ class ToolHang(ManipulationEnv):
+             height_2=(0.7 / 200.0),  # 0.7 cm height
+             ngeoms=8,
+             grip_size=((3 / 200.0), (8.0 / 200.0)),  # 8 cm length, 3 cm thick
+-            density=2000.0,
+-            solref=(0.02, 1.0),
++            density=1900,
++            solref=(0.019, 1.0),
+             solimp=(0.998, 0.998, 0.001),
+             friction=(0.95, 0.3, 0.1),
+         )
+diff --git a/robosuite/models/objects/composite/hook_frame.py b/robosuite/models/objects/composite/hook_frame.py
+index 3741c7b7..26e0de76 100644
+--- a/robosuite/models/objects/composite/hook_frame.py
++++ b/robosuite/models/objects/composite/hook_frame.py
+@@ -312,6 +312,8 @@ class HookFrame(CompositeObject):
+                 },
+             )
+ 
++        obj_args['density'] = [(475.0 if n == 'grip_frame' else self.density) for n in obj_args['geom_names']]
++        base_args.pop('density')
+         # Add back in base args and site args
+         obj_args.update(base_args)
+ 
+diff --git a/robosuite/models/objects/composite_body/ratcheting_wrench.py b/robosuite/models/objects/composite_body/ratcheting_wrench.py
+index 66865419..928483f0 100644
+--- a/robosuite/models/objects/composite_body/ratcheting_wrench.py
++++ b/robosuite/models/objects/composite_body/ratcheting_wrench.py
+@@ -129,7 +129,7 @@ class RatchetingWrenchObject(CompositeBodyObject):
+                     name="grip",
+                     size=[self.grip_size[0], self.grip_size[0], self.grip_size[1]],
+                     rgba=(0.13, 0.13, 0.13, 1.0),
+-                    density=density,
++                    density=1900.0,
+                     solref=solref,
+                     solimp=solimp,
+                     friction=(1.0, 0.005, 0.0001),  # use default friction

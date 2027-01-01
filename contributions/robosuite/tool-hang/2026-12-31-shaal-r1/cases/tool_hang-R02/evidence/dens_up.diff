@@ -1,0 +1,13 @@
+diff --git a/robosuite/environments/manipulation/tool_hang.py b/robosuite/environments/manipulation/tool_hang.py
+index 1a603d63..ad4be7cd 100644
+--- a/robosuite/environments/manipulation/tool_hang.py
++++ b/robosuite/environments/manipulation/tool_hang.py
+@@ -333,7 +333,7 @@ class ToolHang(ManipulationEnv):
+             height_2=(0.7 / 200.0),  # 0.7 cm height
+             ngeoms=8,
+             grip_size=((3 / 200.0), (8.0 / 200.0)),  # 8 cm length, 3 cm thick
+-            density=2000.0,
++            density=2100.0,
+             solref=(0.02, 1.0),
+             solimp=(0.998, 0.998, 0.001),
+             friction=(0.95, 0.3, 0.1),

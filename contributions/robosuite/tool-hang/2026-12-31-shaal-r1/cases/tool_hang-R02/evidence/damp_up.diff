@@ -1,0 +1,11 @@
+diff --git a/robosuite/models/objects/composite_body/ratcheting_wrench.py b/robosuite/models/objects/composite_body/ratcheting_wrench.py
+index 66865419..c7d4f477 100644
+--- a/robosuite/models/objects/composite_body/ratcheting_wrench.py
++++ b/robosuite/models/objects/composite_body/ratcheting_wrench.py
+@@ -146,5 +146,5 @@ class RatchetingWrenchObject(CompositeBodyObject):
+             object_locations=positions,
+             object_quats=quats,
+             object_parents=parents,
+-            joints=[dict(type="free", damping="0.0005")],  # be consistent with round-nut.xml
++            joints=[dict(type="free", damping="0.000525")],  # be consistent with round-nut.xml
+         )

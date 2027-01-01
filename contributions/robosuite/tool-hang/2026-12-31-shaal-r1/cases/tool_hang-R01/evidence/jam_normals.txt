@@ -1,0 +1,4 @@
+as_is still 0.6 s tip at [4.0, -0.2, -38.5] impulse N s by part and normal: {'vertical_frame step<30': 2.3, 'cone side>60': 0.8, 'vertical_frame side>60': 0.7, 'cone step<30': 0.4}
+corrected still 8.4 s tip at [2.3, 0.0, -5.2] impulse N s by part and normal: {'cone side>60': 1266.0, 'cone step<30': 94.9}
+slab_31 still 3.9 s tip at [0.4, 1.4, -25.6] impulse N s by part and normal: {'cone step<30': 26.3, 'cone side>60': 3.3, 'vertical_frame step<30': 2.0}
+smooth_31 still 1.8 s tip at [0.7, 0.7, -48.0] impulse N s by part and normal: {'vertical_frame step<30': 25.4, 'vertical_frame side>60': 2.0, 'cone side>60': 0.9}
