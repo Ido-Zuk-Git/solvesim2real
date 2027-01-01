@@ -37,7 +37,7 @@ appear in a framework's core files outside its `examples/` folder and blocks mar
 
 ### 1. An explanation file
 One self-contained explanation of what was found, shown on the website as is, inside the
-finding's page (in a sandboxed frame; it has no page of its own there).
+simulation and finding pages (in a sandboxed frame; it has no page of its own there).
 - **One HTML file**, at most **3 MB**, inside the run's results folder.
 - **No scripts:** no `<script>`, no `on…=` event handlers, no `javascript:` URLs, no `<iframe>`,
   `<object>`, `<embed>` or `<base>`.

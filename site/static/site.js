@@ -71,6 +71,102 @@
     });
   }
 
+  // Fit sandboxed explanation frames to their content, and refit when <details> inside them expand or collapse.
+  const explObservers = new WeakMap();
+  const explDocs = new WeakSet();
+  function fitExpl(frame) {
+    if (frame.closest("[hidden]")) return;
+    try {
+      const doc = frame.contentDocument;
+      const rootEl = doc?.documentElement;
+      if (!rootEl) return;
+      const body = doc.body;
+      const height = Math.max(Math.ceil(rootEl.getBoundingClientRect().height), body ? body.scrollHeight : 0);
+      if (height > 0) frame.style.height = height + 24 + "px";
+    } catch (_error) {}
+  }
+  function bindExpl(frame) {
+    try {
+      const doc = frame.contentDocument;
+      const rootEl = doc?.documentElement;
+      if (!doc || !rootEl) return;
+      if (!explDocs.has(doc)) {
+        explDocs.add(doc);
+        const prev = explObservers.get(frame);
+        if (prev) prev.disconnect();
+        if ("ResizeObserver" in window) {
+          const ro = new ResizeObserver(() => fitExpl(frame));
+          ro.observe(rootEl);
+          explObservers.set(frame, ro);
+        } else {
+          doc.addEventListener("toggle", () => fitExpl(frame), true);
+        }
+      }
+      fitExpl(frame);
+    } catch (_error) {}
+  }
+  const explFrames = Array.from(document.querySelectorAll("iframe.expl"));
+  if (explFrames.length) {
+    explFrames.forEach((frame) => {
+      frame.addEventListener("load", () => bindExpl(frame));
+      if (frame.contentDocument?.readyState === "complete") bindExpl(frame);
+    });
+    window.addEventListener("load", () => {
+      explFrames.forEach(bindExpl);
+    });
+    window.addEventListener("resize", () => {
+      explFrames.forEach(fitExpl);
+    });
+  }
+
+  // Switch between multiple visual findings on a simulation page without losing plain-link fallback.
+  document.querySelectorAll(".fswitch").forEach((nav) => {
+    const section = nav.closest(".visuals");
+    if (!section) return;
+    const tabs = Array.from(nav.querySelectorAll("a[data-fpanel]"));
+    const panels = Array.from(section.querySelectorAll(".fpanel[data-fpanel]"));
+    function selectTab(tab, updateHash) {
+      const id = tab.getAttribute("data-fpanel");
+      tabs.forEach((t) => {
+        if (t === tab) t.setAttribute("aria-current", "true");
+        else t.removeAttribute("aria-current");
+      });
+      panels.forEach((panel) => {
+        const active = panel.getAttribute("data-fpanel") === id;
+        if (!active) {
+          panel.querySelectorAll("video").forEach((v) => {
+            v.pause();
+          });
+        }
+        panel.hidden = !active;
+        if (active) {
+          panel.querySelectorAll("iframe.expl").forEach((frame) => {
+            bindExpl(frame);
+            fitExpl(frame);
+          });
+        }
+      });
+      const fid = tab.getAttribute("data-fid");
+      if (updateHash && fid && history.replaceState) {
+        try {
+          history.replaceState(null, "", "#f-" + encodeURIComponent(fid));
+        } catch (_error) {}
+      }
+    }
+    nav.addEventListener("click", (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
+      const tab = event.target.closest("a[data-fpanel]");
+      if (!tab) return;
+      event.preventDefault();
+      selectTab(tab, true);
+    });
+    if (location.hash.startsWith("#f-")) {
+      const wanted = decodeURIComponent(location.hash.slice(3));
+      const match = tabs.find((t) => t.getAttribute("data-fid") === wanted);
+      if (match) selectTab(match, false);
+    }
+  });
+
   if (!document.getElementById("bt")) return;
   const current = document.querySelector(".top [aria-current]");
   const contribute = document.querySelector('.top a[href$="#correct"]');

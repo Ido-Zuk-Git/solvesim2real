@@ -75,6 +75,97 @@ class FindingPage(unittest.TestCase):
         self.assertIn("Case examined · run r1 · not a bug", page)
         self.assertIn("F1, case examined (Bench)", page)
 
+    def test_simulation_page_with_and_without_visuals(self):
+        base = {
+            "b": {"name": "Bench", "website": "https://bench.example"},
+            "case": {"id": "lift", "description": "Lift a cube"},
+            "state": "PR sent",
+            "scene": "lift",
+            "counters": {
+                "runs": 1,
+                "findings": 1,
+                "examined": 0,
+                "verified": 1,
+                "corrections_verified": 1,
+                "prs": 1,
+                "prs_merged": 0,
+            },
+            "runs": [
+                {
+                    "id": "r1",
+                    "framework": {"name": "Loop", "version": "0.5.1"},
+                    "contributor": "octocat",
+                    "status": "finished",
+                    "started": "2026-12-14",
+                    "updated": "2026-12-15",
+                    "simulator": {"name": "sim", "version": "1.0"},
+                    "timeline": [{"label": "Scout", "cls": "d", "value": "done", "agent": "cc"}],
+                    "slots": [{"label": "Scout", "launched_by": "framework", "status": "recorded", "cli": "cc", "model": "m"}],
+                    "findings": [
+                        {
+                            "id": "F1",
+                            "title": "Cube slips",
+                            "claim": "The cube slips.",
+                            "status": "sent",
+                            "href": "sim/bench/lift/r1/F1.html",
+                            "hv": {"finding_real": True, "correction_ok": True},
+                            "pr": {"url": "https://github.com/o/r/pull/1", "state": "open"},
+                            "has_visual": True,
+                        }
+                    ],
+                    "candidates": [{"id": "C1", "title": "Slip"}],
+                    "results_href": "https://github.com/o/r",
+                }
+            ],
+        }
+        visual = {
+            "run_id": "r1",
+            "href": "sim/bench/lift/r1/F1.html",
+            "f": {"id": "F1", "title": "Cube slips", "claim": "The cube slips.", "status": "sent"},
+            "videos": [{"label": "as is (left) | with the correction (right)", "href": "../../files/v.mp4"}],
+            "video_note": "",
+            "explanation_doc": "<p>Diagram</p>",
+            "explanation_href": "https://github.com/o/r/blob/main/e.html",
+            "hv": {"by": "alice", "finding_real": True, "correction_ok": True},
+            "correction": {"status": "approved", "cost_pct": 0.8, "diff_href": "../../files/f.diff"},
+            "pr": {"url": "https://github.com/o/r/pull/1", "state": "open"},
+            "links": [{"label": "case", "href": "../../files/case.md"}],
+        }
+        page = T.simulation_page({**base, "visuals": [visual]}, "../../")
+        for needle in (
+            'class="box run-compact"',
+            'class="run-fold"',
+            'class="visuals"',
+            'class="expl"',
+            "by @alice",
+            "0.8 % cost",
+            'href="../../files/f.diff">diff</a>',
+            "o/r/pull/1",
+            "Standalone page",
+        ):
+            self.assertIn(needle, page)
+        self.assertNotIn('class="fswitch"', page)
+        # Second visual enables the switcher and hides the inactive panel by default.
+        # A closed PR keeps a neutral pill rather than the active "propen" style, and Reviewer F2 cost text shows up.
+        visual2 = {
+            **visual,
+            "f": {"id": "F2", "title": "Second", "claim": "Another.", "status": "sent"},
+            "hv": {"finding_real": False, "correction_ok": False},
+            "correction": {"status": "approved", "review": {"outcome": "approve", "summary": "F1 yes F2 yes"}},
+            "pr": {"url": "https://github.com/o/r/pull/2", "state": "closed"},
+        }
+        two = T.simulation_page({**base, "visuals": [visual, visual2]}, "../../")
+        self.assertIn('aria-label="Choose a finding"', two)
+        self.assertIn('aria-label="Visual findings"', two)
+        self.assertIn('class="fpanel" data-fpanel="1" hidden', two)
+        self.assertIn("within the limit, by the Reviewer's F2", two)
+        self.assertIn('<span class="st open">sent</span>', two)
+        # Without visuals, the classic layout is used with full-title finding links.
+        base["runs"][0]["findings"][0]["has_visual"] = False
+        plain = T.simulation_page({**base, "visuals": []}, "../../")
+        self.assertNotIn('class="visuals"', plain)
+        self.assertIn('href="../../sim/bench/lift/r1/F1.html"><span class="mono">F1</span> Cube slips</a>', plain)
+
 
 class Tables(unittest.TestCase):
     ROW = {

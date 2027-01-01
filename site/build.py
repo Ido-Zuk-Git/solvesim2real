@@ -7,9 +7,10 @@
 Pages:
   index.html                          the animated hero (static/hero.js; driven by the PRs sent and merged per benchmark)
                                       and the Ledger table of all simulations (client-side filter over the inline case index)
-  sim/<benchmark>/<case slug>.html    one page per simulation with a progress record: runs, phase timeline with the agent
-                                      of each phase, the agent signature, findings
-  sim/<benchmark>/<case slug>/<run>/<finding>.html   one page per finding, in the order of the framework contract:
+  sim/<benchmark>/<case slug>.html    one page per simulation with a progress record: compact run summary, phase timeline
+                                      and agent signature, and the visual findings (before/after videos and explanation) right
+                                      below
+  sim/<benchmark>/<case slug>/<run>/<finding>.html   standalone permalink per finding, in the order of the framework contract:
                                       before/after videos, the explanation file, human verification, correction, upstream PR
   examples/index.html                 the before/after videos of each finding sent upstream, first PR first (see examples())
   leaderboard/index.html              upstream PRs sent and merged per GitHub user (registry/progress/ only; see leaderboard())
@@ -20,8 +21,9 @@ state of a case (STATES) is read from the registry's counters: a PR closed witho
 no progress record but an open "Claim: <benchmark> / <case>" issue (--claims, see load_claims()) counts as work started
 and its Ledger row names who claimed it.  Contract files
 (videos, pictures, diffs) are copied from contributions/ to files/, only of types a browser does not run (see
-Site.copy()); a link to any other file goes to GitHub.  An explanation is shown inside its finding's page only (see
-Site.explanation()): a page of a contributor's own on this address could pass for one of the project's.
+Site.copy()); a link to any other file goes to GitHub.  An explanation is shown only inside its simulation and finding
+pages in a sandboxed frame (see Site.explanation()): a page of a contributor's own on this address could pass for one of
+the project's.
 Writes CNAME and .nojekyll.
 All markup is in site/templates.py, all styling in site/static/style.css, all script in site/static/site.js (the table)
 and site/static/hero.js (the home page hero).
@@ -143,6 +145,20 @@ def load_claims(path: Path | None, repo_url: str) -> list[dict[str, Any]]:
 def bench_order(items: Iterable[tuple[str, dict[str, Any]]]) -> list[tuple[str, dict[str, Any]]]:
     """Newest benchmark first (year, then name)."""
     return sorted(items, key=lambda kv: (-int(kv[1].get("year") or 0), str(kv[1].get("name") or kv[0]).lower()))
+
+
+def visual_rank(item: dict[str, Any]) -> int:
+    """Featured order for simulation-page visuals: merged PR, sent PR, verified finding, explanation, video only."""
+    pr = item.get("pr") or {}
+    if pr.get("state") == "merged":
+        return 0
+    if pr.get("url"):
+        return 1
+    if (item.get("hv") or {}).get("finding_real") is True:
+        return 2
+    if item.get("explanation_doc") or item.get("explanation_href"):
+        return 3
+    return 4
 
 
 class Site:
@@ -592,12 +608,74 @@ class Site:
             "ran_on": self.ran_on(fid),
         }
 
+    def _finding_videos(self, f: dict[str, Any], root: str) -> tuple[list[dict[str, str]], str]:
+        """Resolve a finding's before/after videos and video note relative to `root`."""
+        vids = f.get("videos") or {}
+        made = vids.get("made_with")
+        label_after = "with the correction" if made == "correction" else "with a demo correction (provisional)"
+        videos: list[dict[str, str]] = []
+        if vids.get("side_by_side"):
+            h = self.file_href(vids["side_by_side"], root)
+            if h:
+                videos.append({"label": f"as is (left) | {label_after} (right)", "href": h})
+        else:
+            for k, lbl in (("before", "as is"), ("after", label_after)):
+                h = self.file_href(vids.get(k), root)
+                if h:
+                    videos.append({"label": lbl, "href": h})
+        note = vids.get("note") or ""
+        if any(note.strip().lower() == x["label"].lower() for x in videos) or (
+            made == "correction" and note.lower().startswith("as is")
+        ):
+            note = ""
+        if made == "demo":
+            note = (
+                note + " " if note else ""
+            ) + "Made with the framework's demo correction, not yet with the correction sent upstream."
+        return videos, note
+
+    def _finding_view(
+        self,
+        bv: dict[str, Any],
+        case: dict[str, Any],
+        sim_href: str,
+        run: dict[str, Any],
+        f: dict[str, Any],
+        fhref: str,
+        root: str,
+    ) -> dict[str, Any]:
+        """Build the template context for one finding, with every local asset resolved against `root`."""
+        videos, note = self._finding_videos(f, root)
+        ex = f.get("explanation")
+        doc = self.explanation(ex, root)
+        cor = dict(f.get("correction") or {})
+        if cor:
+            cor["diff_href"] = self.file_href(cor.get("diff"), root)
+        return {
+            "b": bv,
+            "case": case,
+            "sim_href": sim_href,
+            "href": fhref,
+            "run_id": run["id"],
+            "f": f,
+            "videos": videos,
+            "video_note": note,
+            "explanation_doc": doc,
+            "explanation_href": self.file_href(ex, root),
+            "hv": f.get("human_verification"),
+            "correction": cor or None,
+            "pr": f.get("upstream_pr"),
+            "contributor": f.get("contributor"),
+            "links": [{"label": x["label"], "href": self.file_href(x["href"], root)} for x in f.get("links") or []],
+        }
+
     def sim_pages(self, bid: str, bv: dict[str, Any], row: dict[str, Any]) -> None:
         rec, root = row["rec"], "../../"
         case = {"id": row["case"], "description": row["description"]}
         sim_href = f"sim/{bid}/{R.slug(row['case'])}.html"
         runs = []
-        for run in rec["runs"]:
+        visual_entries: list[tuple[str, int, dict[str, Any]]] = []
+        for run_idx, run in enumerate(rec["runs"]):
             fw = self.framework(run["framework"]["id"])
             sim = dict(run.get("simulator") or {})
             if sim.get("repo", "").startswith("https://github.com/") and sim.get("commit"):
@@ -615,10 +693,25 @@ class Site:
                         "tested": sl.get("tested_template"),
                     }
                 )
+            run_stamp = str(run.get("updated") or run.get("started") or "")
             finds = []
             for f in run.get("findings", []):
                 fhref = f"sim/{bid}/{R.slug(row['case'])}/{run['id']}/{f['id']}.html"
-                finds.append({**f, "href": fhref, "hv": f.get("human_verification"), "pr": f.get("upstream_pr")})
+                has_visual = False
+                if not T.examined(f) and (f.get("videos") or f.get("explanation")):
+                    fv = self._finding_view(bv, case, sim_href, run, f, fhref, root)
+                    if fv["videos"] or fv["explanation_doc"] or fv["explanation_href"]:
+                        visual_entries.append((run_stamp, run_idx, fv))
+                        has_visual = True
+                finds.append(
+                    {
+                        **f,
+                        "href": fhref,
+                        "hv": f.get("human_verification"),
+                        "pr": f.get("upstream_pr"),
+                        "has_visual": has_visual,
+                    }
+                )
                 self.finding_page(bv, case, sim_href, run, f, fhref)
                 if (f.get("upstream_pr") or {}).get("url"):
                     self.sent.append({"b": bv, "case": row["case"], "f": f, "href": fhref})
@@ -643,6 +736,11 @@ class Site:
                     "note": run.get("note"),
                 }
             )
+        # Newest run wins a tie within the same rank (later run index breaks equal timestamps);
+        # within one run, keep round/chronological order (e.g. R01 before R02).
+        visual_entries.sort(key=lambda x: (x[0], x[1]), reverse=True)
+        visual_entries.sort(key=lambda x: visual_rank(x[2]))
+        visuals = [fv for _, _, fv in visual_entries]
         self.write(
             sim_href,
             T.simulation_page(
@@ -653,6 +751,7 @@ class Site:
                     "scene": rec.get("scene"),
                     "counters": R.counters(rec),
                     "runs": runs,
+                    "visuals": visuals,
                 },
                 root,
             ),
@@ -662,58 +761,12 @@ class Site:
         self, bv: dict[str, Any], case: dict[str, Any], sim_href: str, run: dict[str, Any], f: dict[str, Any], fhref: str
     ) -> None:
         root = "../" * fhref.count("/")
-        vids = f.get("videos") or {}
-        made = vids.get("made_with")
-        label_after = "with the correction" if made == "correction" else "with a demo correction (provisional)"
-        videos = []
-        if vids.get("side_by_side"):
-            h = self.file_href(vids["side_by_side"], root)
-            if h:
-                videos.append({"label": f"as is (left) | {label_after} (right)", "href": h})
-        else:
-            for k, lbl in (("before", "as is"), ("after", label_after)):
-                h = self.file_href(vids.get(k), root)
-                if h:
-                    videos.append({"label": lbl, "href": h})
-        note = vids.get("note") or ""
-        if any(note.strip().lower() == x["label"].lower() for x in videos) or (
-            made == "correction" and note.lower().startswith("as is")
-        ):
-            note = ""
-        if made == "demo":
-            note = (
-                note + " " if note else ""
-            ) + "Made with the framework's demo correction, not yet with the correction sent upstream."
+        view = self._finding_view(bv, case, sim_href, run, f, fhref, root)
         ex = f.get("explanation")
-        doc = self.explanation(ex, root)
-        if ex and doc is not None:  # where the explanation used to be: links to it that were shared still lead somewhere
+        if ex and view["explanation_doc"] is not None:  # where the explanation used to be: shared links still lead somewhere
             up = "../" * len(Path("files", ex).parent.parts)
             self.write(f"files/{os.path.normpath(ex)}", T.moved_page(up + urllib.parse.quote(fhref)))
-        cor = dict(f.get("correction") or {})
-        if cor:
-            cor["diff_href"] = self.file_href(cor.get("diff"), root)
-        self.write(
-            fhref,
-            T.finding_page(
-                {
-                    "b": bv,
-                    "case": case,
-                    "sim_href": sim_href,
-                    "run_id": run["id"],
-                    "f": f,
-                    "videos": videos,
-                    "video_note": note,
-                    "explanation_doc": doc,
-                    "explanation_href": self.file_href(ex, root),
-                    "hv": f.get("human_verification"),
-                    "correction": cor or None,
-                    "pr": f.get("upstream_pr"),
-                    "contributor": f.get("contributor"),
-                    "links": [{"label": x["label"], "href": self.file_href(x["href"], root)} for x in f.get("links") or []],
-                },
-                root,
-            ),
-        )
+        self.write(fhref, T.finding_page(view, root))
 
 
 def single_file(out: Path, rel: str, dest: Path) -> int:
@@ -753,15 +806,22 @@ def single_file(out: Path, rel: str, dest: Path) -> int:
     )  # an explanation in its frame
 
     def anchor(m: re.Match[str]) -> str:
-        ref = m.group(1)
-        if re.match(r"^(?:[a-zA-Z][\w+.-]*:|//|#)", ref):
-            return m.group(0)
-        path, _, frag = ref.partition("#")
-        if (here / path).resolve() == page.resolve():
-            return f'href="#{frag}"' if frag else 'href="#"'
-        return f'data-href="{ref}" title="Not part of this preview"'
+        tag = m.group(0)
+        if "data-fpanel=" in tag:
+            return re.sub(r'href="[^"]*"', 'href="#"', tag, count=1)
 
-    html = re.sub(r'href="([^"]*)"', anchor, html)
+        def sub_href(hm: re.Match[str]) -> str:
+            ref = hm.group(1)
+            if re.match(r"^(?:[a-zA-Z][\w+.-]*:|//|#)", ref):
+                return hm.group(0)
+            path, _, frag = ref.partition("#")
+            if (here / path).resolve() == page.resolve():
+                return f'href="#{frag}"' if frag else 'href="#"'
+            return f'data-href="{ref}" title="Not part of this preview"'
+
+        return re.sub(r'href="([^"]*)"', sub_href, tag, count=1)
+
+    html = re.sub(r"<a\b[^>]*>", anchor, html)
     html = re.sub(r'<script src="[^"]*static/site\.js"[^>]*></script>', script, html)  # after the links: the script has its own
     html = re.sub(r'<script src="[^"]*static/hero\.js"[^>]*></script>', hero_script, html)
     html = html.replace(
