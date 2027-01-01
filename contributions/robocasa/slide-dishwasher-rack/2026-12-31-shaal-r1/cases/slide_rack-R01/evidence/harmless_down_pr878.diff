@@ -1,0 +1,13 @@
+diff --git a/robosuite/models/assets/robots/panda/robot.xml b/robosuite/models/assets/robots/panda/robot.xml
+index f86f09ea..aa651191 100644
+--- a/robosuite/models/assets/robots/panda/robot.xml
++++ b/robosuite/models/assets/robots/panda/robot.xml
+@@ -161,7 +161,7 @@
+           <geom type="mesh" group="0" mesh="link1" name="link1_collision"/>
+           <body name="link2" pos="0 0 0" quat="0.707107 -0.707107 0 0">
+             <inertial pos="0.00038 -0.09211 0.01908" mass="2.542" fullinertia="0.01662427728 0.00462501261 0.01545124526 -3.086077e-05 -8.3594e-06 -0.0035589983"/>
+-            <joint name="joint2" pos="0 0 0" axis="0 0 1" armature="0.6057" limited="true" range="-1.7628 1.7628" damping="0.1"/>
++            <joint name="joint2" pos="0 0 0" axis="0 0 1" armature="0.6057" limited="true" range="-1.6747 1.6747" damping="0.1"/>
+             <geom material="Part__Feature024" mesh="link2_vis" type="mesh" contype="0" conaffinity="0" group="1"/>
+             <geom type="mesh" group="0" mesh="link2" name="link2_collision"/>
+             <body name="link3" pos="0 -0.316 0" quat="0.707107 0.707107 0 0">

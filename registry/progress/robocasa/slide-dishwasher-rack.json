@@ -1,0 +1,829 @@
+{
+  "schema_version": 2,
+  "benchmark": "robocasa",
+  "case": "slide-dishwasher-rack",
+  "scene": "slide_rack",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-31-shaal-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.6.0",
+        "commit": "d4f151afab441300da73833fcb8cead4bfeddf14"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "antigravity",
+          "model": "gemini-4-neon",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "shaal",
+      "status": "finished",
+      "started": "2026-12-31T17:09:49Z",
+      "updated": "2027-01-01T17:30:57Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.3.1",
+        "python": "3.11.18"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-31T17:09:49Z",
+          "ended": "2026-12-31T19:05:22Z",
+          "duration_s": 6932.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T17:09:49Z",
+              "end": "2026-12-31T19:05:22Z",
+              "duration_s": 6932.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-31T19:05:42Z",
+          "ended": "2026-12-31T20:14:49Z",
+          "duration_s": 4146.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T19:05:42Z",
+              "end": "2026-12-31T20:14:49Z",
+              "duration_s": 4146.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "slide_rack-R01",
+          "status": "done",
+          "started": "2026-12-31T20:15:04Z",
+          "ended": "2026-12-31T21:29:36Z",
+          "duration_s": 4472.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T20:15:04Z",
+              "end": "2026-12-31T21:29:36Z",
+              "duration_s": 4472.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "slide_rack-R01",
+          "status": "done",
+          "started": "2026-12-31T21:29:48Z",
+          "ended": "2026-12-31T21:56:04Z",
+          "duration_s": 1575.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T21:29:48Z",
+              "end": "2026-12-31T21:56:04Z",
+              "duration_s": 1575.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "slide_rack-R01",
+          "status": "done",
+          "started": "2026-12-31T21:56:14Z",
+          "ended": "2026-12-31T22:10:01Z",
+          "duration_s": 826.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T21:56:14Z",
+              "end": "2026-12-31T22:10:01Z",
+              "duration_s": 826.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "slide_rack-R01",
+          "status": "done",
+          "started": "2026-12-31T22:10:08Z",
+          "ended": "2026-12-31T22:12:06Z",
+          "duration_s": 117.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T22:10:08Z",
+              "end": "2026-12-31T22:12:06Z",
+              "duration_s": 117.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "slide_rack-R01",
+          "status": "done",
+          "started": "2026-12-31",
+          "ended": "2026-12-31",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "slide_rack-R01",
+          "status": "done",
+          "started": "2026-12-31T22:35:04Z",
+          "ended": "2026-12-31T22:35:18Z",
+          "duration_s": 14.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T22:35:04Z",
+              "end": "2026-12-31T22:35:18Z",
+              "duration_s": 14.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "slide_rack-R01",
+          "status": "done",
+          "started": "2026-12-31T22:35:24Z",
+          "ended": "2027-01-01T00:55:15Z",
+          "duration_s": 8390.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T22:35:24Z",
+              "end": "2027-01-01T00:55:15Z",
+              "duration_s": 8390.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "slide_rack-R01",
+          "status": "done",
+          "started": "2027-01-01T00:55:27Z",
+          "ended": "2027-01-01T01:07:27Z",
+          "duration_s": 719.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "return",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T00:55:27Z",
+              "end": "2027-01-01T01:07:27Z",
+              "duration_s": 719.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "slide_rack-R01",
+          "status": "done",
+          "started": "2027-01-01T01:07:38Z",
+          "ended": "2027-01-01T02:03:37Z",
+          "duration_s": 3359.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T01:07:38Z",
+              "end": "2027-01-01T02:03:37Z",
+              "duration_s": 3359.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "slide_rack-R01",
+          "status": "done",
+          "started": "2027-01-01T02:03:51Z",
+          "ended": "2027-01-01T02:15:29Z",
+          "duration_s": 698.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T02:03:51Z",
+              "end": "2027-01-01T02:15:29Z",
+              "duration_s": 698.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 1,
+          "finding": "slide_rack-R01",
+          "status": "done",
+          "started": "2026-12-31",
+          "ended": "2026-12-31",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 2,
+          "finding": null,
+          "status": "done",
+          "started": "2027-01-01T04:00:53Z",
+          "ended": "2027-01-01T04:32:26Z",
+          "duration_s": 1893.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T04:00:53Z",
+              "end": "2027-01-01T04:32:26Z",
+              "duration_s": 1893.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 2,
+          "finding": "slide_rack-R02",
+          "status": "done",
+          "started": "2027-01-01T04:32:42Z",
+          "ended": "2027-01-01T05:06:52Z",
+          "duration_s": 2050.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "withdrawn",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T04:32:42Z",
+              "end": "2027-01-01T05:06:52Z",
+              "duration_s": 2050.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 3,
+          "finding": null,
+          "status": "done",
+          "started": "2027-01-01T05:07:18Z",
+          "ended": "2027-01-01T05:53:12Z",
+          "duration_s": 2754.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T05:07:18Z",
+              "end": "2027-01-01T05:53:12Z",
+              "duration_s": 2754.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "improve",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2027-01-01T17:30:57Z",
+          "ended": "2027-01-01T17:30:57Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "antigravity",
+            "model": "gemini-4-neon",
+            "tested_template": null
+          },
+          "outcome": "proposal",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "slide_rack-R01",
+          "title": "The Panda arm keeps working past its joint limit, where the real arm aborts its motion",
+          "claim": "The simulated Panda arm keeps working while its shoulder joint leans on its position limit; the real arm aborts its motion there and leaves the rack half way.",
+          "status": "sent",
+          "explanation": "contributions/robocasa/slide-dishwasher-rack/2026-12-31-shaal-r1/cases/slide_rack-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robocasa/slide-dishwasher-rack/2026-12-31-shaal-r1/fixes/slide_rack-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": "shaal",
+            "finding_real": true,
+            "finding_date": "2026-12-31",
+            "correction_ok": true,
+            "correction_date": "2026-12-31",
+            "note": null
+          },
+          "correction": {
+            "id": "slide_rack-F01",
+            "status": "approved",
+            "diff": "contributions/robocasa/slide-dishwasher-rack/2026-12-31-shaal-r1/fixes/slide_rack-F01/fix.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes; returned once before"
+            },
+            "cost_pct": -0.1,
+            "level": "Cause: nothing between the arm controller's torque and the motor compares the measured joint angles with the limits. On the real arm its control box does thi..."
+          },
+          "upstream_pr": {
+            "url": "https://github.com/ARISE-Initiative/robosuite/pull/903",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "shaal",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robocasa/slide-dishwasher-rack/2026-12-31-shaal-r1/cases/slide_rack-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robocasa/slide-dishwasher-rack/2026-12-31-shaal-r1/cases/slide_rack-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robocasa/slide-dishwasher-rack/2026-12-31-shaal-r1/fixes/slide_rack-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robocasa/slide-dishwasher-rack/2026-12-31-shaal-r1/fixes/slide_rack-F01/fix_review.md"
+            }
+          ]
+        },
+        {
+          "id": "slide_rack-R02",
+          "title": "The arm controller counts the motors' inertia as if it were the arm's links",
+          "claim": "intended and documented behavior, not refuted: the controller uses the exact inertia of the simulated arm on purpose; most of the excess stiffness comes from the placeholder arm model (known, robosuite pull request 878), and what remains is a choice of controller",
+          "status": "withdrawn",
+          "explanation": null,
+          "videos": null,
+          "human_verification": null,
+          "correction": null,
+          "upstream_pr": null,
+          "contributor": "shaal",
+          "links": []
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01 (round 3)",
+          "title": "The dishwasher door opens only a third of the way"
+        },
+        {
+          "id": "C02 (round 3)",
+          "title": "The arm's torque command may jump; a real Panda stops or must be rate limited"
+        },
+        {
+          "id": "C03 (round 3)",
+          "title": "The rack's rails do not feel sideways, twisting or downward load"
+        },
+        {
+          "id": "C01 (round 1)",
+          "title": "The Panda keeps working while leaning on its joint limit; the real arm stops there"
+        },
+        {
+          "id": "C02 (round 1)",
+          "title": "The rack's rails do not feel sideways, twisting or downward load"
+        },
+        {
+          "id": "C03 (round 1)",
+          "title": "The hand grips the coated rack like rubber"
+        },
+        {
+          "id": "C01 (round 2)",
+          "title": "The arm controller counts the motors' inertia as if it were the arm's links"
+        },
+        {
+          "id": "C02 (round 2)",
+          "title": "The rack's rails do not feel sideways, twisting or downward load"
+        },
+        {
+          "id": "C03 (round 2)",
+          "title": "The Panda's fingers are mounted 6 mm too deep in the hand"
+        },
+        {
+          "id": "C04 (round 2)",
+          "title": "The arm has no collision stop"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 3,
+            "title": "The dishwasher door opens only a third of the way",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 door range 0.49 to 0.82 rad instead of 1.57",
+              "P2 upper rack travel 0.21 to 0.40 m"
+            ],
+            "top": false
+          },
+          {
+            "id": "C02",
+            "round": 3,
+            "title": "The arm's torque command may jump; a real Panda stops or must be rate limited",
+            "rank": 2,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 3,
+            "title": "The rack's rails do not feel sideways, twisting or downward load",
+            "rank": 3,
+            "kind": "absent physics + wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "The Panda keeps working while leaning on its joint limit; the real arm stops there",
+            "rank": 1,
+            "kind": "absent physics",
+            "parts": [],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "The rack's rails do not feel sideways, twisting or downward load",
+            "rank": 2,
+            "kind": "absent physics + wrong parameter",
+            "parts": [
+              "P1 rail friction does not depend on load",
+              "P2 frictionloss 1 N and damping 1 are the same for every rack and fridge drawer, which suggests placeholders"
+            ],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "The hand grips the coated rack like rubber",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 2,
+            "title": "The arm controller counts the motors' inertia as if it were the arm's links",
+            "rank": 1,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 2,
+            "title": "The rack's rails do not feel sideways, twisting or downward load",
+            "rank": 2,
+            "kind": "absent physics + wrong parameter",
+            "parts": [
+              "P1 rail friction does not depend on load",
+              "P2 frictionloss 1 N and damping 1 on every rack and drawer look like placeholders"
+            ],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 2,
+            "title": "The Panda's fingers are mounted 6 mm too deep in the hand",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C04",
+            "round": 2,
+            "title": "The arm has no collision stop",
+            "rank": 4,
+            "kind": "absent physics",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "slide_rack-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "absent physics",
+            "bug_location": "robosuite/robots/wheeled_robot.py:124; robosuite/robots/fixed_base_robot.py:149; robosuite/robots/robot.py:509; robosuite/models/assets/robots/panda/robot.xml:161",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base yes"
+          },
+          {
+            "id": "slide_rack-R02",
+            "round": 2,
+            "candidate": "C01",
+            "kind": null,
+            "bug_location": null,
+            "ruling": null,
+            "judge_answers": null,
+            "returned_once": false,
+            "human_verdict": null
+          }
+        ],
+        "fixes": [
+          {
+            "id": "slide_rack-F01",
+            "case": "slide_rack-R01",
+            "status": "approved",
+            "level": "Cause: nothing between the arm controller's torque and the motor compares the measured joint angles with the limits. On the real arm its control box does thi...",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": true,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/robocasa/slide-dishwasher-rack/2026-12-31-shaal-r1",
+      "note": null
+    }
+  ]
+}

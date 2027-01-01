@@ -1,0 +1,222 @@
+{
+ "as_is": {
+  "joint2_range_rad": [
+   -1.7628,
+   1.7628
+  ],
+  "joints_ever_past_their_range": [
+   2
+  ],
+  "joint2_min_rad": -1.7645483442036378,
+  "joint2_min_past_FER_limit_mrad": 1.748344203637897,
+  "t_first_past_FER_limit_s": 7.501999999999396,
+  "rack_then_m": 0.20637157936985265,
+  "rack_start_m": 0.3178053653490415,
+  "rack_end_m": -1.1585178683788497e-19,
+  "rack_travel_m": 0.31780795564417924,
+  "rack_success_line_m": 0.01589039778220896,
+  "time_past_FER_limit_s": 5.3700000000000045,
+  "time_with_stop_torque_above_1Nm_s": 5.300000000000004,
+  "stop_torque_max_Nm": 84.27125502350255,
+  "stop_torque_max_at_s": 10.120000000000049,
+  "stop_torque_median_while_on_Nm": 55.498364681751774,
+  "time_motor_pushes_into_the_stop_s": 5.000000000000004,
+  "torques_Nm_at": {
+   "8.00": {
+    "stop": 28.691558665532394,
+    "contact": -4.741791285973022,
+    "motor": -8.610479754219035,
+    "gravity": 18.409073242230264,
+    "inertia": -1.6698066772106586
+   },
+   "8.50": {
+    "stop": 56.2797413407103,
+    "contact": -7.147484274490182,
+    "motor": -33.445695396017896,
+    "gravity": 21.59791595376323,
+    "inertia": -3.6158790280798243
+   },
+   "9.50": {
+    "stop": 52.36546242098458,
+    "contact": 0.10000000000000142,
+    "motor": -31.717330472745402,
+    "gravity": 22.142064720943804,
+    "inertia": -0.9832547461483259
+   },
+   "12.00": {
+    "stop": 55.69977488695463,
+    "contact": -5.294501313973733,
+    "motor": -28.08134502984875,
+    "gravity": 22.374165112750237,
+    "inertia": -0.050236312366934044
+   }
+  },
+  "stop_law_at": {
+   "9.50": {
+    "overshoot_mrad": 0.379918634874743,
+    "K_per_s2": 2770.083102493075,
+    "B_per_s": 105.26315789473685,
+    "I": 0.9144338169125088,
+    "R_per_kgm2": 0.020074352234482253,
+    "stiffness_Nm_per_mrad": 126.18378092551778,
+    "torque_from_law_Nm": 47.93956979255634,
+    "torque_from_solver_Nm": 52.36546242098458
+   },
+   "11.00": {
+    "overshoot_mrad": 0.4540292612582597,
+    "K_per_s2": 2770.083102493075,
+    "B_per_s": 105.26315789473685,
+    "I": 0.9206142570078721,
+    "R_per_kgm2": 0.018499350321005033,
+    "stiffness_Nm_per_mrad": 137.85230037814526,
+    "torque_from_law_Nm": 62.588978103441,
+    "torque_from_solver_Nm": 62.53018303127288
+   },
+   "12.00": {
+    "overshoot_mrad": 0.42133134229560554,
+    "K_per_s2": 2770.083102493075,
+    "B_per_s": 105.26315789473685,
+    "I": 0.9177520100000617,
+    "R_per_kgm2": 0.019226118206747654,
+    "stiffness_Nm_per_mrad": 132.22894542945184,
+    "torque_from_law_Nm": 55.712199068123326,
+    "torque_from_solver_Nm": 55.69977488695463
+   },
+   "12.50": {
+    "overshoot_mrad": 0.4211807527363387,
+    "K_per_s2": 2770.083102493075,
+    "B_per_s": 105.26315789473685,
+    "I": 0.9177393226475549,
+    "R_per_kgm2": 0.019229349809585714,
+    "stiffness_Nm_per_mrad": 132.20489591864168,
+    "torque_from_law_Nm": 55.68215757844282,
+    "torque_from_solver_Nm": 55.65618073981463
+   }
+  },
+  "recomputed_total_differs_from_log_by_at_most_Nm": 1.2815954946177044e-06,
+  "motor_torque_max_Nm": 70.94051108525137,
+  "arm_motion_after_crossing_rad": 0.9726068177942471,
+  "solref": [
+   0.02,
+   1.0
+  ],
+  "solimp": [
+   0.9,
+   0.95,
+   0.001,
+   0.5,
+   2.0
+  ],
+  "episode_s": 12.950000000000994
+ },
+ "corrected": {
+  "joint2_range_rad": [
+   -1.7628,
+   1.7628
+  ],
+  "joints_ever_past_their_range": [
+   2
+  ],
+  "joint2_min_rad": -1.764456889508927,
+  "joint2_min_past_FER_limit_mrad": 1.6568895089270619,
+  "t_first_past_FER_limit_s": 7.501999999999396,
+  "rack_then_m": 0.20637157936985265,
+  "rack_start_m": 0.3178053653490415,
+  "rack_end_m": 0.20362328658394616,
+  "rack_travel_m": 0.31780795564417924,
+  "rack_success_line_m": 0.01589039778220896,
+  "time_past_FER_limit_s": 5.450000000000005,
+  "time_with_stop_torque_above_1Nm_s": 5.420000000000005,
+  "stop_torque_max_Nm": 1.930576664220075,
+  "stop_torque_max_at_s": 7.539999999999392,
+  "stop_torque_median_while_on_Nm": 1.6006758793450897,
+  "time_motor_pushes_into_the_stop_s": 0.0,
+  "torques_Nm_at": {
+   "8.00": {
+    "stop": 1.6118633033528735,
+    "contact": -0.004526301813834843,
+    "motor": 14.094782178725104,
+    "gravity": 15.702099069470291,
+    "inertia": 2.0387024317614078e-05
+   },
+   "8.50": {
+    "stop": 1.6018825531785037,
+    "contact": -0.00021952145512793564,
+    "motor": 14.100217329548272,
+    "gravity": 15.701866150534684,
+    "inertia": 1.4375532821020442e-05
+   },
+   "9.50": {
+    "stop": 1.600719909252912,
+    "contact": -4.1197195668196684e-06,
+    "motor": 14.10099362247819,
+    "gravity": 15.701706193857095,
+    "inertia": 3.2581496451911107e-06
+   },
+   "12.00": {
+    "stop": 1.6006675726818622,
+    "contact": -8.393315442667415e-08,
+    "motor": 14.101008193405708,
+    "gravity": 15.701675774350157,
+    "inertia": -9.27796506289269e-08
+   }
+  },
+  "stop_law_at": {
+   "9.50": {
+    "overshoot_mrad": 0.015300514359939399,
+    "K_per_s2": 2770.083102493075,
+    "B_per_s": 105.26315789473685,
+    "I": 0.9000234105739678,
+    "R_per_kgm2": 0.023830665480000946,
+    "stiffness_Nm_per_mrad": 104.61896851229001,
+    "torque_from_law_Nm": 1.6007240300443408,
+    "torque_from_solver_Nm": 1.600719909252912
+   },
+   "11.00": {
+    "overshoot_mrad": 0.015299994215123291,
+    "K_per_s2": 2770.083102493075,
+    "B_per_s": 105.26315789473685,
+    "I": 0.9000234089822983,
+    "R_per_kgm2": 0.02383066590153917,
+    "stiffness_Nm_per_mrad": 104.61896647667962,
+    "torque_from_law_Nm": 1.6006695818853753,
+    "torque_from_solver_Nm": 1.6006692579388577
+   },
+   "12.00": {
+    "overshoot_mrad": 0.015299975823168666,
+    "K_per_s2": 2770.083102493075,
+    "B_per_s": 105.26315789473685,
+    "I": 0.900023408926019,
+    "R_per_kgm2": 0.0238306659164442,
+    "stiffness_Nm_per_mrad": 104.61896640470316,
+    "torque_from_law_Nm": 1.6006676566368527,
+    "torque_from_solver_Nm": 1.6006675726818622
+   },
+   "12.50": {
+    "overshoot_mrad": 0.0152999739944093,
+    "K_per_s2": 2770.083102493075,
+    "B_per_s": 105.26315789473685,
+    "I": 0.900023408920423,
+    "R_per_kgm2": 0.023830665917926236,
+    "stiffness_Nm_per_mrad": 104.61896639754639,
+    "torque_from_law_Nm": 1.6006674652044401,
+    "torque_from_solver_Nm": 1.6006674179460454
+   }
+  },
+  "recomputed_total_differs_from_log_by_at_most_Nm": 1.0449916754140531e-06,
+  "motor_torque_max_Nm": 80.0,
+  "arm_motion_after_crossing_rad": 0.011706219208099666,
+  "solref": [
+   0.02,
+   1.0
+  ],
+  "solimp": [
+   0.9,
+   0.95,
+   0.001,
+   0.5,
+   2.0
+  ],
+  "episode_s": 12.950000000000994
+ }
+}
