@@ -1,0 +1,16 @@
+as_is Lift held 20/20 grasp seen 20 median opening 41.36 mm median slip 0.5 mm warnings 0
+fixed Lift held 20/20 grasp seen 20 median opening 41.39 mm median slip 0.5 mm warnings 0
+as_is NutAssemblyRound held 20/20 grasp seen 20 median opening 44.11 mm median slip 8.2 mm warnings 0
+fixed NutAssemblyRound held 20/20 grasp seen 20 median opening 44.27 mm median slip 7.3 mm warnings 0
+as_is NutAssemblySquare held 19/20 grasp seen 19 median opening 30.22 mm median slip 0.9 mm warnings 0
+fixed NutAssemblySquare held 20/20 grasp seen 20 median opening 30.09 mm median slip 0.8 mm warnings 0
+as_is PickPlaceBread held 19/20 grasp seen 19 median opening 40.97 mm median slip 0.3 mm warnings 0
+fixed PickPlaceBread held 20/20 grasp seen 20 median opening 42.28 mm median slip 0.8 mm warnings 0
+as_is PickPlaceCan held 20/20 grasp seen 20 median opening 49.68 mm median slip 1.9 mm warnings 0
+fixed PickPlaceCan held 20/20 grasp seen 20 median opening 48.74 mm median slip 0.5 mm warnings 0
+as_is PickPlaceCereal held 15/20 grasp seen 15 median opening 35.92 mm median slip 16.2 mm warnings 0
+fixed PickPlaceCereal held 15/20 grasp seen 15 median opening 33.55 mm median slip 12.7 mm warnings 0
+as_is PickPlaceMilk held 19/20 grasp seen 19 median opening 40.76 mm median slip 10.4 mm warnings 0
+fixed PickPlaceMilk held 19/20 grasp seen 19 median opening 40.95 mm median slip 9.1 mm warnings 0
+as_is Stack held 19/20 grasp seen 19 median opening 38.63 mm median slip 0.3 mm warnings 0
+fixed Stack held 18/20 grasp seen 18 median opening 38.73 mm median slip 0.3 mm warnings 0

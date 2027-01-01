@@ -1,0 +1,23 @@
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..4ee9c46b 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -1068,6 +1068,18 @@ class MjSim:
+             model: should be an MjModel instance created via a factory function
+                 such as mujoco.MjModel.from_xml_string(xml)
+         """
++        # control: the cabinet doors as they are, their weight and hinge damping times 1.05
++        for j in range(model.njnt):
++            if (mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, j) or "").endswith("doorhinge"):
++                parts = [model.jnt_bodyid[j]]
++                for b in range(parts[0] + 1, model.nbody):
++                    if model.body_parentid[b] in parts:
++                        parts.append(b)
++                for b in parts:
++                    model.body_mass[b] *= 1.05
++                    model.body_inertia[b] *= 1.05
++                model.dof_damping[model.jnt_dofadr[j]] *= 1.05
++        mujoco.mj_setConst(model, mujoco.MjData(model))
+         self.model = MjModel(model)
+         self.data = MjData(self.model)
+ 

@@ -1,0 +1,494 @@
+{
+ "RethinkGripper": {
+  "gripper0_l_finger": {
+   "side": "-z",
+   "p95_mm": 5.8,
+   "share_over_5mm": 0.24
+  },
+  "gripper0_r_finger": {
+   "side": "-z",
+   "p95_mm": 5.3,
+   "share_over_5mm": 0.24
+  }
+ },
+ "PandaGripper": {
+  "gripper0_leftfinger": {
+   "side": "-z",
+   "p95_mm": 18.2,
+   "share_over_5mm": 0.15
+  },
+  "gripper0_rightfinger": {
+   "side": "-y",
+   "p95_mm": 6.2,
+   "share_over_5mm": 0.08
+  }
+ },
+ "JacoThreeFingerGripper": {
+  "gripper0_thumb_proximal": {
+   "side": "-x",
+   "p95_mm": 34.0,
+   "share_over_5mm": 0.11
+  },
+  "gripper0_thumb_distal": {
+   "side": "-z",
+   "p95_mm": 33.5,
+   "share_over_5mm": 0.49
+  },
+  "gripper0_index_proximal": {
+   "side": "-z",
+   "p95_mm": 19.0,
+   "share_over_5mm": 0.06
+  },
+  "gripper0_index_distal": {
+   "side": "-z",
+   "p95_mm": 31.0,
+   "share_over_5mm": 0.45
+  },
+  "gripper0_pinky_proximal": {
+   "side": "-z",
+   "p95_mm": 19.0,
+   "share_over_5mm": 0.06
+  },
+  "gripper0_pinky_distal": {
+   "side": "-z",
+   "p95_mm": 31.0,
+   "share_over_5mm": 0.45
+  }
+ },
+ "JacoThreeFingerDexterousGripper": {
+  "gripper0_thumb_proximal": {
+   "side": "-x",
+   "p95_mm": 34.0,
+   "share_over_5mm": 0.11
+  },
+  "gripper0_thumb_distal": {
+   "side": "-z",
+   "p95_mm": 33.5,
+   "share_over_5mm": 0.49
+  },
+  "gripper0_index_proximal": {
+   "side": "-z",
+   "p95_mm": 19.0,
+   "share_over_5mm": 0.06
+  },
+  "gripper0_index_distal": {
+   "side": "-z",
+   "p95_mm": 31.0,
+   "share_over_5mm": 0.45
+  },
+  "gripper0_pinky_proximal": {
+   "side": "-z",
+   "p95_mm": 19.0,
+   "share_over_5mm": 0.06
+  },
+  "gripper0_pinky_distal": {
+   "side": "-z",
+   "p95_mm": 31.0,
+   "share_over_5mm": 0.45
+  }
+ },
+ "Robotiq85Gripper": "Error: repeated name 'gripper0_robotiq_arg2f_base_link' in mesh",
+ "Robotiq140Gripper": {
+  "gripper0_left_outer_knuckle": {
+   "side": "-y",
+   "p95_mm": 14.4,
+   "share_over_5mm": 0.45
+  },
+  "gripper0_left_inner_finger": {
+   "side": "+z",
+   "p95_mm": 8.1,
+   "share_over_5mm": 0.64
+  },
+  "gripper0_left_inner_knuckle": {
+   "side": "-x",
+   "p95_mm": 7.5,
+   "share_over_5mm": 0.59
+  },
+  "gripper0_right_outer_knuckle": {
+   "side": "-y",
+   "p95_mm": 14.4,
+   "share_over_5mm": 0.45
+  },
+  "gripper0_right_inner_finger": {
+   "side": "+z",
+   "p95_mm": 8.1,
+   "share_over_5mm": 0.64
+  },
+  "gripper0_right_inner_knuckle": {
+   "side": "-x",
+   "p95_mm": 7.5,
+   "share_over_5mm": 0.59
+  }
+ },
+ "RobotiqThreeFingerGripper": {
+  "gripper0_finger_1_link_0": {
+   "side": "-y",
+   "p95_mm": 7.4,
+   "share_over_5mm": 0.22
+  },
+  "gripper0_finger_1_link_1": {
+   "side": "+x",
+   "p95_mm": 26.3,
+   "share_over_5mm": 0.22
+  },
+  "gripper0_finger_1_link_2": {
+   "side": "+y",
+   "p95_mm": 16.9,
+   "share_over_5mm": 0.2
+  },
+  "gripper0_finger_1_link_3": {
+   "side": "+y",
+   "p95_mm": 10.9,
+   "share_over_5mm": 0.14
+  },
+  "gripper0_finger_2_link_0": {
+   "side": "-y",
+   "p95_mm": 7.4,
+   "share_over_5mm": 0.22
+  },
+  "gripper0_finger_2_link_1": {
+   "side": "+x",
+   "p95_mm": 26.3,
+   "share_over_5mm": 0.22
+  },
+  "gripper0_finger_2_link_2": {
+   "side": "+y",
+   "p95_mm": 16.9,
+   "share_over_5mm": 0.2
+  },
+  "gripper0_finger_2_link_3": {
+   "side": "+y",
+   "p95_mm": 10.9,
+   "share_over_5mm": 0.14
+  },
+  "gripper0_finger_middle_link_1": {
+   "side": "+x",
+   "p95_mm": 26.3,
+   "share_over_5mm": 0.22
+  },
+  "gripper0_finger_middle_link_2": {
+   "side": "+y",
+   "p95_mm": 16.9,
+   "share_over_5mm": 0.2
+  },
+  "gripper0_finger_middle_link_3": {
+   "side": "+y",
+   "p95_mm": 10.9,
+   "share_over_5mm": 0.14
+  }
+ },
+ "RobotiqThreeFingerDexterousGripper": {
+  "gripper0_finger_1_link_0": {
+   "side": "-y",
+   "p95_mm": 7.4,
+   "share_over_5mm": 0.22
+  },
+  "gripper0_finger_1_link_1": {
+   "side": "+x",
+   "p95_mm": 26.3,
+   "share_over_5mm": 0.22
+  },
+  "gripper0_finger_1_link_2": {
+   "side": "+y",
+   "p95_mm": 16.9,
+   "share_over_5mm": 0.2
+  },
+  "gripper0_finger_1_link_3": {
+   "side": "+y",
+   "p95_mm": 10.9,
+   "share_over_5mm": 0.14
+  },
+  "gripper0_finger_2_link_0": {
+   "side": "-y",
+   "p95_mm": 7.4,
+   "share_over_5mm": 0.22
+  },
+  "gripper0_finger_2_link_1": {
+   "side": "+x",
+   "p95_mm": 26.3,
+   "share_over_5mm": 0.22
+  },
+  "gripper0_finger_2_link_2": {
+   "side": "+y",
+   "p95_mm": 16.9,
+   "share_over_5mm": 0.2
+  },
+  "gripper0_finger_2_link_3": {
+   "side": "+y",
+   "p95_mm": 10.9,
+   "share_over_5mm": 0.14
+  },
+  "gripper0_finger_middle_link_1": {
+   "side": "+x",
+   "p95_mm": 26.3,
+   "share_over_5mm": 0.22
+  },
+  "gripper0_finger_middle_link_2": {
+   "side": "+y",
+   "p95_mm": 16.9,
+   "share_over_5mm": 0.2
+  },
+  "gripper0_finger_middle_link_3": {
+   "side": "+y",
+   "p95_mm": 10.9,
+   "share_over_5mm": 0.14
+  }
+ },
+ "BDGripper": {
+  "gripper0_mover": {
+   "side": "+x",
+   "p95_mm": 18.9,
+   "share_over_5mm": 0.35
+  }
+ },
+ "InspireLeftHand": {
+  "gripper0_l_thumb_proximal_1": {
+   "side": "+x",
+   "p95_mm": 8.6,
+   "share_over_5mm": 0.34
+  },
+  "gripper0_l_thumb_proximal_2": {
+   "side": "+x",
+   "p95_mm": 47.2,
+   "share_over_5mm": 0.3
+  },
+  "gripper0_l_thumb_middle": {
+   "side": "+x",
+   "p95_mm": 26.8,
+   "share_over_5mm": 0.64
+  },
+  "gripper0_l_thumb_distal": {
+   "side": "+x",
+   "p95_mm": 8.9,
+   "share_over_5mm": 0.19
+  },
+  "gripper0_l_index_proximal": {
+   "side": "-y",
+   "p95_mm": 27.4,
+   "share_over_5mm": 0.4
+  },
+  "gripper0_l_index_distal": {
+   "side": "-y",
+   "p95_mm": 17.0,
+   "share_over_5mm": 0.44
+  },
+  "gripper0_l_middle_proximal": {
+   "side": "-y",
+   "p95_mm": 27.4,
+   "share_over_5mm": 0.4
+  },
+  "gripper0_l_middle_distal": {
+   "side": "-y",
+   "p95_mm": 14.7,
+   "share_over_5mm": 0.45
+  },
+  "gripper0_l_ring_proximal": {
+   "side": "-y",
+   "p95_mm": 27.4,
+   "share_over_5mm": 0.4
+  },
+  "gripper0_l_ring_distal": {
+   "side": "-y",
+   "p95_mm": 17.0,
+   "share_over_5mm": 0.44
+  },
+  "gripper0_l_pinky_proximal": {
+   "side": "-y",
+   "p95_mm": 27.4,
+   "share_over_5mm": 0.4
+  },
+  "gripper0_l_pinky_distal": {
+   "side": "-y",
+   "p95_mm": 17.6,
+   "share_over_5mm": 0.36
+  }
+ },
+ "InspireRightHand": {
+  "gripper0_r_thumb_proximal_1": {
+   "side": "-x",
+   "p95_mm": 8.5,
+   "share_over_5mm": 0.3
+  },
+  "gripper0_r_thumb_proximal_2": {
+   "side": "+x",
+   "p95_mm": 46.8,
+   "share_over_5mm": 0.31
+  },
+  "gripper0_r_thumb_middle": {
+   "side": "+x",
+   "p95_mm": 26.9,
+   "share_over_5mm": 0.64
+  },
+  "gripper0_r_thumb_distal": {
+   "side": "+x",
+   "p95_mm": 9.3,
+   "share_over_5mm": 0.2
+  },
+  "gripper0_r_index_proximal": {
+   "side": "-y",
+   "p95_mm": 33.8,
+   "share_over_5mm": 0.4
+  },
+  "gripper0_r_index_distal": {
+   "side": "+y",
+   "p95_mm": 15.7,
+   "share_over_5mm": 0.44
+  },
+  "gripper0_r_middle_proximal": {
+   "side": "+y",
+   "p95_mm": 27.3,
+   "share_over_5mm": 0.4
+  },
+  "gripper0_r_middle_distal": {
+   "side": "+y",
+   "p95_mm": 11.4,
+   "share_over_5mm": 0.44
+  },
+  "gripper0_r_ring_proximal": {
+   "side": "+y",
+   "p95_mm": 27.3,
+   "share_over_5mm": 0.4
+  },
+  "gripper0_r_ring_distal": {
+   "side": "+y",
+   "p95_mm": 17.1,
+   "share_over_5mm": 0.44
+  },
+  "gripper0_r_pinky_proximal": {
+   "side": "+y",
+   "p95_mm": 27.3,
+   "share_over_5mm": 0.4
+  },
+  "gripper0_r_pinky_distal": {
+   "side": "+y",
+   "p95_mm": 17.6,
+   "share_over_5mm": 0.36
+  }
+ },
+ "FourierLeftHand": {
+  "gripper0_L_thumb_proximal_base_link": {
+   "side": "+x",
+   "p95_mm": 21.3,
+   "share_over_5mm": 0.48
+  },
+  "gripper0_L_thumb_proximal_link": {
+   "side": "+x",
+   "p95_mm": 64.0,
+   "share_over_5mm": 0.38
+  },
+  "gripper0_L_thumb_distal_link": {
+   "side": "+x",
+   "p95_mm": 6.6,
+   "share_over_5mm": 0.14
+  },
+  "gripper0_L_index_proximal_link": {
+   "side": "+x",
+   "p95_mm": 13.4,
+   "share_over_5mm": 0.46
+  },
+  "gripper0_L_index_intermediate_link": {
+   "side": "+x",
+   "p95_mm": 10.9,
+   "share_over_5mm": 0.41
+  },
+  "gripper0_L_middle_proximal_link": {
+   "side": "+x",
+   "p95_mm": 13.0,
+   "share_over_5mm": 0.45
+  },
+  "gripper0_L_middle_intermediate_link": {
+   "side": "+x",
+   "p95_mm": 7.3,
+   "share_over_5mm": 0.31
+  },
+  "gripper0_L_ring_proximal_link": {
+   "side": "+x",
+   "p95_mm": 13.4,
+   "share_over_5mm": 0.46
+  },
+  "gripper0_L_ring_intermediate_link": {
+   "side": "+x",
+   "p95_mm": 10.9,
+   "share_over_5mm": 0.41
+  },
+  "gripper0_L_pinky_proximal_link": {
+   "side": "+x",
+   "p95_mm": 14.0,
+   "share_over_5mm": 0.43
+  },
+  "gripper0_L_pinky_intermediate_link": {
+   "side": "+x",
+   "p95_mm": 9.9,
+   "share_over_5mm": 0.39
+  }
+ },
+ "FourierRightHand": {
+  "gripper0_R_thumb_proximal_base_link": {
+   "side": "+x",
+   "p95_mm": 20.3,
+   "share_over_5mm": 0.44
+  },
+  "gripper0_R_thumb_proximal_link": {
+   "side": "+x",
+   "p95_mm": 64.4,
+   "share_over_5mm": 0.46
+  },
+  "gripper0_R_thumb_distal_link": {
+   "side": "+x",
+   "p95_mm": 6.3,
+   "share_over_5mm": 0.15
+  },
+  "gripper0_R_index_proximal_link": {
+   "side": "+x",
+   "p95_mm": 13.4,
+   "share_over_5mm": 0.46
+  },
+  "gripper0_R_index_intermediate_link": {
+   "side": "+x",
+   "p95_mm": 10.9,
+   "share_over_5mm": 0.41
+  },
+  "gripper0_R_middle_proximal_link": {
+   "side": "+x",
+   "p95_mm": 13.0,
+   "share_over_5mm": 0.45
+  },
+  "gripper0_R_middle_intermediate_link": {
+   "side": "+x",
+   "p95_mm": 7.3,
+   "share_over_5mm": 0.31
+  },
+  "gripper0_R_ring_proximal_link": {
+   "side": "+x",
+   "p95_mm": 13.4,
+   "share_over_5mm": 0.46
+  },
+  "gripper0_R_ring_intermediate_link": {
+   "side": "+x",
+   "p95_mm": 10.9,
+   "share_over_5mm": 0.41
+  },
+  "gripper0_R_pinky_proximal_link": {
+   "side": "+x",
+   "p95_mm": 14.0,
+   "share_over_5mm": 0.43
+  },
+  "gripper0_R_pinky_intermediate_link": {
+   "side": "+x",
+   "p95_mm": 9.8,
+   "share_over_5mm": 0.39
+  }
+ },
+ "XArm7Gripper": {
+  "gripper0_left_finger": {
+   "side": "+x",
+   "p95_mm": 0.4,
+   "share_over_5mm": 0.0
+  },
+  "gripper0_right_finger": {
+   "side": "+x",
+   "p95_mm": 0.6,
+   "share_over_5mm": 0.0
+  }
+ }
+}

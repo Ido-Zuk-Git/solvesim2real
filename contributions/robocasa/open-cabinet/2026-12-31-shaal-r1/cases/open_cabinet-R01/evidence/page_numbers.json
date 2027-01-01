@@ -1,0 +1,160 @@
+{
+ "flip_short": "5 of 26",
+ "alternatives": [
+  [
+   "The missing spring is intended or documented.",
+   "The makers would leave springs out of all doors, or say so.",
+   "Count springs and friction in RoboCasa's own door models [E6]; search its issues and documentation [S7].",
+   "All 25 ovens, 50 fridges, 25 dishwashers and 50 microwaves have a spring and friction; only the cabinets have neither. So the makers do model hinge springs, and nothing says why cabinets differ. Ruled out."
+  ],
+  [
+   "It is an effect of the way this robot is controlled.",
+   "Without a robot the door would close.",
+   "Release the door alone at nine angles [E2].",
+   "It stays, from 5° to 45° (table in Section 6). Ruled out."
+  ],
+  [
+   "The real door would also stay.",
+   "Real kitchen hinges would have no spring.",
+   "Read measurements and a maker's catalogue [S1], [S2].",
+   "“Most cabinets have a spring-like mechanism in their hinge” [S1]; one maker offers its spring-free version “for handle-less applications” [S2]. A door without a handle is opened by a push, which a closing spring would defeat; this door has a handle. Ruled out for the usual door."
+  ],
+  [
+   "The changed results depend on the assumed hinge strength.",
+   "With other plausible hinges the results would stay as they were.",
+   "Six other hinges on the same 26 tests: 25 % weaker or stronger, half the friction, a spring that closes the door only from below 20°, one that closes it from 35°, and the corrected hinge on a door with the old weight and damping [E7].",
+   "Results change with every one of the six: between 3 and 6 of 26. So the finding does not hang on one choice. Ruled out."
+  ],
+  [
+   "The changed results come from an unwanted contact that the correction causes.",
+   "They would vanish when that contact is removed.",
+   "In one test the kitchen places the shut door 1° into a neighbouring stove hood, and the added spring wedges it there. Remove that contact and repeat all 26 tests [E8].",
+   "The same 5 of 26 results change, so none of them came from that contact; the wedged door now opens to 16.6°, untouched, and shuts itself. Ruled out."
+  ],
+  [
+   "The simulated hand is too weak for a real door.",
+   "With the grip of the real robot hand no results would change.",
+   "Repeat with 30 N and 70 N, the range of the real robot hand of this type [S8], and rubber-like finger friction [E9].",
+   "30 N: 5 of 26 change, 1 of 52 with a harmless change. 70 N: 3 of 26, too few to tell; with the other 26 tests added, 6 of 52, against 1 of 104 with a harmless change. Ruled out."
+  ]
+ ],
+ "flips": [
+  [
+   "26 tests not used to choose the case or set the correction",
+   "5 (4 success to failure, 1 failure to success)",
+   "0 of 52"
+  ],
+  [
+   "52 tests, those above pooled with the 26 used to choose and set it",
+   "8 (7 success to failure, 1 failure to success)",
+   "1 of 104"
+  ]
+ ],
+ "flip_text": "A test is one recorded motion; its result is success (the cabinet's door, or both its doors, above 81°) or failure. A harmless change is the uncorrected door with weight and damping 5 % up, then 5 % down, hence two runs per test: too small to matter physically, it shows how easily a result changes for no good reason. Of the 8 changes, 4 need the spring: the 3 in the tests used to choose the case, Video 1 among them [E11], and the 1 new success in the unused tests [E7]. The 4 new failures in the unused tests also occur without the spring; weight, clearance, friction and damping are enough for them [E7].",
+ "open": [
+  [
+   "The lever arm of the measured door is not published; 0.4 m is an estimate, a usual size among the cabinet doors in [S1].",
+   "It scales the torques in Listing 2, not the 23° of Step 3. With 0.3 m and 0.5 m, 5 of 26 results change [E7]."
+  ],
+  [
+   "The force curve is from one cabinet; hinges differ in closing angle (20° to 35°).",
+   "The door of Section 3 rests at 8°, below all of them."
+  ],
+  [
+   "Damping 0.3 N m s/rad is an estimate; hinges sold as “soft-close” have a strong damper that slows the last few degrees.",
+   "They close more slowly but still close."
+  ],
+  [
+   "MuJoCo's own contact depth is half of the depth in (6) at every angle; the reason was not traced.",
+   "Both give contact over the same angles; the conclusion does not use the depth."
+  ],
+  [
+   "The robot repeats a recorded human's path and does not react to a door that has shut.",
+   "A person or a trained robot could try again; whether one trained on these recordings would is not tested."
+  ],
+  [
+   "A corrected model should be built into RoboCasa's cabinet files.",
+   "The demonstration changes the loaded model in memory, not RoboCasa's files."
+  ]
+ ],
+ "sources": [
+  [
+   "S1",
+   "A. Jain, H. Nguyen, M. Rath, J. Okerman, C. C. Kemp, “The Complex Structure of Simple Devices”, BioRob 2010: Figure 1 (lower middle) and its caption, Figure 3, Figure 5 (radii of cabinets), Section IV-D. https://sites.gatech.edu/hrl/wp-content/uploads/sites/231/2016/05/biorob10_everyday_mechanics.pdf"
+  ],
+  [
+   "S2",
+   "Hettich, Sensys hinge, product page: “large self-closing angle of 35°”; version without automatic closing “For handle-less applications”. https://www.hettich.com/cs-cz/hettich-sensys-grounding-page-for-the-product"
+  ],
+  [
+   "S3",
+   "US patent application 2022/0195776 A1, furniture hinge: “dead point condition … at an opening angle of about 20°”. https://patents.google.com/patent/US20220195776A1/en"
+  ],
+  [
+   "S4",
+   "Trade Essentials, MDF brochure, table “General Board Weight”: 16 mm 11.6 kg/m², 18 mm 13.1 kg/m². https://cdn.shopify.com/s/files/1/0578/1861/1764/files/Trade-Essentials-MDF-Raw-Brochure.pdf"
+  ],
+  [
+   "S5",
+   "Blum hinge sheet (Richelieu 1069056), “Minimum reveal”: “A minimum reveal per door is required to keep the door from binding”. https://static.richelieu.com/documents/docsPr/19/3L/61/01/80/193L610180/1069056.pdf"
+  ],
+  [
+   "S6",
+   "MuJoCo documentation, Computation, collision detection: bodies in contact “cannot belong to a parent and a child body, unless the parent is the world body”; welded bodies count as one. https://mujoco.readthedocs.io/en/stable/computation/index.html"
+  ],
+  [
+   "S7",
+   "RoboCasa repository, issues and pull requests found for “door” and “hinge” (12 results; titles read; none about cabinet hinges). https://github.com/robocasa/robocasa"
+  ],
+  [
+   "S8",
+   "Franka Hand product manual 1.2, technical data: “Grasping (continuous) force adjustable 30-70” N. https://download.franka.de/documents/220010_Product%20Manual_Franka%20Hand_1.2_EN.pdf"
+  ]
+ ],
+ "evidence": [
+  [
+   "E1",
+   "runs/as_is, runs/corrected (pretrain seed 3) and evidence/run_door.json: angle, robot contact force and torques every 0.05 s; evidence/key.mp4."
+  ],
+  [
+   "E2",
+   "evidence/door_alone.json (mass, inertia, opening torque by inverse dynamics, release tests) and evidence/geometry.json (dimensions, overlap)."
+  ],
+  [
+   "E3",
+   "evidence/jain_cabinet.csv, read off the published figure with evidence/digitize_jain.py."
+  ],
+  [
+   "E4",
+   "robocasa/models/assets/fixtures/cabinets/cabinet_hinge.xml:9,31, cabinet_single.xml:24, robocasa/models/fixtures/cabinet_panels.py:670 and cabinets.py:435, at the pinned commit."
+  ],
+  [
+   "E5",
+   "demo.diff."
+  ],
+  [
+   "E6",
+   "evidence/fixture_joints.md."
+  ],
+  [
+   "E7",
+   "evidence/variants.md, with the changes in evidence/variants/."
+  ],
+  [
+   "E8",
+   "evidence/clear_neighbours.md and evidence/run_door_p16.json (pretrain seed 16)."
+  ],
+  [
+   "E9",
+   "evidence/grip30.md, evidence/grip70.md, evidence/grip70_pooled.md."
+  ],
+  [
+   "E10",
+   "evidence/flips.md, evidence/flips_pooled.md; evidence/flips_invalid_control.md, a first test whose control was wrong."
+  ],
+  [
+   "E11",
+   "evidence/first_third.md."
+  ]
+ ]
+}

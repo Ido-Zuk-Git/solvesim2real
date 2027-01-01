@@ -1,0 +1,214 @@
+{
+ "as_is": {
+  "grip": {
+   "t": 6.9,
+   "opening": 24.25,
+   "u": 23.84,
+   "e": 0.08,
+   "phi": 23.4,
+   "phi_y": 0.1,
+   "deeper_side_x": -1,
+   "deeper_side_in_world": [
+    -0.2,
+    -0.34,
+    -0.92
+   ],
+   "bar_half_width_a": 11.7,
+   "bar_half_depth_b": 7.71,
+   "contacts": [
+    {
+     "finger": "finger1_pad_collision",
+     "N": 3.9,
+     "at": [
+      8.0,
+      -0.49,
+      34.95
+     ]
+    },
+    {
+     "finger": "finger1_pad_collision",
+     "N": 2.7,
+     "at": [
+      8.0,
+      -0.49,
+      33.0
+     ]
+    },
+    {
+     "finger": "finger2_pad_collision",
+     "N": 11.2,
+     "at": [
+      -8.0,
+      -23.82,
+      41.96
+     ]
+    },
+    {
+     "finger": "finger2_pad_collision",
+     "N": 12.1,
+     "at": [
+      -8.0,
+      -23.83,
+      33.0
+     ]
+    }
+   ]
+  },
+  "law": [],
+  "load": [
+   {
+    "t": 8.1
+   },
+   {
+    "t": 7.416,
+    "hand on handle": 72.6,
+    "finger 1 on handle": 7.2,
+    "finger 2 on handle": 48.1
+   }
+  ],
+  "contacts_at_8_1": []
+ },
+ "corrected": {
+  "grip": {
+   "t": 6.9,
+   "opening": 14.6,
+   "u": 31.89,
+   "e": 4.45,
+   "phi": 23.4,
+   "phi_y": 0.2,
+   "deeper_side_x": -1,
+   "deeper_side_in_world": [
+    -0.2,
+    -0.34,
+    -0.92
+   ],
+   "bar_half_width_a": 11.7,
+   "bar_half_depth_b": 7.71,
+   "contacts": [
+    {
+     "finger": "finger2_2_collision",
+     "N": 15.8,
+     "at": [
+      -9.13,
+      -23.43,
+      34.43
+     ]
+    }
+   ],
+   "eq_2b": {
+    "d": 9.14,
+    "z_e": 34.37,
+    "s": 8.85,
+    "w": 14.59
+   }
+  },
+  "law": [
+   {
+    "t": 6.6,
+    "eq_2b": 17.82,
+    "log": 15.76
+   },
+   {
+    "t": 6.7,
+    "eq_2b": 18.03,
+    "log": 16.46
+   },
+   {
+    "t": 6.8,
+    "eq_2b": 16.28,
+    "log": 15.79
+   },
+   {
+    "t": 6.9,
+    "eq_2b": 14.59,
+    "log": 14.6
+   },
+   {
+    "t": 7.0,
+    "eq_2b": 14.99,
+    "log": 14.93
+   },
+   {
+    "t": 7.1,
+    "eq_2b": 15.4,
+    "log": 15.56
+   },
+   {
+    "t": 7.2,
+    "eq_2b": 15.68,
+    "log": 15.05
+   },
+   {
+    "t": 7.3,
+    "eq_2b": 16.23,
+    "log": 15.19
+   },
+   {
+    "t": 7.4,
+    "eq_2b": 17.91,
+    "log": 16.11
+   },
+   {
+    "t": 7.5,
+    "eq_2b": 19.38,
+    "log": 16.87
+   }
+  ],
+  "load": [
+   {
+    "t": 8.1,
+    "finger 1 on door": 513.6,
+    "finger 2 on handle": 588.0
+   },
+   {
+    "t": 9.82,
+    "finger 1 on door": 1928.5,
+    "finger 2 on handle": 3836.1
+   }
+  ],
+  "contacts_at_8_1": [
+   {
+    "finger": "finger2_1_collision",
+    "N": 31.8,
+    "at": [
+     1.1,
+     -29.3,
+     19.0
+    ],
+    "normal": [
+     -0.0,
+     0.99,
+     0.14
+    ]
+   },
+   {
+    "finger": "finger2_2_collision",
+    "N": 36.5,
+    "at": [
+     -9.0,
+     -25.8,
+     36.1
+    ],
+    "normal": [
+     -0.13,
+     0.95,
+     -0.27
+    ]
+   },
+   {
+    "finger": "finger2_pad_collision",
+    "N": 519.7,
+    "at": [
+     -8.7,
+     -25.6,
+     36.8
+    ],
+    "normal": [
+     -0.31,
+     0.0,
+     -0.95
+    ]
+   }
+  ]
+ }
+}
