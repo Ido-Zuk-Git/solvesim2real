@@ -1,0 +1,33 @@
+diff --git a/robosuite/models/assets/grippers/panda_gripper.xml b/robosuite/models/assets/grippers/panda_gripper.xml
+index fb946348..9a13ab65 100644
+--- a/robosuite/models/assets/grippers/panda_gripper.xml
++++ b/robosuite/models/assets/grippers/panda_gripper.xml
+@@ -7,8 +7,8 @@
+         <mesh name="finger_vis2" file="meshes/panda_gripper/finger_longer.stl" />
+     </asset>
+     <actuator>
+-        <position ctrllimited="true" ctrlrange="0.0 0.04" joint="finger_joint1" kp="1000" name="gripper_finger_joint1" forcelimited="true" forcerange="-20 20"/>
+-        <position ctrllimited="true" ctrlrange="-0.04 0.0" joint="finger_joint2" kp="1000" name="gripper_finger_joint2" forcelimited="true" forcerange="-20 20"/>
++        <position ctrllimited="true" ctrlrange="0.0 0.04" joint="finger_joint1" kp="1050" name="gripper_finger_joint1" forcelimited="true" forcerange="-21 21"/>
++        <position ctrllimited="true" ctrlrange="-0.04 0.0" joint="finger_joint2" kp="1050" name="gripper_finger_joint2" forcelimited="true" forcerange="-21 21"/>
+     </actuator>
+     <worldbody>
+         <body name="right_gripper" pos="0 0 0" quat="0.707107 0 0 -0.707107">
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..d775eb43 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -1077,6 +1077,13 @@ class MjSim:
+     @classmethod
+     def from_xml_string(cls, xml):
+         model = mujoco.MjModel.from_xml_string(xml)
++        # Stand-in for robocasa's blender lid files (class "collision" of BlenderNNN_Lid/model.xml): a harmless change
++        for g in range(model.ngeom):
++            body = model.body(model.geom_bodyid[g])
++            is_lid = "blender" in body.name and "auxiliary" in body.name and body.name.endswith("_main") and body.dofnum[0] == 6
++            if is_lid and model.geom_contype[g]:
++                model.geom_solref[g, 0] *= 1.05
++                model.geom_solimp[g, 2] *= 1.05
+         return cls(model)
+ 
+     @classmethod

@@ -1,0 +1,14 @@
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..56b0e3ec 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -1077,6 +1077,9 @@ class MjSim:
+     @classmethod
+     def from_xml_string(cls, xml):
+         model = mujoco.MjModel.from_xml_string(xml)
++        for g in range(model.ngeom):  # stand-in: friction of lid on jar; the fingers' own value still wins by maximum
++            if "blender" in (model.body(model.geom_bodyid[g]).name or ""):
++                model.geom_friction[g, 0] = 0.4
+         return cls(model)
+ 
+     @classmethod
