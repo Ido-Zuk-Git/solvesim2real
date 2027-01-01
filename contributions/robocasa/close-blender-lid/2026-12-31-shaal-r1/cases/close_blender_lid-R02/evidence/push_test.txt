@@ -1,0 +1,40 @@
+this run ended (success 0): lid at height 16.8 mm above home, 7.1 mm off the axis, tilt 34.1 deg
+Blender004 ring 9.0 N: lid 1.9511 kg, opening radius 76.0 mm, plug radius 70.9 mm, home z 1.3697, rim z 1.3547, k 1875 N/m, squeeze 1.0 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push:  | end push 0.0 N + weight 19.1 N, height 0.6 mm, tilt 0.0 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push:  | end push 0.0 N + weight 19.1 N, height 0.7 mm, tilt 1.7 deg
+Blender004 ring 18.0 N: lid 1.9511 kg, opening radius 76.0 mm, plug radius 70.9 mm, home z 1.3697, rim z 1.3547, k 3750 N/m, squeeze 1.0 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push:  | end push 0.0 N + weight 19.1 N, height 0.7 mm, tilt 0.0 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push: 0N:1.7 0N:1.7 3N:1.7 9N:1.7 15N:1.7 21N:1.7 27N:1.7 33N:1.7 39N:1.7 45N:1.7 51N:1.7 57N:1.7 60N:1.6 | end push 60.0 N + weight 19.1 N, height 1.6 mm, tilt 3.7 deg
+Blender004 ring 36.0 N: lid 1.9511 kg, opening radius 76.0 mm, plug radius 70.9 mm, home z 1.3697, rim z 1.3547, k 7500 N/m, squeeze 1.0 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push: 0N:1.5 0N:1.5 3N:1.4 9N:1.4 15N:1.3 21N:1.1 27N:1.1 33N:1.1 39N:1.1 45N:1.1 51N:1.1 57N:1.1 60N:1.1 | end push 60.0 N + weight 19.1 N, height 1.1 mm, tilt 0.0 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push: 0N:1.7 0N:1.7 3N:1.7 9N:1.7 15N:1.7 21N:1.6 27N:1.6 33N:1.6 39N:1.6 45N:1.6 51N:1.6 57N:1.5 60N:1.5 | end push 60.0 N + weight 19.1 N, height 1.5 mm, tilt 2.8 deg
+this run ended (success 1): lid at height 0.8 mm above home, 2.7 mm off the axis, tilt 0.3 deg
+Blender019 ring 9.0 N: lid 0.6140 kg, opening radius 76.2 mm, plug radius 70.1 mm, home z 1.3608, rim z 1.3688, k 1875 N/m, squeeze 1.0 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push: 0N:2.0 0N:2.0 3N:2.0 9N:1.9 | end push 14.0 N + weight 6.0 N, height 0.5 mm, tilt 0.4 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push: 0N:1.3 0N:1.3 3N:1.2 9N:0.9 15N:0.9 21N:0.9 27N:0.8 33N:0.8 39N:0.8 45N:0.8 51N:0.8 57N:0.8 60N:0.8 | end push 60.0 N + weight 6.0 N, height 0.8 mm, tilt 0.1 deg
+Blender019 ring 18.0 N: lid 0.6140 kg, opening radius 76.2 mm, plug radius 70.1 mm, home z 1.3608, rim z 1.3688, k 3750 N/m, squeeze 1.0 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push: 0N:4.6 0N:4.6 3N:4.6 9N:4.5 15N:3.8 21N:2.9 27N:2.8 33N:2.8 39N:2.6 | end push 43.3 N + weight 6.0 N, height 0.2 mm, tilt 0.3 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push: 0N:3.8 0N:3.8 3N:3.8 9N:3.6 15N:2.5 21N:0.9 27N:0.9 33N:0.9 39N:0.8 45N:0.8 51N:0.8 57N:0.8 60N:0.8 | end push 60.0 N + weight 6.0 N, height 0.8 mm, tilt 0.1 deg
+Blender019 ring 36.0 N: lid 0.6140 kg, opening radius 76.2 mm, plug radius 70.1 mm, home z 1.3608, rim z 1.3688, k 3838 N/m, squeeze 2.0 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push: 0N:6.4 0N:6.4 3N:6.4 9N:6.3 15N:6.3 21N:6.2 27N:6.0 33N:4.9 39N:3.6 45N:3.5 51N:3.4 57N:3.4 60N:3.3 | end push 60.0 N + weight 6.0 N, height 3.3 mm, tilt 2.0 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push: 0N:6.1 0N:6.1 3N:6.0 9N:5.9 15N:5.8 21N:5.7 27N:5.4 33N:2.3 39N:0.9 45N:0.9 51N:0.9 57N:0.9 60N:0.9 | end push 60.0 N + weight 6.0 N, height 0.9 mm, tilt 0.2 deg
+this run ended (success 1): lid at height 0.7 mm above home, 0.1 mm off the axis, tilt 0.0 deg
+Blender020 ring 9.0 N: lid 0.4226 kg, opening radius 68.5 mm, plug radius 66.3 mm, home z 1.3623, rim z 1.3603, k 1875 N/m, squeeze 1.0 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push: 0N:2.9 0N:2.9 3N:2.8 9N:1.0 15N:0.9 | end push 20.3 N + weight 4.1 N, height 0.6 mm, tilt 0.1 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push: 0N:7.1 0N:7.1 3N:7.0 9N:7.0 15N:6.9 21N:6.8 27N:6.5 33N:6.2 39N:5.7 45N:5.3 51N:4.8 57N:4.2 60N:3.4 | end push 60.0 N + weight 4.1 N, height 3.4 mm, tilt 2.4 deg
+Blender020 ring 18.0 N: lid 0.4226 kg, opening radius 68.5 mm, plug radius 66.3 mm, home z 1.3623, rim z 1.3603, k 2641 N/m, squeeze 1.4 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push: 0N:5.8 0N:5.8 3N:5.8 9N:5.6 15N:3.0 | end push 15.3 N + weight 4.1 N, height 0.7 mm, tilt 0.5 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push: 0N:8.7 0N:8.7 3N:8.6 9N:7.5 15N:7.3 21N:7.2 27N:7.2 33N:7.2 39N:7.1 45N:7.0 51N:6.7 57N:6.3 60N:6.0 | end push 60.0 N + weight 4.1 N, height 6.0 mm, tilt 4.6 deg
+Blender020 ring 36.0 N: lid 0.4226 kg, opening radius 68.5 mm, plug radius 66.3 mm, home z 1.3623, rim z 1.3603, k 2641 N/m, squeeze 2.8 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push: 0N:7.0 0N:7.0 3N:6.9 9N:6.8 15N:6.6 21N:6.5 27N:6.3 33N:3.5 | end push 33.4 N + weight 4.1 N, height 0.7 mm, tilt 0.4 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push: 0N:10.0 0N:10.0 3N:10.0 9N:9.8 15N:9.5 21N:8.7 27N:7.4 33N:7.4 39N:7.3 45N:7.3 51N:7.2 57N:7.2 60N:7.1 | end push 60.0 N + weight 4.1 N, height 7.1 mm, tilt 5.5 deg
+this run ended (success 1): lid at height 1.3 mm above home, 4.8 mm off the axis, tilt 0.1 deg
+Blender026 ring 9.0 N: lid 0.1519 kg, opening radius 64.4 mm, plug radius 62.5 mm, home z 1.3648, rim z 1.3748, k 950 N/m, squeeze 2.0 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push: 0N:6.7 0N:6.7 3N:6.6 9N:0.8 | end push 13.0 N + weight 1.5 N, height 0.7 mm, tilt 7.0 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push: 0N:9.3 0N:9.3 3N:9.1 9N:3.5 15N:2.0 21N:1.6 27N:1.0 33N:0.7 | end push 33.1 N + weight 1.5 N, height 0.7 mm, tilt 12.5 deg
+Blender026 ring 18.0 N: lid 0.1519 kg, opening radius 64.4 mm, plug radius 62.5 mm, home z 1.3648, rim z 1.3748, k 950 N/m, squeeze 3.9 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push: 0N:7.5 0N:7.5 3N:7.4 9N:7.1 15N:6.0 21N:0.9 | end push 24.6 N + weight 1.5 N, height 0.7 mm, tilt 7.4 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push: 0N:10.2 0N:10.2 3N:10.0 9N:9.4 15N:7.2 21N:1.8 27N:1.7 33N:1.6 39N:1.5 45N:1.5 51N:1.4 57N:1.3 60N:0.8 | end push 60.0 N + weight 1.5 N, height 0.8 mm, tilt 12.8 deg
+Blender026 ring 36.0 N: lid 0.1519 kg, opening radius 64.4 mm, plug radius 62.5 mm, home z 1.3648, rim z 1.3748, k 950 N/m, squeeze 7.9 mm
+   start tilt 0 deg, 0 mm aside: height above home (mm) by push: 0N:7.6 0N:7.6 3N:7.4 9N:7.0 15N:6.6 21N:6.2 27N:5.9 33N:3.7 39N:3.2 45N:0.9 | end push 48.7 N + weight 1.5 N, height 0.7 mm, tilt 0.8 deg
+   start tilt 3 deg, 2 mm aside: height above home (mm) by push: 0N:10.4 0N:10.4 3N:10.3 9N:10.0 15N:9.7 21N:9.4 27N:8.4 33N:7.1 39N:4.7 45N:2.3 51N:1.9 57N:1.5 60N:1.5 | end push 60.0 N + weight 1.5 N, height 1.5 mm, tilt 13.2 deg

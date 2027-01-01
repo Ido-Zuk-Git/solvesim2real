@@ -1,0 +1,2 @@
+as_is_21       Blender020 success 1 lid ends -0.8 mm over the seat, tilt 0.0 deg | lowering 5.5 s: hand pushes down at most 12 N (last 0.2 s: -4 N), lid height change in it -5 mm
+corrected_21   Blender020 success 1 lid ends 7.8 mm over the seat, tilt 7.1 deg | lowering 5.4 s: hand pushes down at most 11 N (last 0.2 s: -4 N), lid height change in it -5 mm

@@ -1,0 +1,21 @@
+Seeds 0 and 19 (first third, Blender026), one run each. Columns: result, attempts, end phase, lid model, lid to seat (mm). fNN = grip limit NN N per finger (as is 20), mu05 = finger friction 0.5 (as is 1 and 2), hard = demo.diff.
+as_is seed0_0 S 1 retreat Blender026 23.8
+as_is seed19_0 S 1 retreat Blender026 21.3
+f35 seed0_0 S 1 retreat Blender026 23.8
+f35 seed19_0 S 1 retreat Blender026 21.2
+f35_mu05 seed0_0 S 1 retreat Blender026 24.0
+f35_mu05 seed19_0 S 1 retreat Blender026 21.6
+hard seed0_0 F 4 approach Blender026 570.9
+hard seed19_0 S 3 retreat Blender026 22.6
+hard_f35 seed0_0 S 1 retreat Blender026 25.6
+hard_f35 seed19_0 S 1 retreat Blender026 20.7
+hard_f35_mu05 seed0_0 S 1 retreat Blender026 24.0
+hard_f35_mu05 seed19_0 S 1 retreat Blender026 20.8
+hard_f70 seed0_0 S 1 retreat Blender026 25.4
+hard_f70 seed19_0 S 1 retreat Blender026 20.5
+hard_f70_mu05 seed0_0 S 1 retreat Blender026 23.1
+hard_f70_mu05 seed19_0 F 1 retreat Blender026 15.7
+hard_mu05 seed0_0 F 2 retreat Blender026 28.2
+hard_mu05 seed19_0 F 1 retreat Blender026 17.0
+mu05 seed0_0 S 1 retreat Blender026 23.7
+mu05 seed19_0 F 1 retreat Blender026 18.8
