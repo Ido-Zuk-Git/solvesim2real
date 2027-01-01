@@ -3032,9 +3032,12 @@ class Site(unittest.TestCase):
                 "@Ido-Zuk-Git",
             ):
                 self.assertIn(needle, fpage)
-            # the explanation is in its finding's page only; where it had a page of its own, a line of ours leads there
+            # the explanation is shown only in sandboxed frames on its simulation and finding pages; old paths redirect
             self.assertNotIn(" src=", re.sub(r'srcdoc="[^"]*"', "", re.search(r"<iframe[^>]*>", fpage)[0]))
             self.assertNotIn("allow-scripts", fpage)
+            self.assertIn("<iframe", page)
+            self.assertNotIn(" src=", re.sub(r'srcdoc="[^"]*"', "", re.search(r"<iframe[^>]*>", page)[0]))
+            self.assertNotIn("allow-scripts", page)
             (old,) = (out / "files").rglob("*.html")
             target = re.search(r'url=([^"]+)"', old.read_text())[1]
             self.assertEqual(

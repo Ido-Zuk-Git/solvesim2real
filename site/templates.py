@@ -414,12 +414,138 @@ def _yn(x: bool | None) -> str:
     return "not asked yet" if x is None else ("yes" if x else "no")
 
 
+def _finding_link(root: str, f: dict[str, Any]) -> str:
+    """Link both the finding ID and its human-readable title so the whole heading is clickable."""
+    title = f.get("title") or ""
+    label = f'<span class="mono">{e(f["id"])}</span>' + (f" {e(title)}" if title else "")
+    return f'<a href="{root}{e(f["href"])}">{label}</a>'
+
+
+def _finding_summary_item(root: str, f: dict[str, Any]) -> str:
+    if examined(f):
+        return (
+            f'<div class="finding"><span class="scene">{_finding_link(root, f)}</span>'
+            f'<span class="st open">case examined: {e(f["status"].replace("_", " "))}</span>'
+            f'<p class="claim">{e(f["claim"])}</p></div>'
+        )
+    hv = f.get("hv") or {}
+    pr = f"; upstream PR {e(pr_state(f.get('pr')))}" if f.get("pr") else ""
+    return (
+        f'<div class="finding"><span class="scene">{_finding_link(root, f)}</span>'
+        f'<span class="st {"verified" if hv.get("finding_real") else "open"}">{e(f["status"].replace("_", " "))}</span>'
+        f'<p class="claim">{e(f["claim"])}<small>Human verification: finding real {_yn(hv.get("finding_real"))}; '
+        f"correction may be sent {_yn(hv.get('correction_ok'))}{pr}</small></p></div>"
+    )
+
+
+def _videos_html(videos: list[dict[str, Any]], note: str, empty_msg: str | None = None) -> str:
+    if not videos:
+        return f'<div class="ph-empty">{e(empty_msg)}</div>' if empty_msg else ""
+    figs = "".join(
+        f'<figure><video controls muted loop playsinline preload="metadata" src="{e(x["href"])}"></video>'
+        f"<figcaption><span>{e(x['label'])}</span></figcaption></figure>"
+        for x in videos
+    )
+    one = " one" if len(videos) == 1 else ""
+    note_html = f'<p class="sub">{e(note)}</p>' if note else ""
+    return f'<div class="vbig{one}">{figs}</div>{note_html}'
+
+
+def _explanation_html(doc: str | None, eh: str | None, fid: str, empty_msg: str | None = None) -> str:
+    if doc:
+        # The text is in the page, not at an address of its own.  sandbox without allow-scripts: it can never run script (the
+        # validator also refuses any); same-origin lets its media load and lets site.js fit the frame height dynamically.
+        src_link = f' <a href="{e(eh)}">Source on GitHub</a>' if eh else ""
+        return (
+            f'<iframe class="expl" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" '
+            f'referrerpolicy="no-referrer" srcdoc="{e(doc)}" title="Explanation of {e(fid)}"></iframe>'
+            f'<p class="sub">Written by the contributor of this run.{src_link}</p>'
+        )
+    if eh:
+        return f'<p><a href="{e(eh)}">Read the explanation (not on this website)</a></p>'
+    return f'<div class="ph-empty">{e(empty_msg)}</div>' if empty_msg else ""
+
+
+def _correction_cost(cor: dict[str, Any]) -> str:
+    rv = cor.get("review") or {}
+    if cor.get("cost_pct") is not None:
+        return f"{e(cor['cost_pct'])} %"
+    if rv.get("outcome") == "approve" and "F2 yes" in (rv.get("summary") or ""):
+        return "within the limit, by the Reviewer's F2"
+    return "not reported"
+
+
+def _finding_facts_html(v: dict[str, Any]) -> str:
+    """Compact summary of verification, correction, upstream PR and evidence links, kept above the long explanation."""
+    items: list[str] = []
+    hv = v.get("hv") or {}
+    if hv:
+        who = f" by @{e(hv['by'])}" if hv.get("by") else ""
+        items.append(
+            f"<span>human verification <b>finding real {_yn(hv.get('finding_real'))}; "
+            f"correction ok {_yn(hv.get('correction_ok'))}{who}</b></span>"
+        )
+    cor = v.get("correction") or {}
+    if cor:
+        parts = [e(cor.get("status") or "in progress")]
+        cost = _correction_cost(cor)
+        if cost != "not reported":
+            parts.append(f"{cost} cost" if cor.get("cost_pct") is not None else cost)
+        if cor.get("diff_href"):
+            parts.append(f'<a href="{e(cor["diff_href"])}">diff</a>')
+        items.append(f"<span>correction <b>{' · '.join(parts)}</b></span>")
+    pr = v.get("pr")
+    if pr:
+        pr_label = e(pr["url"].replace("https://github.com/", ""))
+        items.append(f'<span>upstream PR <b><a href="{e(pr["url"])}">{pr_label}</a> ({e(pr_state(pr))})</b></span>')
+    links = " · ".join(f'<a href="{e(x["href"])}">{e(x["label"])}</a>' for x in v.get("links") or [] if x.get("href"))
+    if links:
+        items.append(f"<span>files <b>{links}</b></span>")
+    return f'<div class="meta ffacts">{"".join(items)}</div>' if items else ""
+
+
+def _visual_panel_html(v: dict[str, Any], root: str, idx: int, active: bool) -> str:
+    f = v["f"]
+    fhref = f"{root}{e(v['href'])}"
+    hv = v.get("hv") or {}
+    pr = v.get("pr") or {}
+    st_cls = (
+        "merged"
+        if pr.get("state") == "merged"
+        else "propen"
+        if pr.get("url") and pr.get("state") != "closed"
+        else ("verified" if hv.get("finding_real") else "open")
+    )
+    vids = _videos_html(v.get("videos") or [], v.get("video_note") or "")
+    eh, doc = v.get("explanation_href"), v.get("explanation_doc")
+    expl_box = ""
+    if doc or eh:
+        expl = _explanation_html(doc, eh, f["id"])
+        expl_box = (
+            f'<div class="box expl-box"><h2><span>Explanation</span>'
+            f'<span><a href="{fhref}">Standalone page</a></span></h2><div class="pad">{expl}</div></div>'
+        )
+    facts = _finding_facts_html(v)
+    return (
+        f'<article class="fpanel" data-fpanel="{idx}"{"" if active else " hidden"}>'
+        f'<div class="box fhead"><div class="pad">'
+        f'<div class="fhead-top"><span class="eyebrow">Finding · run {e(v["run_id"])} · {e(f["id"])}</span>'
+        f'<span class="fhead-right"><span class="st {st_cls}">{e(f["status"].replace("_", " "))}</span>'
+        f'<a class="fhead-link" href="{fhref}">Standalone page</a></span></div>'
+        f'<h2><a href="{fhref}">{e(f.get("title") or f["id"])}</a></h2>'
+        f'<p class="claim">{e(f["claim"])}</p>{facts}</div></div>'
+        f"{vids}{expl_box}</article>"
+    )
+
+
 def simulation_page(v: dict[str, Any], root: str) -> str:
     """v: b (benchmark view, website), case {id, description}, state, scene, counters, runs [{id, framework
     {name, version, commit}, contributor, status, started, updated, simulator, timeline [{label, cls, value, agent}],
     slots [{label, launched_by, status, cli, model, tested}], findings [{id, title, claim, status, href, hv, pr}],
-    results_href}]"""
+    results_href}], visuals (optional ranked finding views shown right below the summary)"""
     b, c = v["b"], v["counters"]
+    visuals = v.get("visuals") or []
+    has_visuals = bool(visuals)
     runs = []
     for r in v["runs"]:
         sim = r.get("simulator") or {}
@@ -449,43 +575,62 @@ def simulation_page(v: dict[str, Any], root: str) -> str:
             f'<td class="mono">{e(s.get("model") or "")}</td></tr>'
             for s in r["slots"]
         )
-        finds = []
-        for f in r["findings"]:
-            if examined(f):
-                finds.append(
-                    f'<div class="finding"><span class="scene"><a href="{root}{e(f["href"])}">{e(f["id"])}</a> '
-                    f"{e(f.get('title') or '')}</span>"
-                    f'<span class="st open">case examined: {e(f["status"].replace("_", " "))}</span>'
-                    f'<p class="claim">{e(f["claim"])}</p></div>'
-                )
-                continue
-            hv = f.get("hv") or {}
-            pr = f"; upstream PR {e(pr_state(f.get('pr')))}" if f.get("pr") else ""
-            finds.append(
-                f'<div class="finding"><span class="scene"><a href="{root}{e(f["href"])}">{e(f["id"])}</a> '
-                f"{e(f.get('title') or '')}</span>"
-                f'<span class="st {"verified" if hv.get("finding_real") else "open"}">{e(f["status"].replace("_", " "))}</span>'
-                f'<p class="claim">{e(f["claim"])}<small>Human verification: finding real {_yn(hv.get("finding_real"))}; '
-                f"correction may be sent {_yn(hv.get('correction_ok'))}{pr}</small></p></div>"
-            )
-        finds_html = "".join(finds) or '<div class="pad sub">No findings yet.</div>'
-        if r.get("candidates"):
-            finds_html += (
-                '<details class="pad cands"><summary>Suspected gaps the run listed ('
-                + str(len(r["candidates"]))
-                + ")</summary><ul>"
-                + "".join(f'<li><span class="mono">{e(k["id"])}</span> {e(k["title"])}</li>' for k in r["candidates"])
-                + "</ul></details>"
-            )
+        cands_html = (
+            '<details class="pad cands"><summary>Suspected gaps the run listed ('
+            + str(len(r["candidates"]))
+            + ")</summary><ul>"
+            + "".join(f'<li><span class="mono">{e(k["id"])}</span> {e(k["title"])}</li>' for k in r["candidates"])
+            + "</ul></details>"
+            if r.get("candidates")
+            else ""
+        )
         res = f'<a href="{e(r["results_href"])}">results folder</a>' if r.get("results_href") else "results not submitted yet"
-        runs.append(f"""<div class="box"><h2><span>Run {e(r["id"])}</span><span>{e(r.get("status") or "")} · {res}</span></h2>
-<div class="pad"><div class="meta">{meta}</div></div>
-<ol class="tl" aria-label="Phase timeline">{tl}</ol></div>
-<div class="grid2"><div class="box"><h2><span>Findings and cases examined</span>\
-<span>{len(r["findings"])}</span></h2><div class="findings">{finds_html}</div></div>
-<div class="box"><h2><span>Agents (the framework's agent signature)</span></h2>\
-<div class="tw"><table><thead><tr><th>Slot</th><th>Started by</th><th>Agent</th><th>Model</th></tr></thead>\
-<tbody>{slots}</tbody></table></div></div></div>""")
+        agents_table = (
+            '<div class="tw"><table><thead><tr><th>Slot</th><th>Started by</th><th>Agent</th><th>Model</th></tr></thead>'
+            f"<tbody>{slots}</tbody></table></div>"
+        )
+        if has_visuals:
+            other_finds = [_finding_summary_item(root, f) for f in r["findings"] if not f.get("has_visual")]
+            other_html = (
+                f'<details class="run-fold"><summary>Other findings &amp; cases examined ({len(other_finds)})</summary>'
+                f'<div class="findings">{"".join(other_finds)}</div></details>'
+                if other_finds
+                else ('<div class="pad sub run-empty">No findings yet.</div>' if not r["findings"] else "")
+            )
+            runs.append(
+                f'<div class="box run-compact"><h2><span>Run {e(r["id"])}</span>'
+                f"<span>{e(r.get('status') or '')} · {res}</span></h2>\n"
+                f'<div class="pad"><div class="meta">{meta}</div></div>\n'
+                f"{other_html}"
+                f'<details class="run-fold"><summary>Phase timeline &amp; agents ({len(r["slots"])} slots)</summary>\n'
+                f'<ol class="tl" aria-label="Phase timeline">{tl}</ol>{agents_table}</details>{cands_html}</div>'
+            )
+        else:
+            finds_html = (
+                "".join(_finding_summary_item(root, f) for f in r["findings"]) or '<div class="pad sub">No findings yet.</div>'
+            )
+            runs.append(
+                f'<div class="box"><h2><span>Run {e(r["id"])}</span><span>{e(r.get("status") or "")} · {res}</span></h2>\n'
+                f'<div class="pad"><div class="meta">{meta}</div></div>\n'
+                f'<ol class="tl" aria-label="Phase timeline">{tl}</ol></div>\n'
+                f'<div class="grid2"><div class="box"><h2><span>Findings and cases examined</span>'
+                f'<span>{len(r["findings"])}</span></h2><div class="findings">{finds_html}{cands_html}</div></div>\n'
+                f'<div class="box"><h2><span>Agents (the framework\'s agent signature)</span></h2>{agents_table}</div></div>'
+            )
+    visuals_html = ""
+    if has_visuals:
+        switch = ""
+        if len(visuals) > 1:
+            tabs = "".join(
+                f'<a class="fswitch-tab" href="{root}{e(item["href"])}" data-fpanel="{i}"'
+                f' data-fid="{e(item["f"]["id"])}"{" aria-current=true" if i == 0 else ""}>'
+                f'<span class="mono">{e(item["f"]["id"])}</span>'
+                f"<span>{e(item['f'].get('title') or item['f']['id'])}</span></a>"
+                for i, item in enumerate(visuals)
+            )
+            switch = f'<nav class="fswitch" aria-label="Choose a finding">{tabs}</nav>'
+        panels = "".join(_visual_panel_html(item, root, i, i == 0) for i, item in enumerate(visuals))
+        visuals_html = f'<section class="visuals" aria-label="Visual findings">{switch}{panels}</section>'
     scene = f"<span>scene <b>{e(v['scene'])}</b></span>" if v.get("scene") else ""
     body = f"""<header class="mast"><div class="instrument" aria-hidden="true">{MARK}</div>\
 <div class="wrap"><p class="crumbs"><a href="{root}index.html#tracker">Benchmarks</a> /
@@ -499,7 +644,7 @@ def simulation_page(v: dict[str, Any], root: str) -> str:
 <div><b>{c["verified"]}</b><span>verified by a human</span></div>\
 <div><b>{c["corrections_verified"]}</b><span>corrections cleared to send</span></div>
 <div><b>{c["prs"]} / {c["prs_merged"]}</b><span>PRs sent / merged</span></div></div>
-{"".join(runs)}</div>"""
+{"".join(runs)}{visuals_html}</div>"""
     return page(f"{v['case']['id']} ({b['name']})", body, root, "sims")
 
 
@@ -529,30 +674,10 @@ def finding_page(v: dict[str, Any], root: str) -> str:
     explanation_doc (its text, shown here) or explanation_href (it is elsewhere), hv,
     correction (+ diff_href), pr, contributor, links [{label, href}]"""
     f = v["f"]
-    if v["videos"]:
-        figs = "".join(
-            f'<figure><video controls muted loop playsinline preload="metadata" src="{e(x["href"])}"></video>'
-            f"<figcaption><span>{e(x['label'])}</span></figcaption></figure>"
-            for x in v["videos"]
-        )
-        one = " one" if len(v["videos"]) == 1 else ""
-        vids = f'<div class="vbig{one}">{figs}</div><p class="sub">{e(v["video_note"])}</p>'
-    else:
-        vids = '<div class="ph-empty">Before / after videos: not submitted yet.</div>'
-    eh, doc = v.get("explanation_href"), v.get("explanation_doc")
-    if doc:
-        # the text is in the page, not at an address of its own.  sandbox without allow-scripts: it can never run script (the
-        # validator also refuses any); the same origin lets its media load and lets this page fit the frame to its height.
-        fit = "try{var d=this.contentDocument.documentElement;this.style.height=(d.scrollHeight+24)+'px'}catch(x){}"
-        expl = (
-            f'<iframe class="expl" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" '
-            f'referrerpolicy="no-referrer" srcdoc="{e(doc)}" title="Explanation of {e(f["id"])}" onload="{e(fit)}"></iframe>'
-            f'<p class="sub">Written by the contributor of this run. <a href="{e(eh)}">Source on GitHub</a></p>'
-        )
-    elif eh:
-        expl = f'<p><a href="{e(eh)}">Read the explanation (not on this website)</a></p>'
-    else:
-        expl = '<div class="ph-empty">Explanation: not submitted yet.</div>'
+    vids = _videos_html(v["videos"], v["video_note"], empty_msg="Before / after videos: not submitted yet.")
+    expl = _explanation_html(
+        v.get("explanation_doc"), v.get("explanation_href"), f["id"], empty_msg="Explanation: not submitted yet."
+    )
     hv = v.get("hv") or {}
     if hv:
         who = f"<dt>verified by</dt><dd>@{e(hv['by'])}</dd>" if hv.get("by") else ""
@@ -567,13 +692,7 @@ def finding_page(v: dict[str, Any], root: str) -> str:
     cor = v.get("correction") or {}
     if cor:
         rv = cor.get("review") or {}
-        cost = (
-            f"{e(cor['cost_pct'])} %"
-            if cor.get("cost_pct") is not None
-            else "within the limit, by the Reviewer's F2"
-            if rv.get("outcome") == "approve" and "F2 yes" in (rv.get("summary") or "")
-            else "not reported"
-        )
+        cost = _correction_cost(cor)
         diff = f'<a href="{e(cor["diff_href"])}">diff</a> ' if cor.get("diff_href") else ""
         cor_html = (
             f'<dl class="kv"><dt>status</dt><dd>{e(cor.get("status"))}</dd><dt>review</dt>'

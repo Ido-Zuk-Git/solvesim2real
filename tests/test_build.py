@@ -111,6 +111,154 @@ class Build(unittest.TestCase):
     def test_durations(self):
         self.assertEqual([build.duration(s) for s in (None, 5, 600, 7200)], ["", "5 s", "10 min", "2.0 h"])
 
+    def test_simulation_page_embeds_visuals_with_correct_depth(self):
+        (self.root / RESULTS / "explanation.html").write_text(
+            '<main><video src="before.mp4"></video><p>Explained.</p></main>', encoding="utf-8"
+        )
+        self.finding["explanation"] = f"{RESULTS}/explanation.html"
+        self.finding["correction"] = {"status": "approved", "cost_pct": 1.2, "diff": f"{RESULTS}/fix.diff"}
+        (self.root / RESULTS / "fix.diff").write_text("diff\n", encoding="utf-8")
+        self.finding["links"] = [{"label": "case", "href": f"{RESULTS}/fix.diff"}]
+        self.build()
+        sim = self.page("sim/bench/lift.html")
+        self.assertIn(f'src="../../files/{RESULTS}/before.mp4"', sim)
+        self.assertIn(f'src="../../files/{RESULTS}/after.mp4"', sim)
+        self.assertIn('class="expl"', sim)
+        self.assertIn(f"../../files/{RESULTS}/before.mp4", sim)
+        self.assertNotIn("allow-scripts", sim)
+        self.assertIn("Phase timeline &amp; agents", sim)
+        self.assertIn("1.2 % cost", sim)
+        self.assertIn(f'href="../../files/{RESULTS}/fix.diff">diff</a>', sim)
+
+    def test_simulation_page_ranks_visuals_and_excludes_examined(self):
+        (self.root / RESULTS / "e1.html").write_text("<main>one</main>", encoding="utf-8")
+        (self.root / RESULTS / "e2.html").write_text("<main>two</main>", encoding="utf-8")
+        withdrawn = {
+            "id": "W1",
+            "title": "False alarm",
+            "claim": "Not a bug.",
+            "status": "withdrawn",
+            "videos": {"before": f"{RESULTS}/before.mp4", "made_with": "demo"},
+        }
+        verified = {
+            "id": "V1",
+            "title": "Verified only",
+            "claim": "Real gap.",
+            "status": "verified",
+            "explanation": f"{RESULTS}/e1.html",
+            "human_verification": {"finding_real": True, "correction_ok": None},
+        }
+        merged = {
+            "id": "M1",
+            "title": "Merged fix",
+            "claim": "Fixed upstream.",
+            "status": "merged",
+            "explanation": f"{RESULTS}/e2.html",
+            "videos": {"side_by_side": f"{RESULTS}/after.mp4", "made_with": "correction"},
+            "human_verification": {"finding_real": True, "correction_ok": True},
+            "upstream_pr": {"url": "https://github.com/o/r/pull/9", "state": "merged", "created_at": "2026-12-15T10:00:00Z"},
+        }
+        self.run_["findings"] = [withdrawn, verified, merged]
+        self.build()
+        sim = self.page("sim/bench/lift.html")
+        # Merged finding is active first; verified finding is second; withdrawn is kept out of visuals.
+        self.assertIn('class="fswitch"', sim)
+        self.assertIn('data-fpanel="0" data-fid="M1" aria-current=true><span class="mono">M1</span>', sim)
+        self.assertIn('data-fpanel="1" data-fid="V1"><span class="mono">V1</span>', sim)
+        self.assertNotIn('data-fpanel="2"', sim)
+        self.assertIn("case examined: withdrawn", sim)
+        self.assertIn("Other findings &amp; cases examined (1)", sim)
+
+    def test_same_run_tied_visuals_keep_chronological_order(self):
+        (self.root / RESULTS / "r1.html").write_text("<main>round 1</main>", encoding="utf-8")
+        (self.root / RESULTS / "r2.html").write_text("<main>round 2</main>", encoding="utf-8")
+        f1 = {
+            **self.finding,
+            "id": "case-R01",
+            "title": "First round fix",
+            "explanation": f"{RESULTS}/r1.html",
+        }
+        f2 = {
+            **self.finding,
+            "id": "case-R02",
+            "title": "Second round fix",
+            "explanation": f"{RESULTS}/r2.html",
+            "upstream_pr": {"url": "https://github.com/o/r/pull/8", "state": "open", "created_at": "2026-12-15T10:00:00Z"},
+        }
+        self.run_["findings"] = [f1, f2]
+        self.build()
+        sim = self.page("sim/bench/lift.html")
+        self.assertIn('data-fpanel="0" data-fid="case-R01" aria-current=true><span class="mono">case-R01</span>', sim)
+        self.assertIn('data-fpanel="1" data-fid="case-R02"><span class="mono">case-R02</span>', sim)
+
+    def test_two_runs_same_date_puts_later_run_first_and_shows_empty_run(self):
+        (self.root / RESULTS / "old.html").write_text("<main>old</main>", encoding="utf-8")
+        (self.root / RESULTS / "new.html").write_text("<main>new</main>", encoding="utf-8")
+        old_run = {
+            **self.run_,
+            "id": "r1",
+            "updated": "2026-12-15",
+            "findings": [{**self.finding, "id": "OLD", "title": "Old run", "explanation": f"{RESULTS}/old.html"}],
+        }
+        new_run = {
+            **self.run_,
+            "id": "r2",
+            "updated": "2026-12-15",
+            "findings": [{**self.finding, "id": "NEW", "title": "New run", "explanation": f"{RESULTS}/new.html"}],
+        }
+        empty_run = {**self.run_, "id": "r0", "updated": "2026-12-14", "findings": []}
+        self.put(
+            "registry/progress/bench/lift.json",
+            {"schema_version": 1, "benchmark": "bench", "case": "lift", "runs": [empty_run, old_run, new_run]},
+        )
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(
+                build.main(
+                    [
+                        "--root",
+                        str(self.root),
+                        "--out",
+                        str(self.root / "dist"),
+                        "--no-cname",
+                        "--single-file",
+                        str(self.root / "prev"),
+                        "--page",
+                        "sim/bench/lift.html=lift.html",
+                    ]
+                ),
+                0,
+            )
+        sim = self.page("sim/bench/lift.html")
+        self.assertIn('data-fpanel="0" data-fid="NEW" aria-current=true><span class="mono">NEW</span>', sim)
+        self.assertIn('data-fpanel="1" data-fid="OLD"><span class="mono">OLD</span>', sim)
+        self.assertIn("No findings yet.", sim)
+        # In --single-file previews, switcher tabs stay focusable links without the "Not part of this preview" tooltip.
+        prev = (self.root / "prev/lift.html").read_text(encoding="utf-8")
+        self.assertIn('class="fswitch-tab" href="#" data-fpanel="1" data-fid="OLD"', prev)
+        self.assertNotIn('data-fpanel="1" data-fid="OLD" title="Not part of this preview"', prev)
+
+    def test_visual_rank_orders_all_tiers(self):
+        tiers = [
+            build.visual_rank({"pr": {"url": "https://github.com/o/r/pull/1", "state": "merged"}}),
+            build.visual_rank({"pr": {"url": "https://github.com/o/r/pull/2", "state": "open"}}),
+            build.visual_rank({"hv": {"finding_real": True}}),
+            build.visual_rank({"explanation_doc": "<p>x</p>"}),
+            build.visual_rank({"explanation_href": "https://example.org/e"}),
+            build.visual_rank({"videos": [{"label": "as is", "href": "a.mp4"}]}),
+        ]
+        self.assertEqual(tiers, [0, 1, 2, 3, 3, 4])
+
+    def test_simulation_page_without_visuals_keeps_classic_layout(self):
+        self.finding.pop("videos")
+        self.finding.pop("upstream_pr")
+        self.finding["status"] = "withdrawn"
+        self.build()
+        sim = self.page("sim/bench/lift.html")
+        self.assertNotIn('class="visuals"', sim)
+        self.assertNotIn('class="run-fold"', sim)
+        self.assertIn('href="../../sim/bench/lift/r1/F1.html"><span class="mono">F1</span> It turns</a>', sim)
+
 
 if __name__ == "__main__":
     unittest.main()
