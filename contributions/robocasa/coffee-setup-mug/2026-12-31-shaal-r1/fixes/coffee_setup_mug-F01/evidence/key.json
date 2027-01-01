@@ -1,0 +1,197 @@
+{
+ "as_is": {
+  "seed": 21,
+  "mug": "objaverse/mug/mug_5",
+  "mass_kg": 0.02257,
+  "weight_N": 0.2214,
+  "success": 1,
+  "t_close_log_s": 6.55,
+  "t_open_log_s": 10.75,
+  "rows_held_free": 175,
+  "held_min_median_max": {
+   "N_finger1_N": [
+    5.1026,
+    5.8651,
+    7.0298
+   ],
+   "N_finger2_N": [
+    5.0509,
+    5.8762,
+    7.0093
+   ],
+   "lever_m": [
+    0.0571,
+    0.059,
+    0.0624
+   ],
+   "load_torque_Nm": [
+    0.0126,
+    0.0131,
+    0.0138
+   ]
+  },
+  "turn_in_hand_deg_at_open": 5.4,
+  "max_turn_in_hand_deg": 5.4,
+  "final": {
+   "mug_place_xy_mm": 16.95837741746332,
+   "mug_tilt_deg": 0.008962091783072515,
+   "mug_max_slip_in_hand_mm": 3.7818216932579567
+  }
+ },
+ "fixed": {
+  "seed": 21,
+  "mug": "objaverse/mug/mug_5",
+  "mass_kg": 0.33855,
+  "weight_N": 3.3212,
+  "success": 0,
+  "t_close_log_s": 6.55,
+  "t_open_log_s": 10.75,
+  "rows_held_free": 21,
+  "held_min_median_max": {
+   "N_finger1_N": [
+    5.1509,
+    6.5689,
+    19.8301
+   ],
+   "N_finger2_N": [
+    4.6094,
+    6.2809,
+    24.1635
+   ],
+   "lever_m": [
+    0.0054,
+    0.0298,
+    0.0615
+   ],
+   "load_torque_Nm": [
+    0.018,
+    0.0988,
+    0.2043
+   ]
+  },
+  "turn_in_hand_deg_at_open": 72.0,
+  "max_turn_in_hand_deg": 72.0,
+  "final": {
+   "mug_place_xy_mm": 339.2652058274103,
+   "mug_tilt_deg": 78.06289038375259,
+   "mug_max_slip_in_hand_mm": 54.84566422604664
+  }
+ },
+ "fixed_branch": {
+  "seed": 21,
+  "mug": "objaverse/mug/mug_5",
+  "mass_kg": 0.33855,
+  "weight_N": 3.3212,
+  "success": 0,
+  "t_close_log_s": 6.55,
+  "t_open_log_s": 10.75,
+  "rows_held_free": 21,
+  "held_min_median_max": {
+   "N_finger1_N": [
+    5.1509,
+    6.5689,
+    19.8301
+   ],
+   "N_finger2_N": [
+    4.6094,
+    6.2809,
+    24.1635
+   ],
+   "lever_m": [
+    0.0054,
+    0.0298,
+    0.0615
+   ],
+   "load_torque_Nm": [
+    0.018,
+    0.0988,
+    0.2043
+   ]
+  },
+  "turn_in_hand_deg_at_open": 72.0,
+  "max_turn_in_hand_deg": 72.0,
+  "final": {
+   "mug_place_xy_mm": 339.2652058274103,
+   "mug_tilt_deg": 78.06289038375259,
+   "mug_max_slip_in_hand_mm": 54.84566422604664
+  }
+ },
+ "current": {
+  "seed": 21,
+  "mug": "objaverse/mug/mug_5",
+  "mass_kg": 0.33855,
+  "weight_N": 3.3212,
+  "success": 0,
+  "t_close_log_s": 6.55,
+  "t_open_log_s": 10.75,
+  "rows_held_free": 21,
+  "held_min_median_max": {
+   "N_finger1_N": [
+    5.1509,
+    6.5689,
+    19.8301
+   ],
+   "N_finger2_N": [
+    4.6094,
+    6.2809,
+    24.1635
+   ],
+   "lever_m": [
+    0.0054,
+    0.0298,
+    0.0615
+   ],
+   "load_torque_Nm": [
+    0.018,
+    0.0988,
+    0.2043
+   ]
+  },
+  "turn_in_hand_deg_at_open": 72.0,
+  "max_turn_in_hand_deg": 72.0,
+  "final": {
+   "mug_place_xy_mm": 339.2652058274103,
+   "mug_tilt_deg": 78.06289038375259,
+   "mug_max_slip_in_hand_mm": 54.84566422604664
+  }
+ },
+ "fixed_grip30": {
+  "seed": 21,
+  "mug": "objaverse/mug/mug_5",
+  "mass_kg": 0.33855,
+  "weight_N": 3.3212,
+  "success": 1,
+  "t_close_log_s": 6.55,
+  "t_open_log_s": 10.75,
+  "rows_held_free": 175,
+  "held_min_median_max": {
+   "N_finger1_N": [
+    28.0935,
+    29.956,
+    33.1291
+   ],
+   "N_finger2_N": [
+    28.2761,
+    29.62,
+    31.8193
+   ],
+   "lever_m": [
+    0.0525,
+    0.0544,
+    0.0606
+   ],
+   "load_torque_Nm": [
+    0.1743,
+    0.1807,
+    0.2012
+   ]
+  },
+  "turn_in_hand_deg_at_open": 6.0,
+  "max_turn_in_hand_deg": 6.0,
+  "final": {
+   "mug_place_xy_mm": 16.498871550306802,
+   "mug_tilt_deg": 0.009925010651720117,
+   "mug_max_slip_in_hand_mm": 5.371552459805609
+  }
+ }
+}

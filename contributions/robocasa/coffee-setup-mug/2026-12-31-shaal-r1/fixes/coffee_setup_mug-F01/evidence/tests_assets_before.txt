@@ -1,0 +1,3 @@
+capped.sh: PJL_CAP_MODE=none, running without a memory cap
+..                                                                       [100%]
+2 passed, 1 deselected in 127.95s (0:02:07)

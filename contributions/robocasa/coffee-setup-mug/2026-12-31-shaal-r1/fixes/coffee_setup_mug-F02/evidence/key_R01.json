@@ -1,0 +1,80 @@
+{
+ "F02_only": {
+  "seed": 21,
+  "mug": "objaverse/mug/mug_5",
+  "mass_kg": 0.02257,
+  "weight_N": 0.2214,
+  "success": 1,
+  "t_close_log_s": 6.55,
+  "t_open_log_s": 10.75,
+  "rows_held_free": 175,
+  "held_min_median_max": {
+   "N_finger1_N": [
+    27.1258,
+    30.1014,
+    33.5912
+   ],
+   "N_finger2_N": [
+    26.4302,
+    30.068,
+    32.3762
+   ],
+   "lever_m": [
+    0.0594,
+    0.0606,
+    0.062
+   ],
+   "load_torque_Nm": [
+    0.0132,
+    0.0134,
+    0.0137
+   ]
+  },
+  "turn_in_hand_deg_at_open": 4.0,
+  "max_turn_in_hand_deg": 4.0,
+  "final": {
+   "mug_place_xy_mm": 13.68600738422786,
+   "mug_tilt_deg": 0.010657677336147746,
+   "mug_max_slip_in_hand_mm": 2.7754764748801106
+  }
+ },
+ "current": {
+  "seed": 21,
+  "mug": "objaverse/mug/mug_5",
+  "mass_kg": 0.33855,
+  "weight_N": 3.3212,
+  "success": 1,
+  "t_close_log_s": 6.55,
+  "t_open_log_s": 10.75,
+  "rows_held_free": 175,
+  "held_min_median_max": {
+   "N_finger1_N": [
+    28.0935,
+    29.956,
+    33.1291
+   ],
+   "N_finger2_N": [
+    28.2761,
+    29.62,
+    31.8193
+   ],
+   "lever_m": [
+    0.0525,
+    0.0544,
+    0.0606
+   ],
+   "load_torque_Nm": [
+    0.1743,
+    0.1807,
+    0.2012
+   ]
+  },
+  "turn_in_hand_deg_at_open": 6.0,
+  "max_turn_in_hand_deg": 6.0,
+  "final": {
+   "mug_place_xy_mm": 16.498871550306802,
+   "mug_tilt_deg": 0.009925010651720117,
+   "mug_max_slip_in_hand_mm": 5.371552459805609
+  }
+ }
+}

@@ -1,0 +1,82 @@
+{
+ "mug_4": {
+  "size_mm": [
+   79,
+   110,
+   87
+  ],
+  "wall_mm": 4.0,
+  "visible_cm3": 103.3,
+  "collision_cm3": 196.8,
+  "simulated_g": 19.7,
+  "ceramic_g": 248,
+  "ratio": 12.6,
+  "density_if_visible": 190,
+  "asset_file_density": 1000.0,
+  "asset_file_mass_g": 197
+ },
+ "mug_5": {
+  "size_mm": [
+   115,
+   86,
+   86
+  ],
+  "wall_mm": 6.0,
+  "visible_cm3": 136.1,
+  "collision_cm3": 225.7,
+  "simulated_g": 22.6,
+  "ceramic_g": 327,
+  "ratio": 14.5,
+  "density_if_visible": 166,
+  "asset_file_density": 1000.0,
+  "asset_file_mass_g": 226
+ },
+ "mug_7": {
+  "size_mm": [
+   125,
+   101,
+   57
+  ],
+  "wall_mm": 5.0,
+  "visible_cm3": 107.9,
+  "collision_cm3": 235.6,
+  "simulated_g": 23.6,
+  "ceramic_g": 259,
+  "ratio": 11.0,
+  "density_if_visible": 218,
+  "asset_file_density": 1000.0,
+  "asset_file_mass_g": 236
+ },
+ "mug_8": {
+  "size_mm": [
+   80,
+   120,
+   96
+  ],
+  "wall_mm": 3.0,
+  "visible_cm3": 73.5,
+  "collision_cm3": 148.4,
+  "simulated_g": 14.8,
+  "ceramic_g": 176,
+  "ratio": 11.9,
+  "density_if_visible": 202,
+  "asset_file_density": 1000.0,
+  "asset_file_mass_g": 148
+ },
+ "mug_9": {
+  "size_mm": [
+   87,
+   120,
+   90
+  ],
+  "wall_mm": 5.1,
+  "visible_cm3": 124.2,
+  "collision_cm3": 169.7,
+  "simulated_g": 17.0,
+  "ceramic_g": 298,
+  "ratio": 17.6,
+  "density_if_visible": 137,
+  "asset_file_density": 1000.0,
+  "asset_file_mass_g": 170
+ }
+}

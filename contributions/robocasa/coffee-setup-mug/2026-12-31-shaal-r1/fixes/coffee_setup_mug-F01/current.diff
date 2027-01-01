@@ -1,0 +1,14 @@
+diff --git a/robosuite/models/objects/objects.py b/robosuite/models/objects/objects.py
+index 463fca1b..a5301b45 100644
+--- a/robosuite/models/objects/objects.py
++++ b/robosuite/models/objects/objects.py
+@@ -357,6 +357,9 @@ class MujocoXMLObject(MujocoObject, MujocoXML):
+     """
+ 
+     def __init__(self, fname, name, joints="default", obj_type="all", duplicate_collision_geoms=True, scale=None):
++        # Stand-in for robocasa's per-category density: a mug has 1500 kg/m3 instead of 100 (MJCFObject sets both before this call)
++        if "/mug/" in getattr(self, "mjcf_path", ""):
++            self.density = 1500
+         MujocoXML.__init__(self, fname)
+         # Set obj type and duplicate args
+         assert obj_type in GEOM_GROUPS, "object type must be one in {}, got: {} instead.".format(GEOM_GROUPS, obj_type)

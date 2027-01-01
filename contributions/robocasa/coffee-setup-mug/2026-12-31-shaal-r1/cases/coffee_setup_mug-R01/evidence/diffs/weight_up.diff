@@ -1,0 +1,16 @@
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..66a02a9d 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -1077,6 +1077,11 @@ class MjSim:
+     @classmethod
+     def from_xml_string(cls, xml):
+         model = mujoco.MjModel.from_xml_string(xml)
++        body = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "obj_main")
++        if body >= 0:
++            model.body_mass[body] *= 1.05
++            model.body_inertia[body] *= 1.05
++            mujoco.mj_setConst(model, mujoco.MjData(model))
+         return cls(model)
+ 
+     @classmethod

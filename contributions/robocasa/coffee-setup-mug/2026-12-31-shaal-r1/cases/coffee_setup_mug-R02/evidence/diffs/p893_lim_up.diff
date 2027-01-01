@@ -1,0 +1,15 @@
+diff --git a/robosuite/models/assets/grippers/panda_gripper.xml b/robosuite/models/assets/grippers/panda_gripper.xml
+index 47a1649d..ab08c50d 100644
+--- a/robosuite/models/assets/grippers/panda_gripper.xml
++++ b/robosuite/models/assets/grippers/panda_gripper.xml
+@@ -7,8 +7,8 @@
+         <mesh name="finger_vis2" file="meshes/panda_gripper/finger_longer.stl" />
+     </asset>
+     <actuator>
+-        <position ctrllimited="true" ctrlrange="0.0 0.04" joint="finger_joint1" kp="10000" name="gripper_finger_joint1" forcelimited="true" forcerange="-20 20"/>
+-        <position ctrllimited="true" ctrlrange="-0.04 0.0" joint="finger_joint2" kp="10000" name="gripper_finger_joint2" forcelimited="true" forcerange="-20 20"/>
++        <position ctrllimited="true" ctrlrange="0.0 0.04" joint="finger_joint1" kp="10000" name="gripper_finger_joint1" forcelimited="true" forcerange="-21 21"/>
++        <position ctrllimited="true" ctrlrange="-0.04 0.0" joint="finger_joint2" kp="10000" name="gripper_finger_joint2" forcelimited="true" forcerange="-21 21"/>
+     </actuator>
+     <worldbody>
+         <body name="right_gripper" pos="0 0 0" quat="0.707107 0 0 -0.707107">

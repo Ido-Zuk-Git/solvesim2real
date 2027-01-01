@@ -1,0 +1,1011 @@
+{
+  "schema_version": 2,
+  "benchmark": "robocasa",
+  "case": "coffee-setup-mug",
+  "scene": "coffee_setup_mug",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-31-shaal-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.6.0",
+        "commit": "d4f151afab441300da73833fcb8cead4bfeddf14"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "antigravity",
+          "model": "gemini-4-neon",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "opus",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "shaal",
+      "status": "finished",
+      "started": "2026-12-31T18:09:12Z",
+      "updated": "2027-01-01T13:11:33Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.3.1",
+        "python": "3.11.15"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-31T18:09:12Z",
+          "ended": "2026-12-31T18:49:06Z",
+          "duration_s": 2394.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-31T18:09:12Z",
+              "end": "2026-12-31T18:49:06Z",
+              "duration_s": 2394.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-31T18:49:30Z",
+          "ended": "2026-12-31T19:22:56Z",
+          "duration_s": 2006.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-31T18:49:30Z",
+              "end": "2026-12-31T19:22:56Z",
+              "duration_s": 2006.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "coffee_setup_mug-R01",
+          "status": "done",
+          "started": "2026-12-31T19:23:10Z",
+          "ended": "2026-12-31T19:58:03Z",
+          "duration_s": 2093.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-31T19:23:10Z",
+              "end": "2026-12-31T19:58:03Z",
+              "duration_s": 2093.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "coffee_setup_mug-R01",
+          "status": "done",
+          "started": "2026-12-31T19:58:16Z",
+          "ended": "2026-12-31T20:25:25Z",
+          "duration_s": 1629.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-31T19:58:16Z",
+              "end": "2026-12-31T20:25:25Z",
+              "duration_s": 1629.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "coffee_setup_mug-R01",
+          "status": "done",
+          "started": "2026-12-31T20:25:37Z",
+          "ended": "2026-12-31T20:32:03Z",
+          "duration_s": 385.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-31T20:25:37Z",
+              "end": "2026-12-31T20:32:03Z",
+              "duration_s": 385.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "coffee_setup_mug-R01",
+          "status": "done",
+          "started": "2026-12-31T20:32:15Z",
+          "ended": "2026-12-31T20:33:42Z",
+          "duration_s": 87.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-31T20:32:15Z",
+              "end": "2026-12-31T20:33:42Z",
+              "duration_s": 87.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "coffee_setup_mug-R01",
+          "status": "done",
+          "started": "2026-12-31T20:51:32Z",
+          "ended": "2026-12-31T20:51:54Z",
+          "duration_s": 21.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-31T20:51:32Z",
+              "end": "2026-12-31T20:51:54Z",
+              "duration_s": 21.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "coffee_setup_mug-R01",
+          "status": "done",
+          "started": "2026-12-31",
+          "ended": "2026-12-31",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "coffee_setup_mug-R01",
+          "status": "done",
+          "started": "2026-12-31T20:52:02Z",
+          "ended": "2026-12-31T22:59:52Z",
+          "duration_s": 7670.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-31T20:52:02Z",
+              "end": "2026-12-31T22:59:52Z",
+              "duration_s": 7670.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "coffee_setup_mug-R01",
+          "status": "done",
+          "started": "2026-12-31T23:00:09Z",
+          "ended": "2026-12-31T23:19:03Z",
+          "duration_s": 1134.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "return",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-31T23:00:09Z",
+              "end": "2026-12-31T23:19:03Z",
+              "duration_s": 1134.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "coffee_setup_mug-R01",
+          "status": "done",
+          "started": "2026-12-31T23:19:16Z",
+          "ended": "2026-12-31T23:55:19Z",
+          "duration_s": 2162.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-31T23:19:16Z",
+              "end": "2026-12-31T23:55:19Z",
+              "duration_s": 2162.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "coffee_setup_mug-R01",
+          "status": "done",
+          "started": "2026-12-31T23:55:31Z",
+          "ended": "2027-01-01T00:07:39Z",
+          "duration_s": 727.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2026-12-31T23:55:31Z",
+              "end": "2027-01-01T00:07:39Z",
+              "duration_s": 727.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 1,
+          "finding": "coffee_setup_mug-R01",
+          "status": "done",
+          "started": "2026-12-31",
+          "ended": "2026-12-31",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 2,
+          "finding": null,
+          "status": "done",
+          "started": "2027-01-01T02:46:47Z",
+          "ended": "2027-01-01T04:17:30Z",
+          "duration_s": 5442.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2027-01-01T02:46:47Z",
+              "end": "2027-01-01T04:17:30Z",
+              "duration_s": 5442.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 2,
+          "finding": "coffee_setup_mug-R02",
+          "status": "done",
+          "started": "2027-01-01T04:17:57Z",
+          "ended": "2027-01-01T06:00:28Z",
+          "duration_s": 6150.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2027-01-01T04:17:57Z",
+              "end": "2027-01-01T06:00:28Z",
+              "duration_s": 6150.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 2,
+          "finding": "coffee_setup_mug-R02",
+          "status": "done",
+          "started": "2027-01-01T06:00:48Z",
+          "ended": "2027-01-01T06:21:38Z",
+          "duration_s": 1249.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2027-01-01T06:00:48Z",
+              "end": "2027-01-01T06:21:38Z",
+              "duration_s": 1249.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 2,
+          "finding": "coffee_setup_mug-R02",
+          "status": "done",
+          "started": "2027-01-01T08:19:36Z",
+          "ended": "2027-01-01T08:21:22Z",
+          "duration_s": 105.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 5,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2027-01-01T08:19:36Z",
+              "end": "2027-01-01T08:21:22Z",
+              "duration_s": 105.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 2,
+          "finding": "coffee_setup_mug-R02",
+          "status": "done",
+          "started": "2027-01-01",
+          "ended": "2027-01-01",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 2,
+          "finding": "coffee_setup_mug-R02",
+          "status": "done",
+          "started": "2027-01-01T08:21:30Z",
+          "ended": "2027-01-01T08:42:37Z",
+          "duration_s": 1267.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2027-01-01T08:21:30Z",
+              "end": "2027-01-01T08:42:37Z",
+              "duration_s": 1267.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 2,
+          "finding": "coffee_setup_mug-R02",
+          "status": "done",
+          "started": "2027-01-01T08:42:51Z",
+          "ended": "2027-01-01T09:06:09Z",
+          "duration_s": 1397.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "return",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2027-01-01T08:42:51Z",
+              "end": "2027-01-01T09:06:09Z",
+              "duration_s": 1397.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 2,
+          "finding": "coffee_setup_mug-R02",
+          "status": "done",
+          "started": "2027-01-01T09:06:32Z",
+          "ended": "2027-01-01T09:24:23Z",
+          "duration_s": 1071.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2027-01-01T09:06:32Z",
+              "end": "2027-01-01T09:24:23Z",
+              "duration_s": 1071.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 2,
+          "finding": "coffee_setup_mug-R02",
+          "status": "done",
+          "started": "2027-01-01T09:24:38Z",
+          "ended": "2027-01-01T09:33:49Z",
+          "duration_s": 551.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "opus",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "claude-code",
+                "model": "opus",
+                "tested_template": true
+              },
+              "start": "2027-01-01T09:24:38Z",
+              "end": "2027-01-01T09:33:49Z",
+              "duration_s": 551.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 2,
+          "finding": "coffee_setup_mug-R02",
+          "status": "done",
+          "started": "2027-01-01",
+          "ended": "2027-01-01",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "improve",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2027-01-01T13:11:33Z",
+          "ended": "2027-01-01T13:11:33Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "antigravity",
+            "model": "gemini-4-neon",
+            "tested_template": null
+          },
+          "outcome": "proposal",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "coffee_setup_mug-R01",
+          "title": "Every RoboCasa object has a density of 100 kg/m3: the ceramic mug weighs 15-24 g instead of about 180-330 g",
+          "claim": "The simulated coffee mug weighs 15-24 g, 11 to 18 times less than the same mug in ceramic; only this lets the simulator's weak pinch on the handle carry it.",
+          "status": "sent",
+          "explanation": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/cases/coffee_setup_mug-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/fixes/coffee_setup_mug-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": "shaal",
+            "finding_real": true,
+            "finding_date": "2026-12-31",
+            "correction_ok": true,
+            "correction_date": "2026-12-31",
+            "note": null
+          },
+          "correction": {
+            "id": "coffee_setup_mug-F01",
+            "status": "approved",
+            "diff": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/fixes/coffee_setup_mug-F01/send.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes; returned once before"
+            },
+            "cost_pct": -0.4,
+            "level": "model defaults: a density per category in `OBJ_CATEGORIES`"
+          },
+          "upstream_pr": {
+            "url": "https://github.com/robocasa/robocasa/pull/257",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "shaal",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/cases/coffee_setup_mug-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/cases/coffee_setup_mug-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/fixes/coffee_setup_mug-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/fixes/coffee_setup_mug-F01/fix_review.md"
+            }
+          ]
+        },
+        {
+          "id": "coffee_setup_mug-R02",
+          "title": "The Panda hand squeezes a mug handle with 6-10 N; the real hand holds it with 30-70 N",
+          "claim": "The simulated Panda hand pinches a mug handle with about 6 N and never more than 20 N; the real hand holds with a set force of 30 to 70 N, so the simulated mug swings down or falls where 30 N keeps it.",
+          "status": "sent",
+          "explanation": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/cases/coffee_setup_mug-R02/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/fixes/coffee_setup_mug-F02/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": "shaal",
+            "finding_real": true,
+            "finding_date": "2027-01-01",
+            "correction_ok": true,
+            "correction_date": "2027-01-01",
+            "note": null
+          },
+          "correction": {
+            "id": "coffee_setup_mug-F02",
+            "status": "approved",
+            "diff": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/fixes/coffee_setup_mug-F02/fix.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes; returned once before"
+            },
+            "cost_pct": -0.6,
+            "level": "Cause: two numbers of the hand's model, `kp` and `forcerange` of the finger motors in `panda_gripper.xml`. The squeeze is min(kp x q, limit), with q the open..."
+          },
+          "upstream_pr": {
+            "url": "https://github.com/ARISE-Initiative/robosuite/pull/904",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "shaal",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/cases/coffee_setup_mug-R02/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/cases/coffee_setup_mug-R02/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/fixes/coffee_setup_mug-F02/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1/fixes/coffee_setup_mug-F02/fix_review.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01 (round 1)",
+          "title": "Every RoboCasa object has the density of foam: the ceramic mug weighs 15-24 g"
+        },
+        {
+          "id": "C02 (round 1)",
+          "title": "RoboCasa objects resist twisting like a 300 mm wide contact, while the finger pads do not resist it at all"
+        },
+        {
+          "id": "C03 (round 1)",
+          "title": "The Panda hand squeezes a thin object with 4-11 N instead of 30-70 N"
+        },
+        {
+          "id": "C01 (round 2)",
+          "title": "The Panda hand squeezes a mug handle with 6-10 N; the real hand holds it with 30-70 N"
+        },
+        {
+          "id": "C02 (round 2)",
+          "title": "RoboCasa objects resist twisting like a 300 mm wide contact, while the finger pads do not resist it at all"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Every RoboCasa object has the density of foam: the ceramic mug weighs 15-24 g",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "RoboCasa objects resist twisting like a 300 mm wide contact, while the finger pads do not resist it at all",
+            "rank": 2,
+            "kind": "wrong parameter + absent physics",
+            "parts": [
+              "P1 torsional friction 0.3 m (and rolling 0.1 m) on every RoboCasa object",
+              "P2 pads and mug both have condim 3, so their contact carries no torsion"
+            ],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "The Panda hand squeezes a thin object with 4-11 N instead of 30-70 N",
+            "rank": 3,
+            "kind": "wrong modeling + wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 2,
+            "title": "The Panda hand squeezes a mug handle with 6-10 N; the real hand holds it with 30-70 N",
+            "rank": 1,
+            "kind": "wrong modeling + wrong parameter",
+            "parts": [
+              "P1 the force limit of each finger motor is 20 N, below the lowest force of the real hand",
+              "P2 the finger motor is a spring towards \"closed\" (kp 1000 N/m), so the squeeze is 1 N per mm of finger opening: about 6 N at 6 mm"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 2,
+            "title": "RoboCasa objects resist twisting like a 300 mm wide contact, while the finger pads do not resist it at all",
+            "rank": 2,
+            "kind": "wrong parameter + absent physics",
+            "parts": [
+              "P1 torsional friction 0.3 m (and rolling 0.1 m) on every RoboCasa object",
+              "P2 pads and mug both have condim 3, so their contact carries no torsion"
+            ],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "coffee_setup_mug-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "wrong parameter",
+            "bug_location": "robocasa/models/objects/kitchen_object_utils.py:77; robocasa/models/objects/objects.py:211; robocasa/models/objects/objects.py:372 (companion repository robocasa)",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base no"
+          },
+          {
+            "id": "coffee_setup_mug-R02",
+            "round": 2,
+            "candidate": "C01",
+            "kind": "wrong modeling + wrong parameter",
+            "bug_location": "robosuite/models/assets/grippers/panda_gripper.xml:10; robosuite/models/assets/grippers/panda_gripper.xml:11",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": false,
+            "human_verdict": "accept, base yes"
+          }
+        ],
+        "fixes": [
+          {
+            "id": "coffee_setup_mug-F01",
+            "case": "coffee_setup_mug-R01",
+            "status": "approved",
+            "level": "model defaults: a density per category in `OBJ_CATEGORIES`",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": true,
+            "send_verdict": "send"
+          },
+          {
+            "id": "coffee_setup_mug-F02",
+            "case": "coffee_setup_mug-R02",
+            "status": "approved",
+            "level": "Cause: two numbers of the hand's model, `kp` and `forcerange` of the finger motors in `panda_gripper.xml`. The squeeze is min(kp x q, limit), with q the open...",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": true,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/robocasa/coffee-setup-mug/2026-12-31-shaal-r1",
+      "note": null
+    }
+  ]
+}

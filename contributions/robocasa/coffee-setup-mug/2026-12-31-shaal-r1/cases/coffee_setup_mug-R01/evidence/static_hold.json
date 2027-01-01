@@ -1,0 +1,150 @@
+{
+ "run": "pjl/cases/coffee_setup_mug-R01/runs/as_is",
+ "log_time_s": 8.5,
+ "rows": [
+  {
+   "grip": "as is",
+   "mug_mass_kg": 0.0226,
+   "turn_deg_after_1s": 0.8,
+   "drop_mm": 0.6
+  },
+  {
+   "grip": "as is",
+   "mug_mass_kg": 0.05,
+   "turn_deg_after_1s": 0.7,
+   "drop_mm": 0.6
+  },
+  {
+   "grip": "as is",
+   "mug_mass_kg": 0.1,
+   "turn_deg_after_1s": 1.6,
+   "drop_mm": 1.3
+  },
+  {
+   "grip": "as is",
+   "mug_mass_kg": 0.15,
+   "turn_deg_after_1s": 2.4,
+   "drop_mm": 2.0
+  },
+  {
+   "grip": "as is",
+   "mug_mass_kg": 0.2,
+   "turn_deg_after_1s": 44.3,
+   "drop_mm": 23.3
+  },
+  {
+   "grip": "as is",
+   "mug_mass_kg": 0.25,
+   "turn_deg_after_1s": 46.4,
+   "drop_mm": 24.3
+  },
+  {
+   "grip": "as is",
+   "mug_mass_kg": 0.327,
+   "turn_deg_after_1s": 45.2,
+   "drop_mm": 24.4
+  },
+  {
+   "grip": "as is",
+   "mug_mass_kg": 0.357,
+   "turn_deg_after_1s": 53.9,
+   "drop_mm": 28.5
+  },
+  {
+   "grip": 30,
+   "mug_mass_kg": 0.0226,
+   "turn_deg_after_1s": 0.4,
+   "drop_mm": 0.3
+  },
+  {
+   "grip": 30,
+   "mug_mass_kg": 0.05,
+   "turn_deg_after_1s": 0.5,
+   "drop_mm": 0.4
+  },
+  {
+   "grip": 30,
+   "mug_mass_kg": 0.1,
+   "turn_deg_after_1s": 0.8,
+   "drop_mm": 0.8
+  },
+  {
+   "grip": 30,
+   "mug_mass_kg": 0.15,
+   "turn_deg_after_1s": 0.9,
+   "drop_mm": 0.9
+  },
+  {
+   "grip": 30,
+   "mug_mass_kg": 0.2,
+   "turn_deg_after_1s": 0.8,
+   "drop_mm": 1.0
+  },
+  {
+   "grip": 30,
+   "mug_mass_kg": 0.25,
+   "turn_deg_after_1s": 0.8,
+   "drop_mm": 1.1
+  },
+  {
+   "grip": 30,
+   "mug_mass_kg": 0.327,
+   "turn_deg_after_1s": 0.9,
+   "drop_mm": 1.3
+  },
+  {
+   "grip": 30,
+   "mug_mass_kg": 0.357,
+   "turn_deg_after_1s": 1.0,
+   "drop_mm": 1.4
+  },
+  {
+   "grip": 70,
+   "mug_mass_kg": 0.0226,
+   "turn_deg_after_1s": 0.9,
+   "drop_mm": 0.3
+  },
+  {
+   "grip": 70,
+   "mug_mass_kg": 0.05,
+   "turn_deg_after_1s": 0.4,
+   "drop_mm": 0.4
+  },
+  {
+   "grip": 70,
+   "mug_mass_kg": 0.1,
+   "turn_deg_after_1s": 0.5,
+   "drop_mm": 0.5
+  },
+  {
+   "grip": 70,
+   "mug_mass_kg": 0.15,
+   "turn_deg_after_1s": 0.6,
+   "drop_mm": 0.7
+  },
+  {
+   "grip": 70,
+   "mug_mass_kg": 0.2,
+   "turn_deg_after_1s": 0.8,
+   "drop_mm": 1.0
+  },
+  {
+   "grip": 70,
+   "mug_mass_kg": 0.25,
+   "turn_deg_after_1s": 0.9,
+   "drop_mm": 1.1
+  },
+  {
+   "grip": 70,
+   "mug_mass_kg": 0.327,
+   "turn_deg_after_1s": 0.9,
+   "drop_mm": 1.3
+  },
+  {
+   "grip": 70,
+   "mug_mass_kg": 0.357,
+   "turn_deg_after_1s": 1.0,
+   "drop_mm": 1.4
+  }
+ ]
+}

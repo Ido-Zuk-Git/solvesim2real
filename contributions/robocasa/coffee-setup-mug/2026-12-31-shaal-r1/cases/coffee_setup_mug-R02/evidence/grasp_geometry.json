@@ -1,0 +1,71 @@
+{
+ "log_time_s": 5.6,
+ "mass_kg": 0.3534,
+ "weight_N": 3.467,
+ "lever_d_mm": 59.3,
+ "load_torque_Nm": 0.2055,
+ "com_from_P": [
+  59.9,
+  -15.7
+ ],
+ "mug_x_range": [
+  -8.3,
+  113.5
+ ],
+ "mug_z_range": [
+  -43.5,
+  23.0
+ ],
+ "handle_thickness_at_P": 9.5,
+ "pad_half_size_mm": [
+  8.0,
+  4.0,
+  8.0
+ ],
+ "contacts": [
+  {
+   "finger": "gripper0_right_finger1_pad_collision",
+   "force_N": 11.86,
+   "mu": 2.0,
+   "xz": [
+    1.5,
+    -11.4
+   ],
+   "a_mm": 11.5
+  },
+  {
+   "finger": "gripper0_right_finger1_pad_collision",
+   "force_N": 16.13,
+   "mu": 2.0,
+   "xz": [
+    2.9,
+    6.0
+   ],
+   "a_mm": 6.7
+  },
+  {
+   "finger": "gripper0_right_finger2_pad_collision",
+   "force_N": 21.74,
+   "mu": 2.0,
+   "xz": [
+    -2.3,
+    0.6
+   ],
+   "a_mm": 2.4
+  },
+  {
+   "finger": "gripper0_right_finger2_pad_collision",
+   "force_N": 7.91,
+   "mu": 2.0,
+   "xz": [
+    -2.0,
+    3.2
+   ],
+   "a_mm": 3.8
+  }
+ ],
+ "squeeze_axis_tilt_deg": 7.9,
+ "mean_a_mm": 5.67,
+ "squeeze_N": 28.82,
+ "squeeze_needed_N": 9.07
+}

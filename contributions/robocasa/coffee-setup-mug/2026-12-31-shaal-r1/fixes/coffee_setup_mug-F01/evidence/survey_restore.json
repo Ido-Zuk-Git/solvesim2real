@@ -1,0 +1,14 @@
+{
+ "models": 3134,
+ "live_equal_to_returned": 3134,
+ "after": {
+  "restored_over_live_min": 0.9999952811091074,
+  "restored_over_live_max": 1.0000026805637336,
+  "inertia_rel_err": 1.1524585931455e-05
+ },
+ "before": {
+  "restored_over_live_min": 1.3164850094134437,
+  "median": 3.6166253359191423,
+  "restored_over_live_max": 65.23848359076584
+ }
+}

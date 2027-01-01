@@ -1,0 +1,102 @@
+{
+ "equal": 8,
+ "of": 8,
+ "seeds": {
+  "20": {
+   "stand_in": {
+    "hash": "8332ac34f293c6ef8b6a3df3e750bf0b87dda45a35efb79b9f7e889ca7d5c3ae",
+    "success": 1,
+    "robocasa": "8471065f52d0"
+   },
+   "branch": {
+    "hash": "8332ac34f293c6ef8b6a3df3e750bf0b87dda45a35efb79b9f7e889ca7d5c3ae",
+    "success": 1,
+    "robocasa": "1814ec500509"
+   }
+  },
+  "21": {
+   "stand_in": {
+    "hash": "3bb1a4384b6e26b38e5ec05ac28203bf21c0fe5918c6fe2d83f681bccbee5ccc",
+    "success": 0,
+    "robocasa": "8471065f52d0"
+   },
+   "branch": {
+    "hash": "3bb1a4384b6e26b38e5ec05ac28203bf21c0fe5918c6fe2d83f681bccbee5ccc",
+    "success": 0,
+    "robocasa": "1814ec500509"
+   }
+  },
+  "22": {
+   "stand_in": {
+    "hash": "a247cd8fa81d686cbaeac27370178ec7570a99bb3f086c44084d271d471852ae",
+    "success": 0,
+    "robocasa": "8471065f52d0"
+   },
+   "branch": {
+    "hash": "a247cd8fa81d686cbaeac27370178ec7570a99bb3f086c44084d271d471852ae",
+    "success": 0,
+    "robocasa": "1814ec500509"
+   }
+  },
+  "27": {
+   "stand_in": {
+    "hash": "7e675cb23c4b19c7e55402dd07216610cf820024f8951d8adc7c1ee63ef7962f",
+    "success": 0,
+    "robocasa": "8471065f52d0"
+   },
+   "branch": {
+    "hash": "7e675cb23c4b19c7e55402dd07216610cf820024f8951d8adc7c1ee63ef7962f",
+    "success": 0,
+    "robocasa": "1814ec500509"
+   }
+  },
+  "40": {
+   "stand_in": {
+    "hash": "7091ce9bd78c6e88d06e233b1f3f2d7029310dfe7568b192d79c3e23e57e548f",
+    "success": 1,
+    "robocasa": "8471065f52d0"
+   },
+   "branch": {
+    "hash": "7091ce9bd78c6e88d06e233b1f3f2d7029310dfe7568b192d79c3e23e57e548f",
+    "success": 1,
+    "robocasa": "1814ec500509"
+   }
+  },
+  "45": {
+   "stand_in": {
+    "hash": "5794e90fa0727d877449d4ed69dd148330c30bfe600da541b6b55ce927c50f83",
+    "success": 1,
+    "robocasa": "8471065f52d0"
+   },
+   "branch": {
+    "hash": "5794e90fa0727d877449d4ed69dd148330c30bfe600da541b6b55ce927c50f83",
+    "success": 1,
+    "robocasa": "1814ec500509"
+   }
+  },
+  "p10": {
+   "stand_in": {
+    "hash": "57a41ded16e4eb1c1f3cc6752ef3e0028b30e6dab4e9418463d5eead115714f2",
+    "success": 0,
+    "robocasa": "8471065f52d0"
+   },
+   "branch": {
+    "hash": "57a41ded16e4eb1c1f3cc6752ef3e0028b30e6dab4e9418463d5eead115714f2",
+    "success": 0,
+    "robocasa": "1814ec500509"
+   }
+  },
+  "p11": {
+   "stand_in": {
+    "hash": "b4fcee71053d01c1253d146a4cfb0205515ae186a333de56f0c9e4f86b8166e4",
+    "success": 0,
+    "robocasa": "8471065f52d0"
+   },
+   "branch": {
+    "hash": "b4fcee71053d01c1253d146a4cfb0205515ae186a333de56f0c9e4f86b8166e4",
+    "success": 0,
+    "robocasa": "1814ec500509"
+   }
+  }
+ }
+}
