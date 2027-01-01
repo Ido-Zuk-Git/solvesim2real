@@ -1,0 +1,2900 @@
+{
+ "0": {
+  "success": 1,
+  "state_hash": "703c7b584d9c9f4c33dd1483e343a1765230ca4f3b611fcc1187263eda758354",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger2_collision | toaster_oven_main_group_window | toaster_oven_main_group_g29": {
+    "steps": 1232,
+    "impulse_Ns": 112.49683703700165,
+    "fn_max": 222.2065249640009,
+    "at_limit": 573,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.2539999999997535,
+    "t_last": 7.327999999999415
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 984,
+    "impulse_Ns": 84.93532044728032,
+    "fn_max": 192.97169016529452,
+    "at_limit": 475,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.761999999999698,
+    "t_last": 7.327999999999415
+   },
+   "gripper0_right_finger2_pad_collision | toaster_oven_main_group_window | toaster_oven_main_group_g29": {
+    "steps": 690,
+    "impulse_Ns": 22.353180513168656,
+    "fn_max": 55.90248763052926,
+    "at_limit": 343,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 3.9779999999997835,
+    "t_last": 7.157999999999434
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g23": {
+    "steps": 730,
+    "impulse_Ns": 21.861163376788216,
+    "fn_max": 25.409629593840116,
+    "at_limit": 9,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.8039999999998027,
+    "t_last": 4.339999999999744
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_window | toaster_oven_main_group_g29": {
+    "steps": 651,
+    "impulse_Ns": 19.305156047058563,
+    "fn_max": 130.69613268849736,
+    "at_limit": 508,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.903999999999682,
+    "t_last": 8.269999999999431
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g27": {
+    "steps": 113,
+    "impulse_Ns": 13.365709843053839,
+    "fn_max": 139.2664166801784,
+    "at_limit": 113,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.1439999999996555,
+    "t_last": 5.603999999999605
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g27": {
+    "steps": 102,
+    "impulse_Ns": 6.886184824741322,
+    "fn_max": 52.779732106638924,
+    "at_limit": 37,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.5699999999998284,
+    "t_last": 3.771999999999806
+   },
+   "gripper0_right_finger2_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 359,
+    "impulse_Ns": 6.22880042218663,
+    "fn_max": 40.40619376688285,
+    "at_limit": 148,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 5.551999999999611,
+    "t_last": 7.157999999999434
+   }
+  }
+ },
+ "1": {
+  "success": 0,
+  "state_hash": "ce4bfeb8675599fc22bc64ee84430021b2cdc6aa2785da17fa73fac421f8e341",
+  "door_norm_end": 0.11959767249079209,
+  "contacts": {
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 2160,
+    "impulse_Ns": 190.30315657740377,
+    "fn_max": 113.3104056214912,
+    "at_limit": 766,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.675999999999707,
+    "t_last": 10.650000000000226
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 624,
+    "impulse_Ns": 54.503095642757536,
+    "fn_max": 86.06277302325837,
+    "at_limit": 400,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.775999999999366,
+    "t_last": 9.19399999999974
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g33": {
+    "steps": 956,
+    "impulse_Ns": 43.79840550982194,
+    "fn_max": 101.5118551829684,
+    "at_limit": 573,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.505999999999395,
+    "t_last": 10.650000000000226
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 369,
+    "impulse_Ns": 19.415755399935588,
+    "fn_max": 49.39144183773026,
+    "at_limit": 60,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.257999999999423,
+    "t_last": 8.089999999999371
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g24": {
+    "steps": 367,
+    "impulse_Ns": 19.342687056863422,
+    "fn_max": 49.3940839828724,
+    "at_limit": 59,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.2599999999994225,
+    "t_last": 8.089999999999371
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 91,
+    "impulse_Ns": 6.64443292588277,
+    "fn_max": 63.328659551294905,
+    "at_limit": 83,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.273999999999421,
+    "t_last": 7.499999999999396
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_knob_time | toaster_oven_main_group_knob_time_main": {
+    "steps": 59,
+    "impulse_Ns": 6.495067244662015,
+    "fn_max": 274.48629884848214,
+    "at_limit": 6,
+    "mu": 100.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.045999999999356,
+    "t_last": 8.161999999999395
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g24": {
+    "steps": 74,
+    "impulse_Ns": 4.986191312831509,
+    "fn_max": 90.94325592352892,
+    "at_limit": 66,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.271999999999421,
+    "t_last": 7.499999999999396
+   }
+  }
+ },
+ "3": {
+  "success": 1,
+  "state_hash": "c000b2600f158cd443c39f6ab1c9a75cb7bf841aca41ac3b649429fb8dca0a3c",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g30": {
+    "steps": 3553,
+    "impulse_Ns": 134.23654384460573,
+    "fn_max": 215.2944396078071,
+    "at_limit": 691,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.5159999999996145,
+    "t_last": 10.200000000000076
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 642,
+    "impulse_Ns": 108.02580072370496,
+    "fn_max": 172.23994033971672,
+    "at_limit": 280,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.801999999999363,
+    "t_last": 9.10599999999971
+   },
+   "gripper0_right_finger1_collision | counter_main_main_group_main | counter_main_main_group_top_3": {
+    "steps": 313,
+    "impulse_Ns": 49.187065180949226,
+    "fn_max": 122.3440665817678,
+    "at_limit": 262,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.167999999999763,
+    "t_last": 5.251999999999644
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g30": {
+    "steps": 378,
+    "impulse_Ns": 41.521959619725514,
+    "fn_max": 231.1817215744957,
+    "at_limit": 56,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.751999999999368,
+    "t_last": 8.065999999999363
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g28": {
+    "steps": 91,
+    "impulse_Ns": 12.68181178878284,
+    "fn_max": 91.73308191385932,
+    "at_limit": 75,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.501999999999396,
+    "t_last": 7.573999999999388
+   }
+  }
+ },
+ "4": {
+  "success": 1,
+  "state_hash": "dfd4073150b8233eb54810e5aca64242356f5d3635b7f6b5ec932a4cbf9590c0",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 1460,
+    "impulse_Ns": 1372.9199631911717,
+    "fn_max": 1561.6013028298566,
+    "at_limit": 1026,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.181999999999541,
+    "t_last": 9.449999999999825
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g13": {
+    "steps": 1889,
+    "impulse_Ns": 884.5730306662192,
+    "fn_max": 1211.4716565898266,
+    "at_limit": 1366,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.019999999999669,
+    "t_last": 9.449999999999825
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 1681,
+    "impulse_Ns": 521.4846313260525,
+    "fn_max": 474.95975934303624,
+    "at_limit": 1442,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.181999999999541,
+    "t_last": 9.449999999999825
+   },
+   "gripper0_right_hand_collision | counter_main_main_group_main | counter_main_main_group_top_left_1": {
+    "steps": 49,
+    "impulse_Ns": 8.759894942105225,
+    "fn_max": 236.9140929121761,
+    "at_limit": 49,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.407999999999737,
+    "t_last": 5.027999999999668
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g13": {
+    "steps": 16,
+    "impulse_Ns": 0.0,
+    "fn_max": 0.0,
+    "at_limit": 0,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.183999999999541,
+    "t_last": 6.213999999999538
+   }
+  }
+ },
+ "6": {
+  "success": 1,
+  "state_hash": "82ed4c6e00bb784c3179e3a6613e5d58e77543203971e5fdf661187ff6771987",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger1_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_handle_main": {
+    "steps": 406,
+    "impulse_Ns": 97.70404436428882,
+    "fn_max": 220.88878880828997,
+    "at_limit": 42,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 9.335999999999787,
+    "t_last": 10.146000000000058
+   },
+   "gripper0_right_hand_collision | counter_1_left_group_main | counter_1_left_group_top_1": {
+    "steps": 299,
+    "impulse_Ns": 86.58661286098221,
+    "fn_max": 420.2001149932584,
+    "at_limit": 22,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.819999999999691,
+    "t_last": 8.373999999999466
+   },
+   "gripper0_right_finger2_collision | counter_1_left_group_main | counter_1_left_group_top_1": {
+    "steps": 306,
+    "impulse_Ns": 85.6717844373979,
+    "fn_max": 230.58418871465238,
+    "at_limit": 107,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.863999999999356,
+    "t_last": 8.4739999999995
+   },
+   "gripper0_right_finger2_collision | toaster_oven_left_group_door | toaster_oven_left_group_g34": {
+    "steps": 526,
+    "impulse_Ns": 60.813046215863366,
+    "fn_max": 306.1640220148209,
+    "at_limit": 344,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.849999999999625,
+    "t_last": 10.518000000000182
+   },
+   "gripper0_right_finger2_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_main": {
+    "steps": 526,
+    "impulse_Ns": 60.7659606964992,
+    "fn_max": 306.1674421170122,
+    "at_limit": 344,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.849999999999625,
+    "t_last": 10.518000000000182
+   },
+   "gripper0_right_finger2_collision | toaster_oven_left_group_main | toaster_oven_left_group_g3": {
+    "steps": 866,
+    "impulse_Ns": 58.33141174855812,
+    "fn_max": 247.98283852857648,
+    "at_limit": 149,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 10.446000000000158,
+    "t_last": 12.900000000000977
+   },
+   "gripper0_right_finger2_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_handle_main": {
+    "steps": 158,
+    "impulse_Ns": 41.11329408050325,
+    "fn_max": 298.7233314224006,
+    "at_limit": 28,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.5879999999994965,
+    "t_last": 6.901999999999462
+   },
+   "gripper0_right_hand_collision | toaster_oven_left_group_door | toaster_oven_left_group_g34": {
+    "steps": 210,
+    "impulse_Ns": 30.63169230353922,
+    "fn_max": 420.0809327374494,
+    "at_limit": 190,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.171999999999763,
+    "t_last": 9.34199999999979
+   },
+   "gripper0_right_finger2_collision | toaster_oven_left_group_door | toaster_oven_left_group_g33": {
+    "steps": 206,
+    "impulse_Ns": 30.390718405698102,
+    "fn_max": 190.85757334025632,
+    "at_limit": 92,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.9419999999994575,
+    "t_last": 8.677999999999567
+   },
+   "gripper0_right_finger1_collision | toaster_oven_left_group_door | toaster_oven_left_group_g34": {
+    "steps": 236,
+    "impulse_Ns": 25.608017448297417,
+    "fn_max": 139.10285417491204,
+    "at_limit": 119,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 10.202000000000076,
+    "t_last": 10.674000000000234
+   },
+   "gripper0_right_finger1_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_main": {
+    "steps": 236,
+    "impulse_Ns": 25.55568033876567,
+    "fn_max": 138.95605842011557,
+    "at_limit": 118,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 10.202000000000076,
+    "t_last": 10.674000000000234
+   },
+   "gripper0_right_hand_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_main": {
+    "steps": 153,
+    "impulse_Ns": 9.124565119089594,
+    "fn_max": 64.79064519649005,
+    "at_limit": 129,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.515999999999504,
+    "t_last": 9.34199999999979
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_main": {
+    "steps": 19,
+    "impulse_Ns": 0.6036322666953522,
+    "fn_max": 72.14159154724373,
+    "at_limit": 7,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 10.202000000000076,
+    "t_last": 10.260000000000096
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_left_group_door | toaster_oven_left_group_g34": {
+    "steps": 19,
+    "impulse_Ns": 0.6035016205729813,
+    "fn_max": 72.12855436770242,
+    "at_limit": 7,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 10.202000000000076,
+    "t_last": 10.260000000000096
+   },
+   "gripper0_right_finger2_pad_collision | toaster_oven_left_group_door | toaster_oven_left_group_g34": {
+    "steps": 31,
+    "impulse_Ns": 0.19493436923864926,
+    "fn_max": 51.20530903023737,
+    "at_limit": 3,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 10.202000000000076,
+    "t_last": 10.352000000000126
+   },
+   "gripper0_right_finger2_pad_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_main": {
+    "steps": 31,
+    "impulse_Ns": 0.19308839568673652,
+    "fn_max": 50.898548944103126,
+    "at_limit": 3,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 10.202000000000076,
+    "t_last": 10.352000000000126
+   }
+  }
+ },
+ "8": {
+  "success": 1,
+  "state_hash": "ba0477dd44f56463f2c45e719235ce2b28c499a449e59e693b5e2c3540ae0da5",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 2285,
+    "impulse_Ns": 219.85834960999156,
+    "fn_max": 233.04999017700607,
+    "at_limit": 427,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.697999999999574,
+    "t_last": 16.00000000000201
+   },
+   "gripper0_right_hand_collision | counter_main_main_group_main | counter_main_main_group_top_left_1": {
+    "steps": 1196,
+    "impulse_Ns": 158.67954498568037,
+    "fn_max": 312.42783596478,
+    "at_limit": 239,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.857999999999687,
+    "t_last": 7.879999999999354
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g27": {
+    "steps": 745,
+    "impulse_Ns": 44.22269190053133,
+    "fn_max": 65.98946677323897,
+    "at_limit": 273,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 11.296000000000442,
+    "t_last": 13.11600000000105
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 307,
+    "impulse_Ns": 22.99651795768881,
+    "fn_max": 153.00382752698073,
+    "at_limit": 208,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.153999999999392,
+    "t_last": 9.40399999999981
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_g27": {
+    "steps": 329,
+    "impulse_Ns": 11.737063355001439,
+    "fn_max": 82.0300730141621,
+    "at_limit": 254,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 9.88599999999997,
+    "t_last": 10.75400000000026
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 263,
+    "impulse_Ns": 8.44845593454135,
+    "fn_max": 43.06795302405168,
+    "at_limit": 158,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 8.951999999999659,
+    "t_last": 14.004000000001346
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g27": {
+    "steps": 361,
+    "impulse_Ns": 7.812884353478684,
+    "fn_max": 72.9343212354977,
+    "at_limit": 64,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 9.88399999999997,
+    "t_last": 11.11000000000038
+   }
+  }
+ },
+ "9": {
+  "success": 1,
+  "state_hash": "fffab131ab4b0733bbd7f954036ff7288bf8a47ddc1ad61a55e8ff97c190720b",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 3199,
+    "impulse_Ns": 1016.3607267247817,
+    "fn_max": 380.99306431889835,
+    "at_limit": 726,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.4039999999998467,
+    "t_last": 9.499999999999842
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 3111,
+    "impulse_Ns": 547.9489893224986,
+    "fn_max": 300.71374142266137,
+    "at_limit": 1539,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.037999999999777,
+    "t_last": 9.499999999999842
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 3307,
+    "impulse_Ns": 406.0424483735788,
+    "fn_max": 130.39800173208147,
+    "at_limit": 1475,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.2399999999998648,
+    "t_last": 7.593999999999386
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 458,
+    "impulse_Ns": 21.73860167351984,
+    "fn_max": 106.45184050729306,
+    "at_limit": 51,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 7.129999999999437,
+    "t_last": 7.587999999999386
+   },
+   "gripper0_right_finger2_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 771,
+    "impulse_Ns": 18.698946273641717,
+    "fn_max": 28.858694066118584,
+    "at_limit": 44,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 6.261999999999532,
+    "t_last": 7.561999999999389
+   },
+   "gripper0_right_finger1_collision | counter_main_main_group_main | counter_main_main_group_top_right_1": {
+    "steps": 46,
+    "impulse_Ns": 4.0721324094478595,
+    "fn_max": 53.96572713320476,
+    "at_limit": 46,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.547999999999831,
+    "t_last": 3.7039999999998137
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g22": {
+    "steps": 53,
+    "impulse_Ns": 0.34180114021064595,
+    "fn_max": 3.7505237741565356,
+    "at_limit": 53,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.245999999999534,
+    "t_last": 6.349999999999523
+   }
+  }
+ },
+ "20": {
+  "success": 0,
+  "state_hash": "466af40b45bc2a0d17c345a7dc213e3206608d8e24e11cc6d6c8db8c55944c43",
+  "door_norm_end": 0.14229911528388306,
+  "contacts": {
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g13": {
+    "steps": 1644,
+    "impulse_Ns": 487.1788404562252,
+    "fn_max": 577.4536568008749,
+    "at_limit": 874,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 10.834000000000287,
+    "t_last": 14.592000000001542
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g19": {
+    "steps": 2271,
+    "impulse_Ns": 405.4978832360186,
+    "fn_max": 293.88190794885156,
+    "at_limit": 146,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 13.998000000001344,
+    "t_last": 17.400000000001235
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g16": {
+    "steps": 428,
+    "impulse_Ns": 114.01899725556318,
+    "fn_max": 399.4415599743861,
+    "at_limit": 92,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 11.642000000000557,
+    "t_last": 14.548000000001528
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_g16": {
+    "steps": 587,
+    "impulse_Ns": 74.85159177257776,
+    "fn_max": 232.58023442147237,
+    "at_limit": 364,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 10.926000000000318,
+    "t_last": 12.238000000000756
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 488,
+    "impulse_Ns": 72.06485063359075,
+    "fn_max": 194.05759548584462,
+    "at_limit": 216,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 10.926000000000318,
+    "t_last": 12.178000000000736
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g19": {
+    "steps": 702,
+    "impulse_Ns": 40.733984992015735,
+    "fn_max": 73.92249511966696,
+    "at_limit": 191,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.71799999999958,
+    "t_last": 10.742000000000257
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g16": {
+    "steps": 107,
+    "impulse_Ns": 18.005653556118133,
+    "fn_max": 270.8748370703062,
+    "at_limit": 96,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 11.266000000000432,
+    "t_last": 12.386000000000806
+   },
+   "gripper0_right_hand_collision | counter_main_main_group_main | counter_main_main_group_top_1": {
+    "steps": 143,
+    "impulse_Ns": 15.288628261769563,
+    "fn_max": 135.85586955115724,
+    "at_limit": 129,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 9.109999999999712,
+    "t_last": 9.903999999999977
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 201,
+    "impulse_Ns": 14.50091338046899,
+    "fn_max": 51.82456856356266,
+    "at_limit": 199,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 14.19600000000141,
+    "t_last": 14.592000000001542
+   }
+  }
+ },
+ "22": {
+  "success": 1,
+  "state_hash": "dd59f22b8d2cf9c5f4d71774914f6d4b30c8483eee2d01f4a7b6959ae3b128b4",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 1459,
+    "impulse_Ns": 79.00203431841686,
+    "fn_max": 121.11219209877042,
+    "at_limit": 199,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 12.0720000000007,
+    "t_last": 14.600000000001545
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 1768,
+    "impulse_Ns": 75.42918562145194,
+    "fn_max": 87.00097712327754,
+    "at_limit": 371,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.239999999999425,
+    "t_last": 12.002000000000677
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 2381,
+    "impulse_Ns": 62.83536666020508,
+    "fn_max": 43.273292034278974,
+    "at_limit": 1699,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.7599999999998075,
+    "t_last": 14.600000000001545
+   },
+   "gripper0_right_finger2_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 137,
+    "impulse_Ns": 3.8303596117312404,
+    "fn_max": 18.658754132509063,
+    "at_limit": 48,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 7.82399999999936,
+    "t_last": 8.111999999999378
+   }
+  }
+ },
+ "23": {
+  "success": 1,
+  "state_hash": "7d2436f62c2c7c885925f3ce91ed6023032405d5c6ab35b40491981fb2df72f5",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 515,
+    "impulse_Ns": 64.94814599021754,
+    "fn_max": 74.82042454252927,
+    "at_limit": 18,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.5439999999996115,
+    "t_last": 6.563999999999499
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 285,
+    "impulse_Ns": 33.93734129141648,
+    "fn_max": 107.93430969960842,
+    "at_limit": 8,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.529999999999503,
+    "t_last": 7.09799999999944
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 460,
+    "impulse_Ns": 13.215756227510962,
+    "fn_max": 42.25389999374425,
+    "at_limit": 28,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.065999999999444,
+    "t_last": 8.339999999999455
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_main | toaster_oven_main_group_g3": {
+    "steps": 443,
+    "impulse_Ns": 4.523529222628947,
+    "fn_max": 61.713717379160116,
+    "at_limit": 305,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.575999999999533,
+    "t_last": 10.796000000000275
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g27": {
+    "steps": 218,
+    "impulse_Ns": 3.0675282842845384,
+    "fn_max": 20.113393689633448,
+    "at_limit": 25,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.613999999999494,
+    "t_last": 8.221999999999415
+   }
+  }
+ },
+ "25": {
+  "success": 1,
+  "state_hash": "d44c48b8084a4c2642235b486e059c7c3c1870e08066fae51556c23a23c98c68",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_window | toaster_oven_main_group_g29": {
+    "steps": 5760,
+    "impulse_Ns": 6572.460201380924,
+    "fn_max": 1199.2411399084904,
+    "at_limit": 569,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 6.593999999999496,
+    "t_last": 16.45000000000176
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_g24": {
+    "steps": 6331,
+    "impulse_Ns": 5614.350556134396,
+    "fn_max": 609.2642430012133,
+    "at_limit": 1572,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 12.404000000000812,
+    "t_last": 16.45000000000176
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g24": {
+    "steps": 5652,
+    "impulse_Ns": 3937.8896318952457,
+    "fn_max": 566.06192582073,
+    "at_limit": 3204,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 11.094000000000374,
+    "t_last": 16.45000000000176
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_window | toaster_oven_main_group_g29": {
+    "steps": 4510,
+    "impulse_Ns": 3717.773219139154,
+    "fn_max": 954.5026509918365,
+    "at_limit": 597,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.265999999999532,
+    "t_last": 16.45000000000176
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 4499,
+    "impulse_Ns": 3341.88431889537,
+    "fn_max": 851.9231443530003,
+    "at_limit": 597,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.265999999999532,
+    "t_last": 16.45000000000176
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g26": {
+    "steps": 3143,
+    "impulse_Ns": 2775.0161927044114,
+    "fn_max": 1172.8705697894472,
+    "at_limit": 1607,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 11.100000000000376,
+    "t_last": 16.45000000000176
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 2945,
+    "impulse_Ns": 2111.3342503024637,
+    "fn_max": 1115.7756058124849,
+    "at_limit": 316,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 6.593999999999496,
+    "t_last": 15.802000000001946
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_main | toaster_oven_main_group_g2": {
+    "steps": 1887,
+    "impulse_Ns": 946.2752861451349,
+    "fn_max": 307.59414061090706,
+    "at_limit": 185,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 12.680000000000904,
+    "t_last": 16.45000000000176
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g24": {
+    "steps": 4288,
+    "impulse_Ns": 684.6885815204492,
+    "fn_max": 144.7668051198359,
+    "at_limit": 4046,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 12.75600000000093,
+    "t_last": 16.45000000000176
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g26": {
+    "steps": 3611,
+    "impulse_Ns": 560.3566409250982,
+    "fn_max": 184.95474262207082,
+    "at_limit": 3061,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 11.814000000000615,
+    "t_last": 16.45000000000176
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 2628,
+    "impulse_Ns": 517.0738714914493,
+    "fn_max": 210.91838290841093,
+    "at_limit": 2045,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.503999999999616,
+    "t_last": 11.116000000000382
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 179,
+    "impulse_Ns": 52.351332431589306,
+    "fn_max": 320.70469630622034,
+    "at_limit": 85,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 12.118000000000716,
+    "t_last": 12.450000000000827
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 108,
+    "impulse_Ns": 33.71296596707739,
+    "fn_max": 344.5014140384069,
+    "at_limit": 31,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 12.126000000000719,
+    "t_last": 12.238000000000756
+   },
+   "gripper0_right_finger1_collision | counter_right_main_group_main | counter_right_main_group_top_3": {
+    "steps": 284,
+    "impulse_Ns": 25.43317529629189,
+    "fn_max": 195.48010904739098,
+    "at_limit": 131,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 2.9799999999998934,
+    "t_last": 4.3999999999997375
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_window | toaster_oven_main_group_g29": {
+    "steps": 436,
+    "impulse_Ns": 14.540464071257038,
+    "fn_max": 45.49744146596572,
+    "at_limit": 168,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.7699999999998064,
+    "t_last": 5.005999999999671
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 436,
+    "impulse_Ns": 12.627459386412552,
+    "fn_max": 39.51154790969616,
+    "at_limit": 168,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.7699999999998064,
+    "t_last": 5.005999999999671
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_g26": {
+    "steps": 75,
+    "impulse_Ns": 9.158648668631315,
+    "fn_max": 378.66830923982644,
+    "at_limit": 75,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 11.818000000000616,
+    "t_last": 12.090000000000707
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_main | toaster_oven_main_group_g2": {
+    "steps": 20,
+    "impulse_Ns": 0.24231830408142616,
+    "fn_max": 8.988977829668325,
+    "at_limit": 20,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 14.366000000001467,
+    "t_last": 14.588000000001541
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_window | toaster_oven_main_group_g29": {
+    "steps": 11,
+    "impulse_Ns": 0.0,
+    "fn_max": 0.0,
+    "at_limit": 0,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.519999999999614,
+    "t_last": 5.539999999999612
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 1,
+    "impulse_Ns": 0.0,
+    "fn_max": 0.0,
+    "at_limit": 0,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 12.402000000000811,
+    "t_last": 12.402000000000811
+   }
+  }
+ },
+ "33": {
+  "success": 1,
+  "state_hash": "c4d719ba8cf6d64912e185c427d15fcb028e160b681006c9a73144e4f162ad78",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger2_collision | toaster_oven_main_group_window | toaster_oven_main_group_g20": {
+    "steps": 1300,
+    "impulse_Ns": 393.7362287963766,
+    "fn_max": 276.83439014372834,
+    "at_limit": 180,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 10.852000000000293,
+    "t_last": 13.450000000001161
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g15": {
+    "steps": 873,
+    "impulse_Ns": 266.26747628429825,
+    "fn_max": 476.16360358094835,
+    "at_limit": 428,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.227999999999417,
+    "t_last": 10.436000000000154
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g15": {
+    "steps": 1259,
+    "impulse_Ns": 238.2016802533105,
+    "fn_max": 214.06991325834102,
+    "at_limit": 91,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.865999999999466,
+    "t_last": 10.21200000000008
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_knob_temp | toaster_oven_main_group_knob_temp_main": {
+    "steps": 284,
+    "impulse_Ns": 87.12567464538155,
+    "fn_max": 565.5575969515876,
+    "at_limit": 18,
+    "mu": 100.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.997999999999674,
+    "t_last": 9.563999999999863
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 478,
+    "impulse_Ns": 78.37894946243708,
+    "fn_max": 314.45634522213015,
+    "at_limit": 425,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 10.802000000000277,
+    "t_last": 12.552000000000861
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g16": {
+    "steps": 348,
+    "impulse_Ns": 54.942173364368074,
+    "fn_max": 137.9041358806802,
+    "at_limit": 40,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.343999999999523,
+    "t_last": 9.329999999999785
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 222,
+    "impulse_Ns": 50.13161434485233,
+    "fn_max": 335.78121257522287,
+    "at_limit": 176,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 10.472000000000167,
+    "t_last": 10.970000000000333
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_window | toaster_oven_main_group_g20": {
+    "steps": 1210,
+    "impulse_Ns": 31.20169352858796,
+    "fn_max": 243.6531017035138,
+    "at_limit": 266,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.859999999999577,
+    "t_last": 13.442000000001158
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_window | toaster_oven_main_group_g20": {
+    "steps": 267,
+    "impulse_Ns": 25.88438555613043,
+    "fn_max": 215.53565215308276,
+    "at_limit": 218,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.1599999999994335,
+    "t_last": 7.809999999999362
+   },
+   "gripper0_right_hand_collision | counter_main_main_group_main | counter_main_main_group_top_1": {
+    "steps": 127,
+    "impulse_Ns": 14.82210959108427,
+    "fn_max": 216.84756700791488,
+    "at_limit": 102,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.157999999999434,
+    "t_last": 7.497999999999396
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 149,
+    "impulse_Ns": 8.259387969903543,
+    "fn_max": 99.2529009136044,
+    "at_limit": 43,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.855999999999577,
+    "t_last": 6.207999999999538
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 48,
+    "impulse_Ns": 3.391491429484374,
+    "fn_max": 117.39999631736043,
+    "at_limit": 42,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 10.852000000000293,
+    "t_last": 11.004000000000344
+   },
+   "gripper0_right_finger2_pad_collision | toaster_oven_main_group_window | toaster_oven_main_group_g20": {
+    "steps": 317,
+    "impulse_Ns": 0.6726504799965605,
+    "fn_max": 72.04836567146462,
+    "at_limit": 10,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 10.90200000000031,
+    "t_last": 13.252000000001095
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 36,
+    "impulse_Ns": 0.43507408673938286,
+    "fn_max": 18.943889079687523,
+    "at_limit": 18,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.861999999999576,
+    "t_last": 5.931999999999569
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_window | toaster_oven_main_group_g20": {
+    "steps": 113,
+    "impulse_Ns": 0.38690180479673053,
+    "fn_max": 45.552381148327065,
+    "at_limit": 12,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 10.90200000000031,
+    "t_last": 11.65200000000056
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 1,
+    "impulse_Ns": 0.020052199548615025,
+    "fn_max": 10.026099774307513,
+    "at_limit": 1,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 10.702000000000243,
+    "t_last": 10.702000000000243
+   }
+  }
+ },
+ "2": {
+  "success": 0,
+  "state_hash": "5d0ae246b24517f4100b610e0badd197a3d674f1a3f9e2fb6dd3c28b324b045b",
+  "door_norm_end": 0.08749933992909247,
+  "contacts": {
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g33": {
+    "steps": 1391,
+    "impulse_Ns": 144.1151311720341,
+    "fn_max": 98.00196774876993,
+    "at_limit": 344,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.403999999999737,
+    "t_last": 7.711999999999373
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 1016,
+    "impulse_Ns": 54.49332598096547,
+    "fn_max": 137.50616086420666,
+    "at_limit": 393,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.453999999999493,
+    "t_last": 10.90000000000031
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_main | toaster_oven_main_group_g22": {
+    "steps": 255,
+    "impulse_Ns": 46.788256765075076,
+    "fn_max": 151.83358100842585,
+    "at_limit": 125,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.363999999999463,
+    "t_last": 8.901999999999642
+   },
+   "gripper0_right_hand_collision | counter_main_main_group_main | counter_main_main_group_top_5": {
+    "steps": 352,
+    "impulse_Ns": 39.19399776891177,
+    "fn_max": 281.44116017147525,
+    "at_limit": 73,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.959999999999676,
+    "t_last": 5.711999999999593
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g33": {
+    "steps": 265,
+    "impulse_Ns": 28.90111641462881,
+    "fn_max": 140.93810255626755,
+    "at_limit": 191,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.151999999999392,
+    "t_last": 8.795999999999607
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_knob_time | toaster_oven_main_group_g46": {
+    "steps": 666,
+    "impulse_Ns": 9.228615877191508,
+    "fn_max": 10.5555863565897,
+    "at_limit": 0,
+    "mu": 100.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 9.569999999999865,
+    "t_last": 10.90000000000031
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 30,
+    "impulse_Ns": 0.4019808099775185,
+    "fn_max": 13.70623899134938,
+    "at_limit": 29,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.809999999999362,
+    "t_last": 7.907999999999351
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g24": {
+    "steps": 21,
+    "impulse_Ns": 0.34333841543645693,
+    "fn_max": 11.267265986827157,
+    "at_limit": 19,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.809999999999362,
+    "t_last": 7.937999999999348
+   }
+  }
+ },
+ "5": {
+  "success": 0,
+  "state_hash": "ea979fe151d89c0f0c72aefb0330d971da0a342c98e909be91697f181c72f32d",
+  "door_norm_end": 0.48179449492712234,
+  "contacts": {
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 1020,
+    "impulse_Ns": 180.80056423511417,
+    "fn_max": 205.30863965580082,
+    "at_limit": 576,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.617999999999823,
+    "t_last": 6.365999999999521
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 391,
+    "impulse_Ns": 46.286142897508775,
+    "fn_max": 138.97616759935002,
+    "at_limit": 84,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.005999999999781,
+    "t_last": 4.5719999999997185
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g27": {
+    "steps": 281,
+    "impulse_Ns": 13.125950711380206,
+    "fn_max": 43.27252031650109,
+    "at_limit": 234,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.601999999999605,
+    "t_last": 6.173999999999542
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 176,
+    "impulse_Ns": 8.467136761305188,
+    "fn_max": 82.88449595043703,
+    "at_limit": 133,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.28599999999964,
+    "t_last": 5.911999999999571
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 154,
+    "impulse_Ns": 5.19406650231148,
+    "fn_max": 65.63098699300488,
+    "at_limit": 55,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 4.039999999999777,
+    "t_last": 4.451999999999732
+   },
+   "gripper0_right_finger2_collision | counter_main_main_group_main | counter_main_main_group_top_2": {
+    "steps": 26,
+    "impulse_Ns": 0.5798701599917405,
+    "fn_max": 12.972738855118372,
+    "at_limit": 26,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.323999999999746,
+    "t_last": 4.37399999999974
+   }
+  }
+ },
+ "7": {
+  "success": 1,
+  "state_hash": "3f01d6cba815e2d1af8567775d725179a3b626f9ee3db6ea7889dd54dc81ae3a",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 2325,
+    "impulse_Ns": 110.19795782507283,
+    "fn_max": 158.71723250510237,
+    "at_limit": 758,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 10.69400000000024,
+    "t_last": 15.550000000001862
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g13": {
+    "steps": 1647,
+    "impulse_Ns": 80.72443016639654,
+    "fn_max": 43.87850008014047,
+    "at_limit": 15,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.761999999999367,
+    "t_last": 11.98000000000067
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 483,
+    "impulse_Ns": 17.0887716521421,
+    "fn_max": 24.84066080543535,
+    "at_limit": 211,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.753999999999478,
+    "t_last": 7.759999999999367
+   }
+  }
+ },
+ "13": {
+  "success": 1,
+  "state_hash": "1729f4e622222879d21761a82d0e2c9d76e461ce52a91365b9ccdc9da1433d5e",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g26": {
+    "steps": 1733,
+    "impulse_Ns": 440.62333835300893,
+    "fn_max": 837.1795157835732,
+    "at_limit": 661,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.783999999999585,
+    "t_last": 10.45000000000016
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g26": {
+    "steps": 1186,
+    "impulse_Ns": 342.66667260982257,
+    "fn_max": 804.8103180781056,
+    "at_limit": 477,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.501999999999616,
+    "t_last": 8.463999999999496
+   },
+   "gripper0_right_finger2_collision | counter_main_main_group_main | counter_main_main_group_top_left_0": {
+    "steps": 333,
+    "impulse_Ns": 70.26770045398622,
+    "fn_max": 268.9462240471262,
+    "at_limit": 138,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.765999999999587,
+    "t_last": 6.46399999999951
+   },
+   "gripper0_right_hand_collision | counter_main_main_group_main | counter_main_main_group_top_left_0": {
+    "steps": 248,
+    "impulse_Ns": 24.68978878453346,
+    "fn_max": 338.2082504831474,
+    "at_limit": 45,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.545999999999721,
+    "t_last": 4.9899999999996725
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 88,
+    "impulse_Ns": 3.9467583516659692,
+    "fn_max": 205.9631844092501,
+    "at_limit": 24,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.151999999999392,
+    "t_last": 8.517999999999514
+   }
+  }
+ },
+ "14": {
+  "success": 1,
+  "state_hash": "4cece7df42bde2a636c8c14b935e77072b219da4316dbb83b4a7c9f4974f0fb9",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 1765,
+    "impulse_Ns": 227.67862336350603,
+    "fn_max": 144.68652073165984,
+    "at_limit": 111,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 9.695999999999907,
+    "t_last": 13.242000000001092
+   },
+   "gripper0_right_finger1_collision | counter_main_main_group_main | counter_main_main_group_top_left_1": {
+    "steps": 311,
+    "impulse_Ns": 23.400448886647226,
+    "fn_max": 71.6701877253892,
+    "at_limit": 311,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 9.509999999999845,
+    "t_last": 10.254000000000094
+   }
+  }
+ },
+ "15": {
+  "success": 1,
+  "state_hash": "c71e143792ade24a0d316677a3be522567a7bd74de98ae60d54b179efa4b80f3",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger1_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_handle_main": {
+    "steps": 1311,
+    "impulse_Ns": 572.7209689796756,
+    "fn_max": 426.54698389801297,
+    "at_limit": 752,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.143999999999766,
+    "t_last": 9.749999999999925
+   },
+   "gripper0_right_hand_collision | toaster_oven_left_group_door | toaster_oven_left_group_g33": {
+    "steps": 1088,
+    "impulse_Ns": 404.4654071745793,
+    "fn_max": 393.55586854434756,
+    "at_limit": 472,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.383999999999629,
+    "t_last": 7.669999999999377
+   },
+   "gripper0_right_hand_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_handle_main": {
+    "steps": 862,
+    "impulse_Ns": 359.8082438052864,
+    "fn_max": 433.52943828255934,
+    "at_limit": 261,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.295999999999639,
+    "t_last": 7.27999999999942
+   },
+   "gripper0_right_finger1_collision | toaster_oven_left_group_door | toaster_oven_left_group_g34": {
+    "steps": 1202,
+    "impulse_Ns": 304.08037987104666,
+    "fn_max": 259.1779176580916,
+    "at_limit": 951,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.605999999999715,
+    "t_last": 7.349999999999413
+   },
+   "gripper0_right_finger1_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_main": {
+    "steps": 1200,
+    "impulse_Ns": 303.99078183659344,
+    "fn_max": 259.18697801018504,
+    "at_limit": 949,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.605999999999715,
+    "t_last": 7.349999999999413
+   },
+   "gripper0_right_hand_collision | toaster_oven_left_group_door | toaster_oven_left_group_g34": {
+    "steps": 1075,
+    "impulse_Ns": 116.68170679295493,
+    "fn_max": 261.70868060265195,
+    "at_limit": 232,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 2.8419999999999086,
+    "t_last": 5.267999999999642
+   },
+   "gripper0_right_hand_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_main": {
+    "steps": 679,
+    "impulse_Ns": 45.9854408512433,
+    "fn_max": 57.8529720482717,
+    "at_limit": 204,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.447999999999842,
+    "t_last": 5.267999999999642
+   },
+   "gripper0_right_finger2_collision | toaster_oven_left_group_main | toaster_oven_left_group_g4": {
+    "steps": 288,
+    "impulse_Ns": 45.63082825929005,
+    "fn_max": 203.95694967238495,
+    "at_limit": 138,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.09799999999944,
+    "t_last": 7.7139999999993725
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_left_group_door | toaster_oven_left_group_door_main": {
+    "steps": 593,
+    "impulse_Ns": 40.184736862034875,
+    "fn_max": 173.73224715925772,
+    "at_limit": 582,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 5.383999999999629,
+    "t_last": 7.199999999999429
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_left_group_door | toaster_oven_left_group_g34": {
+    "steps": 591,
+    "impulse_Ns": 40.034929609818846,
+    "fn_max": 173.7148744437528,
+    "at_limit": 580,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 5.383999999999629,
+    "t_last": 7.199999999999429
+   },
+   "gripper0_right_finger2_collision | toaster_oven_left_group_door | toaster_oven_left_group_g34": {
+    "steps": 129,
+    "impulse_Ns": 8.850671051718395,
+    "fn_max": 72.71599240998543,
+    "at_limit": 38,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.387999999999408,
+    "t_last": 7.64399999999938
+   }
+  }
+ },
+ "16": {
+  "success": 1,
+  "state_hash": "06b65fedde43bd939d7a44d9b29dc8211527bc2b96fbed266d379ba3aa1289a7",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 4312,
+    "impulse_Ns": 369.88762280616766,
+    "fn_max": 435.03555778235165,
+    "at_limit": 122,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.173999999999542,
+    "t_last": 14.050000000001361
+   },
+   "gripper0_right_finger2_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 56,
+    "impulse_Ns": 8.946974102499865,
+    "fn_max": 445.4217636956318,
+    "at_limit": 53,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 11.402000000000477,
+    "t_last": 11.656000000000562
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g27": {
+    "steps": 43,
+    "impulse_Ns": 4.151044606065326,
+    "fn_max": 149.65074919888394,
+    "at_limit": 43,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 11.452000000000494,
+    "t_last": 11.70800000000058
+   }
+  }
+ },
+ "21": {
+  "success": 1,
+  "state_hash": "5c5c033a0fd35b1476cb27aa3cc22f0b48db1f994c545cd9d5e0ab7d4a0744f4",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 457,
+    "impulse_Ns": 60.27296344402897,
+    "fn_max": 154.89967267864156,
+    "at_limit": 197,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 2.8139999999999117,
+    "t_last": 3.973999999999784
+   },
+   "gripper0_right_finger2_collision | counter_main_main_group_main | counter_main_main_group_top_4": {
+    "steps": 416,
+    "impulse_Ns": 55.66958707487366,
+    "fn_max": 106.39416047166921,
+    "at_limit": 224,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 2.6619999999999284,
+    "t_last": 3.617999999999823
+   },
+   "gripper0_right_finger2_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_g32": {
+    "steps": 2490,
+    "impulse_Ns": 53.74717350299295,
+    "fn_max": 56.126126362520054,
+    "at_limit": 953,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 3.9159999999997903,
+    "t_last": 8.199999999999408
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 271,
+    "impulse_Ns": 30.830125881261267,
+    "fn_max": 95.97111439395348,
+    "at_limit": 73,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.947999999999787,
+    "t_last": 5.999999999999561
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g32": {
+    "steps": 1370,
+    "impulse_Ns": 14.323810544806054,
+    "fn_max": 41.37198087137446,
+    "at_limit": 149,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.4539999999997315,
+    "t_last": 8.199999999999408
+   },
+   "gripper0_right_finger1_collision | counter_main_main_group_main | counter_main_main_group_top_5": {
+    "steps": 101,
+    "impulse_Ns": 7.6855202464940495,
+    "fn_max": 72.65814699199574,
+    "at_limit": 38,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.383999999999849,
+    "t_last": 3.5799999999998273
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 235,
+    "impulse_Ns": 4.639969780951405,
+    "fn_max": 29.380118566466308,
+    "at_limit": 166,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 3.965999999999785,
+    "t_last": 4.321999999999746
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g25": {
+    "steps": 20,
+    "impulse_Ns": 0.07292284084844078,
+    "fn_max": 16.846656105435738,
+    "at_limit": 4,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 2.8239999999999106,
+    "t_last": 2.8619999999999064
+   }
+  }
+ },
+ "26": {
+  "success": 1,
+  "state_hash": "be99bd92ef43266ac8e8b52d7595732bfb0d881543f84ea02d6541e1b51a6acb",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 649,
+    "impulse_Ns": 182.53770188625947,
+    "fn_max": 228.4547634196086,
+    "at_limit": 41,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.695999999999595,
+    "t_last": 6.955999999999456
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g15": {
+    "steps": 919,
+    "impulse_Ns": 118.2309114135443,
+    "fn_max": 142.1924993729538,
+    "at_limit": 0,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.741999999999369,
+    "t_last": 9.569999999999865
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_main | toaster_oven_main_group_g5": {
+    "steps": 889,
+    "impulse_Ns": 103.49551927331272,
+    "fn_max": 154.15132867881064,
+    "at_limit": 678,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.945999999999347,
+    "t_last": 10.75000000000026
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_g15": {
+    "steps": 655,
+    "impulse_Ns": 86.54919010700637,
+    "fn_max": 208.93613162420544,
+    "at_limit": 133,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 7.745999999999369,
+    "t_last": 8.799999999999608
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 412,
+    "impulse_Ns": 65.00386861437906,
+    "fn_max": 130.443361339011,
+    "at_limit": 18,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.911999999999461,
+    "t_last": 7.73399999999937
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 249,
+    "impulse_Ns": 21.54390860569849,
+    "fn_max": 59.298520278589855,
+    "at_limit": 217,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.249999999999424,
+    "t_last": 7.797999999999363
+   },
+   "gripper0_right_hand_collision | counter_main_main_group_main | counter_main_main_group_top_1": {
+    "steps": 78,
+    "impulse_Ns": 21.486150359921293,
+    "fn_max": 206.38681951725005,
+    "at_limit": 78,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.247999999999644,
+    "t_last": 5.681999999999596
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_window | toaster_oven_main_group_g20": {
+    "steps": 214,
+    "impulse_Ns": 20.019135210953575,
+    "fn_max": 72.45085539944196,
+    "at_limit": 136,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.397999999999517,
+    "t_last": 7.255999999999423
+   },
+   "gripper0_right_finger1_collision | counter_main_main_group_main | counter_main_main_group_top_1": {
+    "steps": 89,
+    "impulse_Ns": 8.151456416766344,
+    "fn_max": 96.92791434192233,
+    "at_limit": 38,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.049999999999666,
+    "t_last": 5.247999999999644
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g16": {
+    "steps": 98,
+    "impulse_Ns": 2.1099936058690947,
+    "fn_max": 22.85940951930132,
+    "at_limit": 0,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.743999999999369,
+    "t_last": 7.937999999999348
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_window | toaster_oven_main_group_g20": {
+    "steps": 51,
+    "impulse_Ns": 0.5802436366640594,
+    "fn_max": 9.003880118950736,
+    "at_limit": 36,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 6.4519999999995115,
+    "t_last": 6.5519999999995004
+   }
+  }
+ },
+ "27": {
+  "success": 1,
+  "state_hash": "2ca73328ba163e92973631680b57b5324ba4fee3544ff7f736c6fc13b7bf3d4b",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 1404,
+    "impulse_Ns": 128.6456100414504,
+    "fn_max": 192.06742642784545,
+    "at_limit": 217,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 2.683999999999926,
+    "t_last": 9.527999999999851
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 643,
+    "impulse_Ns": 83.95652596773171,
+    "fn_max": 182.90517194424467,
+    "at_limit": 348,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 2.2059999999999786,
+    "t_last": 3.5239999999998335
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 479,
+    "impulse_Ns": 64.96532343639716,
+    "fn_max": 116.72156912834798,
+    "at_limit": 35,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.969999999999344,
+    "t_last": 8.921999999999649
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_main | toaster_oven_main_group_g6": {
+    "steps": 1103,
+    "impulse_Ns": 50.2223182068304,
+    "fn_max": 321.28129660565384,
+    "at_limit": 247,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 9.713999999999913,
+    "t_last": 12.150000000000727
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g22": {
+    "steps": 163,
+    "impulse_Ns": 9.035767802266326,
+    "fn_max": 77.35851798435003,
+    "at_limit": 92,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 2.227999999999976,
+    "t_last": 8.157999999999394
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 289,
+    "impulse_Ns": 6.81374556529076,
+    "fn_max": 128.4716088009245,
+    "at_limit": 228,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 2.929999999999899,
+    "t_last": 9.477999999999835
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 23,
+    "impulse_Ns": 4.535655152841699,
+    "fn_max": 120.66881884182332,
+    "at_limit": 23,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 2.1259999999999875,
+    "t_last": 2.203999999999979
+   }
+  }
+ },
+ "28": {
+  "success": 1,
+  "state_hash": "3a41ac0d48b40fc5fee17c9806cf81b77f9ffc65b62412573acb07c9e6853713",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g13": {
+    "steps": 467,
+    "impulse_Ns": 73.20332217772447,
+    "fn_max": 238.55278998295282,
+    "at_limit": 185,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 2.9959999999998916,
+    "t_last": 3.7339999999998104
+   },
+   "gripper0_right_finger1_collision | counter_main_main_group_main | counter_main_main_group_top_0": {
+    "steps": 154,
+    "impulse_Ns": 50.64131858966771,
+    "fn_max": 339.6989455250122,
+    "at_limit": 70,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 2.663999999999928,
+    "t_last": 3.0619999999998844
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 332,
+    "impulse_Ns": 38.9240331341113,
+    "fn_max": 204.8527396250629,
+    "at_limit": 236,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.059999999999665,
+    "t_last": 5.871999999999575
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_main | toaster_oven_main_group_g6": {
+    "steps": 1024,
+    "impulse_Ns": 35.86828987888598,
+    "fn_max": 228.23355013306858,
+    "at_limit": 27,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 6.053999999999555,
+    "t_last": 8.099999999999374
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_main | toaster_oven_main_group_g6": {
+    "steps": 186,
+    "impulse_Ns": 27.227104457721993,
+    "fn_max": 235.02737225009315,
+    "at_limit": 78,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 5.111999999999659,
+    "t_last": 5.4979999999996165
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_handle_main": {
+    "steps": 266,
+    "impulse_Ns": 23.148721384038563,
+    "fn_max": 64.32518830500673,
+    "at_limit": 60,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.681999999999816,
+    "t_last": 4.245999999999754
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g18": {
+    "steps": 265,
+    "impulse_Ns": 16.85163980719782,
+    "fn_max": 51.92411278877635,
+    "at_limit": 128,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.1639999999997634,
+    "t_last": 5.0439999999996665
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_g13": {
+    "steps": 210,
+    "impulse_Ns": 11.13285432855096,
+    "fn_max": 52.83889739148352,
+    "at_limit": 59,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.521999999999724,
+    "t_last": 5.087999999999662
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 39,
+    "impulse_Ns": 0.019667380696500966,
+    "fn_max": 3.5157782588315043,
+    "at_limit": 4,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.529999999999723,
+    "t_last": 4.91999999999968
+   }
+  }
+ },
+ "32": {
+  "success": 1,
+  "state_hash": "c142d68eb425af10ad8773769df0271bc003b92e7b8be75f78091df304660278",
+  "door_norm_end": 0.0,
+  "contacts": {
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 1223,
+    "impulse_Ns": 1669.0361916124475,
+    "fn_max": 1071.728470934591,
+    "at_limit": 48,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 7.801999999999363,
+    "t_last": 10.200000000000076
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 1225,
+    "impulse_Ns": 1165.3341502766134,
+    "fn_max": 587.5429390910962,
+    "at_limit": 56,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.751999999999368,
+    "t_last": 10.200000000000076
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_door | toaster_oven_main_group_g20": {
+    "steps": 2348,
+    "impulse_Ns": 939.3801753772688,
+    "fn_max": 580.1328605445274,
+    "at_limit": 1938,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.839999999999689,
+    "t_last": 10.200000000000076
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_knob_temp | toaster_oven_main_group_knob_temp_main": {
+    "steps": 1114,
+    "impulse_Ns": 645.4330900227061,
+    "fn_max": 429.6375796259758,
+    "at_limit": 0,
+    "mu": 100.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.973999999999344,
+    "t_last": 10.200000000000076
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_door | toaster_oven_main_group_g20": {
+    "steps": 3746,
+    "impulse_Ns": 608.7843864265735,
+    "fn_max": 286.3252147247724,
+    "at_limit": 3203,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 4.727999999999701,
+    "t_last": 10.200000000000076
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_door | toaster_oven_main_group_g20": {
+    "steps": 1950,
+    "impulse_Ns": 373.3630612940074,
+    "fn_max": 192.92332819887176,
+    "at_limit": 1782,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.0439999999998864,
+    "t_last": 10.200000000000076
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_main | toaster_oven_main_group_g5": {
+    "steps": 1112,
+    "impulse_Ns": 357.4875167607932,
+    "fn_max": 198.40674983217855,
+    "at_limit": 96,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 7.977999999999343,
+    "t_last": 10.200000000000076
+   },
+   "gripper0_right_finger1_pad_collision | toaster_oven_main_group_main | toaster_oven_main_group_g5": {
+    "steps": 1045,
+    "impulse_Ns": 185.71281204934826,
+    "fn_max": 155.71452225779032,
+    "at_limit": 178,
+    "mu": 2.0,
+    "condim": 3,
+    "solref": [
+     0.015,
+     0.75
+    ],
+    "t_first": 8.111999999999378,
+    "t_last": 10.200000000000076
+   },
+   "gripper0_right_finger1_collision | toaster_oven_main_group_main | toaster_oven_main_group_g16": {
+    "steps": 1073,
+    "impulse_Ns": 145.62560700339807,
+    "fn_max": 100.57812405316189,
+    "at_limit": 1040,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.05599999999936,
+    "t_last": 10.200000000000076
+   },
+   "gripper0_right_hand_collision | toaster_oven_main_group_main | toaster_oven_main_group_g5": {
+    "steps": 238,
+    "impulse_Ns": 24.63924644974573,
+    "fn_max": 125.30199494334683,
+    "at_limit": 238,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 8.019999999999348,
+    "t_last": 8.493999999999506
+   },
+   "gripper0_right_finger2_collision | toaster_oven_main_group_door | toaster_oven_main_group_door_main": {
+    "steps": 227,
+    "impulse_Ns": 20.04016423339991,
+    "fn_max": 61.40084313490141,
+    "at_limit": 28,
+    "mu": 1.0,
+    "condim": 4,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 3.73599999999981,
+    "t_last": 4.187999999999761
+   },
+   "gripper0_right_hand_collision | counter_main_main_group_main | counter_main_main_group_top_right_2": {
+    "steps": 102,
+    "impulse_Ns": 6.922433704751423,
+    "fn_max": 144.67758414634844,
+    "at_limit": 90,
+    "mu": 1.0,
+    "condim": 3,
+    "solref": [
+     0.02,
+     1.0
+    ],
+    "t_first": 4.069999999999774,
+    "t_last": 4.857999999999687
+   }
+  }
+ }
+}

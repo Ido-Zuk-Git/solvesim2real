@@ -1,0 +1,383 @@
+{
+  "schema_version": 2,
+  "benchmark": "robocasa",
+  "case": "close-toaster-oven-door",
+  "scene": "toaster",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-30-shaoming11-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.6.0",
+        "commit": "026273e8992cfa63b52e6db8ae20c35aca6692ec"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-5",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "corrector": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "reviewer": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        }
+      },
+      "contributor": "shaoming11",
+      "status": "finished",
+      "started": "2026-12-30T19:12:52Z",
+      "updated": "2026-12-31T02:32:29Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.3.1",
+        "python": "3.11.18"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "failed",
+          "started": "2026-12-30T19:12:52Z",
+          "ended": "2026-12-30T19:14:03Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": null
+          },
+          "outcome": null,
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": null
+              },
+              "start": "2026-12-30T19:12:52Z",
+              "end": "2026-12-30T19:14:03Z",
+              "duration_s": null,
+              "exit": null,
+              "note": "no launch line (its launcher was stopped): duration unknown"
+            }
+          ],
+          "note": "no launch line (its launcher was stopped): duration unknown"
+        },
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-30T19:16:29Z",
+          "ended": "2026-12-30T20:13:48Z",
+          "duration_s": 3438.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": null,
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-30T19:16:29Z",
+              "end": "2026-12-30T20:13:48Z",
+              "duration_s": 3438.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-30T21:20:22Z",
+          "ended": "2026-12-30T21:56:57Z",
+          "duration_s": 2195.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-30T21:20:22Z",
+              "end": "2026-12-30T21:56:57Z",
+              "duration_s": 2195.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-31T00:19:41Z",
+          "ended": "2026-12-31T01:03:33Z",
+          "duration_s": 2632.1,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-31T00:19:41Z",
+              "end": "2026-12-31T01:03:33Z",
+              "duration_s": 2632.1,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 2,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-31T01:05:21Z",
+          "ended": "2026-12-31T01:46:21Z",
+          "duration_s": 2460.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-31T01:05:21Z",
+              "end": "2026-12-31T01:46:21Z",
+              "duration_s": 2460.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 2,
+          "finding": "toaster-R02",
+          "status": "done",
+          "started": "2026-12-31T02:05:33Z",
+          "ended": "2026-12-31T02:32:29Z",
+          "duration_s": 1616.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-5",
+            "tested_template": true
+          },
+          "outcome": "withdrawn",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-5",
+                "tested_template": true
+              },
+              "start": "2026-12-31T02:05:33Z",
+              "end": "2026-12-31T02:32:29Z",
+              "duration_s": 1616.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "toaster-R02",
+          "title": null,
+          "claim": "minor: at the high end of the sourced range (hand housing μ 0.7) \"0 of 12 results change (0 success to failure, 0 failure to success); a harmless change flips 0 of 24: does not flip\"; only the low end (μ 0.2) flips, and no source says which end the real housing is at",
+          "status": "withdrawn",
+          "explanation": null,
+          "videos": null,
+          "human_verification": null,
+          "correction": null,
+          "upstream_pr": null,
+          "contributor": "shaoming11",
+          "links": []
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01 (round 1)",
+          "title": "Toaster-oven door has no working closing spring: hinge friction of 1-10 N·m swamps a 0.05-1 N·m/rad spring, so the door stays wherever it is left"
+        },
+        {
+          "id": "C02 (round 1)",
+          "title": "Panda link collision meshes are single convex hulls: link 5 hits link 2 at a folded elbow where the real links are about 2 cm apart"
+        },
+        {
+          "id": "C03 (round 1)",
+          "title": "Panda finger friction 1 (pads 2) against the door"
+        },
+        {
+          "id": "C01 (round 2)",
+          "title": "Panda gripper friction against fixtures: the hand housing keeps MuJoCo's default μ = 1, fingers μ = 1, pads μ = 2"
+        },
+        {
+          "id": "C02 (round 2)",
+          "title": "Toaster-oven door has no working closing spring: hinge friction of 1-10 N·m outweighs a 0.05-0.5 N·m/rad spring"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Toaster-oven door has no working closing spring: hinge friction of 1-10 N·m swamps a 0.05-1 N·m/rad spring, so the door stays wherever it is left",
+            "rank": 1,
+            "kind": "wrong parameter + absent physics",
+            "parts": [
+              "P1 hinge frictionloss 1 N·m (118 doors), 0.75 (128), 10 (2, including ToasterOven018 = seed 0)",
+              "P2 closing spring of 0.05-1 N·m/rad towards springref -0.5 to -3 rad, weaker than the friction at every angle, so it never closes the door",
+              "P3 the only \"latch\" is robocasa's snap to 0 below a normalized angle of 0.01 (\"safeguard to keep door from falling on its own\")"
+            ],
+            "top": false
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "Panda link collision meshes are single convex hulls: link 5 hits link 2 at a folded elbow where the real links are about 2 cm apart",
+            "rank": 2,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "Panda finger friction 1 (pads 2) against the door",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 2,
+            "title": "Panda gripper friction against fixtures: the hand housing keeps MuJoCo's default μ = 1, fingers μ = 1, pads μ = 2",
+            "rank": 1,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 `hand_collision` has no friction attribute (default 1)",
+              "P2 finger collision μ 1 and pads μ 2"
+            ],
+            "top": false
+          },
+          {
+            "id": "C02",
+            "round": 2,
+            "title": "Toaster-oven door has no working closing spring: hinge friction of 1-10 N·m outweighs a 0.05-0.5 N·m/rad spring",
+            "rank": 2,
+            "kind": "wrong parameter + absent physics",
+            "parts": [
+              "P1 hinge frictionloss 1 N·m (seed 1: ToasterOven model with stiffness 0.5, springref -0.5; seed 20: stiffness 0.05, springref 0)",
+              "P2 the only latch is robocasa's snap below a normalized angle of 0.01"
+            ],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "toaster-R02",
+            "round": 2,
+            "candidate": "none",
+            "kind": null,
+            "bug_location": null,
+            "ruling": null,
+            "judge_answers": null,
+            "returned_once": false,
+            "human_verdict": null
+          }
+        ],
+        "fixes": []
+      },
+      "results_dir": "contributions/robocasa/close-toaster-oven-door/2026-12-30-shaoming11-r1",
+      "note": "Ended without a bug that reliably changes the result. The scene was set up twice: the first one let robocasa sample the oven's position, 0.4-49 cm from the demonstration's (21 of 36 seeds succeed); the second places the oven at the demonstration's pose (32 of 36). Round 01 ran on the first scene, round 02 on the second. Both Scouts ended with Top: none; the human chose to have round 02's C01 (gripper friction) investigated anyway, because its harmless controls were centred on the corrected value. It was withdrawn as minor: the hand housing's friction flips results only at the low end (0.2) of its sourced range 0.2-0.7, and its material is not published. A measured value could reopen it."
+    }
+  ]
+}
