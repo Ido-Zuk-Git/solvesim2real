@@ -1,0 +1,6 @@
+as_is {'stand': 8.76, 'frame': 0.029, 'tool': 0.1781} T 0.0200 d 0.9980 predicted 36.1 N/mm measured median 41.7 (quartiles 35.8, 56.2) N/mm, n 5178 contact dim/friction [1.]
+asis_36 {'stand': 8.76, 'frame': 0.029, 'tool': 0.1781} T 0.0200 d 0.9980 predicted 36.1 N/mm measured median 36.1 (quartiles 36.1, 36.2) N/mm, n 26235 contact dim/friction [1.]
+main_11 {'stand': 8.76, 'frame': 0.1371, 'tool': 0.1411} T 0.0040 d 0.9980 predicted 4217.8 N/mm measured median 4259.2 (quartiles 4046.5, 4748.9) N/mm, n 4649 contact dim/friction [1.]
+main_23 {'stand': 8.76, 'frame': 0.1371, 'tool': 0.1411} T 0.0040 d 0.9980 predicted 4217.8 N/mm measured median 4137.0 (quartiles 3855.7, 4681.6) N/mm, n 2985 contact dim/friction [1.]
+main_3 {'stand': 8.76, 'frame': 0.1371, 'tool': 0.1411} T 0.0040 d 0.9980 predicted 4217.8 N/mm measured median 4192.8 (quartiles 4189.8, 4206.2) N/mm, n 17666 contact dim/friction [1.]
+main_38 {'stand': 8.76, 'frame': 0.1371, 'tool': 0.1411} T 0.0040 d 0.9980 predicted 4217.8 N/mm measured median 4220.6 (quartiles 4155.1, 4332.5) N/mm, n 2780 contact dim/friction [1.]

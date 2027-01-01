@@ -1,0 +1,30 @@
+pjl/cases/tool_hang-R02/runs/as_is damping 0.0005 let go at 35.95 s; peak spin after 5.33 rad/s; peak 0.0005*spin 2.67e-03 Nm; M g r = 0.163 Nm
+t 35.95 height 148.8 mm spin 0.167 rad/s
+t 36.20 height 147.5 mm spin 1.689 rad/s
+t 36.45 height 130.0 mm spin 1.079 rad/s
+t 36.70 height 129.9 mm spin 0.470 rad/s
+t 36.95 height 129.8 mm spin 0.009 rad/s
+t 37.20 height 129.8 mm spin 0.007 rad/s
+t 37.45 height 129.8 mm spin 0.007 rad/s
+t 37.70 height 129.8 mm spin 0.004 rad/s
+t 37.95 height 129.7 mm spin 0.003 rad/s
+t 38.20 height 129.7 mm spin 0.003 rad/s
+t 38.45 height 129.7 mm spin 0.004 rad/s
+t 38.70 height 129.7 mm spin 0.003 rad/s
+t 38.95 height 129.7 mm spin 0.003 rad/s
+t 39.20 height 129.7 mm spin 0.003 rad/s
+pjl/cases/tool_hang-R02/runs/corrected damping 0.0 let go at 35.95 s; peak spin after 0.09 rad/s; peak 0.0005*spin 4.74e-05 Nm; M g r = 0.163 Nm
+t 35.95 height 224.3 mm spin 0.063 rad/s
+t 36.20 height 223.7 mm spin 0.011 rad/s
+t 36.45 height 223.2 mm spin 0.025 rad/s
+t 36.70 height 222.8 mm spin 0.017 rad/s
+t 36.95 height 222.3 mm spin 0.038 rad/s
+t 37.20 height 221.9 mm spin 0.040 rad/s
+t 37.45 height 221.5 mm spin 0.022 rad/s
+t 37.70 height 221.0 mm spin 0.036 rad/s
+t 37.95 height 220.6 mm spin 0.034 rad/s
+t 38.20 height 220.1 mm spin 0.035 rad/s
+t 38.45 height 219.6 mm spin 0.039 rad/s
+t 38.70 height 219.0 mm spin 0.046 rad/s
+t 38.95 height 218.5 mm spin 0.043 rad/s
+t 39.20 height 217.9 mm spin 0.041 rad/s

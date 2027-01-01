@@ -1,0 +1,2 @@
+{"run": "as_is", "success": 1, "assembled": 1, "depth_insert": 0.36, "depth_max": 0.79, "t_depth_1mm": null, "phase_depth_1mm": null, "t_grip_lost": null, "N_max": 85, "work_J": -0.842, "max_energy_gain_J": 0.0127, "t_gain_20mJ": null, "phase_gain": 4, "slide_mm": 0.0}
+{"run": "corrected", "success": 0, "assembled": 0, "depth_insert": 0.28, "depth_max": 0.58, "t_depth_1mm": null, "phase_depth_1mm": null, "t_grip_lost": 14.240000000001425, "N_max": 2478, "work_J": -1.886, "max_energy_gain_J": 0.0365, "t_gain_20mJ": 15.222000000001753, "phase_gain": 4, "slide_mm": 15.4}

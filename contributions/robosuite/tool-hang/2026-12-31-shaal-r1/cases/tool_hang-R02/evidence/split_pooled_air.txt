@@ -1,0 +1,9 @@
+fix all 1/60 demo 0/30 sampled 1/30
+harmless1 all 4/60 demo 3/30 sampled 1/30
+harmless2 all 5/60 demo 3/30 sampled 2/30
+harmless3 all 6/60 demo 3/30 sampled 3/30
+harmless4 all 8/60 demo 4/30 sampled 4/30
+fix 1/60 vs damping +-5 % 9/120: p = 0.985
+fix 1/60 vs density +-5 % 14/120: p = 0.998
+fix 1/60 vs all four 23/240: p = 0.996
+seeds flipped by the fix: 1 of which also flipped by a harmless change: 0 | only by the fix: [('sampled', 18)]

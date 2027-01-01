@@ -1,0 +1,3 @@
+all 60 pairs: damping 0 flips 12/60; 0.00002 flips 1/60; both 13/120 vs harmless 23/240, p = 0.42; damping 0 and 0.00002 disagree on 13/60
+middle third: damping 0 flips 5/30; 0.00002 flips 0/30; both 5/60 vs harmless 12/120, p = 0.73; damping 0 and 0.00002 disagree on 5/30
+first third: damping 0 flips 7/30; 0.00002 flips 1/30; both 8/60 vs harmless 11/120, p = 0.27; damping 0 and 0.00002 disagree on 8/30
