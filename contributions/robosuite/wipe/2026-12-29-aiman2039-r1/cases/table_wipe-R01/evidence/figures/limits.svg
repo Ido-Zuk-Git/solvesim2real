@@ -1,0 +1,16 @@
+<svg viewBox="0 0 480 306" role="img" aria-label="The pull compared with the largest friction for three coefficients" xmlns="http://www.w3.org/2000/svg">
+<text x="20.0" y="24.0" text-anchor="start" class="up" style="font-size:16px;font-style:normal">force along the table (N), at N = 46.6 N</text>
+<text x="20.0" y="54.0" text-anchor="start" style="font-size:17px">push P</text>
+<rect x="20" y="62" width="251.1" height="24" style="fill:var(--force)"/>
+<text x="279.1" y="80.0" text-anchor="start" class="up" style="font-size:17px;font-style:normal">29.2</text>
+<text x="20.0" y="120.0" text-anchor="start" style="font-size:17px">limit with μ<tspan dy="5" style="font-size:15px;font-style:normal">sim</tspan><tspan dy="-5"> = 0.03</tspan></text>
+<rect x="20" y="128" width="12.0" height="24" style="fill:var(--param)"/>
+<text x="40.0" y="146.0" text-anchor="start" class="up" style="font-size:17px;font-style:normal">1.4</text>
+<text x="20.0" y="186.0" text-anchor="start" style="font-size:17px">limit with 0.39 [S5]</text>
+<rect x="20" y="194" width="156.5" height="24" style="fill:var(--param)"/>
+<text x="184.5" y="212.0" text-anchor="start" class="up" style="font-size:17px;font-style:normal">18.2</text>
+<text x="20.0" y="252.0" text-anchor="start" style="font-size:17px">limit with μ<tspan dy="5" style="font-size:15px;font-style:normal">r</tspan><tspan dy="-5"> = 0.95: </tspan>D<tspan dy="5" style="font-size:15px;font-style:normal">max</tspan><tspan dy="-5"></tspan></text>
+<rect x="20" y="260" width="381.0" height="24" style="fill:var(--param)"/>
+<text x="409.0" y="278.0" text-anchor="start" class="up" style="font-size:17px;font-style:normal">44.3</text>
+<line class="ref" x1="271.1" y1="56" x2="271.1" y2="300"/>
+</svg>

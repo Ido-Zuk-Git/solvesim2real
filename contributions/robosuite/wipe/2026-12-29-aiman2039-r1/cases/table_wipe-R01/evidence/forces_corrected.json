@@ -1,0 +1,24 @@
+{
+ "run": "pjl/cases/table_wipe-R01/runs/corrected",
+ "window_s": [
+  1.95,
+  25.0
+ ],
+ "contact_friction_set": [
+  0.95
+ ],
+ "press_N_median": 46.59,
+ "press_N_max": 79.9,
+ "drag_N_median": 28.55,
+ "drag_over_press_median": 0.613,
+ "speed_mm_s_median": 0.07,
+ "path_mm": 1.8,
+ "marks_left_at_end": 79,
+ "pull_N_median": 29.18,
+ "push_down_N_median": 46.96,
+ "Lambda_xx_yy_zz_kg_median": [
+  15.8,
+  9.7,
+  39.2
+ ]
+}

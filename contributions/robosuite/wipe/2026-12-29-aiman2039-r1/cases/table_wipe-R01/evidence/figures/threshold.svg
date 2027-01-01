@@ -1,0 +1,57 @@
+<svg viewBox="0 0 480 434" role="img" aria-label="Share of runs that fail against the friction coefficient" xmlns="http://www.w3.org/2000/svg">
+<line class="ax" x1="60" y1="290" x2="466" y2="290"/>
+<line class="ax" x1="60" y1="290" x2="60" y2="40"/>
+<line class="ax" x1="60.0" y1="290" x2="60.0" y2="296"/>
+<text x="60.0" y="314.0" text-anchor="middle" class="up" style="font-size:16px;font-style:normal">0</text>
+<line class="ax" x1="138.0" y1="290" x2="138.0" y2="296"/>
+<text x="138.0" y="314.0" text-anchor="middle" class="up" style="font-size:16px;font-style:normal">0.2</text>
+<line class="ax" x1="216.0" y1="290" x2="216.0" y2="296"/>
+<text x="216.0" y="314.0" text-anchor="middle" class="up" style="font-size:16px;font-style:normal">0.4</text>
+<line class="ax" x1="294.0" y1="290" x2="294.0" y2="296"/>
+<text x="294.0" y="314.0" text-anchor="middle" class="up" style="font-size:16px;font-style:normal">0.6</text>
+<line class="ax" x1="372.0" y1="290" x2="372.0" y2="296"/>
+<text x="372.0" y="314.0" text-anchor="middle" class="up" style="font-size:16px;font-style:normal">0.8</text>
+<line class="ax" x1="450.0" y1="290" x2="450.0" y2="296"/>
+<text x="450.0" y="314.0" text-anchor="middle" class="up" style="font-size:16px;font-style:normal">1</text>
+<line class="ax" x1="54" y1="290.0" x2="60" y2="290.0"/>
+<text x="50.0" y="295.0" text-anchor="end" class="up" style="font-size:16px;font-style:normal">0</text>
+<line class="ax" x1="54" y1="170.0" x2="60" y2="170.0"/>
+<text x="50.0" y="175.0" text-anchor="end" class="up" style="font-size:16px;font-style:normal">50</text>
+<line class="ax" x1="54" y1="50.0" x2="60" y2="50.0"/>
+<text x="50.0" y="55.0" text-anchor="end" class="up" style="font-size:16px;font-style:normal">100</text>
+<text x="466.0" y="336.0" text-anchor="end" class="up" style="font-size:16px;font-style:normal">friction coefficient</text>
+<text x="8.0" y="20.0" text-anchor="start" class="up" style="font-size:16px;font-style:normal">runs that fail (%)</text>
+<polyline points="71.7,290.0 106.8,230.0 141.9,206.0 212.1,146.0 294.0,86.0 333.0,50.0 372.0,50.0 430.5,50.0" style="fill:none;stroke-width:3;stroke:var(--force)"/>
+<circle cx="71.7" cy="290.0" r="4" style="fill:var(--force)"/>
+<circle cx="106.8" cy="230.0" r="4" style="fill:var(--force)"/>
+<circle cx="141.9" cy="206.0" r="4" style="fill:var(--force)"/>
+<circle cx="212.1" cy="146.0" r="4" style="fill:var(--force)"/>
+<circle cx="294.0" cy="86.0" r="4" style="fill:var(--force)"/>
+<circle cx="333.0" cy="50.0" r="4" style="fill:var(--force)"/>
+<circle cx="372.0" cy="50.0" r="4" style="fill:var(--force)"/>
+<circle cx="430.5" cy="50.0" r="4" style="fill:var(--force)"/>
+<polyline points="71.7,290.0 106.8,290.0 141.9,290.0 212.1,290.0 294.0,290.0 333.0,194.0 372.0,154.0 430.5,82.0" style="fill:none;stroke-width:3;stroke:var(--motion);stroke-dasharray:9 4"/>
+<circle cx="71.7" cy="290.0" r="4" style="fill:var(--motion)"/>
+<circle cx="106.8" cy="290.0" r="4" style="fill:var(--motion)"/>
+<circle cx="141.9" cy="290.0" r="4" style="fill:var(--motion)"/>
+<circle cx="212.1" cy="290.0" r="4" style="fill:var(--motion)"/>
+<circle cx="294.0" cy="290.0" r="4" style="fill:var(--motion)"/>
+<circle cx="333.0" cy="194.0" r="4" style="fill:var(--motion)"/>
+<circle cx="372.0" cy="154.0" r="4" style="fill:var(--motion)"/>
+<circle cx="430.5" cy="82.0" r="4" style="fill:var(--motion)"/>
+<polyline points="71.7,290.0 106.8,290.0 141.9,290.0 212.1,290.0 294.0,290.0 333.0,290.0 372.0,290.0 430.5,194.0" style="fill:none;stroke-width:3;stroke:var(--fg);stroke-dasharray:3 3"/>
+<circle cx="71.7" cy="290.0" r="4" style="fill:var(--fg)"/>
+<circle cx="106.8" cy="290.0" r="4" style="fill:var(--fg)"/>
+<circle cx="141.9" cy="290.0" r="4" style="fill:var(--fg)"/>
+<circle cx="212.1" cy="290.0" r="4" style="fill:var(--fg)"/>
+<circle cx="294.0" cy="290.0" r="4" style="fill:var(--fg)"/>
+<circle cx="333.0" cy="290.0" r="4" style="fill:var(--fg)"/>
+<circle cx="372.0" cy="290.0" r="4" style="fill:var(--fg)"/>
+<circle cx="430.5" cy="194.0" r="4" style="fill:var(--fg)"/>
+<line x1="20" y1="362" x2="64" y2="362" style="stroke-width:3;stroke:var(--force)"/>
+<text x="74.0" y="367.0" text-anchor="start" class="up" style="font-size:16px;font-style:normal">scene's own goal (7 mm ahead, 5 down)</text>
+<line x1="20" y1="386" x2="64" y2="386" style="stroke-width:3;stroke:var(--motion);stroke-dasharray:9 4"/>
+<text x="74.0" y="391.0" text-anchor="start" class="up" style="font-size:16px;font-style:normal">three faster programs</text>
+<line x1="20" y1="410" x2="64" y2="410" style="stroke-width:3;stroke:var(--fg);stroke-dasharray:3 3"/>
+<text x="74.0" y="415.0" text-anchor="start" class="up" style="font-size:16px;font-style:normal">three light-press programs</text>
+</svg>
