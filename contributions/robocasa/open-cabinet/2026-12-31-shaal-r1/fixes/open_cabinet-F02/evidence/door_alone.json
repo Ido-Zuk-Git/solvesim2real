@@ -1,0 +1,166 @@
+{
+ "as_is": {
+  "mass": 0.217,
+  "damping": 2.0,
+  "frictionloss": 0.0,
+  "opening_torque": {
+   "2": 0.35,
+   "4": 0.35,
+   "8": 2.83,
+   "12": 5.24,
+   "16": 7.92,
+   "20": 9.22,
+   "25": 9.02,
+   "30": 7.53,
+   "45": 0.35,
+   "60": 0.35
+  },
+  "release": [
+   {
+    "released": 5,
+    "after_4s": 5.0,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.0,
+    "rebound_deg": null
+   },
+   {
+    "released": 10,
+    "after_4s": 9.1,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.2,
+    "rebound_deg": null
+   },
+   {
+    "released": 15,
+    "after_4s": 13.83,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.3,
+    "rebound_deg": null
+   },
+   {
+    "released": 20,
+    "after_4s": 19.22,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.2,
+    "rebound_deg": null
+   },
+   {
+    "released": 22,
+    "after_4s": 21.5,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.1,
+    "rebound_deg": null
+   },
+   {
+    "released": 25,
+    "after_4s": 24.99,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.0,
+    "rebound_deg": null
+   },
+   {
+    "released": 30,
+    "after_4s": 30.77,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.0,
+    "rebound_deg": null
+   },
+   {
+    "released": 45,
+    "after_4s": 45.0,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.0,
+    "rebound_deg": null
+   },
+   {
+    "released": 70,
+    "after_4s": 70.0,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.0,
+    "rebound_deg": null
+   }
+  ]
+ },
+ "fixed": {
+  "mass": 6.376,
+  "damping": 0.3,
+  "frictionloss": 0.56,
+  "opening_torque": {
+   "2": 4.01,
+   "4": 4.01,
+   "8": 3.84,
+   "12": 3.13,
+   "16": 2.41,
+   "20": 1.69,
+   "25": 0.79,
+   "30": 0.61,
+   "45": 0.61,
+   "60": 0.61
+  },
+  "release": [
+   {
+    "released": 5,
+    "after_4s": -0.01,
+    "shut_after_s": 0.174,
+    "top_speed_deg_s": 50.6,
+    "rebound_deg": 0.83
+   },
+   {
+    "released": 10,
+    "after_4s": -0.01,
+    "shut_after_s": 0.278,
+    "top_speed_deg_s": 69.9,
+    "rebound_deg": 0.83
+   },
+   {
+    "released": 15,
+    "after_4s": -0.01,
+    "shut_after_s": 0.418,
+    "top_speed_deg_s": 79.6,
+    "rebound_deg": 0.74
+   },
+   {
+    "released": 20,
+    "after_4s": -0.01,
+    "shut_after_s": 0.682,
+    "top_speed_deg_s": 84.1,
+    "rebound_deg": 0.71
+   },
+   {
+    "released": 22,
+    "after_4s": -0.01,
+    "shut_after_s": 0.988,
+    "top_speed_deg_s": 84.5,
+    "rebound_deg": 0.77
+   },
+   {
+    "released": 25,
+    "after_4s": 24.93,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.0,
+    "rebound_deg": null
+   },
+   {
+    "released": 30,
+    "after_4s": 30.0,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.0,
+    "rebound_deg": null
+   },
+   {
+    "released": 45,
+    "after_4s": 45.0,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.0,
+    "rebound_deg": null
+   },
+   {
+    "released": 70,
+    "after_4s": 70.0,
+    "shut_after_s": null,
+    "top_speed_deg_s": 0.0,
+    "rebound_deg": null
+   }
+  ]
+ }
+}

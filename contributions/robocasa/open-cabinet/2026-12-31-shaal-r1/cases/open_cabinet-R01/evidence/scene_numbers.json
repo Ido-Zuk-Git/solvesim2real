@@ -1,0 +1,1 @@
+{"comment": "times and angles read from run_door.json, right-hand door of pretrain seed 3, used by build_figures.py", "door": 1, "theta_r": 8.67, "t0": 9.6, "t1": 18.4, "rel_as": 10.6, "touch_as": 14.45, "lab_as": [15.1, 62], "lab_fix": [15.6, 4]}

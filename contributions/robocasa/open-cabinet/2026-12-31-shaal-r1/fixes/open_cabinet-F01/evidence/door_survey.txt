@@ -1,0 +1,90 @@
+
+as_is: 1509 doors in 60 kitchens
+  released at  5 deg:   9 of 1509 shut (< 1 deg) 4 s later, 746 moved less than 1 deg, median angle 3.7
+  released at 10 deg:   9 of 1509 shut (< 1 deg) 4 s later, 487 moved less than 1 deg, median angle 8.0
+  released at 15 deg:   7 of 1509 shut (< 1 deg) 4 s later, 297 moved less than 1 deg, median angle 13.2
+  released at 20 deg:   2 of 1509 shut (< 1 deg) 4 s later, 744 moved less than 1 deg, median angle 18.9
+  released at 30 deg:   2 of 1509 shut (< 1 deg) 4 s later, 704 moved less than 1 deg, median angle 31.1
+  released at 45 deg:   2 of 1509 shut (< 1 deg) 4 s later, 735 moved less than 1 deg, median angle 45.5
+  released at 70 deg:   0 of 1509 shut (< 1 deg) 4 s later, 1425 moved less than 1 deg, median angle 70.0
+  opening torque at  4 deg: min -0.05 median 1.57 max 870.97 N m
+  opening torque at 10 deg: min 0.93 median 4.08 max 2616.55 N m
+  opening torque at 20 deg: min 1.75 median 5.93 max 50964.66 N m
+  opening torque at 35 deg: min -29563.66 median 3.65 max 68230.99 N m
+  opening torque at 60 deg: min -28873.99 median 0.35 max 66100.56 N m
+  touches: {'own cabinet': 1509, 'only when open': 288, 'shut (0 deg)': 12}
+   
+      only when open
+      (1, 'stack_4_main_group_1_doorhinge', 'mobilebase0_wheeled_base', -165.25, [3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (11, 'stack_2_main_group_1_doorhinge', 'mobilebase0_wheeled_base', -165.25, [12, 17, 25, 35, 45, 60])
+      (59, 'stack_1_island_group_1_1_doorhinge', 'mobilebase0_wheeled_base', -165.25, [3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (44, 'stack_2_left_group_1_1_doorhinge', 'mobilebase0_wheeled_base', -165.25, [8, 12, 17, 25, 35, 45, 60])
+      (5, 'stack_4_main_group_1_leftdoorhinge', 'mobilebase0_wheeled_base', -162.71, [0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (27, 'stack_2_main_group_1_doorhinge', 'mobilebase0_wheeled_base', -159.32, [0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (56, 'stack_13_island_group_2_1_rightdoorhinge', 'stool_3_room_main', -151.54, [17, 25, 35, 45, 60])
+      (44, 'stack_1_main_group_1_1_leftdoorhinge', 'mobilebase0_wheeled_base', -150.65, [12, 17, 25, 35, 45, 60])
+      (56, 'stack_12_island_group_2_1_leftdoorhinge', 'stool_2_room_main', -150.5, [25, 35, 45, 60])
+      (6, 'stack_3_left_group_1_leftdoorhinge', 'mobilebase0_wheeled_base', -137.29, [0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (59, 'stack_1_island_group_1_1_doorhinge', 'mobilebase0_fixed_support', -136.99, [25, 35, 45, 60])
+      (7, 'stack_1_main_group_1_leftdoorhinge', 'mobilebase0_wheeled_base', -135.73, [25, 35, 45, 60])
+      (11, 'stack_2_main_group_1_doorhinge', 'mobilebase0_fixed_support', -133.79, [35, 45, 60])
+      (18, 'stack_5_left_group_1_doorhinge', 'mobilebase0_wheeled_base', -133.26, [5, 8, 12, 17, 25, 35, 45, 60])
+   
+      shut (0 deg)
+      (27, 'stack_4_main_group_1_doorhinge', 'counter_1_main_group_main', -24.45, [0, 0.5, 1, 2, 3, 5, 8])
+      (10, 'stack_left_left_group_1_doorhinge', 'floor_room_main', -11.75, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (10, 'stack_right_left_group_1_doorhinge', 'floor_room_main', -11.75, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (59, 'singlecabinet_03_main_group_1_doorhinge', 'widestove_hood_main_group_1_main', -1.91, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35])
+      (59, 'singlecabinet_02_main_group_1_doorhinge', 'widestove_hood_main_group_1_main', -1.85, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35])
+      (50, 'hingecabinet_2_right_group_1_rightdoorhinge', 'stove_hood_right_group_1_main', -0.99, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25])
+      (50, 'hingecabinet_3_right_group_1_leftdoorhinge', 'stove_hood_right_group_1_main', -0.92, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25])
+      (42, 'stack_1_main_group_1_1_leftdoorhinge', 'cube_1_main_group_1_main', -0.05, [0, 0.5, 1, 2, 3, 5])
+      (13, 'stack_4_main_group_1_1_doorhinge', 'stack_3_main_group_1_1_main', -0.0, [0])
+      (13, 'stack_4_main_group_1_1_doorhinge', 'stack_3_main_group_1_2_main', -0.0, [0])
+      (14, 'cab_1_main_group_1_rightdoorhinge', 'wall_right_1_room_main', -0.0, [0])
+      (12, 'cab_3_right_group_1_rightdoorhinge', 'cab_1_right_group_1_main', -0.0, [0])
+
+fixed: 1509 doors in 60 kitchens
+  released at  5 deg: 1500 of 1509 shut (< 1 deg) 4 s later, 3 moved less than 1 deg, median angle -0.0
+  released at 10 deg: 1486 of 1509 shut (< 1 deg) 4 s later, 7 moved less than 1 deg, median angle -0.0
+  released at 15 deg: 1482 of 1509 shut (< 1 deg) 4 s later, 4 moved less than 1 deg, median angle -0.0
+  released at 20 deg: 1481 of 1509 shut (< 1 deg) 4 s later, 6 moved less than 1 deg, median angle -0.0
+  released at 30 deg:  39 of 1509 shut (< 1 deg) 4 s later, 1419 moved less than 1 deg, median angle 30.0
+  released at 45 deg:  25 of 1509 shut (< 1 deg) 4 s later, 1398 moved less than 1 deg, median angle 45.0
+  released at 70 deg:  12 of 1509 shut (< 1 deg) 4 s later, 1422 moved less than 1 deg, median angle 70.0
+  opening torque at  4 deg: min -7.43 median 4.01 max 34686.62 N m
+  opening torque at 10 deg: min 3.48 median 3.48 max 90050.91 N m
+  opening torque at 20 deg: min 1.69 median 1.69 max 1200173.99 N m
+  opening torque at 35 deg: min -800686.59 median 0.61 max 2904117.06 N m
+  opening torque at 60 deg: min -621878.42 median 0.61 max 1485927.91 N m
+  touches: {'only when open': 288, 'shut (0 deg)': 12}
+   
+      only when open
+      (1, 'stack_4_main_group_1_doorhinge', 'mobilebase0_wheeled_base', -165.25, [3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (11, 'stack_2_main_group_1_doorhinge', 'mobilebase0_wheeled_base', -165.25, [12, 17, 25, 35, 45, 60])
+      (59, 'stack_1_island_group_1_1_doorhinge', 'mobilebase0_wheeled_base', -165.25, [3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (44, 'stack_2_left_group_1_1_doorhinge', 'mobilebase0_wheeled_base', -165.25, [8, 12, 17, 25, 35, 45, 60])
+      (5, 'stack_4_main_group_1_leftdoorhinge', 'mobilebase0_wheeled_base', -162.71, [0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (27, 'stack_2_main_group_1_doorhinge', 'mobilebase0_wheeled_base', -159.32, [0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (56, 'stack_13_island_group_2_1_rightdoorhinge', 'stool_3_room_main', -151.54, [17, 25, 35, 45, 60])
+      (44, 'stack_1_main_group_1_1_leftdoorhinge', 'mobilebase0_wheeled_base', -150.65, [12, 17, 25, 35, 45, 60])
+      (56, 'stack_12_island_group_2_1_leftdoorhinge', 'stool_2_room_main', -150.5, [25, 35, 45, 60])
+      (6, 'stack_3_left_group_1_leftdoorhinge', 'mobilebase0_wheeled_base', -137.29, [0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (59, 'stack_1_island_group_1_1_doorhinge', 'mobilebase0_fixed_support', -136.99, [25, 35, 45, 60])
+      (7, 'stack_1_main_group_1_leftdoorhinge', 'mobilebase0_wheeled_base', -135.73, [25, 35, 45, 60])
+      (11, 'stack_2_main_group_1_doorhinge', 'mobilebase0_fixed_support', -133.79, [35, 45, 60])
+      (18, 'stack_5_left_group_1_doorhinge', 'mobilebase0_wheeled_base', -133.26, [5, 8, 12, 17, 25, 35, 45, 60])
+   
+      shut (0 deg)
+      (27, 'stack_4_main_group_1_doorhinge', 'counter_1_main_group_main', -24.45, [0, 0.5, 1, 2, 3, 5, 8])
+      (10, 'stack_left_left_group_1_doorhinge', 'floor_room_main', -11.75, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (10, 'stack_right_left_group_1_doorhinge', 'floor_room_main', -11.75, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35, 45, 60])
+      (59, 'singlecabinet_03_main_group_1_doorhinge', 'widestove_hood_main_group_1_main', -1.91, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35])
+      (59, 'singlecabinet_02_main_group_1_doorhinge', 'widestove_hood_main_group_1_main', -1.85, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25, 35])
+      (50, 'hingecabinet_2_right_group_1_rightdoorhinge', 'stove_hood_right_group_1_main', -0.99, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25])
+      (50, 'hingecabinet_3_right_group_1_leftdoorhinge', 'stove_hood_right_group_1_main', -0.92, [0, 0.5, 1, 2, 3, 5, 8, 12, 17, 25])
+      (42, 'stack_1_main_group_1_1_leftdoorhinge', 'cube_1_main_group_1_main', -0.05, [0, 0.5, 1, 2, 3, 5])
+      (13, 'stack_4_main_group_1_1_doorhinge', 'stack_3_main_group_1_1_main', -0.0, [0])
+      (13, 'stack_4_main_group_1_1_doorhinge', 'stack_3_main_group_1_2_main', -0.0, [0])
+      (14, 'cab_1_main_group_1_rightdoorhinge', 'wall_right_1_room_main', -0.0, [0])
+      (12, 'cab_3_right_group_1_rightdoorhinge', 'cab_1_right_group_1_main', -0.0, [0])

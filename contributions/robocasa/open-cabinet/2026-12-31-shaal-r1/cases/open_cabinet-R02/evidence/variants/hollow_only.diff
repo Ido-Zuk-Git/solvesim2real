@@ -1,0 +1,39 @@
+diff --git a/robosuite/models/assets/grippers/panda_gripper.xml b/robosuite/models/assets/grippers/panda_gripper.xml
+index fb946348..c183d1ea 100644
+--- a/robosuite/models/assets/grippers/panda_gripper.xml
++++ b/robosuite/models/assets/grippers/panda_gripper.xml
+@@ -3,6 +3,10 @@
+         <mesh name="hand" file="meshes/panda_gripper/hand.stl" />
+         <mesh name="hand_vis" file="meshes/panda_gripper/hand_vis.stl" />
+         <mesh name="finger" file="meshes/panda_gripper/finger.stl" />
++        <mesh name="finger_body0" vertex="-0.01050 0.00250 0.00010  0.01050 0.00250 0.00010  -0.01050 0.02630 0.00010  0.01050 0.02630 0.00010  -0.01050 0.02630 0.00400  0.01050 0.02630 0.00400  -0.01050 0.00250 0.00400  0.01050 0.00250 0.00400" />
++        <mesh name="finger_body1" vertex="-0.01050 0.01150 0.00400  0.01050 0.01150 0.00400  -0.01050 0.02520 0.00400  0.01050 0.02520 0.00400  -0.01050 0.02520 0.01900  0.01050 0.02520 0.01900  -0.01050 0.01150 0.01900  0.01050 0.01150 0.01900" />
++        <mesh name="finger_body2" vertex="-0.01050 0.01740 0.01800  0.01050 0.01740 0.01800  -0.01050 0.02520 0.01900  0.01050 0.02520 0.01900  -0.00900 0.01570 0.03600  0.00900 0.01570 0.03600  -0.00900 0.00800 0.03600  0.00900 0.00800 0.03600" />
++        <mesh name="finger_body3" vertex="-0.00900 0.00950 0.03600  0.00900 0.00950 0.03600  -0.00900 0.01440 0.03600  0.00900 0.01440 0.03600  -0.00900 0.01440 0.05390  0.00900 0.01440 0.05390  -0.00900 0.00950 0.05390  0.00900 0.00950 0.05390" />
+         <mesh name="finger_vis" file="meshes/panda_gripper/finger_vis.stl" />
+         <mesh name="finger_vis2" file="meshes/panda_gripper/finger_longer.stl" />
+     </asset>
+@@ -29,7 +33,10 @@
+                 <inertial pos="0 0 0.05" mass="0.1" diaginertia="0.01 0.01 0.005" />
+                 <joint name="finger_joint1" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="0.0 0.04" damping="100" armature="1.0" frictionloss="1.0"/>
+                 <geom type="mesh" contype="0" conaffinity="0" group="1" mesh="finger_vis" name="finger1_visual" rgba="0.499 0.499 0.499 1" />
+-                <geom type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger" name="finger1_collision"/>
++                <geom type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger_body0" name="finger1_collision"/>
++                <geom type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger_body1" name="finger1_1_collision"/>
++                <geom type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger_body2" name="finger1_2_collision"/>
++                <geom type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger_body3" name="finger1_3_collision"/>
+                 <body name="finger_joint1_tip" pos="0 0.0085 0.056">
+                     <inertial pos="0 0 0" quat="0 0 0 1" mass="0.01" diaginertia="0.01 0.01 0.01" />
+                     <geom size="0.008 0.004 0.008" pos="0 -0.005 -0.015" quat="0 0 0 1" type="box" group="0" solref="0.01 0.5" friction = "2 0.05 0.0001" conaffinity="1" contype="1" name="finger1_pad_collision"/>
+@@ -39,7 +46,10 @@
+                 <inertial pos="0 0 0.05" mass="0.1" diaginertia="0.01 0.01 0.005" />
+                 <joint name="finger_joint2" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="-0.04 0.0" damping="100" armature="1.0" frictionloss="1.0"/>
+                 <geom quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="1" mesh="finger_vis" name="finger2_visual" rgba="0.499 0.499 0.499 1" />
+-                <geom quat="0 0 0 1" type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger" name="finger2_collision"/>
++                <geom quat="0 0 0 1" type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger_body0" name="finger2_collision"/>
++                <geom quat="0 0 0 1" type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger_body1" name="finger2_1_collision"/>
++                <geom quat="0 0 0 1" type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger_body2" name="finger2_2_collision"/>
++                <geom quat="0 0 0 1" type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger_body3" name="finger2_3_collision"/>
+                 <body name="finger_joint2_tip" pos="0 -0.0085 0.056">
+                     <inertial pos="0 0 0" quat="0 0 0 1" mass="0.01" diaginertia="0.01 0.01 0.01" />
+                     <geom size="0.008 0.004 0.008" pos="0 0.005 -0.015" quat="0 0 0 1" type="box" group="0" solref="0.01 0.5" friction = "2 0.05 0.0001" conaffinity="1" contype="1" name="finger2_pad_collision"/>

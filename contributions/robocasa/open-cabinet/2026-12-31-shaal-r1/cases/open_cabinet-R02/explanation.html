@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>open_cabinet-R02 explanation</title>
+<style>
+:root, :host {
+  --bg: #fdfdfb; --fg: #1d1d1f; --muted: #5f6368; --rule: #d9d9d4; --box: #f2f2ee; --accent: #2a5db0;
+  --force: #b3261e; --motion: #1d7a3e; --ref: #2a5db0; --param: #7b3fb0;
+}
+@media (prefers-color-scheme: dark) {
+  :root, :host {
+    --bg: #161618; --fg: #e8e8e6; --muted: #a0a0a6; --rule: #3a3a3f; --box: #232327; --accent: #8ab4f8;
+    --force: #ff8a80; --motion: #7bd88f; --ref: #8ab4f8; --param: #d0a8ff;
+  }
+}
+body { margin: 0; background: var(--bg); }
+main.pjl { display: block; max-width: 46rem; margin: 0 auto; padding: 1.5rem 16px 3rem; background: var(--bg);
+  color: var(--fg); font: 17px/1.6 Georgia, "Times New Roman", serif; }
+.pjl h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 .3rem; }
+.pjl h2 { font-size: 1.2rem; margin: 2.2rem 0 .7rem; padding-top: .6rem; border-top: 1px solid var(--rule); }
+.pjl .lede, .pjl figcaption { color: var(--muted); }
+.pjl figcaption { font-size: .9rem; line-height: 1.45; margin-top: .4rem; }
+.pjl figure { margin: 1.2rem 0; }
+.pjl img, .pjl video, .pjl svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+.pjl svg { width: 100%; }
+.pjl .eq { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: .5rem; margin: 1rem 0; overflow-x: auto; }
+.pjl .eq math { font-size: 1.15rem; }
+.pjl .eq .n { color: var(--muted); }
+.pjl .eq .why, .pjl .eq .dir, .pjl .eq .num { grid-column: 1 / -1; color: var(--muted); font-size: .9rem; line-height: 1.4; margin-top: -.3rem; }
+.pjl .eq .why::before { content: "Why: "; font-weight: 600; }
+.pjl .eq .dir::before { content: "Logic: "; font-weight: 600; }
+.pjl .eq .num::before { content: "Numbers: "; font-weight: 600; }
+/* derivation steps: Level 0 (claim + .eq), Level 1 (details.steps), Level 2 (details.bg) */
+.pjl .step { margin: 1.6rem 0; }
+.pjl .step > .claim { font-weight: 600; margin: 0 0 .2rem; }
+.pjl details { margin: .4rem 0 .6rem; border-left: 3px solid var(--rule); padding: .1rem 0 .1rem .8rem; }
+.pjl details > summary { cursor: pointer; color: var(--accent); font-size: .95rem; }
+.pjl details.bg { border-left-color: var(--param); }
+.pjl details.bg > summary { color: var(--param); }
+.pjl details[open] { background: var(--box); border-radius: 0 4px 4px 0; padding: .3rem .8rem .5rem; }
+.pjl details ol.lines { padding-left: 1.4rem; }
+.pjl details ol.lines li { margin: .35rem 0; }
+.pjl details ol.lines .r { color: var(--muted); font-size: .88rem; }
+/* the roadmap: numbered steps drawn as boxes with arrows */
+.pjl figure.roadmap ol { list-style: none; margin: 0; padding: 0; counter-reset: rm; }
+.pjl figure.roadmap li { counter-increment: rm; border: 1.5px solid var(--fg); border-radius: 6px; padding: .45rem .7rem;
+  margin: 0 0 1.6rem; position: relative; background: var(--bg); }
+.pjl figure.roadmap li::before { content: counter(rm) ". "; font-weight: 600; }
+.pjl figure.roadmap li:not(:last-child)::after { content: "\2193"; position: absolute; left: 50%; bottom: -1.55rem;
+  color: var(--muted); font-size: 1.2rem; }
+.pjl figure.roadmap li a { font-size: .88rem; margin-left: .3rem; }
+.pjl .lede { margin: .3rem 0 1rem; }
+.pjl var { font-style: italic; }
+.pjl pre, .pjl code { font: 14px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.pjl pre { background: var(--box); padding: .8rem 1rem; overflow-x: auto; border-radius: 4px; margin: 0; }
+.pjl .scroll { overflow-x: auto; }
+.pjl table { border-collapse: collapse; width: 100%; font-size: .92rem; }
+.pjl th, .pjl td { text-align: left; vertical-align: top; padding: .35rem .5rem; border-bottom: 1px solid var(--rule); }
+.pjl th { font-weight: 600; }
+.pjl ul.src { font-size: .9rem; list-style: none; padding-left: 0; overflow-wrap: anywhere; }
+.pjl .meas { color: var(--motion); }
+.pjl a { color: var(--accent); }
+/* SVG diagrams */
+.pjl svg text { font: italic 16px Georgia, "Times New Roman", serif; fill: var(--fg); }
+.pjl svg text.up { font-style: normal; font-size: 13px; fill: var(--muted); }
+.pjl svg .ground { fill: var(--box); stroke: var(--muted); stroke-width: 1.5; }
+.pjl svg .body { fill: var(--bg); stroke: var(--fg); stroke-width: 2; }
+.pjl svg .ref { fill: none; stroke: var(--ref); stroke-width: 2; stroke-dasharray: 6 4; }
+.pjl svg .f { stroke: var(--force); stroke-width: 3; fill: none; }
+.pjl svg .v { stroke: var(--motion); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .ax, .pjl svg .dim { stroke: var(--muted); stroke-width: 1.5; fill: none; }
+.pjl svg .guide { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .head { stroke: none; }
+.pjl svg .p { fill: var(--param); font-style: italic; } .pjl svg .pl { stroke: var(--param); stroke-width: 2; fill: none; }
+.pjl svg .meas { fill: var(--motion); font-style: normal; }  /* the measured marker ◉ */
+.pjl svg .f.head { fill: var(--force); } .pjl svg .v.head { fill: var(--motion); } .pjl svg .ax.head { fill: var(--muted); }
+/* added for the worked example: label colours, data curves, upright labels of at least 15 units */
+.pjl svg text.lab { font-style: normal; font-size: 15px; fill: var(--muted); }
+.pjl svg text.ft { fill: var(--force); } .pjl svg text.vt { fill: var(--motion); } .pjl svg text.rt { fill: var(--ref); }
+.pjl svg .pad { fill: var(--rule); stroke: var(--fg); stroke-width: 1.5; }
+.pjl svg .vs { stroke: var(--motion); stroke-width: 2.5; fill: none; }
+.pjl svg .rs { stroke: var(--ref); stroke-width: 2.5; fill: none; }
+.pjl svg .rsd { stroke: var(--ref); stroke-width: 2.5; stroke-dasharray: 7 4; fill: none; }
+.pjl svg .pld { stroke: var(--param); stroke-width: 2.5; stroke-dasharray: 3 3; fill: none; }
+.pjl svg .vd { fill: var(--motion); stroke: none; }
+.pjl svg .dim.head { fill: var(--muted); } .pjl svg .pl.head { fill: var(--param); } .pjl svg .ref.head { fill: var(--ref); }
+.pjl figure svg.inset { max-width: 560px; margin-bottom: .6rem; }
+.pjl figure svg.plot { max-width: 560px; }
+.pjl td.sym { white-space: nowrap; }
+.pjl ul.src li { overflow-wrap: anywhere; } /* long URLs must wrap on a phone */
+.pjl svg .barx { fill: var(--param); fill-opacity: .25; stroke: var(--param); stroke-width: 2; }
+</style>
+</head>
+<body>
+<main class="pjl">
+<h1>The simulated robot finger is a solid wedge: it pinches a cabinet handle where the real, bent finger closes behind it</h1>
+<p class="lede">A robot hand pulls a cabinet door open by its handle. In the simulator the closed fingers stop at 24.3 mm, against the sides of a bar 23.4 mm wide; with the shape of the real finger they close to 14.6 mm, behind the bar, as one hooks bent fingers around a handle. As is, the door ends open and the task succeeds; corrected, the hand stays hooked (its fingertips cannot slide back out past the bar), drags the door shut and the task fails. Over many kitchens the correction changes 8 of 26 results, and a harmless change of the same parts 0 of 52.</p>
+<p class="lede"><small>open_cabinet-R02 · RoboCasa 1.0.1 (simulated kitchens, commit 8471065f) on robosuite 1.5.2 (the robot simulator, commit 5ce6643f, with an earlier, already accepted correction of the door hinges, open_cabinet-F01, which makes doors shut themselves like real ones and is in both versions compared here) and MuJoCo 3.3.1 (the physics engine) · task OpenCabinet, kitchen set “target”, seed 18 · the robot arm repeats a person's recorded motion</small></p>
+<section id="map"><h2>1. The scene</h2>
+<figure>
+<svg viewBox="0 0 480 318" class="inset" role="img" aria-label="(a) as is, 6.9 s" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" class="lab" text-anchor="start">(a) as is, 6.9 s</text>
+<polygon points="70.0,72.8 350.0,72.8 350.0,106.8 70.0,106.8" class="ground"/>
+<text x="210.0" y="42.0" class="lab" text-anchor="middle">palm of the hand</text>
+<line x1="210.0" y1="47.0" x2="210.0" y2="90.8" class="guide" />
+<polygon points="268.5,52.8 258.1,220.4 258.1,268.0 315.7,268.0 359.3,128.4 363.7,68.4 363.7,52.8" class="body"/>
+<polygon points="256.5,184.4 288.5,184.4 288.5,248.4 256.5,248.4" class="pad"/>
+<polygon points="151.5,52.8 161.9,220.4 161.9,268.0 104.3,268.0 60.7,128.4 56.3,68.4 56.3,52.8" class="body"/>
+<polygon points="163.5,184.4 131.5,184.4 131.5,248.4 163.5,248.4" class="pad"/>
+<polygon points="162.7,139.4 256.3,139.1 256.5,206.2 162.9,206.5" class="barx"/>
+<text x="209.6" y="168.8" class="lab" text-anchor="middle">handle bar</text>
+<line x1="314.5" y1="184.4" x2="398.0" y2="184.4" class="guide" />
+<line x1="350.0" y1="106.8" x2="398.0" y2="106.8" class="guide" />
+<line x1="392.0" y1="106.8" x2="392.0" y2="184.4" class="dim" /><polygon points="392.0,184.4 395.3,177.1 388.7,177.1" class="dim head"/><polygon points="392.0,106.8 388.7,114.1 395.3,114.1" class="dim head"/>
+<text x="400.0" y="135.1" class="" text-anchor="start">c</text>
+<line x1="314.5" y1="268.0" x2="458.0" y2="268.0" class="guide" />
+<line x1="213.6" y1="172.8" x2="458.0" y2="172.8" class="guide" />
+<line x1="452.0" y1="172.8" x2="452.0" y2="268.0" class="dim" /><polygon points="452.0,268.0 455.3,260.7 448.7,260.7" class="dim head"/><polygon points="452.0,172.8 448.7,180.1 455.3,180.1" class="dim head"/>
+<text x="444.0" y="244.4" class="" text-anchor="end">u</text>
+<line x1="161.5" y1="268.0" x2="161.5" y2="294.0" class="guide" />
+<line x1="258.5" y1="268.0" x2="258.5" y2="294.0" class="guide" />
+<line x1="161.5" y1="288.0" x2="258.5" y2="288.0" class="dim" /><polygon points="258.5,288.0 251.2,284.7 251.2,291.3" class="dim head"/><polygon points="161.5,288.0 168.8,291.3 168.8,284.7" class="dim head"/>
+<text x="210.0" y="310.0" class="" text-anchor="middle">w <tspan class="meas">◉</tspan></text>
+<line x1="29.5" y1="228.4" x2="97.5" y2="228.4" class="f" /><polygon points="97.5,228.4 88.4,224.3 88.4,232.5" class="f head"/>
+<text x="29.5" y="220.4" class="ft" text-anchor="start">Q</text>
+<text x="73.5" y="288.0" class="lab" text-anchor="middle">finger 2</text>
+<text x="346.5" y="288.0" class="lab" text-anchor="middle">finger 1</text>
+</svg><svg viewBox="0 0 480 318" class="inset" role="img" aria-label="(b) corrected, 6.9 s" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" class="lab" text-anchor="start">(b) corrected, 6.9 s</text>
+<polygon points="70.0,48.8 350.0,48.8 350.0,82.8 70.0,82.8" class="ground"/>
+<text x="210.0" y="42.0" class="lab" text-anchor="middle">palm of the hand</text>
+<line x1="210.0" y1="47.0" x2="210.0" y2="66.8" class="guide" />
+<polygon points="249.2,52.8 344.4,52.8 344.4,68.4 249.2,68.4" class="body"/>
+<polygon points="285.2,68.4 340.0,68.4 340.0,128.4 285.2,128.4" class="body"/>
+<polygon points="308.8,124.4 340.0,128.4 302.0,196.4 271.2,196.4" class="body"/>
+<polygon points="277.2,196.4 296.8,196.4 296.8,268.0 277.2,268.0" class="body"/>
+<polygon points="239.2,196.4 277.2,196.4 277.2,268.4 239.2,268.4 239.2,243.6 247.0,232.4 239.2,221.2" class="pad"/>
+<polygon points="170.8,52.8 75.6,52.8 75.6,68.4 170.8,68.4" class="body"/>
+<polygon points="134.8,68.4 80.0,68.4 80.0,128.4 134.8,128.4" class="body"/>
+<polygon points="111.2,124.4 80.0,128.4 118.0,196.4 148.8,196.4" class="body"/>
+<polygon points="142.8,196.4 123.2,196.4 123.2,268.0 142.8,268.0" class="body"/>
+<polygon points="180.8,196.4 142.8,196.4 142.8,268.4 180.8,268.4 180.8,243.6 173.0,232.4 180.8,221.2" class="pad"/>
+<polygon points="145.0,107.2 238.6,106.5 239.0,173.6 145.4,174.3" class="barx"/>
+<text x="192.0" y="136.4" class="lab" text-anchor="middle">handle bar</text>
+<line x1="295.2" y1="196.4" x2="398.0" y2="196.4" class="guide" />
+<line x1="350.0" y1="82.8" x2="398.0" y2="82.8" class="guide" />
+<line x1="392.0" y1="82.8" x2="392.0" y2="196.4" class="dim" /><polygon points="392.0,196.4 395.3,189.1 388.7,189.1" class="dim head"/><polygon points="392.0,82.8 388.7,90.1 395.3,90.1" class="dim head"/>
+<text x="400.0" y="121.9" class="" text-anchor="start">c</text>
+<line x1="295.2" y1="268.0" x2="458.0" y2="268.0" class="guide" />
+<line x1="196.0" y1="140.4" x2="458.0" y2="140.4" class="guide" />
+<line x1="452.0" y1="140.4" x2="452.0" y2="268.0" class="dim" /><polygon points="452.0,268.0 455.3,260.7 448.7,260.7" class="dim head"/><polygon points="452.0,140.4 448.7,147.7 455.3,147.7" class="dim head"/>
+<text x="444.0" y="228.2" class="" text-anchor="end">u</text>
+<line x1="180.8" y1="268.0" x2="180.8" y2="294.0" class="guide" />
+<line x1="239.2" y1="268.0" x2="239.2" y2="294.0" class="guide" />
+<line x1="180.8" y1="288.0" x2="239.2" y2="288.0" class="dim" /><polygon points="239.2,288.0 231.9,284.7 231.9,291.3" class="dim head"/><polygon points="180.8,288.0 188.1,291.3 188.1,284.7" class="dim head"/>
+<text x="210.0" y="310.0" class="" text-anchor="middle">w <tspan class="meas">◉</tspan></text>
+<line x1="48.8" y1="228.4" x2="116.8" y2="228.4" class="f" /><polygon points="116.8,228.4 107.7,224.3 107.7,232.5" class="f head"/>
+<text x="48.8" y="220.4" class="ft" text-anchor="start">Q</text>
+<text x="92.8" y="288.0" class="lab" text-anchor="middle">finger 2</text>
+<text x="327.2" y="288.0" class="lab" text-anchor="middle">finger 1</text>
+<line x1="210.0" y1="86.8" x2="210.0" y2="268.0" class="guide" />
+<line x1="192.0" y1="144.4" x2="192.0" y2="189.2" class="guide" />
+<line x1="232.0" y1="185.2" x2="210.0" y2="185.2" class="dim" /><polygon points="210.0,185.2 216.4,188.1 216.4,182.3" class="dim head"/>
+<line x1="174.0" y1="185.2" x2="192.0" y2="185.2" class="dim" /><polygon points="192.0,185.2 185.6,182.3 185.6,188.1" class="dim head"/>
+<text x="236.0" y="190.2" class="" text-anchor="start">e</text>
+</svg><svg viewBox="0 0 480 342" class="inset" role="img" aria-label="one finger with its lengths" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" class="lab" text-anchor="start">(c) finger 1 alone: real outline, wedge dashed</text>
+<line x1="150.0" y1="38.3" x2="150.0" y2="316.0" class="guide" />
+<text x="144.0" y="334.0" class="lab" text-anchor="middle">grip plane</text>
+<polygon points="161.5,52.5 271.0,52.5 271.0,70.5 161.5,70.5" class="body"/>
+<polygon points="202.9,70.5 265.9,70.5 265.9,139.5 202.9,139.5" class="body"/>
+<polygon points="230.0,134.9 265.9,139.5 222.2,217.7 186.8,217.7" class="body"/>
+<polygon points="193.7,217.7 216.2,217.7 216.2,300.0 193.7,300.0" class="body"/>
+<polygon points="150.0,217.7 193.7,217.7 193.7,300.5 150.0,300.5 150.0,271.9 159.0,259.1 150.0,246.2" class="pad"/>
+<polygon points="161.5,52.5 149.5,245.3 149.5,300.0 215.8,300.0 265.9,139.5 271.0,70.5 271.0,52.5" class="ref"/>
+<line x1="300.0" y1="52.1" x2="300.0" y2="125.7" class="ax" /><polygon points="300.0,125.7 304.1,116.5 295.9,116.5" class="ax head"/>
+<text x="308.0" y="116.5" class="" text-anchor="start">z</text>
+<line x1="271.0" y1="52.5" x2="308.0" y2="52.5" class="guide" />
+<text x="314.0" y="57.1" class="lab" text-anchor="start">0: mount</text>
+<line x1="150.0" y1="176.3" x2="208.4" y2="176.3" class="dim" /><polygon points="208.4,176.3 201.1,173.0 201.1,179.5" class="dim head"/><polygon points="150.0,176.3 157.3,179.5 157.3,173.0" class="dim head"/>
+<text x="170.0" y="169.3" class="" text-anchor="start">s</text>
+<line x1="110.0" y1="217.7" x2="150.0" y2="217.7" class="guide" />
+<line x1="110.0" y1="52.1" x2="150.0" y2="52.1" class="guide" />
+<line x1="116.0" y1="52.1" x2="116.0" y2="217.7" class="dim" /><polygon points="116.0,217.7 119.3,210.4 112.7,210.4" class="dim head"/><polygon points="116.0,52.1 112.7,59.4 119.3,59.4" class="dim head"/>
+<text x="108.0" y="134.9" class="" text-anchor="end">z<tspan dy="4" style="font-size:12px">p</tspan><tspan dy="-4">&#8203;</tspan></text>
+<line x1="56.0" y1="300.0" x2="150.0" y2="300.0" class="guide" />
+<line x1="56.0" y1="52.1" x2="110.0" y2="52.1" class="guide" />
+<line x1="62.0" y1="52.1" x2="62.0" y2="300.0" class="dim" /><polygon points="62.0,300.0 65.3,292.7 58.7,292.7" class="dim head"/><polygon points="62.0,52.1 58.7,59.4 65.3,59.4" class="dim head"/>
+<text x="54.0" y="176.3" class="" text-anchor="end">L</text>
+<text x="242.0" y="295.9" class="p" text-anchor="start">pad, μ</text>
+<line x1="177.6" y1="286.7" x2="239.7" y2="291.3" class="guide" />
+<text x="237.4" y="263.7" class="lab" text-anchor="start">bend (the hollow)</text>
+<line x1="235.1" y1="259.1" x2="209.8" y2="194.7" class="guide" />
+</svg><svg viewBox="0 0 480 332" class="inset" role="img" aria-label="forces on a finger hooked behind the bar" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" class="lab" text-anchor="start">(d) a bar behind the fingertips: forces on finger 2</text>
+<polygon points="202.5,49.0 83.5,49.0 83.5,68.5 202.5,68.5" class="body"/>
+<polygon points="157.5,68.5 89.0,68.5 89.0,143.5 157.5,143.5" class="body"/>
+<polygon points="128.0,138.5 89.0,143.5 136.5,228.5 175.0,228.5" class="body"/>
+<polygon points="167.5,228.5 143.0,228.5 143.0,318.0 167.5,318.0" class="body"/>
+<polygon points="215.0,228.5 167.5,228.5 167.5,318.5 215.0,318.5 215.0,287.5 205.2,273.5 215.0,259.5" class="pad"/>
+<polygon points="187.0,151.5 304.0,151.5 304.0,228.5 187.0,228.5" class="barx"/>
+<text x="247.0" y="196.5" class="lab" text-anchor="middle">handle bar</text>
+<line x1="187.0" y1="145.5" x2="187.0" y2="131.5" class="guide" />
+<line x1="304.0" y1="145.5" x2="304.0" y2="131.5" class="guide" />
+<line x1="187.0" y1="137.5" x2="304.0" y2="137.5" class="dim" /><polygon points="304.0,137.5 296.7,134.2 296.7,140.8" class="dim head"/><polygon points="187.0,137.5 194.3,140.8 194.3,134.2" class="dim head"/>
+<text x="245.5" y="131.5" class="" text-anchor="middle">2a</text>
+<line x1="322.0" y1="151.5" x2="322.0" y2="228.5" class="dim" /><polygon points="322.0,228.5 325.3,221.2 318.7,221.2" class="dim head"/><polygon points="322.0,151.5 318.7,158.8 325.3,158.8" class="dim head"/>
+<text x="330.0" y="195.0" class="" text-anchor="start">2b</text>
+<line x1="200.0" y1="228.5" x2="200.0" y2="290.5" class="f" /><polygon points="200.0,290.5 204.1,281.4 195.9,281.4" class="f head"/>
+<text x="193.0" y="286.5" class="ft" text-anchor="end">N</text>
+<line x1="200.0" y1="235.5" x2="274.0" y2="235.5" class="f" /><polygon points="274.0,235.5 264.9,231.4 264.9,239.6" class="f head"/>
+<text x="280.0" y="242.5" class="ft" text-anchor="start">friction, at most μN</text>
+<line x1="140.0" y1="283.5" x2="70.0" y2="283.5" class="f" /><polygon points="70.0,283.5 79.1,287.6 79.1,279.4" class="f head"/>
+<text x="64.0" y="273.5" class="ft" text-anchor="middle">Q<tspan dy="4" style="font-size:12px">o</tspan><tspan dy="-4">&#8203;</tspan></text>
+<text x="36.0" y="305.5" class="ft" text-anchor="start">opening</text>
+<circle cx="430.0" cy="60.0" r="12.0" class="pl" />
+<line x1="430.0" y1="60.0" x2="430.0" y2="52.0" class="pl" />
+<line x1="430.0" y1="60.0" x2="436.0" y2="63.0" class="pl" />
+<text x="412.0" y="65.0" class="" text-anchor="end">t</text>
+</svg><svg viewBox="0 0 480 214" class="inset" role="img" aria-label="the door from above" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" class="lab" text-anchor="start">(e) the door from above</text>
+<polygon points="70.0,36.0 350.0,36.0 350.0,64.0 70.0,64.0" class="ground"/>
+<text x="200.0" y="55.0" class="lab" text-anchor="middle">cabinet</text>
+<line x1="70.0" y1="70.0" x2="320.0" y2="70.0" class="ref" />
+<text x="326.0" y="76.0" class="rt lab" text-anchor="start">shut</text>
+<line x1="70.0" y1="70.0" x2="285.5" y2="196.7" class="body" style="stroke-width:7"/>
+<text x="295.5" y="202.7" class="lab" text-anchor="start">door</text>
+<circle cx="70.0" cy="70.0" r="5.0" class="" style="fill:var(--fg)"/>
+<text x="62.0" y="94.0" class="lab" text-anchor="middle">hinge</text>
+<polyline points="190.0,70.0 190.0,72.7 189.9,75.3 189.7,78.0 189.5,80.6 189.3,83.3 188.9,85.9 188.6,88.5 188.1,91.2 187.6,93.8 187.1,96.4 186.5,99.0 185.8,101.5 185.1,104.1 184.3,106.6 183.4,109.1 182.5,111.6 181.6,114.1 180.6,116.6 179.5,119.0 178.4,121.4 177.2,123.8 176.0,126.2 174.8,128.5 173.4,130.8" class="dim"/><polygon points="173.4,130.8 180.6,125.4 174.2,121.9" class="dim head"/>
+<text x="200.0" y="112.0" class="" text-anchor="start">θ <tspan class="meas">◉</tspan></text>
+</svg><svg viewBox="0 0 480 322" class="inset" role="img" aria-label="distances from the flange" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" class="lab" text-anchor="start">(f) distances from the flange: left as is, right real</text>
+<line x1="50.0" y1="52.0" x2="430.0" y2="52.0" class="body" />
+<text x="240.0" y="44.0" class="lab" text-anchor="middle">flange: the hand is bolted to the arm here</text>
+<polygon points="50.0,52.0 430.0,52.0 430.0,203.8 50.0,203.8" class="ground"/>
+<text x="250.0" y="107.2" class="lab" text-anchor="middle">hand</text>
+<text x="240.0" y="223.8" class="lab" text-anchor="middle">palm</text>
+<polygon points="125.8,172.8 119.8,269.1 119.8,296.5 152.9,296.5 178.0,216.2 180.5,181.7 180.5,172.8" class="body"/>
+<polygon points="118.8,248.4 137.2,248.4 137.2,285.2 118.8,285.2" class="pad"/>
+<line x1="106.0" y1="52.0" x2="106.0" y2="172.5" class="dim" /><polygon points="106.0,172.5 109.3,165.2 102.7,165.2" class="dim head"/><polygon points="106.0,52.0 102.7,59.3 109.3,59.3" class="dim head"/>
+<line x1="100.0" y1="172.5" x2="126.0" y2="172.5" class="guide" />
+<text x="100.0" y="107.2" class="" text-anchor="end">h<tspan dy="4" style="font-size:12px">m</tspan><tspan dy="-4">&#8203;</tspan></text>
+<text x="122.0" y="98.0" class="lab" text-anchor="start">52.4 mm</text>
+<polygon points="335.8,186.5 390.5,186.5 390.5,195.5 335.8,195.5" class="body"/>
+<polygon points="356.4,195.5 388.0,195.5 388.0,230.0 356.4,230.0" class="body"/>
+<polygon points="370.0,227.7 388.0,230.0 366.1,269.1 348.4,269.1" class="body"/>
+<polygon points="351.9,269.1 363.1,269.1 363.1,310.3 351.9,310.3" class="body"/>
+<polygon points="330.0,269.1 351.9,269.1 351.9,310.5 330.0,310.5 330.0,296.3 334.5,289.8 330.0,283.4" class="pad"/>
+<line x1="316.0" y1="52.0" x2="316.0" y2="186.3" class="dim" /><polygon points="316.0,186.3 319.3,179.0 312.7,179.0" class="dim head"/><polygon points="316.0,52.0 312.7,59.3 319.3,59.3" class="dim head"/>
+<line x1="310.0" y1="186.3" x2="336.0" y2="186.3" class="guide" />
+<text x="310.0" y="107.2" class="" text-anchor="end">h<tspan dy="4" style="font-size:12px">m</tspan><tspan dy="-4">&#8203;</tspan></text>
+<text x="332.0" y="98.0" class="lab" text-anchor="start">58.4 mm</text>
+<line x1="215.0" y1="52.0" x2="215.0" y2="203.8" class="dim" /><polygon points="215.0,203.8 218.3,196.5 211.7,196.5" class="dim head"/><polygon points="215.0,52.0 211.7,59.3 218.3,59.3" class="dim head"/>
+<text x="223.0" y="162.4" class="" text-anchor="start">h<tspan dy="4" style="font-size:12px">p</tspan><tspan dy="-4">&#8203;</tspan></text>
+<text x="243.0" y="162.4" class="lab" text-anchor="start">66.0 mm</text>
+</svg><svg viewBox="0 0 480 356" class="inset" role="img" aria-label="the leaning bar seen along the closing direction" xmlns="http://www.w3.org/2000/svg">
+<text x="8.0" y="20.0" class="lab" text-anchor="start">(g) finger 2 seen from the grip plane, corrected, 6.9 s</text>
+<polygon points="182.5,44.5 287.5,44.5 287.5,139.0 280.0,224.0 190.0,224.0 182.5,139.0" class="body"/>
+<polygon points="190.0,224.0 280.0,224.0 280.0,314.0 190.0,314.0" class="pad"/>
+<text x="235.0" y="274.0" class="lab" text-anchor="middle">pad</text>
+<polygon points="115.0,164.0 355.0,60.2 355.0,144.1 115.0,247.9" class="barx"/>
+<line x1="115.0" y1="206.0" x2="355.0" y2="102.1" class="guide" />
+<text x="80.0" y="126.5" class="lab" text-anchor="start">handle bar</text>
+<line x1="183.3" y1="154.0" x2="430.0" y2="154.0" class="guide" />
+<line x1="189.3" y1="154.0" x2="189.3" y2="173.8" class="dim" /><polygon points="189.3,173.8 192.6,166.5 186.0,166.5" class="dim head"/><polygon points="189.3,154.0 186.0,161.4 192.6,161.4" class="dim head"/>
+<text x="183.3" y="175.0" class="" text-anchor="end">d tan φ</text>
+<polyline points="335.0,154.0 335.0,152.3 334.9,150.6 334.9,148.9 334.8,147.2 334.6,145.6 334.5,143.9 334.3,142.2 334.1,140.5 333.8,138.8 333.6,137.1 333.3,135.4 332.9,133.8 332.6,132.1 332.2,130.5 331.8,128.8 331.3,127.2 330.8,125.5 330.3,123.9 329.8,122.3 329.3,120.7 328.7,119.1 328.1,117.5 327.4,115.9 326.8,114.3" class="dim"/><polygon points="326.8,114.3 326.5,123.3 333.3,120.5" class="dim head"/>
+<text x="342.5" y="142.0" class="" text-anchor="start">φ</text>
+<line x1="415.0" y1="154.0" x2="415.0" y2="313.5" class="dim" /><polygon points="415.0,313.5 418.3,306.2 411.7,306.2" class="dim head"/><polygon points="415.0,154.0 411.7,161.4 418.3,161.4" class="dim head"/>
+<line x1="280.0" y1="313.5" x2="430.0" y2="313.5" class="guide" />
+<text x="422.5" y="244.0" class="" text-anchor="start">u</text>
+<line x1="305.0" y1="123.8" x2="305.0" y2="165.7" class="dim" /><polygon points="305.0,165.7 308.3,158.4 301.7,158.4" class="dim head"/><polygon points="305.0,123.8 301.7,131.1 308.3,131.1" class="dim head"/>
+<text x="300.0" y="184.7" class="" text-anchor="start">b/cos φ</text>
+<line x1="55.0" y1="44.0" x2="182.5" y2="44.0" class="guide" />
+<line x1="55.0" y1="215.8" x2="189.3" y2="215.8" class="guide" />
+<line x1="65.0" y1="44.0" x2="65.0" y2="215.8" class="dim" /><polygon points="65.0,215.8 68.3,208.5 61.7,208.5" class="dim head"/><polygon points="65.0,44.0 61.7,51.3 68.3,51.3" class="dim head"/>
+<text x="57.5" y="129.0" class="" text-anchor="end">z<tspan dy="4" style="font-size:12px">edge</tspan><tspan dy="-4">&#8203;</tspan></text>
+<circle cx="189.3" cy="215.8" r="5.0" class="" style="fill:var(--force)"/>
+<line x1="186.3" y1="220.8" x2="170.0" y2="264.0" class="guide" />
+<text x="175.0" y="281.5" class="ft" text-anchor="end">touches here</text>
+<line x1="235.0" y1="154.0" x2="235.0" y2="334.0" class="guide" />
+<line x1="189.3" y1="215.8" x2="189.3" y2="334.0" class="guide" />
+<line x1="189.3" y1="329.0" x2="235.0" y2="329.0" class="dim" /><polygon points="235.0,329.0 227.7,325.7 227.7,332.3" class="dim head"/><polygon points="189.3,329.0 196.6,332.3 196.6,325.7" class="dim head"/>
+<text x="212.2" y="348.0" class="" text-anchor="middle">d</text>
+</svg>
+<figcaption>Figure 1. The scene map. <b>(a), (b)</b> The hand cut through the middle of its two fingers, at the same moment of the same recorded motion, 6.9 s into the run, while it pulls the door open; drawn to scale from the log (the fingers are 53.9 mm long). Grey: the gripping pads; purple: the handle bar in section. The fingers slide left and right along the palm. In (b) the bar seems to touch nothing: it leans, and it touches finger 2 at the finger's edge, 9.1 mm away from this section, as (g) shows. <b>(c)</b> One finger alone, to scale: solid, the shape of the real finger; blue dashed, the wedge that the simulator uses for contact. <b>(d)</b> Forces on finger 2 when the bar sits behind the fingertip, that is, on its palm side, and the hand is told to open; schematic. <b>(e)</b> The door from above, <var>θ</var> to scale. <b>(f)</b> Where the finger is mounted, measured from the flange; to scale. <b>(g)</b> The lean of the bar, to scale: finger 2 alone, seen from the grip plane, so that the closing direction points into the page. The bar leans by <var>φ</var> within this view: its lower end lies nearer the fingers' end, its upper end nearer the palm. It does not lean toward either finger (at most 0.4° into the page). Red: forces; purple: parameters; grey: lengths and axes; blue: reference; <span class="meas">◉</span>: measured in the run.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th><th>Value at 6.9 s, or as stated</th><th>Where in Figure 1</th><th>Source</th></tr></thead><tbody><tr><td><var>z</var></td><td>position along a finger: 0 at its mount, positive toward its end</td><td>mm</td><td>0 to 53.9</td><td>(c)</td><td>[E2]</td></tr><tr><td><var>L</var></td><td>length of a finger</td><td>mm</td><td>53.9</td><td>(c)</td><td>[E2]; 54 in [S1]</td></tr><tr><td><var>s</var></td><td>distance from the grip plane (dotted line in (c): where the two fingertips meet when closed) to the finger's inner surface at <var>z</var></td><td>mm</td><td>at <var>z</var> = 27: 0.9 as is, 12.7 real shape</td><td>(c)</td><td>[E2]</td></tr><tr><td><var>z</var><sub>p</sub></td><td>where the gripping pad begins</td><td>mm</td><td>33.0 as is; 36.0 real shape</td><td>(c)</td><td>[E2], [S1]</td></tr><tr><td><var>h</var><sub>m</sub></td><td>distance from the flange to the finger's mount</td><td>mm</td><td>52.4 as is; 58.4 real</td><td>(f)</td><td>[E3], [S2]</td></tr><tr><td><var>h</var><sub>p</sub></td><td>distance from the flange to the surface of the palm</td><td>mm</td><td>66.0</td><td>(f)</td><td>[E2]</td></tr><tr><td><var>c</var></td><td>free room between the palm and the pad</td><td>mm</td><td>19.4 as is; 28.4 real shape</td><td>(a), (b)</td><td>eq. (1)</td></tr><tr><td><var>a</var>, <var>b</var></td><td>half the width and half the depth of the handle bar</td><td>mm</td><td>11.7, 7.7</td><td>(d)</td><td>[E1]</td></tr><tr><td><var>u</var></td><td>distance from the fingers' end to the middle of the bar</td><td>mm</td><td>23.8 as is; 31.9 corrected <span class="meas">◉</span></td><td>(a), (b), (g)</td><td>[E1]</td></tr><tr><td><var>e</var></td><td>distance of the middle of the bar from the grip plane, positive toward finger 2</td><td>mm</td><td>0.08 as is; 4.45 corrected <span class="meas">◉</span></td><td>(b)</td><td>[E1]</td></tr><tr><td><var>φ</var></td><td>lean of the bar: angle between the bar and the finger's width, positive when its lower end is nearer the fingers' end</td><td>°</td><td>23.4 in both <span class="meas">◉</span></td><td>(g)</td><td>[E1]</td></tr><tr><td><var>d</var></td><td>half the width of the finger where the bar touches it</td><td>mm</td><td>9.1 corrected</td><td>(g)</td><td>[S1], [E1]</td></tr><tr><td><var>z</var><sub>edge</sub>, <var>s</var><sub>edge</sub></td><td>the largest <var>z</var> that the bar reaches, at the edge of the finger, and <var>s</var> at that place</td><td>mm</td><td>34.4, 8.84 corrected</td><td>(g): <var>z</var><sub>edge</sub>, and <var>s</var><sub>edge</sub> is measured at the red dot</td><td>eq. (2b)</td></tr><tr><td><var>w</var></td><td>opening: distance between the two fingertips</td><td>mm</td><td>24.3 as is; 14.6 corrected <span class="meas">◉</span></td><td>(a), (b)</td><td>[E1]</td></tr><tr><td><var>s</var><sub>min</sub></td><td>smallest <var>s</var> over the depth of the bar</td><td>mm</td><td>−0.5 as is; 11.3 real shape</td><td>eq. (2)</td><td>eq. (2)</td></tr><tr><td><var>Q</var></td><td>force with which the motor closes each finger</td><td>N</td><td>at most 20 as is; 15 to 35 real</td><td>(a), (b)</td><td>[E3], [S1]</td></tr><tr><td><var>Q</var><sub>o</sub></td><td>force with which the motor opens a finger</td><td>N</td><td>at most 20 as is</td><td>(d)</td><td>[E3]</td></tr><tr><td><var>μ</var></td><td>friction coefficient of the pad</td><td>1</td><td>2 in the simulator; 0.85 real (estimate)</td><td>(c), on the pad</td><td>[E3], estimate</td></tr><tr><td><var>N</var></td><td>force of the bar on finger 2, square to the surface (finger 1 does not touch the bar at 8.1 s)</td><td>N</td><td>588 at 8.1 s, at most 3836 (at 9.82 s), corrected <span class="meas">◉</span></td><td>(d)</td><td>[E1]</td></tr><tr><td><var>θ</var></td><td>opening angle of the door: 0 shut, positive open</td><td>°</td><td>30.5 as is, 30.6 corrected <span class="meas">◉</span></td><td>(e)</td><td>[E1]</td></tr><tr><td><var>t</var></td><td>time in the run</td><td>s</td><td>6.9 in (a), (b), (e)</td><td>(d), clock</td><td>[E1]</td></tr></tbody></table></div>
+</section>
+
+<section id="roadmap"><h2>2. The argument in five steps</h2>
+<figure class="roadmap"><ol><li>With the same commands, the simulated hand lets go of the handle when told to; a hand with the real finger shape stays hooked on it for 3.5 s and pulls the door shut again. <a href="#see">§3</a></li><li>A real finger is bent: behind its pad there is a hollow in which this bar fits, so the fingertips can close behind it. <a href="#physics">§4</a></li><li>The simulator's finger is a wedge without the hollow, its pad is too small and too far back, and it is mounted 6 mm too close to the flange, so 6 mm less of it sticks out of the hand. <a href="#algorithm">§5</a></li><li>So wherever the bar lies between palm and fingertips, the simulated fingers stop on the sides of the bar, and releasing is as easy as opening a little. <a href="#gap">§6</a></li><li>With the real shape, 8 of 26 results change in kitchens not used before; a harmless change of the same parts changes 0 of 52. <a href="#fix">§8</a></li></ol><figcaption>Figure 2. The argument. Each box names the section that proves it.</figcaption></figure></section>
+
+<section id="see"><h2>3. What is observed</h2>
+<figure><video src="evidence/key.mp4" poster="evidence/key_poster.png" controls muted loop playsinline preload="metadata"></video>
+<figcaption>Video 1. The same recorded motion in both halves, seen from above and in front of the cabinet: left as is, right corrected. Run time 5.0 to 12.4 s, in real time, until the as-is run ends with success; the corrected run goes on, and its door is shut at 13.8 s (Figure 4). The still is run time 10.5 s (5.5 s into the video). Watch the door from 2.7 s of the video on, when the hand is told to let go: on the left the hand leaves and the door stays at 58°; on the right the hand is still hooked on the handle and drags the door back, to 24° in the still [E1].</figcaption></figure>
+<figure>
+<svg viewBox="0 0 480 330" class="plot" role="img" aria-label="opening of the fingers against time" xmlns="http://www.w3.org/2000/svg">
+<line x1="58.0" y1="282.0" x2="462.0" y2="282.0" class="ax" />
+<line x1="58.0" y1="34.0" x2="58.0" y2="282.0" class="ax" />
+<line x1="58.0" y1="282.0" x2="58.0" y2="287.0" class="ax" />
+<text x="58.0" y="303.0" class="lab" text-anchor="middle">5</text>
+<line x1="115.7" y1="282.0" x2="115.7" y2="287.0" class="ax" />
+<text x="115.7" y="303.0" class="lab" text-anchor="middle">6</text>
+<line x1="173.4" y1="282.0" x2="173.4" y2="287.0" class="ax" />
+<text x="173.4" y="303.0" class="lab" text-anchor="middle">7</text>
+<line x1="231.1" y1="282.0" x2="231.1" y2="287.0" class="ax" />
+<text x="231.1" y="303.0" class="lab" text-anchor="middle">8</text>
+<line x1="288.9" y1="282.0" x2="288.9" y2="287.0" class="ax" />
+<text x="288.9" y="303.0" class="lab" text-anchor="middle">9</text>
+<line x1="346.6" y1="282.0" x2="346.6" y2="287.0" class="ax" />
+<text x="346.6" y="303.0" class="lab" text-anchor="middle">10</text>
+<line x1="404.3" y1="282.0" x2="404.3" y2="287.0" class="ax" />
+<text x="404.3" y="303.0" class="lab" text-anchor="middle">11</text>
+<line x1="462.0" y1="282.0" x2="462.0" y2="287.0" class="ax" />
+<text x="462.0" y="303.0" class="lab" text-anchor="middle">12</text>
+<line x1="53.0" y1="282.0" x2="58.0" y2="282.0" class="ax" />
+<text x="49.0" y="287.0" class="lab" text-anchor="end">0</text>
+<line x1="53.0" y1="226.9" x2="58.0" y2="226.9" class="ax" />
+<text x="49.0" y="231.9" class="lab" text-anchor="end">20</text>
+<line x1="53.0" y1="171.8" x2="58.0" y2="171.8" class="ax" />
+<text x="49.0" y="176.8" class="lab" text-anchor="end">40</text>
+<line x1="53.0" y1="116.7" x2="58.0" y2="116.7" class="ax" />
+<text x="49.0" y="121.7" class="lab" text-anchor="end">60</text>
+<line x1="53.0" y1="61.6" x2="58.0" y2="61.6" class="ax" />
+<text x="49.0" y="66.6" class="lab" text-anchor="end">80</text>
+<text x="462.0" y="324.0" class="" text-anchor="end">t (s)</text>
+<text x="6.0" y="18.0" class="" text-anchor="start">w (mm)</text>
+<line x1="58.0" y1="217.5" x2="462.0" y2="217.5" class="pl" />
+<text x="401.4" y="211.7" class="p" text-anchor="end">bar: 2a = 23.4</text>
+<line x1="210.9" y1="282.0" x2="210.9" y2="50.5" class="guide" />
+<text x="205.2" y="100.1" class="lab" text-anchor="end">told to open</text>
+<polyline points="58.0,61.8 60.9,61.8 63.8,67.4 66.7,79.6 69.5,96.2 72.4,115.2 75.3,135.5 78.2,156.5 81.1,171.6 84.0,186.7 86.9,203.2 89.7,211.8 92.6,210.9 95.5,210.9 98.4,211.0 101.3,211.1 104.2,211.1 107.1,211.1 109.9,211.1 112.8,211.1 115.7,211.2 118.6,211.2 121.5,211.2 124.4,211.0 127.3,210.9 130.1,211.1 133.0,211.3 135.9,211.5 138.8,211.8 141.7,211.9 144.6,212.1 147.5,212.2 150.3,212.4 153.2,212.5 156.1,212.7 159.0,213.6 161.9,213.7 164.8,214.6 167.7,215.2 170.5,214.4 173.4,213.0 176.3,212.0 179.2,211.0 182.1,209.8 185.0,208.9 187.9,208.2 190.7,207.0 193.6,206.7 196.5,206.6 199.4,206.1 202.3,205.8 205.2,205.9 208.1,206.1 210.9,206.2 213.8,206.0 216.7,205.7 219.6,202.2 222.5,195.4 225.4,185.9 228.3,174.0 231.1,158.2 234.0,139.7 236.9,119.6 239.8,98.7 242.7,84.8 245.6,77.0 248.5,72.6 251.3,70.2 254.2,68.8 257.1,68.1 260.0,67.6 262.9,67.3 265.8,67.1 268.7,66.8 271.5,66.6 274.4,66.4 277.3,66.2 280.2,66.0 283.1,65.8 286.0,65.6 288.9,65.4 291.7,65.3 294.6,65.1 297.5,65.0 300.4,64.8 303.3,64.7 306.2,64.5 309.1,64.4 311.9,64.3 314.8,64.2 317.7,64.1 320.6,64.0 323.5,63.8 326.4,63.7 329.3,63.6 332.1,63.5 335.0,63.5 337.9,63.4 340.8,63.3 343.7,63.2 346.6,63.2 349.5,63.2 352.3,63.3 355.2,63.3 358.1,63.3 361.0,63.4 363.9,63.4 366.8,63.5 369.7,63.5 372.5,63.5 375.4,63.6 378.3,63.6 381.2,63.6 384.1,63.7 387.0,63.7 389.9,63.7 392.7,63.8 395.6,63.8 398.5,63.8 401.4,63.8 404.3,63.9 407.2,63.9 410.1,63.9 412.9,63.9 415.8,63.9 418.7,64.0 421.6,64.0 424.5,64.0 427.4,64.0 430.3,64.0 433.1,64.0 436.0,64.0 438.9,64.1 441.8,64.1 444.7,64.4 447.6,64.9 450.5,64.5 453.3,64.3 456.2,64.4 459.1,64.3 462.0,64.3" class="vs"/>
+<polyline points="58.0,61.8 60.9,61.8 63.8,67.4 66.7,79.7 69.5,96.2 72.4,115.2 75.3,135.5 78.2,156.5 81.1,178.0 84.0,199.8 86.9,216.8 89.7,221.5 92.6,221.9 95.5,222.5 98.4,222.6 101.3,222.6 104.2,222.6 107.1,222.7 109.9,222.7 112.8,222.7 115.7,222.7 118.6,222.9 121.5,222.9 124.4,223.0 127.3,223.2 130.1,223.3 133.0,223.6 135.9,223.7 138.8,223.9 141.7,224.1 144.6,225.6 147.5,236.0 150.3,238.6 153.2,236.8 156.1,236.6 159.0,237.2 161.9,238.5 164.8,240.7 167.7,241.8 170.5,241.9 173.4,240.9 176.3,239.7 179.2,239.1 182.1,239.8 185.0,240.5 187.9,241.1 190.7,240.1 193.6,238.7 196.5,237.6 199.4,236.5 202.3,235.5 205.2,235.1 208.1,234.9 210.9,234.7 213.8,234.4 216.7,234.2 219.6,234.1 222.5,233.9 225.4,233.8 228.3,233.8 231.1,233.7 234.0,233.7 236.9,233.6 239.8,233.5 242.7,233.4 245.6,233.2 248.5,233.0 251.3,232.8 254.2,232.7 257.1,232.6 260.0,232.4 262.9,232.2 265.8,232.1 268.7,231.8 271.5,231.6 274.4,231.5 277.3,231.0 280.2,230.3 283.1,229.5 286.0,228.8 288.9,228.3 291.7,227.9 294.6,227.9 297.5,228.4 300.4,229.3 303.3,230.3 306.2,231.1 309.1,231.5 311.9,231.0 314.8,229.6 317.7,225.4 320.6,224.3 323.5,225.1 326.4,225.9 329.3,226.2 332.1,226.4 335.0,226.8 337.9,227.7 340.8,228.9 343.7,230.2 346.6,231.2 349.5,232.1 352.3,232.6 355.2,233.0 358.1,233.1 361.0,233.0 363.9,232.7 366.8,232.5 369.7,232.6 372.5,232.8 375.4,233.2 378.3,233.6 381.2,234.1 384.1,234.4 387.0,234.5 389.9,234.6 392.7,234.6 395.6,234.5 398.5,234.6 401.4,234.8 404.3,235.1 407.2,234.7 410.1,232.4 412.9,227.2 415.8,206.5 418.7,198.1 421.6,129.6 424.5,81.7 427.4,73.5 430.3,78.4 433.1,105.2 436.0,150.1 438.9,162.5 441.8,160.5 444.7,159.7 447.6,159.5 450.5,158.9 453.3,158.6 456.2,156.3 459.1,156.2 462.0,156.1" class="rs"/>
+<text x="265.8" y="56.0" class="vt" text-anchor="start">as is ◉</text>
+<text x="288.9" y="260.0" class="rt" text-anchor="start">corrected ◉</text>
+</svg>
+<figcaption>Figure 3. Opening <var>w</var> of the fingers against time [E1]. Green: as is; blue: corrected; purple line: width of the bar, 2<var>a</var>. A hand that holds the bar by its sides cannot close below the purple line. The dashed line marks 7.65 s, when the recorded commands begin to open the hand.</figcaption></figure>
+<figure>
+<svg viewBox="0 0 480 330" class="plot" role="img" aria-label="door angle against time" xmlns="http://www.w3.org/2000/svg">
+<line x1="58.0" y1="282.0" x2="462.0" y2="282.0" class="ax" />
+<line x1="58.0" y1="34.0" x2="58.0" y2="282.0" class="ax" />
+<line x1="58.0" y1="282.0" x2="58.0" y2="287.0" class="ax" />
+<text x="58.0" y="303.0" class="lab" text-anchor="middle">5</text>
+<line x1="101.9" y1="282.0" x2="101.9" y2="287.0" class="ax" />
+<text x="101.9" y="303.0" class="lab" text-anchor="middle">6</text>
+<line x1="145.8" y1="282.0" x2="145.8" y2="287.0" class="ax" />
+<text x="145.8" y="303.0" class="lab" text-anchor="middle">7</text>
+<line x1="189.7" y1="282.0" x2="189.7" y2="287.0" class="ax" />
+<text x="189.7" y="303.0" class="lab" text-anchor="middle">8</text>
+<line x1="233.7" y1="282.0" x2="233.7" y2="287.0" class="ax" />
+<text x="233.7" y="303.0" class="lab" text-anchor="middle">9</text>
+<line x1="277.6" y1="282.0" x2="277.6" y2="287.0" class="ax" />
+<text x="277.6" y="303.0" class="lab" text-anchor="middle">10</text>
+<line x1="321.5" y1="282.0" x2="321.5" y2="287.0" class="ax" />
+<text x="321.5" y="303.0" class="lab" text-anchor="middle">11</text>
+<line x1="365.4" y1="282.0" x2="365.4" y2="287.0" class="ax" />
+<text x="365.4" y="303.0" class="lab" text-anchor="middle">12</text>
+<line x1="409.3" y1="282.0" x2="409.3" y2="287.0" class="ax" />
+<text x="409.3" y="303.0" class="lab" text-anchor="middle">13</text>
+<line x1="453.2" y1="282.0" x2="453.2" y2="287.0" class="ax" />
+<text x="453.2" y="303.0" class="lab" text-anchor="middle">14</text>
+<line x1="53.0" y1="282.0" x2="58.0" y2="282.0" class="ax" />
+<text x="49.0" y="287.0" class="lab" text-anchor="end">0</text>
+<line x1="53.0" y1="199.3" x2="58.0" y2="199.3" class="ax" />
+<text x="49.0" y="204.3" class="lab" text-anchor="end">30</text>
+<line x1="53.0" y1="116.7" x2="58.0" y2="116.7" class="ax" />
+<text x="49.0" y="121.7" class="lab" text-anchor="end">60</text>
+<line x1="53.0" y1="34.0" x2="58.0" y2="34.0" class="ax" />
+<text x="49.0" y="39.0" class="lab" text-anchor="end">90</text>
+<text x="462.0" y="324.0" class="" text-anchor="end">t (s)</text>
+<text x="6.0" y="18.0" class="" text-anchor="start">θ (°)</text>
+<line x1="58.0" y1="58.8" x2="462.0" y2="58.8" class="guide" />
+<text x="62.4" y="52.8" class="lab" text-anchor="start">counts as open: 81°</text>
+<line x1="174.4" y1="282.0" x2="174.4" y2="78.1" class="guide" />
+<text x="170.0" y="100.1" class="lab" text-anchor="end">told to open</text>
+<polyline points="58.0,281.8 60.2,281.9 62.4,281.9 64.6,281.9 66.8,281.9 69.0,281.9 71.2,281.9 73.4,281.9 75.6,282.0 77.8,282.0 80.0,282.0 82.2,282.0 84.3,281.8 86.5,281.1 88.7,280.0 90.9,278.7 93.1,277.2 95.3,275.3 97.5,273.1 99.7,270.6 101.9,267.9 104.1,265.0 106.3,261.8 108.5,258.5 110.7,254.9 112.9,251.1 115.1,246.9 117.3,242.8 119.5,238.8 121.7,234.9 123.9,231.0 126.1,227.2 128.3,223.4 130.5,219.6 132.7,215.6 134.8,211.4 137.0,207.0 139.2,202.6 141.4,198.1 143.6,193.5 145.8,188.7 148.0,183.7 150.2,178.5 152.4,173.3 154.6,168.0 156.8,162.7 159.0,157.3 161.2,152.1 163.4,147.3 165.6,142.6 167.8,138.1 170.0,134.6 172.2,132.0 174.4,129.6 176.6,127.6 178.8,125.7 181.0,123.9 183.2,122.4 185.3,121.3 187.5,120.9 189.7,120.9 191.9,120.9 194.1,120.9 196.3,120.9 198.5,120.9 200.7,120.9 202.9,120.9 205.1,120.9 207.3,120.9 209.5,120.9 211.7,120.9 213.9,120.9 216.1,120.9 218.3,120.9 220.5,120.9 222.7,120.9 224.9,120.9 227.1,120.9 229.3,120.9 231.5,120.9 233.7,120.9 235.8,120.9 238.0,120.9 240.2,120.9 242.4,120.9 244.6,120.9 246.8,120.9 249.0,120.9 251.2,120.9 253.4,120.9 255.6,120.9 257.8,120.9 260.0,120.9 262.2,120.9 264.4,120.9 266.6,120.9 268.8,120.9 271.0,120.9 273.2,120.9 275.4,120.9 277.6,120.9 279.8,120.9 282.0,120.9 284.2,120.9 286.3,120.9 288.5,120.9 290.7,120.9 292.9,120.9 295.1,120.9 297.3,120.9 299.5,120.9 301.7,120.9 303.9,120.9 306.1,120.9 308.3,120.9 310.5,120.9 312.7,120.9 314.9,120.9 317.1,120.9 319.3,120.9 321.5,120.9 323.7,120.9 325.9,120.9 328.1,120.9 330.3,120.9 332.5,120.9 334.7,120.9 336.8,120.9 339.0,120.9 341.2,120.9 343.4,120.9 345.6,120.9 347.8,120.9 350.0,120.9 352.2,120.3 354.4,115.8 356.6,111.9 358.8,108.6 361.0,104.7 363.2,100.7 365.4,96.3 367.6,91.9 369.8,87.8 372.0,83.4 374.2,79.3 376.4,75.2 378.6,71.0 380.8,66.7 383.0,62.4 385.2,58.1" class="vs"/>
+<polyline points="58.0,281.8 60.2,281.9 62.4,281.9 64.6,281.9 66.8,281.9 69.0,281.9 71.2,281.9 73.4,281.9 75.6,281.9 77.8,281.9 80.0,282.0 82.2,282.0 84.3,282.0 86.5,281.5 88.7,280.5 90.9,279.2 93.1,277.8 95.3,276.0 97.5,273.8 99.7,271.3 101.9,268.6 104.1,265.6 106.3,262.4 108.5,259.1 110.7,255.5 112.9,251.6 115.1,247.4 117.3,243.3 119.5,239.2 121.7,235.2 123.9,231.2 126.1,227.4 128.3,223.5 130.5,219.7 132.7,215.7 134.8,211.4 137.0,206.9 139.2,202.3 141.4,197.7 143.6,193.1 145.8,188.4 148.0,183.5 150.2,178.4 152.4,173.2 154.6,167.9 156.8,162.5 159.0,157.4 161.2,152.7 163.4,148.5 165.6,144.3 167.8,140.4 170.0,137.6 172.2,135.5 174.4,133.6 176.6,132.0 178.8,130.6 181.0,129.3 183.2,128.1 185.3,127.2 187.5,126.5 189.7,125.9 191.9,125.4 194.1,125.0 196.3,124.7 198.5,124.2 200.7,123.6 202.9,123.0 205.1,122.4 207.3,121.8 209.5,121.1 211.7,119.9 213.9,118.4 216.1,116.7 218.3,114.8 220.5,112.8 222.7,110.9 224.9,109.1 227.1,108.0 229.3,107.8 231.5,108.6 233.7,110.6 235.8,113.4 238.0,116.9 240.2,121.3 242.4,126.7 244.6,132.9 246.8,139.5 249.0,146.6 251.2,153.7 253.4,160.0 255.6,165.9 257.8,171.1 260.0,175.3 262.2,178.3 264.4,180.5 266.6,182.5 268.8,184.7 271.0,187.1 273.2,189.2 275.4,191.1 277.6,192.9 279.8,194.7 282.0,196.7 284.2,198.9 286.3,201.3 288.5,203.9 290.7,206.5 292.9,209.1 295.1,211.5 297.3,213.7 299.5,215.8 301.7,217.5 303.9,218.8 306.1,220.0 308.3,221.0 310.5,221.9 312.7,222.8 314.9,223.7 317.1,224.4 319.3,225.0 321.5,225.5 323.7,226.1 325.9,226.9 328.1,227.4 330.3,227.4 332.5,226.3 334.7,224.6 336.8,219.4 339.0,217.5 341.2,218.7 343.4,219.5 345.6,220.4 347.8,221.5 350.0,227.3 352.2,234.1 354.4,238.0 356.6,240.0 358.8,241.2 361.0,241.6 363.2,241.1 365.4,240.6 367.6,240.2 369.8,240.6 372.0,240.7 374.2,239.6 376.4,237.6 378.6,235.1 380.8,232.0 383.0,228.8 385.2,226.6 387.3,224.2 389.5,222.3 391.7,219.9 393.9,217.5 396.1,215.0 398.3,212.5 400.5,210.1 402.7,207.8 404.9,205.8 407.1,204.2 409.3,203.1 411.5,202.4 413.7,202.8 415.9,204.5 418.1,208.8 420.3,213.3 422.5,217.4 424.7,221.2 426.9,225.1 429.1,229.1 431.3,233.6 433.5,238.8 435.7,245.0 437.8,252.4 440.0,261.5 442.2,272.7 444.4,280.0 446.6,281.3 448.8,281.9 451.0,281.9 453.2,281.9 455.4,281.9 457.6,281.9 459.8,281.9 462.0,281.9" class="rs"/>
+<text x="260.0" y="105.6" class="vt" text-anchor="start">as is ◉</text>
+<text x="303.9" y="185.6" class="rt" text-anchor="start">corrected ◉</text>
+</svg>
+<figcaption>Figure 4. Opening angle <var>θ</var> of the door against time [E1], same colours. The task counts the door as open from 81°, which is 90 % of its range of 90°.</figcaption></figure>
+<p>As is, the fingers close to 24.3 mm or more, just outside the bar's width, and are more than 40 mm apart 0.4 s after the command. Corrected, they close to 14.6 mm, and stay closer than the bar is wide for 3.5 s after the command. The corrected hand pulls the door back and it ends shut: that task fails, while the as-is run passes 81° and succeeds.</p></section>
+
+<section id="physics"><h2>4. What the real system does</h2>
+<figure>
+<svg viewBox="0 0 480 330" class="plot" role="img" aria-label="distance of the finger's inner surface from the grip plane" xmlns="http://www.w3.org/2000/svg">
+<line x1="58.0" y1="282.0" x2="462.0" y2="282.0" class="ax" />
+<line x1="58.0" y1="34.0" x2="58.0" y2="282.0" class="ax" />
+<line x1="58.0" y1="282.0" x2="58.0" y2="287.0" class="ax" />
+<text x="58.0" y="303.0" class="lab" text-anchor="middle">0</text>
+<line x1="192.7" y1="282.0" x2="192.7" y2="287.0" class="ax" />
+<text x="192.7" y="303.0" class="lab" text-anchor="middle">18</text>
+<line x1="327.3" y1="282.0" x2="327.3" y2="287.0" class="ax" />
+<text x="327.3" y="303.0" class="lab" text-anchor="middle">36</text>
+<line x1="462.0" y1="282.0" x2="462.0" y2="287.0" class="ax" />
+<text x="462.0" y="303.0" class="lab" text-anchor="middle">54</text>
+<line x1="53.0" y1="259.5" x2="58.0" y2="259.5" class="ax" />
+<text x="49.0" y="264.5" class="lab" text-anchor="end">0</text>
+<line x1="53.0" y1="203.1" x2="58.0" y2="203.1" class="ax" />
+<text x="49.0" y="208.1" class="lab" text-anchor="end">5</text>
+<line x1="53.0" y1="146.7" x2="58.0" y2="146.7" class="ax" />
+<text x="49.0" y="151.7" class="lab" text-anchor="end">10</text>
+<line x1="53.0" y1="90.4" x2="58.0" y2="90.4" class="ax" />
+<text x="49.0" y="95.4" class="lab" text-anchor="end">15</text>
+<line x1="53.0" y1="34.0" x2="58.0" y2="34.0" class="ax" />
+<text x="49.0" y="39.0" class="lab" text-anchor="end">20</text>
+<text x="462.0" y="324.0" class="" text-anchor="end">z (mm)</text>
+<text x="6.0" y="18.0" class="" text-anchor="start">s (mm)</text>
+<line x1="58.0" y1="259.5" x2="462.0" y2="259.5" class="guide" />
+<line x1="58.0" y1="127.6" x2="462.0" y2="127.6" class="pl" />
+<text x="458.3" y="121.6" class="p" text-anchor="end">half the bar: a = 11.7</text>
+<polyline points="65.5,231.2 73.0,231.9 80.4,232.9 87.9,233.6 95.4,234.4 102.9,235.2 110.4,236.0 117.9,236.8 125.3,237.6 132.8,238.4 140.3,239.2 147.8,240.0 155.3,240.6 162.7,241.3 170.2,241.9 177.7,242.4 185.2,243.0 192.7,243.7 200.1,244.2 207.6,244.8 215.1,245.5 222.6,246.0 230.1,246.6 237.6,247.3 245.0,247.8 252.5,248.4 260.0,249.0 267.5,249.6 275.0,250.2 282.4,250.8 289.9,251.5 297.4,252.0 304.9,252.6 312.4,265.1 319.9,265.1 327.3,265.1 334.8,265.1 342.3,265.1 349.8,265.1 357.3,265.1 364.7,265.1 372.2,265.1 379.7,265.1 387.2,265.1 394.7,265.1 402.1,265.1 409.6,265.1 417.1,265.1 424.6,265.1 432.1,260.7 439.6,260.8 447.0,260.5 454.5,260.1" class="vs"/>
+<polyline points="65.5,231.3 73.0,231.3 80.4,231.3 87.9,231.3 95.4,129.8 102.9,129.8 110.4,129.8 117.9,129.8 125.3,129.8 132.8,129.8 140.3,129.8 147.8,129.8 155.3,129.8 162.7,129.8 170.2,129.8 177.7,129.8 185.2,129.8 192.7,129.8 200.1,69.2 207.6,75.0 215.1,81.0 222.6,86.9 230.1,92.7 237.6,98.6 245.0,104.6 252.5,110.4 260.0,116.3 267.5,122.2 275.0,128.0 282.4,134.0 289.9,139.9 297.4,145.7 304.9,151.6 312.4,157.5 319.9,163.4 327.3,152.4 334.8,259.5 342.3,259.5 349.8,259.5 357.3,259.5 364.7,259.5 372.2,259.5 379.7,253.3 387.2,245.4 394.7,237.5 402.1,245.4 409.6,253.3 417.1,259.5 424.6,259.5 432.1,259.5 439.6,259.5 447.0,259.5 454.5,259.5" class="rs"/>
+<text x="110.4" y="221.1" class="vt" text-anchor="start">wedge, as is</text>
+<text x="245.0" y="73.5" class="rt" text-anchor="start">real shape</text>
+</svg>
+<figcaption>Figure 5. Distance <var>s</var> from the grip plane to the finger's inner surface, along the finger [E2]. Green: the simulator's wedge with its pad. Blue: the real shape, as the correction models it from the maker's drawings [S1]; the small peak at 45 mm is a groove of the pad. Purple: half the width of the bar. Where the curve lies above the purple line, a closed finger leaves room for half the bar; where it lies below, the finger touches the bar before it is closed.</figcaption></figure>
+<div class="step" id="s1">
+<p class="claim">Step 1. Along the finger there is room for this bar between the palm and the pad, in the real hand and in the simulated one.</p>
+<div class="eq"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><mi>c</mi><mo>=</mo><mo>(</mo><msub><mi>h</mi><mtext>m</mtext></msub><mo>+</mo><msub><mi>z</mi><mtext>p</mtext></msub><mo>)</mo><mo>−</mo><msub><mi>h</mi><mtext>p</mtext></msub></mrow></mtd></mtr><mtr><mtd><mrow><mi>c</mi><mo>></mo><mn>2</mn><mi>b</mi></mrow></mtd></mtr></mtable></math><span class="n">(1)</span>
+<span class="why">Measured from the flange, Figure 1(f), the pad begins at <var>h</var><sub>m</sub> + <var>z</var><sub>p</sub> and the palm ends at <var>h</var><sub>p</sub>; <var>c</var> is the difference. <var>h</var><sub>m</sub> is from the maker's description file [S2], <var>z</var><sub>p</sub> from its drawing [S1], <var>h</var><sub>p</sub> from the hand's shape [E2].</span>
+<span class="dir">Assumed: the bar lies across the fingers. If <var>c</var> &gt; 2<var>b</var> there is a depth at which no part of the bar is between the pads. The bar fits in both hands, so this room is not what separates them. Whether the fingers can close behind the bar depends on the room sideways, the hollow: steps 2 and 3.</span>
+<span class="num">Real: 58.4 + 36.0 − 66.0 = 28.4 mm. Simulator as is: 52.4 + 33.0 − 66.0 = 19.4 mm. Both are more than 2<var>b</var> = 15.4 mm. Units: mm.</span>
+</div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li>The fingertip covers the last 18 mm of a finger 54 mm long, so it begins at 54 − 18 = 36 mm (the simulator's finger is 53.9 mm long). <span class="r">(drawing, Figure 5.6 of [S1])</span></li><li><var>h</var><sub>m</sub> = 58.4 mm. <span class="r">([S2], joint origin 0.0584 m)</span></li><li><var>h</var><sub>p</sub> = 66.0 mm. <span class="r">(the hand's collision shape [E2])</span></li><li><var>c</var> = 58.4 + 36.0 − 66.0 = 28.4 mm. <span class="r">(subtract; as is 52.4 + 33.0 − 66.0 = 19.4 mm)</span></li><li>A check: from palm to fingertip this gives 58.4 + 53.9 − 66.0 = 46.3 mm, and 40.3 mm as is. In the maker's drawing of the whole hand, 326 pixels are 127 mm and the finger sticks out by 120 pixels: 120/326 × 127 = 47 mm, which agrees with 46.3 mm to the accuracy of the drawing and not with 40.3 mm. <span class="r">(measured on Figure 5.2 of [S1])</span></li></ol></details>
+</div>
+<div class="step" id="s2">
+<p class="claim">Step 2. The fingers stop where the bar first touches them; with the bar in the hollow they close almost completely.</p>
+<div class="eq"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><mi>w</mi><mo>=</mo><mn>2</mn><mo>(</mo><mi>a</mi><mo>−</mo><msub><mi>s</mi><mtext>min</mtext></msub><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mrow><mi>w</mi><mo>=</mo><mn>0</mn><mtext>&#160;if&#160;</mtext><msub><mi>s</mi><mtext>min</mtext></msub><mo>≥</mo><mi>a</mi></mrow></mtd></mtr></mtable></math><span class="n">(2)</span>
+<span class="why">Figure 1(c): a finger whose tip is <var>w</var>/2 from the middle has its inner surface at <var>w</var>/2 + <var>s</var>. It touches the bar where this equals <var>a</var>, first at the depth where <var>s</var> is smallest. <var>s</var><sub>min</sub> is the smallest <var>s</var> for <var>z</var> between <var>L</var> − <var>u</var> − <var>b</var> and <var>L</var> − <var>u</var> + <var>b</var>, the depth range of the bar. If the room beside the finger is as wide as half the bar, nothing stops the fingers and they meet: <var>w</var> = 0.</span>
+<span class="dir">Assumed: the bar is centred and straight across the fingers, as in the test of Figure 6, and both are rigid. In the run it leans and lies off centre, which (2b) adds.</span>
+<span class="num">Real shape, <var>u</var> = 31.9 mm: the bar spans <var>z</var> = 14.3 to 29.7 mm, <var>s</var><sub>min</sub> = 11.3 mm, <var>w</var> = 2 × (11.7 − 11.3) = 0.8 mm. If the bar lies between the pads instead, <var>s</var><sub>min</sub> = 0 (Figure 5, beyond 36 mm) and <var>w</var> = 23.4 mm. Units: mm.</span>
+</div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li>Middle of the bar: <var>z</var> = <var>L</var> − <var>u</var> = 53.9 − 31.9 = 22.0 mm. <span class="r">(Figure 1(b), (c))</span></li><li>Its range: 22.0 ± 7.7 mm, that is 14.3 to 29.7 mm. <span class="r">(half depth <var>b</var>)</span></li><li>The real finger has <var>s</var> = 11.5 mm up to <var>z</var> = 18 mm. There <var>s</var> jumps to 17.4 mm and then falls along a straight line to 8.0 mm at 36 mm: <var>s</var> = 17.4 − (<var>z</var> − 18) × 9.4/18. <span class="r">(Figure 5)</span></li><li>At the far side of the bar, 29.7 mm, this is 17.4 − 11.7 × 9.4/18 = 11.3 mm, less than 11.5 mm, so <var>s</var><sub>min</sub> = 11.3 mm. <span class="r">(insert)</span></li><li>Touching: <var>w</var>/2 + <var>s</var><sub>min</sub> = <var>a</var>, so <var>w</var> = 2(<var>a</var> − <var>s</var><sub>min</sub>). <span class="r">(solve for the opening)</span></li><li>The opening cannot be negative: if the hollow is deeper than the bar is wide, the fingertips meet. <span class="r">(two solid fingers)</span></li></ol></details>
+</div>
+<div class="step" id="s2b">
+<p class="claim">Step 2b. In the run the bar leans and lies off centre, so finger 2 touches it earlier and the fingers stop at 14.6 mm, still well below the bar's width.</p>
+<div class="eq"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><mi>w</mi><mo>=</mo><mn>2</mn><mo>(</mo><mi>a</mi><mo>+</mo><mi>e</mi><mo>−</mo><msub><mi>s</mi><mtext>edge</mtext></msub><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mrow><msub><mi>z</mi><mtext>edge</mtext></msub><mo>=</mo><mi>L</mi><mo>−</mo><mi>u</mi><mo>+</mo><mi>d</mi><mtext>&#160;tan&#160;</mtext><mi>φ</mi><mo>+</mo><mi>b</mi><mo>/</mo><mtext>&#160;cos&#160;</mtext><mi>φ</mi></mrow></mtd></mtr></mtable></math><span class="n">(2b)</span>
+<span class="why">First line: as (2), but the middle of the bar lies <var>e</var> nearer to finger 2, Figure 1(b), so its side is <var>a</var> + <var>e</var> from the grip plane. Second line, Figure 1(g): the lean brings the bar nearest to the fingers' end at the edge of the finger, <var>d</var> from its middle; there its axis lies <var>d</var> tan <var>φ</var> deeper (right triangle with the side <var>d</var> and the angle <var>φ</var>). Its side is <var>b</var> from the axis measured square to the bar, hence <var>b</var>/cos <var>φ</var> measured along the finger.</span>
+<span class="dir">Assumed: the real shape, and a bar that touches on the oblique part of finger 2, where <var>s</var> falls toward the fingertip; so the deepest point of the bar touches first. The lean moves the bar along the finger; it does not make it wider in the closing direction.</span>
+<span class="num"><var>z</var><sub>edge</sub> = 53.9 − 31.9 + 9.1 × tan 23.4° + 7.7/cos 23.4° = 34.4 mm, <var>s</var><sub>edge</sub> = 8.84 mm, <var>w</var> = 2 × (11.7 + 4.45 − 8.84) = 14.6 mm. The run has 14.6 mm and a single contact, on finger 2 at <var>z</var> = 34.4 mm, 9.1 mm from its middle <span class="meas">◉</span> [E1]. Units: mm.</span>
+</div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li>9.1 × tan 23.4° = 3.9 mm and 7.7/cos 23.4° = 8.4 mm. <span class="r">(Figure 1(g))</span></li><li><var>z</var><sub>edge</sub> = 22.0 + 3.9 + 8.4 = 34.4 mm, with unrounded terms. <span class="r">(add)</span></li><li><var>s</var><sub>edge</sub> = 17.4 − (34.4 − 18) × 9.4/18 = 8.84 mm. <span class="r">(the straight line of step 2)</span></li><li>Finger 2 has its surface at <var>w</var>/2 + <var>s</var><sub>edge</sub> from the grip plane and the bar its side at <var>a</var> + <var>e</var>. They touch when these are equal: <var>w</var> = 2(<var>a</var> + <var>e</var> − <var>s</var><sub>edge</sub>). <span class="r">(solve for the opening)</span></li><li>Without the offset it would be 2 × (11.7 − 8.84) = 5.7 mm: lean and offset both matter. <span class="r">(insert)</span></li><li>From 6.6 to 7.3 s, (2b) agrees with the run within 2.1 mm. <span class="r">([E1])</span></li></ol></details>
+</div>
+</section>
+
+<section id="algorithm"><h2>5. What the simulator computes</h2>
+<figure><pre>&lt;body name="leftfinger" pos="0 0 0.0524" ...&gt;
+  ...
+  &lt;geom type="mesh" mesh="finger"
+        name="finger1_collision" .../&gt;
+  &lt;body name="finger_joint1_tip" pos="0 0.0085 0.056"&gt;
+    &lt;geom type="box" size="0.008 0.004 0.008"
+          pos="0 -0.005 -0.015"
+          name="finger1_pad_collision" .../&gt;</pre>
+<figcaption>Listing 1. The finger in robosuite's panda_gripper.xml (lines 28 to 35, shortened and re-wrapped) [E3]. Lengths are in metres; the three numbers of a position are across the finger, toward the other finger, and along the finger; a box is given by its half sides. A “geom” is a shape used for drawing or for contact, a “body” a rigid part. The first line is the mount, 52.4 mm from the flange. The mesh “finger” is a surface of 32 triangles that encloses a solid wedge. The box is the pad: 56 − 15 − 8 = 33 mm to 49 mm along the finger.</figcaption></figure>
+<div class="scroll"><table><thead><tr><th>Part of the finger</th><th>Simulator</th><th>Real hand</th><th>Source</th></tr></thead><tbody><tr><td>Inner side behind the pad</td><td>filled: <var>s</var> ≤ 2.5 mm</td><td>hollow: <var>s</var> up to 17 mm</td><td>[E2], [S1]</td></tr><tr><td>Pad along the finger</td><td>33 to 49 mm, flat</td><td>36 to 54 mm, with two crossed grooves 1.95 mm deep</td><td>[E2], [S1]</td></tr><tr><td>Mount, from the flange</td><td>52.4 mm</td><td>58.4 mm</td><td>[E3], [S2]</td></tr></tbody></table></div>
+<div class="step" id="s3">
+<p class="claim">Step 3. The wedge touches the bar at every depth the palm allows, so the simulated fingers can never close behind it.</p>
+<div class="eq"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><msub><mi>s</mi><mtext>min</mtext></msub><mo>≤</mo><mn>2.5</mn><mtext>&#160;mm&#160;</mtext><mo><</mo><mi>a</mi></mrow></mtd></mtr><mtr><mtd><mrow><mo>⇒</mo><mi>w</mi><mo>≥</mo><mn>2</mn><mo>(</mo><mi>a</mi><mo>−</mo><mn>2.5</mn><mtext>&#160;mm&#160;</mtext><mo>)</mo></mrow></mtd></mtr></mtable></math><span class="n">(3)</span>
+<span class="why">Figure 5: on the wedge <var>s</var> is nowhere more than 2.5 mm; insert this in (2). A negative <var>s</var> means that the surface lies beyond the grip plane: the pads stick out by 0.5 mm.</span>
+<span class="dir">Follows for every <var>u</var>: <var>w</var> is at most 5 mm below the bar's width. For any bar wider than 2 × 2.5 = 5 mm the opening is above zero, so the fingertips cannot meet behind it.</span>
+<span class="num">2 × (11.7 − 2.5) = 18.4 mm at the very least. At <var>u</var> = 23.8 mm the pad touches, <var>s</var><sub>min</sub> = −0.5 mm, and (2) gives <var>w</var> = 24.4 mm; the run has 24.3 mm <span class="meas">◉</span>. The lean changes nothing here, because the pad is flat.</span>
+</div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li>The wedge's inner side runs from <var>s</var> = 2.5 mm at the mount to −0.1 mm near the end; the pad stands at −0.5 mm. <span class="r">(Figure 5)</span></li><li>So <var>s</var><sub>min</sub> ≤ 2.5 mm for every depth of the bar. <span class="r">(largest value of the green curve)</span></li><li><var>w</var> = 2(<var>a</var> − <var>s</var><sub>min</sub>) ≥ 2(<var>a</var> − 2.5 mm). <span class="r">(eq. (2))</span></li><li>At <var>u</var> = 23.8 mm the bar spans <var>z</var> = 22.4 to 37.8 mm. It overlaps the pad from 33.0 to 37.8 mm, so <var>s</var><sub>min</sub> = −0.5 mm. <span class="r">(Figure 1(a))</span></li><li><var>w</var> = 2 × (11.7 + 0.5) = 24.4 mm. <span class="r">(arithmetic)</span></li></ol></details>
+<details class="bg"><summary>Background: the shape a simulator sees</summary><p>A simulated body has two shapes. One is drawn on the screen; the other, usually simpler, decides what it touches. MuJoCo's contact shapes must be convex, which means without hollows, so a bent part has to be built from several convex pieces fixed to one body, as its documentation says [S4]. robosuite draws the bent finger but gives the contact calculation a single wedge.</p></details>
+</div>
+</section>
+
+<section id="gap"><h2>6. Where they part ways</h2>
+<figure>
+<svg viewBox="0 0 480 330" class="plot" role="img" aria-label="opening at which the fingers stop against depth of the bar" xmlns="http://www.w3.org/2000/svg">
+<line x1="58.0" y1="282.0" x2="462.0" y2="282.0" class="ax" />
+<line x1="58.0" y1="34.0" x2="58.0" y2="282.0" class="ax" />
+<line x1="58.0" y1="282.0" x2="58.0" y2="287.0" class="ax" />
+<text x="58.0" y="303.0" class="lab" text-anchor="middle">0</text>
+<line x1="159.0" y1="282.0" x2="159.0" y2="287.0" class="ax" />
+<text x="159.0" y="303.0" class="lab" text-anchor="middle">10</text>
+<line x1="260.0" y1="282.0" x2="260.0" y2="287.0" class="ax" />
+<text x="260.0" y="303.0" class="lab" text-anchor="middle">20</text>
+<line x1="361.0" y1="282.0" x2="361.0" y2="287.0" class="ax" />
+<text x="361.0" y="303.0" class="lab" text-anchor="middle">30</text>
+<line x1="462.0" y1="282.0" x2="462.0" y2="287.0" class="ax" />
+<text x="462.0" y="303.0" class="lab" text-anchor="middle">40</text>
+<line x1="53.0" y1="282.0" x2="58.0" y2="282.0" class="ax" />
+<text x="49.0" y="287.0" class="lab" text-anchor="end">0</text>
+<line x1="53.0" y1="199.3" x2="58.0" y2="199.3" class="ax" />
+<text x="49.0" y="204.3" class="lab" text-anchor="end">10</text>
+<line x1="53.0" y1="116.7" x2="58.0" y2="116.7" class="ax" />
+<text x="49.0" y="121.7" class="lab" text-anchor="end">20</text>
+<line x1="53.0" y1="34.0" x2="58.0" y2="34.0" class="ax" />
+<text x="49.0" y="39.0" class="lab" text-anchor="end">30</text>
+<text x="462.0" y="324.0" class="" text-anchor="end">u (mm)</text>
+<text x="6.0" y="18.0" class="" text-anchor="start">w (mm)</text>
+<polyline points="98.4,80.3 108.5,80.3 118.6,80.3 128.7,80.3 138.8,80.3 148.9,80.3 159.0,80.3 169.1,80.3 179.2,80.3 189.3,80.3 199.4,80.3 209.5,80.3 219.6,80.3 229.7,80.3 239.8,80.3 249.9,80.3 260.0,80.3 270.1,80.3 280.2,80.3 290.3,80.3 300.4,80.3 310.5,80.3 320.6,80.3 330.7,80.3 340.8,80.3 350.9,96.7 361.0,97.8 371.1,98.9 381.2,99.9" class="vs"/>
+<circle cx="98.4" cy="80.7" r="3.6" class="vd" />
+<circle cx="118.6" cy="80.7" r="3.6" class="vd" />
+<circle cx="138.8" cy="80.7" r="3.6" class="vd" />
+<circle cx="159.0" cy="80.7" r="3.6" class="vd" />
+<circle cx="179.2" cy="80.7" r="3.6" class="vd" />
+<circle cx="199.4" cy="80.7" r="3.6" class="vd" />
+<circle cx="219.6" cy="80.7" r="3.6" class="vd" />
+<circle cx="239.8" cy="80.7" r="3.6" class="vd" />
+<circle cx="260.0" cy="80.7" r="3.6" class="vd" />
+<circle cx="280.2" cy="80.7" r="3.6" class="vd" />
+<circle cx="300.4" cy="80.7" r="3.6" class="vd" />
+<circle cx="320.6" cy="80.7" r="3.6" class="vd" />
+<circle cx="340.8" cy="92.7" r="3.6" class="vd" />
+<circle cx="361.0" cy="96.0" r="3.6" class="vd" />
+<circle cx="381.2" cy="98.3" r="3.6" class="vd" />
+<line x1="387.3" y1="282.0" x2="387.3" y2="255.5" class="guide" />
+<polyline points="98.4,88.6 108.5,88.6 118.6,88.6 128.7,88.6 138.8,88.6 148.9,88.6 159.0,88.6 169.1,88.6 179.2,88.6 189.3,88.6 199.4,88.6 209.5,88.6 219.6,88.6 229.7,88.6 239.8,88.6 249.9,88.6 260.0,88.6 270.1,88.6 280.2,88.6 290.3,88.6 300.4,88.6 310.5,88.6 320.6,224.3 330.7,232.9 340.8,241.6 350.9,250.2 361.0,258.9 371.1,267.5 381.2,276.0 391.3,278.7 401.4,278.7 411.5,278.7 421.6,278.7 431.7,278.7 441.8,278.7" class="rs"/>
+<circle cx="98.4" cy="88.7" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="118.6" cy="88.7" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="138.8" cy="88.7" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="159.0" cy="88.7" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="179.2" cy="88.7" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="199.4" cy="89.0" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="219.6" cy="89.0" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="239.8" cy="89.0" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="260.0" cy="89.0" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="280.2" cy="89.0" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="300.4" cy="89.0" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="320.6" cy="225.3" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="340.8" cy="242.2" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="361.0" cy="259.2" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="381.2" cy="274.0" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="401.4" cy="274.0" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="421.6" cy="274.0" r="3.6" class="" style="fill:var(--ref)"/>
+<circle cx="441.8" cy="274.0" r="3.6" class="" style="fill:var(--ref)"/>
+<line x1="447.9" y1="282.0" x2="447.9" y2="207.6" class="guide" />
+<text x="88.3" y="67.1" class="vt" text-anchor="start">wedge: always stopped by the bar</text>
+<text x="306.5" y="182.8" class="rt" text-anchor="end">real shape:</text>
+<text x="306.5" y="210.9" class="rt" text-anchor="end">closes behind it</text>
+</svg>
+<figcaption>Figure 6. The gripper alone, without arm or door, closing on a fixed bar like the handle, for several depths <var>u</var> [E2]. Dots: simulated, green as is, blue corrected; lines: eq. (2) [E2]. The short dashed lines mark the depth at which the bar's near side, 7.7 mm from its middle, touches the palm: 40.3 − 7.7 = 32.6 mm as is, 46.3 − 7.7 = 38.6 mm corrected, from the palm-to-fingertip lengths of step 1. Dots of the corrected hand near 1 mm, where (2) gives 0.4 to 0.7 mm: friction in the finger joints stops them just before.</figcaption></figure>
+<p>No controller and no recorded motion take part in this test. Beyond 25.6 mm (derived in step 5) the two fingers do different things: the wedge stops at an opening of 22 mm or more, the real shape closes behind the bar to 7 mm or less. In the run the bar sits at 31.9 mm.</p><div class="step" id="s4">
+<p class="claim">Step 4. A bar held by its sides is free after a small opening; a bar behind the fingertips is free only after an opening wider than the bar.</p>
+<div class="eq"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><mtext>&#160;sides&#160;</mtext><mo>:</mo><mi>w</mi><mo>></mo><mn>2</mn><mi>a</mi><mo>+</mo><mn>1</mn><mtext>&#160;mm&#160;</mtext></mrow></mtd></mtr><mtr><mtd><mrow><mtext>&#160;behind&#160;</mtext><mo>:</mo><mi>w</mi><mo>></mo><mn>2</mn><mi>a</mi><mtext>&#160;and&#160;</mtext><msub><mi>Q</mi><mtext>o</mtext></msub><mo>></mo><mi>μ</mi><mi>N</mi></mrow></mtd></mtr></mtable></math><span class="n">(4)</span>
+<span class="why">Held by its sides, the bar is let go as soon as the pads, which stick out 0.5 mm from each finger, leave it. Behind the tips, the finger must first slide out along the bar while the bar presses on its back with <var>N</var>: Figure 1(d), friction at most <var>μ</var><var>N</var> against the motor's <var>Q</var><sub>o</sub>.</span>
+<span class="dir">Assumed for the second line: the bar lies flat against the back of the fingertip. If <var>Q</var><sub>o</sub> &lt; <var>μ</var><var>N</var> the finger stays, whatever the command. In the run finger 2 is held this way; finger 1 (not drawn in (d)) cannot move outward because its outer side already presses on the door panel.</span>
+<span class="num">Simulator: <var>Q</var><sub>o</sub>/<var>μ</var> = 20 N / 2 = 10 N is the largest <var>N</var> on one finger against which it opens. For the real hand the manual gives no opening force; taken equal to its largest closing force, 35 N for each finger, and with <var>μ</var> = 0.85, the limit is 35/0.85 = 41 N. At 8.1 s the run has 588 N <span class="meas">◉</span>, all of it on finger 2, because the arm keeps pulling along its recorded path; 520 N of it act on the back of the fingertip and the rest on the inner side of the hollow. Finger 1 does not touch the handle; it presses on the door panel with 514 N <span class="meas">◉</span> [E1].</span>
+</div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li>Forces on finger 2 along its sliding direction: <var>Q</var><sub>o</sub> outward, friction inward. <span class="r">(Figure 1(d))</span></li><li>Friction at rest takes any value up to <var>μ</var><var>N</var>. <span class="r">(Coulomb's law)</span></li><li>The finger moves only if <var>Q</var><sub>o</sub> &gt; <var>μ</var><var>N</var>, that is <var>N</var> &lt; <var>Q</var><sub>o</sub>/<var>μ</var>. <span class="r">(Newton's second law at rest)</span></li><li>20/2 = 10 N; 35/0.85 = 41 N. <span class="r">(arithmetic)</span></li><li>The pair of fingers squeezes with the manual's 30 to 70 N; each motor side is taken as half of it, 15 to 35 N. <span class="r">(reading of [S1]; the manual could also mean 30 to 70 N for each finger. Section 7 tests that reading, which makes opening easier: 70/0.85 = 82 N, still far below 588 N)</span></li></ol></details>
+<details class="bg"><summary>Background: friction at rest</summary><p>Dry friction at rest is not a fixed push. It takes whatever value prevents motion, up to a limit: the friction coefficient times the force that presses the surfaces together. The harder a hook is pulled, the harder it is to slide it off sideways.</p></details>
+</div>
+</section>
+
+<section id="alternatives"><h2>7. Other explanations, and how each was ruled out</h2>
+<div class="scroll"><table><thead><tr><th>Alternative</th><th>What we would see if it were true</th><th>Test</th><th>Result</th></tr></thead><tbody><tr><td>Intended or documented behaviour</td><td>a stated reason for the wedge or for the mount at 52.4 mm</td><td>None in robosuite's documentation, issues or history; both values date from the first Panda model (February 2020) [S5]. On the screen robosuite shows the bent finger, not the wedge used for contact. MuJoCo's documentation asks for several convex pieces [S4].</td><td>refuted</td></tr><tr><td>An artefact of this scene's recorded motion or control</td><td>no difference without them</td><td>Gripper alone, no arm, no recording: at 26 mm depth 24.4 mm as is, 6.9 mm with the real shape (Figure 6) [E2].</td><td>refuted</td></tr><tr><td>The real hand would do the same</td><td>a real finger without a hollow</td><td>The maker's drawing shows the bend [S1], and the maker's own contact model of the finger consists of separate boxes, one named “diagonal finger” [S2]. The widely used model [S3] does fill part of the hollow, because it takes the whole metal finger as one shape without hollows; even with such a finger and the real tip and mount, 6 of 26 results change in a test by the Judge (the independent reviewer of this case), harmless 2 of 52 [E7].</td><td>refuted</td></tr><tr><td>The changed results come from an error of our correction</td><td>they vanish with another model of the real finger</td><td>The maker's own boxes instead of our pieces: 5 of 26 results change; a fingertip without grooves: 5 of 26 [E5].</td><td>refuted</td></tr><tr><td>The simulated grip is too weak or too sticky</td><td>with a realistic grip nothing changes</td><td>Real force and friction 0.85 on the pads: 5 of 26 at 30 N and 7 of 26 at 70 N; harmless 1 of 52 and 0 of 52 [E6].</td><td>refuted</td></tr><tr><td>Corrections already proposed to robosuite remove it</td><td>the fingers close alike once they are applied</td><td>Both leave the wedge. With 893 the gripper alone still stops at 24.3 mm at 26 mm depth, and at 6.3 mm with the real shape [E2]. Changed results with proposal 892 (the two fingers always move together): 6 of 26, harmless 0 of 52; with 893 (more resistance to motion in the finger joints, so they move more slowly, and a delay of each command): 3 of 26, harmless 3 of 52, and over 52 episodes 6 of 52, harmless 5 of 104: too few to decide (Section 9) [E6].</td><td>refuted</td></tr></tbody></table></div>
+<p>An episode is one kitchen with its recorded motion. Each is run with and without the correction; “8 of 26” means that 8 of 26 episodes changed between success and failure. There are two harmless changes, explained in Section 8, so their counts are out of twice as many runs; each row repeats them under its own conditions.</p></section>
+
+<section id="fix"><h2>8. The correction and why it works</h2>
+<figure><pre>&lt;body name="leftfinger" pos="0 0 0.0584" ...&gt;
+  ...
+  &lt;geom mesh="finger_body0" .../&gt;  foot
+  &lt;geom mesh="finger_body1" .../&gt;  root
+  &lt;geom mesh="finger_body2" .../&gt;  oblique part
+  &lt;geom mesh="finger_body3" .../&gt;  fingertip's seat
+  &lt;body name="finger_joint1_tip" ...&gt;
+    &lt;geom mesh="finger_tip0" .../&gt;  fingertip
+    ... finger_tip1 to finger_tip4     its four faces</pre>
+<figcaption>Listing 2. The demonstration correction, shortened, with remarks at the right [E4]. Nine convex pieces for each finger replace the wedge and the box; their corners follow the maker's drawings [S1]. The mount moves to 58.4 mm [S2]. The recording lists, for every moment, where one point between the fingertips must be and whether the hand is to open or close. This point moves out by the same 6 mm, as the fingertips do, so the arm is steered with the fingertips at the same place as before. Friction, softness, mass and motors are unchanged.</figcaption></figure>
+<div class="step" id="s5">
+<p class="claim">Step 5. With the real shape the same bar lies beside the hollow, and the fingertips pass behind it.</p>
+<div class="eq"><math display="block"><mtable columnalign="left"><mtr><mtd><mrow><mi>u</mi><mo>></mo><mi>L</mi><mo>+</mo><mi>b</mi><mo>−</mo><msub><mi>z</mi><mtext>p</mtext></msub></mrow></mtd></mtr><mtr><mtd><mrow><mo>⇒</mo><mtext>&#160;bar&#160;</mtext><mtext>&#160;behind&#160;</mtext><mtext>&#160;the&#160;</mtext><mtext>&#160;pads&#160;</mtext></mrow></mtd></mtr></mtable></math><span class="n">(5)</span>
+<span class="why">The bar's side nearer the fingertips is at <var>z</var> = <var>L</var> − <var>u</var> + <var>b</var>; it is behind the pad if this is less than <var>z</var><sub>p</sub>, Figure 1(c).</span>
+<span class="dir">Follows: for these depths the pads cannot hold the bar by its sides. With the hollow of Figure 5 they then close behind it, by (2); with the wedge they cannot, by (3).</span>
+<span class="num">Corrected: 53.9 + 7.7 − 36.0 = 25.6 mm, and <var>u</var> = 31.9 mm <span class="meas">◉</span> is larger. With the lean the bar reaches <var>z</var><sub>edge</sub> = 34.4 mm at the edge of the finger, by (2b), which is still before the pad at 36.0 mm. As is: 53.9 + 7.7 − 33.0 = 28.6 mm, and <var>u</var> = 23.8 mm <span class="meas">◉</span> is smaller: pads and bar overlap by 4.8 mm.</span>
+</div>
+<details class="steps"><summary>Show every step</summary><ol class="lines"><li>Side of the bar nearer the fingertips: <var>L</var> − <var>u</var> + <var>b</var>. <span class="r">(Figure 1(b), (c))</span></li><li>Behind the pad: <var>L</var> − <var>u</var> + <var>b</var> &lt; <var>z</var><sub>p</sub>. <span class="r">(definition of <var>z</var><sub>p</sub>)</span></li><li>Solve for <var>u</var>: <var>u</var> &gt; <var>L</var> + <var>b</var> − <var>z</var><sub>p</sub>. <span class="r">(algebra)</span></li><li>As is, overlap with the pad: 53.9 − 23.8 + 7.7 − 33.0 = 4.8 mm. <span class="r">(arithmetic)</span></li></ol></details>
+</div>
+<div class="scroll"><table><thead><tr><th>Episodes</th><th>Results that change with the correction</th><th>Results that change with a harmless change</th></tr></thead><tbody><tr><td>26 not used before (kitchens 16–31 of the set “target”, 10–19 of the set “pretrain”)</td><td>8 of 26: 7 from success to failure, 1 from failure to success</td><td>0 of 52</td></tr><tr><td>52, together with the 26 on which the correction was settled</td><td>19 of 52: 17 from success to failure, 2 from failure to success</td><td>2 of 104</td></tr></tbody></table></div>
+<p>In 4 of the 8 changed episodes the corrected hand still presses on the handle 4.8 to 10 s after it is told to open, against at most 0.25 s as is: it is hooked, as in the key run [E6]. The other 4 change without such a hang: the fingers touch the handle at other places than as is, and the door then moves differently.</p><p>“Harmless” means the finger as it is, with the pad 5 % larger or smaller and the mount moved by 1 mm, which is 5 % of the 19.4 mm between palm and pad. The recordings were made by a person steering the simulated wedge fingers, and they are published to train robot programs. Such a program learns to let go of a handle by opening the hand a little, which can leave the real hand hooked.</p></section>
+
+<section id="open"><h2>9. What remains open</h2>
+<div class="scroll"><table><thead><tr><th>Open point</th><th>Bearing on the result</th></tr></thead><tbody><tr><td>The pad's friction on real handles was not found in a source; 0.85 is an estimate.</td><td>The opening of the closed fingers, eq. (2), does not depend on it.</td></tr><tr><td>The corrected run reaches at most <var>N</var> = 3836 N, at 9.82 s, later than the 588 N of Section 6, because the arm keeps following its recording while hooked. A real arm would stop first.</td><td>A stopped arm does not open the door either, so the corrected run fails in any case; the force itself is not a prediction.</td></tr><tr><td>A person who saw the real fingers would perhaps release differently.</td><td>A changed result shows that the recorded motion no longer fits the real hand, not that the task is impossible.</td></tr><tr><td>Which part matters most: the hollow. Over all 78 episodes, the Judge's 26 included, 28 of 78 results change with the full correction, 25 of 78 when everything but the mount is corrected, 20 of 78 when everything but the pad is, but only 7 of 78 when everything but the hollow is. Correcting the mount alone changes 2 of 78; the hollow alone changes 8 of 52 and the pad alone 3 of 52 (these two were run on 52 of the 78); a harmless change 4 of 156 [E5], [E7].</td><td>The missing hollow carries the changed results. Pad and mount are real errors of the same finger, but each alone changes no more than a harmless change does. They are corrected together because the hollow, the tip and the mount are dimensions of one drawing; they could also be sent separately.</td></tr><tr><td>In 4 of the 8 changed episodes the hand does not stay hooked; which detail of the contact decides them was not traced. Two of them (pretrain 18 and 19) change with almost any version of the correction.</td><td>They show that the finger's shape matters, not that the hook of step 4 caused them.</td></tr><tr><td>With proposal 893 applied, the slower fingers hold the bar of the kitchen of Section 3 (target, seed 18) by its sides in both versions (24.7 mm as is, 23.5 mm corrected at 6.9 s), and both succeed. The number of changed results is no longer clearly above that of a harmless change [E6].</td><td>The wrong shape remains, but if 893 is accepted its effect on these episodes may be small.</td></tr><tr><td>Nine pieces for each finger take more computing time than one.</td><td>To be measured for the final correction.</td></tr></tbody></table></div>
+</section>
+
+<section id="sources"><h2>Sources</h2><p><b>References</b></p><ul class="src"><li>[S1] Franka Robotics, Product Manual Franka Hand R50010/1.2/EN, https://franka.de/hubfs/Product%20Manual%20Franka%20Hand_R50010_1.2_EN.pdf: section 5.1 (continuous grasping force 30–70 N), Figure 5.2 (outer dimensions, 127 mm), section 5.2.4 (finger length 54 mm), Figure 5.6 (bent finger; fingertip on the last 18 mm), Figure 5.7 (fingertip 18 × 18 mm, grooves 1.95 mm deep, 110°).</li><li>[S2] Franka Robotics, franka_ros, franka_hand.xacro, https://github.com/frankaemika/franka_ros/blob/develop/franka_description/robots/common/franka_hand.xacro: finger joints at 0.0584 m; finger contact shape of four boxes, with the comments “screw mount”, “cartriage sledge”, “diagonal finger”, “rubber tip with which to grasp”.</li><li>[S3] MuJoCo Menagerie, franka_emika_panda/hand.xml, https://github.com/google-deepmind/mujoco_menagerie/blob/main/franka_emika_panda/hand.xml: fingers at 0.0584 m; fingertip contact shape with a groove, made of five boxes; the whole metal finger (“finger_0”) is used as one contact mesh, which MuJoCo replaces by its convex hull, so this model fills part of the hollow too.</li><li>[S4] MuJoCo documentation, Computation, “Convex decomposition”, https://mujoco.readthedocs.io/en/stable/computation/index.html: “the user must decompose it into a union of convex geoms … and attach them to the same body”.</li><li>[S5] robosuite repository, https://github.com/ARISE-Initiative/robosuite: history of panda_gripper.xml (commit 770ee4fd, 2020-02-08), documentation, issues and pull requests searched for “panda finger”, “fingertip”, “0.0584”, “gripper collision mesh”; pull requests 855, 878, 888, 892 and 893 read: none changes the finger's shape or mount.</li></ul><p><b>Evidence</b> (paths in the case directory)</p><ul class="src"><li>[E1] runs/as_is and runs/corrected (target seed 18); evidence/run_grip.json, from run_grip.py: door, opening, place of the bar, forces every 0.05 s; evidence/run_contacts.json, from run_contacts.py: lean and offset of the bar, where it touches, eq. (2b) against the run, forces on each finger at 8.1 s; evidence/key.mp4.</li><li>[E2] evidence/hand_alone.json, from hand_alone.py: the gripper alone; its shape by rays; evidence/opening_law.json, from opening_law.py: eq. (2) against that test; evidence/hand_alone_pr893.json: the same test with proposal 893.</li><li>[E3] robosuite/models/assets/grippers/panda_gripper.xml at commit 5ce6643f, lines 10, 11, 28–46.</li><li>[E4] demo.diff, written by evidence/make_diffs.py.</li><li>[E5] evidence/parts.md and evidence/franka_boxes.md: other versions of the correction, 26 episodes not used before.</li><li>[E6] evidence/flips.md, flips_pooled.md, grip30.md, grip70.md, pr892.md, pr893.md, pr893_pooled.md: the tests of changed results; evidence/run_grip_pr893.json: the key kitchen with proposal 893; evidence/flipped.md: what happened in each changed episode.</li><li>[E7] the Judge's own tests on 26 further episodes (target 32–47, pretrain 20–29): evidence/judge_flips.md, evidence/judge_parts.md, and evidence/judge_hull_body.diff (the metal finger as one convex hull); evidence/first_third_parts.md: the parts on the 26 episodes on which the correction was settled.</li></ul></section>
+</main>
+</body>
+</html>

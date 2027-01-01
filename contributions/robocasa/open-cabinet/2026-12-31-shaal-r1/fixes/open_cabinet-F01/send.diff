@@ -1,0 +1,244 @@
+diff --git a/robocasa/environments/kitchen/kitchen.py b/robocasa/environments/kitchen/kitchen.py
+index f7f5093..3db4b96 100644
+--- a/robocasa/environments/kitchen/kitchen.py
++++ b/robocasa/environments/kitchen/kitchen.py
+@@ -639,6 +639,12 @@ class Kitchen(ManipulationEnv, metaclass=KitchenEnvMeta):
+             enable_multiccd=True,
+             enable_sleeping_islands=False,
+         )
++        # the task merges only the bodies and assets of its objects: add the door springs
++        # and the door/carcass contact exclusions of the cabinets
++        for fxtr in self.fixtures.values():
++            if isinstance(fxtr, Cabinet):
++                self.model.actuator.extend(fxtr.actuator)
++                self.model.contact.extend(fxtr.contact)
+ 
+     def _load_model(self, attempt_num=1):
+         """
+diff --git a/robocasa/models/assets/fixtures/cabinets/cabinet_hinge.xml b/robocasa/models/assets/fixtures/cabinets/cabinet_hinge.xml
+index 57aab60..fadb2c8 100644
+--- a/robocasa/models/assets/fixtures/cabinets/cabinet_hinge.xml
++++ b/robocasa/models/assets/fixtures/cabinets/cabinet_hinge.xml
+@@ -20,7 +20,7 @@
+         <geom pos="0.38 0 0" size="0.02 0.3 0.3" type="box" material="mat" class="cab" name="right"/>
+         <geom pos="-0.38 0 0" size="0.02 0.3 0.3" type="box" material="mat" class="cab" name="left"/>
+         <body name="hingeleftdoor" pos="-0.38 -0.32 0">
+-          <joint axis="0 0 1" name="leftdoorhinge" limited="true" range="-1.57 0" damping="2"/>
++          <joint axis="0 0 1" name="leftdoorhinge" limited="true" range="-1.57 0" damping="0.3" frictionloss="0.56"/>
+           <!-- <geom pos="0.184 -.005 0" size="0.193 0.3 0.02" type="box" material="cabinet_wood_uniform"  class="cab" name="door_left" euler="1.57 0 0"/> -->
+           <site rgba="1 0 0 0" size="0.005" pos="-0.25 -0.20 0" name="leftdoor_p1"/>
+           <site rgba="0 1 0 0" size="0.005" pos="-0.20 -0.20 0" name="leftdoor_p2"/>
+@@ -28,7 +28,7 @@
+         </body>
+         <body name="hingerightdoor" pos="0.38 -0.32 0">
+           <!-- <site rgba="1 1 1 1" size="0.2" pos="0.38 -0.32 0"/> -->
+-          <joint axis="0 0 1" name="rightdoorhinge" limited="true" range="0 1.57" damping="2"/>
++          <joint axis="0 0 1" name="rightdoorhinge" limited="true" range="0 1.57" damping="0.3" frictionloss="0.56"/>
+           <!-- <geom pos="-0.185 -.005 0" size="0.193 0.3 0.02" type="box" material="cabinet_wood_uniform" class="cab" name="door_right" euler="1.57 0 0"/> -->
+           <site rgba="1 0 0 0" size="0.005" pos="0.25 -0.20 0" name="rightdoor_p1"/>
+           <site rgba="0 1 0 0" size="0.005" pos="0.20 -0.20 0" name="rightdoor_p2"/>
+@@ -39,4 +39,10 @@
+       </body>
+     </body>
+   </worldbody>
++  <!-- closing spring of the hinge: 3.4 N m near shut, falling to 0 at 26 degrees open. Fitted to the force that opens a real
++       cabinet door (Jain et al., "The Complex Structure of Simple Devices", BioRob 2010). gear: the opening direction -->
++  <actuator>
++    <general name="leftdoorspring" joint="leftdoorhinge" gear="-1" gainprm="0" biastype="affine" biasprm="-4.67 10.3 0" forcerange="-3.4 0"/>
++    <general name="rightdoorspring" joint="rightdoorhinge" gear="1" gainprm="0" biastype="affine" biasprm="-4.67 10.3 0" forcerange="-3.4 0"/>
++  </actuator>
+ </mujoco>
+diff --git a/robocasa/models/assets/fixtures/cabinets/cabinet_single.xml b/robocasa/models/assets/fixtures/cabinets/cabinet_single.xml
+index 4359060..f9661f4 100644
+--- a/robocasa/models/assets/fixtures/cabinets/cabinet_single.xml
++++ b/robocasa/models/assets/fixtures/cabinets/cabinet_single.xml
+@@ -21,7 +21,7 @@
+         <geom pos="0.20 0 0" size="0.02 0.3 0.3" type="box" mass=".2" material="mat" class="cab" name="right"/>
+         <geom pos="-0.20 0 0" size="0.02 0.3 0.3" type="box" mass=".2" material="mat" class="cab" name="left"/>
+         <body name="hingedoor" pos="0.20 -0.32 0">
+-          <joint axis="0 0 1" name="doorhinge" limited="true" range="0 1.57" damping="2"/>
++          <joint axis="0 0 1" name="doorhinge" limited="true" range="0 1.57" damping="0.3" frictionloss="0.56"/>
+           <site rgba="1 0 0 0" size="0.005" pos="0.0 -0.20 0" name="door_p1"/>
+           <site rgba="0 1 0 0" size="0.005" pos="0.05 -0.20 0" name="door_p2"/>
+           <site rgba="0 0 1 0" size="0.005" pos="0.0 -0.20 0.05" name="door_p3"/>
+@@ -31,4 +31,9 @@
+       </body>
+     </body>
+   </worldbody>
++  <!-- closing spring of the hinge: 3.4 N m near shut, falling to 0 at 26 degrees open. Fitted to the force that opens a real
++       cabinet door (Jain et al., "The Complex Structure of Simple Devices", BioRob 2010). gear: the opening direction -->
++  <actuator>
++    <general name="doorspring" joint="doorhinge" gear="1" gainprm="0" biastype="affine" biasprm="-4.67 10.3 0" forcerange="-3.4 0"/>
++  </actuator>
+ </mujoco>
+diff --git a/robocasa/models/fixtures/cabinets.py b/robocasa/models/fixtures/cabinets.py
+index 268fee2..9828f26 100644
+--- a/robocasa/models/fixtures/cabinets.py
++++ b/robocasa/models/fixtures/cabinets.py
+@@ -81,6 +81,10 @@ VISUAL_MESH_PANEL_PATH_REG = {
+ }
+ 
+ 
++# kg/m^2, fibreboard of 16 to 18 mm
++DOOR_AREAL_DENSITY = 12.6
++
++
+ class Cabinet(ProcGenFixture):
+     """
+     Cabinet class. Procedurally defined with primitive geoms
+@@ -234,6 +238,8 @@ class Cabinet(ProcGenFixture):
+ 
+             door_name (str): name of the door
+ 
++        Returns:
++            ET.Element: body element of the door
+         """
+         if self.panel_type == "slab" or self.panel_type is None:
+             panel_class = SlabCabinetPanel
+@@ -277,6 +283,37 @@ class Cabinet(ProcGenFixture):
+ 
+         self.merge_assets(door)
+         parent_body.append(door_elem)
++        return door_elem
++
++    def _add_hinged_door(self, w, h, th, pos, parent_body, **kwargs):
++        """
++        Places a door that swings on a hinge. It has the weight of a wooden board and does not collide with the
++        cabinet it hangs on: a real hinge swings the door clear of it, a fixed pivot turns the door's edge into it
++
++        Args:
++            see _add_door
++        """
++        door_elem = self._add_door(w, h, th, pos, parent_body, **kwargs)
++
++        mass = DOOR_AREAL_DENSITY * w * h
++        inertia = (
++            mass / 12 * np.array([th**2 + h**2, w**2 + h**2, w**2 + th**2])
++        )
++        ET.SubElement(
++            door_elem,
++            "inertial",
++            pos=a2s(np.array(pos) - s2a(door_elem.get("pos"))),
++            mass=str(mass),
++            diaginertia=a2s(inertia),
++        )
++
++        for body in parent_body.iter("body"):
++            ET.SubElement(
++                self.contact,
++                "exclude",
++                body1=self._obj.get("name"),
++                body2=body.get("name"),
++            )
+ 
+     def _add_levels(self, num_levels, upper_level_indent=0.005):
+         """
+@@ -437,6 +474,7 @@ class SingleCabinet(Cabinet):
+         else:
+             joints["doorhinge"].set("pos", a2s([-x + th, -y, 0]))
+             joints["doorhinge"].set("range", a2s([-1.57, 0]))
++            self.actuator.find("general").set("gear", "-1")
+ 
+         # create door
+         door_pos = [0, -y + th, 0]
+@@ -444,7 +482,7 @@ class SingleCabinet(Cabinet):
+         handle_hpos = "right" if self.orientation == "left" else "left"
+         handle_vpos = self.panel_config.get("handle_vpos", "bottom")
+ 
+-        self._add_door(
++        self._add_hinged_door(
+             w=x * 2,
+             h=z * 2,
+             th=th * 2,
+@@ -580,7 +618,7 @@ class HingeCabinet(Cabinet):
+         handle_vpos = self.panel_config.get("handle_vpos", "bottom")
+ 
+         for side in ["left", "right"]:
+-            self._add_door(
++            self._add_hinged_door(
+                 w=x,
+                 h=z * 2,
+                 th=th * 2,
+diff --git a/tests/test_cabinet_doors.py b/tests/test_cabinet_doors.py
+new file mode 100644
+index 0000000..3acf3fe
+--- /dev/null
++++ b/tests/test_cabinet_doors.py
+@@ -0,0 +1,77 @@
++import unittest
++
++import mujoco
++import numpy as np
++import robosuite
++
++from robocasa.models.fixtures import HingeCabinet, SingleCabinet
++
++
++class TestCabinetDoors(unittest.TestCase):
++    @classmethod
++    def setUpClass(cls):
++        cls.env = robosuite.make(
++            "Kitchen",
++            robots="PandaOmron",
++            layout_ids=2,
++            style_ids=2,
++            has_renderer=False,
++            has_offscreen_renderer=False,
++            use_camera_obs=False,
++            seed=0,
++        )
++        cls.env.reset()
++        cls.model = cls.env.sim.model._model
++        cls.cabinets = [
++            fxtr
++            for fxtr in cls.env.fixtures.values()
++            if isinstance(fxtr, (SingleCabinet, HingeCabinet))
++        ]
++        cls.joints = [
++            cls.model.joint(name)
++            for cab in cls.cabinets
++            for name in cab.door_joint_names
++        ]
++
++    @classmethod
++    def tearDownClass(cls):
++        cls.env.close()
++
++    def _release(self, degrees):
++        """Angles (degrees) of all doors 2 s after they were let go at rest."""
++        data = mujoco.MjData(self.model)
++        data.qpos[:] = self.env.sim.data.qpos
++        # park the robot away from the doors
++        data.qpos[self.model.joint("mobilebase0_joint_mobile_forward").qposadr] -= 20
++        for joint in self.joints:
++            sign = np.sign(joint.range.sum())
++            data.qpos[joint.qposadr] = sign * np.radians(degrees)
++        mujoco.mj_step(self.model, data, int(2 / self.model.opt.timestep))
++        return [abs(np.degrees(data.qpos[j.qposadr[0]])) for j in self.joints]
++
++    def test_door_shuts_itself_when_left_ajar(self):
++        for degrees in (5, 15, 20):
++            self.assertLess(max(self._release(degrees)), 1)
++
++    def test_door_stays_when_left_open(self):
++        for degrees in (30, 60, 85):
++            np.testing.assert_allclose(self._release(degrees), degrees, atol=1)
++
++    def test_door_does_not_touch_its_cabinet(self):
++        excluded = {(s >> 16, s & 0xFFFF) for s in self.model.exclude_signature}
++        for joint in self.joints:
++            door = joint.bodyid[0]
++            pair = (self.model.body_parentid[door], door)
++            self.assertIn(tuple(sorted(pair)), excluded)
++
++    def test_door_weighs_as_much_as_a_board(self):
++        for cab in self.cabinets:
++            mass = sum(
++                self.model.body_subtreemass[self.model.joint(name).bodyid[0]]
++                for name in cab.door_joint_names
++            )
++            self.assertAlmostEqual(mass / (cab.size[0] * cab.size[2]), 12.6, delta=0.2)
++
++
++if __name__ == "__main__":
++    unittest.main()

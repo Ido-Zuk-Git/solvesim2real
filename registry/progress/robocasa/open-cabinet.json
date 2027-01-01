@@ -1,0 +1,953 @@
+{
+  "schema_version": 2,
+  "benchmark": "robocasa",
+  "case": "open-cabinet",
+  "scene": "open_cabinet",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2026-12-31-shaal-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.6.0",
+        "commit": "d4f151afab441300da73833fcb8cead4bfeddf14"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "antigravity",
+          "model": "gemini-4-neon",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "judge": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "corrector": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "reviewer": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        }
+      },
+      "contributor": "shaal",
+      "status": "finished",
+      "started": "2026-12-31T18:57:53Z",
+      "updated": "2027-01-01T17:19:12Z",
+      "simulator": {
+        "name": "robosuite",
+        "version": "1.5.2",
+        "repo": "https://github.com/ARISE-Initiative/robosuite",
+        "branch": "master",
+        "commit": "5ce6643f3092639d08f7b0f90ed1c6a84f50552c",
+        "commit_date": "2026-07-11T16:45:44-07:00",
+        "engine": "mujoco",
+        "engine_version": "3.3.1",
+        "python": "3.11.18"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-31T18:57:53Z",
+          "ended": "2026-12-31T19:26:00Z",
+          "duration_s": 1687.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T18:57:53Z",
+              "end": "2026-12-31T19:26:00Z",
+              "duration_s": 1687.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2026-12-31T19:26:11Z",
+          "ended": "2026-12-31T20:05:55Z",
+          "duration_s": 2384.2,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T19:26:11Z",
+              "end": "2026-12-31T20:05:55Z",
+              "duration_s": 2384.2,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 1,
+          "finding": "open_cabinet-R01",
+          "status": "done",
+          "started": "2026-12-31T20:06:33Z",
+          "ended": "2026-12-31T21:05:42Z",
+          "duration_s": 3548.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T20:06:33Z",
+              "end": "2026-12-31T21:05:42Z",
+              "duration_s": 3548.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "open_cabinet-R01",
+          "status": "done",
+          "started": "2026-12-31T21:05:51Z",
+          "ended": "2026-12-31T21:51:46Z",
+          "duration_s": 2755.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T21:05:51Z",
+              "end": "2026-12-31T21:51:46Z",
+              "duration_s": 2755.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 1,
+          "finding": "open_cabinet-R01",
+          "status": "done",
+          "started": "2026-12-31T22:00:59Z",
+          "ended": "2026-12-31T22:01:16Z",
+          "duration_s": 17.0,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T22:00:59Z",
+              "end": "2026-12-31T22:01:16Z",
+              "duration_s": 17.0,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 1,
+          "finding": "open_cabinet-R01",
+          "status": "done",
+          "started": "2026-12-31",
+          "ended": "2026-12-31",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 1,
+          "finding": "open_cabinet-R01",
+          "status": "done",
+          "started": "2026-12-31T22:01:23Z",
+          "ended": "2026-12-31T22:47:15Z",
+          "duration_s": 2751.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T22:01:23Z",
+              "end": "2026-12-31T22:47:15Z",
+              "duration_s": 2751.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 1,
+          "finding": "open_cabinet-R01",
+          "status": "done",
+          "started": "2026-12-31T22:47:27Z",
+          "ended": "2026-12-31T23:07:28Z",
+          "duration_s": 1201.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2026-12-31T22:47:27Z",
+              "end": "2026-12-31T23:07:28Z",
+              "duration_s": 1201.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 1,
+          "finding": "open_cabinet-R01",
+          "status": "done",
+          "started": "2026-12-31",
+          "ended": "2026-12-31",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 2,
+          "finding": null,
+          "status": "done",
+          "started": "2027-01-01T02:46:57Z",
+          "ended": "2027-01-01T03:59:46Z",
+          "duration_s": 4368.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T02:46:57Z",
+              "end": "2027-01-01T03:59:46Z",
+              "duration_s": 4368.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 2,
+          "finding": "open_cabinet-R02",
+          "status": "done",
+          "started": "2027-01-01T04:00:02Z",
+          "ended": "2027-01-01T05:11:53Z",
+          "duration_s": 4311.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "case",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T04:00:02Z",
+              "end": "2027-01-01T05:11:53Z",
+              "duration_s": 4311.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 2,
+          "finding": "open_cabinet-R02",
+          "status": "done",
+          "started": "2027-01-01T05:12:04Z",
+          "ended": "2027-01-01T05:43:24Z",
+          "duration_s": 1879.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "returned",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T05:12:04Z",
+              "end": "2027-01-01T05:43:24Z",
+              "duration_s": 1879.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "investigator",
+          "round": 2,
+          "finding": "open_cabinet-R02",
+          "status": "done",
+          "started": "2027-01-01T05:43:35Z",
+          "ended": "2027-01-01T05:54:08Z",
+          "duration_s": 632.7,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "answered_review",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T05:43:35Z",
+              "end": "2027-01-01T05:54:08Z",
+              "duration_s": 632.7,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 2,
+          "finding": "open_cabinet-R02",
+          "status": "done",
+          "started": "2027-01-01T05:54:14Z",
+          "ended": "2027-01-01T05:56:11Z",
+          "duration_s": 116.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "bug",
+          "launches": [
+            {
+              "nn": 4,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T05:54:14Z",
+              "end": "2027-01-01T05:56:11Z",
+              "duration_s": 116.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "judge",
+          "round": 2,
+          "finding": "open_cabinet-R02",
+          "status": "done",
+          "started": "2027-01-01T13:09:29Z",
+          "ended": "2027-01-01T13:09:41Z",
+          "duration_s": 12.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "lesson",
+          "launches": [
+            {
+              "nn": 5,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T13:09:29Z",
+              "end": "2027-01-01T13:09:41Z",
+              "duration_s": 12.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "human_verdict",
+          "round": 2,
+          "finding": "open_cabinet-R02",
+          "status": "done",
+          "started": "2027-01-01",
+          "ended": "2027-01-01",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "accept",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 2,
+          "finding": "open_cabinet-R02",
+          "status": "done",
+          "started": "2027-01-01T13:09:52Z",
+          "ended": "2027-01-01T13:37:08Z",
+          "duration_s": 1635.9,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T13:09:52Z",
+              "end": "2027-01-01T13:37:08Z",
+              "duration_s": 1635.9,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 2,
+          "finding": "open_cabinet-R02",
+          "status": "done",
+          "started": "2027-01-01T13:37:32Z",
+          "ended": "2027-01-01T14:00:54Z",
+          "duration_s": 1402.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "return",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T13:37:32Z",
+              "end": "2027-01-01T14:00:54Z",
+              "duration_s": 1402.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "corrector",
+          "round": 2,
+          "finding": "open_cabinet-R02",
+          "status": "done",
+          "started": "2027-01-01T14:01:07Z",
+          "ended": "2027-01-01T15:04:09Z",
+          "duration_s": 3781.4,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "fix",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T14:01:07Z",
+              "end": "2027-01-01T15:04:09Z",
+              "duration_s": 3781.4,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "reviewer",
+          "round": 2,
+          "finding": "open_cabinet-R02",
+          "status": "done",
+          "started": "2027-01-01T15:04:16Z",
+          "ended": "2027-01-01T15:14:12Z",
+          "duration_s": 596.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "approve",
+          "launches": [
+            {
+              "nn": 3,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T15:04:16Z",
+              "end": "2027-01-01T15:14:12Z",
+              "duration_s": 596.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "send_verdict",
+          "round": 2,
+          "finding": "open_cabinet-R02",
+          "status": "done",
+          "started": "2027-01-01",
+          "ended": "2027-01-01",
+          "duration_s": null,
+          "agent": {
+            "cli": "human",
+            "model": null,
+            "tested_template": null
+          },
+          "outcome": "send",
+          "launches": [],
+          "note": null
+        },
+        {
+          "phase": "improve",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2027-01-01T17:19:12Z",
+          "ended": "2027-01-01T17:19:12Z",
+          "duration_s": null,
+          "agent": {
+            "cli": "antigravity",
+            "model": "gemini-4-neon",
+            "tested_template": null
+          },
+          "outcome": "proposal",
+          "launches": [],
+          "note": null
+        }
+      ],
+      "findings": [
+        {
+          "id": "open_cabinet-R01",
+          "title": "Kitchen cabinet doors have the wrong hinge: no self-closing spring, the panel scrapes its own frame, and it weighs 0.2 kg",
+          "claim": "A simulated kitchen cabinet door stays wherever the robot leaves it, scrapes on its own cabinet and weighs 0.2 kg; a real one swings free, weighs about 6 kg and pulls itself shut when left less than about 23 degrees open.",
+          "status": "sent",
+          "explanation": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/cases/open_cabinet-R01/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/fixes/open_cabinet-F01/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": "shaal",
+            "finding_real": true,
+            "finding_date": "2026-12-31",
+            "correction_ok": true,
+            "correction_date": "2026-12-31",
+            "note": null
+          },
+          "correction": {
+            "id": "open_cabinet-F01",
+            "status": "approved",
+            "diff": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/fixes/open_cabinet-F01/send.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes"
+            },
+            "cost_pct": 0.6,
+            "level": "Cause: robocasa's own description of a hinged cabinet: two model files (`cabinet_hinge.xml`, `cabinet_single.xml`) and the class that sizes them (`cabinets.p..."
+          },
+          "upstream_pr": {
+            "url": "https://github.com/robocasa/robocasa/pull/258",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "shaal",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/cases/open_cabinet-R01/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/cases/open_cabinet-R01/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/fixes/open_cabinet-F01/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/fixes/open_cabinet-F01/fix_review.md"
+            }
+          ]
+        },
+        {
+          "id": "open_cabinet-R02",
+          "title": "Panda gripper fingers collide as solid wedges mounted 6 mm too deep: they pinch a handle that the real bent fingers close behind",
+          "claim": "The simulated Panda finger is a solid wedge, so it can only pinch a cabinet handle and lets go at once; the real finger is bent and hollow behind its tip, closes behind the same handle and stays hooked on it.",
+          "status": "sent",
+          "explanation": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/cases/open_cabinet-R02/explanation.html",
+          "videos": {
+            "side_by_side": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/fixes/open_cabinet-F02/evidence/key.mp4",
+            "made_with": "correction",
+            "note": "as is (left) | with the fix (right)"
+          },
+          "human_verification": {
+            "by": "shaal",
+            "finding_real": true,
+            "finding_date": "2027-01-01",
+            "correction_ok": true,
+            "correction_date": "2027-01-01",
+            "note": null
+          },
+          "correction": {
+            "id": "open_cabinet-F02",
+            "status": "approved",
+            "diff": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/fixes/open_cabinet-F02/fix.diff",
+            "branch": null,
+            "review": {
+              "outcome": "approve",
+              "by": "Reviewer (agent)",
+              "summary": "F1 yes F2 yes F3 yes F4 yes F5 yes; returned once before"
+            },
+            "cost_pct": 0.4,
+            "level": "Cause: the contact shapes and positions in robosuite's own model file of the gripper, `panda_gripper.xml`. Every robot with a `PandaGripper` loads it."
+          },
+          "upstream_pr": {
+            "url": "https://github.com/ARISE-Initiative/robosuite/pull/905",
+            "state": null,
+            "created_at": null,
+            "merged_at": null,
+            "closed_at": null,
+            "author": null,
+            "last_checked": null
+          },
+          "contributor": "shaal",
+          "links": [
+            {
+              "label": "case",
+              "href": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/cases/open_cabinet-R02/case.md"
+            },
+            {
+              "label": "Judge's ruling",
+              "href": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/cases/open_cabinet-R02/ruling.md"
+            },
+            {
+              "label": "fix",
+              "href": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/fixes/open_cabinet-F02/fix.md"
+            },
+            {
+              "label": "review",
+              "href": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1/fixes/open_cabinet-F02/fix_review.md"
+            }
+          ]
+        }
+      ],
+      "candidates": [
+        {
+          "id": "C01 (round 1)",
+          "title": "Kitchen cabinet doors have the wrong hinge: no self-closing spring, the panel scrapes its own frame, and it weighs 0.2 kg"
+        },
+        {
+          "id": "C02 (round 1)",
+          "title": "The Panda hand squeezes a thin handle with 10 N instead of 30-70 N, and hides it with a pad friction of 2"
+        },
+        {
+          "id": "C01 (round 2)",
+          "title": "The Panda's fingers collide as solid wedges: the hollow behind the fingertips is filled, and the fingertip pad is flat, too small and 3 to 5 mm too far back"
+        },
+        {
+          "id": "C02 (round 2)",
+          "title": "The Panda hand squeezes a handle with about 10 to 20 N instead of 30 to 70 N, and hides it with a pad friction of 2"
+        },
+        {
+          "id": "C03 (round 2)",
+          "title": "The mobile base's chassis weighs 1.3 kg instead of about 62 kg"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "Kitchen cabinet doors have the wrong hinge: no self-closing spring, the panel scrapes its own frame, and it weighs 0.2 kg",
+            "rank": 1,
+            "kind": "absent physics + wrong modeling + wrong parameter",
+            "parts": [
+              "P1 no closing torque and no dry friction in the hinge, only damping 2 N m s/rad",
+              "P2 the door collides with the carcass it hangs on (no contact exclusion)",
+              "P3 panel density 10 kg/m^3"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "The Panda hand squeezes a thin handle with 10 N instead of 30-70 N, and hides it with a pad friction of 2",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 the position servo (kp 1000 N/m, target closed) gives about 1000 x half the handle's width",
+              "P2 pad friction 2, finger body friction 1"
+            ],
+            "top": false
+          },
+          {
+            "id": "C01",
+            "round": 2,
+            "title": "The Panda's fingers collide as solid wedges: the hollow behind the fingertips is filled, and the fingertip pad is flat, too small and 3 to 5 mm too far back",
+            "rank": 1,
+            "kind": "wrong modeling",
+            "parts": [
+              "P1 the finger mesh collides as its convex hull, which fills the hollow",
+              "P2 the pad is a flat 16 x 16 mm box from 33.4 to 49.4 mm along the finger; the real one is 18 x 18 mm, covers the last 18 mm (36 to 54) and has crossed V groove"
+            ],
+            "top": true
+          },
+          {
+            "id": "C02",
+            "round": 2,
+            "title": "The Panda hand squeezes a handle with about 10 to 20 N instead of 30 to 70 N, and hides it with a pad friction of 2",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [
+              "P1 squeeze",
+              "P2 friction: pad 2, finger 1"
+            ],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 2,
+            "title": "The mobile base's chassis weighs 1.3 kg instead of about 62 kg",
+            "rank": 3,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [
+          {
+            "id": "open_cabinet-R01",
+            "round": 1,
+            "candidate": "C01",
+            "kind": "absent physics + wrong modeling + wrong parameter",
+            "bug_location": "robocasa/models/assets/fixtures/cabinets/cabinet_hinge.xml:23; robocasa/models/assets/fixtures/cabinets/cabinet_hinge.xml:31; robocasa/models/assets/fixtures/cabinets/cabinet_single.xml:24; robocasa/models/fixtures/cabinets.py:435; robocasa/models/fixtures/cabinets.py:438; robocasa/models/fixtures/cabinets.py:558; robocasa/models/fixtures/cabinets.py:559; robocasa/models/fixtures/cabinet_panels.py:670",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": false,
+            "human_verdict": "accept, base yes"
+          },
+          {
+            "id": "open_cabinet-R02",
+            "round": 2,
+            "candidate": "C01",
+            "kind": "wrong modeling + wrong parameter",
+            "bug_location": "robosuite/models/assets/grippers/panda_gripper.xml:32; robosuite/models/assets/grippers/panda_gripper.xml:42; robosuite/models/assets/grippers/panda_gripper.xml:35; robosuite/models/assets/grippers/panda_gripper.xml:45; robosuite/models/assets/grippers/panda_gripper.xml:28; robosuite/models/assets/grippers/panda_gripper.xml:38",
+            "ruling": "bug",
+            "judge_answers": "Q1 yes Q2 yes Q3 yes Q4 yes Q5 yes Q6 no Q7 yes Q8 yes",
+            "returned_once": true,
+            "human_verdict": "accept, base yes"
+          }
+        ],
+        "fixes": [
+          {
+            "id": "open_cabinet-F01",
+            "case": "open_cabinet-R01",
+            "status": "approved",
+            "level": "Cause: robocasa's own description of a hinged cabinet: two model files (`cabinet_hinge.xml`, `cabinet_single.xml`) and the class that sizes them (`cabinets.p...",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": false,
+            "send_verdict": "send"
+          },
+          {
+            "id": "open_cabinet-F02",
+            "case": "open_cabinet-R02",
+            "status": "approved",
+            "level": "Cause: the contact shapes and positions in robosuite's own model file of the gripper, `panda_gripper.xml`. Every robot with a `PandaGripper` loads it.",
+            "reviewer": "approve",
+            "reviewer_answers": "F1 yes F2 yes F3 yes F4 yes F5 yes",
+            "returned_once": true,
+            "send_verdict": "send"
+          }
+        ]
+      },
+      "results_dir": "contributions/robocasa/open-cabinet/2026-12-31-shaal-r1",
+      "note": null
+    }
+  ]
+}

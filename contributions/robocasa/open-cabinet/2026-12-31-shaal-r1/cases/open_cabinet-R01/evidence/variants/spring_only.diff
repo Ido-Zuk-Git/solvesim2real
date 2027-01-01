@@ -1,0 +1,55 @@
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..026125c6 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -1068,6 +1068,18 @@ class MjSim:
+             model: should be an MjModel instance created via a factory function
+                 such as mujoco.MjModel.from_xml_string(xml)
+         """
++        # Stand-in for robocasa's hinged cabinet doors (joints named "...doorhinge"): a real panel and a real hinge.
++        self._doors = []
++        for j in range(model.njnt):
++            if not (mujoco.mj_id2name(model, mujoco.mjtObj.mjOBJ_JOINT, j) or "").endswith("doorhinge"):
++                continue
++            dof, parts = model.jnt_dofadr[j], [model.jnt_bodyid[j]]
++            for b in range(parts[0] + 1, model.nbody):
++                if model.body_parentid[b] in parts:
++                    parts.append(b)
++            model.dof_frictionloss[dof] = 0.56  # N m, dry friction
++            self._doors.append((model.jnt_qposadr[j], dof))
++        mujoco.mj_setConst(model, mujoco.MjData(model))
+         self.model = MjModel(model)
+         self.data = MjData(self.model)
+ 
+@@ -1076,8 +1088,14 @@ class MjSim:
+ 
+     @classmethod
+     def from_xml_string(cls, xml):
+-        model = mujoco.MjModel.from_xml_string(xml)
+-        return cls(model)
++        # Stand-in: a hinged cabinet door does not collide with the carcass it hangs on (a real hinge swings it clear).
++        spec = mujoco.MjSpec.from_string(xml)
++        for joint in spec.joints:
++            if joint.name.endswith("doorhinge"):
++                door = joint.parent
++                for body in [door, *door.bodies]:
++                    spec.add_exclude(bodyname1=body.name, bodyname2=door.parent.name)
++        return cls(spec.compile())
+ 
+     @classmethod
+     def from_xml_file(cls, xml_file):
+@@ -1104,6 +1122,14 @@ class MjSim:
+ 
+     def step2(self):
+         """Step2 (after actions are set)."""
++        # Stand-in: closing torque (N m) of the hinge spring against the door's angle (degrees)
++        for q, v in self._doors:
++            angle = self.data._data.qpos[q]
++            self.data._data.qfrc_applied[v] = -np.sign(angle) * np.interp(
++                np.degrees(abs(angle)),
++                [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 30],
++                [3.04, 3.428, 3.556, 3.656, 3.368, 3.032, 2.6, 1.972, 1.604, 1.352, 0.98, 0.716, 0.44, 0.2, 0.0],
++            )
+         mujoco.mj_step2(self.model._model, self.data._data)
+ 
+     def render(

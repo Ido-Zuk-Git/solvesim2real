@@ -1,0 +1,67 @@
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..9c7a4bc6 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -19,6 +19,7 @@ import ctypes.util
+ import os
+ import platform
+ import subprocess
++import xml.etree.ElementTree as ET
+ 
+ import robosuite.macros as macros
+ 
+@@ -1056,6 +1057,45 @@ class MjData(metaclass=_MjDataMeta):
+             self.qvel[start_i:end_i] = value
+ 
+ 
++def _hinge_cabinet_doors(xml):
++    """
++    Stand-in for the change in robocasa (send.diff): makes the same edits in the finished model of a kitchen, for
++    every hinged cabinet door (joint "...doorhinge")
++    """
++    if "doorhinge" not in xml:
++        return xml
++    root = ET.fromstring(xml)
++    parent = {child: elem for elem in root.iter() for child in elem}
++    numbers = lambda elem, key: np.array([float(x) for x in elem.get(key).split()])  # noqa: E731
++    text = lambda array: " ".join("{}".format(x) for x in array)  # noqa: E731
++    for joint in list(root.find("worldbody").iter("joint")):
++        name = joint.get("name", "")
++        if not name.endswith("doorhinge"):
++            continue
++        hinge = parent[joint]
++        cab, door = parent[hinge], hinge.find("body")
++        prefix, side = name[: -len("doorhinge")], ""
++        for s in ("left", "right"):
++            if prefix.endswith("_" + s):
++                prefix, side = prefix[: -len(s)], s
++        x, y, z = numbers(cab.find("geom[@name='%sreg_main']" % prefix), "size")
++        th = numbers(cab.find("geom[@name='%sback']" % prefix), "size")[1]
++        joint.set("damping", "0.3")
++        joint.set("frictionloss", "0.56")
++        w, h, t = (x if side else x * 2), z * 2, th * 2
++        pos = np.array([{"left": -x / 2, "right": x / 2, "": 0}[side], -y + th, 0])
++        mass = 12.6 * w * h
++        inertia = mass / 12 * np.array([t**2 + h**2, w**2 + h**2, w**2 + t**2])
++        inertial = dict(pos=text(pos - numbers(door, "pos")), mass=str(mass), diaginertia=text(inertia))
++        ET.SubElement(door, "inertial", inertial)
++        spring = dict(name=name[: -len("hinge")] + "spring", joint=name, gainprm="0", biastype="affine")
++        spring.update(gear="-1" if numbers(joint, "range")[0] < 0 else "1", biasprm="-4.67 10.3 0", forcerange="-3.4 0")
++        ET.SubElement(root.find("actuator"), "general", spring)
++        for body in hinge.iter("body"):
++            ET.SubElement(root.find("contact"), "exclude", body1=cab.get("name"), body2=body.get("name"))
++    return ET.tostring(root, encoding="unicode")
++
++
+ class MjSim:
+     """
+     Meant to somewhat replicate functionality in mujoco-py's MjSim object
+@@ -1076,7 +1116,7 @@ class MjSim:
+ 
+     @classmethod
+     def from_xml_string(cls, xml):
+-        model = mujoco.MjModel.from_xml_string(xml)
++        model = mujoco.MjModel.from_xml_string(_hinge_cabinet_doors(xml))
+         return cls(model)
+ 
+     @classmethod
