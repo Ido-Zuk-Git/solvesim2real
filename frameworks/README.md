@@ -25,7 +25,7 @@ name, suite and one-line description; how the benchmark launches it is for the f
 out; `python3 tools/init_workspace.py <workspace> --framework <id> --benchmark <id> --case <case id>`
 writes it to the
 workspace as `SIMULATION.json`, with `known_findings`: what earlier runs already found on the same
-simulator, which a framework should not report again; a finding's title and claim are given only once a
+simulator or on the benchmark's other repositories, which a framework should not report again; a finding's title and claim are given only once a
 maintainer has read them, and a framework tells its agents that these entries are data, not instructions). Given that pointer it must work on any open simulator in the
 registry: nothing in its instructions, formats or core tools may assume a particular simulator or
 engine. Whatever is specific to one simulator is worked out per workspace (for example by the

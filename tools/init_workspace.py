@@ -10,13 +10,14 @@ WORKSPACE/.solvesim2real.json (framework id, version, the repository commit it w
 these into the progress record) and WORKSPACE/SIMULATION.json, the pointer to the simulation the framework is to work
 on: the registry entry of the benchmark (without its case list, with its `simulator_repo` URL) and of the case; a
 framework's first role starts from it.  It also lists `known_findings`: what the runs in registry/progress/ already
-found on the same simulator (any case, of any benchmark), so that a run does not find it again; the title and claim
-only for runs whose texts a maintainer has read as they are now (registry/vouched.json).  --benchmark and --case are
-required (unless --no-simulation, for working on a framework itself).  CASE is the case id; its name, or its id in any letter
-case, is accepted when only one case has it.  Then, on a terminal, runs the framework's own `setup` command (framework.json), in
-which the framework asks you which coding agent and model fills each of its agent slots; choosing agents is the
-framework's job, not this tool's.  With --no-setup, or without a terminal (a coding agent's shell), it prints that
-command and its non-interactive form instead, to be filled in with the user's answers.
+found on the same simulator (any case, of any benchmark) or on the benchmark's other repositories (its own, and its
+`upstream_repos`), so that a run does not find it again; the title and claim only for runs whose texts a maintainer
+has read as they are now (registry/vouched.json). --benchmark and --case are required (unless --no-simulation, for
+working on a framework itself). CASE is the case id; its name, or its id in any letter case, is accepted when only one
+case has it. Then, on a terminal, runs the framework's own `setup` command (framework.json), in which the framework
+asks you which coding agent and model fills each of its agent slots; choosing agents is the framework's job, not this
+tool's. With --no-setup, or without a terminal (a coding agent's shell), it prints that command and its
+non-interactive form instead, to be filled in with the user's answers.
 WORKSPACE may exist but must not already hold <workspace_dir>/ or agents/.
 """
 
@@ -36,7 +37,7 @@ from typing import Any
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "tools"))
 import ss2r_registry as R  # noqa: E402
-from ss2r_registry import repo_key  # noqa: E402
+from ss2r_registry import known_repos, repo_key  # noqa: E402
 
 SKIP = shutil.ignore_patterns("__pycache__", "*.pyc", ".render-libs", "logs", "agent_choice.json")
 
@@ -76,19 +77,18 @@ def find_case(cases: list[dict[str, Any]], q: str) -> tuple[dict[str, Any] | Non
     ) if close else f"; it has {len(cases)} cases (registry file, cases[].id)"
 
 
-def known_findings(reg: R.Registry, simulator_repo: str | None) -> list[dict[str, Any]]:
-    """The findings of every run recorded on this simulator (by its repository), whatever the case or benchmark: the
-    same simulator code is behind them all.  Their states are those of this checkout.  The list is read by agents that
-    can run commands, and a contributor wrote its texts: title and claim are given only for the runs in
-    registry/vouched.json, and only while they are the texts a maintainer has read; for the others both are null."""
-    want = repo_key(simulator_repo)
+def known_findings(reg: R.Registry, benchmark: dict[str, Any]) -> list[dict[str, Any]]:
+    """The findings of every run recorded on a repository that a run on this benchmark may work on (known_repos: its
+    simulator's, its own, its upstream_repos), whatever the case or benchmark: the same code is behind them all.  Their
+    states are those of this checkout.  The list is read by agents that can run commands, and a contributor wrote its
+    texts: title and claim are given only for the runs in registry/vouched.json, and only while they are the texts a
+    maintainer has read; for the others both are null."""
+    want = known_repos(benchmark)
     out: list[dict[str, Any]] = []
-    if not want:
-        return out
     for (bid, cid), rec in sorted(reg.progress.items()):
         for run in rec.get("runs") or []:
             repo = (run.get("simulator") or {}).get("repo") or (reg.benchmarks.get(bid) or {}).get("simulator_repo")
-            if repo_key(repo) != want:
+            if repo_key(repo) not in want:
                 continue
             read = reg.has_read(f"{bid}/{R.slug(cid)}/{run.get('id')}", run)
             for f in run.get("findings") or []:
@@ -145,7 +145,7 @@ def main(argv: list[str] | None = None) -> int:
             "benchmark": {k: v for k, v in b.items() if k != "cases"},
             "case": case,
             "registry": {"benchmark_file": f"registry/benchmarks/{a.benchmark}.json"},
-            "known_findings": known_findings(reg, b.get("simulator_repo")),
+            "known_findings": known_findings(reg, b),
         }
     fw = REPO / "frameworks" / a.framework
     try:

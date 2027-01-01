@@ -32,7 +32,28 @@ class Cases(unittest.TestCase):
     def test_a_simulator_without_a_repository_has_no_known_findings(self):
         reg = I.R.Registry(REPO)
         reg.progress["b", "c"] = {"runs": [{"id": "r1", "findings": [{"id": "f"}]}]}  # its simulator is not known either
-        self.assertEqual(I.known_findings(reg, None), [])
+        self.assertEqual(I.known_findings(reg, {}), [])
+
+    def test_known_findings_on_every_repository_of_the_benchmark(self):
+        """A run is recorded on the repository it worked on: the simulator's, the benchmark's own, or an upstream_repos entry."""
+        at = "https://github.com/x/"
+        toy = {"repo": at + "toy", "simulator_repo": at + "sim", "upstream_repos": [at + "sim-fork"]}
+        other = {"repo": at + "other", "simulator_repo": at + "sim"}
+        reg = I.R.Registry(REPO)
+        reg.benchmarks = {"toy": toy, "other": other}
+        for bid, case, repo in (
+            ("other", "own", at + "other"),
+            ("other", "shared", at + "sim"),
+            ("toy", "fork", at + "Sim-Fork.git"),
+            ("toy", "own", at + "toy"),
+            ("toy", "unnamed", None),  # no repository recorded: the benchmark's simulator
+        ):
+            reg.progress[bid, case] = {"runs": [{"id": "r", "simulator": {"repo": repo}, "findings": [{"id": f"{bid}-{case}"}]}]}
+        for b, want in (
+            (toy, ["other-shared", "toy-fork", "toy-own", "toy-unnamed"]),
+            (other, ["other-own", "other-shared", "toy-unnamed"]),
+        ):
+            self.assertEqual([f["id"] for f in I.known_findings(reg, b)], want)
 
 
 class Main(unittest.TestCase):
