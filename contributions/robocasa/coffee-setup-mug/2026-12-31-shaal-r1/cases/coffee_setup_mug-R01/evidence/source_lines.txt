@@ -1,0 +1,24 @@
+sim/robocasa/robocasa/models/objects/kitchen_object_utils.py:48:        density (float): density of the object meshes/geoms
+sim/robocasa/robocasa/models/objects/kitchen_object_utils.py:77:        density=100,
+sim/robocasa/robocasa/models/objects/kitchen_object_utils.py:104:        self.density = density
+sim/robocasa/robocasa/models/objects/kitchen_object_utils.py:147:                density=self.density,
+sim/robocasa/robocasa/models/objects/objects.py:211:        density=100,
+sim/robocasa/robocasa/models/objects/objects.py:229:        self.density = density
+sim/robocasa/robocasa/models/objects/objects.py:372:            element.set("density", str(self.density))
+sim/robocasa/robocasa/models/objects/kitchen_objects.py: no line with 'density'
+sim/robocasa/robocasa/utils/model_zoo/mjcf_gen_utils.py:474:    elem.attrib["density"] = "100"
+sim/robocasa/robocasa/utils/model_zoo/mjcf_obj.py:83:        density=100,
+sim/robocasa/robocasa/utils/model_zoo/mjcf_obj.py:101:        self.density = density
+sim/robocasa/robocasa/utils/model_zoo/mjcf_obj.py:194:            element.set("density", str(self.density))
+sim/robocasa/robocasa/scripts/asset_scripts/generate_mesh_coacd.py:136:            col_def, "geom", {"group": "0", "rgba": "0.5 0 0 0.5", "density": "1000.0"}
+sim/assets/objects/objaverse/mug/mug_4/model.xml:27:      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0"/>
+sim/assets/objects/objaverse/mug/mug_4/model.xml:33:        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="model_normalized_0_vis" conaffinity="0" contype="0" group="1" material="material.079"/>
+sim/assets/objects/objaverse/mug/mug_5/model.xml:28:      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0"/>
+sim/assets/objects/objaverse/mug/mug_5/model.xml:34:        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="model_normalized_0_vis" conaffinity="0" contype="0" group="1" material="m_mug"/>
+sim/assets/objects/objaverse/mug/mug_7/model.xml:28:      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0"/>
+sim/assets/objects/objaverse/mug/mug_7/model.xml:34:        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="model_normalized_0_vis" conaffinity="0" contype="0" group="1" material="Subajelly_material"/>
+sim/assets/objects/objaverse/mug/mug_8/model.xml:28:      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0"/>
+sim/assets/objects/objaverse/mug/mug_8/model.xml:34:        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="model_normalized_0_vis" conaffinity="0" contype="0" group="1" material="Material.323"/>
+sim/assets/objects/objaverse/mug/mug_9/model.xml:28:      <geom group="0" rgba="0.5 0 0 0.5" density="1000.0"/>
+sim/assets/objects/objaverse/mug/mug_9/model.xml:34:        <geom solimp="0.998 0.998 0.001" solref="0.001 1" density="100" friction="0.95 0.3 0.1" type="mesh" mesh="model_normalized_0_vis" conaffinity="0" contype="0" group="1" material="initialShadingGroup.015"/>
+sim/robosuite/robosuite/models/assets/base.xml:3:  <compiler angle="radian" meshdir="meshes/" inertiagrouprange="0 0" autolimits="true"/>

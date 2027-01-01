@@ -1,0 +1,134 @@
+[
+[
+"pan",
+"objaverse",
+"pan_1",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_10",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_11",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_13",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 41\")"
+],
+[
+"pan",
+"objaverse",
+"pan_14",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_15",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_18",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_19",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 49\")"
+],
+[
+"pan",
+"objaverse",
+"pan_2",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_20",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_21",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_23",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_24",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_3",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_4",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_5",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_6",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_7",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"pan",
+"objaverse",
+"pan_8",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 44\")"
+],
+[
+"pot",
+"aigen",
+"pot_0",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 40\")"
+],
+[
+"saucepan",
+"objaverse",
+"pan_17",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+],
+[
+"saucepan",
+"objaverse",
+"pan_22",
+"ValueError(\"Error: body mass is too small, cannot compute center of mass\\nElement name 'o_main', id 1, line 38\")"
+]
+]

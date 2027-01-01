@@ -1,0 +1,4 @@
+fresh: gain [10000. 10000.], limits [[-30.0, 30.0], [-30.0, 30.0]], damping [410. 410.]
+after a reset: gain [10000. 10000.], limits [[-30.0, 30.0], [-30.0, 30.0]], damping [410. 410.]
+saved XML loaded again: gain [10000. 10000.], limits [[-30.0, 30.0], [-30.0, 30.0]], damping [410. 410.]
+recorded before the change: gain [1000. 1000.], limits [[-20.0, 20.0], [-20.0, 20.0]], damping [100. 100.]

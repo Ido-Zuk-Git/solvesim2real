@@ -1,0 +1,875 @@
+[
+ {
+  "env": "NavigateKitchen",
+  "seed": 0,
+  "identical": true,
+  "before": {
+   "env": "NavigateKitchen",
+   "seed": 0,
+   "wall_s": 0.5089252130128443,
+   "build_s": 2.36,
+   "steps": 1000,
+   "state_hash": "ff7d92d5f22d950bd8e06afeb714d3786d32ccb2598da809a0a803a676c5c395",
+   "peak_rss_mb": 2149.625,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {},
+   "deepest_mm": 0.0,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "NavigateKitchen",
+   "seed": 0,
+   "wall_s": 0.5094360418152064,
+   "build_s": 2.37,
+   "steps": 1000,
+   "state_hash": "ff7d92d5f22d950bd8e06afeb714d3786d32ccb2598da809a0a803a676c5c395",
+   "peak_rss_mb": 2147.0625,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {},
+   "deepest_mm": 0.0,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "OpenDrawer",
+  "seed": 0,
+  "identical": true,
+  "before": {
+   "env": "OpenDrawer",
+   "seed": 0,
+   "wall_s": 0.5480467893648893,
+   "build_s": 2.67,
+   "steps": 1000,
+   "state_hash": "e5b4b979624368f4d7711c01f41796a97ca2941476b616e1f5626ed5357d44df",
+   "peak_rss_mb": 2088.75,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "drawer_obj": {
+     "cat": "reamer",
+     "kg": 0.2887,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "distr_counter_1": {
+     "cat": "basket",
+     "kg": 0.1155,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "distr_counter_2": {
+     "cat": "tongs",
+     "kg": 0.2112,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.1
+    },
+    "distr_counter_3": {
+     "cat": "mango",
+     "kg": 0.1883,
+     "moved_mm": 4.9,
+     "tilt_deg": 1.3
+    }
+   },
+   "deepest_mm": -0.22,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "OpenDrawer",
+   "seed": 0,
+   "wall_s": 0.5461078772787005,
+   "build_s": 2.67,
+   "steps": 1000,
+   "state_hash": "e5b4b979624368f4d7711c01f41796a97ca2941476b616e1f5626ed5357d44df",
+   "peak_rss_mb": 2085.9375,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "drawer_obj": {
+     "cat": "reamer",
+     "kg": 0.2887,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "distr_counter_1": {
+     "cat": "basket",
+     "kg": 0.1155,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "distr_counter_2": {
+     "cat": "tongs",
+     "kg": 0.2112,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.1
+    },
+    "distr_counter_3": {
+     "cat": "mango",
+     "kg": 0.1883,
+     "moved_mm": 4.9,
+     "tilt_deg": 1.3
+    }
+   },
+   "deepest_mm": -0.22,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "TurnOnSinkFaucet",
+  "seed": 0,
+  "identical": true,
+  "before": {
+   "env": "TurnOnSinkFaucet",
+   "seed": 0,
+   "wall_s": 0.7353812493383884,
+   "build_s": 3.78,
+   "steps": 1000,
+   "state_hash": "9605f30e93af582ac0b000eadba5c2abf9958e6dd080fb45849c695d16e76a95",
+   "peak_rss_mb": 2165.421875,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "distr_counter_0": {
+     "cat": "cucumber",
+     "kg": 0.1815,
+     "moved_mm": 1.7,
+     "tilt_deg": 4.3
+    },
+    "distr_counter_1": {
+     "cat": "fish",
+     "kg": 0.1332,
+     "moved_mm": 0.6,
+     "tilt_deg": 1.5
+    },
+    "distr_sink": {
+     "cat": "saucepan_lid",
+     "kg": 0.6601,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -1.79,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "TurnOnSinkFaucet",
+   "seed": 0,
+   "wall_s": 0.6792002061847597,
+   "build_s": 3.76,
+   "steps": 1000,
+   "state_hash": "9605f30e93af582ac0b000eadba5c2abf9958e6dd080fb45849c695d16e76a95",
+   "peak_rss_mb": 2181.90625,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "distr_counter_0": {
+     "cat": "cucumber",
+     "kg": 0.1815,
+     "moved_mm": 1.7,
+     "tilt_deg": 4.3
+    },
+    "distr_counter_1": {
+     "cat": "fish",
+     "kg": 0.1332,
+     "moved_mm": 0.6,
+     "tilt_deg": 1.5
+    },
+    "distr_sink": {
+     "cat": "saucepan_lid",
+     "kg": 0.6601,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -1.79,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "CloseFridge",
+  "seed": 0,
+  "identical": true,
+  "before": {
+   "env": "CloseFridge",
+   "seed": 0,
+   "wall_s": 0.503825543448329,
+   "build_s": 2.28,
+   "steps": 1000,
+   "state_hash": "49a154425efae3f79a435328619e4e75bed31d939247520ee25ede50a903b4f2",
+   "peak_rss_mb": 2016.765625,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "door_obj": {
+     "cat": "pitcher",
+     "kg": 1.2463,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "distr_counter_1": {
+     "cat": "paprika",
+     "kg": 0.4326,
+     "moved_mm": 0.1,
+     "tilt_deg": 0.0
+    },
+    "distr_counter_2": {
+     "cat": "pizza",
+     "kg": 1.0131,
+     "moved_mm": 0.1,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -7.36,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "CloseFridge",
+   "seed": 0,
+   "wall_s": 0.5040343764703721,
+   "build_s": 2.28,
+   "steps": 1000,
+   "state_hash": "49a154425efae3f79a435328619e4e75bed31d939247520ee25ede50a903b4f2",
+   "peak_rss_mb": 2017.75,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "door_obj": {
+     "cat": "pitcher",
+     "kg": 1.2463,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "distr_counter_1": {
+     "cat": "paprika",
+     "kg": 0.4326,
+     "moved_mm": 0.1,
+     "tilt_deg": 0.0
+    },
+    "distr_counter_2": {
+     "cat": "pizza",
+     "kg": 1.0131,
+     "moved_mm": 0.1,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -7.36,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "PickPlaceCounterToCabinet",
+  "seed": 1,
+  "identical": true,
+  "before": {
+   "env": "PickPlaceCounterToCabinet",
+   "seed": 1,
+   "wall_s": 0.9466164133045822,
+   "build_s": 3.71,
+   "steps": 1000,
+   "state_hash": "4f5e38febc7362a98760a75b2c6355ee7bd6e40f98026e2941932f7ebf0ea7d9",
+   "peak_rss_mb": 2319.65625,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "obj": {
+     "cat": "potato",
+     "kg": 0.1401,
+     "moved_mm": 2.1,
+     "tilt_deg": 5.4
+    },
+    "distr_counter": {
+     "cat": "beer",
+     "kg": 0.3765,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "distr_cab": {
+     "cat": "bread_flat",
+     "kg": 0.0367,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -0.09,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "PickPlaceCounterToCabinet",
+   "seed": 1,
+   "wall_s": 0.9428810419049114,
+   "build_s": 3.67,
+   "steps": 1000,
+   "state_hash": "4f5e38febc7362a98760a75b2c6355ee7bd6e40f98026e2941932f7ebf0ea7d9",
+   "peak_rss_mb": 2323.40625,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "obj": {
+     "cat": "potato",
+     "kg": 0.1401,
+     "moved_mm": 2.1,
+     "tilt_deg": 5.4
+    },
+    "distr_counter": {
+     "cat": "beer",
+     "kg": 0.3765,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "distr_cab": {
+     "cat": "bread_flat",
+     "kg": 0.0367,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -0.09,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "PickPlaceSinkToCounter",
+  "seed": 2,
+  "identical": false,
+  "before": {
+   "env": "PickPlaceSinkToCounter",
+   "seed": 2,
+   "wall_s": 0.6540477958042175,
+   "build_s": 4.5,
+   "steps": 1000,
+   "state_hash": "ab3626ddc1802a3de46cb1fe5b5ccf1bcae7baf5833ecb6408c8e1d370e40d8e",
+   "peak_rss_mb": 2297.21875,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "obj": {
+     "cat": "broccoli",
+     "kg": 0.0696,
+     "moved_mm": 0.8,
+     "tilt_deg": 1.5
+    },
+    "container": {
+     "cat": "plate",
+     "kg": 0.4528,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "distr_counter": {
+     "cat": "eggplant",
+     "kg": 0.1495,
+     "moved_mm": 27.6,
+     "tilt_deg": 67.5
+    }
+   },
+   "deepest_mm": -0.13,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "PickPlaceSinkToCounter",
+   "seed": 2,
+   "wall_s": 0.6179904974997044,
+   "build_s": 3.35,
+   "steps": 1000,
+   "state_hash": "9c675feadbcfc615f1671599a27b99a3f1ff010c007c27e62d5ded8d331eb812",
+   "peak_rss_mb": 2446.796875,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "obj": {
+     "cat": "sweet_potato",
+     "kg": 0.1652,
+     "moved_mm": 12.5,
+     "tilt_deg": 33.4
+    },
+    "container": {
+     "cat": "plate",
+     "kg": 0.6452,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "distr_counter": {
+     "cat": "pancake",
+     "kg": 0.7477,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -0.06,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "CoffeeServeMug",
+  "seed": 0,
+  "identical": true,
+  "before": {
+   "env": "CoffeeServeMug",
+   "seed": 0,
+   "wall_s": 0.4887867490760982,
+   "build_s": 2.24,
+   "steps": 1000,
+   "state_hash": "7ba760a6f00a76bb9eed0ae1dd0fc243ee3bb430e9acc091da3bd310438e2b03",
+   "peak_rss_mb": 1971.09375,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "obj": {
+     "cat": "mug",
+     "kg": 0.2478,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -0.02,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "CoffeeServeMug",
+   "seed": 0,
+   "wall_s": 0.49019925482571125,
+   "build_s": 2.24,
+   "steps": 1000,
+   "state_hash": "7ba760a6f00a76bb9eed0ae1dd0fc243ee3bb430e9acc091da3bd310438e2b03",
+   "peak_rss_mb": 1973.609375,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "obj": {
+     "cat": "mug",
+     "kg": 0.2478,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -0.02,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "StackBowlsCabinet",
+  "seed": 0,
+  "identical": true,
+  "before": {
+   "env": "StackBowlsCabinet",
+   "seed": 0,
+   "wall_s": 0.549738000612706,
+   "build_s": 2.23,
+   "steps": 1000,
+   "state_hash": "dc08eee5f2f26bd5b7794f305fc2bdc4f177f0248d0350a2f38e078571c74d52",
+   "peak_rss_mb": 1951.59375,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "bowl1": {
+     "cat": "bowl",
+     "kg": 0.112,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "bowl2": {
+     "cat": "bowl",
+     "kg": 0.3882,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -0.02,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "StackBowlsCabinet",
+   "seed": 0,
+   "wall_s": 0.5594853325746953,
+   "build_s": 2.21,
+   "steps": 1000,
+   "state_hash": "dc08eee5f2f26bd5b7794f305fc2bdc4f177f0248d0350a2f38e078571c74d52",
+   "peak_rss_mb": 1954.40625,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "bowl1": {
+     "cat": "bowl",
+     "kg": 0.112,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "bowl2": {
+     "cat": "bowl",
+     "kg": 0.3882,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -0.02,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "PrepareSoupServing",
+  "seed": 0,
+  "identical": true,
+  "before": {
+   "env": "PrepareSoupServing",
+   "seed": 0,
+   "wall_s": 0.7098849571775645,
+   "build_s": 4.41,
+   "steps": 1000,
+   "state_hash": "fad2ba64f0594d4c917e0294452731f818b95c49bca4b7687fa0d8a76534ddbf",
+   "peak_rss_mb": 2378.46875,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "ladle": {
+     "cat": "ladle",
+     "kg": 0.2381,
+     "moved_mm": 58.9,
+     "tilt_deg": 65.4
+    },
+    "pot": {
+     "cat": "pot",
+     "kg": 1.4583,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "bowl1": {
+     "cat": "bowl",
+     "kg": 0.52,
+     "moved_mm": 1.1,
+     "tilt_deg": 1.2
+    }
+   },
+   "deepest_mm": -0.86,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "PrepareSoupServing",
+   "seed": 0,
+   "wall_s": 0.710543124936521,
+   "build_s": 4.4,
+   "steps": 1000,
+   "state_hash": "fad2ba64f0594d4c917e0294452731f818b95c49bca4b7687fa0d8a76534ddbf",
+   "peak_rss_mb": 2372.6875,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "ladle": {
+     "cat": "ladle",
+     "kg": 0.2381,
+     "moved_mm": 58.9,
+     "tilt_deg": 65.4
+    },
+    "pot": {
+     "cat": "pot",
+     "kg": 1.4583,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "bowl1": {
+     "cat": "bowl",
+     "kg": 0.52,
+     "moved_mm": 1.1,
+     "tilt_deg": 1.2
+    }
+   },
+   "deepest_mm": -0.86,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "PlateSteakMeal",
+  "seed": 0,
+  "identical": true,
+  "before": {
+   "env": "PlateSteakMeal",
+   "seed": 0,
+   "wall_s": 0.7877513340208679,
+   "build_s": 3.61,
+   "steps": 1000,
+   "state_hash": "4fb828cc7c85b50a1d3e37d2b2fb9d84ef1d0efaefd3aa926eac311f4c53daac",
+   "peak_rss_mb": 2654.515625,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "plate": {
+     "cat": "plate",
+     "kg": 0.7856,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "tray": {
+     "cat": "tray",
+     "kg": 0.9471,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "steak": {
+     "cat": "steak",
+     "kg": 0.1619,
+     "moved_mm": 0.1,
+     "tilt_deg": 0.1
+    },
+    "asparagus": {
+     "cat": "asparagus",
+     "kg": 0.0324,
+     "moved_mm": 1.8,
+     "tilt_deg": 11.0
+    },
+    "random_food": {
+     "cat": "broccoli",
+     "kg": 0.0696,
+     "moved_mm": 2.0,
+     "tilt_deg": 4.2
+    }
+   },
+   "deepest_mm": -0.21,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "PlateSteakMeal",
+   "seed": 0,
+   "wall_s": 0.8284774199128151,
+   "build_s": 3.64,
+   "steps": 1000,
+   "state_hash": "4fb828cc7c85b50a1d3e37d2b2fb9d84ef1d0efaefd3aa926eac311f4c53daac",
+   "peak_rss_mb": 2649.6875,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "plate": {
+     "cat": "plate",
+     "kg": 0.7856,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "tray": {
+     "cat": "tray",
+     "kg": 0.9471,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "steak": {
+     "cat": "steak",
+     "kg": 0.1619,
+     "moved_mm": 0.1,
+     "tilt_deg": 0.1
+    },
+    "asparagus": {
+     "cat": "asparagus",
+     "kg": 0.0324,
+     "moved_mm": 1.8,
+     "tilt_deg": 11.0
+    },
+    "random_food": {
+     "cat": "broccoli",
+     "kg": 0.0696,
+     "moved_mm": 2.0,
+     "tilt_deg": 4.2
+    }
+   },
+   "deepest_mm": -0.21,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "LoadDishwasher",
+  "seed": 0,
+  "identical": true,
+  "before": {
+   "env": "LoadDishwasher",
+   "seed": 0,
+   "wall_s": 0.5472717054653913,
+   "build_s": 2.4,
+   "steps": 1000,
+   "state_hash": "5998374b6f812c2947af781805ff7f6659221cee9346a0eeeffc19f128b55312",
+   "peak_rss_mb": 2072.265625,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "dish0": {
+     "cat": "cup",
+     "kg": 0.011,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "dish1": {
+     "cat": "bowl",
+     "kg": 0.065,
+     "moved_mm": 0.1,
+     "tilt_deg": 0.2
+    }
+   },
+   "deepest_mm": -0.1,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "LoadDishwasher",
+   "seed": 0,
+   "wall_s": 0.5477571282535791,
+   "build_s": 2.42,
+   "steps": 1000,
+   "state_hash": "5998374b6f812c2947af781805ff7f6659221cee9346a0eeeffc19f128b55312",
+   "peak_rss_mb": 2074.0625,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "dish0": {
+     "cat": "cup",
+     "kg": 0.011,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "dish1": {
+     "cat": "bowl",
+     "kg": 0.065,
+     "moved_mm": 0.1,
+     "tilt_deg": 0.2
+    }
+   },
+   "deepest_mm": -0.1,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "WashLettuce",
+  "seed": 0,
+  "identical": true,
+  "before": {
+   "env": "WashLettuce",
+   "seed": 0,
+   "wall_s": 0.5575144595932215,
+   "build_s": 2.35,
+   "steps": 1000,
+   "state_hash": "550cf00bf08859676457a15a31b183d8d66b2f3c73cdcf6295bd58084597eb76",
+   "peak_rss_mb": 2037.859375,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "lettuce": {
+     "cat": "lettuce",
+     "kg": 0.3111,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "lettuce_container": {
+     "cat": "colander",
+     "kg": 0.4817,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -0.03,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "WashLettuce",
+   "seed": 0,
+   "wall_s": 0.567018456524238,
+   "build_s": 2.37,
+   "steps": 1000,
+   "state_hash": "550cf00bf08859676457a15a31b183d8d66b2f3c73cdcf6295bd58084597eb76",
+   "peak_rss_mb": 2037.28125,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "lettuce": {
+     "cat": "lettuce",
+     "kg": 0.3111,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "lettuce_container": {
+     "cat": "colander",
+     "kg": 0.4817,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -0.03,
+   "warnings": 0,
+   "finite": true
+  }
+ },
+ {
+  "env": "SetupWineGlasses",
+  "seed": 0,
+  "identical": true,
+  "before": {
+   "env": "SetupWineGlasses",
+   "seed": 0,
+   "wall_s": 0.6560634174384177,
+   "build_s": 3.01,
+   "steps": 1000,
+   "state_hash": "fb9695747d4ec132d9cf14213b4216bf4ced0627285f73f901705fb0511a6f48",
+   "peak_rss_mb": 2420.59375,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_returned/robocasa/__init__.py",
+   "objects": {
+    "plate1": {
+     "cat": "plate",
+     "kg": 0.666,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "plate2": {
+     "cat": "plate",
+     "kg": 0.8474,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "wine_glass1": {
+     "cat": "wine_glass",
+     "kg": 0.2466,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "wine_glass2": {
+     "cat": "wine_glass",
+     "kg": 0.2466,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -0.01,
+   "warnings": 0,
+   "finite": true
+  },
+  "after": {
+   "env": "SetupWineGlasses",
+   "seed": 0,
+   "wall_s": 0.6565290798898786,
+   "build_s": 3.0,
+   "steps": 1000,
+   "state_hash": "fb9695747d4ec132d9cf14213b4216bf4ced0627285f73f901705fb0511a6f48",
+   "peak_rss_mb": 2417.8125,
+   "robocasa": "<workspace>/pjl/fixes/coffee_setup_mug-F01/runs/tree_after/robocasa/__init__.py",
+   "objects": {
+    "plate1": {
+     "cat": "plate",
+     "kg": 0.666,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "plate2": {
+     "cat": "plate",
+     "kg": 0.8474,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "wine_glass1": {
+     "cat": "wine_glass",
+     "kg": 0.2466,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    },
+    "wine_glass2": {
+     "cat": "wine_glass",
+     "kg": 0.2466,
+     "moved_mm": 0.0,
+     "tilt_deg": 0.0
+    }
+   },
+   "deepest_mm": -0.01,
+   "warnings": 0,
+   "finite": true
+  }
+ }
+]

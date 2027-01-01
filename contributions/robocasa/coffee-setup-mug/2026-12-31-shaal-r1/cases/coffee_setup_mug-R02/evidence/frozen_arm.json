@@ -1,0 +1,139 @@
+{
+ "log_time_s": 5.6,
+ "mug_mass_kg": 0.3534,
+ "rows": [
+  {
+   "mu": 2.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": "as is",
+   "turn_deg_after_1s": 39.7,
+   "drop_mm": 35.6
+  },
+  {
+   "mu": 2.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 5,
+   "turn_deg_after_1s": 83.1,
+   "drop_mm": 57.9
+  },
+  {
+   "mu": 2.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 10,
+   "turn_deg_after_1s": 42.7,
+   "drop_mm": 37.5
+  },
+  {
+   "mu": 2.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 15,
+   "turn_deg_after_1s": 43.5,
+   "drop_mm": 36.2
+  },
+  {
+   "mu": 2.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 20,
+   "turn_deg_after_1s": 7.9,
+   "drop_mm": 7.5
+  },
+  {
+   "mu": 2.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 30,
+   "turn_deg_after_1s": 5.5,
+   "drop_mm": 5.3
+  },
+  {
+   "mu": 2.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 50,
+   "turn_deg_after_1s": 5.4,
+   "drop_mm": 4.7
+  },
+  {
+   "mu": 2.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 70,
+   "turn_deg_after_1s": 6.0,
+   "drop_mm": 4.9
+  },
+  {
+   "mu": 1.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": "as is",
+   "turn_deg_after_1s": 69.5,
+   "drop_mm": 63.4
+  },
+  {
+   "mu": 1.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 5,
+   "turn_deg_after_1s": 24.5,
+   "drop_mm": 97.0
+  },
+  {
+   "mu": 1.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 10,
+   "turn_deg_after_1s": 66.1,
+   "drop_mm": 52.7
+  },
+  {
+   "mu": 1.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 15,
+   "turn_deg_after_1s": 58.4,
+   "drop_mm": 46.5
+  },
+  {
+   "mu": 1.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 20,
+   "turn_deg_after_1s": 38.5,
+   "drop_mm": 34.2
+  },
+  {
+   "mu": 1.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 30,
+   "turn_deg_after_1s": 23.2,
+   "drop_mm": 21.2
+  },
+  {
+   "mu": 1.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 50,
+   "turn_deg_after_1s": 18.7,
+   "drop_mm": 15.6
+  },
+  {
+   "mu": 1.0,
+   "mug_mass_kg": 0.3534,
+   "force_per_finger_N": 70,
+   "turn_deg_after_1s": 12.0,
+   "drop_mm": 9.9
+  },
+  {
+   "mu": 2.0,
+   "mug_mass_kg": 0.259,
+   "force_per_finger_N": "as is",
+   "turn_deg_after_1s": 55.5,
+   "drop_mm": 45.8
+  },
+  {
+   "mu": 2.0,
+   "mug_mass_kg": 0.259,
+   "force_per_finger_N": 15,
+   "turn_deg_after_1s": 8.2,
+   "drop_mm": 7.5
+  },
+  {
+   "mu": 2.0,
+   "mug_mass_kg": 0.259,
+   "force_per_finger_N": 30,
+   "turn_deg_after_1s": 4.9,
+   "drop_mm": 4.4
+  }
+ ]
+}

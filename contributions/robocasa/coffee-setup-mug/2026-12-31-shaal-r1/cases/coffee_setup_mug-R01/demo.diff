@@ -1,0 +1,26 @@
+diff --git a/robosuite/utils/binding_utils.py b/robosuite/utils/binding_utils.py
+index 0859d0cc..848198f8 100644
+--- a/robosuite/utils/binding_utils.py
++++ b/robosuite/utils/binding_utils.py
+@@ -1077,6 +1077,21 @@ class MjSim:
+     @classmethod
+     def from_xml_string(cls, xml):
+         model = mujoco.MjModel.from_xml_string(xml)
++        # Demo stand-in for robocasa's density=100 kg/m3: give the mug the mass of its visible walls in fired ceramic.
++        body = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, "obj_main")
++        if body >= 0:
++            volume = 0.0  # m3, enclosed by the visible mesh (sum of signed tetrahedra)
++            for g in range(model.ngeom):
++                visible = model.geom_contype[g] == 0 and model.geom_conaffinity[g] == 0
++                if model.geom_bodyid[g] == body and visible and model.geom_type[g] == mujoco.mjtGeom.mjGEOM_MESH:
++                    i = model.geom_dataid[g]
++                    v = model.mesh_vert[model.mesh_vertadr[i] :][: model.mesh_vertnum[i]].astype(float)
++                    a, b, c = (v[k] for k in model.mesh_face[model.mesh_faceadr[i] :][: model.mesh_facenum[i]].T)
++                    volume += abs((a * np.cross(b, c)).sum()) / 6
++            scale = 2400 * volume / model.body_mass[body]
++            model.body_mass[body] *= scale
++            model.body_inertia[body] *= scale
++            mujoco.mj_setConst(model, mujoco.MjData(model))
+         return cls(model)
+ 
+     @classmethod

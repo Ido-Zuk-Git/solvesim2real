@@ -1,0 +1,12 @@
+robosuite/models/assets/grippers/panda_gripper.xml:10: <position ctrllimited="true" ctrlrange="0.0 0.04" joint="finger_joint1" kp="1000" name="gripper_finger_joint1" forcelimited="true" forcerange="-20 20"/>
+robosuite/models/assets/grippers/panda_gripper.xml:11: <position ctrllimited="true" ctrlrange="-0.04 0.0" joint="finger_joint2" kp="1000" name="gripper_finger_joint2" forcelimited="true" forcerange="-20 20"/>
+robosuite/models/assets/grippers/panda_gripper.xml:30: <joint name="finger_joint1" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="0.0 0.04" damping="100" armature="1.0" frictionloss="1.0"/>
+robosuite/models/assets/grippers/panda_gripper.xml:40: <joint name="finger_joint2" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="-0.04 0.0" damping="100" armature="1.0" frictionloss="1.0"/>
+robosuite/models/assets/grippers/rethink_gripper.xml:14: <position ctrllimited="true" ctrlrange="-0.0115 0.020833" joint="r_finger_joint" kp="1000" name="gripper_r_finger_joint" forcelimited="true" forcerange="-20 20"/>
+robosuite/models/assets/grippers/rethink_gripper.xml:15: <position ctrllimited="true" ctrlrange="-0.020833 0.0115" joint="l_finger_joint" kp="1000" name="gripper_l_finger_joint" forcelimited="true" forcerange="-20 20"/>
+robosuite/models/grippers/panda_gripper.py:55: self.current_action = np.clip(
+robosuite/models/grippers/panda_gripper.py:56: self.current_action + np.array([-1.0, 1.0]) * self.speed * np.sign(action), -1.0, 1.0
+robosuite/models/grippers/panda_gripper.py:61: def speed(self):
+robosuite/models/grippers/panda_gripper.py:62: return 0.2
+--- documentation (docs/, README): lines that name a grip force, grasp force, forcerange, or the hand's 20 N
+none

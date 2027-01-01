@@ -1,0 +1,88 @@
+diff --git a/robosuite/models/assets/grippers/panda_gripper.xml b/robosuite/models/assets/grippers/panda_gripper.xml
+index fb946348..31976383 100644
+--- a/robosuite/models/assets/grippers/panda_gripper.xml
++++ b/robosuite/models/assets/grippers/panda_gripper.xml
+@@ -7,8 +7,8 @@
+         <mesh name="finger_vis2" file="meshes/panda_gripper/finger_longer.stl" />
+     </asset>
+     <actuator>
+-        <position ctrllimited="true" ctrlrange="0.0 0.04" joint="finger_joint1" kp="1000" name="gripper_finger_joint1" forcelimited="true" forcerange="-20 20"/>
+-        <position ctrllimited="true" ctrlrange="-0.04 0.0" joint="finger_joint2" kp="1000" name="gripper_finger_joint2" forcelimited="true" forcerange="-20 20"/>
++        <position ctrllimited="true" ctrlrange="0.0 0.04" joint="finger_joint1" kp="10000" name="gripper_finger_joint1" forcelimited="true" forcerange="-30 30"/>
++        <position ctrllimited="true" ctrlrange="-0.04 0.0" joint="finger_joint2" kp="10000" name="gripper_finger_joint2" forcelimited="true" forcerange="-30 30"/>
+     </actuator>
+     <worldbody>
+         <body name="right_gripper" pos="0 0 0" quat="0.707107 0 0 -0.707107">
+@@ -27,7 +27,7 @@
+             </body>
+             <body name="leftfinger" pos="0 0 0.0524" quat="0.707107 0 0 0.707107">
+                 <inertial pos="0 0 0.05" mass="0.1" diaginertia="0.01 0.01 0.005" />
+-                <joint name="finger_joint1" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="0.0 0.04" damping="100" armature="1.0" frictionloss="1.0"/>
++                <joint name="finger_joint1" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="0.0 0.04" damping="410" armature="1.0" frictionloss="1.0"/>
+                 <geom type="mesh" contype="0" conaffinity="0" group="1" mesh="finger_vis" name="finger1_visual" rgba="0.499 0.499 0.499 1" />
+                 <geom type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger" name="finger1_collision"/>
+                 <body name="finger_joint1_tip" pos="0 0.0085 0.056">
+@@ -37,7 +37,7 @@
+             </body>
+             <body name="rightfinger" pos="0 0 0.0524" quat="0.707107 0 0 0.707107">
+                 <inertial pos="0 0 0.05" mass="0.1" diaginertia="0.01 0.01 0.005" />
+-                <joint name="finger_joint2" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="-0.04 0.0" damping="100" armature="1.0" frictionloss="1.0"/>
++                <joint name="finger_joint2" pos="0 0 0" axis="0 1 0" type="slide" limited="true" range="-0.04 0.0" damping="410" armature="1.0" frictionloss="1.0"/>
+                 <geom quat="0 0 0 1" type="mesh" contype="0" conaffinity="0" group="1" mesh="finger_vis" name="finger2_visual" rgba="0.499 0.499 0.499 1" />
+                 <geom quat="0 0 0 1" type="mesh" group="0" conaffinity="1" contype="0" solref="0.02 1" friction="1 0.005 0.0001" condim="4" mesh="finger" name="finger2_collision"/>
+                 <body name="finger_joint2_tip" pos="0 -0.0085 0.056">
+@@ -47,6 +47,10 @@
+             </body>
+         </body>
+     </worldbody>
++    <equality>
++        <!-- One motor drives both fingers, so they always move together -->
++        <joint joint1="finger_joint1" joint2="finger_joint2" polycoef="0 -1 0 0 0" solref="0.005 1" solimp="0.95 0.99 0.001"/>
++    </equality>
+     <sensor>
+         <force name="force_ee" site="ft_frame"/>
+         <torque name="torque_ee" site="ft_frame"/>
+diff --git a/robosuite/models/assets/grippers/rethink_gripper.xml b/robosuite/models/assets/grippers/rethink_gripper.xml
+index 072542a7..fee9502b 100644
+--- a/robosuite/models/assets/grippers/rethink_gripper.xml
++++ b/robosuite/models/assets/grippers/rethink_gripper.xml
+@@ -66,6 +66,10 @@
+             </body>
+         </body>
+     </worldbody>
++    <equality>
++        <!-- One motor drives both fingers, so they always move together -->
++        <joint joint1="r_finger_joint" joint2="l_finger_joint" polycoef="0 -1 0 0 0" solref="0.005 1" solimp="0.95 0.99 0.001"/>
++    </equality>
+     <sensor>
+         <force name="force_ee" site="ft_frame"/>
+         <torque name="torque_ee" site="ft_frame"/>
+diff --git a/robosuite/models/assets/grippers/robotiq_gripper_140.xml b/robosuite/models/assets/grippers/robotiq_gripper_140.xml
+index e6b7d79b..d0206bc0 100644
+--- a/robosuite/models/assets/grippers/robotiq_gripper_140.xml
++++ b/robosuite/models/assets/grippers/robotiq_gripper_140.xml
+@@ -41,6 +41,9 @@
+ 
+         <tendon name="finger1_12_cpl" 	tendon1="finger1_12_cpl"/>
+ 		<tendon name="finger1_23_cpl" 	tendon1="finger1_23_cpl"/>
++
++		<!-- One motor drives both fingers, so they always move together -->
++		<joint joint1="finger_joint" joint2="right_outer_knuckle_joint" polycoef="0 -1 0 0 0" solref="0.005 1" solimp="0.95 0.99 0.001"/>
+ 	</equality>
+     <actuator>
+         <position name='finger_1' ctrllimited="true" kp="20" joint='finger_joint' ctrlrange='0 0.7'/>
+diff --git a/robosuite/models/assets/grippers/robotiq_gripper_85.xml b/robosuite/models/assets/grippers/robotiq_gripper_85.xml
+index 217e34d1..8551e67b 100644
+--- a/robosuite/models/assets/grippers/robotiq_gripper_85.xml
++++ b/robosuite/models/assets/grippers/robotiq_gripper_85.xml
+@@ -96,6 +96,10 @@
+             </body>
+         </body>
+     </worldbody>
++    <equality>
++        <!-- One motor drives both fingers, so they always move together -->
++        <joint joint1="finger_joint" joint2="right_outer_knuckle_joint" polycoef="0 1 0 0 0" solref="0.005 1" solimp="0.95 0.99 0.001"/>
++    </equality>
+     <sensor>
+         <force name="force_ee" site="ft_frame"/>
+         <torque name="torque_ee" site="ft_frame"/>

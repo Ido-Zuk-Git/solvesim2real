@@ -1,0 +1,6 @@
+after {"env": "PickPlaceSinkToCounter", "obj": "obj", "kg": 0.06961352833965738, "turned_deg_each_s": [1.7, 1.7, 1.7, 1.7, 1.7, 1.7, 1.7, 1.7, 1.7, 1.7]}
+before {"env": "PickPlaceSinkToCounter", "obj": "obj", "kg": 0.013922705667931476, "turned_deg_each_s": [0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9, 0.9]}
+before {"env": "PrepareSoupServing", "obj": "ladle", "kg": 0.006803907056980498, "turned_deg_each_s": [1.0, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1]}
+after {"env": "PrepareSoupServing", "obj": "ladle", "kg": 0.23813674699431742, "turned_deg_each_s": [83.2, 67.7, 67.7, 67.7, 67.7, 67.7, 67.7, 67.7, 67.7, 67.7]}
+ladle, free-joint damping x mass ratio, damp_light: {"env": "PrepareSoupServing", "obj": "ladle", "kg": 0.006803907056980498, "turned_deg_each_s": [54.8, 79.3, 75.9, 77.1, 77.1, 77.1, 77.1, 77.1, 77.1, 77.1]}
+ladle, free-joint damping x mass ratio, damp_heavy: {"env": "PrepareSoupServing", "obj": "ladle", "kg": 0.23813674699431742, "turned_deg_each_s": [1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1, 1.1]}

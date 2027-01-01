@@ -1,0 +1,128 @@
+{
+ "as_is": {
+  "seed": 6,
+  "mug": "objaverse/mug/mug_7",
+  "mass_kg": 0.3534,
+  "weight_N": 3.467,
+  "success": 0,
+  "t_close_log_s": 4.5,
+  "t_open_log_s": 6.45,
+  "kp_N_per_m": 1000.0,
+  "limit_N": 20.0,
+  "joint_damping": 100.0,
+  "peak_closing_speed_finger1_mm_s": 82.1,
+  "samples_held_in_air": 42,
+  "held_min_median_max": {
+   "opening_q1_mm": [
+    5.5178,
+    5.8142,
+    6.144
+   ],
+   "opening_q2_mm": [
+    6.3137,
+    7.0197,
+    7.3623
+   ],
+   "finger_gap_mm": [
+    11.3841,
+    11.8309,
+    11.9492
+   ],
+   "motor1_N": [
+    5.5178,
+    5.8142,
+    6.144
+   ],
+   "contact_N1": [
+    5.0341,
+    5.9205,
+    12.9313
+   ],
+   "contact_N2": [
+    5.5237,
+    5.9818,
+    10.9335
+   ],
+   "lever_mm": [
+    34.4996,
+    35.7141,
+    59.7951
+   ],
+   "load_torque_Nm": [
+    0.1196,
+    0.1238,
+    0.2073
+   ]
+  },
+  "turn_in_hand_deg_max": 57.9,
+  "turn_in_hand_deg_at_release": 57.9,
+  "final": {
+   "mug_place_xy_mm": 163.7,
+   "mug_tilt_deg": 180.0,
+   "mug_max_slip_in_hand_mm": 42.0
+  }
+ },
+ "corrected": {
+  "seed": 6,
+  "mug": "objaverse/mug/mug_7",
+  "mass_kg": 0.3534,
+  "weight_N": 3.467,
+  "success": 1,
+  "t_close_log_s": 4.5,
+  "t_open_log_s": 6.45,
+  "kp_N_per_m": 10000.0,
+  "limit_N": 30.0,
+  "joint_damping": 410.0,
+  "peak_closing_speed_finger1_mm_s": 71.2,
+  "samples_held_in_air": 63,
+  "held_min_median_max": {
+   "opening_q1_mm": [
+    2.7852,
+    2.847,
+    2.8569
+   ],
+   "opening_q2_mm": [
+    9.6255,
+    9.7933,
+    10.0753
+   ],
+   "finger_gap_mm": [
+    11.4769,
+    11.6424,
+    11.8605
+   ],
+   "motor1_N": [
+    27.8518,
+    28.4703,
+    28.5692
+   ],
+   "contact_N1": [
+    25.2447,
+    28.2264,
+    29.6431
+   ],
+   "contact_N2": [
+    27.2365,
+    29.3425,
+    30.385
+   ],
+   "lever_mm": [
+    61.0067,
+    61.8777,
+    62.1892
+   ],
+   "load_torque_Nm": [
+    0.2115,
+    0.2145,
+    0.2156
+   ]
+  },
+  "turn_in_hand_deg_max": 4.0,
+  "turn_in_hand_deg_at_release": 4.0,
+  "final": {
+   "mug_place_xy_mm": 15.6,
+   "mug_tilt_deg": 0.0,
+   "mug_max_slip_in_hand_mm": 3.4
+  }
+ }
+}

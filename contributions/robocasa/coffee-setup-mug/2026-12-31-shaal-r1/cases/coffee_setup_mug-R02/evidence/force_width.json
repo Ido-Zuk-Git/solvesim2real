@@ -1,0 +1,106 @@
+{
+ "as is": [
+  {
+   "width_mm": 2,
+   "finger1_N": 1.5,
+   "finger2_N": 1.5
+  },
+  {
+   "width_mm": 5,
+   "finger1_N": 2.99,
+   "finger2_N": 2.99
+  },
+  {
+   "width_mm": 10,
+   "finger1_N": 5.49,
+   "finger2_N": 5.49
+  },
+  {
+   "width_mm": 12,
+   "finger1_N": 6.49,
+   "finger2_N": 6.49
+  },
+  {
+   "width_mm": 20,
+   "finger1_N": 10.48,
+   "finger2_N": 10.48
+  },
+  {
+   "width_mm": 30,
+   "finger1_N": 15.47,
+   "finger2_N": 15.47
+  },
+  {
+   "width_mm": 40,
+   "finger1_N": 20.0,
+   "finger2_N": 20.0
+  },
+  {
+   "width_mm": 50,
+   "finger1_N": 20.0,
+   "finger2_N": 20.0
+  },
+  {
+   "width_mm": 60,
+   "finger1_N": 20.0,
+   "finger2_N": 20.0
+  },
+  {
+   "width_mm": 70,
+   "finger1_N": 20.0,
+   "finger2_N": 20.0
+  }
+ ],
+ "corrected": [
+  {
+   "width_mm": 2,
+   "finger1_N": 14.69,
+   "finger2_N": 14.69
+  },
+  {
+   "width_mm": 5,
+   "finger1_N": 29.38,
+   "finger2_N": 29.38
+  },
+  {
+   "width_mm": 10,
+   "finger1_N": 30.0,
+   "finger2_N": 30.0
+  },
+  {
+   "width_mm": 12,
+   "finger1_N": 30.0,
+   "finger2_N": 30.0
+  },
+  {
+   "width_mm": 20,
+   "finger1_N": 30.0,
+   "finger2_N": 30.0
+  },
+  {
+   "width_mm": 30,
+   "finger1_N": 30.0,
+   "finger2_N": 30.0
+  },
+  {
+   "width_mm": 40,
+   "finger1_N": 30.0,
+   "finger2_N": 30.0
+  },
+  {
+   "width_mm": 50,
+   "finger1_N": 30.0,
+   "finger2_N": 30.0
+  },
+  {
+   "width_mm": 60,
+   "finger1_N": 30.0,
+   "finger2_N": 30.0
+  },
+  {
+   "width_mm": 70,
+   "finger1_N": 30.0,
+   "finger2_N": 30.0
+  }
+ ]
+}
