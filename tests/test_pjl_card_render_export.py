@@ -56,8 +56,18 @@ while True:
             send(method="Runtime.exceptionThrown", params={"exceptionDetails": {"text": "Page boom"}})
     elif method == "Runtime.evaluate":
         e, value = p["expression"], 1
-        if "scrollWidth" in e:
-            value = {"w": 1100, "h": 2000}
+        if "gridTemplateColumns" in e:
+            if mode == "tall_fits":
+                mode = "tall_done"
+        elif "scrollWidth" in e:
+            if mode == "tall_trunc":
+                value = {"w": 1600, "h": 25000}
+            elif mode == "tall_fits":
+                value = {"w": 1600, "h": 24000}
+            elif mode == "tall_done":
+                value = {"w": 1600, "h": 9000}
+            else:
+                value = {"w": 1100, "h": 2000}
         elif "getBoundingClientRect" in e:
             value = [{"tag": "figure", "id": "fig1", "x": 0, "y": 10, "w": 400, "h": 300}]
         result = {"result": {"value": value}}
@@ -91,18 +101,29 @@ class CardOverflowAndProse(unittest.TestCase):
             "<p class='version'>MuJoCo 3.3.1</p>"
             "<p class='lede'>One. Two. Three.</p>"
             "<p class='lede'>case-R01 · robosuite 1.5.2 · MuJoCo 3.3.1 · seed 7</p>"
+            "<p class='lede'>cube_lifting-R01 · robosuite 1.5.2 · MuJoCo 3.9.0 · seed 1 · why the cube turns.</p>"
         )
         self.assertEqual(card.text_limit(doc), (3, 3))
 
     def test_real_four_sentence_prose_is_still_caught(self):
-        for doc in (
-            "<p class='lede'>One. Two. Three. Four.</p>",
-            "<p>One. <small>(aside)</small> Two. Three. Four.</p>",
-            "<p>One. Two.</p><p>Three. Four.</p>",
+        for doc, want_run in (
+            ("<p class='lede'>One. Two. Three. Four.</p>", 4),
+            ("<p>One <small>(aside)</small>. Two. Three. Four.</p>", 4),
+            ("<p>One. Two.</p><p>Three. Four.</p>", 4),
+            ("<p><small>One. Two. Three. Four. Five.</small></p>", 5),
+            ("<p class='lede'>One. Two. Three. Four.<br>x-R01 · sim 1 · eng 2</p>", 4),
+            (
+                (
+                    "<p class='lede'>One. Two. Three.</p>"
+                    "<p class='lede'><small>case-R01 · sim 1.5 · MuJoCo 3.9 · seed 1</small></p>"
+                    "<p class='lede'><small>An episode is one run. As is means unchanged.</small></p>"
+                ),
+                5,
+            ),
         ):
             with self.subTest(doc=doc):
                 _, run = card.text_limit(doc)
-                self.assertEqual(run, 4)
+                self.assertEqual(run, want_run)
                 _, _, over = card.check_explanation(doc)
                 self.assertTrue(over)
 
@@ -128,8 +149,12 @@ class CardOverflowAndProse(unittest.TestCase):
         self.assertIn(".pjl-card .c-scroll{overflow-x:auto;max-width:100%}", page)
         self.assertIn('<div class="c-scroll"><table class="c-table">', page)
         self.assertEqual(page.count('<div class="c-scroll"><table class="c-table">'), 2)
+        self.assertIn("overflow-wrap:break-word", page)
         self.assertIn(".pjl-card .dl{display:block;white-space:pre;overflow-wrap:normal;", page)
-        self.assertIn(".pjl-card .pjl-expl{overflow-wrap:normal}", page)
+        self.assertIn(
+            ".pjl-card .expl{border:1px solid var(--bd);border-radius:6px;overflow-x:auto;max-width:100%;overflow-wrap:normal}",
+            page,
+        )
 
 
 class RenderPlaceholdersAndContactSheet(unittest.TestCase):
@@ -176,7 +201,13 @@ class RenderPlaceholdersAndContactSheet(unittest.TestCase):
         self.assertNotIn("FIXME", found)
         self.assertNotIn("Enter reason", found)
 
-        clean = "<html><head><title>lift-R01</title></head><body><p>Normal physics [S1], range [0, 2].</p></body></html>"
+        clean = (
+            "<html><head><title>lift-R01</title></head><body>"
+            "<p>Normal physics [S1], range [0, 2], matrix [[0, 0, 1]] and [[1, 2], [3, 4]].</p>"
+            "<pre>TODO: upstream comment\n[[0, 0, 1]]</pre>"
+            "<p>Code token <code>TODO</code> and <code>[[slot]]</code> ignored.</p>"
+            "</body></html>"
+        )
         self.assertEqual(render.find_placeholders(clean), [])
 
     def test_render_warns_on_unfilled_placeholders(self):
@@ -212,8 +243,32 @@ class RenderPlaceholdersAndContactSheet(unittest.TestCase):
             ["page_01.png"],
             {"width": 400, "phone": True, "dark": True, "page_height": 1200, "scroll_width": 450, "horizontal_overflow": True},
         )
-        for token in ("page.html", "400px (phone)", "dark", "1 image", "horizontal overflow", "page_01.png"):
+        for token in (
+            "page.html",
+            "400px (phone)",
+            "dark",
+            "1 image",
+            "horizontal overflow",
+            "page_01.png",
+            "max-width:100%;width:auto;height:auto;margin:0 auto",
+        ):
             self.assertIn(token, html_doc)
+
+    def test_tall_contact_sheet_scales_columns_and_warns_if_still_truncated(self):
+        # Tall sheet that fits once grid columns expand: no truncation warning or flag
+        got_fit, err_fit = self.run_render("--at", "0", "1", "2", "3", "--contact-sheet", mode="tall_fits")
+        self.assertEqual(got_fit["contact_sheet"], "contact_sheet.png")
+        self.assertNotIn("contact_sheet_truncated", got_fit)
+        self.assertEqual(err_fit, "")
+        self.assertTrue(any("gridTemplateColumns" in line for line in self.log.read_text().splitlines()))
+
+        # Extreme sheet that still exceeds SHEET_MAX_HEIGHT even at max columns: warns and flags
+        got_trunc, err_trunc = self.run_render("--at", "0", "1", "2", "3", "--contact-sheet", mode="tall_trunc")
+        self.assertEqual(got_trunc["contact_sheet"], "contact_sheet.png")
+        self.assertTrue(got_trunc["contact_sheet_truncated"])
+        self.assertIn("contact_sheet.png truncated at 16000 px", err_trunc)
+        clip = json.loads((self.out / "contact_sheet.png").read_bytes())
+        self.assertEqual(clip["height"], render.SHEET_MAX_HEIGHT)
 
 
 class ReaderPlaceholderWarnings(unittest.TestCase):

@@ -414,8 +414,8 @@ def scope_css(css: str, cls: str = "pjl-expl", kf: str = "pjl-") -> str:
 # ----------------------------------------------------------------------------- the explanation: checks
 class Prose(HTMLParser):
     """Counts words of running prose (<p>, <li> outside figure, table, details, .claim, .meta, .eyebrow, .version,
-    <small>, #map, #sources) and the longest run of prose sentences between displays (figure, .eq, table, pre, svg,
-    video, img, block math)."""
+    #map, #sources) and the longest run of prose sentences between displays (figure, .eq, table, pre, svg, video,
+    img, block math)."""
 
     VOID: ClassVar = {"img", "br", "hr", "meta", "link", "input", "source", "wbr", "col", "area", "base", "embed", "track"}
     META_CLASSES: ClassVar = {"claim", "meta", "eyebrow", "version"}
@@ -437,8 +437,8 @@ class Prose(HTMLParser):
     def flush(self) -> None:
         if self.cur is not None:
             text = re.sub(r"\s+", " ", "".join(self.cur)).strip()
-            # an unwrapped version/metadata line in the lede (e.g. "case-R01 · sim 1.5 · engine 3.3 · seed 7") is not prose
-            is_version_line = self.in_lede and text.count(" · ") >= 2 and not text.endswith((".", "!", "?"))
+            # a version/metadata line in the lede (e.g. "case-R01 · sim 1.5 · engine 3.3 · seed 7") is not running prose
+            is_version_line = self.in_lede and text.count(" · ") >= 2 and not self.SENT.search(text)
             if text and not is_version_line:
                 self.words += sum(1 for w in text.split() if re.search(r"\w", w))
                 self.run += len(self.SENT.findall(text)) + 1
@@ -466,7 +466,7 @@ class Prose(HTMLParser):
             or (a.get("id") or "") in ("map", "sources")
             or bool(self.META_CLASSES.intersection(cls))
         )  # expanders, claim/metadata lines and the notation table are not running prose
-        is_skip = tag in ("math", "svg", "style", "script", "small") and not (tag == "math" and is_disp)
+        is_skip = tag in ("math", "svg", "style", "script") and not (tag == "math" and is_disp)
         if is_disp:
             self.display()
         if tag == "math" and not is_disp and self.cur is not None and not self.skip:
@@ -775,8 +775,7 @@ background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Seg
 .pjl-card .c-details{margin-top:10px}.pjl-card .c-details>summary{cursor:pointer}
 .pjl-card .c-li{margin:.4em 0}.pjl-card .c-list{padding-left:1.2em}
 .pjl-card .c-img{max-width:min(240px,100%);max-height:160px;height:auto;border:1px solid var(--bd);border-radius:4px;margin-top:4px}
-.pjl-card .expl{border:1px solid var(--bd);border-radius:6px;overflow-x:auto;max-width:100%}
-.pjl-card .pjl-expl{overflow-wrap:normal}
+.pjl-card .expl{border:1px solid var(--bd);border-radius:6px;overflow-x:auto;max-width:100%;overflow-wrap:normal}
 .pjl-card .c-notes{list-style:none;padding:0;margin:.4em 0;font-size:.9em}
 .pjl-card .c-scroll{overflow-x:auto;max-width:100%}
 .pjl-card .c-table{border-collapse:collapse;width:100%;font-size:.9em}

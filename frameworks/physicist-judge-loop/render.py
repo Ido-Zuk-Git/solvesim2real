@@ -39,6 +39,7 @@ import contextlib
 import fcntl
 import html
 import json
+import math
 import os
 import re
 import subprocess
@@ -54,14 +55,17 @@ HERE = Path(__file__).resolve().parent
 LOCK = Path(os.environ.get("PJL_LOCK_DIR") or tempfile.gettempdir()) / "pjl-render.lock"
 TILE = 1600
 SHEET_WIDTH = 1600
+SHEET_MAX_HEIGHT = 16000
+SHEET_MAX_COLS = 8
 DEFAULT_SELECT = "figure, .eq, svg:not(figure svg)"
-_STYLE_OR_SCRIPT = re.compile(r"<(style|script)\b[^>]*>.*?</\1\s*>", re.I | re.S)
+_IGNORED_BLOCKS = re.compile(r"<(style|script|pre)\b[^>]*>.*?</\1\s*>", re.I | re.S)
+_CODE_BLOCKS = re.compile(r"<code\b[^>]*>.*?</code\s*>", re.I | re.S)
 _TEMPLATE_COMMENT = re.compile(r"<!--\s*/?example\s*-->")
 _PLACEHOLDER_PATTERNS = (
     re.compile(r"\bCASE-ID\b"),
     re.compile(r"\b(?:TODO|TBD|FIXME|PLACEHOLDER|REPLACE_ME)\b"),
     re.compile(r"\{\{[^{}\n]{1,60}\}\}"),
-    re.compile(r"\[\[[^\[\]\n]{1,60}\]\]"),
+    re.compile(r"\[\[(?=[^\[\]\n]*[A-Za-z])[^\[\]\n]{1,60}\]\]"),
     re.compile(r"\[(?:TODO|TBD|FIXME|INSERT|FILL|REPLACE|PLACEHOLDER)\b[^\]\n]{0,60}\]", re.I),
     re.compile(r"<(?:CASE[-_ ]?ID|TODO|TBD|FIXME|PLACEHOLDER|INSERT|FILL|REPLACE|YOUR\b)[^>\n]{0,40}>", re.I),
 )
@@ -387,7 +391,7 @@ return out; }})()"""
 
 def find_placeholders(doc: str) -> list[str]:
     """Return deduplicated unfilled template placeholders found in HTML text, title, or template example markers."""
-    stripped = _STYLE_OR_SCRIPT.sub("", doc)
+    stripped = _CODE_BLOCKS.sub("", _IGNORED_BLOCKS.sub("", doc))
     hits: list[str] = []
 
     def add(tok: str) -> None:
@@ -451,16 +455,29 @@ def contact_sheet_html(page: Path, out: Path, files: Sequence[str], summary: Map
         ".tile{margin:0;background:#fff;border:1px solid #c6cad2;border-radius:8px;overflow:hidden}"
         ".tile figcaption{padding:6px 10px;background:#f5f6f8;border-bottom:1px solid #d5d8de;"
         "font:600 12px/1.3 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}"
-        ".tile img{display:block;width:100%;height:auto}"
+        ".tile img{display:block;max-width:100%;width:auto;height:auto;margin:0 auto}"
         f"</style></head><body><header><h1>{html.escape(page.name)}</h1>{meta}</header>"
         f'<div class="grid">{cards}</div></body></html>'
     )
 
 
-def write_contact_sheet(ch: Chrome, profile: str, page: Path, out: Path, summary: Mapping[str, Any]) -> str:
-    """Render a labeled contact sheet of summary['files'] into out/contact_sheet.png using the open Chrome session."""
+def _sheet_height(ch: Chrome) -> int:
+    dims = ch.js(
+        "({w: document.documentElement.scrollWidth, h: Math.max(document.documentElement.scrollHeight,"
+        " document.body ? document.body.scrollHeight : 0)})"
+    )
+    return int(dims["h"])
+
+
+def write_contact_sheet(ch: Chrome, profile: str, page: Path, out: Path, summary: Mapping[str, Any]) -> tuple[str, bool]:
+    """Render a labeled contact sheet of summary['files'] into out/contact_sheet.png using the open Chrome session.
+
+    Dynamically increases the grid column count up to SHEET_MAX_COLS when the sheet would exceed SHEET_MAX_HEIGHT;
+    returns ("contact_sheet.png", truncated).
+    """
+    files = summary["files"]
     sheet_doc = Path(profile) / "contact_sheet.html"
-    sheet_doc.write_text(contact_sheet_html(page, out, summary["files"], summary), encoding="utf-8")
+    sheet_doc.write_text(contact_sheet_html(page, out, files, summary), encoding="utf-8")
     ch.call(
         "Emulation.setDeviceMetricsOverride",
         {"width": SHEET_WIDTH, "height": 900, "deviceScaleFactor": 1, "mobile": False},
@@ -470,13 +487,22 @@ def write_contact_sheet(ch: Chrome, profile: str, page: Path, out: Path, summary
     ch.call("Page.navigate", {"url": sheet_doc.resolve().as_uri()})
     ch.wait_event("Page.loadEventFired")
     ch.js("Promise.all([...document.images].map(i => i.complete ? 1 : new Promise(r => { i.onload = r; i.onerror = r; })))")
-    dims = ch.js(
-        "({w: document.documentElement.scrollWidth, h: Math.max(document.documentElement.scrollHeight,"
-        " document.body ? document.body.scrollHeight : 0)})"
-    )
-    height = max(200, min(int(dims["h"]), 16000))
-    shot(ch, out / "contact_sheet.png", 0, 0, SHEET_WIDTH, height)
-    return "contact_sheet.png"
+    cols = min(3, max(1, len(files)))
+    max_cols = min(len(files), SHEET_MAX_COLS)
+    height = _sheet_height(ch)
+    while height > SHEET_MAX_HEIGHT and cols < max_cols:
+        cols = min(max_cols, max(cols + 1, math.ceil(cols * math.sqrt(height / SHEET_MAX_HEIGHT))))
+        ch.js(f"document.querySelector('.grid').style.gridTemplateColumns = 'repeat({cols}, minmax(0, 1fr))'")
+        height = _sheet_height(ch)
+    truncated = height > SHEET_MAX_HEIGHT
+    if truncated:
+        print(
+            f"render.py: warning: contact_sheet.png truncated at {SHEET_MAX_HEIGHT} px "
+            f"(full height {height} px across {len(files)} images)",
+            file=sys.stderr,
+        )
+    shot(ch, out / "contact_sheet.png", 0, 0, SHEET_WIDTH, max(200, min(height, SHEET_MAX_HEIGHT)))
+    return "contact_sheet.png", truncated
 
 
 def _collect_events(ch: Chrome, summary: dict[str, Any]) -> None:
@@ -569,7 +595,10 @@ def main(argv: list[str] | None = None) -> None:
                         summary["files"].append(f.name)
             _collect_events(ch, summary)
             if a.contact_sheet and summary["files"]:
-                summary["contact_sheet"] = write_contact_sheet(ch, profile, page_path, out, summary)
+                sheet_name, truncated = write_contact_sheet(ch, profile, page_path, out, summary)
+                summary["contact_sheet"] = sheet_name
+                if truncated:
+                    summary["contact_sheet_truncated"] = True
         finally:
             ch.close()
     print(json.dumps(summary))
