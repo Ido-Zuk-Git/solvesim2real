@@ -38,11 +38,7 @@ CACHE_LINE = re.compile(
 )
 INPUT_EXTS = (".py", ".sh", ".diff", ".patch")
 JUDGE_NAME = re.compile(r"(?:^|[/._-])judge(?:[/._-]|$)", re.I)
-JUDGE_DESC = re.compile(
-    r"\bjudge['’]s\b|\b(?:by|from)\s+(?:the\s+)?judge\b"
-    r"|\bjudge\s+(?:run|runs|test|tests|probe|probes|file|files|copy|copies|result|results|flip|flips|diff|diffs)\b",
-    re.I,
-)
+JUDGE_DESC = re.compile(r"(?:made by (?:the )?judge\b|(?:the )?judge['’]s\b)", re.I)
 
 
 def section(f: Path, name: str) -> str:
@@ -103,11 +99,13 @@ def compare(old: Path, new: Path, names: tuple[str, str], tol: float) -> str:
 
 
 def is_static_evidence(name: str, line: str) -> bool:
-    """True for an ## evidence entry that is a hand-written input (script/diff) or a cited Judge file."""
+    """True for an ## evidence entry that is a hand-written input (script/diff), kind `other`, or a cited Judge file."""
     if Path(name).suffix.lower() in INPUT_EXTS or JUDGE_NAME.search(name):
         return True
-    _, _, rest = line.partition("|")
-    return bool(JUDGE_DESC.search(rest))
+    parts = [p.strip() for p in line[2:].split("|")]
+    if len(parts) >= 2 and parts[1].lower() == "other":
+        return True
+    return len(parts) >= 2 and bool(JUDGE_DESC.match(parts[-1]))
 
 
 def classify_evidence(case: Path, made: set[str]) -> tuple[list[str], list[str]]:
@@ -156,11 +154,14 @@ def main() -> int:
     ws, case = Path.cwd().resolve(), a.casedir.resolve()
     out = (a.out or case / "runs/reproduce").resolve()
     copy = out / "case"
+    has_copy = copy.exists() or copy.is_symlink()
     try:
         validate_paths(ws, case, out)
         script = script_of(ws, case, copy)
-        if (copy.exists() or copy.is_symlink()) and not a.force:
+        if has_copy and not a.force:
             raise ValueError(f"{copy} exists: pass --force to replace it, or give another --out")
+        if has_copy and not (out / "reproduce.sh").is_file():
+            raise ValueError(f"{copy} exists, but {out / 'reproduce.sh'} is missing: refusing --force on an unrelated folder")
     except ValueError as e:
         print(f"reproduce.py: {e}", file=sys.stderr)
         return 2
@@ -169,6 +170,7 @@ def main() -> int:
         return 0
     if a.force:
         remove_copy(copy)
+        (out / "reproduce.json").unlink(missing_ok=True)
     shutil.copytree(case, copy, ignore=lambda d, _names: ["runs"] if Path(d) == case else [])
     before = {}
     for f in (p for p in copy.rglob("*") if p.is_file()):
@@ -206,6 +208,7 @@ def main() -> int:
         "look": "other bytes: compare by eye",
         "not_in_the_case": "written, but not in the case",
         "not_made": "in ## evidence, but no command of the block writes it",
+        "static": "not made by the block: taken as a hand-written input or a Judge file",
         "shadows": "has the name of a standard Python module: rename it",
     }
     if code:

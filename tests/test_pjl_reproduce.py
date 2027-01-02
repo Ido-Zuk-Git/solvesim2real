@@ -138,11 +138,12 @@ $PY $CASE/evidence/reduce.py $CASE/runs/as_is/run.json $CASE/evidence/numbers.js
                 r, got = self.run_reproduce("--force")
                 self.assertEqual((r.returncode, got["differs"]), (1, ["evidence/flips.md"]), r.stdout + r.stderr)
 
-    def test_static_inputs_and_cited_judge_copies_not_flagged_as_not_made(self):
+    def test_static_inputs_other_kind_and_cited_judge_copies_not_flagged_as_not_made(self):
         (self.case / "evidence/helper.sh").write_text("#!/bin/sh\ntrue\n", encoding="utf-8")
         (self.case / "evidence/diffs").mkdir()
         (self.case / "evidence/diffs/harmless_up.diff").write_text("--- a\n+++ b\n", encoding="utf-8")
         (self.case / "evidence/alt.patch").write_text("--- a\n+++ b\n", encoding="utf-8")
+        (self.case / "evidence/flip_plan.md").write_text("plan written before runs\n", encoding="utf-8")
         (self.case / "evidence/judge_flips.md").write_text("judge flip table\n", encoding="utf-8")
         (self.case / "evidence/parts_judge.txt").write_text("judge parts\n", encoding="utf-8")
         (self.case / "evidence/flips_seeds_34_49.md").write_text("extra judge seeds\n", encoding="utf-8")
@@ -154,6 +155,7 @@ $PY $CASE/evidence/reduce.py $CASE/runs/as_is/run.json $CASE/evidence/numbers.js
                 "- helper.sh | code | none | Q1 | shell helper",
                 "- diffs/harmless_up.diff | code | none | Q8 | +5% control",
                 "- alt.patch | code | none | Q7 | alternative patch",
+                "- flip_plan.md | other | none | Q8 | the plan, written before the runs",
                 "- judge_flips.md | measurement | both | Q8 | flip test on last third",
                 "- parts_judge.txt | measurement | both | Q3 | parts check",
                 "- flips_seeds_34_49.md | measurement | both | Q8 | the Judge's run on seeds 34-49",
@@ -169,6 +171,7 @@ $PY $CASE/evidence/reduce.py $CASE/runs/as_is/run.json $CASE/evidence/numbers.js
             [
                 "alt.patch",
                 "diffs/harmless_up.diff",
+                "flip_plan.md",
                 "flips_seeds_34_49.md",
                 "helper.sh",
                 "judge_flips.md",
@@ -177,21 +180,29 @@ $PY $CASE/evidence/reduce.py $CASE/runs/as_is/run.json $CASE/evidence/numbers.js
                 "reduce.py",
             ],
         )
+        for name in ("reduce.py", "flip_plan.md", "judge_flips.md"):
+            self.assertIn(f"- {name}: not made by the block: taken as a hand-written input or a Judge file", r.stdout)
 
-    def test_unwritten_generated_output_and_generated_diff_still_checked(self):
+    def test_unwritten_generated_output_mid_sentence_judge_and_log_still_fail(self):
         (self.case / "evidence/missing_out.md").write_text("old\n", encoding="utf-8")
+        (self.case / "evidence/sweep.json").write_text("{}\n", encoding="utf-8")
+        (self.case / "evidence/inertials.json").write_text("{}\n", encoding="utf-8")
+        (self.case / "evidence/trace.csv").write_text("t,x\n0,1\n", encoding="utf-8")
         (self.case / "evidence/gen.diff").write_text("old diff\n", encoding="utf-8")
         self.write_case(
             [
                 "- numbers.json | measurement | both | Q1 | measured x",
                 "- missing_out.md | measurement | both | Q8 | flip test for the Judge to inspect",
+                "- sweep.json | measurement | both | Q7 | sweep requested by the Judge",
+                "- inertials.json | measurement | none | Q4 | PR #878 inertials (the Judge's test re-run, identical)",
+                "- trace.csv | log | both | Q1 | logged time series",
                 "- gen.diff | code | none | Q3 | generated diff",
             ],
             self.BASE_BLOCK + 'echo "new diff" > $CASE/evidence/gen.diff\n',
         )
         r, got = self.run_reproduce()
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-        self.assertEqual(got["not_made"], ["missing_out.md"])
+        self.assertEqual(got["not_made"], ["inertials.json", "missing_out.md", "sweep.json", "trace.csv"])
         self.assertEqual(got["differs"], ["evidence/gen.diff"])
         self.assertEqual(got["static"], [])
 
@@ -294,6 +305,31 @@ $PY $CASE/evidence/reduce.py $CASE/runs/as_is/run.json $CASE/evidence/numbers.js
         r3, _ = self.run_reproduce("--force", out=out)
         self.assertEqual(r3.returncode, 2)
         self.assertTrue((out / "case/keep.txt").is_file())
+
+    def test_force_refuses_unrelated_out_without_reproduce_sh(self):
+        other = self.ws / "other"
+        (other / "case").mkdir(parents=True)
+        (other / "case/mine.txt").write_text("precious user data", encoding="utf-8")
+        r, _ = self.run_reproduce("--out", "other", "--force", out=other)
+        self.assertEqual(r.returncode, 2)
+        self.assertIn("reproduce.sh", r.stderr)
+        self.assertEqual((other / "case/mine.txt").read_text(encoding="utf-8"), "precious user data")
+
+    def test_force_clears_stale_reproduce_json_before_running(self):
+        out = self.case / "runs/reproduce"
+        r1, got1 = self.run_reproduce()
+        self.assertEqual((r1.returncode, got1["exit"]), (0, 0), r1.stdout + r1.stderr)
+        self.assertTrue((out / "reproduce.json").is_file())
+
+        # During the forced rerun, stale reproduce.json must already be gone before the block executes
+        marker = self.ws / "json_missing_during_run"
+        self.write_case(
+            ["- numbers.json | measurement | both | Q1 | measured x"],
+            f'CASE=pjl/cases/s-R01\ntest ! -e "$CASE/../reproduce.json"\necho ok > "{marker}"\nexit 7\n',
+        )
+        r2, got2 = self.run_reproduce("--force")
+        self.assertTrue(marker.is_file(), "stale reproduce.json was still present when the forced rerun started")
+        self.assertEqual((r2.returncode, got2["exit"]), (1, 7), r2.stdout + r2.stderr)
 
 
 if __name__ == "__main__":
