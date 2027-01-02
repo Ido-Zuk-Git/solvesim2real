@@ -184,7 +184,7 @@ def _install_signal_handlers() -> dict[signal.Signals, Any]:
 
     for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
         cur = signal.getsignal(sig)
-        if sig == signal.SIGHUP and cur is signal.SIG_IGN:
+        if sig in (signal.SIGINT, signal.SIGHUP) and cur is signal.SIG_IGN:
             continue
         prev[sig] = cur
         signal.signal(sig, on_signal)
@@ -214,16 +214,15 @@ def _read_lock_holder(text: str) -> tuple[str | None, int | None]:
     return parts[0], pid if pid > 0 else None
 
 
-def _pid_command(pid: int) -> str | None:
-    """Return the command line of pid via ps, or None if unavailable / exited."""
+def _pid_command(pid: int) -> tuple[bool, str | None]:
+    """Return (ps_ran, command) for pid; ps_ran is False if /bin/ps could not execute."""
     try:
         r = subprocess.run(["/bin/ps", "-o", "command=", "-p", str(pid)], text=True, capture_output=True, check=False)
     except OSError:
-        return None
+        return False, None
     if r.returncode != 0:
-        return None
-    cmd = r.stdout.strip()
-    return cmd or None
+        return True, None
+    return True, r.stdout.strip() or None
 
 
 def _acquire_out_lock(out: Path) -> TextIO | None:
@@ -288,7 +287,10 @@ def _verify_stop_target(out: Path, lock: TextIO) -> tuple[int | None, int]:
     if pid == os.getpid():
         print(f"flip.py: refusing to stop current process (pid {pid})", file=sys.stderr)
         return None, 2
-    cmd = _pid_command(pid)
+    ps_ok, cmd = _pid_command(pid)
+    if not ps_ok:
+        print(f"flip.py: cannot verify pid {pid} (ps unavailable); refusing to signal", file=sys.stderr)
+        return None, 1
     if cmd is not None and "flip.py" not in cmd:
         print(f"flip.py: refusing to signal pid {pid}: command does not look like flip.py ({cmd})", file=sys.stderr)
         return None, 1
@@ -834,6 +836,7 @@ class _PooledData(NamedTuple):
     harmless: list[str]
     inert: list[tuple[str, str]]
     scenes: dict[str, str]
+    inputs: dict[str, list[str]]
     diffs: dict[str, Any]
     errors: list[str]
     aborted: dict[str, str]
@@ -852,6 +855,7 @@ def _validate_pool_compat(
     folder: Path,
     data: dict[str, Any],
     scenes: dict[str, str],
+    pooled_inputs: dict[str, list[str]],
 ) -> None:
     if _side_shas(folder, data) != first_shas:
         raise ValueError(f"cannot pool folders with different diffs: {first_dir} vs {folder}")
@@ -868,6 +872,14 @@ def _validate_pool_compat(
                 f"cannot pool folders where scene '{label}' maps to different commands: {scenes[label]!r} vs {cmd!r}"
             )
         scenes.setdefault(label, cmd)
+    raw_inputs = data.get("inputs")
+    if isinstance(raw_inputs, dict):
+        for k, v in raw_inputs.items():
+            label = str(k)
+            val = [str(x) for x in v] if isinstance(v, list) else [str(v)]
+            if label in pooled_inputs and pooled_inputs[label] != val:
+                raise ValueError(f"cannot pool folders with different scene inputs for '{label}': {first_dir} vs {folder}")
+            pooled_inputs.setdefault(label, val)
 
 
 def _merge_pooled_folders(dirs: list[Path]) -> _PooledData:
@@ -878,36 +890,38 @@ def _merge_pooled_folders(dirs: list[Path]) -> _PooledData:
     seen_label: dict[tuple[str, int], Path] = {}
     seen_cmd: dict[tuple[str, int], tuple[Path, str]] = {}
     scenes: dict[str, str] = {}
+    pooled_inputs: dict[str, list[str]] = {}
     diffs: dict[str, Any] = dict(first["diffs"])
     harmless: list[str] = []
     errors: list[str] = []
     aborted: dict[str, str] = {}
-    inert_by_scene: dict[str, list[set[tuple[str, str]]]] = {}
+    inert_by_pair: dict[tuple[str, str], list[bool]] = {}
     total_runs = total_reused = 0
     for folder, data in loaded:
-        _validate_pool_compat(first_dir, first, first_shas, folder, data, scenes)
+        _validate_pool_compat(first_dir, first, first_shas, folder, data, scenes, pooled_inputs)
         for h in data.get("harmless", {}):
             if str(h) not in harmless:
                 harmless.append(str(h))
-        folder_scenes = _merge_folder_rows(folder, data, combined, seen_label, seen_cmd, harmless)
+        _merge_folder_rows(folder, data, combined, seen_label, seen_cmd, harmless)
         folder_inert = _extract_folder_inert(folder, data)
-        for s in folder_scenes:
-            inert_by_scene.setdefault(s, []).append({pair for pair in folder_inert if pair[1] == s})
+        ran_pairs = {
+            (side, str(row["scene"])) for row in data["results"] for side in row if side not in ("scene", "seed", "as_is")
+        }
+        for pair in ran_pairs:
+            inert_by_pair.setdefault(pair, []).append(pair in folder_inert)
         errors.extend(f"{folder}: {e}" for e in data.get("errors", []))
         if isinstance(data.get("aborted"), dict):
             for k, v in data["aborted"].items():
                 aborted[f"{folder}:{k}"] = str(v)
         total_runs += int(data.get("runs", 0))
         total_reused += int(data.get("reused", 0))
-    pooled_inert: list[tuple[str, str]] = []
-    for sets in inert_by_scene.values():
-        if sets:
-            pooled_inert.extend(sorted(set.intersection(*sets)))
+    pooled_inert = sorted(pair for pair, flags in inert_by_pair.items() if all(flags))
     return _PooledData(
         combined=combined,
         harmless=harmless,
         inert=pooled_inert,
         scenes=scenes,
+        inputs=pooled_inputs,
         diffs=diffs,
         errors=errors,
         aborted=aborted,
@@ -922,6 +936,9 @@ def _merge_pooled_folders(dirs: list[Path]) -> _PooledData:
 
 def pool_runs(dirs: list[Path], out_dir: Path | None) -> int:
     """Pool two or more flip.py --fix output folders over non-overlapping seeds into one verdict."""
+    if out_dir is not None and any(d.resolve() == out_dir.resolve() for d in dirs):
+        print(f"flip.py: --out {out_dir} cannot be one of the --pool input folders", file=sys.stderr)
+        return 2
     try:
         p = _merge_pooled_folders(dirs)
     except ValueError as e:
@@ -949,6 +966,7 @@ def pool_runs(dirs: list[Path], out_dir: Path | None) -> int:
         seeds=sorted({k[1] for k in p.combined}),
         scene_seeds={s: sorted(k[1] for k in p.combined if k[0] == s) for s in all_scenes},
         scenes=p.scenes,
+        inputs=p.inputs,
         runs=p.runs,
         reused=p.reused,
         success=p.success,
@@ -1406,16 +1424,6 @@ def main() -> int:  # noqa: C901
                 if done < len(rounds) and not pushes:
                     now = summarise(results, harmless, inert)
                     early = now["verdict"] == "flips" and now["p"] < ALPHA_EARLY
-        except KeyboardInterrupt:
-            _INTERRUPTED.set()
-            _terminate_active()
-            ex.shutdown(wait=True, cancel_futures=True)
-            return 128 + int(signal.SIGINT)
-        except _Terminated as exc:
-            _INTERRUPTED.set()
-            _terminate_active()
-            ex.shutdown(wait=True, cancel_futures=True)
-            return 128 + exc.signum
         finally:
             _terminate_active()
             ex.shutdown(wait=True, cancel_futures=True)
@@ -1447,6 +1455,7 @@ def main() -> int:  # noqa: C901
             seeds=sorted({k[1] for k in results}),
             scene_seeds={s: sorted(k[1] for k in results if k[0] == s) for s in seeds_of},
             scenes=dict(scenes),
+            inputs=inputs,
             runs=made,
             reused=reused,
             reused_by_side={s: reused_by_side.get(s, 0) for s in sides},
@@ -1471,7 +1480,16 @@ def main() -> int:  # noqa: C901
         (a.out / "flips.md").write_text(_format_flips_md(out["line"], list(sides), results, errors, kept))
         print(out["line"], kept, sep="\n")
         return 1 if out["verdict"] == "incomplete" else 0
+    except KeyboardInterrupt:
+        _INTERRUPTED.set()
+        _terminate_active()
+        return 128 + int(signal.SIGINT)
+    except _Terminated as exc:
+        _INTERRUPTED.set()
+        _terminate_active()
+        return 128 + exc.signum
     finally:
+        _terminate_active()
         _restore_signal_handlers(prev_signals)
         _release_out_lock(lock)
 

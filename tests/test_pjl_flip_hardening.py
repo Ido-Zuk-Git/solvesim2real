@@ -360,18 +360,44 @@ sys.exit(0)
                 time.sleep(0.05)
             self.assertFalse(self._pid_alive(gc_pid), f"grandchild {gc_pid} survived SIGTERM after leader exited")
 
-    def test_sighup_stays_ignored_under_nohup(self):
-        prev = signal.getsignal(signal.SIGHUP)
-        signal.signal(signal.SIGHUP, signal.SIG_IGN)
-        try:
-            installed = flip._install_signal_handlers()
+    def test_sighup_and_sigint_stay_ignored_when_inherited_sig_ign(self):
+        # Nit 3: preserve inherited SIG_IGN for both SIGHUP and SIGINT
+        for sig in (signal.SIGHUP, signal.SIGINT):
+            with self.subTest(sig=sig.name):
+                prev = signal.getsignal(sig)
+                signal.signal(sig, signal.SIG_IGN)
+                try:
+                    installed = flip._install_signal_handlers()
+                    try:
+                        self.assertNotIn(sig, installed)
+                        self.assertIs(signal.getsignal(sig), signal.SIG_IGN)
+                    finally:
+                        flip._restore_signal_handlers(installed)
+                finally:
+                    signal.signal(sig, prev)
+
+    def test_sigterm_during_input_hashing_exits_cleanly_without_traceback(self):
+        # Nit 1: _Terminated during input digesting returns 143 cleanly and releases lock
+        with tempfile.TemporaryDirectory() as t:
+            d = Path(t).resolve()
+            _setup_workspace(d)
+            (d / "pjl/flip.py").unlink()
+            (d / "pjl/flip.py").symlink_to(FW / "flip.py")
+            (d / "f.diff").write_text("x")
+            cwd = Path.cwd()
+            os.chdir(d)
             try:
-                self.assertNotIn(signal.SIGHUP, installed)
-                self.assertIs(signal.getsignal(signal.SIGHUP), signal.SIG_IGN)
+                argv = ["flip.py", "--out", "o", "--push", "a=f.diff", "--seeds", "0", "--scene", f"s={sys.executable} run.py"]
+                with (
+                    mock.patch.object(sys, "argv", argv),
+                    mock.patch.object(flip, "held_back", return_value=False),
+                    mock.patch.object(flip, "digest", side_effect=flip._Terminated(int(signal.SIGTERM))),
+                ):
+                    rc = flip.main()
+                self.assertEqual(rc, 128 + int(signal.SIGTERM))
+                self.assertEqual((d / "o/.lock").read_text(encoding="utf-8").strip(), "")
             finally:
-                flip._restore_signal_handlers(installed)
-        finally:
-            signal.signal(signal.SIGHUP, prev)
+                os.chdir(cwd)
 
     def test_lock_reports_holder_pid_and_stop_stops_running_flip(self):
         with tempfile.TemporaryDirectory() as t:
@@ -495,11 +521,23 @@ sys.exit(0)
             r = _cli(d, "--push", "a=f.diff", "--seeds", "0", out=None)
             self.assertEqual(r.returncode, 2)
             self.assertIn("--out is required", r.stderr)
-            # S1: ProcessLookupError while lock is STILL held must return 1 (not 0), plus PermissionError & timeout
+            # S1 + Nit 4: ps unavailable refuses to signal without calling os.kill;
+            # ProcessLookupError while lock is STILL held must return 1 (not 0), plus PermissionError & timeout
             with (d / "o/.lock").open("w+") as lk:
                 fcntl.flock(lk, fcntl.LOCK_EX)
                 lk.write(f"{socket.gethostname()} 999999\n")
                 lk.flush()
+                err = io.StringIO()
+                with (
+                    mock.patch.object(flip.subprocess, "run", side_effect=FileNotFoundError("ps")),
+                    mock.patch.object(flip.os, "kill") as m_kill,
+                    contextlib.redirect_stderr(err),
+                ):
+                    rc = flip.stop_run(d / "o", timeout=0.05)
+                self.assertEqual(rc, 1)
+                self.assertIn("refusing to signal", err.getvalue())
+                m_kill.assert_not_called()
+
                 for side_effect, expected_rc, msg in (
                     (ProcessLookupError, 1, "still held by another process"),
                     (PermissionError("denied"), 1, "cannot signal"),
@@ -507,7 +545,7 @@ sys.exit(0)
                 ):
                     err = io.StringIO()
                     with (
-                        mock.patch.object(flip, "_pid_command", return_value="python3 pjl/flip.py"),
+                        mock.patch.object(flip, "_pid_command", return_value=(True, "python3 pjl/flip.py")),
                         mock.patch.object(flip.os, "kill", side_effect=side_effect),
                         contextlib.redirect_stderr(err),
                     ):
@@ -838,6 +876,13 @@ class TestFreshSideAndPool(unittest.TestCase):
             self.assertIn("| scene | seed | as_is | fix | harmless1 |", r_stdout.stdout)
             self.assertIn("| s | 19 |", r_stdout.stdout)
 
+            # Nit 2: --pool refuses --out resolving to one of the input folders without clobbering it
+            before_p1 = (d / "p1/flips.json").read_bytes()
+            r_clobber = _cli(d, "--pool", "p1", "p2", out="p1", scene=False)
+            self.assertEqual(r_clobber.returncode, 2)
+            self.assertIn("cannot be one of the --pool input folders", r_clobber.stderr)
+            self.assertEqual((d / "p1/flips.json").read_bytes(), before_p1)
+
             # Locked --out refuses --pool cleanly
             (d / "locked_out").mkdir()
             with (d / "locked_out/.lock").open("a+") as lk:
@@ -982,6 +1027,15 @@ class TestFreshSideAndPool(unittest.TestCase):
             (d / "bad_inert/flips.json").write_text(json.dumps(j))
             self.assertEqual(_cli(d, "--pool", "a", "bad_inert", out=None, scene=False).returncode, 2)
 
+            # P2: Different scene code (inputs digest mismatch) must be rejected
+            shutil.copytree(d / "ok59", d / "diff_inputs")
+            j = json.loads((d / "diff_inputs/flips.json").read_text())
+            j["inputs"]["s"] = ["deadbeef", "cafebabe"]
+            (d / "diff_inputs/flips.json").write_text(json.dumps(j))
+            r_in = _cli(d, "--pool", "a", "diff_inputs", out=None, scene=False)
+            self.assertEqual(r_in.returncode, 2)
+            self.assertIn("different scene inputs", r_in.stderr)
+
             # CLI / malformed JSON validation
             self.assertEqual(_cli(d, "--pool", "a", out=None, scene=False).returncode, 2)
             self.assertEqual(_cli(d, "--pool", "a", "b", "--fix", "fix.diff", out=None, scene=False).returncode, 2)
@@ -1030,6 +1084,53 @@ class TestFreshSideAndPool(unittest.TestCase):
             self.assertIn("failed to apply: exit 4", out_ab["line"])
             self.assertTrue(out_ab["line"].endswith(": incomplete"), out_ab["line"])
             self.assertIn("i2:fix", out_ab["aborted"])
+
+            # P1 regression: pooling folder A (no effect, harmless1 never ran) + folder B (no control, harmless1 inert)
+            # must stay 'no control', NOT falsely turn into 'flips'
+            folder_a = d / "p1_a"
+            folder_b = d / "p1_b"
+            folder_a.mkdir()
+            folder_b.mkdir()
+            shared_meta = {
+                "diffs": {"fix": {"file": "f.diff", "sha256": "aaa"}, "harmless1": {"file": "h.diff", "sha256": "bbb"}},
+                "scenes": {"s": "python3 run.py"},
+                "inputs": {"s": ["h1", "h2"]},
+                "success": "success>=1",
+                "repeats": 1,
+                "base": None,
+                "base_sha256": None,
+                "errors": [],
+                "harmless": {"harmless1": {"pairs": 0, "flips": 0, "success_to_failure": 0, "failure_to_success": 0}},
+                "runs": 20,
+                "reused": 0,
+            }
+            (folder_a / "flips.json").write_text(
+                json.dumps(
+                    {
+                        **shared_meta,
+                        "verdict": "no effect",
+                        "inert": [["fix", "s"]],
+                        "results": [{"scene": "s", "seed": i, "as_is": True, "fix": True} for i in range(10)],
+                    }
+                )
+            )
+            (folder_b / "flips.json").write_text(
+                json.dumps(
+                    {
+                        **shared_meta,
+                        "verdict": "no control",
+                        "inert": [["harmless1", "s"]],
+                        "results": [
+                            {"scene": "s", "seed": i, "as_is": True, "fix": False, "harmless1": True} for i in range(10, 20)
+                        ],
+                    }
+                )
+            )
+            r_p1 = _cli(d, "--pool", "p1_a", "p1_b", out="p1_pooled", scene=False)
+            self.assertEqual(r_p1.returncode, 0, r_p1.stderr)
+            out_p1 = json.loads((d / "p1_pooled/flips.json").read_text())
+            self.assertEqual(out_p1["verdict"], "no control")
+            self.assertEqual(out_p1["inert"], [["harmless1", "s"]])
 
 
 if __name__ == "__main__":
