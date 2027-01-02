@@ -188,6 +188,7 @@ $PY $CASE/evidence/reduce.py $CASE/runs/as_is/run.json $CASE/evidence/numbers.js
         (self.case / "evidence/sweep.json").write_text("{}\n", encoding="utf-8")
         (self.case / "evidence/inertials.json").write_text("{}\n", encoding="utf-8")
         (self.case / "evidence/trace.csv").write_text("t,x\n0,1\n", encoding="utf-8")
+        (self.case / "evidence/drop.json").write_text("{}\n", encoding="utf-8")
         (self.case / "evidence/gen.diff").write_text("old diff\n", encoding="utf-8")
         self.write_case(
             [
@@ -196,13 +197,14 @@ $PY $CASE/evidence/reduce.py $CASE/runs/as_is/run.json $CASE/evidence/numbers.js
                 "- sweep.json | measurement | both | Q7 | sweep requested by the Judge",
                 "- inertials.json | measurement | none | Q4 | PR #878 inertials (the Judge's test re-run, identical)",
                 "- trace.csv | log | both | Q1 | logged time series",
+                "- drop.json | other | both | Q3 | the data of the page's figures",
                 "- gen.diff | code | none | Q3 | generated diff",
             ],
             self.BASE_BLOCK + 'echo "new diff" > $CASE/evidence/gen.diff\n',
         )
         r, got = self.run_reproduce()
         self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
-        self.assertEqual(got["not_made"], ["inertials.json", "missing_out.md", "sweep.json", "trace.csv"])
+        self.assertEqual(got["not_made"], ["drop.json", "inertials.json", "missing_out.md", "sweep.json", "trace.csv"])
         self.assertEqual(got["differs"], ["evidence/gen.diff"])
         self.assertEqual(got["static"], [])
 

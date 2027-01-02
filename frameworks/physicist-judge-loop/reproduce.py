@@ -99,11 +99,11 @@ def compare(old: Path, new: Path, names: tuple[str, str], tol: float) -> str:
 
 
 def is_static_evidence(name: str, line: str) -> bool:
-    """True for an ## evidence entry that is a hand-written input (script/diff), kind `other`, or a cited Judge file."""
+    """True for an ## evidence entry that is a hand-written input (script/diff), `other | none`, or a cited Judge file."""
     if Path(name).suffix.lower() in INPUT_EXTS or JUDGE_NAME.search(name):
         return True
     parts = [p.strip() for p in line[2:].split("|")]
-    if len(parts) >= 2 and parts[1].lower() == "other":
+    if len(parts) >= 3 and parts[1].lower() == "other" and parts[2].lower() == "none":
         return True
     return len(parts) >= 2 and bool(JUDGE_DESC.match(parts[-1]))
 
