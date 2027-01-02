@@ -218,7 +218,7 @@ def _safe_rmtree(path: Path) -> None:
 
 
 def _write_manifest(root: Path) -> None:
-    """Record the relative paths of all exported commit files in a read-only manifest."""
+    """Record every exported file and its mode flag (L=symlink, R=read-only, W=writable) in a read-only manifest."""
     entries: list[str] = []
     for dirpath, dirs, files in os.walk(root):
         dirs[:] = sorted(d for d in dirs if d != "__pycache__")
@@ -226,59 +226,67 @@ def _write_manifest(root: Path) -> None:
         for name in sorted(files):
             if rpath == root and name in (MARKER, MANIFEST):
                 continue
-            entries.append((rpath / name).relative_to(root).as_posix())
+            fpath = rpath / name
+            rel = fpath.relative_to(root).as_posix()
+            if fpath.is_symlink():
+                flag = "L"
+            elif fpath.stat().st_mode & 0o222:
+                flag = "W"
+            else:
+                flag = "R"
+            entries.append(f"{flag}\t{rel}")
     mf = root / MANIFEST
     mf.write_text("\n".join(entries) + ("\n" if entries else ""), encoding="utf-8")
     mf.chmod(0o444)
 
 
-def _manifest_entries(root: Path) -> list[str] | None:
-    """Read the exported commit file manifest, or None if missing/unreadable."""
+def _manifest_entries(root: Path) -> list[tuple[str, str]] | None:
+    """Read the exported file manifest as (flag, relpath) pairs, or None if missing/malformed."""
     mf = root / MANIFEST
     if not mf.is_file():
         return None
     try:
-        return [line for line in mf.read_text(encoding="utf-8").splitlines() if line]
+        out: list[tuple[str, str]] = []
+        for line in mf.read_text(encoding="utf-8").splitlines():
+            if not line:
+                continue
+            flag, sep, rel = line.partition("\t")
+            if not sep or flag not in ("L", "R", "W") or not rel:
+                return None
+            out.append((flag, rel))
+        return out
     except OSError:
         return None
 
 
 def _export_ok(dest: Path, commit: str, *, require_sealed: bool) -> bool:
-    """True if dest is a complete cached export for commit (and, for plain exports, every commit file is still sealed)."""
+    """True if dest is a complete, untampered cached export for commit."""
     marker = dest / MARKER
     if not marker.is_file():
         return False
     try:
         if marker.read_text(encoding="utf-8", errors="replace").strip() != commit:
             return False
-        if require_sealed and (marker.stat().st_mode & 0o222):
+        if marker.stat().st_mode & 0o222:
             return False
     except OSError:
         return False
     entries = _manifest_entries(dest)
-    if require_sealed:
-        if entries is None or not entries:
+    if not entries:
+        return False
+    for flag, rel in entries:
+        fpath = dest / rel
+        try:
+            st = fpath.lstat()
+        except OSError:
             return False
-        for rel in entries:
-            fpath = dest / rel
-            if fpath.is_symlink():
-                continue
-            try:
-                mode = fpath.stat().st_mode
-            except OSError:
-                return False
-            if mode & 0o222:
-                return False
-        return True
-    # Patched export: verify at least one real file exists (reject empty directory skeletons left by corrupted caches).
-    for dirpath, dirs, files in os.walk(dest):
-        dirs[:] = [d for d in dirs if d != "__pycache__"]
-        rpath = Path(dirpath)
-        for name in files:
-            if rpath == dest and name in (MARKER, MANIFEST):
-                continue
-            return True
-    return False
+        if flag == "L":
+            continue
+        if require_sealed and flag != "R":
+            return False
+        if flag == "R" and (st.st_mode & 0o222):
+            return False
+    return True
 
 
 def _quarantine_export(dest: Path) -> None:
@@ -313,7 +321,7 @@ def get_export(v, base: Path | None, diff: Path | None) -> Path:
             # fills the disk, git apply replaces files rather than editing in place, and untracked build artifacts
             # written into plain are skipped without ever skipping commit files.
             plain = get_export(v, None, None)
-            allowed = set(_manifest_entries(plain) or [])
+            allowed = {rel for _, rel in (_manifest_entries(plain) or [])}
 
             def link(src, dst) -> None:
                 rel = Path(src).relative_to(plain).as_posix()
@@ -335,10 +343,17 @@ def get_export(v, base: Path | None, diff: Path | None) -> Path:
             for p in tmp.rglob("*"):  # read-only: a write into one export would change them all
                 if p.is_file() and not p.is_symlink():
                     p.chmod(p.stat().st_mode & ~0o222)
-            _write_manifest(tmp)
         for what, d in (("base", base), ("diff", diff)):
             if d:
                 apply_diff(lc, tmp, d, what, commit, with_base=what == "diff" and base is not None)
+        if not is_plain:
+            # Seal files newly written by git apply (st_nlink == 1) read-only so tampering with any file is caught.
+            for p in tmp.rglob("*"):
+                if p.is_file() and not p.is_symlink():
+                    st = p.stat()
+                    if st.st_mode & 0o222:
+                        p.chmod(st.st_mode & ~0o222)
+        _write_manifest(tmp)
         (tmp / MARKER).write_text(commit + "\n")
         (tmp / MARKER).chmod(0o444)
         try:

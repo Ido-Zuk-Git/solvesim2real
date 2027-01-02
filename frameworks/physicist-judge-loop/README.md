@@ -215,9 +215,10 @@ recorded from your answer, and the role slots from `launches.jsonl`.
 ## Order of a round
 NN counts rounds from 01.
 0. Version check: if there is no `SCENE.md` yet, `launch.py uplift` (setup). Otherwise run
-   `$UPSTREAM` from `SCENE.md` `## commands` (one JSON line; `"moved": true` when the upstream head
-   is no longer the pinned commit); if moved: `launch.py uplift`. Go on only if `## outcome` in
-   `UPLIFT.md` is `passed`, else the loop pauses for the human.
+   `$UPSTREAM` from `SCENE.md` `## commands` (one JSON line; `"moved": true` when the simulator's
+   upstream head or any companion's upstream head is no longer its pinned commit); if moved:
+   `launch.py uplift`. Go on only if `## outcome` in `UPLIFT.md` is `passed`, else the loop pauses
+   for the human.
 1. `launch.py scout --note "Round NN."`; it writes `pjl/candidates.md`. If its Top line says
    `none`, the loop stops. If the Scout is launched again in the same round, keep the same
    `Round NN.` in the note: the progress record takes the round from it.
@@ -431,7 +432,8 @@ and only flips beyond that count. Variants with seeds of their own go into one c
 `cost.py` stop as soon as the answer is clear; both, and `suite.py`, keep results (`pjl/cache/`), so that no role repeats
 another's runs. A suite that does not fit in memory runs in parts: `suite.py --split file`, or `--split test`.
 The seeds of a scene, and of each variant, are split in thirds: the first for the Scout and for settling the correction, the
-middle for the Investigator's flip test, the last for the Judge's. `SCENE.md` gives the split, which the Uplift balanced
+middle for the Investigator's flip test, the last for the Judge's, plus a reserve seed set (or deterministic seed-generator
+command) held for Judge extensions. `SCENE.md` gives the split, which the Uplift balanced
 before any flip test; nobody changes it later.
 
 **`python3 pjl/card.py CASEDIR`** builds `CASEDIR/card.html`: claim, lead clip, angle videos, the embedded

@@ -498,7 +498,7 @@ def counts_from_offset(off):
 
 
 def compress_file(src: Path, dst: Path, level: int = 6, chunk_size: int = CHUNK_BYTES) -> None:
-    """Stream-compress src to dst with raw zlib framing (avoids holding large compiled models in memory)."""
+    """Stream-compress src to dst in zlib format (avoids holding large compiled models in memory)."""
     comp = zlib.compressobj(level)
     with src.open("rb") as fin, dst.open("wb") as fout:
         while chunk := fin.read(chunk_size):
@@ -511,16 +511,30 @@ def compress_file(src: Path, dst: Path, level: int = 6, chunk_size: int = CHUNK_
 
 
 def decompress_file(src: Path, dst: Path, chunk_size: int = CHUNK_BYTES) -> None:
-    """Stream-decompress a zlib-compressed file from src to dst."""
+    """Stream-decompress a zlib-compressed file from src to dst with bounded chunk memory."""
     decomp = zlib.decompressobj()
-    with src.open("rb") as fin, dst.open("wb") as fout:
-        while chunk := fin.read(chunk_size):
-            data = decomp.decompress(chunk)
-            if data:
-                fout.write(data)
-        tail = decomp.flush()
-        if tail:
-            fout.write(tail)
+    try:
+        with src.open("rb") as fin, dst.open("wb") as fout:
+            while chunk := fin.read(chunk_size):
+                data = decomp.decompress(chunk, chunk_size)
+                if data:
+                    fout.write(data)
+                while decomp.unconsumed_tail:
+                    data = decomp.decompress(decomp.unconsumed_tail, chunk_size)
+                    if data:
+                        fout.write(data)
+                    else:
+                        break
+            while True:
+                tail = decomp.flush(chunk_size)
+                if not tail:
+                    break
+                fout.write(tail)
+        if not decomp.eof:
+            raise zlib.error(f"{src}: incomplete or truncated zlib stream")
+    except zlib.error:
+        dst.unlink(missing_ok=True)
+        raise
 
 
 def describe_arrays(arrays: dict) -> dict[str, dict]:

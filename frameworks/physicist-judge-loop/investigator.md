@@ -34,10 +34,10 @@ gives back more energy than it took) is wrong. Remember that harmless controls (
 (`python3 pjl/flip.py --out <casedir>/runs/flips --base <casedir>/base.diff ...`, README, Tools). A `demo.diff`
 changed after that needs pairs it was not tested on. Judge the flips honestly: did correcting the bug cause them, or an error of the correction, or does only this scene's controller get there
 (check that first when it is cheap)? Recorded inputs that no longer fit the corrected simulator are no objection (README).
-For a merged candidate that drops a part, never rely on a pooled flip result that came from the dropped part: re-run the flip
+For a merged candidate that drops a part, never rely on a merged flip result that came from the dropped part: re-run the flip
 test with only the kept parts in `demo.diff`, and withdraw (`minor:`) if the kept parts alone do not flip results (likewise, if
-a scene-controller check explains the flips, withdraw rather than continuing on a pooled result).
-On `unclear`, add variants or seeds, never of the last third (the Judge's); with none left, add the first third.
+a scene-controller check explains the flips, withdraw rather than continuing on a pooled-seed result).
+On `unclear`, add variants or seeds, never of the last third or the reserve set (both the Judge's); with none left, add the first third.
 Seeds on which the candidate was chosen or the correction settled favour it: give the result on unused seeds first, then the
 pooled one, marked `pooled with <seeds>`, both in `## flips`. When only the pooled result is `flips`, the case goes on and the
 Judge's own test decides; on `no effect` or `no control`, correct that diff. If the verdict is still not `flips`, stop: write `WITHDRAWN.md` with the first line

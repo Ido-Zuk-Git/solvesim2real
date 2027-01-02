@@ -47,9 +47,9 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
    so in `## open_doubts`, and write `ruling.md`. Q8 is decided by your own test (with `--fresh`, so that no run
    of another role is taken for yours; the second line it prints says how many were), on the current version: seeds that served to choose the candidate or the correction, or a pooled result of the case, never overrule it. On
    `unclear`, add unused seeds from `SCENE.md`'s reserve seed set (or seed-generator command) or unused variants once, run the
-   extension fresh, and **pool** the initial Judge test with the extension seeds (counting total fix flips vs harmless flips
-   across the combined Judge-only seed set) to decide Q8; report the initial line, the extension line, and the pooled result in
-   `## flips`. When the case names an open upstream
+   extension with `--fresh`, and then run `flip.py` once more over all Judge seeds (the initial set plus the extension) without
+   `--fresh` so it reuses the kept runs and prints the pooled verdict line; report the initial line, the extension line, and
+   the pooled line in `## flips`. When the case names an open upstream
    pull request that changes the result, repeat the test with it applied and add the second line of `## flips`: the human
    sees it on the card before the verdict. If that open-PR flip test lands on `unclear` and no unused seeds remain (even in the
    reserve set), do not reuse Scout or Investigator seeds and do not block Q8 on it (Q8 is decided on the current version
@@ -143,7 +143,8 @@ path to `card.html` if built; minutes spent.
 about the verdict (accept or reject). When the human gives an optional `: <reason>` on `ACCEPT`
 (after `BASE yes:` or `BASE no:`), use it to ground the lesson: if a `BASE no: <reason>` states a
 general rule about how cases, demo corrections, or fixes should be designed (not just a one-off
-directive to the Corrector), capture that general rule in `pjl/lessons.md` so it is not lost (when
+directive to the Corrector), capture that general rule in `pjl/lessons.md` in your own words (do
+not quote the human) so it is not lost (when
 `BASE no` is only a specific fix-design instruction, leave it to the Corrector and Reviewer). The
 lesson is a general rule a Scout, Investigator, Judge, Corrector or Reviewer can use, not a story
 about this case. Use a single role tag (`formats.md`):

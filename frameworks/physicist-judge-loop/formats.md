@@ -185,10 +185,10 @@ log and model, so that the two may come from different bases and diffs. `--cam`:
 simulation-time window in seconds; `--slow 4` plays at quarter speed; labels stamped on each half;
 the simulation time stamped on each frame. Output: H.264 (yuv420p) mp4.
 
-**`$UPSTREAM`**: one JSON line `{repo, branch, pinned, upstream, moved}`; `moved` is true when the
-upstream head is no longer the pinned commit, or — when `sim/version.json` lists `companions` —
-when any companion repository's upstream head has moved past its pinned commit (include each
-companion's status in the JSON when companions are configured).
+**`$UPSTREAM`**: one JSON line `{repo, branch, pinned, upstream, moved}` (and, when
+`sim/version.json` lists `companions`, `"companions": [{"name": "...", "pinned": "...", "upstream":
+"...", "moved": false}, ...]`); `moved` is true when the simulator's upstream head or any
+companion repository's upstream head is no longer its pinned commit.
 
 **`$PY`**: the environment's interpreter (or runtime) with the simulator's dependencies, for your
 own scripts; such a script imports or starts the simulator from the `export` of a `run.json`.
@@ -602,7 +602,7 @@ returned to the Investigator: <no | yes>
 
 ## flips
 <the line `flip.py` printed in the Judge's own test, on seeds or variants the case did not use>
-<only when extended with extra unused seeds: extension (<seeds>): <the line `flip.py` printed>; pooled (<all Judge seeds>): <pooled verdict and counts>>
+<only when extended with extra unused seeds: extension (<seeds>): <the line `flip.py` printed>; pooled (<all Judge seeds>): <the line `flip.py` printed>>
 <only when an open upstream pull request changes the result: with <URL> applied: <the line `flip.py` printed>>
 
 ## overall

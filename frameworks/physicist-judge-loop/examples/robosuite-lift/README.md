@@ -71,9 +71,12 @@ read from PyPI.
 
 ## Notes and remaining scene-specific options
 - `run.py` routes library/framework messages during imports and episode execution to stderr so stdout stays
-  strictly one JSON line, records a read-only commit-file manifest for cached exports so untracked build
-  artifacts are skipped without skipping commit files, cleans exports by unlinking without `chmod`-ing
-  hard-linked files, and automatically detects and rebuilds corrupted or unsealed cached exports.
+  strictly one JSON line, records a read-only file manifest for both plain and patched cached exports so
+  untracked build artifacts are skipped without skipping commit files, cleans exports by unlinking without
+  `chmod`-ing hard-linked files, and automatically detects and rebuilds corrupted, unsealed, or
+  missing-file cached exports. Its `--upstream` checks only the single simulator repository here (a
+  multi-repository benchmark with `companions` in `sim/version.json` extends `--upstream` to check each
+  companion and report `"companions"` as described in `pjl/formats.md`).
 - `lib/rlr_log.py` writes per-array shapes, dtypes and units (`arrays`) plus `phase_names` into
   `seed_XXXX.json` and streams `.mjb.gz` compression/decompression in chunks so large textured models stay
   under memory limits. `Log.model()` returns one cached `MjModel` instance; copy it before mutating fields.

@@ -147,6 +147,42 @@ class TestExampleRunExportCache(unittest.TestCase):
             self.assertEqual((plain / "fakepkg" / "helper.py").stat().st_mode & 0o222, 0)
             self.assertEqual((patched / "fakepkg" / "helper.py").read_text(encoding="utf-8"), "X = 42\n")
 
+    def test_tampered_patched_export_file_triggers_rebuild(self) -> None:
+        with mock.patch.dict(os.environ, {"PJL_TMP": str(self.exports)}):
+            patched = self.run_mod.get_export(self.v, None, self.diff)
+            plain = self.run_mod.get_export(self.v, None, None)
+            orig_init = (patched / "fakepkg" / "__init__.py").read_text(encoding="utf-8")
+
+            # Tamper with a hard-linked file inside the patched export (chmod + edit).
+            hl = patched / "fakepkg" / "__init__.py"
+            hl.chmod(hl.stat().st_mode | 0o200)
+            hl.write_text("# TAMPERED HARDLINK\n", encoding="utf-8")
+
+            rebuilt = self.run_mod.get_export(self.v, None, self.diff)
+            self.assertEqual((rebuilt / "fakepkg" / "__init__.py").read_text(encoding="utf-8"), orig_init)
+            self.assertEqual((rebuilt / "fakepkg" / "__init__.py").stat().st_mode & 0o222, 0)
+            self.assertEqual((plain / "fakepkg" / "__init__.py").read_text(encoding="utf-8"), orig_init)
+            self.assertEqual((plain / "fakepkg" / "__init__.py").stat().st_mode & 0o222, 0)
+
+            # Tamper with a diff-modified file inside the patched export (chmod + edit).
+            mod_file = rebuilt / "fakepkg" / "helper.py"
+            mod_file.chmod(mod_file.stat().st_mode | 0o200)
+            mod_file.write_text("X = 999\n", encoding="utf-8")
+
+            rebuilt2 = self.run_mod.get_export(self.v, None, self.diff)
+            self.assertEqual((rebuilt2 / "fakepkg" / "helper.py").read_text(encoding="utf-8"), "X = 42\n")
+            self.assertEqual((rebuilt2 / "fakepkg" / "helper.py").stat().st_mode & 0o222, 0)
+
+    def test_deleted_file_in_patched_export_triggers_rebuild(self) -> None:
+        with mock.patch.dict(os.environ, {"PJL_TMP": str(self.exports)}):
+            patched = self.run_mod.get_export(self.v, None, self.diff)
+            (patched / "fakepkg" / "__init__.py").unlink()
+            self.assertFalse((patched / "fakepkg" / "__init__.py").exists())
+
+            rebuilt = self.run_mod.get_export(self.v, None, self.diff)
+            self.assertTrue((rebuilt / "fakepkg" / "__init__.py").is_file())
+            self.assertEqual((rebuilt / "fakepkg" / "helper.py").read_text(encoding="utf-8"), "X = 42\n")
+
 
 class TestExampleRunStdoutHygiene(unittest.TestCase):
     def setUp(self) -> None:
@@ -310,8 +346,65 @@ class TestExampleLoggerStreamingAndMetadata(unittest.TestCase):
             self.rl.decompress_file(gz, dst, chunk_size=16384)
 
         self.assertEqual(dst.read_bytes(), raw)
-        # Raw zlib framing remains compatible with zlib.decompress.
+        # zlib format remains compatible with zlib.decompress.
         self.assertEqual(zlib.decompress(gz.read_bytes()), raw)
+
+    def test_decompress_rejects_truncated_stream(self) -> None:
+        raw = b"MUJOCO_MODEL_BLOCK_" * 4000
+        src = self.td / "model.mjb"
+        gz = self.td / "model.mjb.gz"
+        trunc = self.td / "truncated.mjb.gz"
+        dst = self.td / "out.mjb"
+        src.write_bytes(raw)
+        self.rl.compress_file(src, gz, chunk_size=4096)
+
+        compressed = gz.read_bytes()
+        # Chop off the last 12 bytes (Adler-32 trailer and final deflate block) to form a truncated stream.
+        trunc.write_bytes(compressed[:-12])
+        with self.assertRaises(zlib.error):
+            self.rl.decompress_file(trunc, dst, chunk_size=4096)
+        self.assertFalse(dst.exists())
+
+    def test_decompress_bounds_output_chunk_size_on_zeros(self) -> None:
+        # 2 MiB of zeros compresses to ~2 KiB (< 1 chunk), so unbounded decompress() would allocate 2 MiB at once.
+        raw = b"\x00" * (2 * 1024 * 1024)
+        src = self.td / "zeros.mjb"
+        gz = self.td / "zeros.mjb.gz"
+        dst = self.td / "zeros_out.mjb"
+        src.write_bytes(raw)
+        chunk_size = 16384
+        self.rl.compress_file(src, gz, chunk_size=chunk_size)
+        self.assertLess(gz.stat().st_size, chunk_size)
+
+        write_sizes: list[int] = []
+        orig_open = Path.open
+
+        class _TrackingWriter:
+            def __init__(self, fh) -> None:
+                self._fh = fh
+
+            def write(self, data: bytes) -> int:
+                write_sizes.append(len(data))
+                return self._fh.write(data)
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *exc):
+                return self._fh.__exit__(*exc)
+
+        def _wrapped_open(path_self: Path, mode="r", *args, **kwargs):
+            fh = orig_open(path_self, mode, *args, **kwargs)
+            if path_self == dst and "w" in mode:
+                return _TrackingWriter(fh)
+            return fh
+
+        with mock.patch.object(Path, "open", _wrapped_open):
+            self.rl.decompress_file(gz, dst, chunk_size=chunk_size)
+
+        self.assertEqual(dst.read_bytes(), raw)
+        self.assertGreater(len(write_sizes), 100)
+        self.assertLessEqual(max(write_sizes), chunk_size)
 
     def test_load_model_streams_mjb_gz(self) -> None:
         raw = b"FAKE_MJB_BINARY_" * 5000

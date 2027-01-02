@@ -24,7 +24,8 @@ context. What this launch does depends on `fix_review.md`:
     and any new evidence;
   - if only `send.diff` changed while `fix.diff` is unchanged, re-check the companion branch diff,
     `## stand_in` equivalence, companion tests, and any cost/correctness run that exercises the
-    companion tree (passing a fresh `--out` to `cost.py` because its cache keys on the diff);
+    companion tree (passing a fresh `--out` to `cost.py` because its cache keys on the diff, scene
+    code, and files in the command, and can miss a changed companion tree);
     first-review runs that only exercised the unchanged `fix.diff` stand;
   - if `fix.diff` changed, re-verify `fix.diff`/`current.diff`/branch parity and re-run the tests,
     key measurement, affected generality/side-effect checks, and `cost.py`; checks on untouched
@@ -112,10 +113,12 @@ fix, its branch or the Corrector's files.
    floors, edges) and off-target contacts. Search the open upstream pull requests that change a file
    of the fix yourself: each is in `## upstream_status` with the result of the merge, and active
    conflicts with this fix are named in `## pr_text` (stale open PRs that already conflict with
-   upstream itself need only be noted in `## upstream_status`, not named in `## pr_text`). The PR
+   upstream itself need only be noted in `## upstream_status`, not named in `## pr_text` unless
+   they actively target the same bug or code region). The PR
    text gives the counts and directions of the case's flip test and of the Judge's; leaving one out
-   is F4 = no. Every factual or measured claim in `## pr_text` must be backed by an actual run:
-   "read in the code, not run" cannot stand for a measured claim in `## pr_text` (F4 = no).
+   is F4 = no. Every measured or behavioural claim in `## pr_text` must be backed by an actual run:
+   "read in the code, not run" cannot stand for a measured claim in `## pr_text` (F4 = no); non-measured
+   code or literature facts may still cite `file:line` or a source (README rules 1 and 2).
 6. **F5 Balance.** Is it the smallest change that meets F1–F4? Is every knob, flag, gate or code
    path backed by a measured need (the automatic condition of the parameter rule is not such a
    gate, but it must be as simple as the evidence allows)? Is it general enough without being more complex than needed?
