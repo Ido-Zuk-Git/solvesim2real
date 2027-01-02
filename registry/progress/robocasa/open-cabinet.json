@@ -727,12 +727,12 @@
           },
           "upstream_pr": {
             "url": "https://github.com/robocasa/robocasa/pull/258",
-            "state": null,
-            "created_at": null,
+            "state": "open",
+            "created_at": "2027-01-01T02:46:48Z",
             "merged_at": null,
             "closed_at": null,
-            "author": null,
-            "last_checked": null
+            "author": "shaal",
+            "last_checked": "2027-01-02T11:34:25Z"
           },
           "contributor": "shaal",
           "links": [
@@ -788,12 +788,12 @@
           },
           "upstream_pr": {
             "url": "https://github.com/ARISE-Initiative/robosuite/pull/905",
-            "state": null,
-            "created_at": null,
+            "state": "open",
+            "created_at": "2027-01-01T17:18:59Z",
             "merged_at": null,
             "closed_at": null,
-            "author": null,
-            "last_checked": null
+            "author": "shaal",
+            "last_checked": "2027-01-02T11:34:25Z"
           },
           "contributor": "shaal",
           "links": [
