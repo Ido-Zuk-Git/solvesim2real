@@ -1,0 +1,27 @@
+diff --git a/robosuite/controllers/parts/arm/osc.py b/robosuite/controllers/parts/arm/osc.py
+index 81f19097..943c9b7f 100644
+--- a/robosuite/controllers/parts/arm/osc.py
++++ b/robosuite/controllers/parts/arm/osc.py
+@@ -466,9 +466,12 @@ class OperationalSpaceController(Controller):
+             vel_ori_error, self.kd[3:6]
+         )
+ 
++        armature = np.diag(self.sim.model.dof_armature[self.qvel_index])
++        mass_matrix = self.mass_matrix - armature + np.diag([0.0, 0.0, 0.0, 0.0, 0.1, 0.5, 0.5])
++
+         # Compute nullspace matrix (I - Jbar * J) and lambda matrices ((J * M^-1 * J^T)^-1)
+         lambda_full, lambda_pos, lambda_ori, nullspace_matrix = opspace_matrices(
+-            self.mass_matrix, self.J_full, self.J_pos, self.J_ori
++            mass_matrix, self.J_full, self.J_pos, self.J_ori
+         )
+ 
+         # Decouples desired positional control from orientation control
+@@ -486,7 +489,7 @@ class OperationalSpaceController(Controller):
+         # Note: Gamma_null = desired nullspace pose torques, assumed to be positional joint control relative
+         #                     to the initial joint positions
+         self.torques += nullspace_torques(
+-            self.mass_matrix, nullspace_matrix, self.initial_joint, self.joint_pos, self.joint_vel
++            mass_matrix, nullspace_matrix, self.initial_joint, self.joint_pos, self.joint_vel
+         )
+ 
+         # Always run superclass call for any cleanups at the end

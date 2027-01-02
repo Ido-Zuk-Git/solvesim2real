@@ -1,0 +1,49 @@
+| scene | seed | fix equals demo | fix equals as is | success as is -> fix |
+|---|---|---|---|---|
+| slide_rack | 10 | True | False | 1 -> 0 |
+| slide_rack | 11 | True | False | 1 -> 0 |
+| slide_rack | 13 | True | False | 1 -> 0 |
+| slide_rack | 16 | True | False | 1 -> 0 |
+| slide_rack | 17 | True | False | 1 -> 1 |
+| slide_rack | 18 | True | False | 1 -> 1 |
+| slide_rack | 20 | True | False | 1 -> 0 |
+| slide_rack | 21 | True | False | 1 -> 0 |
+| slide_rack | 22 | True | False | 1 -> 0 |
+| slide_rack | 23 | True | False | 1 -> 0 |
+| slide_rack | 26 | True | False | 1 -> 0 |
+| slide_rack | 27 | True | False | 1 -> 0 |
+| slide_rack | 28 | True | True | 1 -> 1 |
+| slide_rack | 30 | True | False | 1 -> 0 |
+| slide_rack | 33 | True | False | 1 -> 0 |
+| slide_rack | 36 | True | False | 1 -> 0 |
+| slide_rack | 37 | True | False | 1 -> 0 |
+| slide_rack | 3 | True | False | 1 -> 0 |
+| slide_rack | 40 | True | False | 1 -> 0 |
+| slide_rack | 42 | True | False | 1 -> 0 |
+| slide_rack | 4 | True | False | 1 -> 0 |
+| slide_rack | 5 | True | False | 1 -> 1 |
+| slide_rack | 6 | True | False | 1 -> 0 |
+| slide_rack | 8 | True | False | 1 -> 0 |
+| slide_rack | 9 | True | False | 1 -> 0 |
+| target | 0 | True | False | 1 -> 0 |
+| target | 10 | True | False | 1 -> 0 |
+| target | 12 | True | False | 1 -> 0 |
+| target | 14 | True | False | 1 -> 1 |
+| target | 15 | True | False | 1 -> 0 |
+| target | 16 | True | False | 1 -> 0 |
+| target | 17 | True | False | 1 -> 0 |
+| target | 19 | True | False | 1 -> 0 |
+| target | 20 | True | False | 1 -> 0 |
+| target | 22 | True | False | 1 -> 0 |
+| target | 23 | True | False | 1 -> 0 |
+| target | 25 | True | False | 1 -> 0 |
+| target | 27 | True | False | 1 -> 0 |
+| target | 29 | True | False | 1 -> 0 |
+| target | 2 | True | False | 1 -> 0 |
+| target | 3 | True | False | 0 -> 0 |
+| target | 4 | True | False | 1 -> 0 |
+| target | 7 | True | False | 1 -> 0 |
+| target | 8 | True | False | 0 -> 0 |
+| target | 9 | True | False | 1 -> 0 |
+
+45 of 45 seeds: fix and demo have equal state hashes. Never stopped (equal to as is): slide_rack 28

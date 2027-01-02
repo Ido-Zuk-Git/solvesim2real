@@ -1,0 +1,217 @@
+diff --git a/robosuite/controllers/composite/composite_controller.py b/robosuite/controllers/composite/composite_controller.py
+index 423f368c..4b59ad4b 100644
+--- a/robosuite/controllers/composite/composite_controller.py
++++ b/robosuite/controllers/composite/composite_controller.py
+@@ -50,6 +50,12 @@ class CompositeController:
+ 
+         self._applied_action_dict = {}
+ 
++        # For arms that stop when they pass a joint limit: the limits, the joint positions at which an arm stopped, and
++        # those it had in the last simulation step
++        self._joint_limits = {}
++        self.stopped_qpos = {}
++        self._last_qpos = {}
++
+     def load_controller_config(
+         self, part_controller_config, composite_controller_specific_config: Optional[Dict] = None
+     ):
+@@ -69,6 +75,10 @@ class CompositeController:
+         self._validate_composite_controller_specific_config()
+         self.setup_action_split_idx()
+ 
++        if self.robot_model.stops_at_joint_limits:
++            for arm in self.arms:
++                self._joint_limits[arm] = self.sim.model.jnt_range[self.part_controllers[arm].joint_index].tolist()
++
+     def _init_controllers(self):
+         for part_name in self.part_controller_config.keys():
+             controller_params = self.part_controller_config[part_name]
+@@ -111,10 +121,48 @@ class CompositeController:
+         self._applied_action_dict.clear()
+         for part_name, controller in self.part_controllers.items():
+             if enabled_parts.get(part_name, False):
+-                self._applied_action_dict[part_name] = controller.run_controller()
++                torques = self._stop_at_joint_limits(part_name, controller) if part_name in self._joint_limits else None
++                self._applied_action_dict[part_name] = controller.run_controller() if torques is None else torques
+ 
+         return self._applied_action_dict
+ 
++    def _stop_at_joint_limits(self, arm, controller):
++        """
++        Once a joint of @arm has passed its position limit, the arm is held where it was at that moment, and
++        @controller does not run. Lasts until the controllers are loaded again (i.e.: until the next reset), or
++        until a simulation state is set (e.g.: with sim.set_state).
++
++        Args:
++            arm (str): Name of the arm
++            controller (Controller): Controller of this arm
++
++        Returns:
++            None or np.array: Torques that hold the arm, None if it is not stopped
++        """
++        controller.update()
++        if arm in self.stopped_qpos:
++            # joints that are not where their velocities take them in one step were moved by setting a state
++            dt = controller.model_timestep
++            joints = zip(controller.joint_pos.tolist(), self._last_qpos[arm], controller.joint_vel.tolist())
++            if any(abs(pos - last - dt * vel) > 1e-4 for pos, last, vel in joints):
++                del self.stopped_qpos[arm]
++        if arm not in self.stopped_qpos:
++            # runs at every simulation step: for a few joints, floats are about 3 times faster than numpy here
++            joints = zip(controller.joint_names, controller.joint_pos.tolist(), self._joint_limits[arm])
++            passed = [name for name, pos, (low, high) in joints if pos < low or pos > high]
++            if not passed:
++                return None
++            self.stopped_qpos[arm] = controller.joint_pos
++            ROBOSUITE_DEFAULT_LOGGER.warning(
++                f"{passed[0]} passed its position limit: "
++                f"like the real robot, the {arm} arm stops and ignores actions until a reset or until a state is set."
++            )
++        self._last_qpos[arm] = controller.joint_pos.tolist()
++        # critically damped, 50 rad/s
++        acc = 2500.0 * (self.stopped_qpos[arm] - controller.joint_pos) - 100.0 * controller.joint_vel
++        controller.new_update = True  # as at the end of run_controller
++        return controller.mass_matrix @ acc + controller.torque_compensation
++
+     def get_control_dim(self, part_name):
+         if part_name not in self.part_controllers:
+             return 0
+diff --git a/robosuite/models/robots/manipulators/iiwa_robot.py b/robosuite/models/robots/manipulators/iiwa_robot.py
+index 68b7326c..74589fa5 100644
+--- a/robosuite/models/robots/manipulators/iiwa_robot.py
++++ b/robosuite/models/robots/manipulators/iiwa_robot.py
+@@ -49,6 +49,11 @@ class IIWA(ManipulatorModel):
+     def _horizontal_radius(self):
+         return 0.5
+ 
++    @property
++    def stops_at_joint_limits(self):
++        # https://github.com/machines-in-motion/machines-in-motion.github.io/wiki/Troubleshooting
++        return True
++
+     @property
+     def arm_type(self):
+         return "single"
+diff --git a/robosuite/models/robots/manipulators/manipulator_model.py b/robosuite/models/robots/manipulators/manipulator_model.py
+index 07946abc..d8a940e7 100644
+--- a/robosuite/models/robots/manipulators/manipulator_model.py
++++ b/robosuite/models/robots/manipulators/manipulator_model.py
+@@ -220,6 +220,17 @@ class ManipulatorModel(RobotModel):
+         """
+         return {}
+ 
++    @property
++    def stops_at_joint_limits(self) -> bool:
++        """
++        Whether the real arm stops with an error, until a user clears it, when a joint passes its position limit. Only
++        set this for arms that are known to do so and whose joint ranges in the xml are the limits of the real arm.
++
++        Returns:
++            bool: (Default is False)
++        """
++        return False
++
+     @property
+     def arm_type(self) -> str:
+         """
+diff --git a/robosuite/models/robots/manipulators/panda_robot.py b/robosuite/models/robots/manipulators/panda_robot.py
+index 413697e2..10989f5c 100644
+--- a/robosuite/models/robots/manipulators/panda_robot.py
++++ b/robosuite/models/robots/manipulators/panda_robot.py
+@@ -52,6 +52,11 @@ class Panda(ManipulatorModel):
+     def _horizontal_radius(self):
+         return 0.5
+ 
++    @property
++    def stops_at_joint_limits(self):
++        # https://frankarobotics.github.io/docs/robot_specifications.html
++        return True
++
+     @property
+     def arm_type(self):
+         return "single"
+diff --git a/robosuite/models/robots/manipulators/xarm7_robot.py b/robosuite/models/robots/manipulators/xarm7_robot.py
+index 6e8fdf6b..38adff15 100644
+--- a/robosuite/models/robots/manipulators/xarm7_robot.py
++++ b/robosuite/models/robots/manipulators/xarm7_robot.py
+@@ -52,6 +52,11 @@ class XArm7(ManipulatorModel):
+     def _horizontal_radius(self):
+         return 0.5
+ 
++    @property
++    def stops_at_joint_limits(self):
++        # https://docs.ufactory.cc/user_manual/ufactoryStudio/12.error_handling.html (C23)
++        return True
++
+     @property
+     def arm_type(self):
+         return "single"
+diff --git a/tests/test_robots/test_joint_limit_stop.py b/tests/test_robots/test_joint_limit_stop.py
+new file mode 100644
+index 00000000..f41bb441
+--- /dev/null
++++ b/tests/test_robots/test_joint_limit_stop.py
+@@ -0,0 +1,63 @@
++"""
++Tests that arms which stop at their joint limits on the real robot also do so in simulation.
++
++$ pytest -s tests/test_robots/test_joint_limit_stop.py
++"""
++import numpy as np
++import pytest
++
++import robosuite as suite
++from robosuite.controllers import load_composite_controller_config
++
++
++def _arm_motion(env, steps=5):
++    """Largest joint motion (rad) in @steps equal actions, and the arms that are stopped after them."""
++    robot = env.robots[0]
++    qpos_index = robot.part_controllers["right"].qpos_index
++    start = np.array(env.sim.data.qpos[qpos_index])
++    action = np.zeros(env.action_dim)
++    action[:3] = [-1.0, 1.0, 1.0]
++    motion = 0.0
++    for _ in range(steps):
++        env.step(action.copy())
++        motion = max(motion, np.abs(env.sim.data.qpos[qpos_index] - start).max())
++    return motion, robot.composite_controller.stopped_qpos
++
++
++@pytest.mark.parametrize(
++    "robot, stops", [("Panda", True), ("PandaOmron", True), ("XArm7", True), ("IIWA", True), ("Sawyer", False)]
++)
++def test_joint_limit_stop(robot, stops):
++    env = suite.make(
++        "Lift",
++        robots=robot,
++        controller_configs=load_composite_controller_config(controller="BASIC"),
++        has_renderer=False,
++        has_offscreen_renderer=False,
++        use_camera_obs=False,
++        ignore_done=True,
++        seed=0,
++    )
++    env.reset()
++    state = env.sim.get_state()
++
++    # the last joint starts just past its limit
++    controller = env.robots[0].part_controllers["right"]
++    env.sim.data.qpos[controller.qpos_index[-1]] = env.sim.model.jnt_range[controller.joint_index[-1], 1] + 0.001
++    env.sim.forward()
++    motion, stopped = _arm_motion(env)
++    assert ("right" in stopped) == stops
++    assert (motion < 0.01) == stops
++
++    # setting a state clears the stop, and so does a reset
++    env.sim.set_state(state)
++    env.sim.forward()
++    motion, stopped = _arm_motion(env)
++    assert not stopped
++    assert motion > 0.02
++
++    env.reset()
++    motion, stopped = _arm_motion(env)
++    assert not stopped
++    assert motion > 0.02
++    env.close()

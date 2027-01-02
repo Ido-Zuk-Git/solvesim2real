@@ -1,0 +1,2 @@
+Lift ['Panda'] step without 289.0 us; check adds median 5.54 us = 1.92 % (136 pairs, stopped=False)
+TwoArmLift ['Panda', 'Panda'] step without 544.2 us; check adds median 8.05 us = 1.48 % (74 pairs, stopped=False)

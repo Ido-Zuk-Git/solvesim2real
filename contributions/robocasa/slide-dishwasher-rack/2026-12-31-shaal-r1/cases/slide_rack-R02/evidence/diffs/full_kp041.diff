@@ -1,0 +1,43 @@
+diff --git a/robosuite/controllers/parts/arm/osc.py b/robosuite/controllers/parts/arm/osc.py
+index 81f19097..0612f591 100644
+--- a/robosuite/controllers/parts/arm/osc.py
++++ b/robosuite/controllers/parts/arm/osc.py
+@@ -454,21 +454,24 @@ class OperationalSpaceController(Controller):
+         vel_pos_error = -(self.ref_pos_vel - base_pos_vel)
+ 
+         # F_r = kp * pos_err + kd * vel_err
+-        desired_force = np.multiply(np.array(position_error), np.array(self.kp[0:3])) + np.multiply(
+-            vel_pos_error, self.kd[0:3]
++        desired_force = np.multiply(np.array(position_error), 0.41 * np.array(self.kp[0:3])) + np.multiply(
++            vel_pos_error, 0.6403124237432849 * self.kd[0:3]
+         )
+ 
+         base_ori_vel = np.array(self.sim.data.get_site_xvelr(f"{self.naming_prefix}{self.part_name}_center"))
+         vel_ori_error = -(self.ref_ori_vel - base_ori_vel)
+ 
+         # Tau_r = kp * ori_err + kd * vel_err
+-        desired_torque = np.multiply(np.array(ori_error), np.array(self.kp[3:6])) + np.multiply(
+-            vel_ori_error, self.kd[3:6]
++        desired_torque = np.multiply(np.array(ori_error), 0.41 * np.array(self.kp[3:6])) + np.multiply(
++            vel_ori_error, 0.6403124237432849 * self.kd[3:6]
+         )
+ 
++        armature = np.diag(self.sim.model.dof_armature[self.qvel_index])
++        mass_matrix = self.mass_matrix
++
+         # Compute nullspace matrix (I - Jbar * J) and lambda matrices ((J * M^-1 * J^T)^-1)
+         lambda_full, lambda_pos, lambda_ori, nullspace_matrix = opspace_matrices(
+-            self.mass_matrix, self.J_full, self.J_pos, self.J_ori
++            mass_matrix, self.J_full, self.J_pos, self.J_ori
+         )
+ 
+         # Decouples desired positional control from orientation control
+@@ -486,7 +489,7 @@ class OperationalSpaceController(Controller):
+         # Note: Gamma_null = desired nullspace pose torques, assumed to be positional joint control relative
+         #                     to the initial joint positions
+         self.torques += nullspace_torques(
+-            self.mass_matrix, nullspace_matrix, self.initial_joint, self.joint_pos, self.joint_vel
++            mass_matrix, nullspace_matrix, self.initial_joint, self.joint_pos, self.joint_vel
+         )
+ 
+         # Always run superclass call for any cleanups at the end

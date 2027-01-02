@@ -1,0 +1,65 @@
+diff --git a/robosuite/robots/fixed_base_robot.py b/robosuite/robots/fixed_base_robot.py
+index f301256f..03d7c908 100644
+--- a/robosuite/robots/fixed_base_robot.py
++++ b/robosuite/robots/fixed_base_robot.py
+@@ -149,6 +149,7 @@ class FixedBaseRobot(Robot):
+         for part_name, applied_action in applied_action_dict.items():
+             applied_action_low = self.sim.model.actuator_ctrlrange[self._ref_actuators_indexes_dict[part_name], 0]
+             applied_action_high = self.sim.model.actuator_ctrlrange[self._ref_actuators_indexes_dict[part_name], 1]
++            applied_action = self._limit_abort(part_name, applied_action)
+             applied_action = np.clip(applied_action, applied_action_low, applied_action_high)
+             self.sim.data.ctrl[self._ref_actuators_indexes_dict[part_name]] = applied_action
+ 
+diff --git a/robosuite/robots/robot.py b/robosuite/robots/robot.py
+index a30c99bf..4a1f4029 100644
+--- a/robosuite/robots/robot.py
++++ b/robosuite/robots/robot.py
+@@ -242,6 +242,7 @@ class Robot(object):
+         Raises:
+             ValueError: [Invalid noise type]
+         """
++        self._abort_qpos = {}  # joint positions at which an arm aborted its motion
+         if rng is None:
+             rng = np.random.default_rng()
+         init_qpos = np.array(self.init_qpos)
+@@ -506,6 +507,28 @@ class Robot(object):
+         """
+         raise NotImplementedError
+ 
++    def _limit_abort(self, part_name, torques):
++        """
++        Demo: a Franka arm aborts its motion when a joint passes its position limit, and then holds still until reset.
++
++        Args:
++            part_name (str): Part that the torques are for
++            torques (np.array): Torques that the arm's controller asks for
++
++        Returns:
++            np.array: The same torques, or, once a limit has been passed, those that hold the arm where it stopped
++        """
++        if part_name not in self.arms or "Panda" not in type(self.robot_model).__name__:
++            return torques
++        ctl = self.part_controllers[part_name]
++        limits = self.sim.model.jnt_range[ctl.joint_index]
++        if part_name not in self._abort_qpos:
++            if np.all((limits[:, 0] <= ctl.joint_pos) & (ctl.joint_pos <= limits[:, 1])):
++                return torques
++            self._abort_qpos[part_name] = np.array(ctl.joint_pos)
++        hold_acc = 2500.0 * (self._abort_qpos[part_name] - ctl.joint_pos) - 100.0 * ctl.joint_vel
++        return ctl.mass_matrix @ hold_acc + ctl.torque_compensation
++
+     def check_q_limits(self):
+         """
+         Check if this robot is either very close or at the joint limits
+diff --git a/robosuite/robots/wheeled_robot.py b/robosuite/robots/wheeled_robot.py
+index f7852f5e..0344cdf6 100644
+--- a/robosuite/robots/wheeled_robot.py
++++ b/robosuite/robots/wheeled_robot.py
+@@ -124,6 +124,7 @@ class WheeledRobot(MobileRobot):
+         for part_name, applied_action in applied_action_dict.items():
+             applied_action_low = self.sim.model.actuator_ctrlrange[self._ref_actuators_indexes_dict[part_name], 0]
+             applied_action_high = self.sim.model.actuator_ctrlrange[self._ref_actuators_indexes_dict[part_name], 1]
++            applied_action = self._limit_abort(part_name, applied_action)
+             applied_action = np.clip(applied_action, applied_action_low, applied_action_high)
+             self.sim.data.ctrl[self._ref_actuators_indexes_dict[part_name]] = applied_action
+ 

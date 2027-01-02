@@ -1,0 +1,82 @@
+{
+ "guard": {
+  "joint2_range_rad": [
+   -1.7628,
+   1.7628
+  ],
+  "joints_ever_past_their_range": [
+   2
+  ],
+  "joint2_min_rad": -1.7664972049147682,
+  "joint2_min_past_FER_limit_mrad": 3.697204914768326,
+  "t_first_past_FER_limit_s": 7.507999999999395,
+  "rack_then_m": 0.2056684047440235,
+  "rack_start_m": 0.3178053653490415,
+  "rack_end_m": -1.2381512298337303e-19,
+  "rack_travel_m": 0.31780795564417924,
+  "rack_success_line_m": 0.01589039778220896,
+  "time_past_FER_limit_s": 2.132000000000002,
+  "time_with_stop_torque_above_1Nm_s": 1.9400000000000017,
+  "stop_torque_max_Nm": 123.83776442586958,
+  "stop_torque_max_at_s": 11.660000000000563,
+  "stop_torque_median_while_on_Nm": 8.489090104052737,
+  "time_motor_pushes_into_the_stop_s": 0.0,
+  "torques_Nm_at": {
+   "8.00": {
+    "stop": 2.7373048164342375,
+    "contact": -4.991606810234247,
+    "motor": 18.411967747681572,
+    "gravity": 18.411967747681572,
+    "inertia": -0.8518940803478081
+   },
+   "8.50": {
+    "stop": 0.0,
+    "contact": 13.702510686193243,
+    "motor": 22.750678487726844,
+    "gravity": 22.750678487726844,
+    "inertia": 14.697087505074002
+   },
+   "9.50": {
+    "stop": 0.0,
+    "contact": -0.1,
+    "motor": 22.355759590943006,
+    "gravity": 22.355759590943006,
+    "inertia": 0.24496699733635552
+   },
+   "12.00": {
+    "stop": 0.0,
+    "contact": -0.9448359858219568,
+    "motor": 26.05746063016324,
+    "gravity": 26.05746063016324,
+    "inertia": -5.621567565191338
+   }
+  },
+  "stop_law_at": {
+   "12.50": {
+    "overshoot_mrad": 0.14349095851495797,
+    "K_per_s2": 2770.083102493075,
+    "B_per_s": 105.26315789473685,
+    "I": 0.9020589655175542,
+    "R_per_kgm2": 0.023292785035494225,
+    "stiffness_Nm_per_mrad": 107.27692261895041,
+    "torque_from_law_Nm": 15.393268453128167,
+    "torque_from_solver_Nm": 14.95720760357517
+   }
+  },
+  "recomputed_total_differs_from_log_by_at_most_Nm": 1.0449916825194805e-06,
+  "motor_torque_max_Nm": 80.0,
+  "arm_motion_after_crossing_rad": 1.1727189631555903,
+  "solref": [
+   0.02,
+   1.0
+  ],
+  "solimp": [
+   0.9,
+   0.95,
+   0.001,
+   0.5,
+   2.0
+  ],
+  "episode_s": 12.950000000000994
+ }
+}
