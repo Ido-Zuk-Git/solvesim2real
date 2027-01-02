@@ -1,0 +1,231 @@
+{
+  "schema_version": 2,
+  "benchmark": "robodojo",
+  "case": "stack-bowls",
+  "scene": "stack_bowls",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2027-01-01-Ido-Zuk-Git-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.6.0",
+        "commit": "db2a2e83272fb59bfe39155495844cdc66b01f4d"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "investigator": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "judge": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "corrector": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "reviewer": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        }
+      },
+      "contributor": "Ido-Zuk-Git",
+      "status": "finished",
+      "started": "2027-01-01T13:46:56Z",
+      "updated": "2027-01-01T20:12:59Z",
+      "simulator": {
+        "name": "IsaacLab",
+        "version": "2.3.2",
+        "repo": "https://github.com/isaac-sim/IsaacLab",
+        "branch": "archive/main-2.x",
+        "commit": "b0542fe2d45bf91c4e1d9ef6952b9c709c80b4e8",
+        "commit_date": "2026-07-24T09:40:43-07:00",
+        "engine": "PhysX (Isaac Sim)",
+        "engine_version": "5.1.0",
+        "python": "3.11.18"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2027-01-01T13:46:56Z",
+          "ended": "2027-01-01T13:49:13Z",
+          "duration_s": 136.5,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": null,
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T13:46:56Z",
+              "end": "2027-01-01T13:49:13Z",
+              "duration_s": 136.5,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2027-01-01T14:57:42Z",
+          "ended": "2027-01-01T18:56:54Z",
+          "duration_s": 14351.6,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "passed",
+          "launches": [
+            {
+              "nn": 2,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T14:57:42Z",
+              "end": "2027-01-01T18:56:54Z",
+              "duration_s": 14351.6,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        },
+        {
+          "phase": "scout",
+          "round": 1,
+          "finding": null,
+          "status": "done",
+          "started": "2027-01-01T18:57:31Z",
+          "ended": "2027-01-01T20:12:59Z",
+          "duration_s": 4527.8,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "candidates",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T18:57:31Z",
+              "end": "2027-01-01T20:12:59Z",
+              "duration_s": 4527.8,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        }
+      ],
+      "findings": [],
+      "candidates": [
+        {
+          "id": "C01",
+          "title": "The X5 gripper: two independent, weak finger springs instead of one strong motor"
+        },
+        {
+          "id": "C02",
+          "title": "Nothing can bounce: restitution 0, and impacts below 0.5 m/s are treated as dead"
+        },
+        {
+          "id": "C03",
+          "title": "The fingers solve their drive after the contact (solver order)"
+        }
+      ],
+      "framework_detail": {
+        "candidates": [
+          {
+            "id": "C01",
+            "round": 1,
+            "title": "The X5 gripper: two independent, weak finger springs instead of one strong motor",
+            "rank": 1,
+            "kind": "wrong parameter + absent physics",
+            "parts": [
+              "P1 drive too soft, so the squeeze is too weak: 2300 N/m against about 32600 N/m until the real controller's torque limit (about 43 N per finger)",
+              "P2 no coupling between the fingers; RoboDojo copies only the command (`mimic` in robot_config.yml, control_manager.py:34)"
+            ],
+            "top": false
+          },
+          {
+            "id": "C02",
+            "round": 1,
+            "title": "Nothing can bounce: restitution 0, and impacts below 0.5 m/s are treated as dead",
+            "rank": 2,
+            "kind": "wrong parameter",
+            "parts": [],
+            "top": false
+          },
+          {
+            "id": "C03",
+            "round": 1,
+            "title": "The fingers solve their drive after the contact (solver order)",
+            "rank": 3,
+            "kind": "wrong modeling",
+            "parts": [],
+            "top": false
+          }
+        ],
+        "cases": [],
+        "fixes": []
+      },
+      "results_dir": null,
+      "note": null
+    }
+  ]
+}
