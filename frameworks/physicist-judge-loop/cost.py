@@ -187,17 +187,20 @@ def one(cmd: list[str], out: Path) -> dict[str, Any]:
     rec = {"wall_s": wall_s, "peak_rss_mb": peak_rss_mb, "measured_by": "cost.py (whole command; memory is this run's peak)"}
     if rc:
         raise RuntimeError(f"exit {rc}: {' '.join(cmd)}\n{(stderr or stdout).strip()[-500:]}")
-    texts = [ln for ln in reversed(stdout.splitlines()) if ln.lstrip().startswith("{")]
+    texts: list[tuple[bool, str]] = [(False, ln) for ln in reversed(stdout.splitlines()) if ln.lstrip().startswith("{")]
     if (out / "run.json").is_file():
-        texts.append((out / "run.json").read_text())
-    for t in texts:
+        texts.append((True, (out / "run.json").read_text()))
+    for from_run_json, t in texts:
         try:
             d = json.loads(t)
         except ValueError:
             continue
-        if isinstance(d, dict) and d.get("status") in INCOMPLETE_RUN_STATUSES:
-            raise RuntimeError(f"incomplete run ({d.get('status')}): {' '.join(cmd)}")
-        if isinstance(d, dict) and "wall_s" in d:
+        if not isinstance(d, dict):
+            continue
+        status = d.get("status")
+        if status in INCOMPLETE_RUN_STATUSES and (from_run_json or "wall_s" in d):
+            raise RuntimeError(f"incomplete run ({status}): {' '.join(cmd)}")
+        if "wall_s" in d:
             return {k: d.get(k) for k in ("wall_s", "peak_rss_mb", "state_hash", "steps")}
     return rec
 
@@ -297,6 +300,10 @@ def main() -> int:  # noqa: C901
     if a.warmup is None:
         v = "sim/version.json"
         a.warmup = int(setting(v, "device", "cpu") != "cpu" or setting(v, "engine_in_export", False) is True)
+    log = a.out / "pairs.jsonl"
+    if a.fresh:
+        for stale in (log, a.out / "cost.json", a.out / "cost.md"):
+            stale.unlink(missing_ok=True)
     if held_back():
         print(f"cost.py: undecided, nothing timed: {HELD_BACK}", file=sys.stderr)
         return 3
@@ -315,13 +322,9 @@ def main() -> int:  # noqa: C901
             cmd = cmd.replace(k, x)
         return one(shlex.split(cmd), out)
 
-    log = a.out / "pairs.jsonl"
     key, companions = cache_key(envs, a.seeds, a.fix)
     kept: dict[tuple[str, int], dict[str, Any]] = {}
-    if a.fresh:
-        for stale in (log, a.out / "cost.json", a.out / "cost.md"):
-            stale.unlink(missing_ok=True)
-    else:
+    if not a.fresh:
         for ln in log.read_text().splitlines() if log.is_file() else []:
             try:
                 d = json.loads(ln)

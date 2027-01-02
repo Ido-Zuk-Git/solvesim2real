@@ -338,7 +338,7 @@ def _hash_path(h: hashlib._Hash, rel: str, p: Path) -> None:
         st = p.lstat()
     except OSError:
         return
-    h.update(f"{rel}\0{st.st_size}\0{st.st_mtime_ns}\0".encode())
+    h.update(f"{rel}\0{st.st_size}\0{st.st_mtime_ns}\0".encode("utf-8", "surrogateescape"))
     if stat.S_ISREG(st.st_mode) and st.st_size <= _UNTRACKED_MAX_BYTES:
         with contextlib.suppress(OSError):
             h.update(p.read_bytes())

@@ -237,24 +237,25 @@ def _iter_asset_files(src_root: Path, *, tracked: set[Path] | frozenset[Path] = 
     if not src_root.is_dir():
         return [(Path(), src_root)]
     out: list[tuple[Path, Path]] = []
-    visited: set[tuple[int, int]] = set()
 
-    def walk(cur: Path, rel_dir: Path) -> None:
+    def walk(cur: Path, rel_dir: Path, above: frozenset[tuple[int, int]] = frozenset()) -> None:
         try:
             st = cur.stat()
         except OSError:
             return
         key = (st.st_dev, st.st_ino)
-        if key in visited:
+        if key in above:
             return
-        visited.add(key)
+        next_above = above | {key}
         for child in sorted(cur.iterdir()):
             if child.name in _SKIP_ASSET_NAMES:
                 continue
             rel = rel_dir / child.name
+            if rel in tracked:
+                continue
             if child.is_dir():
-                walk(child, rel)
-            elif rel not in tracked:
+                walk(child, rel, next_above)
+            else:
                 out.append((rel, child))
 
     walk(src_root, Path())
@@ -265,23 +266,23 @@ def asset_digest(links: Sequence[tuple[Path, Path]], assets_from: Path | None) -
     """Deterministic digest of linked asset paths, sizes, and mtime_ns (for overlay and result cache keys)."""
     h = hashlib.sha256()
     for src, dest_rel in links:
-        h.update(f"link\0{src}\0{dest_rel}\0".encode())
+        h.update(f"link\0{src}\0{dest_rel}\0".encode("utf-8", "surrogateescape"))
         for rel, f in _iter_asset_files(src):
             try:
                 st = f.stat()
             except OSError:
                 continue
             target_rel = dest_rel / rel if rel != Path() else dest_rel
-            h.update(f"{target_rel}\0{st.st_size}\0{st.st_mtime_ns}\0".encode())
+            h.update(f"{target_rel}\0{st.st_size}\0{st.st_mtime_ns}\0".encode("utf-8", "surrogateescape"))
     if assets_from is not None:
-        h.update(f"from\0{assets_from}\0".encode())
+        h.update(f"from\0{assets_from}\0".encode("utf-8", "surrogateescape"))
         tracked = _git_tracked_files(assets_from)
         for rel, f in _iter_asset_files(assets_from, tracked=tracked):
             try:
                 st = f.stat()
             except OSError:
                 continue
-            h.update(f"{rel}\0{st.st_size}\0{st.st_mtime_ns}\0".encode())
+            h.update(f"{rel}\0{st.st_size}\0{st.st_mtime_ns}\0".encode("utf-8", "surrogateescape"))
     return h.hexdigest()[:16]
 
 

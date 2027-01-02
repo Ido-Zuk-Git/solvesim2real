@@ -380,6 +380,31 @@ class CostHardening(unittest.TestCase):
         self.assertFalse((self.d / "o/cost.md").exists())
         self.assertFalse((self.d / "o/pairs.jsonl").exists())
 
+        # Re-create passing verdict, then run --fresh while held_back() is True at startup -> stale files unlinked!
+        with (
+            mock.patch.object(cost, "one", return_value={"wall_s": 1.0, "peak_rss_mb": 50}),
+            mock.patch.object(cost, "held_back", return_value=False),
+        ):
+            self.assertEqual(self.run_cost("--env", "e=run {side}")[0], 0)
+        with mock.patch.object(cost, "held_back", return_value=True):
+            code, _, err = self.run_cost("--env", "e=run {side}", "--fresh")
+        self.assertEqual(code, 3, err)
+        self.assertFalse((self.d / "o/cost.json").exists())
+        self.assertFalse((self.d / "o/cost.md").exists())
+        self.assertFalse((self.d / "o/pairs.jsonl").exists())
+
+    def test_stdout_progress_running_line_does_not_fail_complete_run_json(self):
+        (self.d / "progress_run.py").write_text(
+            "import json, pathlib, sys\n"
+            "out = pathlib.Path(sys.argv[1])\n"
+            "out.mkdir(parents=True, exist_ok=True)\n"
+            "print(json.dumps({'status': 'running', 'step': 5}))\n"
+            "(out / 'run.json').write_text(json.dumps({'wall_s': 1.25, 'peak_rss_mb': 64}))\n"
+        )
+        res = cost.one([sys.executable, str(self.d / "progress_run.py"), str(self.d / "run_out")], self.d / "run_out")
+        self.assertEqual(res["wall_s"], 1.25)
+        self.assertEqual(res["peak_rss_mb"], 64)
+
     def test_open_over_limit_warning_and_active_vs_inactive_breakdown(self):
         def fake_one(cmd, out):
             env, side = cmd[1], cmd[2]
@@ -882,6 +907,58 @@ class SuiteHardening(unittest.TestCase):
         (plain_assets / "pkg/downloads/big.bin").write_text("blob")
         code_p, out_p, err_p = self.run_suite(before, "--assets-from", str(plain_assets))
         self.assertEqual((code_p, out_p["counts"]), (0, {"passed": 4}), err_p)
+
+    def test_assets_from_tracked_symlink_keeps_real_assets_and_isolates_against(self):
+        # Case 1: repo tracks symlink `assets -> pkg/assets` (sorts before `pkg`) with untracked `pkg/assets/big.bin`
+        init_git_repo(
+            self.repo,
+            {
+                "pkg/assets/.keep": "",
+                "test_a.py": (
+                    "t_real Path('pkg/assets/big.bin').read_text() == 'blob'\n"
+                    "t_link Path('assets/big.bin').read_text() == 'blob'\n"
+                ),
+            },
+        )
+        (self.repo / "assets").symlink_to("pkg/assets")
+        who = ["-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false"]
+        subprocess.run(["git", "-C", str(self.repo), *who, "add", "assets"], check=True, capture_output=True)
+        subprocess.run(
+            ["git", "-C", str(self.repo), *who, "commit", "-q", "-m", "track symlink"], check=True, capture_output=True
+        )
+        rev1 = subprocess.run(
+            ["git", "-C", str(self.repo), "rev-parse", "HEAD"], check=True, text=True, capture_output=True
+        ).stdout.strip()
+        (self.repo / "pkg/assets/big.bin").write_text("blob")
+
+        code1, out1, err1 = self.run_suite(rev1, "--assets-from", str(self.repo))
+        self.assertEqual((code1, out1["counts"]), (0, {"passed": 2}), err1)
+
+        # Case 2: fix commit adds tracked directory symlink `alias -> real` with untracked `real/data.bin`
+        repo2 = self.d / "repo_sym"
+        before = init_git_repo(
+            repo2,
+            {
+                "real/info.txt": "ok\n",
+                "test_a.py": "t_alias Path('alias/info.txt').exists() and Path('real/data.bin').read_text() == 'd'\n",
+            },
+        )
+        (repo2 / "alias").symlink_to("real")
+        subprocess.run(["git", "-C", str(repo2), *who, "add", "alias"], check=True, capture_output=True)
+        subprocess.run(["git", "-C", str(repo2), *who, "commit", "-q", "-m", "add alias"], check=True, capture_output=True)
+        after = subprocess.run(
+            ["git", "-C", str(repo2), "rev-parse", "HEAD"], check=True, text=True, capture_output=True
+        ).stdout.strip()
+        (repo2 / "real/data.bin").write_text("d")
+
+        old_repo = self.repo
+        self.repo = repo2
+        try:
+            code2, out2, err2 = self.run_suite(after, "--against", before, "--assets-from", str(repo2))
+        finally:
+            self.repo = old_repo
+        self.assertEqual(code2, 1, err2)
+        self.assertEqual(out2["changed"], ["test_a.py::t_alias: failed -> passed"])
 
     def test_link_assets_validation_errors(self):
         rev = init_git_repo(self.repo, {"committed.txt": "x\n", "test_a.py": "t1 True\n"})
