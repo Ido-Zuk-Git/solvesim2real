@@ -1,0 +1,125 @@
+{
+  "schema_version": 2,
+  "benchmark": "robodojo",
+  "case": "fill-egg-holder",
+  "scene": "fill_egg_holder",
+  "notes": null,
+  "runs": [
+    {
+      "id": "2027-01-01-nevobiton8-r1",
+      "framework": {
+        "id": "physicist-judge-loop",
+        "version": "0.6.0",
+        "commit": "d4f151afab441300da73833fcb8cead4bfeddf14"
+      },
+      "agents": {
+        "orchestrator": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": null,
+          "note": null
+        },
+        "uplift": {
+          "status": "recorded",
+          "cli": "claude-code",
+          "model": "claude-opus-5-6",
+          "tested_template": true,
+          "note": null
+        },
+        "scout": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "investigator": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "judge": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "corrector": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        },
+        "reviewer": {
+          "status": "not_run_yet",
+          "cli": null,
+          "model": null,
+          "tested_template": null,
+          "note": null
+        }
+      },
+      "contributor": "nevobiton8",
+      "status": "finished",
+      "started": "2027-01-01T08:39:57Z",
+      "updated": "2027-01-01T12:56:38Z",
+      "simulator": {
+        "name": "robodojo",
+        "version": null,
+        "repo": "https://github.com/RoboDojo-Benchmark/RoboDojo",
+        "branch": "main",
+        "commit": "c178b386181aba4caeed02c4b64d7df7d8401a38",
+        "commit_date": "2026-12-27T19:15:29+08:00",
+        "engine": "PhysX (Isaac Sim)",
+        "engine_version": "5.1.0",
+        "python": "3.11.18"
+      },
+      "phases": [
+        {
+          "phase": "uplift",
+          "round": null,
+          "finding": null,
+          "status": "done",
+          "started": "2027-01-01T08:39:57Z",
+          "ended": "2027-01-01T12:56:38Z",
+          "duration_s": 15401.3,
+          "agent": {
+            "cli": "claude-code",
+            "model": "claude-opus-5-6",
+            "tested_template": true
+          },
+          "outcome": "blocked",
+          "launches": [
+            {
+              "nn": 1,
+              "agent": {
+                "cli": "claude-code",
+                "model": "claude-opus-5-6",
+                "tested_template": true
+              },
+              "start": "2027-01-01T08:39:57Z",
+              "end": "2027-01-01T12:56:38Z",
+              "duration_s": 15401.3,
+              "exit": 0,
+              "note": null
+            }
+          ],
+          "note": null
+        }
+      ],
+      "findings": [],
+      "candidates": null,
+      "framework_detail": {
+        "candidates": [],
+        "cases": [],
+        "fixes": []
+      },
+      "results_dir": null,
+      "note": "Stopped by the user after the Uplift, which ended as blocked: the scene is too noisy to judge a fix (a harmless 5 % change of the arm stiffness changes 5 of 20 results). No Scout, Investigator or Judge ran, so this says nothing about whether the simulation is right. Seen outside the roles and not verified: the egg box's lid has gravity switched off and drifts shut, and an arm can be thrown when the hand pushes the open lid against its 90 degree hinge stop."
+    }
+  ]
+}
