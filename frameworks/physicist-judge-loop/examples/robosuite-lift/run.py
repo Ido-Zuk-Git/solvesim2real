@@ -50,6 +50,7 @@ is not engine_version).
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -78,6 +79,7 @@ PJL = find_pjl(HERE)  # the framework folder: capped.sh, lib/common.py, current.
 WS = PJL.parent  # the workspace: the directory that contains pjl/ and sim/
 LIB = PJL / "lib"  # the framework's helper module common.py
 MARKER = ".pjl_export_complete"
+MANIFEST = ".pjl_export_files"
 FIELDS = ("repo", "branch", "commit", "commit_date", "engine_version", "python", "clone", "baseline")
 
 
@@ -188,32 +190,154 @@ def export_root() -> Path:
     return Path(os.environ.get("PJL_TMP") or WS / "sim" / ".exports")
 
 
+def _safe_rmtree(path: Path) -> None:
+    """Remove a directory tree without chmod-ing regular files (which would unseal hard-linked exports)."""
+    if not path.exists() and not path.is_symlink():
+        return
+    if path.is_symlink() or path.is_file():
+        with contextlib.suppress(OSError):
+            path.unlink()
+        return
+    for root, dirs, files in os.walk(path, topdown=False):
+        rpath = Path(root)
+        with contextlib.suppress(OSError):
+            if not (rpath.stat().st_mode & 0o200):
+                rpath.chmod(rpath.stat().st_mode | 0o700)
+        for name in files:
+            with contextlib.suppress(OSError):
+                (rpath / name).unlink()
+        for name in dirs:
+            dpath = rpath / name
+            with contextlib.suppress(OSError):
+                if dpath.is_symlink():
+                    dpath.unlink()
+                else:
+                    dpath.rmdir()
+    with contextlib.suppress(OSError):
+        path.rmdir()
+
+
+def _write_manifest(root: Path) -> None:
+    """Record every exported file and its mode flag (L=symlink, R=read-only, W=writable) in a read-only manifest."""
+    entries: list[str] = []
+    for dirpath, dirs, files in os.walk(root):
+        dirs[:] = sorted(d for d in dirs if d != "__pycache__")
+        rpath = Path(dirpath)
+        for name in sorted(files):
+            if rpath == root and name in (MARKER, MANIFEST):
+                continue
+            fpath = rpath / name
+            rel = fpath.relative_to(root).as_posix()
+            if fpath.is_symlink():
+                flag = "L"
+            elif fpath.stat().st_mode & 0o222:
+                flag = "W"
+            else:
+                flag = "R"
+            entries.append(f"{flag}\t{rel}")
+    mf = root / MANIFEST
+    mf.write_text("\n".join(entries) + ("\n" if entries else ""), encoding="utf-8")
+    mf.chmod(0o444)
+
+
+def _manifest_entries(root: Path) -> list[tuple[str, str]] | None:
+    """Read the exported file manifest as (flag, relpath) pairs, or None if missing/malformed."""
+    mf = root / MANIFEST
+    if not mf.is_file():
+        return None
+    try:
+        out: list[tuple[str, str]] = []
+        for line in mf.read_text(encoding="utf-8").splitlines():
+            if not line:
+                continue
+            flag, sep, rel = line.partition("\t")
+            if not sep or flag not in ("L", "R", "W") or not rel:
+                return None
+            out.append((flag, rel))
+        return out
+    except OSError:
+        return None
+
+
+def _export_ok(dest: Path, commit: str, *, require_sealed: bool) -> bool:
+    """True if dest is a complete, untampered cached export for commit."""
+    marker = dest / MARKER
+    if not marker.is_file():
+        return False
+    try:
+        if marker.read_text(encoding="utf-8", errors="replace").strip() != commit:
+            return False
+        if marker.stat().st_mode & 0o222:
+            return False
+    except OSError:
+        return False
+    entries = _manifest_entries(dest)
+    if not entries:
+        return False
+    for flag, rel in entries:
+        fpath = dest / rel
+        try:
+            st = fpath.lstat()
+        except OSError:
+            return False
+        if flag == "L":
+            continue
+        if require_sealed and flag != "R":
+            return False
+        if flag == "R" and (st.st_mode & 0o222):
+            return False
+    return True
+
+
+def _quarantine_export(dest: Path) -> None:
+    """Atomically move aside a corrupt cached export and delete it without unsealing hard links."""
+    stale = dest.parent / f".stale-{dest.name}-{os.getpid()}-{time.monotonic_ns()}"
+    try:
+        dest.rename(stale)
+    except OSError:
+        _safe_rmtree(dest)
+        return
+    _safe_rmtree(stale)
+
+
 def get_export(v, base: Path | None, diff: Path | None) -> Path:
     """Cached export of the pinned commit with base, then diff, applied. Returns the dir."""
     lc = load("pjl_loop_common", LIB / "common.py")
     kb = lc.sha256_file(base)[:16] if base else "pinned"
     kd = lc.sha256_file(diff)[:16] if diff else "nodiff"
     dest = export_root() / f"{v['package']}-{v['commit'][:12]}-{kb}-{kd}"
-    if (dest / MARKER).exists():
-        return dest
+    is_plain = base is None and diff is None
+    if dest.exists():
+        if _export_ok(dest, v["commit"], require_sealed=is_plain):
+            return dest
+        _quarantine_export(dest)
     commit = pinned(lc, v)
     dest.parent.mkdir(parents=True, exist_ok=True)
     tmp = dest.parent / f".tmp-{dest.name}-{os.getpid()}"
-    shutil.rmtree(tmp, ignore_errors=True)
+    _safe_rmtree(tmp)
     try:
-        if (
-            base or diff
-        ):  # hard links to the plain export: a full copy per diff fills the disk (git apply replaces files, never edits them)
+        if not is_plain:
+            # Hard-link only the manifest's commit files from the verified sealed plain export: a full copy per diff
+            # fills the disk, git apply replaces files rather than editing in place, and untracked build artifacts
+            # written into plain are skipped without ever skipping commit files.
             plain = get_export(v, None, None)
-            sealed = (
-                not (plain / MARKER).stat().st_mode & 0o222
-            )  # then a writable file is not the commit's: something was built there
+            allowed = {rel for _, rel in (_manifest_entries(plain) or [])}
 
             def link(src, dst) -> None:
-                if not sealed or not Path(src).stat().st_mode & 0o222:
-                    os.link(src, dst)
+                rel = Path(src).relative_to(plain).as_posix()
+                if rel in allowed:
+                    dst_p = Path(dst)
+                    with contextlib.suppress(FileNotFoundError):
+                        dst_p.unlink()
+                    os.link(src, dst_p)
 
-            shutil.copytree(plain, tmp, symlinks=True, copy_function=link, ignore=shutil.ignore_patterns(MARKER, "__pycache__"))
+            shutil.copytree(
+                plain,
+                tmp,
+                symlinks=True,
+                copy_function=link,
+                ignore=shutil.ignore_patterns(MARKER, MANIFEST, "__pycache__"),
+            )
         else:
             lc.export_repo(v["clone"], commit, tmp)
             for p in tmp.rglob("*"):  # read-only: a write into one export would change them all
@@ -222,15 +346,23 @@ def get_export(v, base: Path | None, diff: Path | None) -> Path:
         for what, d in (("base", base), ("diff", diff)):
             if d:
                 apply_diff(lc, tmp, d, what, commit, with_base=what == "diff" and base is not None)
+        if not is_plain:
+            # Seal files newly written by git apply (st_nlink == 1) read-only so tampering with any file is caught.
+            for p in tmp.rglob("*"):
+                if p.is_file() and not p.is_symlink():
+                    st = p.stat()
+                    if st.st_mode & 0o222:
+                        p.chmod(st.st_mode & ~0o222)
+        _write_manifest(tmp)
         (tmp / MARKER).write_text(commit + "\n")
         (tmp / MARKER).chmod(0o444)
         try:
             Path(tmp).rename(dest)
-        except OSError:  # a concurrent run completed the same export first: use theirs
-            if not (dest / MARKER).exists():
+        except OSError:  # a concurrent run completed the same export first: use theirs if healthy
+            if not _export_ok(dest, commit, require_sealed=is_plain):
                 raise
     finally:
-        shutil.rmtree(tmp, ignore_errors=True)
+        _safe_rmtree(tmp)
     return dest
 
 
@@ -344,22 +476,52 @@ def parent(a, v) -> int:
     )
     sys.stderr.write(r.stderr)
     out = r.stdout
-    if r.returncode == 0:  # add wall_s / peak_rss_mb to run.json and to the JSON line the child printed
+    if r.returncode == 0:  # add wall_s / peak_rss_mb to run.json and keep stdout strictly one JSON line
         try:
             rj = a.out / "run.json"
             d = json.loads(rj.read_text())
             d.update(wall_s=round(wall_s, 2), peak_rss_mb=peak_mb)
             rj.write_text(json.dumps(d, indent=1, sort_keys=True))
             lines = out.splitlines()
-            i = max(i for i, line in enumerate(lines) if line.startswith("{"))
-            lines[i] = json.dumps(d, sort_keys=True)
-            out = "\n".join(lines) + "\n"
+            json_idx = max((i for i, line in enumerate(lines) if line.startswith("{")), default=None)
+            for i, line in enumerate(lines):
+                if i != json_idx:
+                    sys.stderr.write(line + "\n")
+            sys.stdout.write(json.dumps(d, sort_keys=True) + "\n")
         except (OSError, ValueError):
             print("run.py: WARNING could not add wall_s / peak_rss_mb to run.json", file=sys.stderr)
-    sys.stdout.write(out)
-    if r.returncode != 0:
+            sys.stdout.write(out)
+    else:
+        if out:
+            sys.stderr.write(out)
         print(f"run.py: child failed with exit code {r.returncode} (137/-9 = killed by the {cap} memory cap)", file=sys.stderr)
     return r.returncode
+
+
+@contextlib.contextmanager
+def _stdout_to_stderr():
+    """Route library/framework messages on Python stdout and OS fd 1 to stderr so stdout stays strictly one JSON line."""
+    sys.stdout.flush()
+    sys.stderr.flush()
+    saved_fd = None
+    try:
+        out_fd = sys.stdout.fileno()
+        err_fd = sys.stderr.fileno()
+        if out_fd == 1 and err_fd != out_fd:
+            saved_fd = os.dup(out_fd)
+            os.dup2(err_fd, out_fd)
+    except (AttributeError, OSError, ValueError):
+        saved_fd = None
+    try:
+        with contextlib.redirect_stdout(sys.stderr):
+            yield
+    finally:
+        sys.stderr.flush()
+        if saved_fd is not None:
+            try:
+                os.dup2(saved_fd, 1)
+            finally:
+                os.close(saved_fd)
 
 
 def _scalar(x) -> bool:
@@ -368,37 +530,38 @@ def _scalar(x) -> bool:
 
 def child(a, v) -> int:
     export = Path(os.environ["PJL_SIM_ROOT"]).resolve()
-    try:
-        sim = importlib.import_module(v["package"])
-    except ImportError:
-        sys.exit(f"run.py: {v['package']} cannot be imported (wrong interpreter / PYTHONPATH?)")
-    sim_file = str(Path(sim.__file__).resolve())
-    if not sim_file.startswith(str(export) + os.sep):  # a patched simulator must really be the one that runs
-        print(f"run.py: {v['package']} imported from {sim_file}, not from the export {export}", file=sys.stderr)
-        sys.exit(3)
-    engine = importlib.import_module(v["engine"])
-    if engine.__version__ != v["engine_version"]:
-        print(
-            f"run.py: {v['engine']} {engine.__version__} in {sys.executable}, but {v['file']} pins {v['engine_version']}",
-            file=sys.stderr,
+    with _stdout_to_stderr():
+        try:
+            sim = importlib.import_module(v["package"])
+        except ImportError:
+            sys.exit(f"run.py: {v['package']} cannot be imported (wrong interpreter / PYTHONPATH?)")
+        sim_file = str(Path(sim.__file__).resolve())
+        if not sim_file.startswith(str(export) + os.sep):  # a patched simulator must really be the one that runs
+            print(f"run.py: {v['package']} imported from {sim_file}, not from the export {export}", file=sys.stderr)
+            sys.exit(3)
+        engine = importlib.import_module(v["engine"])
+        if engine.__version__ != v["engine_version"]:
+            print(
+                f"run.py: {v['engine']} {engine.__version__} in {sys.executable}, but {v['file']} pins {v['engine_version']}",
+                file=sys.stderr,
+            )
+            sys.exit(1)
+        rl = load("pjl_rlr_log", HERE / "lib" / "rlr_log.py")
+        case_mod = rl.load_case_module(a.case_dir / "run.py")  # puts case_dir first on sys.path (its `common`)
+        shim = SimpleNamespace(
+            __file__=case_mod.__file__,  # run_and_log calls run_episode(seed, on_step=, model_hook=)
+            run_episode=partial(case_mod.run_episode, **({"hold_seconds": a.hold} if a.hold is not None else {})),
         )
-        sys.exit(1)
-    rl = load("pjl_rlr_log", HERE / "lib" / "rlr_log.py")
-    case_mod = rl.load_case_module(a.case_dir / "run.py")  # puts case_dir first on sys.path (its `common`)
-    shim = SimpleNamespace(
-        __file__=case_mod.__file__,  # run_and_log calls run_episode(seed, on_step=, model_hook=)
-        run_episode=partial(case_mod.run_episode, **({"hold_seconds": a.hold} if a.hold is not None else {})),
-    )
-    t0 = time.monotonic()
-    logs = None
-    if a.no_log:
-        res = shim.run_episode(a.seed)
-    else:
-        _, meta = rl.run_and_log(shim, a.seed, a.out, case_path=a.case_dir / "run.py")
-        res = meta["run_result"]
-        npz, js, mjb = rl.log_paths(a.out, a.seed)
-        logs = {"npz": str(npz), "json": str(js), "mjb_gz": str(mjb) + ".gz", "log_digest": meta["log_digest"]}
-    wall = time.monotonic() - t0
+        t0 = time.monotonic()
+        logs = None
+        if a.no_log:
+            res = shim.run_episode(a.seed)
+        else:
+            _, meta = rl.run_and_log(shim, a.seed, a.out, case_path=a.case_dir / "run.py")
+            res = meta["run_result"]
+            npz, js, mjb = rl.log_paths(a.out, a.seed)
+            logs = {"npz": str(npz), "json": str(js), "mjb_gz": str(mjb) + ".gz", "log_digest": meta["log_digest"]}
+        wall = time.monotonic() - t0
     if sim_file != str(Path(res.get("sim_file") or sim_file).resolve()):
         print(f"run.py: WARNING scene reported sim_file {res.get('sim_file')} != {sim_file}", file=sys.stderr)
     ref = json.loads(v["baseline"].read_text()).get(str(a.seed)) if v["baseline"].is_file() else None

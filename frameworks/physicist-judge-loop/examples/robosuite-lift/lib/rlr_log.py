@@ -16,12 +16,79 @@ import importlib.util
 import json
 import sys
 import time
+import zlib
 from pathlib import Path
 
 import mujoco
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+CHUNK_BYTES = 1024 * 1024  # 1 MiB streaming chunks for .mjb.gz so large textured models stay well under memory caps
+PHASE_NAMES = {"0": "replay", "1": "hold"}
+ARRAY_UNITS = {
+    "time": "s",
+    "k": "step",
+    "phase": "phase_id (see phase_names)",
+    "control_step": "step",
+    "action": "controller command",
+    "controller_goal_qpos": "rad or m (see names.joint)",
+    "qpos": "m, rad, or unit quaternion (see names.joint)",
+    "qvel": "m/s or rad/s (see names.dof)",
+    "act": "actuator state",
+    "kinetic_energy": "J",
+    "potential_energy": "J",
+    "potential_energy_moving": "J",
+    "mech_energy": "J",
+    "body_xpos": "m",
+    "body_xquat": "1 (unit quaternion w,x,y,z)",
+    "body_xipos": "m",
+    "body_vel_lin": "m/s",
+    "body_vel_ang": "rad/s",
+    "geom_xpos": "m",
+    "geom_xmat": "1 (3x3 rotation matrix, row-major)",
+    "ctrl": "actuator control",
+    "qacc": "m/s^2 or rad/s^2 (see names.dof)",
+    "qfrc_actuator": "N or N*m (see names.dof)",
+    "qfrc_passive": "N or N*m (see names.dof)",
+    "qfrc_constraint": "N or N*m (see names.dof)",
+    "qfrc_bias": "N or N*m (see names.dof)",
+    "actuator_force": "N or N*m (see names.actuator)",
+    "actuator_velocity": "m/s or rad/s (see names.actuator)",
+    "actuator_length": "m or rad (see names.actuator)",
+    "actuator_power": "W",
+    "actuator_work_cum": "J",
+    "warning_count": "count (cumulative; see warning_names)",
+    "solver_niter": "count",
+    "solver_improvement": "1",
+    "solver_gradient": "1",
+    "energy_flag": "J",
+    "step_valid": "bool",
+    "nefc": "count",
+    "ncon": "count",
+    "contact_offset": "index",
+    "contact_geom1": "geom_id (see names.geom)",
+    "contact_geom2": "geom_id (see names.geom)",
+    "contact_dist": "m",
+    "contact_pos": "m",
+    "contact_frame": "1 (3x3 contact frame, row-major)",
+    "contact_friction": "1, 1, m, m, m (slide1, slide2, torsion, roll1, roll2)",
+    "contact_dim": "count",
+    "contact_efc_address": "index",
+    "contact_exclude": "code",
+    "contact_solref": "s, 1 (or -stiffness, -damping)",
+    "contact_solimp": "1, 1, m, 1, 1",
+    "contact_force": "N (0:3), N*m (3:6)",
+    "contact_relvel": "m/s",
+    "efc_offset": "index",
+    "efc_type": "cnstr_id (see cnstr_names)",
+    "efc_id": "index",
+    "efc_pos": "m or rad",
+    "efc_vel": "m/s or rad/s",
+    "efc_force": "N or N*m",
+    "efc_state": "code",
+    "key_body_ids": "body_id (see names.body)",
+    "key_geom_ids": "geom_id (see names.geom)",
+}
 # key bodies of the cube_lifting example scene (robosuite Lift, Panda); other scenes fall back to every body with a
 # collision geom and mass (Logger.model_hook)
 DEFAULT_KEY_BODIES = [
@@ -430,6 +497,58 @@ def counts_from_offset(off):
     return np.diff(off)
 
 
+def compress_file(src: Path, dst: Path, level: int = 6, chunk_size: int = CHUNK_BYTES) -> None:
+    """Stream-compress src to dst in zlib format (avoids holding large compiled models in memory)."""
+    comp = zlib.compressobj(level)
+    with src.open("rb") as fin, dst.open("wb") as fout:
+        while chunk := fin.read(chunk_size):
+            data = comp.compress(chunk)
+            if data:
+                fout.write(data)
+        tail = comp.flush()
+        if tail:
+            fout.write(tail)
+
+
+def decompress_file(src: Path, dst: Path, chunk_size: int = CHUNK_BYTES) -> None:
+    """Stream-decompress a zlib-compressed file from src to dst with bounded chunk memory."""
+    decomp = zlib.decompressobj()
+    try:
+        with src.open("rb") as fin, dst.open("wb") as fout:
+            while chunk := fin.read(chunk_size):
+                data = decomp.decompress(chunk, chunk_size)
+                if data:
+                    fout.write(data)
+                while decomp.unconsumed_tail:
+                    data = decomp.decompress(decomp.unconsumed_tail, chunk_size)
+                    if data:
+                        fout.write(data)
+                    else:
+                        break
+            while True:
+                tail = decomp.flush(chunk_size)
+                if not tail:
+                    break
+                fout.write(tail)
+        if not decomp.eof:
+            raise zlib.error(f"{src}: incomplete or truncated zlib stream")
+    except zlib.error:
+        dst.unlink(missing_ok=True)
+        raise
+
+
+def describe_arrays(arrays: dict) -> dict[str, dict]:
+    """Per-array shape, dtype and units for the self-describing log metadata (.json)."""
+    return {
+        name: {
+            "shape": [int(x) for x in arr.shape],
+            "dtype": str(arr.dtype),
+            "units": ARRAY_UNITS.get(name, "unknown"),
+        }
+        for name, arr in sorted(arrays.items())
+    }
+
+
 def log_paths(out_dir, seed):
     base = Path(out_dir) / "log"
     return base / f"seed_{seed:04d}.npz", base / f"seed_{seed:04d}.json", base / f"seed_{seed:04d}.mjb"
@@ -457,6 +576,8 @@ def run_and_log(case_mod, seed, out_dir, key_bodies=None, energy_flag=False, sav
         "mujoco": mujoco.__version__,
         "numpy": np.__version__,
         "names": lg.names(),
+        "phase_names": dict(PHASE_NAMES),
+        "arrays": describe_arrays(arrays),
         "geom_char_size": [None if not np.isfinite(x) else float(x) for x in geom_char_size(m)],
         "body_driven": driven_bodies(m).astype(bool).tolist(),
         "body_static": lg.static.tolist(),
@@ -472,9 +593,7 @@ def run_and_log(case_mod, seed, out_dir, key_bodies=None, energy_flag=False, sav
         npz.parent.mkdir(parents=True, exist_ok=True)
         np.savez_compressed(npz, **arrays)
         js.write_text(json.dumps(meta, indent=1, sort_keys=True))
-        import zlib
-
-        Path(str(mjb) + ".gz").write_bytes(zlib.compress(mjb.read_bytes(), 6))
+        compress_file(mjb, Path(str(mjb) + ".gz"))
         mjb.unlink()
     return arrays, meta
 
@@ -490,7 +609,6 @@ def _jsonable(v) -> bool | None:
 def load_model(log):
     """MjModel of a logged run (saved as seed_XXXX.mjb.gz, or .mjb)."""
     import tempfile
-    import zlib
 
     p = log.mjb_path
     if p.exists():
@@ -498,7 +616,7 @@ def load_model(log):
     gz = Path(str(p) + ".gz")
     with tempfile.TemporaryDirectory() as td:
         q = Path(td) / "m.mjb"
-        q.write_bytes(zlib.decompress(gz.read_bytes()))
+        decompress_file(gz, q)
         return mujoco.MjModel.from_binary_path(str(q))
 
 
@@ -538,6 +656,7 @@ class Log:
         raise AttributeError(name)
 
     def model(self):
+        """Cached MjModel for this log; returns one shared instance, so copy it before mutating fields."""
         if self._m is None:
             self._m = load_model(self)
         return self._m

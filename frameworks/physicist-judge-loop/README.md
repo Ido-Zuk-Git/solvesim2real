@@ -112,13 +112,14 @@ fix is built on the fixes before it.
   and the case's short description of it). Decides whether the bug is real and whether the demo
   correction is an acceptable base for the Corrector. Replies with exactly one of:
   ```
-  ACCEPT <id> | BASE yes
+  ACCEPT <id> | BASE yes[: <reason>]
   ACCEPT <id> | BASE no: <reason>
   REJECT <id>: <reason>
   STOP
   ```
   `BASE yes`: the demo correction is the accepted starting point (still to be made general and
-  measured). `BASE no: <reason>`: the Corrector must not build on it. `STOP` ends the loop at any time.
+  measured); an optional one-line `: <reason>` grounds the Judge's lesson. `BASE no: <reason>`: the
+  Corrector must not build on it. `STOP` ends the loop at any time.
 - **Human, again** (after the Reviewer approves): reads the fix card (`send_card.html`: the
   before/after video made with the fix, the explanation, `fix.diff`, F1–F5, the cost, the PR text)
   and replies `SEND <fix-id>` or `HOLD <fix-id>: <reason>`. Only after `SEND` may the upstream PR be
@@ -214,9 +215,10 @@ recorded from your answer, and the role slots from `launches.jsonl`.
 ## Order of a round
 NN counts rounds from 01.
 0. Version check: if there is no `SCENE.md` yet, `launch.py uplift` (setup). Otherwise run
-   `$UPSTREAM` from `SCENE.md` `## commands` (one JSON line; `"moved": true` when the upstream head
-   is no longer the pinned commit); if moved: `launch.py uplift`. Go on only if `## outcome` in
-   `UPLIFT.md` is `passed`, else the loop pauses for the human.
+   `$UPSTREAM` from `SCENE.md` `## commands` (one JSON line; `"moved": true` when the simulator's
+   upstream head or any companion's upstream head is no longer its pinned commit); if moved:
+   `launch.py uplift`. Go on only if `## outcome` in `UPLIFT.md` is `passed`, else the loop pauses
+   for the human.
 1. `launch.py scout --note "Round NN."`; it writes `pjl/candidates.md`. If its Top line says
    `none`, the loop stops. If the Scout is launched again in the same round, keep the same
    `Round NN.` in the note: the progress record takes the round from it.
@@ -287,10 +289,12 @@ by the Reviewer), for every role.
 5. If you cannot do something, write `BLOCKED.md` in your own directory (`pjl/scout/`, the case
    directory, or the fix directory; the Uplift: `UPLIFT.md` with outcome `blocked`) saying why;
    never invent content.
-6. Heavy jobs share the machine-wide slots: `$PJL_SLOTS` of them, by default 1, so one job at a time. `$RUN` and
+6. Heavy jobs share the machine-wide slots: `$PJL_SLOTS` of them, by default 1, so one job at a time;
+   a `PJL_SLOTS` value set in the environment overrides that default (check `${PJL_SLOTS:-1}`). `$RUN` and
    `$VIDEO` take a slot and cap their own memory; just call them (they may wait for one). With more slots, runs that are
    not timed may go in parallel, at most `$PJL_SLOTS` at once (`flip.py --jobs`); a deterministic scene gives the same
-   bits. A timing run (`cost.py`) always runs alone. Only the user raises `$PJL_SLOTS` ("Requirements", memory settings);
+   bits. A role's own multi-process scripts count toward the `$PJL_SLOTS` budget too: never run more heavy workers in
+   parallel than `$PJL_SLOTS` allows. A timing run (`cost.py`) always runs alone. Only the user raises `$PJL_SLOTS` ("Requirements", memory settings);
    say so in your feedback when one slot held you up. Run any heavy script, build or install of your own through
    `pjl/capped.sh`, and never while another heavy job of yours is running. Do not sit and wait for a long run: queue what needs no decision in one background script and do the writing
    meanwhile; only timing runs need the machine to themselves. Before your final message, stop every background process you started.
@@ -370,10 +374,14 @@ CAPPED=pjl/capped.sh                 # CAP=6G $CAPPED <command>: memory cap (def
 ```
 Run from the working directory.
 
-**Shell note (zsh).** The scene commands (`$RUN`, `$CLONE`, `$VIDEO`, `$UPSTREAM`) are often
-multi-word shell strings (such as `"python3 sim/tools/run.py"`). `bash` word-splits unquoted
-`$RUN`, whereas `zsh` does not: on `zsh`, run scene commands and `reproduce` scripts under `bash`,
-or invoke them via shell functions, arrays, or `${=RUN}`.
+**Shell note (macOS / zsh and aliases).** Multi-word command variables (`$RUN`, `$CLONE`, `$VIDEO`,
+`$UPSTREAM`, such as `"python3 sim/tools/run.py"`), unquoted globs, and exported shell functions
+(`export -f`) fail in `zsh` (unlike `bash`, `zsh` does not word-split unquoted variables and throws
+on unmatched globs). On macOS or any `zsh` shell, run multi-command scripts — including `reproduce`
+blocks and your own helper or queue scripts — under `bash` (`bash -e ...`), or invoke command
+variables via shell functions, arrays, or `${=RUN}`. Interactive shell aliases (`cp -i`, `mv -i`,
+`rm -i`) also hang unattended roles: always bypass aliases with `command cp -f`, `command mv -f`,
+and `/bin/rm` with exact paths.
 
 **The pinned version.** `sim/version.json` (written by the Uplift; fields in `formats.md`) names the
 pinned commit, the upstream head at the last uplift. The scene commands read it and fail (exit 7)
@@ -424,7 +432,8 @@ and only flips beyond that count. Variants with seeds of their own go into one c
 `cost.py` stop as soon as the answer is clear; both, and `suite.py`, keep results (`pjl/cache/`), so that no role repeats
 another's runs. A suite that does not fit in memory runs in parts: `suite.py --split file`, or `--split test`.
 The seeds of a scene, and of each variant, are split in thirds: the first for the Scout and for settling the correction, the
-middle for the Investigator's flip test, the last for the Judge's. `SCENE.md` gives the split, which the Uplift balanced
+middle for the Investigator's flip test, the last for the Judge's, plus a reserve seed set (or deterministic seed-generator
+command) held for Judge extensions. `SCENE.md` gives the split, which the Uplift balanced
 before any flip test; nobody changes it later.
 
 **`python3 pjl/card.py CASEDIR`** builds `CASEDIR/card.html`: claim, lead clip, angle videos, the embedded
@@ -499,8 +508,9 @@ PJL_CAP_RENDER=2G      cap of render.py's headless browser
 PJL_CAP_MAX=12G        capped.sh refuses any larger CAP (default CAP for your own jobs: 8G, or this when it is less)
 PJL_CAP_SWAP=2G        swap allowed on top of a cap
 PJL_CAP_MODE=systemd   or none: no cap
-PJL_SLOTS=1            heavy jobs at once, machine-wide (flock in $PJL_SLOT_DIR, default <system temp dir>/pjl-slots;
-                       pjl/lib/common.py acquire_slot)
+PJL_SLOTS=1            default heavy jobs at once, machine-wide; an environment PJL_SLOTS overrides it and
+                       applies to a role's own multi-process scripts too (flock in $PJL_SLOT_DIR, default
+                       <system temp dir>/pjl-slots; pjl/lib/common.py acquire_slot)
 PJL_LOCK_DIR           where render.py keeps its lock (default: the system temp directory)
 ```
 Fit them to the machine: never let `PJL_SLOTS × PJL_CAP_SIM` plus the agent itself exceed free

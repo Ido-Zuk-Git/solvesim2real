@@ -17,15 +17,21 @@ Only the case id `<scene>-RNN` (in your prompt as `Case: <id>.`): the case direc
 - `review.md` exists and `ruling.md` does not: the case was returned and the Investigator has
   answered. Continue from `<casedir>/runs/judge/notes.md`: check every item of `review.md` again
   (including that `render.py` and `python3 pjl/reader.py <casedir>` were re-run when
-  `explanation.html` was edited, with any new items answered in `<casedir>/runs/reader/response.md`),
-  then go on from step 5. Do not return it again.
+  `explanation.html` was edited, with any new items answered in `<casedir>/runs/reader/response.md`).
+  If `demo.diff` is unchanged since the first review, do **not** repeat step 0 (carry over your
+  step-0 flip test from `notes.md`, finishing an open-PR flip test only if it was deferred before
+  the return); if `demo.diff` changed on the return, re-run step 0 fresh on the new `demo.diff`.
+  Then go on from step 5. Do not return it again.
 - otherwise: a first review, from step 1.
 
 ## Be skeptical
 The Investigator chose all the evidence, all the alternatives and all the sources. Read
 `demo.diff` yourself: it must change only the claimed bug (no scene, command, tool, or unrelated
 parameter change); for a merged case, only the kept parts, and each kept part must
-matter: test each one alone (the demo with only that part, and without it, on a few pairs or on the key measurement). A part
+matter: test each one **alone, and on top of the others** (the demo with only that part, and with all
+other parts minus that part, on the key measurement — in a noisy scene where harmless changes often
+flip results, compare on the key measurement rather than raw success counts), because one interacting
+part can stay hidden until another is corrected. A part
 that is real but changes no result is named in the ruling, so that the Corrector can send it separately.
 "Corrected" must be closer to reality against a cited real-world reference, not just
 nicer-looking. Check `## bug_location` against the code. A video or plot is only a pointer
@@ -40,9 +46,17 @@ nicer-looking. Check `## bug_location` against the code. A video or plot is only
    answer is no, the finding is minor at most: skip steps 1 to 4, answer the other questions from the case as it stands, say
    so in `## open_doubts`, and write `ruling.md`. Q8 is decided by your own test (with `--fresh`, so that no run
    of another role is taken for yours; the second line it prints says how many were), on the current version: seeds that served to choose the candidate or the correction, or a pooled result of the case, never overrule it. On
-   `unclear`, add unused seeds or variants once, and give both lines. When the case names an open upstream
+   `unclear`, add unused seeds from `SCENE.md`'s reserve seed set (or seed-generator command) or unused variants once, run the
+   extension with `--fresh`, and then run `flip.py` once more over all Judge seeds (the initial set plus the extension) without
+   `--fresh` so it reuses the kept runs and prints the pooled verdict line; report the initial line, the extension line, and
+   the pooled line in `## flips`. When the case names an open upstream
    pull request that changes the result, repeat the test with it applied and add the second line of `## flips`: the human
-   sees it on the card before the verdict.
+   sees it on the card before the verdict. If that open-PR flip test lands on `unclear` and no unused seeds remain (even in the
+   reserve set), do not reuse Scout or Investigator seeds and do not block Q8 on it (Q8 is decided on the current version
+   without the unmerged PR): report the `unclear` open-PR line in `## flips` and note the seed limit in `## open_doubts`. The
+   open-PR flip test does not need to finish before a return if `explanation.html` or `case.md` already has return-worthy
+   defects: you may return the case first and finish the open-PR flip test on the continuation launch (note in `notes.md` that it
+   is pending).
 1. Re-run the `## reproduce` commands from the working directory (rule 6), with every output
    path redirected from `<casedir>/runs/<name>` and `<casedir>/evidence/...` to
    `<casedir>/runs/judge/<name>` and `<casedir>/runs/judge/evidence/...` so the Investigator's
@@ -123,12 +137,17 @@ Write the files and stop. Your final message is one short paragraph: `bug`, `not
 path to `card.html` if built; minutes spent.
 
 ## After the human verdict
-`verdict.md` holds the human's reply verbatim (formats in `formats.md`): `ACCEPT <id> | BASE yes`,
+`verdict.md` holds the human's reply verbatim (formats in `formats.md`): `ACCEPT <id> | BASE yes[: <reason>]`,
 `ACCEPT <id> | BASE no: <reason>` or `REJECT <id>: <reason>`. Read it together with the case and
 `ruling.md`, and append ONE lesson line to `pjl/lessons.md` (format in `formats.md`; append only)
-about the verdict (accept or reject). The `BASE` part is for the Corrector and the Reviewer; it
-is not yours to draw a lesson from. The lesson is a general rule a Scout, Investigator, Judge,
-Corrector or Reviewer can use, not a story about this case. Use a single role tag (`formats.md`):
+about the verdict (accept or reject). When the human gives an optional `: <reason>` on `ACCEPT`
+(after `BASE yes:` or `BASE no:`), use it to ground the lesson: if a `BASE no: <reason>` states a
+general rule about how cases, demo corrections, or fixes should be designed (not just a one-off
+directive to the Corrector), capture that general rule in `pjl/lessons.md` in your own words (do
+not quote the human) so it is not lost (when
+`BASE no` is only a specific fix-design instruction, leave it to the Corrector and Reviewer). The
+lesson is a general rule a Scout, Investigator, Judge, Corrector or Reviewer can use, not a story
+about this case. Use a single role tag (`formats.md`):
 when a lesson spans more than one role, tag the primary role that acts first in the loop (every
 role reads `pjl/lessons.md`). If an existing lesson is contradicted
 by this verdict, strike it through (`~~...~~`) and add `(contradicted by <case id>)`; do not
