@@ -413,10 +413,12 @@ def scope_css(css: str, cls: str = "pjl-expl", kf: str = "pjl-") -> str:
 
 # ----------------------------------------------------------------------------- the explanation: checks
 class Prose(HTMLParser):
-    """Counts words of running prose (<p>, <li> outside figure, table, details, .claim, #map, #sources) and the longest run
-    of prose sentences between displays (figure, .eq, table, pre, svg, video, img, block math)."""
+    """Counts words of running prose (<p>, <li> outside figure, table, details, .claim, .meta, .eyebrow, .version,
+    <small>, #map, #sources) and the longest run of prose sentences between displays (figure, .eq, table, pre, svg,
+    video, img, block math)."""
 
     VOID: ClassVar = {"img", "br", "hr", "meta", "link", "input", "source", "wbr", "col", "area", "base", "embed", "track"}
+    META_CLASSES: ClassVar = {"claim", "meta", "eyebrow", "version"}
     ABBR = r"(?<!\beq)(?<!\beqs)(?<!\bFig)(?<!\bFigs)(?<!\bSec)(?<!\bcf)(?<!\bvs)(?<!\bapprox)(?<!\bal)(?<!\bNo)(?<!\bEq)"
     SENT = re.compile(ABBR + r"[.!?][\"')\]]*\s+(?=[A-ZÀ-ÝΑ-Ω])")
 
@@ -425,6 +427,7 @@ class Prose(HTMLParser):
         self.stack: list[tuple[str, bool, bool, bool]] = []
         self.excl = self.skip = self.coll = 0
         self.cur: list[str] | None = None
+        self.in_lede = False
         self.words = self.run = self.maxrun = 0
 
     def display(self) -> None:
@@ -434,7 +437,9 @@ class Prose(HTMLParser):
     def flush(self) -> None:
         if self.cur is not None:
             text = re.sub(r"\s+", " ", "".join(self.cur)).strip()
-            if text:
+            # an unwrapped version/metadata line in the lede (e.g. "case-R01 · sim 1.5 · engine 3.3 · seed 7") is not prose
+            is_version_line = self.in_lede and text.count(" · ") >= 2 and not text.endswith((".", "!", "?"))
+            if text and not is_version_line:
                 self.words += sum(1 for w in text.split() if re.search(r"\w", w))
                 self.run += len(self.SENT.findall(text)) + 1
                 self.maxrun = max(self.maxrun, self.run)
@@ -457,9 +462,11 @@ class Prose(HTMLParser):
         )
         cls = (a.get("class") or "").split()
         add_excl = (
-            tag in ("figure", "table", "details") or (a.get("id") or "") in ("map", "sources") or "claim" in cls
-        )  # expanders, claim lines and the notation table are not running prose
-        is_skip = tag in ("math", "svg", "style", "script") and not (tag == "math" and is_disp)
+            tag in ("figure", "table", "details")
+            or (a.get("id") or "") in ("map", "sources")
+            or bool(self.META_CLASSES.intersection(cls))
+        )  # expanders, claim/metadata lines and the notation table are not running prose
+        is_skip = tag in ("math", "svg", "style", "script", "small") and not (tag == "math" and is_disp)
         if is_disp:
             self.display()
         if tag == "math" and not is_disp and self.cur is not None and not self.skip:
@@ -468,7 +475,7 @@ class Prose(HTMLParser):
         self.skip += is_skip or (tag == "math" and is_disp)
         self.stack.append((tag, add_excl, is_disp, is_skip or (tag == "math" and is_disp)))
         if tag in ("p", "li") and not self.excl and self.cur is None and not self.skip:
-            self.cur, self.coll = [], len(self.stack)
+            self.cur, self.coll, self.in_lede = [], len(self.stack), tag == "p" and "lede" in cls
 
     def handle_endtag(self, tag: str) -> None:
         if tag in self.VOID or not any(s[0] == tag for s in self.stack):
@@ -478,6 +485,7 @@ class Prose(HTMLParser):
             if self.cur is not None and len(self.stack) + 1 == self.coll:
                 self.flush()
                 self.cur = None
+                self.in_lede = False
             self.excl -= add_excl
             self.skip -= is_skip
             if is_disp:
@@ -615,8 +623,8 @@ def alternatives(d: dict[str, str]) -> str:
     if not rows:
         return MISSING
     return (
-        '<table class="c-table"><tr><th>Alternative</th><th>What we would see if true</th><th>Test, evidence</th>'
-        "<th>Result</th></tr>" + "".join(rows) + "</table>"
+        '<div class="c-scroll"><table class="c-table"><tr><th>Alternative</th><th>What we would see if true</th>'
+        "<th>Test, evidence</th><th>Result</th></tr>" + "".join(rows) + "</table></div>"
     )
 
 
@@ -636,8 +644,8 @@ def parts(d: dict[str, str]) -> str:
     if not rows:
         return f'<h2 class="c-h2">Parts</h2><p>{block(d, "parts")}</p>'
     return (
-        '<h2 class="c-h2">Parts</h2><table class="c-table"><tr><th>Part</th><th>What the code does wrong</th><th>Where</th>'
-        "<th>Status</th></tr>" + "".join(rows) + "</table>"
+        '<h2 class="c-h2">Parts</h2><div class="c-scroll"><table class="c-table"><tr><th>Part</th>'
+        "<th>What the code does wrong</th><th>Where</th><th>Status</th></tr>" + "".join(rows) + "</table></div>"
     )
 
 
@@ -751,45 +759,47 @@ def demo_section(case: Path, cd: dict[str, str]) -> str:
 
 
 CSS = """.pjl-card{--bg:#fff;--fg:#1c1c1e;--mut:#6b6b70;--bd:#d5d5da;--card:#f5f5f7;--good:#17803d;--bad:#c62828;--unc:#9a6a00;--addbg:#dcf5e3;--delbg:#fde0e0;--hbg:#e6eaf5;
-background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+background:var(--bg);color:var(--fg);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-wrap:anywhere}
 @media(prefers-color-scheme:dark){.pjl-card{--bg:#18181b;--fg:#ececf0;--mut:#9a9aa3;--bd:#3a3a42;--card:#222227;--good:#4cc27a;--bad:#ff7b72;--unc:#e3b341;--addbg:#12351f;--delbg:#43191c;--hbg:#27304a}}
-.pjl-card .c-wrap{max-width:1000px;margin:0 auto;padding:16px}
+.pjl-card .c-wrap{max-width:1000px;width:100%;margin:0 auto;padding:16px;box-sizing:border-box}
 .pjl-card .c-h1{font-size:1.35rem;margin:.3em 0}
 .pjl-card .c-h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);margin:1.4em 0 .4em}
 .pjl-card .c-code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--card);padding:0 .25em;border-radius:3px}
 .pjl-card .meta{color:var(--mut);overflow-wrap:anywhere}.pjl-card .chip{border:1px solid var(--bd);border-radius:99px;padding:0 .6em;margin-left:.4em;font-size:.85em}
-.pjl-card .vids{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-@media(max-width:700px){.pjl-card .vids{grid-template-columns:1fr}}
-.pjl-card .vids.one{grid-template-columns:1fr}
-.pjl-card .c-fig{margin:0}.pjl-card .c-cap{font-weight:600;margin-bottom:4px}
-.pjl-card .c-video{display:block;width:100%;background:#000;border-radius:6px}
+.pjl-card .vids{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:12px}
+@media(max-width:700px){.pjl-card .vids{grid-template-columns:minmax(0,1fr)}}
+.pjl-card .vids.one{grid-template-columns:minmax(0,1fr)}
+.pjl-card .c-fig{margin:0;min-width:0}.pjl-card .c-cap{font-weight:600;margin-bottom:4px}
+.pjl-card .c-video{display:block;width:100%;max-width:100%;background:#000;border-radius:6px}
 .pjl-card .note,.pjl-card .miss{color:var(--unc);font-style:italic}
 .pjl-card .c-details{margin-top:10px}.pjl-card .c-details>summary{cursor:pointer}
 .pjl-card .c-li{margin:.4em 0}.pjl-card .c-list{padding-left:1.2em}
-.pjl-card .c-img{max-width:240px;max-height:160px;border:1px solid var(--bd);border-radius:4px;margin-top:4px}
-.pjl-card .expl{border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+.pjl-card .c-img{max-width:min(240px,100%);max-height:160px;height:auto;border:1px solid var(--bd);border-radius:4px;margin-top:4px}
+.pjl-card .expl{border:1px solid var(--bd);border-radius:6px;overflow-x:auto;max-width:100%}
+.pjl-card .pjl-expl{overflow-wrap:normal}
 .pjl-card .c-notes{list-style:none;padding:0;margin:.4em 0;font-size:.9em}
+.pjl-card .c-scroll{overflow-x:auto;max-width:100%}
 .pjl-card .c-table{border-collapse:collapse;width:100%;font-size:.9em}
-.pjl-card .c-table th,.pjl-card .c-table td{border:1px solid var(--bd);padding:4px 8px;text-align:left;vertical-align:top}
+.pjl-card .c-table th,.pjl-card .c-table td{border:1px solid var(--bd);padding:4px 8px;text-align:left;vertical-align:top;overflow-wrap:break-word}
 .pjl-card .c-table th{background:var(--card)}
 .pjl-card .marks{display:flex;gap:6px;flex-wrap:wrap}
 .pjl-card .mark{border:2px solid;border-radius:6px;padding:2px 10px;font-weight:700;cursor:help}
 .pjl-card .good{color:var(--good)}.pjl-card .bad{color:var(--bad)}.pjl-card .unc{color:var(--unc)}.pjl-card .na{color:var(--mut)}
 .pjl-card .q{list-style:none;padding:0;font-size:.9em}
-.pjl-card .box{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:8px 12px;margin:6px 0}
-.pjl-card .rv{white-space:pre-wrap;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.pjl-card .box{background:var(--card);border:1px solid var(--bd);border-radius:6px;padding:8px 12px;margin:6px 0;box-sizing:border-box}
+.pjl-card .rv{white-space:pre-wrap;overflow-wrap:anywhere;overflow-x:auto;font:13px/1.4 ui-monospace,Menlo,Consolas,monospace}
 .pjl-card .act{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--bd);padding:10px 0;margin-top:20px}
 .pjl-card .c-in{width:100%;box-sizing:border-box;padding:6px;margin-bottom:8px;font:inherit;background:var(--card);color:var(--fg);border:1px solid var(--bd);border-radius:4px}
 .pjl-card .c-btn{font:inherit;font-weight:700;padding:8px 20px;margin-right:8px;border-radius:6px;border:2px solid;background:var(--bg);cursor:pointer}
 @media(max-width:700px){.pjl-card .act .meta{display:none}.pjl-card .c-btn{padding:8px 12px;margin-right:6px}}
 .pjl-card .c-btn{margin-bottom:6px}.pjl-card .c-acc,.pjl-card .c-accn{color:var(--good)}.pjl-card .c-rej{color:var(--bad)}.pjl-card .c-stp{color:var(--mut)}
 .pjl-card .c-out{margin-top:8px;font-weight:600;overflow-wrap:anywhere}
-.pjl-card .prop{border:2px solid var(--unc);border-radius:8px;padding:4px 14px 8px;margin:16px 0}
+.pjl-card .prop{border:2px solid var(--unc);border-radius:8px;padding:4px 14px 8px;margin:16px 0;box-sizing:border-box}
 .pjl-card .c-hp{font-size:1.05rem;text-transform:none;letter-spacing:0;color:var(--fg);margin:.7em 0 .4em}
 .pjl-card .c-h3{font-size:.95rem;margin:1em 0 .3em}.pjl-card .c-desc{margin:.3em 0}.pjl-card .ask{margin:.8em 0}
-.pjl-card .c-diff{margin:0;border:1px solid var(--bd);border-radius:6px;overflow-x:auto;background:var(--card);
+.pjl-card .c-diff{margin:0;border:1px solid var(--bd);border-radius:6px;overflow-x:auto;max-width:100%;background:var(--card);
 font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace}
-.pjl-card .dl{display:block;white-space:pre;min-width:max-content;padding:0 8px}
+.pjl-card .dl{display:block;white-space:pre;overflow-wrap:normal;min-width:max-content;padding:0 8px}
 .pjl-card .dl.a{background:var(--addbg);color:var(--fg)}.pjl-card .dl.d{background:var(--delbg);color:var(--fg)}
 .pjl-card .dl.h{background:var(--hbg);color:var(--mut)}"""  # noqa: E501
 

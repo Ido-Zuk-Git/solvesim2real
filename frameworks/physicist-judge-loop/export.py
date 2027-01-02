@@ -85,6 +85,17 @@ SKIP_DIRS = {"runs", "held", "__pycache__", ".git"}  # held/: versions the human
 SKIP_FILES = {"card.html", "send_card.html", "explanation_inlined.html", "improvement.md", "improvement_pr.md", "hold.md"}
 SKIP_SUFFIX = (".npz", ".npy", ".pkl", ".gz", ".bin", ".h5", ".hdf5")  # raw state logs and model dumps stay local
 PROGRAM_TO_AGENT = {"claude": "claude-code", "codex": "codex"}
+SITE_BASE = "https://solvesim2real.com"
+
+
+def finding_page_urls(benchmark: str, case_id: str, run_id: str, findings: list[dict[str, Any]]) -> list[tuple[str, str]]:
+    """Expected live solvesim2real.com finding-page URLs for exported findings that have an explanation or videos."""
+    case_slug = slug(case_id)
+    return [
+        (f["id"], f"{SITE_BASE}/sim/{benchmark}/{case_slug}/{run_id}/{f['id']}.html")
+        for f in findings
+        if f.get("explanation") or f.get("videos")
+    ]
 
 
 def sections(path: Path) -> dict[str, str]:
@@ -1378,6 +1389,14 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901
             "To send it, after tools/validate.py passes, put it on a branch of its own (a pull request holds one run and "
             f"nothing else):\n  {at} switch --no-track -c run/{a.benchmark}-{run_id} {start}\n  {at} add {files}\n"
             f'  {at} commit -m "{a.benchmark} / {slug(a.case)}: run {run_id}" -- {files}'
+        )
+    urls = finding_page_urls(a.benchmark, a.case, run_id, findings)
+    if urls:
+        lines = "".join(f"  {fid}: {url}\n" for fid, url in urls)
+        print(
+            "Expected live finding page(s) once the SolveSim2Real PR merges:\n"
+            f"{lines}"
+            "Tip: add a one-line link to the interactive explanation page in the upstream PR description once merged."
         )
     if REMOVED:
         print(

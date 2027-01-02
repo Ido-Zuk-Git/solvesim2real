@@ -67,7 +67,38 @@ def next_reader_number(logs: Path, lib: ModuleType | None = None) -> int:
     return n
 
 
-def render(page: Path, out: Path, extra: list[str]) -> list[Path] | None:
+def page_placeholders(page: Path) -> list[str]:
+    """Return unfilled template placeholders in page using render.py's detector when render.py is alongside reader.py."""
+    render_py = HERE / "render.py"
+    if not render_py.is_file():
+        return []
+    spec = importlib.util.spec_from_file_location("pjl_render_placeholders", render_py)
+    if spec is None or spec.loader is None:
+        return []
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    found: list[str] = mod.find_placeholders(page.read_text(encoding="utf-8", errors="replace"))
+    return found
+
+
+def _render_placeholders(stdout: str) -> list[str]:
+    """Extract unfilled_placeholders from render.py's JSON stdout, if present."""
+    try:
+        data = json.loads(stdout)
+    except ValueError:
+        return []
+    vals = data.get("unfilled_placeholders") if isinstance(data, dict) else None
+    return [str(x) for x in vals] if isinstance(vals, list) else []
+
+
+def _warn_placeholders(page: Path, items: list[str], warned: set[str]) -> None:
+    fresh = [x for x in items if x not in warned]
+    if fresh:
+        warned.update(fresh)
+        print(f"reader.py: warning: unfilled template placeholder(s) in {page}: {', '.join(fresh)}", file=sys.stderr)
+
+
+def render(page: Path, out: Path, extra: list[str], warned: set[str] | None = None) -> list[Path] | None:
     r = subprocess.run(
         [sys.executable, str(HERE / "render.py"), str(page), "--out", str(out), *extra],
         capture_output=True,
@@ -77,6 +108,7 @@ def render(page: Path, out: Path, extra: list[str]) -> list[Path] | None:
     if r.returncode:
         sys.stderr.write(r.stdout + r.stderr)
         return None
+    _warn_placeholders(page, _render_placeholders(r.stdout), warned if warned is not None else set())
     return sorted(Path(out).glob("page_*.png"))
 
 
@@ -98,6 +130,8 @@ def main() -> int:
     if not page.is_file():
         print(f"reader.py: {page}: no such file", file=sys.stderr)
         return 2
+    warned: set[str] = set()
+    _warn_placeholders(page, page_placeholders(page), warned)
     ch = choose_agents()
     lib = ch.shared()
     try:
@@ -122,8 +156,8 @@ def main() -> int:
     if a.dry_run:
         print(f"agent: {agent['id']}", f"model: {model or '-'}", f"report: {report}", "prompt:", prompt, sep="\n")
         return 0
-    closed = render(page, shots / "closed", [])
-    opened = render(page, shots / "open", ["--open-details"])
+    closed = render(page, shots / "closed", [], warned)
+    opened = render(page, shots / "open", ["--open-details"], warned)
     if not closed or not opened:
         print("reader.py: rendering the page failed (see above)", file=sys.stderr)
         return 4
