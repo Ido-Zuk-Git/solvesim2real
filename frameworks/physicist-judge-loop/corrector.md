@@ -90,7 +90,9 @@ leave the evidence for each in `fix.md`:
    (git 2.38 or newer; exit 1: they conflict, and the files are listed). When one that corrects the same part merges
    cleanly, also run the new tests of both on the merged code: fixes that merge without a conflict can still break each
    other's tests. Write each result in `## upstream_status`; when they conflict or a test fails, `## pr_text` names the
-   other pull request and says what the one merged second must change.
+   other pull request and says what the one merged second must change. Stale open pull requests that already fail to merge
+   against upstream itself (before your fix) need only be noted as already conflicting with upstream in `## upstream_status`,
+   not named in `## pr_text` unless they actively target the same bug or code region.
 3. **Level (F3).** Trace the cause down to where it lives. For each level, from the most
    fundamental: engine, simulator core, model defaults, special case: one design alternative,
    what it would change, whether it is feasible and acceptable, and why it is or is not chosen.
@@ -130,7 +132,9 @@ leave the evidence for each in `fix.md`:
 6. **Tests.** `python3 pjl/suite.py --repo pjl/fixes/runs/upstream --rev pjl/<fix-id> --against <pinned commit> --py $PY` (README,
    Tools) runs upstream's suite on both versions and lists every test whose outcome changed; it keeps each result, so
    nothing runs twice. A suite that does not fit in memory (`killed`) runs in parts with `--split file`, or `--split test`. Then the
-   style tools.
+   style tools (using the working commands recorded in `SCENE.md`; run tools such as `isort` inside the full repository tree
+   `pjl/fixes/runs/upstream` or `<companion>`, never on an isolated copied file where `isort` misclassifies first-party
+   imports and reports false errors).
 7. **Current version.** `$CLONE pjl/fixes/<fix-id>/runs/sim --base
    <casedir>/base.diff`, apply the fix's own change there with `git apply --index` (the diff of
    your commits before any rebase: `git -C pjl/fixes/runs/upstream diff <branch start> <last commit>`), then
@@ -142,7 +146,10 @@ leave the evidence for each in `fix.md`:
    failed step never leaves the old ones in place.
 8. **Generality (F1).** Survey where the bug's situation occurs across the simulator: search the
    code (environments, robots or agents, objects, model files) and run a spread of the simulator's
-   other environments with your own scripts on the export. Show that the fix covers each place
+   other environments and the **benchmark's own object library** (including thin and light objects
+   under a steady load when a fix strengthens a force) with your own scripts on the export. When
+   earlier approved fixes live in a companion repository, test generality together with the **real
+   branch** of each earlier companion fix (not only its narrow stand-in in `current.diff`). Show that the fix covers each place
    where the situation occurs, and what it does where it does not occur (for a parameter fix:
    the condition, where it is true and false, and bit-identical trajectories where it is false,
    or, in a non-deterministic scene, metrics inside the as-is range).
@@ -155,9 +162,28 @@ leave the evidence for each in `fix.md`:
 10. **Correctness (F4).** The case's key measurement with the fix; the physics of the change
     against `explanation.html` and the cited sources; side effects: the scene's other measured
     quantities (its `scene_metrics`, energy, solver warnings, and what else its log holds) and the environments of step
-    8; no new unreal behaviour. When the fix adds a delay, a ramp or a rate limit to a command path, measure every transition of
-    that path against its real value, not only the one of the bug: both directions, from a loaded state, the first command
-    after a reset, other control rates. What the path already ramps or integrates adds up with it.
+    8; no new unreal behaviour. In addition, run every check below that applies to the kind of fix:
+    - **Model or geom changes (save-and-restore and backward compatibility):** whenever a fix changes
+      model properties, geoms, or model-file elements, test **every save-and-restore path** the
+      simulator provides — compare compiled model values before and after saving/reloading, and load
+      a model saved *before* the fix into the fixed code to verify backward-compatible loading
+      (adding named geoms or changing defaults must not break old saved models or drop global settings).
+    - **Latched or persistent state:** when a fix latches state across steps (a stop, error flag,
+      held pose, or controller state), test every way the simulator changes state **without calling
+      reset** (restoring a saved state, writing joint positions directly) and compare the motion
+      that follows with the uncorrected run; also measure run-time cost in the latched state.
+    - **Restoring forces or stiffness:** when a fix adds a restoring force, spring, or stiffness to
+      a mechanism that lacked one, check first whether its parts already overlap a neighbour at the
+      rest position across placements (a harmless overlap becomes a jam); measure the force needed to
+      free each placement before and after, and name any that get worse in `## pr_text`.
+    - **Contact-shape or friction changes:** whenever a contact shape, placement, or friction
+      changes, check which part now touches **tables, floors, object edges, and other surroundings**
+      (not only the case's target object), and test under **off-target contacts** (e.g. aimed slightly
+      low or off-centre) and several loads.
+    - **Command-path timing:** when the fix adds a delay, a ramp or a rate limit to a command path,
+      measure every transition of that path against its real value, not only the one of the bug:
+      both directions, from a loaded state, the first command after a reset, other control rates.
+      What the path already ramps or integrates adds up with it.
 11. **Interactions.** With `--base pjl/fixes/<fix-id>/current.diff`: this case's key measurement
     shows the correction, and every earlier approved case's key measurement still shows its own.
     If two fixes fight, change this fix until they do not, or write `BLOCKED.md`.
@@ -197,8 +223,18 @@ after the Reviewer approves.
 
 ## On a return
 `fix_review.md` lists numbered points. Answer every one: change the fix, the evidence or `fix.md`
-as needed, and redo every measurement the change affects (`fix.diff`, `current.diff`, the
-branch). Then add `## review_answers` to `fix.md`, one line per point:
+as needed, and redo only the measurements the change affects:
+- **Text-only change** (`fix.diff` and `send.diff` unchanged; only `fix.md`, `## pr_text`, or
+  `explanation.html` edited): earlier simulation, suite, and cost measurements still stand — do not
+  redo them.
+- **Companion-only change** (`send.diff` changed, `fix.diff` unchanged): update the companion
+  branch and `send.diff`, and redo the companion test suite, `## stand_in` equivalence checks, and
+  any cost run that exercises the companion tree (use a fresh `--out` directory so `cost.py` does
+  not reuse cached pairs from the old tree); measurements depending only on the unchanged `fix.diff`
+  stand.
+- **Code change in `fix.diff`**: regenerate `fix.diff`, `current.diff`, and the branch, and redo
+  the tests, key measurement, interactions, and cost runs affected by the edited code.
+Then add `## review_answers` to `fix.md`, one line per point:
 `<n> | <what you did> | <evidence: file, command or section>`. Nothing else.
 
 ## On a hold

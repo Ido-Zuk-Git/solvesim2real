@@ -117,15 +117,17 @@ Describes the scene on the pinned version only (no history; that is in `UPLIFT.m
   episode ends);
 - files: the scene's code, its configuration, its fixed inputs, `sim/<simulator>/` (read-only),
   `sim/tools/` (the commands);
-- the seeds, the success test (a `scene_metrics` value of the result record and its threshold) and
-  the key quantities to compare over time;
+- the seeds (including the split into thirds and a reserve seed set or deterministic seed-generator
+  command for Judge extensions), the success test (a `scene_metrics` value of the result record and
+  its threshold) and the key quantities to compare over time;
 - measured on this version: run time of a seed with and without log, which seeds succeed, the
   success metric (range);
 - `## log`: where a run's log is, its description file, and how to load it with `$PY` (a few
   lines of code); the cameras `$VIDEO` knows, each in one line (what it frames);
 - simulator-specific notes the later roles need (where the simulator keeps its global options,
   how to read contact or constraint data from the log, how to run the simulator's other
-  environments for a generality survey, how its tests and style tools run);
+  environments for a generality survey, the working graphics/rendering backend and render device, the working
+  `ffmpeg`/`ffprobe` paths or `$PJL_FFMPEG`, and how its tests and working style-tool commands run);
 - `## commands`:
 
 ```bash
@@ -144,9 +146,11 @@ fails with exit 7 if there is none; heavy ones (`RUN`, `VIDEO`) refuse to start 
 `$PJL_MIN_FREE_MB` available (exit 6), take the machine-wide slot (rule 6) and run their
 simulation under `pjl/capped.sh` with `$PJL_CAP_SIM` (killed by the cap: exit 137).
 Keep `RUN=` a one-line string or executable path (`pjl/flip.py` reads it from `SCENE.md`); to stay
-safe under `zsh`, either point each variable at a single executable wrapper script in `sim/tools/`
-or note in `SCENE.md` that multi-word command strings need `bash` (or a caller-side workaround; see
-`README.md`, "Shell note (zsh)").
+safe under `zsh` (where multi-word command variables, unquoted globs, and exported shell functions
+fail), either point each variable at a single executable wrapper script in `sim/tools/` or note in
+`SCENE.md` that multi-command scripts must run under `bash`, and use `command cp -f`,
+`command mv -f`, and `/bin/rm` with exact paths so interactive shell aliases never hang unattended
+roles (see `README.md`, "Shell note (macOS / zsh and aliases)").
 
 **`$RUN --seed N --out DIR [--base B] [--diff F] [--no-log]`** (scene options, if any, listed in
 `SCENE.md`). Runs seed N on the pinned commit with B applied, then F on top: B is a cumulative
@@ -182,7 +186,9 @@ simulation-time window in seconds; `--slow 4` plays at quarter speed; labels sta
 the simulation time stamped on each frame. Output: H.264 (yuv420p) mp4.
 
 **`$UPSTREAM`**: one JSON line `{repo, branch, pinned, upstream, moved}`; `moved` is true when the
-upstream head is no longer the pinned commit.
+upstream head is no longer the pinned commit, or — when `sim/version.json` lists `companions` —
+when any companion repository's upstream head has moved past its pinned commit (include each
+companion's status in the JSON when companions are configured).
 
 **`$PY`**: the environment's interpreter (or runtime) with the simulator's dependencies, for your
 own scripts; such a script imports or starts the simulator from the `export` of a `run.json`.
@@ -210,7 +216,7 @@ it, and `--base none` brings it back inside.
 When the scene also uses code or models of another repository (a benchmark that keeps its tasks, controllers or assets in
 its own), that one is a **companion**, pinned like the simulator:
 `"companions": [{"name": "<name>", "repo": "<upstream url>", "branch": "<default branch>", "commit": "<full sha>", "clone": "sim/<name>"}]`.
-`$RUN` loads it at that commit and checks so. `--diff` patches the simulator only, so a cause in a companion is corrected in
+`$RUN` loads it at that commit and checks so, and `$UPSTREAM` reports `"moved": true` when any companion repository moves too. `--diff` patches the simulator only, so a cause in a companion is corrected in
 the measurements by a stand-in (`fix.md`, `## stand_in`).
 Further fields the commands need (an import name, a launcher) may be added; the commands document
 them in their own help.
@@ -307,6 +313,7 @@ Only the bug: <why nothing else changes>. Only a demo: <what a real fix would st
 
 ## flips
 <the line `flip.py` printed; the command is in `## reproduce`>
+<only when unused seeds were `unclear` and pooled with earlier seeds: pooled with <seeds>: <the line `flip.py` printed>>
 <only when an open upstream pull request changes the result: with <URL> applied: <the line `flip.py` printed>>
 
 ## alternatives
@@ -333,7 +340,8 @@ Judge re-runs the commands with those paths redirected to `$CASE/runs/judge/`. E
 `evidence/` (`runs/` is not published), runs under `$PY` when it imports anything but the standard library (`python3` does not
 have the simulator's packages), and has no name of a standard Python module (`copy.py`, `statistics.py`: another script's
 `import` would find it). `python3 pjl/reproduce.py $CASE` checks all this. Write `## reproduce`
-commands so they run cleanly in `bash` (on `zsh`, see `README.md`, "Shell note (zsh)").
+commands so they run cleanly in `bash` and bypass interactive shell aliases with `command cp -f`,
+`command mv -f`, and `/bin/rm` with exact paths (see `README.md`, "Shell note (macOS / zsh and aliases)").
 
 Evidence lines: one per file, five fields separated by `|` (no `|` inside a field); the file
 name is relative to `evidence/`. A listed file that does not exist is flagged "missing" on the
@@ -532,14 +540,17 @@ The card shows the case and the section "Proposed correction (used for the 'corr
 
 ```
 ACCEPT <id> | BASE yes
+ACCEPT <id> | BASE yes: <reason>
 ACCEPT <id> | BASE no: <reason>
 REJECT <id>: <reason>
 STOP
 ```
 `<id>` is the case id. `ACCEPT`: the bug is real; the Corrector runs. `BASE yes`: the demo
 correction is the accepted starting point for the Corrector (still to be made general and
-measured). `BASE no: <reason>`: the Corrector must not build on it and designs from the cause,
-taking the reason into account. `REJECT`: not accepted; the round ends. `STOP`: the loop stops.
+measured); an optional one-line `: <reason>` gives the Judge a grounded basis for its lesson (and
+is stripped before export, like every other human free-text reason). `BASE no: <reason>`: the
+Corrector must not build on it and designs from the cause, taking the reason into account.
+`REJECT`: not accepted; the round ends. `STOP`: the loop stops.
 
 The orchestrator may add a line `date: YYYY-MM-DD` (the day of the reply); without it, the export
 uses the day the file was last written. Only the verdict line and that date are published
@@ -591,6 +602,7 @@ returned to the Investigator: <no | yes>
 
 ## flips
 <the line `flip.py` printed in the Judge's own test, on seeds or variants the case did not use>
+<only when extended with extra unused seeds: extension (<seeds>): <the line `flip.py` printed>; pooled (<all Judge seeds>): <pooled verdict and counts>>
 <only when an open upstream pull request changes the result: with <URL> applied: <the line `flip.py` printed>>
 
 ## overall

@@ -29,9 +29,14 @@ read them from the `.json` (`names`) of its own log, and describe them in its `S
   `efc_type`, `efc_id`, `efc_pos`, `efc_vel`, `efc_force`, `efc_state`.
 
 ## `.json` and `.mjb.gz`
-`.json`: `names` (actuator, body, camera, dof, geom, joint, key_bodies, key_geoms), `timestep`, `gravity`, `controller`
-(kp, kd, limits, goals), `geom_char_size`, `geom_body`, `n_rows`, `mujoco`, `state_hash`, `log_digest`, `run_result`.
-`.mjb.gz`: compiled MuJoCo model of the run (after `env.reset()`), MuJoCo binary, zlib-compressed (not gzip), ~30 MB.
+`.json`: `names` (actuator, body, camera, dof, geom, joint, key_bodies, key_geoms), `arrays` (per-array
+`shape`, `dtype`, and `units` for every array in the `.npz`), `phase_names` (`{"0": "replay", "1": "hold"}`),
+`timestep`, `gravity`, `controller` (kp, kd, limits, goals), `geom_char_size`, `geom_body`, `n_rows`,
+`mujoco`, `state_hash`, `log_digest`, `run_result`. Note that `time[0]` is the scene's initial simulation
+time (for `cube_lifting`, `0.1 s` after settling, not necessarily `0`).
+`.mjb.gz`: compiled MuJoCo model of the run (after `env.reset()`), MuJoCo binary, stream-compressed with raw
+zlib (`compress_file` / `decompress_file`, not gzip) so large textured models stay within memory caps.
+`Log.model()` caches and returns one shared `MjModel` instance: copy it before mutating any fields in a script.
 
 ## Load a run
 ```python

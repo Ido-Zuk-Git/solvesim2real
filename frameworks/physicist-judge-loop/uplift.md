@@ -87,7 +87,8 @@ scene commands cap themselves; anything else as `CAP=<size> pjl/capped.sh <comma
    their way (path, timing; ideally one demonstration per seed), as a model trained on them would. It is tuned only until most seeds succeed: some may fail. Split the seeds in thirds (README, Tools) and write the split in `SCENE.md`: when
    episodes differ in kind (a side, a placement, a starting pose), balance the thirds by that kind, read from the episode's start,
    before any flip test; never by a result. Give the scene at least three times `flip_seeds` seeds (`pjl/config.json`), more when few of them fail (a correction can only
-   rescue a failure), and, where it is cheap, one or two **variants** of the same task
+   rescue a failure), plus a **reserve seed set** (or a deterministic seed-generator command documented in `SCENE.md`) that none
+   of the three thirds use, so the Judge has unused seeds available if its flip test lands on `unclear` and needs an extension. Where it is cheap, add one or two **variants** of the same task
    (another of the benchmark's object sets, placements or robots) as an option of `$RUN`. Write it in `cases/<scene>/` (a short lower-case name). Controller and inputs are fixed once written (rule 4). Choose and
    write down the seeds, the **success test** (a scene metric and its threshold, decided from the
    benchmark's own success criterion where it has one), and the **key quantities** to compare over
@@ -102,12 +103,14 @@ scene commands cap themselves; anything else as `CAP=<size> pjl/capped.sh <comma
    **Scene check** (setup, once those seeds repeat and before the long checks of step 8, because it can force a new scene; repeat
    it only if the scene changes afterwards): does physics decide this result? Make three probe diffs of the simulator, each one
    large change that real hardware or materials allow: friction at the contact that decides the task, the force that acts there,
-   and the weight or drive of what moves (`no effect`: the scene loads another file). Run `python3 pjl/flip.py` (README, Tools) with each as `--fix` and the same probe at 5 % up and
-   down as `--harmless`. The scene is useful when at least one gives `flips`. If none does, no bug can matter here: when your prompt
+   and the weight or drive of what moves (`no effect`: the scene loads another file). Run `python3 pjl/flip.py` (README, Tools) with each probe as `--fix` and two harmless controls (`--harmless`) that move the same parameter 5 % up and down around the **shipped (as-is) value** — never around the probe value.
+   Before freezing the scene, check how often those harmless ±5 % controls flip results: if harmless changes already flip a large fraction of seeds (around 20 % or more), `flip_seeds` pairs will rarely separate real bugs from jitter, so stabilise the controller or add more seeds before freezing.
+   The scene is useful when at least one probe gives `flips`. If none does, no bug can matter here: when your prompt
    lists other cases, build the next; otherwise the outcome is `blocked`. Put the results
    in `SCENE.md` (`Scene check:`), without naming a suspected bug. Until `SCENE.md` exists, give `flip.py` the run command with
-   `--scene LABEL=CMD`. On `unclear`, add seeds. A probe stays inside what real hardware or materials allow; after three that flip
-   nothing you may try two more, and `Scene check:` lists every probe tried.
+   `--scene LABEL=CMD`. On `unclear`, add seeds. A probe stays inside what real hardware or materials allow; after three full probes that flip
+   nothing you may try two more, and `Scene check:` lists every full probe tried on the final scene. Short pilot runs (checking that a diff takes effect or running a few seeds) and probes discarded before a scene change do not count toward this three-plus-two limit.
+   **Cache note:** `flip.py` fingerprints `sim/tools/` and `cases/` in its cache key, so adding, removing, or editing any file there (even a helper script or camera tweak) invalidates cached runs and voids a running `flip.py` test. Finish editing `sim/tools/` and `cases/` before launching `flip.py`, and put scratch scripts under `sim/uplift/<NEW>/`.
 6. **The scene commands** in `sim/tools/`: `RUN`, `CLONE`, `VIDEO`, `UPSTREAM` and `PY`, each
    producing exactly what `formats.md` ("Scene commands") says: run a seed on the pinned commit plus
    an optional base and diff, applied to an export, never to the reference clone, giving a result
@@ -160,14 +163,21 @@ scene commands cap themselves; anything else as `CAP=<size> pjl/capped.sh <comma
 11. **Outcome.** `passed` when the scene runs on NEW with the newest allowed engine, every check of
     step 8 holds, every seed that succeeded before succeeds (uplift), and every approved fix is
     carried. Then rename `sim/version.new.json` to `sim/version.json`; write `SCENE.md`
-    (`formats.md`), describing the new version only, with its `## commands` and the timings you
-    measured; write `UPLIFT.md` (`formats.md`) and copy it to `$W/UPLIFT.md`; delete package
+    (`formats.md`), describing the new version only, with its `## commands`, the timings you
+    measured, the reserve seed set (or seed-generator command), the working graphics/rendering
+    backend setting and render device (for videos and render tests), the working `ffmpeg`/`ffprobe`
+    paths (or `$PJL_FFMPEG`, noting if `ffprobe` is absent), and working style-tool commands (e.g.
+    `black`, `isort`, `ruff`, naming the interpreter that runs them when the pinned version clashes
+    with a newer Python); write `UPLIFT.md` (`formats.md`) and copy it to `$W/UPLIFT.md`; delete package
     caches and every `sim/env-*` that neither `sim/version.json` nor `sim/version.old.json` names.
     Otherwise `blocked`: write `UPLIFT.md` with outcome `blocked` and why (`## not_ported`), leave
     `sim/version.new.json` as it is, and do not change `SCENE.md`.
 
 Every number comes from a command you ran or a cited source (rule 2); never invent content
-(rule 5). Budget: `budget_minutes.uplift` in `pjl/config.json`; a setup may need more: say so.
+(rule 5). Budget: `budget_minutes.uplift` in `pjl/config.json` (default 90); a setup may need more:
+say so, but `launch.py` stops the role at `hard_limit_minutes` (default `3 ×` budget, exit 124 —
+270 minutes at the default 90-minute budget), so pace asset downloads, seed runs, and probes inside
+that ceiling.
 
 ## When you stop
 After `UPLIFT.md` is written. Your final message is one short paragraph: the outcome, OLD -> NEW and the engine
