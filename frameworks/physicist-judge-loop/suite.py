@@ -24,7 +24,12 @@ repository there.
                         again), one after the other or --jobs at once, with one combined result: for a suite that does not
                         fit in memory, or whose tests hang.  With `test`, one that is killed or hangs takes no other test
                         with it.  Give --sample the same --split; both sides of --against use it
-  --fresh               run again even when there is a kept result
+  --link-assets SRC:DST create directories in the checkout and symlink asset files from SRC into relative path DST
+                        without copying data (existing linked files still point to SRC; new files created in the
+                        directory stay in the checkout; repeatable)
+  --assets-from DIR     create directories and symlink untracked/downloaded files from DIR into the checkout without
+                        copying data, overwriting committed files, or linking git-tracked files from DIR
+  --fresh               run again even when there is a kept result (also rebuilds any asset overlay checkout)
 
 Prints one JSON line: counts, `hung`, `killed`, `kept` (reused), the result file; with --against also `changed`, `only_after` and
 `only_before` (what --tests names that exists on one version only: it runs there and reads `absent -> passed` or
@@ -33,6 +38,8 @@ Exit 0 when nothing differs (no --against: when the suite ran), 1 when a test ch
 arguments, 3 when a suite or a sample did not reach its end (`complete` false: the comparison misses tests; such a result
 is not reused), 4 when no test could run (pytest itself failed).  A suite that is not pytest: run it yourself under pjl/capped.sh.
 """
+
+from __future__ import annotations
 
 import argparse
 import contextlib
@@ -46,8 +53,10 @@ import signal
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any, NoReturn
 
@@ -144,12 +153,247 @@ def tool_hash(root: str | Path | None = None) -> str:
     return h.hexdigest()
 
 
-def cache_key(tree: str, py: str, tests: list[str], args: str | list[str], envid: str, root: str | Path | None = None) -> str:
-    """Cache id for one suite run: tree, command, environment and the tool code that runs it."""
-    return hashlib.sha256(json.dumps([tree, py, tests, args, envid, tool_hash(root)]).encode()).hexdigest()[:16]
+def _progress(msg: str, lock: threading.Lock | None = None) -> None:
+    line = f"suite.py: {msg}"
+    if lock is not None:
+        with lock:
+            print(line, file=sys.stderr, flush=True)
+    else:
+        print(line, file=sys.stderr, flush=True)
 
 
-def run_pytest(tree_dir: Path, py: str, args: list[str], targets: list[str], log: Path, idle_s: float) -> Ended:
+def _fmt_counts(counts: dict[str, int] | Counter[str]) -> str:
+    if not counts:
+        return "0 tests"
+    return ", ".join(f"{n} {k}" for k, n in sorted(counts.items()))
+
+
+def parse_link_assets(specs: Sequence[str]) -> list[tuple[Path, Path]]:
+    """Validate --link-assets SRC:DEST specs -> [(resolved_src, relative_dest)]."""
+    out: list[tuple[Path, Path]] = []
+    seen_dests: set[Path] = set()
+    for spec in specs:
+        src_s, sep, dest_s = spec.partition(":")
+        if not sep or not src_s or not dest_s:
+            stop(2, f"--link-assets {spec!r}: expected SRC:DEST with non-empty source and destination")
+        src = Path(src_s).resolve()
+        if not src.exists():
+            stop(2, f"--link-assets {spec!r}: source '{src_s}' does not exist")
+        dest = Path(dest_s)
+        if dest.is_absolute() or not dest.parts or dest == Path() or ".." in dest.parts:
+            stop(2, f"--link-assets {spec!r}: destination '{dest_s}' must be a relative path inside the checkout")
+        if dest in seen_dests:
+            stop(2, f"--link-assets {spec!r}: duplicate destination '{dest_s}'")
+        seen_dests.add(dest)
+        out.append((src, dest))
+    return out
+
+
+def validate_assets_from(src: Path | None) -> Path | None:
+    if src is None:
+        return None
+    resolved = src.resolve()
+    if not resolved.is_dir():
+        stop(2, f"--assets-from {src}: not an existing directory")
+    return resolved
+
+
+def _check_no_overlap(tree_dir: Path, src: Path, label: str) -> None:
+    tree_resolved = tree_dir.resolve()
+    if src == tree_resolved or tree_resolved in src.parents or src in tree_resolved.parents:
+        stop(2, f"{label}: source '{src}' overlaps checkout directory")
+
+
+def _ensure_safe_dest(tree_dir: Path, dest_rel: Path, label: str) -> Path:
+    cur = tree_dir
+    for part in dest_rel.parts[:-1]:
+        cur = cur / part
+        if cur.is_symlink():
+            stop(2, f"{label}: refuses to create link through existing symlink '{cur.relative_to(tree_dir)}'")
+    return tree_dir / dest_rel
+
+
+_SKIP_ASSET_NAMES = frozenset({".git", "__pycache__", ".pytest_cache"})
+
+
+def _git_tracked_files(src_root: Path) -> set[Path]:
+    """Relative paths of git-tracked files under src_root when src_root is inside a git checkout, else empty set."""
+    probe = subprocess.run(
+        ["git", "-C", str(src_root), "rev-parse", "--is-inside-work-tree"],
+        text=True,
+        capture_output=True,
+        check=False,
+    )
+    if probe.returncode != 0 or probe.stdout.strip() != "true":
+        return set()
+    r = subprocess.run(["git", "-C", str(src_root), "ls-files", "-z"], capture_output=True, check=False)
+    if r.returncode != 0:
+        return set()
+    return {Path(p.decode("utf-8", errors="surrogateescape")) for p in r.stdout.split(b"\0") if p}
+
+
+def _iter_asset_files(src_root: Path, *, tracked: set[Path] | frozenset[Path] = frozenset()) -> list[tuple[Path, Path]]:
+    """Sorted [(relative_path, source_file)] under src_root, skipping VCS/cache dirs and any git-tracked paths."""
+    if not src_root.is_dir():
+        return [(Path(), src_root)]
+    out: list[tuple[Path, Path]] = []
+
+    def walk(cur: Path, rel_dir: Path, above: frozenset[tuple[int, int]] = frozenset()) -> None:
+        try:
+            st = cur.stat()
+        except OSError:
+            return
+        key = (st.st_dev, st.st_ino)
+        if key in above:
+            return
+        next_above = above | {key}
+        for child in sorted(cur.iterdir()):
+            if child.name in _SKIP_ASSET_NAMES:
+                continue
+            rel = rel_dir / child.name
+            if rel in tracked:
+                continue
+            if child.is_dir():
+                walk(child, rel, next_above)
+            else:
+                out.append((rel, child))
+
+    walk(src_root, Path())
+    return out
+
+
+def asset_digest(links: Sequence[tuple[Path, Path]], assets_from: Path | None) -> str:
+    """Deterministic digest of linked asset paths, sizes, and mtime_ns (for overlay and result cache keys)."""
+    h = hashlib.sha256()
+    for src, dest_rel in links:
+        h.update(f"link\0{src}\0{dest_rel}\0".encode("utf-8", "surrogateescape"))
+        for rel, f in _iter_asset_files(src):
+            try:
+                st = f.stat()
+            except OSError:
+                continue
+            target_rel = dest_rel / rel if rel != Path() else dest_rel
+            h.update(f"{target_rel}\0{st.st_size}\0{st.st_mtime_ns}\0".encode("utf-8", "surrogateescape"))
+    if assets_from is not None:
+        h.update(f"from\0{assets_from}\0".encode("utf-8", "surrogateescape"))
+        tracked = _git_tracked_files(assets_from)
+        for rel, f in _iter_asset_files(assets_from, tracked=tracked):
+            try:
+                st = f.stat()
+            except OSError:
+                continue
+            h.update(f"{rel}\0{st.st_size}\0{st.st_mtime_ns}\0".encode("utf-8", "surrogateescape"))
+    return h.hexdigest()[:16]
+
+
+def _apply_one_link(tree_dir: Path, src: Path, dest_rel: Path, label: str) -> None:
+    _check_no_overlap(tree_dir, src, label)
+    dest = _ensure_safe_dest(tree_dir, dest_rel, label)
+    if src.is_dir():
+        if dest.is_symlink() or (dest.exists() and not dest.is_dir()):
+            stop(2, f"{label}: destination '{dest_rel}' already exists in the checkout")
+        dest.mkdir(parents=True, exist_ok=True)
+        for rel, src_file in _iter_asset_files(src):
+            target = _ensure_safe_dest(tree_dir, dest_rel / rel, label)
+            if not target.exists() and not target.is_symlink():
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.symlink_to(src_file)
+        return
+    if dest.is_symlink():
+        if dest.resolve() == src:
+            return
+        stop(2, f"{label}: destination '{dest_rel}' is already a symlink in the checkout")
+    if dest.exists():
+        stop(2, f"{label}: destination '{dest_rel}' already exists in the checkout")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    dest.symlink_to(src)
+
+
+def _link_missing_from(tree_dir: Path, src_root: Path) -> None:
+    _check_no_overlap(tree_dir, src_root, f"--assets-from {src_root}")
+    tracked = _git_tracked_files(src_root)
+    for rel, src_file in _iter_asset_files(src_root, tracked=tracked):
+        cur = tree_dir
+        blocked = False
+        for part in rel.parts[:-1]:
+            cur = cur / part
+            if cur.is_symlink() or (cur.exists() and not cur.is_dir()):
+                blocked = True
+                break
+        if blocked:
+            continue
+        target = tree_dir / rel
+        if target.exists() or target.is_symlink():
+            continue
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.symlink_to(src_file)
+
+
+def prepare_tree(
+    repo: str,
+    rev: str,
+    links: Sequence[tuple[Path, Path]] = (),
+    assets_from: Path | None = None,
+    *,
+    fresh: bool = False,
+    digest: str | None = None,
+) -> tuple[str, Path]:
+    """-> (tree id, folder with REV's content and any file-level asset symlinks; plain checkouts stay untouched)."""
+    if not links and assets_from is None:
+        return checkout(repo, rev)
+    sha, tree = git(repo, "rev-parse", rev + "^{commit}"), git(repo, "rev-parse", rev + "^{tree}")
+    tag = (digest or asset_digest(links, assets_from))[:12]
+    d = CACHE / "trees" / f"{tree[:16]}-assets-{tag}"
+    if fresh and d.is_dir():
+        shutil.rmtree(d, ignore_errors=True)
+    if not d.is_dir():
+        d.parent.mkdir(parents=True, exist_ok=True)
+        tmp = Path(tempfile.mkdtemp(prefix="new-", dir=d.parent))
+        try:
+            export_tree(repo, sha, tmp)
+            if assets_from is not None:
+                _link_missing_from(tmp, assets_from)
+            for src, dest_rel in links:
+                _apply_one_link(tmp, src, dest_rel, f"--link-assets {src}:{dest_rel}")
+            try:
+                tmp.rename(d)
+            except OSError:
+                if not d.is_dir():
+                    raise
+                shutil.rmtree(tmp, ignore_errors=True)
+        except BaseException:
+            shutil.rmtree(tmp, ignore_errors=True)
+            raise
+    return tree, d
+
+
+def cache_key(
+    tree: str,
+    py: str,
+    tests: list[str],
+    args: str | list[str],
+    envid: str,
+    root: str | Path | None = None,
+    assets: Sequence[str] | None = None,
+) -> str:
+    """Cache id for one suite run: tree, command, environment, asset links, and the tool code that runs it."""
+    payload: list[Any] = [tree, py, tests, args, envid, tool_hash(root)]
+    if assets:
+        payload.append(list(assets))
+    return hashlib.sha256(json.dumps(payload).encode()).hexdigest()[:16]
+
+
+def run_pytest(
+    tree_dir: Path,
+    py: str,
+    args: list[str],
+    targets: list[str],
+    log: Path,
+    idle_s: float,
+    *,
+    progress_label: str | None = None,
+    progress_lock: threading.Lock | None = None,
+) -> Ended:
     """-> (*read_events of the run, "hung" | "killed" | None): how it stopped when it did not reach its end.  `killed`: by a
     signal that suite.py did not send, mostly the kernel's when memory runs out."""
     events = log.with_suffix(".events")
@@ -170,6 +414,7 @@ def run_pytest(tree_dir: Path, py: str, args: list[str], targets: list[str], log
     }
     cmd = [str(PJL / "capped.sh"), py, "-m", "pytest"]
     ended: float | None
+    last_file: str | None = None
     with log.open("w") as f:
         p = subprocess.Popen(cmd, cwd=tree_dir, env=env, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
         size, last, ended, ours = -1, time.monotonic(), None, False
@@ -180,7 +425,12 @@ def run_pytest(tree_dir: Path, py: str, args: list[str], targets: list[str], log
             now, n = time.monotonic(), events.stat().st_size if events.is_file() else 0
             if n != size:
                 size, last = n, now
-                ended = now if read_events(events)[2] is not None else None
+                seen_tests, running, done_code = read_events(events)
+                ended = now if done_code is not None else None
+                cur_file = running.split("::")[0] if running else None
+                if progress_label and cur_file and cur_file != last_file:
+                    last_file = cur_file
+                    _progress(f"[{progress_label}] {cur_file} ({len(seen_tests)} finished)", progress_lock)
             if (ended and now - ended > 20) or now - last > idle_s:
                 ours = True
                 for sig, wait in ((signal.SIGTERM, 3), (signal.SIGKILL, None)):
@@ -220,13 +470,39 @@ def split_groups(ids: list[str], how: str, *, whole_files: bool = True) -> list[
     return [[f] if whole_files else tests for f, tests in by_file.items()]
 
 
-def run_groups(d: Path, a: argparse.Namespace, args: list[str], groups: list[list[str]], stem: Path, workers: int) -> list[Part]:
+def run_groups(
+    d: Path, a: argparse.Namespace, args: list[str], groups: list[list[str]], stem: Path, workers: int, *, label: str = ""
+) -> list[Part]:
     """One pytest process per group, `workers` at once -> [(log, *run_pytest)]."""
     from concurrent.futures import ThreadPoolExecutor
 
+    lock = threading.Lock()
+    total = len(groups)
+    done = 0
+
     def one(ig: tuple[int, list[str]]) -> Part:
+        nonlocal done
         log = stem.with_name(f"{stem.name}.{ig[0]}.log")
-        return log, *run_pytest(d, a.py, args, ig[1], log, a.idle_min * 60)
+        res = run_pytest(
+            d,
+            a.py,
+            args,
+            ig[1],
+            log,
+            a.idle_min * 60,
+            progress_label=label if (label and total == 1) else None,
+            progress_lock=lock,
+        )
+        if label and total > 1:
+            desc = (ig[1][0] + (f" (+{len(ig[1]) - 1})" if len(ig[1]) > 1 else "")) if ig[1] else "suite"
+            with lock:
+                done += 1
+                print(
+                    f"suite.py: [{label}] {done}/{total} {desc} ({_fmt_counts(Counter(res[0].values()))})",
+                    file=sys.stderr,
+                    flush=True,
+                )
+        return log, *res
 
     with ThreadPoolExecutor(workers) as ex:
         return list(ex.map(one, enumerate(groups)))
@@ -259,7 +535,14 @@ def present(a: argparse.Namespace, rev: str) -> tuple[list[str], list[str]]:
     """--tests as they exist on rev -> (those to run, those that are not there).  pytest refuses the whole call for one id it
     does not find, and a fix's own new test does not exist on the version before it."""
     lost: list[str] = []
-    d = checkout(a.repo, rev)[1]
+    d = prepare_tree(
+        a.repo,
+        rev,
+        getattr(a, "links", ()),
+        getattr(a, "assets_from_resolved", None),
+        fresh=bool(getattr(a, "fresh", False)),
+        digest=getattr(a, "asset_digest", None),
+    )[1]
     (CACHE / "suites").mkdir(parents=True, exist_ok=True)
     there = [t for t in a.tests if (d / t.split("::")[0]).exists()]
     if named := [t for t in there if "::" in t]:
@@ -284,9 +567,28 @@ def present(a: argparse.Namespace, rev: str) -> tuple[list[str], list[str]]:
     return there, [t for t in a.tests if t in lost or not (d / t.split("::")[0]).exists()]
 
 
+def _asset_specs(a: argparse.Namespace) -> list[str]:
+    links: Sequence[tuple[Path, Path]] = getattr(a, "links", ())
+    assets_from: Path | None = getattr(a, "assets_from_resolved", None)
+    if not links and assets_from is None:
+        return []
+    digest: str = getattr(a, "asset_digest", None) or asset_digest(links, assets_from)
+    return [*(f"link:{s}:{d}" for s, d in links), *([f"from:{assets_from}"] if assets_from else []), f"digest:{digest}"]
+
+
 def suite(a: argparse.Namespace, rev: str, targets: list[str]) -> tuple[dict[str, Any], Path]:
     """Run or reuse the suite on rev -> (record, folder of the checkout)."""
-    tree, d = checkout(a.repo, rev)
+    links: Sequence[tuple[Path, Path]] = getattr(a, "links", ())
+    assets_from: Path | None = getattr(a, "assets_from_resolved", None)
+    tree, d = prepare_tree(
+        a.repo,
+        rev,
+        links,
+        assets_from,
+        fresh=bool(getattr(a, "fresh", False)),
+        digest=getattr(a, "asset_digest", None),
+    )
+    rev_label = rev[:12]
     if a.tests and not targets:  # nothing to run here: not the same as no --tests, which is the whole suite
         return {
             "rev": rev,
@@ -301,12 +603,13 @@ def suite(a: argparse.Namespace, rev: str, targets: list[str]) -> tuple[dict[str
             "logs": [],
             "tests": {},
         }, d
-    key = cache_key(tree, a.py, targets, [a.args, a.split] if a.split else a.args, environment(a))
+    key = cache_key(tree, a.py, targets, [a.args, a.split] if a.split else a.args, environment(a), assets=_asset_specs(a))
     f = CACHE / "suites" / f"{key}.json"
     f.parent.mkdir(parents=True, exist_ok=True)
     if f.is_file() and not a.fresh:
         old = json.loads(f.read_text())
         if old["complete"] and not old["killed"]:  # with more memory a killed test may pass
+            _progress(f"[{rev_label}] cached ({_fmt_counts(old['counts'])})")
             return {**old, "kept": True}, d
     t0, args = time.monotonic(), shlex.split(a.args)
     groups = [targets]
@@ -323,7 +626,8 @@ def suite(a: argparse.Namespace, rev: str, targets: list[str]) -> tuple[dict[str
         if a.split:
             ids, errors = collect(d, a.py, args, targets, f.with_name(f"{key}.list.log"), a.idle_min * 60)
             groups = split_groups(ids, a.split, whole_files=not any("::" in t for t in targets))
-        parts = run_groups(d, a, args, groups, f.with_suffix(""), a.jobs if a.split else len(groups))
+        _progress(f"[{rev_label}] running ({len(groups)} group(s))...")
+        parts = run_groups(d, a, args, groups, f.with_suffix(""), a.jobs if a.split else len(groups), label=rev_label)
     tests = {**errors, **{t: o for p in parts for t, o in p[1].items()}}
     stopped = {p[2]: p[4] or "hung" for p in parts if p[2]}
     if a.split:  # a process that ended before its first test: its file or test is the one that did it
@@ -351,6 +655,7 @@ def suite(a: argparse.Namespace, rev: str, targets: list[str]) -> tuple[dict[str
     if broken or not tests:  # never kept, never reported as a result: tests would be missing from it
         why = MEMORY if any(p[4] == "killed" for p in parts) else "pytest itself failed, not a test"
         stop(4, f"{rev}: {why}; see {', '.join(broken or rec['logs'])}")
+    _progress(f"[{rev_label}] done in {rec['seconds']}s ({_fmt_counts(rec['counts'])})")
     f.write_text(json.dumps(rec, indent=1))
     return {**rec, "kept": False}, d
 
@@ -372,9 +677,14 @@ def main() -> int:
     ap.add_argument("--idle-min", type=float, default=15)
     ap.add_argument("--jobs", type=int, default=1)
     ap.add_argument("--split", choices=("file", "test"))
+    ap.add_argument("--link-assets", action="append", default=[], metavar="SRC:DEST")
+    ap.add_argument("--assets-from", type=Path, metavar="DIR")
     ap.add_argument("--fresh", action="store_true")
     a = ap.parse_args()
     a.py = str(Path(a.py).absolute()) if "/" in a.py else a.py
+    a.links = parse_link_assets(a.link_assets)
+    a.assets_from_resolved = validate_assets_from(a.assets_from)
+    a.asset_digest = asset_digest(a.links, a.assets_from_resolved) if (a.links or a.assets_from_resolved) else None
     old_targets, targets = a.tests, a.tests
     only_after: list[str] = []
     only_before: list[str] = []

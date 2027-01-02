@@ -14,14 +14,18 @@ import contextlib
 import errno
 import hashlib
 import json
+import math
 import os
+import signal
 import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import time
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
 from pathlib import Path
+from types import FrameType
 from typing import Any, TextIO
 
 PJL_DIR = Path(__file__).resolve().parent.parent  # the framework folder (pjl/)
@@ -38,6 +42,17 @@ def cap_sim() -> str:
 
 def cap_render() -> str:
     return os.environ.get("PJL_CAP_RENDER") or "2G"
+
+
+def pjl_slots() -> int:
+    """Number of machine-wide heavy-job slots ($PJL_SLOTS, default 1)."""
+    raw = os.environ.get("PJL_SLOTS")
+    if not raw:
+        return 1
+    try:
+        return max(1, int(raw))
+    except ValueError:
+        return 1
 
 
 class LoopError(Exception):
@@ -193,7 +208,7 @@ def acquire_slot(tool: str) -> TextIO:
     def opener(lock: str, _flags: int) -> int:
         return _open_lock(Path(lock), repair=default)
 
-    n, t0, said = max(1, int(os.environ.get("PJL_SLOTS") or 1)), time.monotonic(), False
+    n, t0, said = pjl_slots(), time.monotonic(), False
     if held_back():
         print(f"{tool}: warning: {HELD_BACK}", file=sys.stderr, flush=True)
     while True:
@@ -214,6 +229,210 @@ def acquire_slot(tool: str) -> TextIO:
         time.sleep(2)
 
 
+INCOMPLETE_RUN_STATUSES = frozenset({"interrupted", "aborted", "running", "incomplete"})
+
+
+def _pos_finite(v: object) -> bool:
+    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v) and v > 0
+
+
+def is_complete_run_json(data: object) -> bool:
+    """True when a parsed run.json represents a finished run (positive finite wall_s, not interrupted/aborted)."""
+    return isinstance(data, dict) and data.get("status") not in INCOMPLETE_RUN_STATUSES and _pos_finite(data.get("wall_s"))
+
+
+def write_run_json(path: Path, data: Mapping[str, Any], *, complete: bool = True) -> None:
+    """Write run.json atomically so a killed process never leaves a half-written file.
+
+    With complete=True (default), validates that wall_s is a positive finite number and status is not interrupted.
+    With complete=False, ensures an incomplete/interrupted status is recorded explicitly."""
+    payload = dict(data)
+    if complete:
+        if not is_complete_run_json(payload):
+            raise ValueError("complete run.json requires a positive finite wall_s and a non-interrupted status")
+    elif payload.get("status") not in INCOMPLETE_RUN_STATUSES:
+        payload["status"] = "interrupted"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".run.json.", suffix=".tmp", dir=path.parent)
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as fh:
+            json.dump(payload, fh, indent=1, sort_keys=True)
+            fh.flush()
+        tmp_path.replace(path)
+    except BaseException:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def mark_run_interrupted(path: Path, *, wall_s: float | None = None, reason: str = "interrupted") -> dict[str, Any]:
+    """Mark a partial or aborted run.json explicitly as interrupted (never leaving a partial file looking complete)."""
+    payload: dict[str, Any] = {}
+    if path.is_file():
+        with contextlib.suppress(OSError, ValueError):
+            existing = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(existing, dict):
+                payload = existing
+    payload["status"] = "interrupted"
+    payload["interrupted_reason"] = reason
+    if wall_s is not None and _pos_finite(wall_s):
+        payload["wall_s"] = round(float(wall_s), 2)
+    write_run_json(path, payload, complete=False)
+    return payload
+
+
+def stop_process_group(proc: subprocess.Popen[Any], grace: float = 2.0) -> None:
+    """Terminate a child started with start_new_session=True and every process in its process group."""
+
+    def send(sig: int) -> None:
+        with contextlib.suppress(ProcessLookupError, PermissionError):
+            os.killpg(proc.pid, sig)
+
+    try:
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            send(signal.SIGTERM)
+            proc.wait(timeout=grace)
+    finally:
+        send(signal.SIGKILL)
+        with contextlib.suppress(subprocess.TimeoutExpired):
+            proc.wait(timeout=grace)
+        for stream in (proc.stdout, proc.stderr):
+            if stream is not None:
+                with contextlib.suppress(OSError):
+                    stream.close()
+
+
+@contextlib.contextmanager
+def signals_as_exit() -> Iterator[None]:
+    """Convert SIGTERM and SIGHUP into SystemExit(128 + signum) on the main thread so child process groups are stopped."""
+
+    def leave(signum: int, _frame: FrameType | None) -> None:
+        raise SystemExit(128 + signum)
+
+    old: dict[int, Any] = {}
+    if threading.current_thread() is threading.main_thread():
+        for sig in (signal.SIGTERM, signal.SIGHUP):
+            if signal.getsignal(sig) is signal.SIG_DFL:
+                old[sig] = signal.signal(sig, leave)
+    try:
+        yield
+    finally:
+        for number, handler in old.items():
+            signal.signal(number, handler)
+
+
+def _set_pdeathsig() -> None:
+    """Linux only: ask the kernel to SIGKILL this child if its parent dies (even via SIGKILL)."""
+    import ctypes
+
+    with contextlib.suppress(OSError, AttributeError):
+        libc = ctypes.CDLL(None)
+        libc.prctl(1, int(signal.SIGKILL), 0, 0, 0)  # PR_SET_PDEATHSIG = 1
+
+
+_UNTRACKED_MAX_BYTES = 1 << 20
+
+
+def _hash_path(h: hashlib._Hash, rel: str, p: Path) -> None:
+    try:
+        st = p.lstat()
+    except OSError:
+        return
+    h.update(f"{rel}\0{st.st_size}\0{st.st_mtime_ns}\0".encode("utf-8", "surrogateescape"))
+    if stat.S_ISREG(st.st_mode) and st.st_size <= _UNTRACKED_MAX_BYTES:
+        with contextlib.suppress(OSError):
+            h.update(p.read_bytes())
+
+
+def _hash_untracked(h: hashlib._Hash, repo_dir: Path, status_z: bytes) -> None:
+    for entry in status_z.split(b"\0"):
+        if not entry.startswith(b"?? "):
+            continue
+        rel = entry[3:].decode("utf-8", errors="surrogateescape")
+        p = repo_dir / rel
+        if p.is_dir() and not p.is_symlink():
+            for child in sorted(p.rglob("*")):
+                if not child.is_dir():
+                    _hash_path(h, str(child.relative_to(repo_dir)), child)
+        else:
+            _hash_path(h, rel, p)
+
+
+def _git_dirty_digest(repo_dir: Path) -> str | None:
+    """Short sha256 of uncommitted tracked/untracked changes in repo_dir, or None when clean."""
+    st = subprocess.run(["git", "-C", str(repo_dir), "status", "--porcelain=v1", "-z"], capture_output=True, check=False)
+    if st.returncode != 0 or not st.stdout:
+        return None
+    h = hashlib.sha256()
+    h.update(st.stdout)
+    h.update(b"\0")
+    diff = subprocess.run(["git", "-C", str(repo_dir), "diff", "HEAD"], capture_output=True, check=False)
+    if diff.returncode == 0:
+        h.update(diff.stdout)
+    h.update(b"\0")
+    _hash_untracked(h, repo_dir, st.stdout)
+    return h.hexdigest()[:16]
+
+
+def _git_head(repo_dir: Path) -> str | None:
+    if not (repo_dir / ".git").exists():
+        return None
+    head = git("rev-parse", "HEAD", cwd=repo_dir, check=False)
+    return head or None
+
+
+def _companion_entries(raw: object) -> list[tuple[str, dict[str, Any]]]:
+    entries: list[tuple[str, dict[str, Any]]] = []
+    if isinstance(raw, list):
+        for item in raw:
+            if isinstance(item, dict) and isinstance(item.get("name"), str) and item["name"]:
+                entries.append((item["name"], item))
+    elif isinstance(raw, dict):
+        for name, item in raw.items():
+            if not isinstance(name, str) or not name:
+                continue
+            if isinstance(item, str):
+                entries.append((name, {"commit": item}))
+            elif isinstance(item, dict):
+                entries.append((name, item))
+    return entries
+
+
+def companion_commits(ws: Path | str | None = None, version_file: Path | str | None = None) -> dict[str, dict[str, str]]:
+    """Companion repository commits from sim/version.json (pinned commit plus live HEAD and dirty digest of checkouts)."""
+    base = Path.cwd() if ws is None else Path(ws)
+    vpath = Path(version_file) if version_file is not None else Path(os.environ.get("PJL_VERSION") or "sim/version.json")
+    if not vpath.is_absolute():
+        vpath = base / vpath
+    try:
+        data = json.loads(vpath.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    out: dict[str, dict[str, str]] = {}
+    for name, item in _companion_entries(data.get("companions")):
+        info: dict[str, str] = {}
+        commit = item.get("commit")
+        if isinstance(commit, str) and commit:
+            info["pinned"] = commit
+        clone = item.get("clone")
+        if isinstance(clone, str) and clone:
+            clone_dir = Path(clone) if Path(clone).is_absolute() else base / clone
+            if head := _git_head(clone_dir):
+                info["clone_head"] = head
+                if dirty := _git_dirty_digest(clone_dir):
+                    info["clone_dirty"] = dirty
+        fix_dir = base / "pjl" / "fixes" / "runs" / name
+        if fix_head := _git_head(fix_dir):
+            info["fix_head"] = fix_head
+            if fix_dirty := _git_dirty_digest(fix_dir):
+                info["fix_dirty"] = fix_dirty
+        if info:
+            out[name] = info
+    return dict(sorted(out.items()))
+
+
 def read_json(p: Path) -> dict[str, Any]:
     d: dict[str, Any] = json.loads(Path(p).read_text())
     return d
@@ -228,7 +447,9 @@ def run_capped(
     cap: str | None = None,
     check_mem: bool = True,
 ) -> subprocess.CompletedProcess[str]:
-    """Run cmd under capped.sh (memory cap `cap`, default $PJL_CAP_SIM).
+    """Run cmd under capped.sh (memory cap `cap`, default $PJL_CAP_SIM) in its own process group so parent interruption
+    or timeout stops every descendant process cleanly.  On Linux, PR_SET_PDEATHSIG=SIGKILL also reaps the child if this
+    process is killed with SIGKILL; on non-Linux POSIX (e.g. macOS), SIGKILL of the parent cannot be intercepted.
     Returns subprocess.CompletedProcess with text stdout/stderr (never raises on non-zero)."""
     if check_mem:
         require_memory()
@@ -238,7 +459,24 @@ def run_capped(
     for k in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):  # the default cap mode of capped.sh needs the user session bus
         if k in os.environ:
             e.setdefault(k, os.environ[k])
-    return subprocess.run(full, cwd=cwd, env=e, text=True, capture_output=True, timeout=timeout, check=False)
+    preexec = _set_pdeathsig if str(sys.platform).startswith("linux") else None
+    with signals_as_exit():
+        proc = subprocess.Popen(
+            full,
+            cwd=cwd,
+            env=e,
+            text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            start_new_session=True,
+            preexec_fn=preexec,  # noqa: PLW1509  # Linux PR_SET_PDEATHSIG=SIGKILL when parent is SIGKILLed
+        )
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except BaseException:
+            stop_process_group(proc, grace=0.3)
+            raise
+    return subprocess.CompletedProcess(full, proc.returncode, stdout, stderr)
 
 
 def run_plain(
