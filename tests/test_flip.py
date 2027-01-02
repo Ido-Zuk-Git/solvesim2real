@@ -34,7 +34,8 @@ class FlipCommand(unittest.TestCase):
         env = {k: v for k, v in os.environ.items() if k not in ("PJL_SLOTS", "PJL_VERSION")}
         for p in (
             mock.patch.object(flip, "STORE", self.d / "store"),
-            mock.patch.object(flip.subprocess, "run", self.simulate),
+            mock.patch.object(flip, "_run_child", self.simulate),
+            mock.patch.object(flip, "held_back", return_value=False),
             mock.patch.dict(os.environ, env, clear=True),
         ):
             p.start()
