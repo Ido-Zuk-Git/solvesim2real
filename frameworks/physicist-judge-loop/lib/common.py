@@ -229,7 +229,7 @@ def acquire_slot(tool: str) -> TextIO:
         time.sleep(2)
 
 
-INCOMPLETE_RUN_STATUSES = frozenset({"interrupted", "aborted", "incomplete", "failed"})
+INCOMPLETE_RUN_STATUSES = frozenset({"interrupted", "aborted", "running", "incomplete"})
 
 
 def _pos_finite(v: object) -> bool:
@@ -321,6 +321,59 @@ def signals_as_exit() -> Iterator[None]:
             signal.signal(number, handler)
 
 
+def _set_pdeathsig() -> None:
+    """Linux only: ask the kernel to SIGKILL this child if its parent dies (even via SIGKILL)."""
+    import ctypes
+
+    with contextlib.suppress(OSError, AttributeError):
+        libc = ctypes.CDLL(None)
+        libc.prctl(1, int(signal.SIGKILL), 0, 0, 0)  # PR_SET_PDEATHSIG = 1
+
+
+_UNTRACKED_MAX_BYTES = 1 << 20
+
+
+def _hash_path(h: hashlib._Hash, rel: str, p: Path) -> None:
+    try:
+        st = p.lstat()
+    except OSError:
+        return
+    h.update(f"{rel}\0{st.st_size}\0{st.st_mtime_ns}\0".encode())
+    if stat.S_ISREG(st.st_mode) and st.st_size <= _UNTRACKED_MAX_BYTES:
+        with contextlib.suppress(OSError):
+            h.update(p.read_bytes())
+
+
+def _hash_untracked(h: hashlib._Hash, repo_dir: Path, status_z: bytes) -> None:
+    for entry in status_z.split(b"\0"):
+        if not entry.startswith(b"?? "):
+            continue
+        rel = entry[3:].decode("utf-8", errors="surrogateescape")
+        p = repo_dir / rel
+        if p.is_dir() and not p.is_symlink():
+            for child in sorted(p.rglob("*")):
+                if not child.is_dir():
+                    _hash_path(h, str(child.relative_to(repo_dir)), child)
+        else:
+            _hash_path(h, rel, p)
+
+
+def _git_dirty_digest(repo_dir: Path) -> str | None:
+    """Short sha256 of uncommitted tracked/untracked changes in repo_dir, or None when clean."""
+    st = subprocess.run(["git", "-C", str(repo_dir), "status", "--porcelain=v1", "-z"], capture_output=True, check=False)
+    if st.returncode != 0 or not st.stdout:
+        return None
+    h = hashlib.sha256()
+    h.update(st.stdout)
+    h.update(b"\0")
+    diff = subprocess.run(["git", "-C", str(repo_dir), "diff", "HEAD"], capture_output=True, check=False)
+    if diff.returncode == 0:
+        h.update(diff.stdout)
+    h.update(b"\0")
+    _hash_untracked(h, repo_dir, st.stdout)
+    return h.hexdigest()[:16]
+
+
 def _git_head(repo_dir: Path) -> str | None:
     if not (repo_dir / ".git").exists():
         return None
@@ -346,7 +399,7 @@ def _companion_entries(raw: object) -> list[tuple[str, dict[str, Any]]]:
 
 
 def companion_commits(ws: Path | str | None = None, version_file: Path | str | None = None) -> dict[str, dict[str, str]]:
-    """Companion repository commits from sim/version.json (pinned commit plus live HEAD of its clone / fix checkout)."""
+    """Companion repository commits from sim/version.json (pinned commit plus live HEAD and dirty digest of checkouts)."""
     base = Path.cwd() if ws is None else Path(ws)
     vpath = Path(version_file) if version_file is not None else Path(os.environ.get("PJL_VERSION") or "sim/version.json")
     if not vpath.is_absolute():
@@ -368,8 +421,13 @@ def companion_commits(ws: Path | str | None = None, version_file: Path | str | N
             clone_dir = Path(clone) if Path(clone).is_absolute() else base / clone
             if head := _git_head(clone_dir):
                 info["clone_head"] = head
-        if fix_head := _git_head(base / "pjl" / "fixes" / "runs" / name):
+                if dirty := _git_dirty_digest(clone_dir):
+                    info["clone_dirty"] = dirty
+        fix_dir = base / "pjl" / "fixes" / "runs" / name
+        if fix_head := _git_head(fix_dir):
             info["fix_head"] = fix_head
+            if fix_dirty := _git_dirty_digest(fix_dir):
+                info["fix_dirty"] = fix_dirty
         if info:
             out[name] = info
     return dict(sorted(out.items()))
@@ -390,7 +448,8 @@ def run_capped(
     check_mem: bool = True,
 ) -> subprocess.CompletedProcess[str]:
     """Run cmd under capped.sh (memory cap `cap`, default $PJL_CAP_SIM) in its own process group so parent interruption
-    or timeout stops every descendant process cleanly.
+    or timeout stops every descendant process cleanly.  On Linux, PR_SET_PDEATHSIG=SIGKILL also reaps the child if this
+    process is killed with SIGKILL; on non-Linux POSIX (e.g. macOS), SIGKILL of the parent cannot be intercepted.
     Returns subprocess.CompletedProcess with text stdout/stderr (never raises on non-zero)."""
     if check_mem:
         require_memory()
@@ -400,6 +459,7 @@ def run_capped(
     for k in ("XDG_RUNTIME_DIR", "DBUS_SESSION_BUS_ADDRESS"):  # the default cap mode of capped.sh needs the user session bus
         if k in os.environ:
             e.setdefault(k, os.environ[k])
+    preexec = _set_pdeathsig if str(sys.platform).startswith("linux") else None
     with signals_as_exit():
         proc = subprocess.Popen(
             full,
@@ -409,11 +469,12 @@ def run_capped(
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             start_new_session=True,
+            preexec_fn=preexec,  # noqa: PLW1509  # Linux PR_SET_PDEATHSIG=SIGKILL when parent is SIGKILLed
         )
         try:
             stdout, stderr = proc.communicate(timeout=timeout)
         except BaseException:
-            stop_process_group(proc)
+            stop_process_group(proc, grace=0.3)
             raise
     return subprocess.CompletedProcess(full, proc.returncode, stdout, stderr)
 

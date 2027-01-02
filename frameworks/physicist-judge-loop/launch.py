@@ -23,6 +23,8 @@ Prints the .txt path; exits with the agent's exit code (2 bad arguments or no ag
 124 the role was stopped at its hard limit: README, "Workspace settings").
 """
 
+from __future__ import annotations
+
 import argparse
 import contextlib
 import datetime
@@ -251,13 +253,28 @@ def mark_incomplete_runs(pjl: Path, since_epoch: float, *, reason: str = "launch
 
 
 def _next_nn_from_logs(logs: Path, phase: str, before_files: set[str]) -> int:
-    new_files = sorted(p.name for p in logs.glob(f"{phase}-[0-9][0-9]*.jsonl") if p.name not in before_files)
-    candidates = new_files or sorted(p.name for p in logs.glob(f"{phase}-[0-9][0-9]*.jsonl"))
-    for name in reversed(candidates):
-        tail = Path(name).stem[len(phase) + 1 :]
+    new_nums = []
+    for p in logs.glob(f"{phase}-[0-9][0-9]*.jsonl"):
+        if p.name in before_files:
+            continue
+        tail = p.stem[len(phase) + 1 :]
         if tail.isdigit():
-            return int(tail)
-    return 1
+            new_nums.append(int(tail))
+    if new_nums:
+        return max(new_nums)
+    existing: list[int] = []
+    for ext in ("jsonl", "md"):
+        for p in logs.glob(f"{phase}-[0-9][0-9]*.{ext}"):
+            tail = p.stem[len(phase) + 1 :]
+            if tail.isdigit():
+                existing.append(int(tail))
+    launches = logs / "launches.jsonl"
+    for line in launches.read_text(encoding="utf-8").splitlines() if launches.is_file() else []:
+        with contextlib.suppress(ValueError):
+            rec = json.loads(line)
+            if isinstance(rec, dict) and rec.get("phase") == phase and isinstance(rec.get("nn"), int):
+                existing.append(rec["nn"])
+    return 1 + max(existing or [0])
 
 
 def _record_interrupted_launch(
@@ -401,7 +418,7 @@ def main() -> int:
         mark_incomplete_runs(pjl, started_epoch, reason=f"launch interrupted (exit {rc})")
         print(f"launch.py: {a.role} interrupted (exit {rc}) after {elapsed:.1f} s", file=sys.stderr)
         return rc
-    if rc != 0:
+    if rc not in (0, 3):  # exit 3 = another role holds the lock; never touch its in-progress run.json
         mark_incomplete_runs(pjl, started_epoch, reason=f"role exited {rc}")
     return rc
 

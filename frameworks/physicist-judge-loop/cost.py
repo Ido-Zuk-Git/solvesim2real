@@ -29,6 +29,8 @@ one line.  Exit 0 pass, 1 fail, 3 undecided (more runs, or a quieter machine; al
 priority), 2 bad arguments or a run that failed.
 """
 
+from __future__ import annotations
+
 import argparse
 import hashlib
 import json
@@ -317,7 +319,8 @@ def main() -> int:  # noqa: C901
     key, companions = cache_key(envs, a.seeds, a.fix)
     kept: dict[tuple[str, int], dict[str, Any]] = {}
     if a.fresh:
-        log.unlink(missing_ok=True)
+        for stale in (log, a.out / "cost.json", a.out / "cost.md"):
+            stale.unlink(missing_ok=True)
     else:
         for ln in log.read_text().splitlines() if log.is_file() else []:
             try:

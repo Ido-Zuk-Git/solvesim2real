@@ -87,6 +87,7 @@ class CommonHardening(unittest.TestCase):
 
     def test_run_json_completeness_atomic_write_and_interrupt_marker(self):
         self.assertTrue(common.is_complete_run_json({"wall_s": 1.25}))
+        self.assertTrue(common.is_complete_run_json({"wall_s": 1.5, "status": "failed"}))
         for bad in (
             None,
             [],
@@ -97,8 +98,8 @@ class CommonHardening(unittest.TestCase):
             {"wall_s": float("nan")},
             {"wall_s": 1.5, "status": "interrupted"},
             {"wall_s": 1.5, "status": "aborted"},
+            {"wall_s": 1.5, "status": "running"},
             {"wall_s": 1.5, "status": "incomplete"},
-            {"wall_s": 1.5, "status": "failed"},
         ):
             self.assertFalse(common.is_complete_run_json(bad), bad)
 
@@ -167,11 +168,34 @@ class CommonHardening(unittest.TestCase):
 
         new_fix_sha = commit_git_file(self.tmp / "pjl/fixes/runs/robocasa", "fix.py", "x = 2\n")
         self.assertEqual(common.companion_commits(self.tmp)["robocasa"]["fix_head"], new_fix_sha)
+        self.assertNotIn("fix_dirty", common.companion_commits(self.tmp)["robocasa"])
+
+        # Uncommitted tracked edit + untracked file in companion checkout change dirty digest
+        (self.tmp / "pjl/fixes/runs/robocasa/fix.py").write_text("x = 3\n")
+        dirty1 = common.companion_commits(self.tmp)["robocasa"]["fix_dirty"]
+        (self.tmp / "pjl/fixes/runs/robocasa/fix.py").write_text("x = 4\n")
+        dirty2 = common.companion_commits(self.tmp)["robocasa"]["fix_dirty"]
+        self.assertNotEqual(dirty1, dirty2)
+
+        untracked_dir = self.tmp / "sim/robocasa/extra_assets"
+        untracked_dir.mkdir()
+        (untracked_dir / "item.xml").write_text("<a/>")
+        clone_dirty1 = common.companion_commits(self.tmp)["robocasa"]["clone_dirty"]
+        (untracked_dir / "item.xml").write_text("<b/>")
+        clone_dirty2 = common.companion_commits(self.tmp)["robocasa"]["clone_dirty"]
+        self.assertNotEqual(clone_dirty1, clone_dirty2)
 
         # Dict format + explicit version_file
         alt = self.tmp / "alt_version.json"
         alt.write_text(json.dumps({"companions": {"a": "sha_a", "b": {"commit": "sha_b"}, "": "skip", "c": 123}}))
         self.assertEqual(common.companion_commits(self.tmp, alt), {"a": {"pinned": "sha_a"}, "b": {"pinned": "sha_b"}})
+
+    def test_linux_pdeathsig_helper(self):
+        fake_libc = mock.Mock()
+        with mock.patch("ctypes.CDLL", return_value=fake_libc) as cdll:
+            common._set_pdeathsig()
+        cdll.assert_called_once_with(None)
+        fake_libc.prctl.assert_called_once_with(1, int(signal.SIGKILL), 0, 0, 0)
 
     def test_run_capped_kills_process_group_on_timeout_and_sigterm(self):
         fake_cap = self.tmp / "capped.sh"
@@ -325,6 +349,36 @@ class CostHardening(unittest.TestCase):
             self.assertEqual(len(calls), 4)
             rec2 = json.loads((self.d / "o/cost.json").read_text())
             self.assertEqual(rec2["companions"]["robocasa"]["fix_head"], sha2)
+
+            # Uncommitted edit in companion repo also invalidates cache_key and forces re-timing!
+            (comp_repo / "asset.xml").write_text("<v3-uncommitted/>")
+            calls.clear()
+            code, _, _ = self.run_cost("--env", "e=run {side}", "--max-runs", "4")
+            self.assertEqual(code, 3)
+            self.assertEqual(len(calls), 4)
+            rec3 = json.loads((self.d / "o/cost.json").read_text())
+            self.assertIn("fix_dirty", rec3["companions"]["robocasa"])
+
+    def test_fresh_unlinks_stale_verdict_files_before_running(self):
+        with (
+            mock.patch.object(cost, "one", return_value={"wall_s": 1.0, "peak_rss_mb": 50}),
+            mock.patch.object(cost, "held_back", return_value=False),
+        ):
+            code, _, _ = self.run_cost("--env", "e=run {side}")
+        self.assertEqual(code, 0)
+        self.assertTrue((self.d / "o/cost.json").is_file())
+        self.assertTrue((self.d / "o/cost.md").is_file())
+
+        # Failing --fresh run must NOT leave stale passing cost.json / cost.md behind
+        with (
+            mock.patch.object(cost, "one", side_effect=RuntimeError("boom")),
+            mock.patch.object(cost, "held_back", return_value=False),
+        ):
+            code, _, err = self.run_cost("--env", "e=run {side}", "--fresh")
+        self.assertEqual(code, 2, err)
+        self.assertFalse((self.d / "o/cost.json").exists())
+        self.assertFalse((self.d / "o/cost.md").exists())
+        self.assertFalse((self.d / "o/pairs.jsonl").exists())
 
     def test_open_over_limit_warning_and_active_vs_inactive_breakdown(self):
         def fake_one(cmd, out):
@@ -553,6 +607,40 @@ class LaunchHardening(unittest.TestCase):
         self.assertEqual(data["status"], "interrupted")
         self.assertIn("role exited 1", data["interrupted_reason"])
 
+    def test_lock_contention_does_not_mark_active_run_json(self):
+        import fcntl
+
+        logs = self.ws / "pjl/logs"
+        logs.mkdir(parents=True, exist_ok=True)
+        in_progress = self.ws / "pjl/cases/s-R01/runs/active/run.json"
+        in_progress.parent.mkdir(parents=True, exist_ok=True)
+        in_progress.write_text(json.dumps({"seed": 0}))
+        script = self.ws / "ok.py"
+        script.write_text("print('ok')\n")
+        self.configure_agent(script, role="scout")
+        env = {k: v for k, v in os.environ.items() if not k.startswith("PJL_")}
+        with (logs / ".lock").open("a") as lock_fh:
+            fcntl.flock(lock_fh, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            r = subprocess.run([sys.executable, "pjl/launch.py", "scout"], cwd=self.ws, env=env, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 3, r.stderr)
+        # Active role's in-progress run.json must remain untouched
+        self.assertEqual(json.loads(in_progress.read_text()), {"seed": 0})
+
+    def test_interrupted_before_log_file_allocates_next_nn(self):
+        logs = self.ws / "pjl/logs"
+        logs.mkdir(parents=True, exist_ok=True)
+        (logs / "scout-01.jsonl").write_text("old\n")
+        (logs / "launches.jsonl").write_text(json.dumps({"phase": "scout", "nn": 1}) + "\n")
+        # No new transcript created before interrupt -> must allocate nn=2, not reuse nn=1
+        self.assertEqual(launch._next_nn_from_logs(logs, "scout", {"scout-01.jsonl"}), 2)
+        (logs / "launches.jsonl").write_text(
+            json.dumps({"phase": "scout", "nn": 1}) + "\n" + json.dumps({"phase": "scout", "nn": 2}) + "\n"
+        )
+        self.assertEqual(launch._next_nn_from_logs(logs, "scout", {"scout-01.jsonl"}), 3)
+        # When a new transcript WAS created during this launch, use its nn
+        (logs / "scout-04.jsonl").write_text("cur\n")
+        self.assertEqual(launch._next_nn_from_logs(logs, "scout", {"scout-01.jsonl"}), 4)
+
     def test_fallback_without_lib_common(self):
         with tempfile.TemporaryDirectory() as t:
             pjl_dir = Path(t) / "pjl"
@@ -698,52 +786,102 @@ class SuiteHardening(unittest.TestCase):
         self.assertEqual((code2, out2["kept"]), (0, True))
         self.assertIn(f"[{rev[:12]}] cached", err2)
 
-        # Verify symlinks in the overlay tree and untouched plain checkout
+        # Verify file-level symlinks inside real directories in overlay tree (new files stay out of source!)
         linked_trees = [p for p in (self.cache / "trees").iterdir() if "-assets-" in p.name]
         self.assertEqual(len(linked_trees), 1)
         lt = linked_trees[0]
-        self.assertTrue((lt / "assets").is_symlink())
-        self.assertEqual((lt / "assets").resolve(), src_assets)
-        self.assertTrue((lt / "pkg/models/extra").is_symlink())
+        self.assertTrue((lt / "assets").is_dir() and not (lt / "assets").is_symlink())
+        self.assertTrue((lt / "assets/data.txt").is_symlink())
+        self.assertEqual((lt / "assets/data.txt").resolve(), src_assets / "data.txt")
+        self.assertTrue((lt / "pkg/models/extra").is_dir() and not (lt / "pkg/models/extra").is_symlink())
+        self.assertTrue((lt / "pkg/models/extra/mesh.obj").is_symlink())
         self.assertEqual((lt / "pkg/models/__init__.py").read_text(), "# tracked\n")
 
-        # Empty dir replaced cleanly & idempotent symlink check
-        empty_dir = self.d / "empty_tree"
-        (empty_dir / "slot").mkdir(parents=True)
-        suite._apply_one_link(empty_dir, src_assets, Path("slot"), "test")
-        self.assertTrue((empty_dir / "slot").is_symlink())
-        suite._apply_one_link(empty_dir, src_assets, Path("slot"), "test")  # idempotent
+        # Creating a new file in the overlay asset directory works even though src_assets is 0o555 (never touches src!)
+        (lt / "assets/generated.tmp").write_text("temp")
+        self.assertFalse((src_assets / "generated.tmp").exists())
 
-    def test_assets_from_links_missing_entries_and_keeps_committed_code(self):
-        rev = init_git_repo(
+        # --fresh rebuilds the overlay checkout, removing leftover files in the overlay
+        code_f, out_f, err_f = self.run_suite(
+            rev, "--fresh", "--link-assets", f"{src_assets}:assets", "--link-assets", f"{src_models}:pkg/models"
+        )
+        self.assertEqual((code_f, out_f["kept"], out_f["counts"]), (0, False, {"passed": 2}), err_f)
+        self.assertFalse((lt / "assets/generated.tmp").exists())
+
+        # Modifying an asset file invalidates both overlay key and suite result cache!
+        src_assets.chmod(0o755)
+        (src_assets / "data.txt").write_text("hello_updated")
+        src_assets.chmod(0o555)
+        code_m, out_m, _ = self.run_suite(
+            rev, "--link-assets", f"{src_assets}:assets", "--link-assets", f"{src_models}:pkg/models"
+        )
+        self.assertEqual((code_m, out_m["kept"], out_m["counts"]), (0, False, {"failed": 1, "passed": 1}))
+
+        # Single-file --link-assets and idempotent re-link
+        single_tree = self.d / "single_tree"
+        single_tree.mkdir()
+        single_file = self.d / "single.bin"
+        single_file.write_text("bin")
+        suite._apply_one_link(single_tree, single_file, Path("sub/single.bin"), "test")
+        self.assertTrue((single_tree / "sub/single.bin").is_symlink())
+        suite._apply_one_link(single_tree, single_file, Path("sub/single.bin"), "test")  # idempotent
+
+    def test_assets_from_skips_git_tracked_files_and_keeps_only_after(self):
+        before = init_git_repo(
             self.repo,
             {
-                "pkg/mod.py": "committed\n",
+                "pkg/mod.py": "v1\n",
                 "test_a.py": (
-                    "t_code Path('pkg/mod.py').read_text() == 'committed\\n'\n"
+                    "t_code Path('pkg/mod.py').read_text() == 'v1\\n'\n"
                     "t_dl Path('pkg/downloads/big.bin').read_text() == 'blob'\n"
+                    "t_no_new not Path('pkg/new_mod.py').exists()\n"
                     "t_nogit not Path('.git').exists()\n"
                 ),
             },
         )
-        populated = self.d / "populated"
-        (populated / "pkg/downloads").mkdir(parents=True)
-        (populated / "pkg/mod.py").write_text("stale_working_copy\n")
-        (populated / "pkg/downloads/big.bin").write_text("blob")
-        (populated / ".git").mkdir()
-        (populated / "__pycache__").mkdir()
+        # Fix commit adds tracked pkg/new_mod.py and test_new.py, and modifies pkg/mod.py
+        (self.repo / "pkg/new_mod.py").write_text("new_feature\n")
+        (self.repo / "test_new.py").write_text(
+            "t_new Path('pkg/new_mod.py').read_text() == 'new_feature\\n' "
+            "and Path('pkg/downloads/big.bin').read_text() == 'blob'\n"
+        )
+        after = commit_git_file(self.repo, "pkg/mod.py", "v1\n", "add new feature and test")
 
-        code, out, err = self.run_suite(rev, "--assets-from", str(populated))
-        self.assertEqual((code, out["counts"]), (0, {"passed": 3}), err)
-        lt = next(p for p in (self.cache / "trees").iterdir() if "-assets-" in p.name)
-        self.assertTrue((lt / "pkg/downloads").is_symlink())
-        self.assertFalse((lt / ".git").exists())
-        self.assertFalse((lt / "__pycache__").exists())
+        # Add untracked downloaded assets directly inside self.repo (checked out at `after`)
+        (self.repo / "pkg/downloads").mkdir(parents=True)
+        (self.repo / "pkg/downloads/big.bin").write_text("blob")
+        (self.repo / "__pycache__").mkdir()
 
-        # Works with --against and --tests (present() also prepares linked tree)
-        rev2 = commit_git_file(self.repo, "pkg/mod.py", "committed\n", "noop")
-        code_ag, out_ag, _ = self.run_suite(rev2, "--against", rev, "--tests", "test_a.py::t_dl", "--assets-from", str(populated))
-        self.assertEqual((code_ag, out_ag["changed"]), (0, []))
+        # Run --against before using --assets-from self.repo:
+        # `before` must NOT receive tracked pkg/new_mod.py or test_new.py, only untracked pkg/downloads/big.bin!
+        code, out, err = self.run_suite(
+            after, "--against", before, "--tests", "test_a.py", "test_new.py", "--assets-from", str(self.repo)
+        )
+        self.assertEqual(code, 1, err)  # test_a::t_no_new passed on before (no new_mod) and failed on after (has new_mod)
+        self.assertEqual(out["only_after"], ["test_new.py"])
+        self.assertEqual(
+            out["changed"],
+            ["test_a.py::t_no_new: passed -> failed", "test_new.py::t_new: absent -> passed"],
+        )
+        self.assertEqual(out["against"]["counts"], {"passed": 4})
+        self.assertEqual(out["counts"], {"passed": 4, "failed": 1})
+
+        # Verify file-level symlinks (real directory, symlinked file) and no .git/__pycache__
+        linked_trees = [p for p in (self.cache / "trees").iterdir() if "-assets-" in p.name]
+        self.assertEqual(len(linked_trees), 2)
+        for lt in linked_trees:
+            self.assertTrue((lt / "pkg/downloads").is_dir() and not (lt / "pkg/downloads").is_symlink())
+            self.assertTrue((lt / "pkg/downloads/big.bin").is_symlink())
+            self.assertFalse((lt / ".git").exists())
+            self.assertFalse((lt / "__pycache__").exists())
+
+        # Also test non-git --assets-from directory
+        plain_assets = self.d / "plain_assets"
+        (plain_assets / "pkg/downloads").mkdir(parents=True)
+        (plain_assets / "pkg/mod.py").write_text("stale\n")
+        (plain_assets / "pkg/downloads/big.bin").write_text("blob")
+        code_p, out_p, err_p = self.run_suite(before, "--assets-from", str(plain_assets))
+        self.assertEqual((code_p, out_p["counts"]), (0, {"passed": 4}), err_p)
 
     def test_link_assets_validation_errors(self):
         rev = init_git_repo(self.repo, {"committed.txt": "x\n", "test_a.py": "t1 True\n"})
@@ -820,7 +958,8 @@ class SuiteHardening(unittest.TestCase):
 
         with mock.patch.object(Path, "rename", racing_rename):
             _, folder = suite.prepare_tree(str(self.repo), rev, links=[(src, Path("assets"))])
-        self.assertTrue((folder / "assets").is_symlink())
+        self.assertTrue((folder / "assets").is_dir() and not (folder / "assets").is_symlink())
+        self.assertTrue((folder / "assets/f.bin").is_symlink())
         self.assertEqual(list((self.cache / "trees").glob("new-*")), [])
 
         # Error during rename without target existing re-raises and cleans up tmp
