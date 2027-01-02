@@ -2,18 +2,21 @@
 """flip.py --out DIR --fix F.diff --harmless H1.diff [--harmless H2.diff] --seeds 0-9: does correcting this change the overall
 result?
 flip.py --out DIR --push NAME=P.diff [--push ...] --seeds 0-9: which of these changes decide the result at all?
+flip.py --pool DIR1 DIR2 [DIR3 ...] [--out DIR]: pool non-overlapping flip output folders into one verdict.
+flip.py --out DIR --stop: stop a running flip.py that holds DIR/.lock (and its child processes).
 
 With --fix it runs the scene as is, with the correction and with each harmless change, on the same seeds, and counts the seeds
 whose result flips (success to failure, or failure to success; both count the same).  A correction matters only if it flips
 clearly more results than a harmless change does: one-sided Fisher exact test, p < 0.05, and at least 3 flips.  A harmless
-change moves the same parameters by an amount within their real uncertainty (about 5 %, one diff up and one down), so it
-shows how easily this scene flips for no good reason.
+change moves the same parameters around their as-is (uncorrected) value — never around the corrected value — by an amount
+within their real uncertainty (about 5 %, one diff up and one down), so it shows how easily this scene flips for no good
+reason.
 
   --seeds 0-9,12        the seeds.  With --fix it looks after every 10 pairs per scene and stops as soon as the answer is `flips`
                         at the stricter p < 0.005 (false alarms stay under 5 %), or, before any harmless run, when the
                         correction left the first 10 pairs of every scene bit-identical (`no effect`); --all runs every seed
-  --push NAME=P.diff    no verdict, only a count per change and the seeds it changed: the scene as is and with each change (to
-                        compare corrections, or to search)
+  --push NAME=P.diff    no verdict, only a count per change, bit-identical pairs, and the seeds it changed: the scene as is and
+                        with each change (to compare corrections, or to search)
   --base B              passed to the run command (default: its own default, the current version)
   --scene LABEL=CMD     a scene to run, repeatable: CMD is a run command that takes --seed, --out, --diff and --no-log
                         (default: scene=$RUN of SCENE.md; add its variants here).  LABEL=CMD@0-6,9 gives it seeds of its own
@@ -25,6 +28,11 @@ shows how easily this scene flips for no good reason.
   --fresh               make every run again: for a check of someone else's test.  Otherwise a run that any role has already
                         finished (same command, seed, diff, base, scene code and simulator version) is taken from
                         pjl/cache/runs/; the result says how many were
+  --fresh-side SIDE     make only one arm fresh (repeatable: base/as_is, fix, harmless, or a side/push name) while keeping
+                        cached runs for the other arms
+  --fresh-fix           shorthand for --fresh-side fix
+  --pool DIR [DIR ...]  combine two or more existing flip.py --fix output folders over non-overlapping seeds into one verdict
+  --stop                stop the running flip.py that holds --out/.lock (or clear a stale lock)
 
 Run it from the workspace root.  The diffs are copied to DIR/inputs/ first and the copies are run, so they may be edited
 meanwhile;
@@ -39,7 +47,10 @@ failed: `errors`).
 Exit 0 with a verdict, 1 when incomplete, 2 on bad arguments, or when another flip.py is writing to DIR.
 """
 
+from __future__ import annotations
+
 import argparse
+import contextlib
 import fcntl
 import hashlib
 import json
@@ -48,20 +59,393 @@ import os
 import re
 import shlex
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 from collections.abc import Collection, Iterable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from types import FrameType
+from typing import Any, TextIO
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+from common import HELD_BACK, held_back
 from inputs import digest
 
 MIN_PAIRS, MIN_FLIPS, ALPHA, ALPHA_EARLY = 10, 3, 0.05, 0.005
 STORE = Path(__file__).resolve().parent / "cache" / "runs"
 Results = dict[tuple[str, int], dict[str, bool | None]]  # {(scene, seed): {side: success, None = a run failed}}
+
+_ORIG_SUBPROCESS_RUN = subprocess.run
+_ORIG_HELD_BACK = held_back
+_PROCS_LOCK = threading.Lock()
+_ACTIVE_PROCS: set[subprocess.Popen[str]] = set()
+_INTERRUPTED = threading.Event()
+_PATCH_ERROR_RE = re.compile(
+    r"(does not apply|patch failed|corrupt patch|git apply|hunk #\d+ failed|unrecognized input|cannot apply)",
+    re.I,
+)
+_PARAM_RE = re.compile(r"\b([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|:)")
+_NUMERIC_ASSIGN_RE = re.compile(r"""\b([A-Za-z_][A-Za-z0-9_]*)\s*(?:=|:)\s*["']?(-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?)["']?""")
+_HUNK_RE = re.compile(r"^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@")
+_NON_PARAM_WORDS = frozenset(
+    {"return", "if", "else", "elif", "for", "while", "def", "class", "try", "except", "finally", "with", "lambda", "default"}
+)
+
+
+class _Terminated(BaseException):
+    """Raised by the SIGTERM handler so cleanup runs in the main thread's finally blocks."""
+
+    def __init__(self, signum: int) -> None:
+        super().__init__(f"terminated by signal {signum}")
+        self.signum = signum
+
+
+def _kill_proc_group(proc: subprocess.Popen[str], grace: float = 0.5) -> None:
+    """Terminate a child process and its entire process group cleanly."""
+    if proc.poll() is not None:
+        return
+    with contextlib.suppress(OSError):
+        os.killpg(proc.pid, signal.SIGTERM)
+    try:
+        proc.wait(timeout=grace)
+    except subprocess.TimeoutExpired:
+        with contextlib.suppress(OSError):
+            os.killpg(proc.pid, signal.SIGKILL)
+        with contextlib.suppress(subprocess.TimeoutExpired, OSError):
+            proc.wait(timeout=1.0)
+
+
+def _terminate_active(grace: float = 0.5) -> None:
+    """Terminate all active child process groups in parallel."""
+    with _PROCS_LOCK:
+        procs = list(_ACTIVE_PROCS)
+    alive = [p for p in procs if p.poll() is None]
+    for p in alive:
+        with contextlib.suppress(OSError):
+            os.killpg(p.pid, signal.SIGTERM)
+    deadline = time.monotonic() + grace
+    for p in alive:
+        rem = max(0.0, deadline - time.monotonic())
+        try:
+            p.wait(timeout=rem)
+        except subprocess.TimeoutExpired:
+            with contextlib.suppress(OSError):
+                os.killpg(p.pid, signal.SIGKILL)
+            with contextlib.suppress(subprocess.TimeoutExpired, OSError):
+                p.wait(timeout=1.0)
+
+
+def _run_child(cmd: list[str]) -> subprocess.CompletedProcess[str]:
+    """Run cmd in its own process group so signals can terminate its entire child tree."""
+    if _INTERRUPTED.is_set():
+        return subprocess.CompletedProcess(cmd, -signal.SIGINT, "", "interrupted")
+    if subprocess.run is not _ORIG_SUBPROCESS_RUN:
+        return subprocess.run(cmd, text=True, capture_output=True, check=False)
+    with _PROCS_LOCK:
+        if _INTERRUPTED.is_set():
+            return subprocess.CompletedProcess(cmd, -signal.SIGINT, "", "interrupted")
+        proc = subprocess.Popen(cmd, text=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+        _ACTIVE_PROCS.add(proc)
+    try:
+        stdout, stderr = proc.communicate()
+    except BaseException:
+        _kill_proc_group(proc)
+        raise
+    finally:
+        with _PROCS_LOCK:
+            _ACTIVE_PROCS.discard(proc)
+    return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+
+
+def _is_held_back() -> bool:
+    if held_back is not _ORIG_HELD_BACK:
+        return held_back()
+    if subprocess.run is not _ORIG_SUBPROCESS_RUN:
+        return False
+    return held_back()
+
+
+def _install_signal_handlers() -> dict[signal.Signals, Any]:
+    """Install SIGINT/SIGTERM handlers on the main thread that unwind cleanly to cleanup."""
+    if threading.current_thread() is not threading.main_thread():
+        return {}
+    prev: dict[signal.Signals, Any] = {}
+
+    def on_signal(signum: int, _frame: FrameType | None) -> None:
+        _INTERRUPTED.set()
+        if signum == signal.SIGINT:
+            raise KeyboardInterrupt
+        raise _Terminated(signum)
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        prev[sig] = signal.getsignal(sig)
+        signal.signal(sig, on_signal)
+    return prev
+
+
+def _restore_signal_handlers(prev: dict[signal.Signals, Any]) -> None:
+    for sig, handler in prev.items():
+        signal.signal(sig, handler)
+
+
+def _read_lock_pid(text: str) -> int | None:
+    token = text.strip().split()[0] if text.strip() else ""
+    try:
+        pid = int(token)
+    except ValueError:
+        return None
+    return pid if pid > 0 else None
+
+
+def _acquire_out_lock(out: Path) -> TextIO | None:
+    """Acquire an exclusive non-blocking lock on out/.lock and record this process's PID."""
+    out.mkdir(parents=True, exist_ok=True)
+    lock = (out / ".lock").open("a+", encoding="utf-8")
+    try:
+        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        lock.seek(0)
+        holder = _read_lock_pid(lock.read())
+        lock.close()
+        who = f" (pid {holder})" if holder is not None else ""
+        hint = f", or stop it with --out {out} --stop" if holder is not None else ""
+        print(
+            f"flip.py: another flip.py is writing to {out}{who}: give this test an --out of its own{hint}",
+            file=sys.stderr,
+        )
+        return None
+    lock.seek(0)
+    lock.truncate()
+    lock.write(f"{os.getpid()}\n")
+    lock.flush()
+    return lock
+
+
+def _release_out_lock(lock: TextIO) -> None:
+    with contextlib.suppress(OSError):
+        lock.seek(0)
+        lock.truncate()
+        lock.flush()
+    with contextlib.suppress(OSError):
+        fcntl.flock(lock, fcntl.LOCK_UN)
+    with contextlib.suppress(OSError):
+        lock.close()
+
+
+def stop_run(out: Path, timeout: float = 5.0) -> int:
+    """Stop the flip.py process holding out/.lock (via SIGTERM) or clear a stale lock."""
+    lock_path = out / ".lock"
+    if not lock_path.is_file():
+        print(f"flip.py: no active run in {out}", file=sys.stderr)
+        return 0
+    with lock_path.open("a+", encoding="utf-8") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError:
+            lock.seek(0)
+            pid = _read_lock_pid(lock.read())
+            if pid is None:
+                print(f"flip.py: {out} is locked, but no holder PID was recorded in {lock_path}", file=sys.stderr)
+                return 1
+            if pid == os.getpid():
+                print(f"flip.py: refusing to stop current process (pid {pid})", file=sys.stderr)
+                return 2
+            try:
+                os.kill(pid, signal.SIGTERM)
+            except ProcessLookupError:
+                print(f"flip.py: holder pid {pid} already exited", file=sys.stderr)
+                return 0
+            except OSError as e:
+                print(f"flip.py: cannot signal pid {pid}: {e}", file=sys.stderr)
+                return 1
+            deadline = time.monotonic() + timeout
+            while time.monotonic() < deadline:
+                try:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except OSError:
+                    time.sleep(0.05)
+                    continue
+                lock.seek(0)
+                lock.truncate()
+                lock.flush()
+                fcntl.flock(lock, fcntl.LOCK_UN)
+                print(f"flip.py: stopped run (pid {pid}) in {out}")
+                return 0
+            print(f"flip.py: sent SIGTERM to pid {pid}, still running in {out}", file=sys.stderr)
+            return 1
+        lock.seek(0)
+        lock.truncate()
+        lock.flush()
+        fcntl.flock(lock, fcntl.LOCK_UN)
+    print(f"flip.py: no active run in {out} (cleared stale lock)", file=sys.stderr)
+    return 0
+
+
+def is_patch_error(returncode: int, output: str) -> bool:
+    """True when a command failed because a base or diff failed to apply."""
+    return returncode == 4 or bool(_PATCH_ERROR_RE.search(output))
+
+
+@dataclass
+class DiffTargets:
+    """Files, hunk line spans, modified parameter names, and scalar numeric edits extracted from a unified diff."""
+
+    files: set[str]
+    hunks: dict[str, list[tuple[int, int]]]
+    params: dict[str, set[str]]
+    numeric: dict[tuple[str, str], tuple[float, float]]
+
+
+def _flush_diff_block(
+    path: str | None,
+    removed: list[str],
+    added: list[str],
+    params: dict[str, set[str]],
+    numeric: dict[tuple[str, str], tuple[float, float]],
+) -> None:
+    if path is None or (not removed and not added):
+        removed.clear()
+        added.clear()
+        return
+    names = params.setdefault(path, set())
+    for line in (*removed, *added):
+        for m in _PARAM_RE.finditer(line):
+            name = m.group(1)
+            if name not in _NON_PARAM_WORDS:
+                names.add(name)
+    if len(removed) == len(added):
+        for old_line, new_line in zip(removed, added, strict=True):
+            old_m = _NUMERIC_ASSIGN_RE.findall(old_line)
+            new_m = _NUMERIC_ASSIGN_RE.findall(new_line)
+            if len(old_m) == 1 and len(new_m) == 1 and old_m[0][0] == new_m[0][0]:
+                numeric[path, old_line.strip()] = (float(old_m[0][1]), float(new_m[0][1]))
+    removed.clear()
+    added.clear()
+
+
+def _strip_diff_prefix(raw: str, prefix: str) -> str:
+    return raw.split("\t", 1)[0].strip().removeprefix(prefix)
+
+
+def parse_diff_targets(text: str) -> DiffTargets:
+    """Extract touched files, old-side hunk ranges, modified parameter names, and scalar numeric edits from a unified diff."""
+    files: set[str] = set()
+    hunks: dict[str, list[tuple[int, int]]] = {}
+    params: dict[str, set[str]] = {}
+    numeric: dict[tuple[str, str], tuple[float, float]] = {}
+    current: str | None = None
+    pending_old: str | None = None
+    removed: list[str] = []
+    added: list[str] = []
+    for line in text.splitlines():
+        if line.startswith("--- "):
+            _flush_diff_block(current, removed, added, params, numeric)
+            old_p = _strip_diff_prefix(line[4:], "a/")
+            pending_old = None if old_p == "/dev/null" else old_p
+        elif line.startswith("+++ "):
+            _flush_diff_block(current, removed, added, params, numeric)
+            new_p = _strip_diff_prefix(line[4:], "b/")
+            current = pending_old if new_p == "/dev/null" else new_p
+            pending_old = None
+            if current:
+                files.add(current)
+        elif line.startswith("@@ ") and current is not None:
+            _flush_diff_block(current, removed, added, params, numeric)
+            m = _HUNK_RE.match(line)
+            if m:
+                start = int(m.group(1))
+                count = int(m.group(2)) if m.group(2) is not None else 1
+                hunks.setdefault(current, []).append((start, start + max(count, 1) - 1))
+        elif line.startswith("-") and current is not None:
+            removed.append(line[1:])
+        elif line.startswith("+") and current is not None:
+            added.append(line[1:])
+        else:
+            _flush_diff_block(current, removed, added, params, numeric)
+    _flush_diff_block(current, removed, added, params, numeric)
+    return DiffTargets(files=files, hunks=hunks, params=params, numeric=numeric)
+
+
+def _hunks_overlap(a: list[tuple[int, int]], b: list[tuple[int, int]]) -> bool:
+    return any(x0 <= y1 and y0 <= x1 for x0, x1 in a for y0, y1 in b)
+
+
+def check_harmless_controls(fix_path: Path, harmless_paths: dict[str, Path]) -> list[str]:
+    """Heuristic warnings when harmless control diffs look misaligned with fix_path (never blocks valid controls)."""
+    fix_info = parse_diff_targets(fix_path.read_text(encoding="utf-8", errors="replace"))
+    if not fix_info.files:
+        return []
+    parsed: dict[str, DiffTargets] = {
+        name: parse_diff_targets(p.read_text(encoding="utf-8", errors="replace")) for name, p in harmless_paths.items()
+    }
+    warnings: list[str] = []
+    for name, info in parsed.items():
+        if not info.files:
+            continue
+        shared = sorted(fix_info.files & info.files)
+        if not shared:
+            warnings.append(
+                f"{name} touches no files in common with fix ({', '.join(sorted(fix_info.files))}); "
+                "verify it perturbs the same parameter(s) around the as-is (uncorrected) value"
+            )
+            continue
+        overlaps = any(
+            _hunks_overlap(fix_info.hunks.get(f, []), info.hunks.get(f, []))
+            or bool(fix_info.params.get(f, set()) & info.params.get(f, set()))
+            for f in shared
+        )
+        if not overlaps:
+            warnings.append(
+                f"{name} edits disjoint hunk/parameter targets from fix in {', '.join(shared)}; "
+                "verify it perturbs the same parameter(s) around the as-is (uncorrected) value"
+            )
+        for (f, old_line), (base_v, fix_v) in fix_info.numeric.items():
+            if (f, old_line) not in info.numeric:
+                continue
+            _, h_v = info.numeric[f, old_line]
+            scale_b, scale_f = max(abs(base_v), 1e-12), max(abs(fix_v), 1e-12)
+            if abs(fix_v - base_v) > 0.2 * scale_b and abs(h_v - base_v) > 0.2 * scale_b and abs(h_v - fix_v) <= 0.1 * scale_f:
+                warnings.append(
+                    f"{name} appears to perturb around the corrected value ({fix_v:g} -> {h_v:g}) "
+                    f"instead of the as-is (uncorrected) value ({base_v:g}) in {f}"
+                )
+    non_empty = [info for info in parsed.values() if info.files]
+    if non_empty:
+        all_h_files: set[str] = set().union(*(info.files for info in non_empty))
+        missing_files = sorted(fix_info.files - all_h_files)
+        if missing_files and not fix_info.files.isdisjoint(all_h_files):
+            warnings.append(f"harmless controls do not touch file(s) modified by fix: {', '.join(missing_files)}")
+        for f in sorted(fix_info.files & all_h_files):
+            fix_p = fix_info.params.get(f, set())
+            h_p: set[str] = set().union(*(info.params.get(f, set()) for info in non_empty))
+            missing_p = sorted(fix_p - h_p)
+            if missing_p and fix_p & h_p:
+                warnings.append(f"harmless controls leave out parameter(s) modified by fix in {f}: {', '.join(missing_p)}")
+    return warnings
+
+
+def resolve_fresh_sides(fresh_sides: list[str], fresh_fix: bool, sides: dict[str, Path | None], is_push: bool) -> set[str]:
+    """Resolve --fresh-side and --fresh-fix into the set of internal side names to force fresh."""
+    if fresh_fix and is_push:
+        raise ValueError("--fresh-fix requires --fix")
+    requested = [*fresh_sides, *(["fix"] if fresh_fix else [])]
+    resolved: set[str] = set()
+    harmless_names = [s for s in sides if s.startswith("harmless")]
+    for raw in requested:
+        key = "as_is" if raw == "base" else raw
+        if key == "harmless" and not is_push:
+            resolved.update(harmless_names)
+        elif key in sides:
+            resolved.add(key)
+        else:
+            valid = ["base", *sides.keys()] + (["harmless"] if not is_push else [])
+            raise ValueError(f"unknown --fresh-side '{raw}': choose from {', '.join(dict.fromkeys(valid))}")
+    return resolved
 
 
 def parse_seeds(text: str) -> list[int]:
@@ -159,11 +543,16 @@ def run_one(job: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None]:
         job["reused"] = True
         return old, None
     try:
-        r = subprocess.run(job["cmd"], text=True, capture_output=True, check=False)
+        r = _run_child(job["cmd"])
     except OSError as e:
+        job["fatal_error"] = f"cannot start: {e}"
         return None, f"cannot start: {e}"
     if r.returncode or not (d / "run.json").is_file():
-        return None, f"exit {r.returncode}: {(r.stderr or r.stdout).strip()[-300:]}"
+        detail = (r.stderr or r.stdout).strip()[-500:]
+        msg = f"exit {r.returncode}: {detail}"
+        if r.returncode and is_patch_error(r.returncode, detail):
+            job["patch_error"] = msg
+        return None, msg
     if "now" in job and job["now"]() != job["inputs"]:
         return None, "the scene's code or the base changed during the test: run it again"
     rec = json.loads((d / "run.json").read_text())
@@ -241,6 +630,191 @@ def inert_sides(hashes: dict[tuple[str, str], list[str | None]]) -> list[tuple[s
     ]
 
 
+def _pair_is_identical(pair_hashes: dict[tuple[str, int], dict[str, list[str | None]]], key: tuple[str, int], side: str) -> bool:
+    base_h = pair_hashes.get(key, {}).get("as_is", [])
+    side_h = pair_hashes.get(key, {}).get(side, [])
+    return bool(base_h) and len(base_h) == len(side_h) and None not in base_h and None not in side_h and base_h == side_h
+
+
+def _format_flips_md(
+    line: str,
+    side_names: list[str],
+    results: Results,
+    errors: list[str],
+    footer: str,
+) -> str:
+    word = {True: "success", False: "failure", None: "error"}
+    rows = [
+        f"| {k[0]} | {k[1]} | "
+        + " | ".join("not run" if s not in r else word[r[s]] + ("" if r[s] == r.get("as_is") else " (flip)") for s in side_names)
+        + " |"
+        for k, r in results.items()
+    ]
+    return (
+        "\n".join(
+            [
+                line,
+                "",
+                "| scene | seed | " + " | ".join(side_names) + " |",
+                "|---" * (len(side_names) + 2) + "|",
+                *rows,
+                *(f"- error: {e}" for e in errors),
+                "",
+                footer,
+            ]
+        )
+        + "\n"
+    )
+
+
+def _is_valid_flip_json(data: object) -> bool:
+    return isinstance(data, dict) and isinstance(data.get("results"), list) and isinstance(data.get("diffs"), dict)
+
+
+def _load_flip_dir(folder: Path) -> dict[str, Any]:
+    path = folder / "flips.json"
+    if not path.is_file():
+        raise ValueError(f"{folder}: no flips.json found")
+    try:
+        data: Any = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise ValueError(f"{folder}/flips.json: cannot read ({e})") from None
+    if not _is_valid_flip_json(data):
+        raise ValueError(f"{folder}/flips.json: not a valid flip.py --fix output")
+    return dict(data)
+
+
+def _extract_folder_inert(data: dict[str, Any], folder_scenes: set[str]) -> set[tuple[str, str]]:
+    raw = data.get("inert")
+    if isinstance(raw, list):
+        return {(str(item[0]), str(item[1])) for item in raw if isinstance(item, list) and len(item) == 2}
+    if data.get("verdict") == "no effect":
+        return {("fix", s) for s in folder_scenes}
+    return set()
+
+
+def _merge_folder_rows(
+    folder: Path,
+    rows: list[Any],
+    combined: Results,
+    seen_from: dict[tuple[str, int], Path],
+    harmless: list[str],
+) -> set[str]:
+    folder_scenes: set[str] = set()
+    overlaps: dict[Path, list[tuple[str, int]]] = {}
+    for row in rows:
+        if not isinstance(row, dict) or "scene" not in row or "seed" not in row:
+            raise ValueError(f"{folder}/flips.json: malformed result row")
+        key = (str(row["scene"]), int(row["seed"]))
+        folder_scenes.add(key[0])
+        if key in seen_from:
+            overlaps.setdefault(seen_from[key], []).append(key)
+            continue
+        seen_from[key] = folder
+        combined[key] = {k: v for k, v in row.items() if k not in ("scene", "seed")}
+        for s in combined[key]:
+            if s.startswith("harmless") and s not in harmless:
+                harmless.append(s)
+    if overlaps:
+        details = "; ".join(
+            f"{prev} and {folder} ({', '.join(f'{s}:{seed}' for s, seed in sorted(keys))})" for prev, keys in overlaps.items()
+        )
+        raise ValueError(f"overlapping seeds cannot be pooled: {details}")
+    return folder_scenes
+
+
+def _merge_pooled_folders(
+    dirs: list[Path],
+) -> tuple[Results, list[str], list[tuple[str, str]], dict[str, str], dict[str, Any], list[str], str, int, int]:
+    loaded = [(d, _load_flip_dir(d)) for d in dirs]
+    first_dir, first = loaded[0]
+    fix_sha = (first["diffs"].get("fix") or {}).get("sha256")
+    success_expr = str(first.get("success", ""))
+    combined: Results = {}
+    seen_from: dict[tuple[str, int], Path] = {}
+    scenes: dict[str, str] = {}
+    diffs: dict[str, Any] = dict(first["diffs"])
+    harmless: list[str] = []
+    errors: list[str] = []
+    inert_by_scene: dict[str, list[set[tuple[str, str]]]] = {}
+    total_runs = total_reused = 0
+    for folder, data in loaded:
+        other_sha = (data["diffs"].get("fix") or {}).get("sha256")
+        if fix_sha is not None and other_sha is not None and other_sha != fix_sha:
+            raise ValueError(f"cannot pool folders with different fix diffs: {first_dir} vs {folder}")
+        if str(data.get("success", "")) != success_expr:
+            raise ValueError(f"cannot pool folders with different --success expressions: {first_dir} vs {folder}")
+        for k, v in data.get("scenes", {}).items():
+            scenes.setdefault(str(k), str(v))
+        for k, v in data["diffs"].items():
+            diffs.setdefault(str(k), v)
+        for h in data.get("harmless", {}):
+            if str(h) not in harmless:
+                harmless.append(str(h))
+        folder_scenes = _merge_folder_rows(folder, data["results"], combined, seen_from, harmless)
+        folder_inert = _extract_folder_inert(data, folder_scenes)
+        for s in folder_scenes:
+            inert_by_scene.setdefault(s, []).append({pair for pair in folder_inert if pair[1] == s})
+        errors.extend(f"{folder}: {e}" for e in data.get("errors", []))
+        total_runs += int(data.get("runs", 0))
+        total_reused += int(data.get("reused", 0))
+    pooled_inert: list[tuple[str, str]] = []
+    for sets in inert_by_scene.values():
+        if sets:
+            pooled_inert.extend(sorted(set.intersection(*sets)))
+    return combined, harmless, pooled_inert, scenes, diffs, errors, success_expr, total_runs, total_reused
+
+
+def pool_runs(dirs: list[Path], out_dir: Path | None) -> int:
+    """Pool two or more flip.py --fix output folders over non-overlapping seeds into one verdict."""
+    try:
+        combined, harmless, pooled_inert, scenes, diffs, errors, success_expr, total_runs, total_reused = _merge_pooled_folders(
+            dirs
+        )
+    except ValueError as e:
+        print(f"flip.py: {e}", file=sys.stderr)
+        return 2
+    out = summarise(combined, harmless, pooled_inert)
+    if errors and out["verdict"] != "incomplete":
+        out["verdict"] = "incomplete"
+    if out["verdict"] == "no effect":
+        out["line"] = (
+            f"the correction left all {out['fix']['pairs']} runs bit-identical: "
+            "it edits something these scenes do not use: no effect"
+        )
+    all_scenes = list(dict.fromkeys([*scenes.keys(), *(k[0] for k in combined)]))
+    side_names = ["as_is", "fix", *harmless]
+    out.update(
+        pooled_from=[str(d) for d in dirs],
+        stopped_early=False,
+        seeds=sorted({k[1] for k in combined}),
+        scene_seeds={s: sorted(k[1] for k in combined if k[0] == s) for s in all_scenes},
+        scenes=scenes,
+        runs=total_runs,
+        reused=total_reused,
+        success=success_expr,
+        errors=errors,
+        diffs=diffs,
+        inert=[[s, c] for s, c in pooled_inert],
+        results=[{"scene": k[0], "seed": k[1], **r} for k, r in combined.items()],
+    )
+    footer = f"pooled {len(dirs)} folders: {', '.join(map(str, dirs))}"
+    md = _format_flips_md(out["line"], side_names, combined, errors, footer)
+    if out_dir is not None:
+        lock = _acquire_out_lock(out_dir)
+        if lock is None:
+            return 2
+        try:
+            (out_dir / "flips.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+            (out_dir / "flips.md").write_text(md, encoding="utf-8")
+        finally:
+            _release_out_lock(lock)
+        print(out["line"], footer, sep="\n")
+    else:
+        print(md, end="")
+    return 1 if out["verdict"] == "incomplete" else 0
+
+
 def report_pushes(
     a: argparse.Namespace,
     sides: dict[str, Path | None],
@@ -249,46 +823,59 @@ def report_pushes(
     errors: list[str],
     scenes: dict[str, str],
     kept: str,
+    pair_hashes: dict[tuple[str, int], dict[str, list[str | None]]],
+    aborted: dict[tuple[str, str], str],
 ) -> int:
-    """One row per change: how many results it flips, and which way.  No verdict: a harmless control comes later, with --fix."""
+    """One row per change: how many results it flips, how many stayed bit-identical, and which way."""
     rows: list[dict[str, Any]] = []
     for name in [s for s in sides if s != "as_is"]:
-        ran = {k: r for k, r in results.items() if r["as_is"] is not None and r[name] is not None}
+        ran = {k: r for k, r in results.items() if r.get("as_is") is not None and r.get(name) is not None}
         got = [(r["as_is"], r[name]) for r in ran.values()]
         changed = {c: sorted(seed for (s, seed), r in ran.items() if s == c and r["as_is"] != r[name]) for c in scenes}
+        identical = sum(_pair_is_identical(pair_hashes, k, name) for k in ran)
         dead = [c for c in scenes if (name, c) in inert]
-        rows.append(
-            {
-                "push": name,
-                "diff": str(sides[name]),
-                "pairs": len(got),
-                "success_to_failure": sum(bool(x and not y) for x, y in got),
-                "failure_to_success": sum(bool(y and not x) for x, y in got),
-                "changed_seeds": {c: v for c, v in changed.items() if v},
-                "changes_nothing_in": dead,
-            }
-        )
-    good = sum(bool(r["as_is"]) for r in results.values())
+        abort_reasons = [
+            f"{f'{c}: ' if len(scenes) > 1 else ''}{' '.join(reason.split())}"
+            for (s, c), reason in aborted.items()
+            if s in (name, "as_is")
+        ]
+        row: dict[str, Any] = {
+            "push": name,
+            "diff": str(sides[name]),
+            "pairs": len(got),
+            "success_to_failure": sum(bool(x and not y) for x, y in got),
+            "failure_to_success": sum(bool(y and not x) for x, y in got),
+            "bit_identical": identical,
+            "changed_seeds": {c: v for c, v in changed.items() if v},
+            "changes_nothing_in": dead,
+        }
+        if abort_reasons:
+            row["aborted"] = "; ".join(abort_reasons)
+        rows.append(row)
+    good = sum(bool(r.get("as_is")) for r in results.values())
     lines = [
         f"as is: {good} of {len(results)} succeed",
         "",
-        "| push | pairs | success to failure | failure to success | changed seeds | |",
-        "|---|---|---|---|---|---|",
+        "| push | pairs | success to failure | failure to success | changed seeds | bit-identical | |",
+        "|---|---|---|---|---|---|---|",
     ]
 
-    def seeds(r: dict[str, Any]) -> str:
+    def seeds_str(r: dict[str, Any]) -> str:
         changed = r["changed_seeds"].items()
         return "; ".join((f"{c}: " if len(scenes) > 1 else "") + ", ".join(map(str, v)) for c, v in changed) or "none"
 
+    def note_str(r: dict[str, Any]) -> str:
+        notes: list[str] = []
+        if r.get("aborted"):
+            notes.append(f"aborted: {r['aborted']}")
+        if r["changes_nothing_in"]:
+            notes.append(f"changes nothing at all in {', '.join(r['changes_nothing_in'])}: not tested there")
+        return "; ".join(notes)
+
     lines += (
         [
-            f"| {r['push']} | {r['pairs']} | {r['success_to_failure']} | {r['failure_to_success']} | {seeds(r)} | "
-            + (
-                f"changes nothing at all in {', '.join(r['changes_nothing_in'])}: not tested there"
-                if r["changes_nothing_in"]
-                else ""
-            )
-            + " |"
+            f"| {r['push']} | {r['pairs']} | {r['success_to_failure']} | {r['failure_to_success']} | {seeds_str(r)} | "
+            f"{r['bit_identical']}/{r['pairs']} | {note_str(r)} |"
             for r in rows
         ]
         + [f"- error: {e}" for e in errors]
@@ -296,24 +883,45 @@ def report_pushes(
     )
     (a.out / "pushes.json").write_text(
         json.dumps(
-            {"as_is_successes": good, "pairs": len(results), "pushes": rows, "errors": errors, "scenes": scenes, "base": a.base},
+            {
+                "as_is_successes": good,
+                "pairs": len(results),
+                "pushes": rows,
+                "errors": errors,
+                "scenes": scenes,
+                "base": a.base,
+            },
             indent=1,
         )
     )
     (a.out / "pushes.md").write_text("\n".join(lines) + "\n")
     print("\n".join(lines))
-    return 1 if errors else 0
+    return 1 if errors or aborted else 0
 
 
-def main() -> int:  # noqa: C901
+def _abort_headline(aborted: dict[tuple[str, str], str], scenes: dict[str, str]) -> str:
+    parts = [
+        f"{side}{f' ({scene})' if len(scenes) > 1 else ''} failed to apply: {' '.join(reason.split())}"
+        for (side, scene), reason in aborted.items()
+    ]
+    return f"{'; '.join(parts)}: incomplete"
+
+
+def _build_parser() -> argparse.ArgumentParser:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
         epilog=__doc__.split("\n\n", 1)[1],
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    ap.add_argument("--out", required=True, type=Path)
+    ap.add_argument("--out", type=Path)
     ap.add_argument("--fix", type=Path)
-    ap.add_argument("--harmless", type=Path, action="append", default=[])
+    ap.add_argument(
+        "--harmless",
+        type=Path,
+        action="append",
+        default=[],
+        help="harmless control diff perturbing the as-is (uncorrected) value by ~5%%, not the corrected value",
+    )
     ap.add_argument("--push", action="append", default=[], metavar="NAME=P.diff")
     ap.add_argument("--seeds")
     ap.add_argument("--base")
@@ -323,10 +931,50 @@ def main() -> int:  # noqa: C901
     ap.add_argument("--jobs", type=int, default=max(1, int(os.environ.get("PJL_SLOTS") or 1)))
     ap.add_argument("--all", action="store_true")
     ap.add_argument("--fresh", action="store_true")
-    a = ap.parse_args()
+    ap.add_argument(
+        "--fresh-side",
+        action="append",
+        default=[],
+        metavar="SIDE",
+        help="force fresh runs for one arm (base/as_is, fix, harmless, or a side/push name) while keeping cached runs for others",
+    )
+    ap.add_argument("--fresh-fix", action="store_true", help="shorthand for --fresh-side fix")
+    ap.add_argument(
+        "--pool",
+        nargs="+",
+        type=Path,
+        metavar="DIR",
+        help="pool two or more flip.py --fix output folders over non-overlapping seeds",
+    )
+    ap.add_argument("--stop", action="store_true", help="stop the flip.py process holding --out/.lock")
+    return ap
+
+
+def main() -> int:  # noqa: C901
+    _INTERRUPTED.clear()
+    a = _build_parser().parse_args()
+    if a.stop:
+        if a.out is None:
+            print("flip.py: --stop requires --out DIR", file=sys.stderr)
+            return 2
+        if a.fix or a.harmless or a.push or a.pool:
+            print("flip.py: --stop cannot be combined with --fix, --harmless, --push, or --pool", file=sys.stderr)
+            return 2
+        return stop_run(a.out)
+    if a.pool is not None:
+        if len(a.pool) < 2:
+            print("flip.py: --pool requires at least two flip output folders", file=sys.stderr)
+            return 2
+        if a.fix or a.harmless or a.push or a.seeds or a.scene or a.fresh or a.fresh_side or a.fresh_fix:
+            print("flip.py: --pool cannot be combined with run options", file=sys.stderr)
+            return 2
+        return pool_runs(a.pool, a.out)
+
     ws = Path.cwd()
     pushes = [p.partition("=")[::2] for p in a.push]
     try:
+        if a.out is None:
+            raise ValueError("--out is required")
         seeds, (metric, op, limit) = None if a.seeds is None else parse_seeds(a.seeds), parse_success(a.success)
         if not a.scene and not scene_md_run(ws):
             raise ValueError("no run command: give --scene LABEL=CMD")
@@ -364,167 +1012,257 @@ def main() -> int:  # noqa: C901
             raise ValueError(f"no such diff: {', '.join(missing)}")
         if not (ws / "pjl/flip.py").is_file() or not (ws / "pjl/flip.py").samefile(__file__):
             raise ValueError("run it from the workspace root, as python3 pjl/flip.py")
+        sides: dict[str, Path | None] = {
+            "as_is": None,
+            **({n: Path(p) for n, p in pushes} or {"fix": a.fix, **{f"harmless{i}": h for i, h in enumerate(a.harmless, 1)}}),
+        }
+        fresh_sides = resolve_fresh_sides(a.fresh_side, a.fresh_fix, sides, bool(pushes))
     except ValueError as e:
         print(f"flip.py: {e}", file=sys.stderr)
         return 2
+
     seeds_of, scenes = {label: s for label, _, s in parsed}, [(label, cmd) for label, cmd, _ in parsed]
+    if _is_held_back():
+        print(f"flip.py: warning: {HELD_BACK}", file=sys.stderr, flush=True)
     if not pushes and sum(map(len, seeds_of.values())) < MIN_PAIRS:
         print(
             f"flip.py: warning: fewer than {MIN_PAIRS} pairs: `does not flip` is not possible, only `flips` or `unclear`",
             file=sys.stderr,
         )
-    sides: dict[str, Path | None] = {
-        "as_is": None,
-        **({n: Path(p) for n, p in pushes} or {"fix": a.fix, **{f"harmless{i}": h for i, h in enumerate(a.harmless, 1)}}),
-    }
+
+    control_warnings: list[str] = []
+    if not pushes and a.fix is not None:
+        control_warnings = check_harmless_controls(a.fix, {f"harmless{i}": h for i, h in enumerate(a.harmless, 1)})
+        for w in control_warnings:
+            print(f"flip.py: warning: {w}", file=sys.stderr)
+
     (a.out / "inputs").mkdir(parents=True, exist_ok=True)
-    lock = (a.out / ".lock").open("a")  # held until this process ends
-    try:
-        fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-    except OSError:
-        print(f"flip.py: another flip.py is writing to {a.out}: give this test an --out of its own", file=sys.stderr)
+    lock = _acquire_out_lock(a.out)
+    if lock is None:
         return 2
 
-    def frozen(p: str | Path, name: str) -> Path:
-        copy: Path = a.out / "inputs" / f"{name.replace('/', '_')}.diff"
-        if not (copy.exists() and copy.samefile(p)):
-            shutil.copyfile(p, copy)
-        return copy
+    prev_signals = _install_signal_handlers()
+    try:
 
-    given, sides = sides, {s: p and frozen(p, s) for s, p in sides.items()}
-    base_arg = str(frozen(a.base, "_base")) if a.base and Path(a.base).is_file() else a.base
-    base = Path(base_arg or "pjl/current.diff")
+        def frozen(p: str | Path, name: str) -> Path:
+            copy: Path = a.out / "inputs" / f"{name.replace('/', '_')}.diff"
+            if not (copy.exists() and copy.samefile(p)):
+                shutil.copyfile(p, copy)
+            return copy
 
-    def inputs_of(run: str) -> list[str]:
-        return [digest(ws, [run]), hashlib.sha256(base.read_bytes() if base.is_file() else (a.base or "").encode()).hexdigest()]
+        given, sides = sides, {s: p and frozen(p, s) for s, p in sides.items()}
+        base_arg = str(frozen(a.base, "_base")) if a.base and Path(a.base).is_file() else a.base
+        base = Path(base_arg or "pjl/current.diff")
 
-    inputs = {label: inputs_of(run) for label, run in scenes}
+        def inputs_of(run: str) -> list[str]:
+            return [
+                digest(ws, [run]),
+                hashlib.sha256(base.read_bytes() if base.is_file() else (a.base or "").encode()).hexdigest(),
+            ]
 
-    def jobs_of(pairs: Iterable[tuple[str, int]]) -> Iterator[dict[str, Any]]:
-        for label, seed in pairs:
-            for side, diff in sides.items():
-                for rep in range(a.repeats):
-                    run, d = shlex.split(dict(scenes)[label]), a.out / label / side / f"seed{seed}_{rep}"
-                    yield {
-                        "key": (label, seed),
-                        "side": side,
-                        "dir": d,
-                        "diff": diff,
-                        "run": run,
-                        "seed": seed,
-                        "rep": rep,
-                        "inputs": inputs[label],
-                        "now": lambda r=dict(scenes)[label]: inputs_of(r),
-                        "metric": metric,
-                        "fresh": a.fresh,
-                        "cmd": [
-                            *run,
-                            "--seed",
-                            str(seed),
-                            "--out",
-                            str(d),
-                            "--no-log",
-                            *(["--base", base_arg] if a.base else []),
-                            *(["--diff", str(diff)] if diff else []),
-                        ],
-                    }
+        inputs = {label: inputs_of(run) for label, run in scenes}
 
-    votes: dict[tuple[str, int], dict[str, list[bool | None]]] = {}
-    errors: list[str] = []
-    hashes: dict[tuple[str, str], list[str | None]] = {}
-    made = reused = 0
+        def jobs_of(pairs: Iterable[tuple[str, int]]) -> Iterator[dict[str, Any]]:
+            for label, seed in pairs:
+                for side, diff in sides.items():
+                    for rep in range(a.repeats):
+                        run, d = shlex.split(dict(scenes)[label]), a.out / label / side / f"seed{seed}_{rep}"
+                        yield {
+                            "key": (label, seed),
+                            "side": side,
+                            "dir": d,
+                            "diff": diff,
+                            "run": run,
+                            "seed": seed,
+                            "rep": rep,
+                            "inputs": inputs[label],
+                            "now": lambda r=dict(scenes)[label]: inputs_of(r),
+                            "metric": metric,
+                            "fresh": a.fresh or side in fresh_sides,
+                            "cmd": [
+                                *run,
+                                "--seed",
+                                str(seed),
+                                "--out",
+                                str(d),
+                                "--no-log",
+                                *(["--base", base_arg] if a.base else []),
+                                *(["--diff", str(diff)] if diff else []),
+                            ],
+                        }
 
-    def tally() -> tuple[Results, list[tuple[str, str]]]:
-        res = {k: {s: None if None in v else sum(map(bool, v)) * 2 > len(v) for s, v in r.items()} for k, r in votes.items()}
-        return res, inert_sides(hashes)
+        votes: dict[tuple[str, int], dict[str, list[bool | None]]] = {}
+        errors: list[str] = []
+        hashes: dict[tuple[str, str], list[str | None]] = {}
+        pair_hashes: dict[tuple[str, int], dict[str, list[str | None]]] = {}
+        aborted: dict[tuple[str, str], str] = {}
+        aborted_lock = threading.Lock()
+        probed: set[tuple[str, str]] = set()
+        warned_identical: set[tuple[str, str]] = set()
+        made = reused = 0
 
-    rounds, done, early = rounds_of(seeds_of), 0, False
-    for job in jobs_of(
-        k for r in rounds for k in r
-    ):  # a run of an earlier test in this folder must not look like one of this test
-        (job["dir"] / "run.json").unlink(missing_ok=True)
-    harmless = [s for s in sides if s.startswith("harmless")] if not pushes else []
-    results, inert = tally()
-    with ThreadPoolExecutor(a.jobs) as ex:
+        def abort_reason(side: str, scene: str) -> str | None:
+            with aborted_lock:
+                if ("as_is", scene) in aborted:
+                    return aborted["as_is", scene]
+                if not pushes and side != "as_is" and ("fix", scene) in aborted:
+                    return aborted["fix", scene]
+                return aborted.get((side, scene))
 
-        def do(jobs: list[dict[str, Any]]) -> None:
-            nonlocal made, reused
-            for job, (rec, err) in zip(jobs, ex.map(run_one, jobs), strict=False):
-                x = None if rec is None else rec.get("scene_metrics", {}).get(metric)
-                if x is None:
-                    errors.append(f"{job['dir']}: {err or f'no scene metric {metric}'}")
-                ok = None if x is None else (float(x) >= limit if op == ">=" else float(x) <= limit)
-                hashes.setdefault((job["side"], job["key"][0]), []).append((rec or {}).get("state_hash"))
-                votes.setdefault(job["key"], {}).setdefault(job["side"], []).append(ok)
-                made, reused = made + 1, reused + job.get("reused", False)
+        def run_checked(job: dict[str, Any]) -> tuple[dict[str, Any] | None, str | None, bool]:
+            if _INTERRUPTED.is_set() or abort_reason(job["side"], job["key"][0]) is not None:
+                return None, None, True
+            rec, err = run_one(job)
+            if job.get("patch_error") or job.get("fatal_error"):
+                reason = str(job.get("patch_error") or job.get("fatal_error"))
+                with aborted_lock:
+                    aborted.setdefault((job["side"], job["key"][0]), reason)
+            return rec, err, False
 
-        while done < len(rounds) and not early:
-            step = rounds[done:] if a.all or pushes else rounds[done : done + MIN_PAIRS]
-            jobs = list(jobs_of(k for r in step for k in r))
-            if not (a.all or pushes or done):  # when the correction changes nothing at all, the harmless runs are not needed
-                do([j for j in jobs if j["side"] not in harmless])
+        def tally() -> tuple[Results, list[tuple[str, str]]]:
+            res = {k: {s: None if None in v else sum(map(bool, v)) * 2 > len(v) for s, v in r.items()} for k, r in votes.items()}
+            return res, inert_sides(hashes)
+
+        rounds, done, early = rounds_of(seeds_of), 0, False
+        for job in jobs_of(
+            k for r in rounds for k in r
+        ):  # a run of an earlier test in this folder must not look like one of this test
+            (job["dir"] / "run.json").unlink(missing_ok=True)
+        harmless = [s for s in sides if s.startswith("harmless")] if not pushes else []
+        results, inert = tally()
+
+        ex = ThreadPoolExecutor(a.jobs)
+        try:
+
+            def record_batch(batch: list[dict[str, Any]]) -> None:
+                nonlocal made, reused
+                todo = [j for j in batch if abort_reason(j["side"], j["key"][0]) is None]
+                if not todo:
+                    return
+                for job, (rec, err, skipped) in zip(todo, ex.map(run_checked, todo), strict=False):
+                    if skipped:
+                        continue
+                    x = None if rec is None else rec.get("scene_metrics", {}).get(metric)
+                    if x is None:
+                        errors.append(f"{job['dir']}: {err or f'no scene metric {metric}'}")
+                    ok = None if x is None else (float(x) >= limit if op == ">=" else float(x) <= limit)
+                    state_h = (rec or {}).get("state_hash")
+                    hashes.setdefault((job["side"], job["key"][0]), []).append(state_h)
+                    pair_hashes.setdefault(job["key"], {}).setdefault(job["side"], []).append(state_h)
+                    votes.setdefault(job["key"], {}).setdefault(job["side"], []).append(ok)
+                    made, reused = made + 1, reused + int(bool(job.get("reused", False)))
+                    if job.get("patch_error") or job.get("fatal_error"):
+                        reason = str(job.get("patch_error") or job.get("fatal_error"))
+                        print(f"flip.py: aborted {job['side']} ({job['key'][0]}): {reason}", file=sys.stderr, flush=True)
+
+            def do(jobs: list[dict[str, Any]]) -> None:
+                probes: list[dict[str, Any]] = []
+                rest: list[dict[str, Any]] = []
+                seen_probe: set[tuple[str, str]] = set()
+                for j in jobs:
+                    tag = (j["side"], j["key"][0])
+                    if tag not in probed and tag not in seen_probe:
+                        seen_probe.add(tag)
+                        probes.append(j)
+                    else:
+                        rest.append(j)
+                if probes:
+                    record_batch(probes)
+                    probed.update(seen_probe)
+                    if pushes:
+                        for j in probes:
+                            side, (scene, seed) = j["side"], j["key"]
+                            if (
+                                side != "as_is"
+                                and (side, scene) not in warned_identical
+                                and _pair_is_identical(pair_hashes, (scene, seed), side)
+                            ):
+                                warned_identical.add((side, scene))
+                                print(
+                                    f"flip.py: warning: push '{side}' is bit-identical to as_is on initial seed {seed} "
+                                    f"({scene}); diff may not be active",
+                                    file=sys.stderr,
+                                )
+                if rest:
+                    record_batch(rest)
+
+            while done < len(rounds) and not early:
+                step = rounds[done:] if a.all or pushes else rounds[done : done + MIN_PAIRS]
+                jobs = list(jobs_of(k for r in step for k in r))
+                if not (a.all or pushes or done):  # when the correction changes nothing at all, the harmless runs are not needed
+                    do([j for j in jobs if j["side"] not in harmless])
+                    results, inert = tally()
+                    if all(abort_reason("fix", s) is not None for s in seeds_of):
+                        early = True
+                        break
+                    if all(("fix", s) in inert for s in seeds_of):
+                        early = True
+                        break
+                    jobs = [j for j in jobs if j["side"] in harmless]
+                do(jobs)
+                done += len(step)
                 results, inert = tally()
-                if all(("fix", s) in inert for s in seeds_of):
+                if not pushes and all(abort_reason("fix", s) is not None for s in seeds_of):
                     early = True
                     break
-                jobs = [j for j in jobs if j["side"] in harmless]
-            do(jobs)
-            done += len(step)
-            results, inert = tally()
-            if done < len(rounds) and not pushes:
-                now = summarise(results, harmless, inert)
-                early = now["verdict"] == "flips" and now["p"] < ALPHA_EARLY
-    a.out.mkdir(parents=True, exist_ok=True)
-    kept = f"{reused} of {made} runs were taken from earlier tests" + (
-        ": not an independent repeat (--fresh makes them again)" if reused else ""
-    )
-    if pushes:
-        return report_pushes(a, given, results, inert, errors, dict(scenes), kept)
-    out = summarise(results, harmless, inert)
-    if out["verdict"] == "no effect":
-        out["line"] = (
-            f"the correction left all {out['fix']['pairs']} runs bit-identical: "
-            "it edits something these scenes do not use: no effect" + (" (no harmless run was made)" if early else "")
+                if done < len(rounds) and not pushes:
+                    now = summarise(results, harmless, inert)
+                    early = now["verdict"] == "flips" and now["p"] < ALPHA_EARLY
+        except KeyboardInterrupt:
+            _INTERRUPTED.set()
+            _terminate_active()
+            ex.shutdown(wait=True, cancel_futures=True)
+            return 128 + int(signal.SIGINT)
+        except _Terminated as exc:
+            _INTERRUPTED.set()
+            _terminate_active()
+            ex.shutdown(wait=True, cancel_futures=True)
+            return 128 + exc.signum
+        finally:
+            _terminate_active()
+            ex.shutdown(wait=True, cancel_futures=True)
+
+        a.out.mkdir(parents=True, exist_ok=True)
+        kept = f"{reused} of {made} runs were taken from earlier tests" + (
+            ": not an independent repeat (--fresh makes them again)" if reused else ""
         )
-    out.update(
-        stopped_early=early,
-        seeds=sorted({k[1] for k in results}),
-        scene_seeds={s: sorted(k[1] for k in results if k[0] == s) for s in seeds_of},
-        scenes=dict(scenes),
-        runs=made,
-        reused=reused,
-        success=a.success,
-        repeats=a.repeats,
-        base=a.base,
-        errors=errors,
-        diffs={s: {"file": str(given[s]), "sha256": sha(d)} for s, d in sides.items() if d},
-        results=[{"scene": k[0], "seed": k[1], **r} for k, r in results.items()],
-    )
-    (a.out / "flips.json").write_text(json.dumps(out, indent=1))
-    word = {True: "success", False: "failure", None: "error"}
-    rows = [
-        f"| {k[0]} | {k[1]} | "
-        + " | ".join("not run" if s not in r else word[r[s]] + ("" if r[s] == r["as_is"] else " (flip)") for s in sides)
-        + " |"
-        for k, r in results.items()
-    ]
-    (a.out / "flips.md").write_text(
-        "\n".join(
-            [
-                out["line"],
-                "",
-                "| scene | seed | " + " | ".join(sides) + " |",
-                "|---" * (len(sides) + 2) + "|",
-                *rows,
-                *(f"- error: {e}" for e in errors),
-                "",
-                kept,
-            ]
+        if pushes:
+            return report_pushes(a, given, results, inert, errors, dict(scenes), kept, pair_hashes, aborted)
+        out = summarise(results, harmless, inert)
+        if aborted:
+            out["verdict"] = "incomplete"
+            out["line"] = _abort_headline(aborted, dict(scenes))
+        elif out["verdict"] == "no effect":
+            out["line"] = (
+                f"the correction left all {out['fix']['pairs']} runs bit-identical: "
+                "it edits something these scenes do not use: no effect" + (" (no harmless run was made)" if early else "")
+            )
+        out.update(
+            stopped_early=early,
+            seeds=sorted({k[1] for k in results}),
+            scene_seeds={s: sorted(k[1] for k in results if k[0] == s) for s in seeds_of},
+            scenes=dict(scenes),
+            runs=made,
+            reused=reused,
+            success=a.success,
+            repeats=a.repeats,
+            base=a.base,
+            errors=errors,
+            diffs={s: {"file": str(given[s]), "sha256": sha(d)} for s, d in sides.items() if d},
+            inert=[[s, c] for s, c in inert],
+            results=[{"scene": k[0], "seed": k[1], **r} for k, r in results.items()],
         )
-        + "\n"
-    )
-    print(out["line"], kept, sep="\n")
-    return 1 if out["verdict"] == "incomplete" else 0
+        if aborted:
+            out["aborted"] = {f"{s}:{c}" if len(scenes) > 1 else s: reason for (s, c), reason in aborted.items()}
+        if control_warnings:
+            out["warnings"] = control_warnings
+        (a.out / "flips.json").write_text(json.dumps(out, indent=1))
+        (a.out / "flips.md").write_text(_format_flips_md(out["line"], list(sides), results, errors, kept))
+        print(out["line"], kept, sep="\n")
+        return 1 if out["verdict"] == "incomplete" else 0
+    finally:
+        _restore_signal_handlers(prev_signals)
+        _release_out_lock(lock)
 
 
 if __name__ == "__main__":
