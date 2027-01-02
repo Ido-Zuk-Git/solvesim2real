@@ -1,18 +1,19 @@
 #!/usr/bin/env python3
-"""reproduce.py CASEDIR [--out DIR] [--tol REL] [--dry-run]: does the case's `## reproduce` block really make its evidence?
+"""reproduce.py CASEDIR [--out DIR] [--tol REL] [--force] [--dry-run]: does `## reproduce` really make the case's evidence?
 
 Runs the block of CASEDIR/case.md once, from the workspace root, in a copy of the case that has no runs/ folder: what an
-earlier run left there cannot help.  The copy is DIR/case (default DIR: CASEDIR/runs/reproduce), every mention of the case's
-folder in the block points to it, and RUN, CLONE, VIDEO, UPSTREAM and PY are set as `## commands` of SCENE.md sets them.  The
-block runs under `bash -e`: the first command that fails ends it.  Then every file that the block wrote is compared with the
-case's own: text and JSON number by number (relative difference up to --tol, default 1e-6), other files byte by byte.
+earlier run left there cannot help.  The copy is DIR/case (default DIR: CASEDIR/runs/reproduce; --force replaces an existing
+copy), every mention of the case's folder in the block points to it, and RUN, CLONE, VIDEO, UPSTREAM and PY are set as
+`## commands` of SCENE.md sets them.  The block runs under `bash -e`: the first command that fails ends it.  Then every file
+that the block wrote is compared with the case's own: text and JSON number by number (relative difference up to --tol, default
+1e-6; flip.py's reused-run footer line is ignored), other files byte by byte.
 
 Run it before you hand the case over, in the background: it takes as long as the block does.  Its simulations wait for the
 machine's slot like any other; runs that flip.py kept are not made again.
-Prints what differs, what the evidence list names but the block did not make, and scripts named like a standard Python module
-(`import` then finds the wrong file).  Writes DIR/reproduce.json and DIR/reproduce.log.  A video or picture that differs is
-listed under `look`: compare it by eye.  Exit 0 when the block ran and nothing else differs, 1 when something does, 2 on bad
-arguments.
+Prints what differs, what the evidence list names but the block did not make (hand-written scripts/diffs and cited Judge files
+are recorded as static inputs rather than failures), and scripts named like a standard Python module (`import` then finds the
+wrong file).  Writes DIR/reproduce.json and DIR/reproduce.log.  A video or picture that differs is listed under `look`: compare
+it by eye.  Exit 0 when the block ran and nothing else differs, 1 when something does, 2 on bad arguments.
 """
 
 from __future__ import annotations
@@ -31,6 +32,17 @@ from typing import Any
 COMMANDS = ("RUN", "CLONE", "VIDEO", "UPSTREAM", "PY")
 NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 PICTURES = (".mp4", ".webm", ".gif", ".png", ".jpg", ".jpeg", ".pdf")
+CACHE_LINE = re.compile(
+    r"^\d+( of \d+ runs were taken from earlier tests)(?:: not an independent repeat \(--fresh makes them again\))?(?=\r?$)",
+    re.M,
+)
+INPUT_EXTS = (".py", ".sh", ".diff", ".patch")
+JUDGE_NAME = re.compile(r"(?:^|[/._-])judge(?:[/._-]|$)", re.I)
+JUDGE_DESC = re.compile(
+    r"\bjudge['’]s\b|\b(?:by|from)\s+(?:the\s+)?judge\b"
+    r"|\bjudge\s+(?:run|runs|test|tests|probe|probes|file|files|copy|copies|result|results|flip|flips|diff|diffs)\b",
+    re.I,
+)
 
 
 def section(f: Path, name: str) -> str:
@@ -61,8 +73,14 @@ def script_of(ws: Path, case: Path, copy: Path) -> str:
     return "\n".join([*scene, moved])
 
 
+def normalize_text(text: str) -> str:
+    """Ignore flip.py's dynamic cache-count prefix and suffix while keeping the total run count."""
+    return CACHE_LINE.sub(r"0\1", text)
+
+
 def same_text(a: str, b: str, tol: float) -> bool:
-    """Equal but for numbers that differ by at most tol, relatively?"""
+    """Equal but for numbers that differ by at most tol, relatively, and flip.py's cache-count footer?"""
+    a, b = normalize_text(a), normalize_text(b)
     if NUMBER.split(a) != NUMBER.split(b):
         return False
     return all(
@@ -84,6 +102,45 @@ def compare(old: Path, new: Path, names: tuple[str, str], tol: float) -> str:
         return "differs"
 
 
+def is_static_evidence(name: str, line: str) -> bool:
+    """True for an ## evidence entry that is a hand-written input (script/diff) or a cited Judge file."""
+    if Path(name).suffix.lower() in INPUT_EXTS or JUDGE_NAME.search(name):
+        return True
+    _, _, rest = line.partition("|")
+    return bool(JUDGE_DESC.search(rest))
+
+
+def classify_evidence(case: Path, made: set[str]) -> tuple[list[str], list[str]]:
+    """-> (not_made, static) among existing files listed in ## evidence that the block did not write."""
+    listed = {
+        m: ln
+        for ln in section(case / "case.md", "evidence").splitlines()
+        if ln.startswith("- ")
+        for m in [ln[2:].split("|")[0].strip().strip("`")]
+        if (case / "evidence" / m).is_file()
+    }
+    unwritten = sorted(m for m in listed if f"evidence/{m}" not in made)
+    static = [m for m in unwritten if is_static_evidence(m, listed[m])]
+    not_made = [m for m in unwritten if not is_static_evidence(m, listed[m])]
+    return not_made, static
+
+
+def validate_paths(ws: Path, case: Path, out: Path) -> None:
+    """Verify workspace root, case directory, and --out safety; raises ValueError otherwise."""
+    if not (ws / "pjl").is_dir() or ws not in case.parents or ws not in out.parents:
+        raise ValueError("run it from the workspace root, with the case and --out inside the workspace")
+    if out == case or out in case.parents or (case in out.parents and out.relative_to(case).parts[0] != "runs"):
+        raise ValueError("--out must be a folder of its own; inside the case only under its runs/")
+
+
+def remove_copy(copy: Path) -> None:
+    """Remove an existing out/case copy safely without following a symlink."""
+    if copy.is_symlink() or copy.is_file():
+        copy.unlink()
+    elif copy.is_dir():
+        shutil.rmtree(copy)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(
         description=__doc__.split("\n\n")[0],
@@ -93,25 +150,25 @@ def main() -> int:
     ap.add_argument("casedir", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--tol", type=float, default=1e-6)
+    ap.add_argument("-f", "--force", action="store_true", help="remove an existing DIR/case before running")
     ap.add_argument("--dry-run", action="store_true", help="print the script, run nothing")
     a = ap.parse_args()
     ws, case = Path.cwd().resolve(), a.casedir.resolve()
     out = (a.out or case / "runs/reproduce").resolve()
     copy = out / "case"
     try:
-        if not (ws / "pjl").is_dir() or ws not in case.parents or ws not in out.parents:
-            raise ValueError("run it from the workspace root, with the case and --out inside the workspace")
-        if out == case or out in case.parents or (case in out.parents and out.relative_to(case).parts[0] != "runs"):
-            raise ValueError("--out must be a folder of its own; inside the case only under its runs/")
+        validate_paths(ws, case, out)
         script = script_of(ws, case, copy)
-        if copy.exists():
-            raise ValueError(f"{copy} exists: give another --out, or remove it")
+        if (copy.exists() or copy.is_symlink()) and not a.force:
+            raise ValueError(f"{copy} exists: pass --force to replace it, or give another --out")
     except ValueError as e:
         print(f"reproduce.py: {e}", file=sys.stderr)
         return 2
     if a.dry_run:
         print(script)
         return 0
+    if a.force:
+        remove_copy(copy)
     shutil.copytree(case, copy, ignore=lambda d, _names: ["runs"] if Path(d) == case else [])
     before = {}
     for f in (p for p in copy.rglob("*") if p.is_file()):
@@ -136,15 +193,8 @@ def main() -> int:
         rel = f.relative_to(copy).as_posix()
         mine = case / rel
         result[compare(mine, f, names, a.tol) if mine.is_file() else "not_in_the_case"].append(rel)
-    listed = {
-        m
-        for ln in section(case / "case.md", "evidence").splitlines()
-        if ln.startswith("- ")
-        for m in [ln[2:].split("|")[0].strip().strip("`")]
-        if (case / "evidence" / m).is_file()
-    }
     made = {f.relative_to(copy).as_posix() for f in written}
-    result["not_made"] = sorted(m for m in listed if f"evidence/{m}" not in made)
+    result["not_made"], result["static"] = classify_evidence(case, made)
     lib = Path(os.__file__).parent  # Python 3.9 has no sys.stdlib_module_names
     std = getattr(sys, "stdlib_module_names", None) or {p.stem for p in lib.glob("*.py")} | {
         p.parent.name for p in lib.glob("*/__init__.py")
